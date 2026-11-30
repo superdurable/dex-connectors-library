@@ -15,12 +15,16 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_get_currency_exchange_rate_step as new_get_currency_exchange_rate_step
 from ._generated.steps import (
     new_get_global_quote_step as new_get_global_quote_step,
 )
+from ._generated.steps import new_get_market_status_step as new_get_market_status_step
 from ._generated.steps import (
     new_get_time_series_daily_step as new_get_time_series_daily_step,
 )
+from ._generated.steps import new_get_top_gainers_losers_step as new_get_top_gainers_losers_step
+from ._generated.steps import new_search_symbols_step as new_search_symbols_step
 from .connection import Connection as Connection
 from .models import DailySeriesOutput as DailySeriesOutput
 from .models import GlobalQuoteOutput as GlobalQuoteOutput

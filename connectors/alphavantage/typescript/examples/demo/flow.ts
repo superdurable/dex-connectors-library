@@ -3,7 +3,7 @@
 
 import { StepList, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetGlobalQuoteStep, type Connection, type GlobalQuoteOutput, type StockInput } from '../../src/index.js';
+import { newGetGlobalQuoteStep, type Connection, type GlobalQuoteOutput, type StockInput } from '@superdurable/connector-alphavantage';
 
 /** Static Dex Web connection name for the runnable example. */
 export const ConnectionName = 'alphavantage';

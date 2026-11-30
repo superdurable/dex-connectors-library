@@ -5,7 +5,122 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { StockInput, GlobalQuoteOutput, DailySeriesOutput } from './models.js';
+import type { SymbolSearchInput, SymbolSearchOutput, CurrencyPairInput, CurrencyExchangeRateOutput, MarketStatusInput, MarketStatusOutput, MarketMoversInput, MarketMoversOutput, StockInput, GlobalQuoteOutput, DailySeriesOutput } from './models.js';
+
+/** Configuration for the searchSymbols connector Step. */
+export interface SearchSymbolsStepConfig<StepInput, OperationInput = SymbolSearchInput, OperationOutput = SymbolSearchOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchSymbols(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Alpha Vantage returned matching symbols, possibly empty. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider conclusively rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchSymbols Step from a named connection. */
+export function newSearchSymbolsStep<StepInput, OperationInput = SymbolSearchInput, OperationOutput = SymbolSearchOutput>(configuration: SearchSymbolsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchSymbols(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCurrencyExchangeRate connector Step. */
+export interface GetCurrencyExchangeRateStepConfig<StepInput, OperationInput = CurrencyPairInput, OperationOutput = CurrencyExchangeRateOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCurrencyExchangeRate(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Alpha Vantage returned an exchange rate. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No exchange rate exists for the currency pair. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCurrencyExchangeRate Step from a named connection. */
+export function newGetCurrencyExchangeRateStep<StepInput, OperationInput = CurrencyPairInput, OperationOutput = CurrencyExchangeRateOutput>(configuration: GetCurrencyExchangeRateStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCurrencyExchangeRate(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getMarketStatus connector Step. */
+export interface GetMarketStatusStepConfig<StepInput, OperationInput = MarketStatusInput, OperationOutput = MarketStatusOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getMarketStatus(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Alpha Vantage returned trading venue statuses. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getMarketStatus Step from a named connection. */
+export function newGetMarketStatusStep<StepInput, OperationInput = MarketStatusInput, OperationOutput = MarketStatusOutput>(configuration: GetMarketStatusStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getMarketStatus(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTopGainersLosers connector Step. */
+export interface GetTopGainersLosersStepConfig<StepInput, OperationInput = MarketMoversInput, OperationOutput = MarketMoversOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTopGainersLosers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Alpha Vantage returned market mover lists. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTopGainersLosers Step from a named connection. */
+export function newGetTopGainersLosersStep<StepInput, OperationInput = MarketMoversInput, OperationOutput = MarketMoversOutput>(configuration: GetTopGainersLosersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTopGainersLosers(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getGlobalQuote connector Step. */
 export interface GetGlobalQuoteStepConfig<StepInput, OperationInput = StockInput, OperationOutput = GlobalQuoteOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

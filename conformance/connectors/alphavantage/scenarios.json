@@ -2101,6 +2101,5207 @@
       },
       "name": "getTopGainersLosers-transport",
       "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "4fa029fe-1af1-5ca0-baba-f9a6ee0a0843",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-404",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "b31716e2-600f-555b-8c96-527a476c3ad7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-final-500",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "556dfa37-764b-5694-a9cd-ee1742fdd9c3",
+      "exchanges": [
+        {
+          "body": "{\"Note\": \"request limit\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-429-over-limit",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "8c8eba76-2063-515e-8d14-732fb16ad9b2",
+      "exchanges": [
+        {
+          "body": "{\"padding\": \"large response\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-200-over-limit",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "74ded11e-3148-57bd-8c8f-e9169be36d30",
+      "exchanges": [
+        {
+          "body": "{\"provider\": \"unavailable\"}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-503-over-limit",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "433d7061-c0ef-5cc5-94ab-b0a800411c8c",
+      "exchanges": [
+        {
+          "body": "{\"error\": \"invalid token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-403-over-limit",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "a8b379a4-3a63-5121-b81c-276005162db7",
+      "exchanges": [
+        {
+          "body": "{\"Note\": {\"detail\": \"do not surface\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-notice-object",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "7a380558-72ef-59d0-a743-512c26389638",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"API call FRequency reached\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-rate-information",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "47f3a666-8b65-5514-9aa9-e10b8eff81d8",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"subscription required\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-non-rate-information",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "a2b9e2b2-65cb-526a-90d2-b5d9246aa280",
+      "exchanges": [
+        {
+          "body": "{\"Information\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-typed-information",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "4c39f412-74d1-51c6-aad5-7064afcf89ad",
+      "exchanges": [
+        {
+          "body": "{\"Error Message\": \"INVALID\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-error-message",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "6456e679-b43f-5c35-b0e8-9ca2552c8177",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-bad-json",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "787b8d56-606e-5207-bf9b-337147da6aa0",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-missing-key",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "bf0fb026-9d93-561a-9b26-835f833f43d6",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-404",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "daa8cc7b-ebe0-55ed-8c96-30ca6046073a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-final-500",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "9654c1b0-6202-50b8-be62-64d3602232fa",
+      "exchanges": [
+        {
+          "body": "{\"Note\": \"request limit\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-429-over-limit",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "4e52067a-b704-588e-8769-8d8893c827ce",
+      "exchanges": [
+        {
+          "body": "{\"padding\": \"large response\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-200-over-limit",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "545e8533-2032-5626-baea-6a7784547a07",
+      "exchanges": [
+        {
+          "body": "{\"provider\": \"unavailable\"}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-503-over-limit",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "72c0144a-f2ef-5e20-b057-e14c96e291a4",
+      "exchanges": [
+        {
+          "body": "{\"error\": \"invalid token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-403-over-limit",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "bdf1a0cb-d25b-5882-91ca-1e7ff5f49559",
+      "exchanges": [
+        {
+          "body": "{\"Note\": {\"detail\": \"do not surface\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-notice-object",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "a8f711a1-c349-5685-8e58-4951d4f736fa",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"API call FRequency reached\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-rate-information",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "b22b62d1-7bc0-55bd-a3f2-34e3296c2dc6",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"subscription required\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-non-rate-information",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "076ae4e1-11bb-55e8-aac4-c1f5715824a7",
+      "exchanges": [
+        {
+          "body": "{\"Information\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-typed-information",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "e48a5b0d-1500-519d-9eb0-ac3231128a7f",
+      "exchanges": [
+        {
+          "body": "{\"Error Message\": \"INVALID\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-error-message",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "4cc6db19-fba4-59d5-b90f-39d7d341b417",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-bad-json",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "7bc71ddf-9387-5267-8ff4-f213a3db4b96",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-missing-key",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "e01fdeca-36f4-5564-b6f9-0089eaf7eaa8",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-404",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "53fe668a-a219-5693-9d76-ba54e5ab805a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-final-500",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "58b53c81-8a09-545d-b52e-0e455f7c614d",
+      "exchanges": [
+        {
+          "body": "{\"Note\": \"request limit\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-429-over-limit",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "d7f4b760-5990-5254-981f-23f3f9937ae8",
+      "exchanges": [
+        {
+          "body": "{\"padding\": \"large response\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-200-over-limit",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "a28368a3-1d5b-500c-9624-a15a48303a1e",
+      "exchanges": [
+        {
+          "body": "{\"provider\": \"unavailable\"}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-503-over-limit",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "da79ee50-b95c-5edb-8c49-f6b20bb7af9e",
+      "exchanges": [
+        {
+          "body": "{\"error\": \"invalid token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-403-over-limit",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "0feec71e-a1a8-5ff4-ba65-86769664f61e",
+      "exchanges": [
+        {
+          "body": "{\"Note\": {\"detail\": \"do not surface\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-notice-object",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "0ce93d6c-ef00-5bb8-969f-699200d6ae7f",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"API call FRequency reached\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-rate-information",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "2bad83f6-7aab-5561-bda3-764a7b1f8576",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"subscription required\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-non-rate-information",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "5858ed0a-2b69-56c4-aad5-1fd0e88ae863",
+      "exchanges": [
+        {
+          "body": "{\"Information\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-typed-information",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "c76460b0-e9c7-5f9c-9ac8-db88d422e688",
+      "exchanges": [
+        {
+          "body": "{\"Error Message\": \"INVALID\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-error-message",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "9668c7ee-5675-50ec-86b5-7b4124ac1932",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-bad-json",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "b6e54a0f-ef56-5853-8c64-4ba91b195f26",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "United States"
+      },
+      "name": "getMarketStatus-missing-key",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "a22845c5-4c12-5b58-a978-3acf14a2fe39",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-404",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "012440c8-12d8-5a14-bc46-98bd74080f77",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-final-500",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "091a4be0-f8aa-5839-9e58-4dd5c7725b75",
+      "exchanges": [
+        {
+          "body": "{\"Note\": \"request limit\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-429-over-limit",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "92f9365c-c504-5d6a-9c8e-bd68972de260",
+      "exchanges": [
+        {
+          "body": "{\"padding\": \"large response\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-200-over-limit",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "6501a35a-0598-519d-ac9b-20d2fd84da1e",
+      "exchanges": [
+        {
+          "body": "{\"provider\": \"unavailable\"}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-503-over-limit",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "392c4a19-4c15-55ce-883f-2c2dee355861",
+      "exchanges": [
+        {
+          "body": "{\"error\": \"invalid token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-403-over-limit",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "49c51a19-307c-51ff-a67e-4bc30ed09a38",
+      "exchanges": [
+        {
+          "body": "{\"Note\": {\"detail\": \"do not surface\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-notice-object",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "ddff9cab-40e9-5261-853f-1c9c86f1c342",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"API call FRequency reached\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-rate-information",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "f7e0e4a1-a18e-5a80-943e-378ee0809f48",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"subscription required\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-non-rate-information",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "29bbd8a9-6999-5b02-95d0-5b17bb6c27fc",
+      "exchanges": [
+        {
+          "body": "{\"Information\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-typed-information",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "36f17a23-ed23-51c6-b6ae-d88d36d03a07",
+      "exchanges": [
+        {
+          "body": "{\"Error Message\": \"INVALID\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-error-message",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "14e137a7-a870-578f-84e4-7bfd6e9b8dbc",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-bad-json",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "a1bf6043-522f-5215-a857-1183f614d016",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-missing-key",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "88707cc2-7477-541b-9a05-d6dc4c23e183",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-404",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "85142d18-b215-5deb-9454-4ab372d3f7e1",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-final-500",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "5f4467fb-1686-593a-8dbd-9c6f7df4d11f",
+      "exchanges": [
+        {
+          "body": "{\"Note\": \"request limit\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-429-over-limit",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "92ab14cb-81a3-5e1f-80c1-2e1ce7efea75",
+      "exchanges": [
+        {
+          "body": "{\"padding\": \"large response\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-200-over-limit",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "f9ccc085-5796-52b2-8bf6-3cc85a5157f9",
+      "exchanges": [
+        {
+          "body": "{\"provider\": \"unavailable\"}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-503-over-limit",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "ff725066-21fa-5286-b855-9d008ac1aa80",
+      "exchanges": [
+        {
+          "body": "{\"error\": \"invalid token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-403-over-limit",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "ed664b0f-6ad1-5c23-b623-40dddaf4fd99",
+      "exchanges": [
+        {
+          "body": "{\"Note\": {\"detail\": \"do not surface\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-notice-object",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "e0d1ad7d-e0fe-5c0b-bc73-641996ee911c",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"API call FRequency reached\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-rate-information",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "62128967-7e51-51e8-8635-54bc5eaa3fad",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"subscription required\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-non-rate-information",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "553970e4-ae67-5243-a414-42b46068f724",
+      "exchanges": [
+        {
+          "body": "{\"Information\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-typed-information",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "6e549dab-11fb-5536-a404-db0260667bda",
+      "exchanges": [
+        {
+          "body": "{\"Error Message\": \"INVALID\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-error-message",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "1da0ea0b-7c9e-5f63-9d6b-4061243af898",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-bad-json",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "747db354-9fde-5cae-9db5-a21dff755260",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-missing-key",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "8ef6df1d-03c3-5682-862a-da7b07dd89ab",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-404",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "84b6c248-299a-54e4-9b21-e5b6d575ec26",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-final-500",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "4eabec5d-3541-5279-a7ab-6c96bd965157",
+      "exchanges": [
+        {
+          "body": "{\"Note\": \"request limit\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-429-over-limit",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "3ff3f02a-1ae2-5163-b955-d3cddb909b8d",
+      "exchanges": [
+        {
+          "body": "{\"padding\": \"large response\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-200-over-limit",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "a1a2f5ff-bce8-52b9-95bb-66815236017a",
+      "exchanges": [
+        {
+          "body": "{\"provider\": \"unavailable\"}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-503-over-limit",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "6e15125d-bdb4-5e5a-acfc-f72c1c2b9c6e",
+      "exchanges": [
+        {
+          "body": "{\"error\": \"invalid token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-403-over-limit",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "b1aead1b-4336-5f9c-9807-ef37ec056c22",
+      "exchanges": [
+        {
+          "body": "{\"Note\": {\"detail\": \"do not surface\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-notice-object",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "af2a7e55-dbe2-5c94-ad89-acd25472f9fe",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"API call FRequency reached\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-rate-information",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "b128728b-47b9-593f-8c60-2830b5322081",
+      "exchanges": [
+        {
+          "body": "{\"Information\": \"subscription required\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-non-rate-information",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "a6248d33-b5b4-5eb2-bf6d-90a10de9d1dc",
+      "exchanges": [
+        {
+          "body": "{\"Information\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-typed-information",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "cc5f0002-81d8-545f-9ad4-d9bfcf5f7ae0",
+      "exchanges": [
+        {
+          "body": "{\"Error Message\": \"INVALID\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-error-message",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "d9f813b1-c93e-5f65-b3fd-f617b5fe1441",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-bad-json",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "4c301a02-5507-5ec1-b0a4-7ab4c1626b0b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-missing-key",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "bccc704b-b708-54c4-a984-f7653195e3c0",
+      "exchanges": [
+        {
+          "body": "{\"bestMatches\":[{\"1. symbol\":\"TSCO.LON\",\"2. name\":\"Tesco PLC\",\"4. region\":\"United Kingdom\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "A+B \u0026 港股"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "name": "Tesco PLC",
+              "region": "United Kingdom",
+              "symbol": "TSCO.LON"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "A+B \u0026 港股"
+      },
+      "name": "searchSymbols-escaped-keywords",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "d94f3e82-88ab-588f-b613-026f283a4c61",
+      "exchanges": [
+        {
+          "body": "{\"bestMatches\":[{\"1. symbol\":\"TSCO.LON\",\"2. name\":\"Tesco PLC\",\"4. region\":\"United Kingdom\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "éééééééééééééééééééééééééééééééééééééééééééééééééé"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "name": "Tesco PLC",
+              "region": "United Kingdom",
+              "symbol": "TSCO.LON"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "éééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "name": "searchSymbols-hundred-utf8-bytes",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "7a30bc3e-bf0f-5a97-a9e1-28c1d3098793",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "ééééééééééééééééééééééééééééééééééééééééééééééééééX"
+      },
+      "name": "searchSymbols-too-many-bytes",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "eb23eb1c-1d4c-59f1-9609-80dff7586c97",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": " "
+      },
+      "name": "searchSymbols-unicode-whitespace",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "cccf3c89-f56a-5f93-94db-5b45f994e6c1",
+      "exchanges": [
+        {
+          "body": "{\"bestMatches\":[{\"1. symbol\":\"TSCO.LON\",\"2. name\":\"Tesco PLC\",\"4. region\":\"United Kingdom\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "  ibm inc.  "
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "name": "Tesco PLC",
+              "region": "United Kingdom",
+              "symbol": "TSCO.LON"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "  ibm inc.  "
+      },
+      "name": "searchSymbols-keywords-with-internal-space",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "0ead066b-726d-5ba9-8814-670c6da0e343",
+      "exchanges": [
+        {
+          "body": "{\"bestMatches\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-empty",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "01a7f836-5346-5e7f-9444-72346628c6f6",
+      "exchanges": [
+        {
+          "body": "{\"bestMatches\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-null-list",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "84d68884-f0f8-5820-881a-38a751f1015f",
+      "exchanges": [
+        {
+          "body": "{\"BESTMATCHES\": [{\"1. SYMBOL\": \"IBM\", \"2. NAME\": \"Business\", \"4. REGION\": \"US\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "name": "Business",
+              "region": "US",
+              "symbol": "IBM"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-case-fold",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "565d61ec-a4a5-5c3a-8c91-5e82166f49c2",
+      "exchanges": [
+        {
+          "body": "{\"bestMatches\": [{\"1. symbol\": \"IBM\", \"2. name\": \"Business\", \"4. region\": 7}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-wrong-field",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "3af68b19-27e4-5315-b1a6-62d357579bca",
+      "exchanges": [
+        {
+          "body": "{\"bestMatches\": [{\"1. symbol\": \"S\", \"4. region\": \"X\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-missing-name",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "67e599b5-f6c8-5b96-8dfd-f0e5ffba08c2",
+      "exchanges": [
+        {
+          "body": "{\"bestMatches\":[{\"1. symbol\":8,\"1. symbol\":\"S\",\"2. name\":\"Name\",\"4. region\":\"US\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-wrong-then-valid",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "940e4483-19c4-5a83-aaeb-e30e30006c15",
+      "exchanges": [
+        {
+          "body": "{\"bestMatches\":[{\"1. symbol\":\"IBM\",\"2. name\":\"old\",\"4. region\":\"US\"}],\"BESTMATCHES\":[{\"2. name\":\"new\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "name": "new",
+              "region": "US",
+              "symbol": "IBM"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-reused-entry",
+      "operation": "searchSymbols"
+    },
+    {
+      "callId": "850111a2-cb89-58c6-b4c3-7b32f2ee9b1c",
+      "exchanges": [
+        {
+          "body": "{\"Realtime Currency Exchange Rate\": {\"1. From_Currency Code\": \"EUR\", \"3. To_Currency Code\": \"CNY\", \"5. Exchange Rate\": \"1.000000000000000000000001\", \"6. Last Refreshed\": \"2026-11-03 12:27:29\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "fromCurrency": "EUR",
+          "lastRefreshed": "2026-11-03 12:27:29",
+          "rate": "1.000000000000000000000001",
+          "toCurrency": "CNY"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-precise-decimal",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "775ac710-9810-573d-9854-6e639e6d12e3",
+      "exchanges": [
+        {
+          "body": "{\"Realtime Currency Exchange Rate\": {}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-empty-rate",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "363c8038-b4b5-5925-b324-4c5f38c55a16",
+      "exchanges": [
+        {
+          "body": "{\"Realtime Currency Exchange Rate\": {\"6. Last Refreshed\": \"yesterday\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-only-timestamp",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "261f8172-2855-543b-a369-c17ce251c90f",
+      "exchanges": [
+        {
+          "body": "{\"Realtime Currency Exchange Rate\": {\"1. From_Currency Code\": \"EUR\", \"3. To_Currency Code\": \"CNY\", \"5. Exchange Rate\": 1.25, \"6. Last Refreshed\": \"2026-11-03 12:27:29\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-wrong-rate-type",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "2151e07b-282a-5a3a-9eca-0bd1acfc8cd2",
+      "exchanges": [
+        {
+          "body": "{\"Realtime Currency Exchange Rate\": {\"1. From_Currency Code\": \"EUR\", \"3. To_Currency Code\": \"CNY\", \"5. Exchange Rate\": \"1.000000000000000000000001\", \"6. Last Refreshed\": null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-missing-time",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "704ba26c-e30d-53c8-9e49-58cd40cf5022",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-null-document",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "50482f21-621e-5cda-9628-246b3972e37d",
+      "exchanges": [
+        {
+          "body": "{\"extra\":NaN}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-invalid-json-number",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "675613de-f875-59f6-a213-5935be9e7f03",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "from_currency": [
+              "USD"
+            ],
+            "function": [
+              "CURRENCY_EXCHANGE_RATE"
+            ],
+            "to_currency": [
+              "JPY"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JPY"
+      },
+      "name": "getCurrencyExchangeRate-non-object",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "292249eb-b334-503c-bba6-db86f09aee7d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "usd",
+        "toCurrency": "GBP"
+      },
+      "name": "getCurrencyExchangeRate-lowercase",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "23105796-de96-50b1-9fc5-a5cf4c82252a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "USD",
+        "toCurrency": "JP"
+      },
+      "name": "getCurrencyExchangeRate-wrong-destination",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "83cba227-d7ed-5db0-b15e-908980349f09",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "fromCurrency": "",
+          "lastRefreshed": "",
+          "rate": "",
+          "toCurrency": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromCurrency": "EUＲ",
+        "toCurrency": "USD"
+      },
+      "name": "getCurrencyExchangeRate-unicode-code",
+      "operation": "getCurrencyExchangeRate"
+    },
+    {
+      "callId": "fb55912a-1a12-573a-a17a-393721e56e07",
+      "exchanges": [
+        {
+          "body": "{\"markets\": [{\"region\": \"Tokyo\", \"market_type\": \"stocks\", \"primary_exchanges\": \"TSE\", \"current_status\": \"open\"}, {\"region\": \"Berlin\", \"market_type\": \"stocks\", \"primary_exchanges\": \"TSE\", \"current_status\": \"open\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "markets": [
+            {
+              "currentStatus": "open",
+              "marketType": "stocks",
+              "primaryExchanges": "TSE",
+              "region": "Tokyo"
+            },
+            {
+              "currentStatus": "open",
+              "marketType": "stocks",
+              "primaryExchanges": "TSE",
+              "region": "Berlin"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": ""
+      },
+      "name": "getMarketStatus-all-regions",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "d3a4d19a-6bc0-5e75-b5e6-e346bccdaf3a",
+      "exchanges": [
+        {
+          "body": "{\"markets\": [{\"region\": \"Tokyo\", \"market_type\": \"stocks\", \"primary_exchanges\": \"TSE\", \"current_status\": \"open\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "tokyo"
+      },
+      "name": "getMarketStatus-no-region-match",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "5a4f2ddc-247a-5e48-84d9-909dda72e369",
+      "exchanges": [
+        {
+          "body": "{\"markets\": [{\"region\": \"Tokyo\", \"market_type\": \"stocks\", \"primary_exchanges\": \"TSE\", \"current_status\": \"open\"}, {\"region\": \"Berlin\", \"market_type\": \"stocks\", \"primary_exchanges\": \"TSE\", \"current_status\": null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "Tokyo"
+      },
+      "name": "getMarketStatus-bad-unselected-row",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "9f656c76-a3a6-5ee6-a74c-c4b5f6d2f528",
+      "exchanges": [
+        {
+          "body": "{\"markets\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": ""
+      },
+      "name": "getMarketStatus-empty-list",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "714999b0-ead3-5869-97c1-be78af0f1f8d",
+      "exchanges": [
+        {
+          "body": "{\"markets\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": ""
+      },
+      "name": "getMarketStatus-null-list",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "2803d8fc-36ed-5e6a-b2fb-9f6d8953fc13",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "US\n"
+      },
+      "name": "getMarketStatus-line-break",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "1b02fcaa-8cbf-5966-a0e2-fd2e7dbff47c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "港港港港港港港港港港港港港港港港港港港港港港港港港港港港港港港港港港"
+      },
+      "name": "getMarketStatus-wide-region",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "5d0bc9be-2361-5932-b156-aa054edd6171",
+      "exchanges": [
+        {
+          "body": "{\"markets\": [{\"region\": \"Tokyo\", \"market_type\": \"stocks\", \"primary_exchanges\": \"TSE\", \"current_status\": \"open\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "MARKET_STATUS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "markets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "region": "éééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "name": "getMarketStatus-exact-bytes",
+      "operation": "getMarketStatus"
+    },
+    {
+      "callId": "e6236c7c-9068-5ca6-99b5-545d84351d0c",
+      "exchanges": [
+        {
+          "body": "{\"last_updated\": \"2026-11-18 12:00\", \"top_gainers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"top_losers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"most_actively_traded\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "lastUpdated": "2026-11-18 12:00",
+          "mostActivelyTraded": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            },
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            },
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ],
+          "topGainers": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            },
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ],
+          "topLosers": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 0
+      },
+      "name": "getTopGainersLosers-unlimited",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "b6f7679a-6beb-543a-812d-f028668a55e5",
+      "exchanges": [
+        {
+          "body": "{\"last_updated\": \"2026-11-18 12:00\", \"top_gainers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"top_losers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"most_actively_traded\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "lastUpdated": "2026-11-18 12:00",
+          "mostActivelyTraded": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            },
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            },
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ],
+          "topGainers": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            },
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ],
+          "topLosers": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 20
+      },
+      "name": "getTopGainersLosers-max-limit",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "c4fb0a2a-fd22-5745-8350-0766a3024d37",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 21
+      },
+      "name": "getTopGainersLosers-beyond-limit",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "b4371f60-cdc7-54c0-bda7-b6aa1f456c1f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": -1
+      },
+      "name": "getTopGainersLosers-negative",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "3c05d007-399e-53bd-a498-e4df39b860ff",
+      "exchanges": [
+        {
+          "body": "{\"last_updated\": \"2026-11-18 12:00\", \"top_gainers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"top_losers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"most_actively_traded\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "lastUpdated": "2026-11-18 12:00",
+          "mostActivelyTraded": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            },
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ],
+          "topGainers": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            },
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ],
+          "topLosers": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2
+      },
+      "name": "getTopGainersLosers-separate-limits",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "4c42ed45-ef37-58d1-b71f-cfe0f0a929ae",
+      "exchanges": [
+        {
+          "body": "{\"last_updated\": \"2026-11-18 12:00\", \"top_gainers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"A\", \"price\": null}], \"top_losers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"most_actively_traded\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-invalid-after-limit",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "0d5e34b5-1610-50ac-a381-65c626ff6757",
+      "exchanges": [
+        {
+          "body": "{\"last_updated\": \"2026-11-18 12:00\", \"top_gainers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"top_losers\": null, \"most_actively_traded\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "lastUpdated": "",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-absent-list",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "4e68ccdc-d32e-58b7-b22c-02bd6d676df2",
+      "exchanges": [
+        {
+          "body": "{\"last_updated\": \"now\", \"top_gainers\": [], \"top_losers\": [], \"most_actively_traded\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "lastUpdated": "now",
+          "mostActivelyTraded": [],
+          "topGainers": [],
+          "topLosers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 0
+      },
+      "name": "getTopGainersLosers-empty-rankings",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "b61de7a1-1cbd-5936-bc4f-67ae9b75f1ef",
+      "exchanges": [
+        {
+          "body": "{\"last_updated\": \"2026-11-18 12:00\", \"top_gainers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"top_losers\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"most_actively_traded\": [{\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}, {\"ticker\": \"IBM\", \"price\": \"100.000000000000000004\"}], \"accounts\": [\"not part of this output\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TOP_GAINERS_LOSERS"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "lastUpdated": "2026-11-18 12:00",
+          "mostActivelyTraded": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ],
+          "topGainers": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ],
+          "topLosers": [
+            {
+              "price": "100.000000000000000004",
+              "ticker": "IBM"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "getTopGainersLosers-unrelated-private-fields",
+      "operation": "getTopGainersLosers"
+    },
+    {
+      "callId": "28ee2052-c129-5a60-a648-903d1e7b2e1f",
+      "exchanges": [
+        {
+          "body": "{\"bestMatches\":[{\"1. symbol\":\"IBM\",\"2. name\":\"IBM\",\"4. region\":\"US\"},{\"1. symbol\":\"B\",\"2. name\":\"Before\",\"4. region\":\"UK\"}],\"BESTMATCHES\":[{}],\"bestMatches\":[{},{\"2. name\":\"After\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "SYMBOL_SEARCH"
+            ],
+            "keywords": [
+              "tesco"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "name": "IBM",
+              "region": "US",
+              "symbol": "IBM"
+            },
+            {
+              "name": "After",
+              "region": "UK",
+              "symbol": "B"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "tesco"
+      },
+      "name": "searchSymbols-regrown-list",
+      "operation": "searchSymbols"
     }
   ],
   "schemaVersion": 1

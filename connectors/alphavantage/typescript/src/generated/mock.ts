@@ -4,11 +4,66 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { StockInput, GlobalQuoteOutput, DailyPrice, DailySeriesOutput } from './models.js';
-import { StockInputSchema, GlobalQuoteOutputSchema, DailyPriceSchema, DailySeriesOutputSchema } from './models.js';
-import { ProviderID, GetGlobalQuoteDefinition, GetTimeSeriesDailyDefinition } from './definitions.js';
+import type { SymbolSearchInput, SymbolMatch, SymbolSearchOutput, CurrencyPairInput, CurrencyExchangeRateOutput, MarketStatusInput, TradingMarket, MarketStatusOutput, MarketMoversInput, MarketMover, MarketMoversOutput, StockInput, GlobalQuoteOutput, DailyPrice, DailySeriesOutput } from './models.js';
+import { SymbolSearchInputSchema, SymbolMatchSchema, SymbolSearchOutputSchema, CurrencyPairInputSchema, CurrencyExchangeRateOutputSchema, MarketStatusInputSchema, TradingMarketSchema, MarketStatusOutputSchema, MarketMoversInputSchema, MarketMoverSchema, MarketMoversOutputSchema, StockInputSchema, GlobalQuoteOutputSchema, DailyPriceSchema, DailySeriesOutputSchema } from './models.js';
+import { ProviderID, SearchSymbolsDefinition, GetCurrencyExchangeRateDefinition, GetMarketStatusDefinition, GetTopGainersLosersDefinition, GetGlobalQuoteDefinition, GetTimeSeriesDailyDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for SymbolSearchInput in scripted cases. */
+export const emptySymbolSearchInput: SymbolSearchInput = SymbolSearchInputSchema.parse({
+  "keywords": '',
+});
+/** Go zero value for SymbolMatch in scripted cases. */
+export const emptySymbolMatch: SymbolMatch = SymbolMatchSchema.parse({
+  "symbol": '',
+  "name": '',
+  "region": '',
+});
+/** Go zero value for SymbolSearchOutput in scripted cases. */
+export const emptySymbolSearchOutput: SymbolSearchOutput = SymbolSearchOutputSchema.parse({
+  "matches": [],
+});
+/** Go zero value for CurrencyPairInput in scripted cases. */
+export const emptyCurrencyPairInput: CurrencyPairInput = CurrencyPairInputSchema.parse({
+  "fromCurrency": '',
+  "toCurrency": '',
+});
+/** Go zero value for CurrencyExchangeRateOutput in scripted cases. */
+export const emptyCurrencyExchangeRateOutput: CurrencyExchangeRateOutput = CurrencyExchangeRateOutputSchema.parse({
+  "fromCurrency": '',
+  "toCurrency": '',
+  "rate": '',
+  "lastRefreshed": '',
+});
+/** Go zero value for MarketStatusInput in scripted cases. */
+export const emptyMarketStatusInput: MarketStatusInput = MarketStatusInputSchema.parse({
+});
+/** Go zero value for TradingMarket in scripted cases. */
+export const emptyTradingMarket: TradingMarket = TradingMarketSchema.parse({
+  "marketType": '',
+  "region": '',
+  "primaryExchanges": '',
+  "currentStatus": '',
+});
+/** Go zero value for MarketStatusOutput in scripted cases. */
+export const emptyMarketStatusOutput: MarketStatusOutput = MarketStatusOutputSchema.parse({
+  "markets": [],
+});
+/** Go zero value for MarketMoversInput in scripted cases. */
+export const emptyMarketMoversInput: MarketMoversInput = MarketMoversInputSchema.parse({
+});
+/** Go zero value for MarketMover in scripted cases. */
+export const emptyMarketMover: MarketMover = MarketMoverSchema.parse({
+  "ticker": '',
+  "price": '',
+});
+/** Go zero value for MarketMoversOutput in scripted cases. */
+export const emptyMarketMoversOutput: MarketMoversOutput = MarketMoversOutputSchema.parse({
+  "lastUpdated": '',
+  "topGainers": [],
+  "topLosers": [],
+  "mostActivelyTraded": [],
+});
 /** Go zero value for StockInput in scripted cases. */
 export const emptyStockInput: StockInput = StockInputSchema.parse({
   "symbol": '',
@@ -33,6 +88,80 @@ export const emptyDailySeriesOutput: DailySeriesOutput = DailySeriesOutputSchema
   "symbol": '',
   "days": [],
 });
+
+/** Script the found branch. */
+export function searchSymbolsFound(value: SymbolSearchOutput, failure?: Failure): Case<SymbolSearchOutput> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function searchSymbolsProviderRejected(value: SymbolSearchOutput, failure?: Failure): Case<SymbolSearchOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchSymbolsInvalidResponse(value: SymbolSearchOutput, failure?: Failure): Case<SymbolSearchOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchSymbolsDefect(value: SymbolSearchOutput, failure?: Failure): Case<SymbolSearchOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchSymbols. */
+export function searchSymbolsRetry(failure: Failure, retryAfterMs = 0): Case<SymbolSearchOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for searchSymbols. */
+export function searchSymbolsFoundDefault(): Case<SymbolSearchOutput> {
+  const value = SymbolSearchOutputSchema.parse({"matches":[{"name":"International Business Machines","region":"United States","symbol":"IBM"}]});
+  return branchCase("found", value);
+}
+/** Default searchSymbols scenario. */
+export function searchSymbolsDefault(): Case<SymbolSearchOutput> { return searchSymbolsFoundDefault(); }
+
+/** Script the found branch. */
+export function getCurrencyExchangeRateFound(value: CurrencyExchangeRateOutput, failure?: Failure): Case<CurrencyExchangeRateOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCurrencyExchangeRateNotFound(value: CurrencyExchangeRateOutput, failure?: Failure): Case<CurrencyExchangeRateOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCurrencyExchangeRateProviderRejected(value: CurrencyExchangeRateOutput, failure?: Failure): Case<CurrencyExchangeRateOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCurrencyExchangeRateInvalidResponse(value: CurrencyExchangeRateOutput, failure?: Failure): Case<CurrencyExchangeRateOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCurrencyExchangeRateDefect(value: CurrencyExchangeRateOutput, failure?: Failure): Case<CurrencyExchangeRateOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCurrencyExchangeRate. */
+export function getCurrencyExchangeRateRetry(failure: Failure, retryAfterMs = 0): Case<CurrencyExchangeRateOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCurrencyExchangeRate. */
+export function getCurrencyExchangeRateFoundDefault(): Case<CurrencyExchangeRateOutput> {
+  const value = CurrencyExchangeRateOutputSchema.parse({"fromCurrency":"USD","lastRefreshed":"2026-11-17 04:29:14","rate":"159.17723289","toCurrency":"JPY"});
+  return branchCase("found", value);
+}
+/** Default getCurrencyExchangeRate scenario. */
+export function getCurrencyExchangeRateDefault(): Case<CurrencyExchangeRateOutput> { return getCurrencyExchangeRateFoundDefault(); }
+
+/** Script the found branch. */
+export function getMarketStatusFound(value: MarketStatusOutput, failure?: Failure): Case<MarketStatusOutput> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getMarketStatusProviderRejected(value: MarketStatusOutput, failure?: Failure): Case<MarketStatusOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getMarketStatusInvalidResponse(value: MarketStatusOutput, failure?: Failure): Case<MarketStatusOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getMarketStatusDefect(value: MarketStatusOutput, failure?: Failure): Case<MarketStatusOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getMarketStatus. */
+export function getMarketStatusRetry(failure: Failure, retryAfterMs = 0): Case<MarketStatusOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getMarketStatus. */
+export function getMarketStatusFoundDefault(): Case<MarketStatusOutput> {
+  const value = MarketStatusOutputSchema.parse({"markets":[{"currentStatus":"closed","marketType":"Equity","primaryExchanges":"NYSE","region":"United States"}]});
+  return branchCase("found", value);
+}
+/** Default getMarketStatus scenario. */
+export function getMarketStatusDefault(): Case<MarketStatusOutput> { return getMarketStatusFoundDefault(); }
+
+/** Script the found branch. */
+export function getTopGainersLosersFound(value: MarketMoversOutput, failure?: Failure): Case<MarketMoversOutput> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getTopGainersLosersProviderRejected(value: MarketMoversOutput, failure?: Failure): Case<MarketMoversOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTopGainersLosersInvalidResponse(value: MarketMoversOutput, failure?: Failure): Case<MarketMoversOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTopGainersLosersDefect(value: MarketMoversOutput, failure?: Failure): Case<MarketMoversOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTopGainersLosers. */
+export function getTopGainersLosersRetry(failure: Failure, retryAfterMs = 0): Case<MarketMoversOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTopGainersLosers. */
+export function getTopGainersLosersFoundDefault(): Case<MarketMoversOutput> {
+  const value = MarketMoversOutputSchema.parse({"lastUpdated":"2026-11-16 16:16:00 US/Eastern","mostActivelyTraded":[{"price":"9.11","ticker":"ABC"}],"topGainers":[{"price":"255.25","ticker":"IBM"}],"topLosers":[{"price":"2.15","ticker":"XYZ"}]});
+  return branchCase("found", value);
+}
+/** Default getTopGainersLosers scenario. */
+export function getTopGainersLosersDefault(): Case<MarketMoversOutput> { return getTopGainersLosersFoundDefault(); }
 
 /** Script the found branch. */
 export function getGlobalQuoteFound(value: GlobalQuoteOutput, failure?: Failure): Case<GlobalQuoteOutput> { return branchCase("found", value, failure); }
@@ -76,20 +205,36 @@ export function getTimeSeriesDailyDefault(): Case<DailySeriesOutput> { return ge
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #searchSymbols: MockQuery<SymbolSearchInput, SymbolSearchOutput>;
+  readonly #getCurrencyExchangeRate: MockQuery<CurrencyPairInput, CurrencyExchangeRateOutput>;
+  readonly #getMarketStatus: MockQuery<MarketStatusInput, MarketStatusOutput>;
+  readonly #getTopGainersLosers: MockQuery<MarketMoversInput, MarketMoversOutput>;
   readonly #getGlobalQuote: MockQuery<StockInput, GlobalQuoteOutput>;
   readonly #getTimeSeriesDaily: MockQuery<StockInput, DailySeriesOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#searchSymbols = newQuery<SymbolSearchInput, SymbolSearchOutput>(SearchSymbolsDefinition).default(searchSymbolsDefault());
+    this.#getCurrencyExchangeRate = newQuery<CurrencyPairInput, CurrencyExchangeRateOutput>(GetCurrencyExchangeRateDefinition).default(getCurrencyExchangeRateDefault());
+    this.#getMarketStatus = newQuery<MarketStatusInput, MarketStatusOutput>(GetMarketStatusDefinition).default(getMarketStatusDefault());
+    this.#getTopGainersLosers = newQuery<MarketMoversInput, MarketMoversOutput>(GetTopGainersLosersDefinition).default(getTopGainersLosersDefault());
     this.#getGlobalQuote = newQuery<StockInput, GlobalQuoteOutput>(GetGlobalQuoteDefinition).default(getGlobalQuoteDefault());
     this.#getTimeSeriesDaily = newQuery<StockInput, DailySeriesOutput>(GetTimeSeriesDailyDefinition).default(getTimeSeriesDailyDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  searchSymbols(): MockQuery<SymbolSearchInput, SymbolSearchOutput> { return this.#searchSymbols; }
+  getCurrencyExchangeRate(): MockQuery<CurrencyPairInput, CurrencyExchangeRateOutput> { return this.#getCurrencyExchangeRate; }
+  getMarketStatus(): MockQuery<MarketStatusInput, MarketStatusOutput> { return this.#getMarketStatus; }
+  getTopGainersLosers(): MockQuery<MarketMoversInput, MarketMoversOutput> { return this.#getTopGainersLosers; }
   getGlobalQuote(): MockQuery<StockInput, GlobalQuoteOutput> { return this.#getGlobalQuote; }
   getTimeSeriesDaily(): MockQuery<StockInput, DailySeriesOutput> { return this.#getTimeSeriesDaily; }
   assertNoFailures(): void {
+    this.#searchSymbols.assertNoFailures();
+    this.#getCurrencyExchangeRate.assertNoFailures();
+    this.#getMarketStatus.assertNoFailures();
+    this.#getTopGainersLosers.assertNoFailures();
     this.#getGlobalQuote.assertNoFailures();
     this.#getTimeSeriesDaily.assertNoFailures();
   }

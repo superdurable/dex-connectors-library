@@ -56,17 +56,22 @@ from ._generated.definitions import (
     FOUND as FOUND,
 )
 from ._generated.definitions import (
+    GET_CURRENCY_EXCHANGE_RATE_DEFINITION as GET_CURRENCY_EXCHANGE_RATE_DEFINITION,
+)
+from ._generated.definitions import (
     GET_GLOBAL_QUOTE_DEFINITION as GET_GLOBAL_QUOTE_DEFINITION,
 )
 from ._generated.definitions import (
     GET_GLOBAL_QUOTE_OPERATION_ID as GET_GLOBAL_QUOTE_OPERATION_ID,
 )
+from ._generated.definitions import GET_MARKET_STATUS_DEFINITION as GET_MARKET_STATUS_DEFINITION
 from ._generated.definitions import (
     GET_TIME_SERIES_DAILY_DEFINITION as GET_TIME_SERIES_DAILY_DEFINITION,
 )
 from ._generated.definitions import (
     GET_TIME_SERIES_DAILY_OPERATION_ID as GET_TIME_SERIES_DAILY_OPERATION_ID,
 )
+from ._generated.definitions import GET_TOP_GAINERS_LOSERS_DEFINITION as GET_TOP_GAINERS_LOSERS_DEFINITION
 from ._generated.definitions import (
     INVALID_RESPONSE as INVALID_RESPONSE,
 )
@@ -76,7 +81,30 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     PROVIDER_REJECTED as PROVIDER_REJECTED,
 )
-from .models import DailyPrice, DailySeriesOutput, GlobalQuoteOutput, StockInput
+from ._generated.definitions import SEARCH_SYMBOLS_DEFINITION as SEARCH_SYMBOLS_DEFINITION
+from .market_data import NoDataError as _NoDataError
+from .market_data import (
+    WireObject,
+    decode_currency,
+    decode_markets,
+    decode_matches,
+    decode_movers,
+    reject_nonfinite_number,
+)
+from .models import (
+    CurrencyExchangeRateOutput,
+    CurrencyPairInput,
+    DailyPrice,
+    DailySeriesOutput,
+    GlobalQuoteOutput,
+    MarketMoversInput,
+    MarketMoversOutput,
+    MarketStatusInput,
+    MarketStatusOutput,
+    StockInput,
+    SymbolSearchInput,
+    SymbolSearchOutput,
+)
 
 _DEFAULT_BASE_URL = "https://www.alphavantage.co"
 _DEFAULT_TIMEOUT_SECONDS = 15
@@ -85,8 +113,11 @@ _SYMBOL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,24}")
 _RATE_LIMIT_PHRASES = ("rate limit", "call frequency", "requests per day")
 
 
-class _NoDataError(ValueError):
-    """The response was well formed but held no data for the symbol."""
+_GO_SPACE = (
+    "\t\n\v\f\r \u0085\u00a0\u1680"
+    + "".join(chr(code) for code in range(0x2000, 0x200B))
+    + "\u2028\u2029\u202f\u205f\u3000"
+)
 
 
 Output = TypeVar("Output")
@@ -122,6 +153,22 @@ class Client:
         """Bind the daily series Query to this client."""
         return GetTimeSeriesDailyOperation(self)
 
+    def search_symbols(self) -> "SearchSymbolsOperation":
+        """Find matching ticker symbols by keyword."""
+        return SearchSymbolsOperation(self)
+
+    def get_currency_exchange_rate(self) -> "GetCurrencyExchangeRateOperation":
+        """Read the exchange rate for one currency pair."""
+        return GetCurrencyExchangeRateOperation(self)
+
+    def get_market_status(self) -> "GetMarketStatusOperation":
+        """Read trading venue status, optionally filtered by region."""
+        return GetMarketStatusOperation(self)
+
+    def get_top_gainers_losers(self) -> "GetTopGainersLosersOperation":
+        """Read the US gainers, losers, and most actively traded tickers."""
+        return GetTopGainersLosersOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
@@ -134,6 +181,8 @@ class Client:
         query: dict[str, str],
         empty: Output,
         decode: Callable[[Any], Output],
+        *,
+        has_not_found: bool = True,
     ) -> QueryAttempt[Output]:
         """Send one GET and classify it exactly like the Go invokeJSONQuery helper.
 
@@ -164,7 +213,7 @@ class Client:
                 return _retry(
                     operation, FailureKind.AVAILABILITY, "provider is temporarily unavailable", retry_after
                 )
-            if status == 404:
+            if status == 404 and has_not_found:
                 return _failed(
                     operation, NOT_FOUND, empty, FailureKind.NOT_FOUND, "provider did not find the resource"
                 )
@@ -189,9 +238,19 @@ class Client:
             except ProviderTransportError:
                 return _retry(operation, FailureKind.AVAILABILITY, "provider response was interrupted", 0)
             try:
-                document = json.loads(body)
+                document = json.loads(
+                    body.decode("utf-8", errors="replace"),
+                    object_pairs_hook=WireObject,
+                    parse_constant=reject_nonfinite_number,
+                )
             except (ValueError, UnicodeDecodeError):
-                document = None
+                return _failed(
+                    operation,
+                    INVALID_RESPONSE,
+                    empty,
+                    FailureKind.PROTOCOL,
+                    "provider returned an invalid response",
+                )
             signal = _provider_signal(document)
             if signal is not None:
                 is_rate_limit, message = signal
@@ -274,6 +333,156 @@ class GetTimeSeriesDailyOperation:
             query,
             DailySeriesOutput(),
             lambda document: _decode_daily(document, symbol),
+        )
+
+
+class SearchSymbolsOperation:
+    """Find matching ticker symbols by keyword."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("alphavantage client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated operation contract and retry policy."""
+        return SEARCH_SYMBOLS_DEFINITION
+
+    async def invoke(self, call: Call, input: SymbolSearchInput) -> QueryAttempt[SymbolSearchOutput]:
+        """Validate the requested selection and return the provider outcome."""
+        operation = "searchSymbols"
+        if not isinstance(input, SymbolSearchInput) or not (
+            isinstance(input.keywords, str)
+            and bool(input.keywords.strip(_GO_SPACE))
+            and len(input.keywords.encode()) <= 100
+        ):
+            return _failed(
+                operation,
+                DEFECT,
+                SymbolSearchOutput(),
+                FailureKind.VALIDATION,
+                "keywords must contain 1 to 100 characters",
+            )
+        query = {"function": "SYMBOL_SEARCH", "keywords": input.keywords}
+        return await self.client.invoke_json_query(
+            call, operation, "/query", query, SymbolSearchOutput(), decode_matches, has_not_found=False
+        )
+
+
+class GetCurrencyExchangeRateOperation:
+    """Read the exchange rate for one currency pair."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("alphavantage client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated operation contract and retry policy."""
+        return GET_CURRENCY_EXCHANGE_RATE_DEFINITION
+
+    async def invoke(self, call: Call, input: CurrencyPairInput) -> QueryAttempt[CurrencyExchangeRateOutput]:
+        """Validate the requested selection and return the provider outcome."""
+        operation = "getCurrencyExchangeRate"
+        if not isinstance(input, CurrencyPairInput) or not (
+            all(
+                isinstance(code, str) and re.fullmatch(r"[A-Z]{3}", code)
+                for code in (input.from_currency, input.to_currency)
+            )
+        ):
+            return _failed(
+                operation,
+                DEFECT,
+                CurrencyExchangeRateOutput(),
+                FailureKind.VALIDATION,
+                "currency codes must be three uppercase letters",
+            )
+        query = {
+            "function": "CURRENCY_EXCHANGE_RATE",
+            "from_currency": input.from_currency,
+            "to_currency": input.to_currency,
+        }
+        return await self.client.invoke_json_query(
+            call,
+            operation,
+            "/query",
+            query,
+            CurrencyExchangeRateOutput(),
+            decode_currency,
+            has_not_found=True,
+        )
+
+
+class GetMarketStatusOperation:
+    """Read trading venue status, optionally filtered by region."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("alphavantage client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated operation contract and retry policy."""
+        return GET_MARKET_STATUS_DEFINITION
+
+    async def invoke(self, call: Call, input: MarketStatusInput) -> QueryAttempt[MarketStatusOutput]:
+        """Validate the requested selection and return the provider outcome."""
+        operation = "getMarketStatus"
+        if not isinstance(input, MarketStatusInput) or not (
+            isinstance(input.region, str)
+            and len(input.region.encode()) <= 100
+            and "\r" not in input.region
+            and "\n" not in input.region
+        ):
+            return _failed(
+                operation, DEFECT, MarketStatusOutput(), FailureKind.VALIDATION, "region is invalid"
+            )
+        query = {"function": "MARKET_STATUS"}
+        return await self.client.invoke_json_query(
+            call,
+            operation,
+            "/query",
+            query,
+            MarketStatusOutput(),
+            lambda doc: decode_markets(doc, input.region),
+            has_not_found=False,
+        )
+
+
+class GetTopGainersLosersOperation:
+    """Read the US gainers, losers, and most actively traded tickers."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("alphavantage client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated operation contract and retry policy."""
+        return GET_TOP_GAINERS_LOSERS_DEFINITION
+
+    async def invoke(self, call: Call, input: MarketMoversInput) -> QueryAttempt[MarketMoversOutput]:
+        """Validate the requested selection and return the provider outcome."""
+        operation = "getTopGainersLosers"
+        if not isinstance(input, MarketMoversInput) or not (
+            type(input.limit) is int and 0 <= input.limit <= 20
+        ):
+            return _failed(
+                operation,
+                DEFECT,
+                MarketMoversOutput(),
+                FailureKind.VALIDATION,
+                "limit must be 1 to 20 or zero",
+            )
+        query = {"function": "TOP_GAINERS_LOSERS"}
+        return await self.client.invoke_json_query(
+            call,
+            operation,
+            "/query",
+            query,
+            MarketMoversOutput(),
+            lambda doc: decode_movers(doc, input.limit),
+            has_not_found=False,
         )
 
 

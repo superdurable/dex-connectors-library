@@ -26,7 +26,7 @@ Its [runnable demo](typescript/examples/demo/README.md) uses the same static
 
 `getTimeSeriesDaily` requests `outputsize=compact`, which the provider describes as the latest 100 data points. The output preserves decimal price and volume strings to avoid rounding. An empty quote or series selects `notFound`.
 
-`searchSymbols` accepts a nonblank company name or ticker phrase of at most 100 characters. `getCurrencyExchangeRate` requires three-letter uppercase source and destination codes, such as USD and JPY. `getMarketStatus` accepts an optional exact provider region name; blank returns all regions. `getTopGainersLosers` accepts a limit from 1 to 20 per list; zero returns all provider entries. Alpha Vantage provides market data as read-only API calls, so these operations all use the `safe` retry tier.
+`searchSymbols` accepts a nonblank company name or ticker phrase of at most 100 UTF-8 bytes. `getCurrencyExchangeRate` requires three-letter uppercase source and destination codes, such as USD and JPY. `getMarketStatus` accepts an optional exact provider region name of at most 100 UTF-8 bytes. A blank region returns all regions. `getTopGainersLosers` accepts a limit from 1 to 20 per list; zero returns all provider entries. Alpha Vantage provides market data as read-only API calls, so these operations all use the `safe` retry tier.
 
 ## Authorization
 
@@ -56,8 +56,8 @@ The generated `alphavantagemock` package supplies these consistent defaults:
 - `getMarketStatus`: one US equity venue.
 - `getTopGainersLosers`: one ticker in each US market list.
 
-The Go and TypeScript demos use mock-backed real-Dex integration checks. Provider conformance fixtures replay Go-verified requests, branch outcomes, and retry classifications in TypeScript.
+Python and TypeScript implement all six Queries. Both packages replay the same Go-verified requests, outcomes, and retries. Their four market-data example Flows also run on Dex with a loopback HTTP provider that exercises credential resolution across a retry.
 
 ## Unverified live behavior
 
-A real Alpha Vantage account key, quote freshness, daily-series entitlement, provider quota response variations, and Dex Web connection form have not been verified. The handling of `Note`, `Information`, and `Error Message` JSON bodies is based on observed provider conventions and needs live confirmation.
+The Dex Web form was checked for its masked key field, setup guide, defaults, and market-data operation bindings. A live Alpha Vantage key, quote freshness, daily-series entitlement, and quota responses still require a provider account. The handling of `Note`, `Information`, and `Error Message` JSON bodies is based on observed provider conventions and needs live confirmation.

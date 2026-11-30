@@ -9,6 +9,126 @@ export const ConnectorID = "alphavantage";
 /** Provider identity for named connections. */
 export const ProviderID = "alphavantage";
 
+/** Branch IDs for searchSymbols. */
+export const SearchSymbolsBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Alpha Vantage returned matching symbols, possibly empty. */
+export const SearchSymbolsBranchFound = SearchSymbolsBranch.Found;
+/** The provider conclusively rejected the search. */
+export const SearchSymbolsBranchProviderRejected = SearchSymbolsBranch.ProviderRejected;
+/** The provider returned malformed or oversized data. */
+export const SearchSymbolsBranchInvalidResponse = SearchSymbolsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const SearchSymbolsBranchDefect = SearchSymbolsBranch.Defect;
+/** Manifest definition for searchSymbols. */
+export const SearchSymbolsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchSymbols" },
+  branches: [
+    { id: "found", description: "Alpha Vantage returned matching symbols, possibly empty." },
+    { id: "providerRejected", description: "The provider conclusively rejected the search.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchSymbols. */
+export const SearchSymbolsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCurrencyExchangeRate. */
+export const GetCurrencyExchangeRateBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Alpha Vantage returned an exchange rate. */
+export const GetCurrencyExchangeRateBranchFound = GetCurrencyExchangeRateBranch.Found;
+/** No exchange rate exists for the currency pair. */
+export const GetCurrencyExchangeRateBranchNotFound = GetCurrencyExchangeRateBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const GetCurrencyExchangeRateBranchProviderRejected = GetCurrencyExchangeRateBranch.ProviderRejected;
+/** The provider returned malformed or oversized data. */
+export const GetCurrencyExchangeRateBranchInvalidResponse = GetCurrencyExchangeRateBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetCurrencyExchangeRateBranchDefect = GetCurrencyExchangeRateBranch.Defect;
+/** Manifest definition for getCurrencyExchangeRate. */
+export const GetCurrencyExchangeRateDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCurrencyExchangeRate" },
+  branches: [
+    { id: "found", description: "Alpha Vantage returned an exchange rate." },
+    { id: "notFound", description: "No exchange rate exists for the currency pair.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCurrencyExchangeRate. */
+export const GetCurrencyExchangeRateMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getMarketStatus. */
+export const GetMarketStatusBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Alpha Vantage returned trading venue statuses. */
+export const GetMarketStatusBranchFound = GetMarketStatusBranch.Found;
+/** The provider conclusively rejected the request. */
+export const GetMarketStatusBranchProviderRejected = GetMarketStatusBranch.ProviderRejected;
+/** The provider returned malformed or oversized data. */
+export const GetMarketStatusBranchInvalidResponse = GetMarketStatusBranch.InvalidResponse;
+/** Connection credentials are invalid. */
+export const GetMarketStatusBranchDefect = GetMarketStatusBranch.Defect;
+/** Manifest definition for getMarketStatus. */
+export const GetMarketStatusDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getMarketStatus" },
+  branches: [
+    { id: "found", description: "Alpha Vantage returned trading venue statuses." },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getMarketStatus. */
+export const GetMarketStatusMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTopGainersLosers. */
+export const GetTopGainersLosersBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Alpha Vantage returned market mover lists. */
+export const GetTopGainersLosersBranchFound = GetTopGainersLosersBranch.Found;
+/** The provider conclusively rejected the request. */
+export const GetTopGainersLosersBranchProviderRejected = GetTopGainersLosersBranch.ProviderRejected;
+/** The provider returned malformed or oversized data. */
+export const GetTopGainersLosersBranchInvalidResponse = GetTopGainersLosersBranch.InvalidResponse;
+/** Connection credentials are invalid. */
+export const GetTopGainersLosersBranchDefect = GetTopGainersLosersBranch.Defect;
+/** Manifest definition for getTopGainersLosers. */
+export const GetTopGainersLosersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTopGainersLosers" },
+  branches: [
+    { id: "found", description: "Alpha Vantage returned market mover lists." },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTopGainersLosers. */
+export const GetTopGainersLosersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getGlobalQuote. */
 export const GetGlobalQuoteBranch = {
   Found: "found",

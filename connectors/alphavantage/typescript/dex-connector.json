@@ -4,9 +4,209 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-alphavantage",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newSearchSymbolsStep",
+      "kind": "query",
+      "operationId": "searchSymbols",
+      "inputType": "SymbolSearchInput",
+      "description": "Find stock, ETF, and fund symbols matching keywords.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SymbolSearchInput supplies company or ticker keywords to search.",
+        "properties": {
+          "keywords": {
+            "description": "Keywords is a nonblank company name or partial ticker.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keywords"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCurrencyExchangeRateStep",
+      "kind": "query",
+      "operationId": "getCurrencyExchangeRate",
+      "inputType": "CurrencyPairInput",
+      "description": "Read the latest exchange rate for a fiat or crypto currency pair.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CurrencyPairInput identifies a fiat or crypto currency pair.",
+        "properties": {
+          "fromCurrency": {
+            "description": "FromCurrency is the three-letter source currency code.",
+            "type": "string"
+          },
+          "toCurrency": {
+            "description": "ToCurrency is the three-letter destination currency code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromCurrency",
+          "toCurrency"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetMarketStatusStep",
+      "kind": "query",
+      "operationId": "getMarketStatus",
+      "inputType": "MarketStatusInput",
+      "description": "Read the open or closed state of major global trading venues.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "MarketStatusInput optionally filters global trading venues by region.",
+        "properties": {
+          "region": {
+            "description": "Region is an exact provider region name; blank returns all venues.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTopGainersLosersStep",
+      "kind": "query",
+      "operationId": "getTopGainersLosers",
+      "inputType": "MarketMoversInput",
+      "description": "Read US top gainers, top losers, and most actively traded tickers.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "MarketMoversInput optionally limits each returned ticker list.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the number of tickers per list, 1 to 20; zero returns all provider entries.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
     {
       "name": "newGetGlobalQuoteStep",
       "kind": "query",
