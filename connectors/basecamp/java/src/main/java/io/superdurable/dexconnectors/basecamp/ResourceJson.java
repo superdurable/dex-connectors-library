@@ -40,6 +40,7 @@ final class ResourceJson {
                 "assignees",
                 "completion_subscribers"),
         IDENTITY("id"),
+        ENROLLMENT("id", "name", "status", "email_address"),
         PERSON("id", "name", "email_address"),
         TODO_LIST("id", "title", "description"),
         MESSAGE("id", "title", "content", "status"),
@@ -65,6 +66,23 @@ final class ResourceJson {
 
     static Todo todo(byte[] body, String expected) throws IOException {
         return todo(single(body, Shape.TODO_DETAILS), expected);
+    }
+
+    static EnrollmentResult enrollment(byte[] body, String name) throws IOException {
+        List<EnrollmentResult> rows =
+                page(
+                        body,
+                        Shape.ENROLLMENT,
+                        (row, unused) -> {
+                            Person value = person(row, "");
+                            String status = row.path("status").asText();
+                            if (!value.name.equals(name)
+                                    || !(status.equals("created") || status.equals("existing")))
+                                throw invalid();
+                            return new EnrollmentResult(value, status);
+                        });
+        if (rows.size() != 1) throw invalid();
+        return rows.get(0);
     }
 
     static List<Person> listPeople(byte[] body) throws IOException {

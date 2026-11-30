@@ -521,6 +521,218 @@ public final class ResourceActions {
                 });
     }
 
+    /** Bind createProject with a persisted limit on possibly repeated sends. */
+    public Mutation<CreateProjectInput, Project> createProject() {
+        return new LimitedCreation<>(
+                client,
+                "createProject",
+                "created",
+                () -> new Project("", "", "", "", ""),
+                input -> {
+                    String path = "/" + id(input.accountId) + "/projects.json";
+                    ObjectNode payload = JsonNodeFactory.instance.objectNode();
+                    validateText(input.name, input.description, 10000);
+                    payload.put("name", input.name);
+                    if (!input.description.isEmpty()) payload.put("description", input.description);
+                    return confirmed(
+                            path,
+                            payload,
+                            reply -> {
+                                Project value = ResourceJson.project(reply, "");
+                                if (!value.name.equals(input.name))
+                                    throw new IOException("Basecamp did not confirm creation");
+                                return value;
+                            });
+                });
+    }
+
+    /** Bind createTodoList with a persisted limit on possibly repeated sends. */
+    public Mutation<CreateTodoListInput, TodoList> createTodoList() {
+        return new LimitedCreation<>(
+                client,
+                "createTodoList",
+                "created",
+                () -> new TodoList("", "", ""),
+                input -> {
+                    String path =
+                            "/"
+                                    + id(input.accountId)
+                                    + "/todosets/"
+                                    + id(input.todoSetId)
+                                    + "/todolists.json";
+                    ObjectNode payload = JsonNodeFactory.instance.objectNode();
+                    validateText(input.name, input.description, 10000);
+                    payload.put("name", input.name);
+                    if (!input.description.isEmpty()) payload.put("description", input.description);
+                    return confirmed(
+                            path,
+                            payload,
+                            reply -> {
+                                TodoList value = ResourceJson.todoList(reply, "");
+                                if (!value.name.equals(input.name))
+                                    throw new IOException("Basecamp did not confirm creation");
+                                return value;
+                            });
+                });
+    }
+
+    /** Bind createTodo with a persisted limit on possibly repeated sends. */
+    public Mutation<CreateTodoInput, Todo> createTodo() {
+        return new LimitedCreation<>(
+                client,
+                "createTodo",
+                "created",
+                () ->
+                        new Todo(
+                                "",
+                                "",
+                                false,
+                                "",
+                                "",
+                                "",
+                                Collections.emptyList(),
+                                Collections.emptyList()),
+                input -> {
+                    String path =
+                            "/"
+                                    + id(input.accountId)
+                                    + "/todolists/"
+                                    + id(input.todoListId)
+                                    + "/todos.json";
+                    ObjectNode payload = JsonNodeFactory.instance.objectNode();
+                    validateText(input.content, input.description, 10000);
+                    payload.put("content", input.content);
+                    if (!input.description.isEmpty()) payload.put("description", input.description);
+                    putDate(payload, "due_on", input.dueOn);
+                    putDate(payload, "starts_on", input.startsOn);
+                    putPeople(
+                            payload,
+                            "assignee_ids",
+                            input.assigneeIds == null
+                                    ? Collections.emptyList()
+                                    : input.assigneeIds);
+                    putPeople(
+                            payload,
+                            "completion_subscriber_ids",
+                            input.completionSubscriberIds == null
+                                    ? Collections.emptyList()
+                                    : input.completionSubscriberIds);
+
+                    return confirmed(
+                            path,
+                            payload,
+                            reply -> {
+                                Todo value = ResourceJson.todo(reply, "");
+                                if (!value.content.equals(input.content))
+                                    throw new IOException("Basecamp did not confirm creation");
+                                return value;
+                            });
+                });
+    }
+
+    /** Bind createMessage with a persisted limit on possibly repeated sends. */
+    public Mutation<CreateMessageInput, Message> createMessage() {
+        return new LimitedCreation<>(
+                client,
+                "createMessage",
+                "created",
+                () -> new Message("", "", "", ""),
+                input -> {
+                    String path =
+                            "/"
+                                    + id(input.accountId)
+                                    + "/message_boards/"
+                                    + id(input.messageBoardId)
+                                    + "/messages.json";
+                    ObjectNode payload = JsonNodeFactory.instance.objectNode();
+                    validateText(input.subject, input.content, 100000);
+                    payload.put("subject", input.subject);
+                    if (!input.content.isEmpty()) payload.put("content", input.content);
+                    payload.put("status", input.publish ? "active" : "drafted");
+                    if (input.subscriberIds != null)
+                        putPeople(payload, "subscriptions", input.subscriberIds);
+                    return confirmed(
+                            path,
+                            payload,
+                            reply -> {
+                                Message value = ResourceJson.message(reply, "");
+                                if (!value.subject.equals(input.subject)
+                                        || !value.status.equals(
+                                                input.publish ? "active" : "drafted"))
+                                    throw new IOException("Basecamp did not confirm creation");
+                                return value;
+                            });
+                });
+    }
+
+    /** Bind createScheduleEntry with a persisted limit on possibly repeated sends. */
+    public Mutation<CreateScheduleEntryInput, ScheduleEntry> createScheduleEntry() {
+        return new LimitedCreation<>(
+                client,
+                "createScheduleEntry",
+                "created",
+                () -> new ScheduleEntry("", "", "", "", "", false, ""),
+                input -> {
+                    String path =
+                            "/"
+                                    + id(input.accountId)
+                                    + "/schedules/"
+                                    + id(input.scheduleId)
+                                    + "/entries.json";
+                    ObjectNode payload = JsonNodeFactory.instance.objectNode();
+                    validateText(input.summary, input.description, 100000);
+                    payload.put("summary", input.summary);
+                    if (!input.description.isEmpty()) payload.put("description", input.description);
+                    if (instant(input.endsAt, input.allDay)
+                            .isBefore(instant(input.startsAt, input.allDay)))
+                        throw new IllegalArgumentException("Invalid calendar interval");
+                    payload.put("starts_at", input.startsAt)
+                            .put("ends_at", input.endsAt)
+                            .put("all_day", input.allDay)
+                            .put("status", input.draft ? "drafted" : "active");
+                    if (input.participantIds != null)
+                        putPeople(payload, "participant_ids", input.participantIds);
+                    return confirmed(
+                            path,
+                            payload,
+                            reply -> {
+                                ScheduleEntry value = ResourceJson.scheduleEntry(reply, "");
+                                if (!value.summary.equals(input.summary))
+                                    throw new IOException("Basecamp did not confirm creation");
+                                return value;
+                            });
+                });
+    }
+
+    /** Bind enrollPerson with a persisted limit on possibly repeated sends. */
+    public Mutation<EnrollPersonInput, EnrollmentResult> enrollPerson() {
+        return new LimitedCreation<>(
+                client,
+                "enrollPerson",
+                "enrolled",
+                () -> new EnrollmentResult(new Person("", "", ""), ""),
+                input -> {
+                    String path = "/" + id(input.accountId) + "/account/enrollments/people.json";
+                    ObjectNode payload = JsonNodeFactory.instance.objectNode();
+                    validateText(input.name, "", 0);
+                    if (!EnrollmentAddress.isValid(input.emailAddress))
+                        throw new IllegalArgumentException("Invalid enrollment address");
+                    payload.putArray("people")
+                            .addObject()
+                            .put("name", input.name)
+                            .put("email_address", input.emailAddress);
+                    if (input.projectIds != null && !input.projectIds.isEmpty())
+                        putPeople(payload, "project_ids", input.projectIds);
+                    if (input.notify != null) payload.put("notify", input.notify.booleanValue());
+                    return confirmed(
+                            path,
+                            payload,
+                            reply -> {
+                                return ResourceJson.enrollment(reply, input.name);
+                            });
+                });
+    }
+
     private static void validateText(String title, String description, int maximumDetailBytes) {
         if (title.matches("(?U)\\s*")
                 || title.getBytes(StandardCharsets.UTF_8).length > 512
@@ -549,7 +761,7 @@ public final class ResourceActions {
         for (String person : people) ids.add(Long.parseLong(id(person)));
     }
 
-    private static final class Change<O> {
+    static final class Change<O> {
         final String path;
         final ObjectNode payload;
         final O value;

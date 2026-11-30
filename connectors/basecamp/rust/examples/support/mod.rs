@@ -40,6 +40,17 @@ pub fn run_flow<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     new_flow: impl Fn() -> Result<F, ValidationError>,
     input: F::StartInput,
 ) -> Result<O, Box<dyn Error>> {
+    let result = run_flow_result(new_flow, input)?;
+    if result.status() != FlowStatus::Completed {
+        return Err("Basecamp Flow did not complete".into());
+    }
+    Ok(result.single_output::<O>()?)
+}
+#[cfg(test)]
+pub fn run_flow_result<F: Flow + 'static>(
+    new_flow: impl Fn() -> Result<F, ValidationError>,
+    input: F::StartInput,
+) -> Result<dex_connectors_sdk::dex_sdk::FlowResult, Box<dyn Error>> {
     let registry = Registry::new().register(new_flow()?)?;
     let directory = tempfile::tempdir()?;
     let cache = Arc::new(BlobCache::open(BlobCacheConfig::new(
@@ -61,7 +72,7 @@ pub fn run_flow<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     )?;
     let running_worker = worker.clone();
     let thread = std::thread::spawn(move || running_worker.start());
-    let verification = (|| -> Result<O, Box<dyn Error>> {
+    let verification = (|| -> Result<dex_connectors_sdk::dex_sdk::FlowResult, Box<dyn Error>> {
         tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()?
@@ -76,10 +87,7 @@ pub fn run_flow<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
         );
         client.start_flow(&flow, &flow_id, input)?;
         let result = client.wait_for_flow_with_timeout(&flow_id, Duration::from_secs(30))?;
-        if result.status() != FlowStatus::Completed {
-            return Err("Basecamp Flow did not complete".into());
-        }
-        Ok(result.single_output::<O>()?)
+        Ok(result)
     })();
     worker.stop();
     thread.join().expect("Worker thread")?;

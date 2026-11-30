@@ -14,6 +14,7 @@ enum Shape {
     Todo,
     TodoDetails,
     Person,
+    Enrollment,
     TodoList,
     Message,
     ScheduleEntry,
@@ -85,7 +86,7 @@ impl Record {
                 }
                 _ if raw == "null" => {}
                 ("id", _) => self.id = serde_json::from_str(raw).ok()?,
-                ("name", Project | ProjectDetails | Tool | Person) => {
+                ("name", Project | ProjectDetails | Tool | Person | Enrollment) => {
                     self.name = serde_json::from_str(raw).ok()?
                 }
                 ("title", TodoList | Message) => self.title = serde_json::from_str(raw).ok()?,
@@ -100,8 +101,10 @@ impl Record {
                 }
                 ("due_on", TodoDetails) => self.due_on = serde_json::from_str(raw).ok()?,
                 ("starts_on", TodoDetails) => self.starts_on = serde_json::from_str(raw).ok()?,
-                ("email_address", Person) => self.email_address = serde_json::from_str(raw).ok()?,
-                ("status", Message | ScheduleEntry) => {
+                ("email_address", Person | Enrollment) => {
+                    self.email_address = serde_json::from_str(raw).ok()?
+                }
+                ("status", Message | ScheduleEntry | Enrollment) => {
                     self.status = serde_json::from_str(raw).ok()?
                 }
                 ("summary", ScheduleEntry) => self.summary = serde_json::from_str(raw).ok()?,
@@ -345,4 +348,21 @@ pub(super) fn list_schedule_entries(body: &[u8]) -> Option<ScheduleEntriesPage> 
 }
 pub(super) fn get_schedule_entry(body: &[u8], expected: &str) -> Option<ScheduleEntry> {
     single(body, Shape::ScheduleEntry, expected, Record::schedule_entry)
+}
+
+pub(super) fn enrollment(body: &[u8], name: &str) -> Option<EnrollmentResult> {
+    let mut rows = page(body, Shape::Enrollment, |record, _| {
+        if !matches!(record.status.as_str(), "created" | "existing") {
+            return None;
+        }
+        let status = record.status.clone();
+        Some(EnrollmentResult {
+            person: record.person("")?,
+            status,
+        })
+    })?;
+    if rows.len() != 1 {
+        return None;
+    }
+    rows.pop().filter(|row| row.person.name == name)
 }

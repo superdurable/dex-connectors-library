@@ -83,6 +83,258 @@
       "heartbeatTimeout": 0
     }
   },
+  "createMessage": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Creation cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "createMessage"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createProject": {
+    "branches": [
+      {
+        "description": "Basecamp created the project.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Basecamp conclusively rejected creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Project input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "The outcome cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "createProject"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createScheduleEntry": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Creation cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "createScheduleEntry"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createTodo": {
+    "branches": [
+      {
+        "description": "Basecamp applied the request.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Creation cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "createTodo"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createTodoList": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Creation cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "createTodoList"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "enrollPerson": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "enrolled",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Enrollment cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "enrollPerson"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "getMessage": {
     "branches": [
       {

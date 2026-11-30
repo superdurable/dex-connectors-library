@@ -96,21 +96,51 @@ public final class MutationScenarios {
                 assertEquals(expected.get("exchangeCount").asInt(), attempted.getAsInt());
             assertEquals(expected.has("heartbeat"), attempt.written != null);
             if (attempt.written != null) {
-                JsonNode entries = attempt.written.required("singleDispatchMarkers");
-                assertEquals(1, entries.size());
-                com.fasterxml.jackson.databind.node.ObjectNode marker =
-                        entries.required(original.getId().value()).deepCopy();
-                JsonNode expectedMarker = expected.required("heartbeat");
-                if (!expectedMarker.has("sendCount") && marker.has("sendCount")) {
-                    int implicitCount =
-                            expectedMarker.required("attempt").asInt()
-                                    - ("claimed".equals(expectedMarker.required("state").asText())
-                                            ? 0
-                                            : 1);
-                    assertEquals(implicitCount, marker.remove("sendCount").intValue());
+                JsonNode recorded = expected.required("heartbeat");
+                String callId = original.getId().value();
+                if (recorded.has("singleDispatchMarkers")) {
+                    assertEquals(recorded, attempt.written);
+                } else {
+                    JsonNode entries = attempt.written.required("singleDispatchMarkers");
+                    assertEquals(1, entries.size());
+                    com.fasterxml.jackson.databind.node.ObjectNode marker =
+                            entries.required(callId).deepCopy();
+                    if (!recorded.has("sendCount")) {
+                        JsonNode previousMarker =
+                                prior != null && prior.has("singleDispatchMarkers")
+                                        ? prior.path("singleDispatchMarkers").path(callId)
+                                        : prior;
+                        int priorSends = attempt.attempt - 1;
+                        if (previousMarker != null
+                                && callId.equals(previousMarker.path("callId").asText())) {
+                            int lastAttempt = previousMarker.required("attempt").asInt();
+                            int legacyCount =
+                                    lastAttempt
+                                            - ("claimed"
+                                                            .equals(
+                                                                    previousMarker
+                                                                            .path("state")
+                                                                            .asText())
+                                                    ? 0
+                                                    : 1);
+                            priorSends =
+                                    previousMarker.path("sendCount").asInt(legacyCount)
+                                            + attempt.attempt
+                                            - 1
+                                            - lastAttempt;
+                        }
+                        int count =
+                                priorSends
+                                        + ("claimed".equals(recorded.required("state").asText())
+                                                ? 1
+                                                : 0);
+                        assertEquals(
+                                count, marker.remove("sendCount").intValue(), "possible sends");
+                    }
+                    assertEquals(recorded, marker);
                 }
-                assertEquals(expectedMarker, marker);
-                prior = attempt.written;
+                // The next attempt resumes from the format persisted by the recorded Go worker.
+                prior = recorded;
             }
         }
         assertEquals(

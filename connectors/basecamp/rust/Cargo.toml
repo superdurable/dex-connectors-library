@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.97"
 license = "MIT"
-description = "Basecamp account and resource queries for Dex Flows"
+description = "Basecamp account queries, resource management, and invitations for Dex Flows"
 repository = "https://github.com/superdurable/dex-connectors-library"
 
 [dependencies]

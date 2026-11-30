@@ -894,4 +894,260 @@ public final class ResourceModels {
             this.access = access == null ? "" : access;
         }
     }
+
+    /** CreateProjectInput supplies the account, project name, and description. */
+    public static final class CreateProjectInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** Name is the non-blank project name. */
+        public final String name;
+
+        /** Description is optional project context. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public final String description;
+
+        /** Construct the CreateProjectInput wire value. */
+        @JsonCreator
+        public CreateProjectInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("name") String name,
+                @JsonProperty("description") String description) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.name = name == null ? "" : name;
+            this.description = description == null ? "" : description;
+        }
+    }
+
+    /** CreateTodoListInput supplies a to-do set and initial title. */
+    public static final class CreateTodoListInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** TodoSetID comes from getProject. */
+        public final String todoSetId;
+
+        /** Name is the non-blank list title. */
+        public final String name;
+
+        /** Description is optional rich text. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public final String description;
+
+        /** Construct the CreateTodoListInput wire value. */
+        @JsonCreator
+        public CreateTodoListInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("todoSetId") String todoSetId,
+                @JsonProperty("name") String name,
+                @JsonProperty("description") String description) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.todoSetId = todoSetId == null ? "" : todoSetId;
+            this.name = name == null ? "" : name;
+            this.description = description == null ? "" : description;
+        }
+    }
+
+    /** CreateTodoInput supplies a to-do list and its initial fields. */
+    public static final class CreateTodoInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** TodoListID comes from the project's to-do set. */
+        public final String todoListId;
+
+        /** Content is a non-blank to-do title. */
+        public final String content;
+
+        /** Description is optional rich text. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public final String description;
+
+        /** DueOn is an optional YYYY-MM-DD due date. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public final String dueOn;
+
+        /** StartsOn is an optional YYYY-MM-DD start date. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public final String startsOn;
+
+        /** AssigneeIDs are Basecamp person IDs. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public final List<String> assigneeIds;
+
+        /** CompletionSubscriberIDs are people notified on completion. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public final List<String> completionSubscriberIds;
+
+        /** Construct the CreateTodoInput wire value. */
+        @JsonCreator
+        public CreateTodoInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("todoListId") String todoListId,
+                @JsonProperty("content") String content,
+                @JsonProperty("description") String description,
+                @JsonProperty("dueOn") String dueOn,
+                @JsonProperty("startsOn") String startsOn,
+                @JsonProperty("assigneeIds") List<String> assigneeIds,
+                @JsonProperty("completionSubscriberIds") List<String> completionSubscriberIds) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.todoListId = todoListId == null ? "" : todoListId;
+            this.content = content == null ? "" : content;
+            this.description = description == null ? "" : description;
+            this.dueOn = dueOn == null ? "" : dueOn;
+            this.startsOn = startsOn == null ? "" : startsOn;
+            this.assigneeIds = assigneeIds;
+            this.completionSubscriberIds = completionSubscriberIds;
+        }
+    }
+
+    /** CreateMessageInput supplies a message board and initial content. */
+    public static final class CreateMessageInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** MessageBoardID comes from getProject. */
+        public final String messageBoardId;
+
+        /** Subject is a non-blank title. */
+        public final String subject;
+
+        /** Content is optional rich text. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public final String content;
+
+        /** Publish posts immediately when true; false saves a draft without notifying. */
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+        public final boolean publish;
+
+        /** SubscriberIDs are notified on publication; nil uses Basecamp's all-project default. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public final List<String> subscriberIds;
+
+        /** Construct the CreateMessageInput wire value. */
+        @JsonCreator
+        public CreateMessageInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("messageBoardId") String messageBoardId,
+                @JsonProperty("subject") String subject,
+                @JsonProperty("content") String content,
+                @JsonProperty("publish") boolean publish,
+                @JsonProperty("subscriberIds") List<String> subscriberIds) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.messageBoardId = messageBoardId == null ? "" : messageBoardId;
+            this.subject = subject == null ? "" : subject;
+            this.content = content == null ? "" : content;
+            this.publish = publish;
+            this.subscriberIds = subscriberIds;
+        }
+    }
+
+    /** CreateScheduleEntryInput supplies a calendar and interval. */
+    public static final class CreateScheduleEntryInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** ScheduleID comes from getProject. */
+        public final String scheduleId;
+
+        /** Summary is the non-blank entry title. */
+        public final String summary;
+
+        /** Description is optional rich text. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public final String description;
+
+        /** StartsAt is RFC3339, or YYYY-MM-DD when AllDay is true. */
+        public final String startsAt;
+
+        /** EndsAt is RFC3339, or YYYY-MM-DD when AllDay is true. */
+        public final String endsAt;
+
+        /** AllDay treats StartsAt and EndsAt as calendar dates. */
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+        public final boolean allDay;
+
+        /** Draft creates without publishing when true. */
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+        public final boolean draft;
+
+        /** ParticipantIDs are Basecamp person IDs. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public final List<String> participantIds;
+
+        /** Construct the CreateScheduleEntryInput wire value. */
+        @JsonCreator
+        public CreateScheduleEntryInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("scheduleId") String scheduleId,
+                @JsonProperty("summary") String summary,
+                @JsonProperty("description") String description,
+                @JsonProperty("startsAt") String startsAt,
+                @JsonProperty("endsAt") String endsAt,
+                @JsonProperty("allDay") boolean allDay,
+                @JsonProperty("draft") boolean draft,
+                @JsonProperty("participantIds") List<String> participantIds) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.scheduleId = scheduleId == null ? "" : scheduleId;
+            this.summary = summary == null ? "" : summary;
+            this.description = description == null ? "" : description;
+            this.startsAt = startsAt == null ? "" : startsAt;
+            this.endsAt = endsAt == null ? "" : endsAt;
+            this.allDay = allDay;
+            this.draft = draft;
+            this.participantIds = participantIds;
+        }
+    }
+
+    /** EnrollPersonInput invites or re-enrolls a person by email. */
+    public static final class EnrollPersonInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** Name is the person's non-blank display name. */
+        public final String name;
+
+        /** EmailAddress is a deliverable email address; it is not a credential. */
+        public final String emailAddress;
+
+        /** ProjectIDs optionally grant visible projects during enrollment. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public final List<String> projectIds;
+
+        /** Notify controls invitation email; nil uses Basecamp's true default. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public final Boolean notify;
+
+        /** Construct the EnrollPersonInput wire value. */
+        @JsonCreator
+        public EnrollPersonInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("name") String name,
+                @JsonProperty("emailAddress") String emailAddress,
+                @JsonProperty("projectIds") List<String> projectIds,
+                @JsonProperty("notify") Boolean notify) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.name = name == null ? "" : name;
+            this.emailAddress = emailAddress == null ? "" : emailAddress;
+            this.projectIds = projectIds;
+            this.notify = notify;
+        }
+    }
+
+    /** EnrollmentResult identifies the enrolled person and provider disposition. */
+    public static final class EnrollmentResult {
+        /** Person is the enrolled or existing account person. */
+        public final Person person;
+
+        /** Status is created or existing. */
+        public final String status;
+
+        /** Construct the EnrollmentResult wire value. */
+        @JsonCreator
+        public EnrollmentResult(
+                @JsonProperty("person") Person person, @JsonProperty("status") String status) {
+            this.person = person;
+            this.status = status == null ? "" : status;
+        }
+    }
 }

@@ -249,6 +249,12 @@ fn replay_go_writes() {
             "revokeProjectAccess" => check_mutation(&scenario, actions.revoke_project_access()),
             "updateTodo" => check_mutation(&scenario, actions.update_todo()),
             "updateScheduleEntry" => check_mutation(&scenario, actions.update_schedule_entry()),
+            "createProject" => check_mutation(&scenario, actions.create_project()),
+            "createTodoList" => check_mutation(&scenario, actions.create_todo_list()),
+            "createTodo" => check_mutation(&scenario, actions.create_todo()),
+            "createMessage" => check_mutation(&scenario, actions.create_message()),
+            "createScheduleEntry" => check_mutation(&scenario, actions.create_schedule_entry()),
+            "enrollPerson" => check_mutation(&scenario, actions.enroll_person()),
             other => panic!("unhandled mutation {other}"),
         }
     });

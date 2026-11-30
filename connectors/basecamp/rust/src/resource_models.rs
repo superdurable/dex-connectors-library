@@ -476,3 +476,135 @@ pub struct ProjectPersonAccessResult {
     /// Access is granted or revoked.
     pub access: String,
 }
+
+/// CreateProjectInput supplies the account, project name, and description.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateProjectInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// Name is the non-blank project name.
+    pub name: String,
+    /// Description is optional project context.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub description: String,
+}
+
+/// CreateTodoListInput supplies a to-do set and initial title.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateTodoListInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// TodoSetID comes from getProject.
+    pub todo_set_id: String,
+    /// Name is the non-blank list title.
+    pub name: String,
+    /// Description is optional rich text.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub description: String,
+}
+
+/// CreateTodoInput supplies a to-do list and its initial fields.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateTodoInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// TodoListID comes from the project's to-do set.
+    pub todo_list_id: String,
+    /// Content is a non-blank to-do title.
+    pub content: String,
+    /// Description is optional rich text.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// DueOn is an optional YYYY-MM-DD due date.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub due_on: String,
+    /// StartsOn is an optional YYYY-MM-DD start date.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub starts_on: String,
+    /// AssigneeIDs are Basecamp person IDs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub assignee_ids: Option<Vec<String>>,
+    /// CompletionSubscriberIDs are people notified on completion.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub completion_subscriber_ids: Option<Vec<String>>,
+}
+
+/// CreateMessageInput supplies a message board and initial content.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateMessageInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// MessageBoardID comes from getProject.
+    pub message_board_id: String,
+    /// Subject is a non-blank title.
+    pub subject: String,
+    /// Content is optional rich text.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub content: String,
+    /// Publish posts immediately when true; false saves a draft without notifying.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub publish: bool,
+    /// SubscriberIDs are notified on publication; nil uses Basecamp's all-project default.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subscriber_ids: Option<Vec<String>>,
+}
+
+/// CreateScheduleEntryInput supplies a calendar and interval.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateScheduleEntryInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// ScheduleID comes from getProject.
+    pub schedule_id: String,
+    /// Summary is the non-blank entry title.
+    pub summary: String,
+    /// Description is optional rich text.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// StartsAt is RFC3339, or YYYY-MM-DD when AllDay is true.
+    pub starts_at: String,
+    /// EndsAt is RFC3339, or YYYY-MM-DD when AllDay is true.
+    pub ends_at: String,
+    /// AllDay treats StartsAt and EndsAt as calendar dates.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub all_day: bool,
+    /// Draft creates without publishing when true.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub draft: bool,
+    /// ParticipantIDs are Basecamp person IDs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub participant_ids: Option<Vec<String>>,
+}
+
+/// EnrollPersonInput invites or re-enrolls a person by email.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct EnrollPersonInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// Name is the person's non-blank display name.
+    pub name: String,
+    /// EmailAddress is a deliverable email address; it is not a credential.
+    pub email_address: String,
+    /// ProjectIDs optionally grant visible projects during enrollment.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_ids: Option<Vec<String>>,
+    /// Notify controls invitation email; nil uses Basecamp's true default.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notify: Option<bool>,
+}
+
+/// EnrollmentResult identifies the enrolled person and provider disposition.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct EnrollmentResult {
+    /// Person is the enrolled or existing account person.
+    pub person: Person,
+    /// Status is created or existing.
+    pub status: String,
+}

@@ -3,6 +3,30 @@
 use dex_connectors_sdk as sdk;
 use std::time::Duration;
 
+pub struct CreateProject;
+
+impl CreateProject {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"createProject"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Basecamp created the project.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp conclusively rejected creation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Project input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The outcome cannot be confirmed after the send cap.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdateProject;
 
 impl UpdateProject {
@@ -190,6 +214,30 @@ impl GetScheduleEntry {
     }
 }
 
+pub struct CreateScheduleEntry;
+
+impl CreateScheduleEntry {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"createScheduleEntry"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Creation cannot be confirmed after the send cap.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdateScheduleEntry;
 
 impl UpdateScheduleEntry {
@@ -280,6 +328,30 @@ impl GetMessage {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct CreateMessage;
+
+impl CreateMessage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"createMessage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Creation cannot be confirmed after the send cap.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }
@@ -521,6 +593,30 @@ impl RevokeProjectAccess {
     }
 }
 
+pub struct EnrollPerson;
+
+impl EnrollPerson {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"enrollPerson"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"enrolled", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Enrollment cannot be confirmed after the send cap.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct ListTodoLists;
 
 impl ListTodoLists {
@@ -562,6 +658,30 @@ impl GetTodoList {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct CreateTodoList;
+
+impl CreateTodoList {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"createTodoList"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Creation cannot be confirmed after the send cap.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }
@@ -635,6 +755,30 @@ impl TrashTodoList {
             },
             repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
             max_sends: 0,
+        }
+    }
+}
+
+pub struct CreateTodo;
+
+impl CreateTodo {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"createTodo"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Basecamp applied the request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected creation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Creation cannot be confirmed after the send cap.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }

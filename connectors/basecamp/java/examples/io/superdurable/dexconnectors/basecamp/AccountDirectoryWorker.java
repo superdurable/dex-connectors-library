@@ -66,6 +66,12 @@ public final class AccountDirectoryWorker {
         flows.add(new RevokeProjectAccessFlow(actions.revokeProjectAccess()));
         flows.add(new UpdateTodoFlow(actions.updateTodo()));
         flows.add(new UpdateScheduleEntryFlow(actions.updateScheduleEntry()));
+        flows.add(new CreateProjectFlow(actions.createProject()));
+        flows.add(new CreateTodoListFlow(actions.createTodoList()));
+        flows.add(new CreateTodoFlow(actions.createTodo()));
+        flows.add(new CreateMessageFlow(actions.createMessage()));
+        flows.add(new CreateScheduleEntryFlow(actions.createScheduleEntry()));
+        flows.add(new EnrollPersonFlow(actions.enrollPerson()));
         return flows;
     }
 

@@ -163,16 +163,22 @@ final class BasecampHttpClient {
         }
     }
 
-    static final class ExchangeFailure extends Exception {
+    static final class ExchangeFailure extends IOException {
         final FailureKind kind;
         final Duration delay;
+        final int status;
 
         ExchangeFailure(FailureKind kind, String message) {
             this(kind, message, Duration.ZERO);
         }
 
         ExchangeFailure(FailureKind kind, String message, Duration delay) {
+            this(kind, message, delay, 0);
+        }
+
+        ExchangeFailure(FailureKind kind, String message, Duration delay, int status) {
             super(message);
+            this.status = status;
             this.kind = kind;
             this.delay = delay;
         }
@@ -217,7 +223,9 @@ final class BasecampHttpClient {
                         new ExchangeFailure(
                                 FailureKind.TRANSPORT, "Basecamp response was interrupted");
             }
-            if (body != null && containsAccessToken(body, token))
+            boolean temporaryWriteRefusal =
+                    !"GET".equals(method) && (status == 429 || status == 503);
+            if (!temporaryWriteRefusal && body != null && containsAccessToken(body, token))
                 throw new ExchangeFailure(
                         FailureKind.AUTHENTICATION, "Basecamp response contained a credential");
             if (status == 429 || status == 408 || status >= 500) {
@@ -226,14 +234,20 @@ final class BasecampHttpClient {
                                 response.getHeaders().first("Retry-After"), Instant.now());
                 throw status == 429
                         ? new ExchangeFailure(
-                                FailureKind.RATE_LIMIT, "Basecamp rate limited the request", delay)
+                                FailureKind.RATE_LIMIT,
+                                "Basecamp rate limited the request",
+                                delay,
+                                status)
                         : new ExchangeFailure(
                                 FailureKind.AVAILABILITY,
                                 "Basecamp is temporarily unavailable",
-                                delay);
+                                delay,
+                                status);
             }
             if (readFailure != null) throw readFailure;
             return new Response(status, body);
+        } catch (ExchangeFailure classified) {
+            throw classified;
         } catch (IOException unavailable) {
             throw new ExchangeFailure(FailureKind.TRANSPORT, "Basecamp request failed");
         }

@@ -35785,6 +35785,246 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "callId": "8be5c764-e27c-5e1a-b606-03be1d0727c8",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/projects.json",
+          "requestBody": {
+            "description": "Project notes",
+            "name": "Example Project"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "8be5c764-e27c-5e1a-b606-03be1d0727c8",
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "idempotencyKey": "8be5c764-e27c-5e1a-b606-03be1d0727c8",
+      "input": {
+        "accountId": "123",
+        "description": "Project notes",
+        "name": "Example Project"
+      },
+      "name": "createProject-temporary-429-echo",
+      "operation": "createProject"
+    },
+    {
+      "callId": "8be5c764-e27c-5e1a-b606-03be1d0727c8",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/projects.json",
+          "requestBody": {
+            "description": "Project notes",
+            "name": "Example Project"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "8be5c764-e27c-5e1a-b606-03be1d0727c8",
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "idempotencyKey": "8be5c764-e27c-5e1a-b606-03be1d0727c8",
+      "input": {
+        "accountId": "123",
+        "description": "Project notes",
+        "name": "Example Project"
+      },
+      "name": "createProject-temporary-503-echo",
+      "operation": "createProject"
+    },
+    {
+      "callId": "37577922-0b33-5de3-b541-529cad22f60a",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/account/enrollments/people.json",
+          "requestBody": {
+            "notify": true,
+            "people": [
+              {
+                "email_address": "person@example.com",
+                "name": "Example Person"
+              }
+            ],
+            "project_ids": [
+              456
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "37577922-0b33-5de3-b541-529cad22f60a",
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "idempotencyKey": "37577922-0b33-5de3-b541-529cad22f60a",
+      "input": {
+        "accountId": "123",
+        "emailAddress": "person@example.com",
+        "name": "Example Person",
+        "notify": true,
+        "projectIds": [
+          "456"
+        ]
+      },
+      "name": "enrollPerson-temporary-429-echo",
+      "operation": "enrollPerson"
+    },
+    {
+      "callId": "37577922-0b33-5de3-b541-529cad22f60a",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/account/enrollments/people.json",
+          "requestBody": {
+            "notify": true,
+            "people": [
+              {
+                "email_address": "person@example.com",
+                "name": "Example Person"
+              }
+            ],
+            "project_ids": [
+              456
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "37577922-0b33-5de3-b541-529cad22f60a",
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "idempotencyKey": "37577922-0b33-5de3-b541-529cad22f60a",
+      "input": {
+        "accountId": "123",
+        "emailAddress": "person@example.com",
+        "name": "Example Person",
+        "notify": true,
+        "projectIds": [
+          "456"
+        ]
+      },
+      "name": "enrollPerson-temporary-503-echo",
+      "operation": "enrollPerson"
     }
   ],
   "schemaVersion": 1

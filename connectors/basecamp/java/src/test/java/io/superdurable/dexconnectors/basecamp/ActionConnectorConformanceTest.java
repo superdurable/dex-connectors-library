@@ -37,7 +37,13 @@ class ActionConnectorConformanceTest extends QueryScenarios {
                             "grantProjectAccess",
                             "revokeProjectAccess",
                             "updateTodo",
-                            "updateScheduleEntry"));
+                            "updateScheduleEntry",
+                            "createProject",
+                            "createTodoList",
+                            "createTodo",
+                            "createMessage",
+                            "createScheduleEntry",
+                            "enrollPerson"));
     private static final ObjectMapper JSON = new ObjectMapper();
 
     ActionConnectorConformanceTest() {
@@ -277,6 +283,60 @@ class ActionConnectorConformanceTest extends QueryScenarios {
                         actions.updateScheduleEntry(),
                         call,
                         JSON.treeToValue(input, UpdateScheduleEntryInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                break;
+            case "createProject":
+                MutationScenarios.replay(
+                        actions.createProject(),
+                        call,
+                        JSON.treeToValue(input, CreateProjectInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                break;
+            case "createTodoList":
+                MutationScenarios.replay(
+                        actions.createTodoList(),
+                        call,
+                        JSON.treeToValue(input, CreateTodoListInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                break;
+            case "createTodo":
+                MutationScenarios.replay(
+                        actions.createTodo(),
+                        call,
+                        JSON.treeToValue(input, CreateTodoInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                break;
+            case "createMessage":
+                MutationScenarios.replay(
+                        actions.createMessage(),
+                        call,
+                        JSON.treeToValue(input, CreateMessageInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                break;
+            case "createScheduleEntry":
+                MutationScenarios.replay(
+                        actions.createScheduleEntry(),
+                        call,
+                        JSON.treeToValue(input, CreateScheduleEntryInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                break;
+            case "enrollPerson":
+                MutationScenarios.replay(
+                        actions.enrollPerson(),
+                        call,
+                        JSON.treeToValue(input, EnrollPersonInput.class),
                         scenario,
                         attempted,
                         sent);

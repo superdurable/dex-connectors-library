@@ -270,9 +270,62 @@ class ResourceFlowsTest {
                         UpdateScheduleEntryInput.class,
                         ScheduleEntry.class,
                         api.select("updateScheduleEntry"));
+                verify(
+                        client,
+                        CreateProjectFlow.class.cast(flows.get(CreateProjectFlow.class)),
+                        CreateProjectInput.class,
+                        Project.class,
+                        api.select("createProject"));
+                verify(
+                        client,
+                        CreateTodoListFlow.class.cast(flows.get(CreateTodoListFlow.class)),
+                        CreateTodoListInput.class,
+                        TodoList.class,
+                        api.select("createTodoList"));
+                verify(
+                        client,
+                        CreateTodoFlow.class.cast(flows.get(CreateTodoFlow.class)),
+                        CreateTodoInput.class,
+                        Todo.class,
+                        api.select("createTodo"));
+                verify(
+                        client,
+                        CreateMessageFlow.class.cast(flows.get(CreateMessageFlow.class)),
+                        CreateMessageInput.class,
+                        Message.class,
+                        api.select("createMessage"));
+                verify(
+                        client,
+                        CreateScheduleEntryFlow.class.cast(
+                                flows.get(CreateScheduleEntryFlow.class)),
+                        CreateScheduleEntryInput.class,
+                        ScheduleEntry.class,
+                        api.select("createScheduleEntry"));
+                verify(
+                        client,
+                        EnrollPersonFlow.class.cast(flows.get(EnrollPersonFlow.class)),
+                        EnrollPersonInput.class,
+                        EnrollmentResult.class,
+                        api.select("enrollPerson"));
+                JsonNode projectScenario = api.select("createProject");
+                api.unknownCreation = true;
+                CreateProjectFlow create =
+                        CreateProjectFlow.class.cast(flows.get(CreateProjectFlow.class));
+                String flowId = create.getFlowType() + "-" + UUID.randomUUID();
+                client.startFlow(
+                        create,
+                        flowId,
+                        JSON.treeToValue(
+                                projectScenario.required("input"), CreateProjectInput.class));
+                FlowResult unconfirmed = client.waitForFlow(flowId, Duration.ofSeconds(45));
+                assertEquals(FlowStatus.FAILED, unconfirmed.getStatus());
+                assertTrue(
+                        unconfirmed.getErrorMessage().contains("uncertain"),
+                        unconfirmed.getErrorMessage());
+                assertEquals(3, api.attempt.get());
             }
             serving.get(30, TimeUnit.SECONDS);
-            assertEquals(36, api.requests.get());
+            assertEquals(54, api.requests.get());
             assertNull(api.unexpected.get());
         }
     }
@@ -322,6 +375,7 @@ class ResourceFlowsTest {
     private static final class ResourceApi implements AutoCloseable {
         final Map<String, JsonNode> scenarios = new HashMap<>();
         volatile JsonNode expected;
+        volatile boolean unknownCreation;
         final AtomicInteger attempt = new AtomicInteger();
         final AtomicInteger requests = new AtomicInteger();
         final AtomicReference<String> unexpected = new AtomicReference<>();
@@ -344,7 +398,7 @@ class ResourceFlowsTest {
                         || scenario.path("exchanges").size() != 1) continue;
                 if (scenarios.putIfAbsent(name, scenario) != null) continue;
             }
-            assertEquals(34, scenarios.size());
+            assertEquals(40, scenarios.size());
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/", this::respond);
             server.start();
@@ -388,16 +442,24 @@ class ResourceFlowsTest {
                                 : actual == null || actual.isMissingNode();
             }
             if (!valid) unexpected.set(path);
+            int current = attempt.incrementAndGet();
+            boolean post =
+                    "POST".equals(request.getRequestMethod())
+                            && response.required("status").asInt() == 201;
+            boolean projectCreate = post && path.endsWith("/projects.json");
             boolean injectRetry =
-                    attempt.getAndIncrement() == 0
-                            && (request.getRequestMethod().equals("GET")
-                                    ? requests.get() == 1
-                                    : response.required("path")
-                                            .asText()
-                                            .endsWith("/status/archived.json"));
-            int status = valid ? (injectRetry ? 503 : response.required("status").asInt()) : 400;
+                    (post && current <= (projectCreate ? 4 : 1))
+                            || current == 1
+                                    && (requests.get() == 1
+                                            || path.endsWith("/status/archived.json"));
+            int status =
+                    valid
+                            ? (unknownCreation
+                                    ? 500
+                                    : injectRetry ? 503 : response.required("status").asInt())
+                            : 400;
             byte[] bytes =
-                    status == 200
+                    (status == 200 || status == 201)
                             ? response.path("body").asText("").getBytes(StandardCharsets.UTF_8)
                             : new byte[0];
             try {

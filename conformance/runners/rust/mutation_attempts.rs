@@ -107,21 +107,40 @@ pub(super) fn replay<M: dex_connectors_sdk::Mutation>(
             "{name}: heartbeat write"
         );
         if let Some(heartbeat) = actual {
-            let markers = heartbeat["singleDispatchMarkers"]
-                .as_object()
-                .expect("checkpoint map");
-            assert_eq!(markers.len(), 1, "{name}");
-            let mut marker = markers[call_id].clone();
-            let expected_marker = &expected["heartbeat"];
-            if expected_marker.get("sendCount").is_none()
-                && let Some(explicit) = marker.as_object_mut().unwrap().remove("sendCount")
-            {
-                let implied = expected_marker["attempt"].as_u64().unwrap()
-                    - u64::from(expected_marker["state"] != "claimed");
-                assert_eq!(explicit, implied, "{name}");
+            let recorded = &expected["heartbeat"];
+            if recorded.get("singleDispatchMarkers").is_some() {
+                assert_eq!(&heartbeat, recorded, "{name}");
+            } else {
+                let markers = heartbeat["singleDispatchMarkers"]
+                    .as_object()
+                    .expect("checkpoint map");
+                assert_eq!(markers.len(), 1, "{name}");
+                let mut marker = markers[call_id].clone();
+                if recorded.get("sendCount").is_none() {
+                    let attempt = u64::from(first_attempt) + index as u64;
+                    let previous_marker = previous
+                        .as_ref()
+                        .and_then(|value| match value.get("singleDispatchMarkers") {
+                            Some(markers) => markers.get(call_id),
+                            None => Some(value),
+                        })
+                        .filter(|marker| marker["callId"] == call_id);
+                    let prior_sends = previous_marker.map_or(attempt - 1, |prior| {
+                        let last = prior["attempt"].as_u64().unwrap();
+                        let legacy_count = last - u64::from(prior["state"] != "claimed");
+                        prior["sendCount"].as_u64().unwrap_or(legacy_count) + (attempt - 1 - last)
+                    });
+                    let count = prior_sends + u64::from(recorded["state"] == "claimed");
+                    assert_eq!(
+                        marker.as_object_mut().unwrap().remove("sendCount"),
+                        Some(json!(count)),
+                        "{name}: possible sends"
+                    );
+                }
+                assert_eq!(&marker, recorded, "{name}");
             }
-            assert_eq!(&marker, expected_marker, "{name}");
-            previous = Some(heartbeat);
+            // The next attempt resumes from the format persisted by the recorded Go worker.
+            previous = Some(recorded.clone());
         }
     }
     let (attempted, sent) = counts();

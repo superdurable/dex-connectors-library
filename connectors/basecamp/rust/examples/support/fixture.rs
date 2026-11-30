@@ -29,6 +29,13 @@ pub struct RecordedProvider {
 }
 impl RecordedProvider {
     pub fn new(name: &str) -> Result<Self, Box<dyn Error>> {
+        Self::with_creation_failures(name, 1, false)
+    }
+    pub fn with_creation_failures(
+        name: &str,
+        temporary_refusals: usize,
+        unknown_creation: bool,
+    ) -> Result<Self, Box<dyn Error>> {
         let fixtures: Value =
             serde_json::from_str(include_str!("../../tests/support/scenarios.json")).unwrap();
         let scenario = fixtures["scenarios"]
@@ -69,7 +76,11 @@ impl RecordedProvider {
                     {
                         return (StatusCode::BAD_REQUEST, "unexpected request").into_response();
                     }
-                    if index == 0 {
+                    if unknown_creation {
+                        return (StatusCode::INTERNAL_SERVER_ERROR, "unconfirmed write")
+                            .into_response();
+                    }
+                    if index < temporary_refusals {
                         return (StatusCode::SERVICE_UNAVAILABLE, "retry the request")
                             .into_response();
                     }

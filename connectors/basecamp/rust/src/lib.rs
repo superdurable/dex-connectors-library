@@ -91,8 +91,8 @@ impl Default for Config {
     }
 }
 
-/// Bound account query. Construct once and share the HTTP client across calls.
 struct ExchangeFailure {
+    status: u16,
     kind: FailureKind,
     message: &'static str,
     delay: f64,
@@ -100,6 +100,7 @@ struct ExchangeFailure {
 impl ExchangeFailure {
     fn new(kind: FailureKind, message: &'static str) -> Self {
         Self {
+            status: 0,
             kind,
             message,
             delay: 0.0,
@@ -247,6 +248,16 @@ impl BasecampHttpClient {
         path: &str,
         payload: Option<Vec<u8>>,
     ) -> Result<(u16, Vec<u8>), ExchangeFailure> {
+        self.exchange_before(call, method, path, payload, None)
+    }
+    fn exchange_before(
+        &self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+        payload: Option<Vec<u8>>,
+        deadline: Option<std::time::Instant>,
+    ) -> Result<(u16, Vec<u8>), ExchangeFailure> {
         let credentials = sdk::resolve_credential(&*self.credentials, call, &self.refresh)
             .map_err(|error| {
                 if sdk::is_reauthorization_required(&*error) {
@@ -282,19 +293,22 @@ impl BasecampHttpClient {
                 .header("Content-Type", "application/json")
                 .body(payload);
         }
-        let mut response = self
-            .http
-            .send_traced(&request)
-            .map_err(|_| ExchangeFailure::new(FailureKind::Transport, "Basecamp request failed"))?;
+        let mut response = match deadline {
+            Some(end) => self.http.send_traced_before(&request, end),
+            None => self.http.send_traced(&request),
+        }
+        .map_err(|_| ExchangeFailure::new(FailureKind::Transport, "Basecamp request failed"))?;
         let status = response.status();
         let delay = parse_retry_after(
             response.headers().get("Retry-After").unwrap_or(""),
             SystemTime::now(),
         );
         let body = read_bounded_body(&mut response, self.max_response_bytes);
-        if body
-            .as_ref()
-            .is_ok_and(|value| contains_access_token(value, token))
+        let temporary_write_refusal = method != "GET" && matches!(status, 429 | 503);
+        if !temporary_write_refusal
+            && body
+                .as_ref()
+                .is_ok_and(|value| contains_access_token(value, token))
         {
             return Err(ExchangeFailure::new(
                 FailureKind::Authentication,
@@ -303,6 +317,7 @@ impl BasecampHttpClient {
         }
         if status == 429 {
             return Err(ExchangeFailure {
+                status,
                 kind: FailureKind::RateLimit,
                 message: "Basecamp rate limited the request",
                 delay,
@@ -310,6 +325,7 @@ impl BasecampHttpClient {
         }
         if status == 408 || status >= 500 {
             return Err(ExchangeFailure {
+                status,
                 kind: FailureKind::Availability,
                 message: "Basecamp is temporarily unavailable",
                 delay,
