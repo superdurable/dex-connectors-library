@@ -4,8 +4,11 @@
 //! Read records from a selected Airtable base and table through Dex Steps.
 #[rustfmt::skip]
 mod generated_definitions;
+mod delete_record;
+pub use delete_record::*;
 mod get_record;
 mod provider_fields;
+mod record_exchange;
 use dex_connectors_sdk as sdk;
 pub use get_record::*;
 use sdk::providerhttp::{self, AddressPolicy, ProviderHttpClient, ProviderHttpTransport};
@@ -160,6 +163,10 @@ impl Client {
             http,
             next_request: Default::default(),
         })
+    }
+    /// Delete a record using its stable identifier.
+    pub fn delete_record(self: &Arc<Self>) -> DeleteRecordOperation {
+        DeleteRecordOperation(self.clone())
     }
     /// Read one record from the selected base.
     pub fn get_record(self: &Arc<Self>) -> GetRecordOperation {

@@ -3,6 +3,31 @@
 use dex_connectors_sdk as sdk;
 use std::time::Duration;
 
+pub struct DeleteRecord;
+
+impl DeleteRecord {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"airtable", r"deleteRecord"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Airtable deleted the record.", false),
+                sdk::BranchDefinition::new(r"alreadyAbsent", r"The record was already absent.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Airtable conclusively rejected the delete request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Airtable returned an invalid delete response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connector configuration is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct GetRecord;
 
 impl GetRecord {

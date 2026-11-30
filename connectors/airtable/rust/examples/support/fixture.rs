@@ -78,7 +78,9 @@ impl ProviderHttpTransport for RecordedProvider {
         _: Duration,
     ) -> Result<ProviderHttpResponse, ProviderHttpError> {
         let request_index = self.calls.fetch_add(1, Ordering::SeqCst);
-        let exchange = &self.scenario["exchanges"][0];
+        let recorded_attempts = self.scenario["intermediate"].is_array();
+        let exchange =
+            &self.scenario["exchanges"][if recorded_attempts { request_index } else { 0 }];
         assert_eq!(request.method, exchange["method"]);
         assert_eq!(
             request.url,
@@ -94,10 +96,13 @@ impl ProviderHttpTransport for RecordedProvider {
                 .any(|(key, value)| key == "Authorization"
                     && value == "Bearer airtable-test-token-never-persist")
         );
-        let (status, body) = if request_index == 0 {
+        let (status, body) = if !recorded_attempts && request_index == 0 {
             (503, "")
         } else {
-            (200, exchange["body"].as_str().unwrap())
+            (
+                exchange["status"].as_u64().unwrap() as u16,
+                exchange["body"].as_str().unwrap(),
+            )
         };
         Ok(ProviderHttpResponse::new(
             status,

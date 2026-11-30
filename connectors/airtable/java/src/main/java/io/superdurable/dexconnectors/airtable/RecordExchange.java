@@ -1,0 +1,178 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.airtable;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import io.superdurable.dexconnectors.sdk.*;
+import io.superdurable.dexconnectors.sdk.providerhttp.*;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.concurrent.TimeUnit;
+
+final class RecordExchange {
+  final byte[] body;
+  final Receipt receipt;
+  final String branch;
+  final FailureKind kind;
+  final String message;
+  final Duration delay;
+  final int status;
+
+  private RecordExchange(
+      byte[] body,
+      Receipt receipt,
+      String branch,
+      FailureKind kind,
+      String message,
+      Duration delay,
+      int status) {
+    this.body = body;
+    this.receipt = receipt;
+    this.branch = branch;
+    this.kind = kind;
+    this.message = message;
+    this.delay = delay;
+    this.status = status;
+  }
+
+  static RecordExchange send(AirtableClient client, Call call, GetRecordInput input, String method)
+      throws InterruptedException {
+    if (input == null
+        || !input.baseId.matches("app[A-Za-z0-9]{14}")
+        || !input.recordId.matches("rec[A-Za-z0-9]{14}")
+        || input.tableIdOrName.isEmpty()
+        || !StandardCharsets.UTF_8.newEncoder().canEncode(input.tableIdOrName)
+        || input.tableIdOrName.getBytes(StandardCharsets.UTF_8).length > 1000
+        || input.tableIdOrName.codePoints().anyMatch(Character::isISOControl))
+      return branch(
+          "defect",
+          FailureKind.VALIDATION,
+          "Invalid Airtable base, table, or record identifier",
+          Receipt.empty());
+    long wait = client.reserveRequest(input.baseId);
+    if (wait > Duration.ofSeconds(2).toNanos())
+      return retry(FailureKind.RATE_LIMIT, Duration.ofNanos(wait));
+    TimeUnit.NANOSECONDS.sleep(wait);
+    long deadline = System.nanoTime() + Duration.ofSeconds(25).toNanos();
+    String token;
+    try {
+      token = client.token(call);
+    } catch (AirtableClient.CredentialFailure invalid) {
+      return branch(
+          "defect", FailureKind.AUTHENTICATION, "Invalid Airtable credentials", Receipt.empty());
+    } catch (ReauthorizationRequiredException invalid) {
+      return branch(
+          "providerRejected",
+          FailureKind.AUTHENTICATION,
+          "Airtable requires reauthorization",
+          Receipt.empty());
+    } catch (AirtableClient.CredentialUnavailable unavailable) {
+      return retry(FailureKind.AVAILABILITY, Duration.ZERO);
+    }
+    String path =
+        "/v0/" + input.baseId + "/" + escapeSegment(input.tableIdOrName) + "/" + input.recordId;
+    Receipt receipt = Receipt.newBuilder().providerObjectId(input.recordId).build();
+    try (ProviderHttpResponse response = client.send(method, path, token, deadline)) {
+      byte[] body = response.readBoundedBody(client.byteLimit());
+      int status = response.getStatusCode();
+      Duration delay =
+          ProviderHttp.parseRetryAfter(response.getHeaders().first("Retry-After"), Instant.now());
+      if (status == 429) {
+        client.holdAfterRateLimit(input.baseId);
+        return retry(
+            FailureKind.RATE_LIMIT,
+            delay.compareTo(Duration.ofSeconds(30)) < 0 ? Duration.ofSeconds(30) : delay);
+      }
+      if (status == 408 || status >= 500 && status != 501)
+        return retry(FailureKind.AVAILABILITY, delay);
+      if (status < 200 || status >= 300)
+        return new RecordExchange(
+            body,
+            receipt,
+            status == 404 ? "notFound" : "providerRejected",
+            status == 404 ? FailureKind.NOT_FOUND : failureKind(status, body),
+            "Airtable rejected the record request",
+            Duration.ZERO,
+            status);
+      return new RecordExchange(body, receipt, "", null, "", Duration.ZERO, status);
+    } catch (BodyTooLargeException oversized) {
+      return branch(
+          "invalidResponse",
+          FailureKind.RESPONSE_TOO_LARGE,
+          "Airtable response exceeds configured limit",
+          receipt);
+    } catch (AirtableClient.AttemptExpired expired) {
+      return retry(FailureKind.AVAILABILITY, Duration.ZERO);
+    } catch (IOException error) {
+      return retry(FailureKind.TRANSPORT, Duration.ZERO);
+    }
+  }
+
+  static String escapeSegment(String value) {
+    final String hex = "0123456789ABCDEF";
+    StringBuilder result = new StringBuilder();
+    for (byte raw : value.getBytes(StandardCharsets.UTF_8)) {
+      int b = raw & 255;
+      if (b >= '0' && b <= '9'
+          || b >= 'a' && b <= 'z'
+          || b >= 'A' && b <= 'Z'
+          || "-_.~$&+:=@".indexOf(b) >= 0) result.append((char) b);
+      else result.append('%').append(hex.charAt(b >> 4)).append(hex.charAt(b & 15));
+    }
+    return result.toString();
+  }
+
+  private static FailureKind failureKind(int status, byte[] body) {
+    if (status == 401) return FailureKind.AUTHENTICATION;
+    if (status == 403) return FailureKind.AUTHORIZATION;
+    if (status == 422 && body.length <= ProviderHttp.MAX_ERROR_BODY_BYTES) {
+      try {
+        JsonNode wire = AirtableClient.JSON.readTree(body);
+        if (wire != null
+            && ("LIST_RECORDS_ITERATOR_NOT_AVAILABLE".equals(wire.at("/error/type").textValue())
+                || "LIST_RECORDS_ITERATOR_NOT_AVAILABLE".equals(wire.path("error").textValue())))
+          return FailureKind.NOT_FOUND;
+      } catch (IOException invalid) {
+        return FailureKind.VALIDATION;
+      }
+    }
+    if (status == 400 || status == 413 || status == 422) return FailureKind.VALIDATION;
+    if (status >= 300 && status < 400) return FailureKind.PROTOCOL;
+    return FailureKind.PROVIDER_REJECTION;
+  }
+
+  boolean hasDefiniteRefusal() {
+    if (!(status == 400
+            || status == 401
+            || status == 403
+            || status == 404
+            || status == 411
+            || status == 413
+            || status == 414
+            || status == 415
+            || status == 422)
+        || body.length > ProviderHttp.MAX_ERROR_BODY_BYTES) return false;
+    return ProviderHttp.readErrorTokens(body, java.util.Arrays.asList("/error/type", "/error"))
+        .stream()
+        .anyMatch(token -> token.matches("[A-Z][A-Z0-9_]{1,63}"));
+  }
+
+  private static RecordExchange branch(
+      String name, FailureKind kind, String message, Receipt receipt) {
+    return new RecordExchange(new byte[0], receipt, name, kind, message, Duration.ZERO, 0);
+  }
+
+  private static RecordExchange retry(FailureKind kind, Duration delay) {
+    return new RecordExchange(
+        new byte[0],
+        Receipt.empty(),
+        "",
+        kind,
+        "Airtable record request could not complete",
+        delay,
+        0);
+  }
+}

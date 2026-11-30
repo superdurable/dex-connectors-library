@@ -14,7 +14,7 @@ Its [runnable list example](typescript/examples/list-records/) uses a static
 test cover the package. Live Airtable authorization, picker behavior, and
 provider requests remain unverified.
 
-The [Java](java/) and [Rust](rust/) packages implement the `getRecord` Query with a runnable record lookup Flow.
+The [Java](java/) and [Rust](rust/) packages implement the `getRecord` Query and `deleteRecord` Mutation with runnable Flows for both operations.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/airtable`.
 

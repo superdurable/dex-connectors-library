@@ -128,6 +128,11 @@ public final class AirtableClient {
     return new GetRecordQuery(this);
   }
 
+  /** Delete one record using its stable ID. */
+  public Mutation<DeleteRecordInput, DeletedRecord> deleteRecord() {
+    return new DeleteRecordOperation(this);
+  }
+
   private final Map<String, Long> nextRequest = new HashMap<>();
 
   synchronized long reserveRequest(String baseId) {

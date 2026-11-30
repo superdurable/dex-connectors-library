@@ -39,6 +39,21 @@ class RecordFlowTest {
     }
   }
 
+  @Test
+  void retriesDeleteRecord() throws Exception {
+    try (Fixture api = new Fixture("deleteRecord-retries-absence-after-dispatch")) {
+      DeleteRecordFlow.DeleteRecordRequest input =
+          AirtableClient.JSON.treeToValue(
+              api.scenario.required("input"), DeleteRecordFlow.DeleteRecordRequest.class);
+      DeletedRecord output =
+          read(new DeleteRecordFlow(api.client.deleteRecord()), input, DeletedRecord.class);
+      assertEquals(
+          api.scenario.required("expected").required("output"),
+          AirtableClient.JSON.readTree(AirtableClient.JSON.writeValueAsBytes(output)));
+      assertEquals(3, api.sent.get());
+    }
+  }
+
   private <I, O> O read(Flow<I> flow, I input, Class<O> output) throws Exception {
     String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
     Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class RecordDecodingTest {
   @Test
   void preservesTableNamesAndNanosecondRecords() throws Exception {
-    assertEquals("Case%20%2F%20%E4%BA%BA+%3F", GetRecordQuery.escapeSegment("Case / 人+?"));
+    assertEquals("Case%20%2F%20%E4%BA%BA+%3F", RecordExchange.escapeSegment("Case / 人+?"));
     byte[] wire =
         ("{\"ID\":\"recPolicyStandard\",\"createdTIME\":\"2026-11-01T12:15:12.123456789+05:30\","
                 + "\"fields\":{\"Amount\":1.0000000000000000001}}")

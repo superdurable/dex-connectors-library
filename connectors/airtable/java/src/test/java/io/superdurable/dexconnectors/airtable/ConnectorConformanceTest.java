@@ -14,7 +14,7 @@ class ConnectorConformanceTest extends QueryScenarios {
         "../../../conformance/connectors/airtable/scenarios.json",
         "https://api.airtable.com",
         "airtable",
-        "getRecord",
+        new java.util.HashSet<>(java.util.Arrays.asList("getRecord", "deleteRecord")),
         "patTESTtoken.0123456789abcdef",
         "",
         "");
@@ -22,7 +22,33 @@ class ConnectorConformanceTest extends QueryScenarios {
 
   @Override
   protected boolean includesOperation(String operation) {
-    return "getRecord".equals(operation);
+    return "getRecord".equals(operation) || "deleteRecord".equals(operation);
+  }
+
+  @Override
+  protected boolean replayMutation(
+      Call call,
+      JsonNode scenario,
+      CredentialProvider<SecretString> credentials,
+      ProviderHttpTransport transport,
+      java.util.function.IntSupplier attempted,
+      java.util.function.IntSupplier sent)
+      throws Exception {
+    if (!"deleteRecord".equals(scenario.required("operation").asText())) return false;
+    AirtableClient client =
+        new AirtableClient(
+            "https://api.airtable.com",
+            c -> new AirtableCredentials(credentials.resolve(c)),
+            transport,
+            1 << 20);
+    io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+        client.deleteRecord(),
+        call,
+        AirtableClient.JSON.treeToValue(scenario.required("input"), DeleteRecordInput.class),
+        scenario,
+        attempted,
+        sent);
+    return true;
   }
 
   @Override

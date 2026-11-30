@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.*;
 import java.util.*;
 
 /** GetRecordInput selects an Airtable record by base, table, and record ID. */
-public final class GetRecordInput {
+public class GetRecordInput {
   /** Selected base ID. */
   public final String baseId;
 

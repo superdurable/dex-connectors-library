@@ -12,11 +12,11 @@ spec:
   languages:
     java:
       version: v0.1.0
-      operations: [getRecord]
+      operations: [getRecord, deleteRecord]
       triggers: []
     rust:
       version: v0.1.0
-      operations: [getRecord]
+      operations: [getRecord, deleteRecord]
       triggers: []
     python:
       version: v0.3.0

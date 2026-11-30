@@ -3015,6 +3015,128 @@
       },
       "name": "deleteRecord-transport-before-send",
       "operation": "deleteRecord"
+    },
+    {
+      "attempts": 3,
+      "callId": "22da26c0-6418-585d-90b5-06536471a987",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"SERVER_ERROR\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v0/appRefundBase0001/tblPolicies000001/recReviewCreated1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"error\":{\"message\":\"unknown route\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v0/appRefundBase0001/tblPolicies000001/recReviewCreated1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"recReviewCreated1\",\"deleted\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v0/appRefundBase0001/tblPolicies000001/recReviewCreated1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "recordId": "recReviewCreated1"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "22da26c0-6418-585d-90b5-06536471a987",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "recordId": "recReviewCreated1",
+        "tableIdOrName": "tblPolicies000001"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "NOT_FOUND",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteRecord-retries-absence-after-dispatch",
+      "operation": "deleteRecord"
+    },
+    {
+      "callId": "22da26c0-6418-585d-90b5-06536471a987",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"unknown route\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v0/appRefundBase0001/tblPolicies000001/recReviewCreated1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "NOT_FOUND",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "22da26c0-6418-585d-90b5-06536471a987",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "recordId": "recReviewCreated1",
+        "tableIdOrName": "tblPolicies000001"
+      },
+      "name": "deleteRecord-unrecognized-404",
+      "operation": "deleteRecord"
     }
   ],
   "schemaVersion": 1

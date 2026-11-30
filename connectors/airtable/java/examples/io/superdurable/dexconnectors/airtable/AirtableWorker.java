@@ -21,7 +21,11 @@ public final class AirtableWorker {
   }
 
   private static void serve(AirtableClient client, String address) throws Exception {
-    Registry registry = new Registry(Arrays.<Flow<?>>asList(new GetRecordFlow(client.getRecord())));
+    Registry registry =
+        new Registry(
+            Arrays.<Flow<?>>asList(
+                new GetRecordFlow(client.getRecord()),
+                new DeleteRecordFlow(client.deleteRecord())));
 
     try (BlobCache cache =
             BlobCache.open(
