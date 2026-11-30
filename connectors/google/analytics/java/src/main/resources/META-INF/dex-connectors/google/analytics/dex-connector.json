@@ -1,0 +1,410 @@
+{
+  "connectorId": "google-analytics-4",
+  "releaseTag": "connectors/google/analytics/go/v0.3.0",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-google-analytics",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newRunRealtimeReportStep",
+      "kind": "query",
+      "operationId": "runRealtimeReport",
+      "inputType": "RunRealtimeReportInput",
+      "description": "Run one bounded GA4 realtime report for the last 30 minutes.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "reported",
+          "field": "reported",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RunRealtimeReportInput requests a bounded report over the last 30 minutes.",
+        "properties": {
+          "dimensions": {
+            "description": "Dimensions are up to nine realtime dimension names.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "endMinutesAgo": {
+            "description": "EndMinutesAgo is the newer inclusive minute, at most StartMinutesAgo.",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "Limit is the maximum rows, 1 to 10000; zero uses 100.",
+            "type": "integer"
+          },
+          "metrics": {
+            "description": "Metrics are one to ten realtime metric names.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "propertyId": {
+            "description": "PropertyID is the numeric GA4 property ID.",
+            "type": "string"
+          },
+          "startMinutesAgo": {
+            "description": "StartMinutesAgo is the older inclusive minute, at most 29; zero with EndMinutesAgo zero uses 29.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dimensions",
+          "metrics",
+          "propertyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPropertiesStep",
+      "kind": "query",
+      "operationId": "listProperties",
+      "inputType": "ListPropertiesInput",
+      "description": "List one page of GA4 properties under an Analytics account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPropertiesInput selects one Analytics account and page.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric Analytics account ID from Admin.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 to 200; zero uses 50.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the prior page's opaque cursor; blank starts at the first page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListDataStreamsStep",
+      "kind": "query",
+      "operationId": "listDataStreams",
+      "inputType": "ListDataStreamsInput",
+      "description": "List one page of GA4 data streams for a property.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDataStreamsInput selects one property and stream page.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is 1 to 200; zero uses 50.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the prior page's opaque cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "propertyId": {
+            "description": "PropertyID is the numeric GA4 property ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "propertyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRunReportStep",
+      "kind": "query",
+      "operationId": "runReport",
+      "inputType": "RunReportInput",
+      "description": "Run one bounded GA4 Data API report for a property, reporting-time-zone date range, requested dimensions and metrics.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "reported",
+          "field": "reported",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RunReportInput selects one GA4 report page with up to nine dimensions and ten metrics.",
+        "properties": {
+          "dimensions": {
+            "description": "Dimensions are up to nine GA4 Data API dimension names in requested order.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "endDate": {
+            "description": "EndDate is the inclusive date in YYYY-MM-DD form.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size from 1 to 10000; zero uses 100.",
+            "type": "integer"
+          },
+          "metrics": {
+            "description": "Metrics are one to ten GA4 Data API metric names in requested order.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "offset": {
+            "description": "Offset is the zero-based row offset.",
+            "type": "integer"
+          },
+          "propertyId": {
+            "description": "PropertyID is the numeric GA4 Property ID from Analytics Admin.",
+            "type": "string"
+          },
+          "startDate": {
+            "description": "StartDate is the inclusive date in YYYY-MM-DD form.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimensions",
+          "endDate",
+          "metrics",
+          "offset",
+          "propertyId",
+          "startDate"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPropertyStep",
+      "kind": "query",
+      "operationId": "getProperty",
+      "inputType": "GetPropertyInput",
+      "description": "Read the GA4 property name, display name, time zone, and currency.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPropertyInput selects one numeric GA4 property ID.",
+        "properties": {
+          "propertyId": {
+            "description": "PropertyID is the numeric GA4 Property ID from Analytics Admin.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "propertyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAudiencesStep",
+      "kind": "query",
+      "operationId": "listAudiences",
+      "inputType": "ListAudiencesInput",
+      "description": "List one bounded GA4 audience page with identity, display name, and description.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAudiencesInput selects one page of audiences for a numeric property ID.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is from 1 to 200; zero uses 50.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is Google's opaque cursor from a prior page.",
+            "type": "string"
+          },
+          "propertyId": {
+            "description": "PropertyID is the numeric GA4 Property ID from Analytics Admin.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pageToken",
+          "propertyId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
