@@ -9,7 +9,8 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 import io.superdurable.dexconnectors.sdk.*;
 
 import java.nio.file.Files;
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Serves the account lookup Flow with the static basecamp connection. */
 public final class AccountDirectoryWorker {
@@ -22,7 +23,10 @@ public final class AccountDirectoryWorker {
             AccountDirectoryFlow flow =
                     new AccountDirectoryFlow(
                             AccountDirectory.fromProject(storage.load(), "basecamp"));
-            Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
+            List<Flow<?>> flows =
+                    resourceFlows(ResourceQueries.fromProject(storage.load(), "basecamp"));
+            flows.add(flow);
+            Registry registry = new Registry(flows);
             try (BlobCache cache =
                             BlobCache.open(
                                     new BlobCacheConfig(
@@ -36,6 +40,24 @@ public final class AccountDirectoryWorker {
                 worker.start();
             }
         }
+    }
+
+    static List<Flow<?>> resourceFlows(ResourceQueries queries) {
+        List<Flow<?>> flows = new ArrayList<>();
+        flows.add(new ListProjectsFlow(queries.listProjects()));
+        flows.add(new GetProjectFlow(queries.getProject()));
+        flows.add(new ListTodosFlow(queries.listTodos()));
+        flows.add(new GetTodoFlow(queries.getTodo()));
+        flows.add(new ListPeopleFlow(queries.listPeople()));
+        flows.add(new ListProjectPeopleFlow(queries.listProjectPeople()));
+        flows.add(new GetPersonFlow(queries.getPerson()));
+        flows.add(new ListTodoListsFlow(queries.listTodoLists()));
+        flows.add(new GetTodoListFlow(queries.getTodoList()));
+        flows.add(new ListMessagesFlow(queries.listMessages()));
+        flows.add(new GetMessageFlow(queries.getMessage()));
+        flows.add(new ListScheduleEntriesFlow(queries.listScheduleEntries()));
+        flows.add(new GetScheduleEntryFlow(queries.getScheduleEntry()));
+        return flows;
     }
 
     /** One provider query followed by completion with its account catalog. */

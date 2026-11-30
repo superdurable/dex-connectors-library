@@ -33,6 +33,7 @@ struct RecordedProvider {
     exchanges: Mutex<VecDeque<Value>>,
     requests: Mutex<usize>,
     scenario: String,
+    origin: String,
 }
 
 impl ProviderHttpTransport for RecordedProvider {
@@ -52,7 +53,7 @@ impl ProviderHttpTransport for RecordedProvider {
         let (endpoint, query) = request.url.split_once('?').unwrap_or((&request.url, ""));
         assert_eq!(
             endpoint,
-            format!("{}{}", ORIGIN, exchange["path"].as_str().unwrap()),
+            format!("{}{}", self.origin, exchange["path"].as_str().unwrap()),
             "{}",
             self.scenario
         );
@@ -124,35 +125,44 @@ type Credentials = Arc<StaticCredentialProvider<crate::connector::Credentials>>;
 pub(super) fn replay_with<Q: Query<Input = QueryInput>>(
     build: impl Fn(&str, Credentials, ProviderHttpClient, usize, Clock) -> Q,
 ) {
-    replay_matching(build, false);
+    replay_matching(build, OPERATION_ID, ORIGIN, false);
 }
 
 #[allow(dead_code)]
-pub(super) fn replay_operation<Q: Query<Input = QueryInput>>(
+pub(super) fn replay_at_origin<Q: Query>(
+    operation_id: &str,
+    origin: &str,
     build: impl Fn(&str, Credentials, ProviderHttpClient, usize, Clock) -> Q,
-) {
-    replay_matching(build, true);
+) where
+    Q::Input: serde::de::DeserializeOwned,
+{
+    replay_matching(build, operation_id, origin, true);
 }
 
-fn replay_matching<Q: Query<Input = QueryInput>>(
+fn replay_matching<Q: Query>(
     build: impl Fn(&str, Credentials, ProviderHttpClient, usize, Clock) -> Q,
+    operation_id: &str,
+    origin: &str,
     only_selected_operation: bool,
-) {
+) where
+    Q::Input: serde::de::DeserializeOwned,
+{
     let fixture = std::env::var("CONNECTOR_CONFORMANCE_FIXTURE").unwrap_or_else(|_| FIXTURE.into());
     let document: Value = serde_json::from_slice(&std::fs::read(fixture).unwrap()).unwrap();
     let scenarios: Vec<_> = document["scenarios"]
         .as_array()
         .unwrap()
         .iter()
-        .filter(|scenario| !only_selected_operation || scenario["operation"] == OPERATION_ID)
+        .filter(|scenario| !only_selected_operation || scenario["operation"] == operation_id)
         .collect();
     assert!(!scenarios.is_empty());
     for scenario in scenarios {
         let name = scenario["name"].as_str().unwrap();
         assert!(scenario.get("pending").is_none(), "{name} is pending");
-        assert_eq!(scenario["operation"], OPERATION_ID, "{name}");
+        assert_eq!(scenario["operation"], operation_id, "{name}");
         let recorded = Arc::new(RecordedProvider {
             scenario: name.into(),
+            origin: origin.to_owned(),
             exchanges: Mutex::new(scenario["exchanges"].as_array().unwrap().clone().into()),
             requests: Mutex::new(0),
         });
@@ -161,7 +171,7 @@ fn replay_matching<Q: Query<Input = QueryInput>>(
             connection.clone(),
             scenario_credentials(name),
         )]));
-        let limit = if name == format!("{OPERATION_ID}-oversized") || name.ends_with("-smallLimit")
+        let limit = if name == format!("{operation_id}-oversized") || name.ends_with("-smallLimit")
         {
             16
         } else {
@@ -192,10 +202,10 @@ fn replay_matching<Q: Query<Input = QueryInput>>(
         let call = Call::new(
             CallId::new(scenario["callId"].as_str().unwrap()),
             connection,
-            OperationRef::new(CONNECTOR_ID, OPERATION_ID),
+            OperationRef::new(CONNECTOR_ID, operation_id),
         )
         .unwrap();
-        let input: QueryInput = serde_json::from_value(scenario["input"].clone()).unwrap();
+        let input: Q::Input = serde_json::from_value(scenario["input"].clone()).unwrap();
         let intermediate = scenario["intermediate"]
             .as_array()
             .map(Vec::as_slice)

@@ -8296,6 +8296,90 @@
       "operation": "getPerson"
     },
     {
+      "callId": "5ed1c5bf-b155-509a-a209-62b0341e8686",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"name\":\"Person \\uD800x\\uDFFF\\uD83D\\uDE80\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/123/people/789.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "789",
+          "name": "Person �x�🚀"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "123",
+        "personId": "789"
+      },
+      "name": "getPerson-isolated-surrogates",
+      "operation": "getPerson"
+    },
+    {
+      "callId": "7c0da84d-2734-53f4-8e69-b6bfd37ce282",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"name\":\"\\u00a0\\u0085\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/123/people/789.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "123",
+        "personId": "789"
+      },
+      "name": "getPerson-blank-unicode-name",
+      "operation": "getPerson"
+    },
+    {
       "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
       "exchanges": [
         {
@@ -12585,6 +12669,94 @@
       "operation": "getScheduleEntry"
     },
     {
+      "callId": "d4caf3a6-0a2f-581d-8a4f-53256fa78c74",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"summary\":\"Event\",\"starts_at\":\"2020-01-01T1:02:03,000000000999+24:60\",\"ends_at\":\"2019-12-31T00:02:03Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/123/schedule_entries/789.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "endsAt": "2019-12-31T00:02:03Z",
+          "id": "789",
+          "startsAt": "2020-01-01T1:02:03,000000000999+24:60",
+          "summary": "Event"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "123",
+        "entryId": "789"
+      },
+      "name": "getScheduleEntry-fractional-offset",
+      "operation": "getScheduleEntry"
+    },
+    {
+      "callId": "ad6e42b6-4a53-530d-bfeb-642c91a7292c",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"summary\":\"Event\",\"starts_at\":\"2020-01-01T01:02:03.000000002Z\",\"ends_at\":\"2020-01-01T01:02:03.000000001Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/123/schedule_entries/789.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "endsAt": "",
+          "id": "",
+          "startsAt": "",
+          "summary": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "123",
+        "entryId": "789"
+      },
+      "name": "getScheduleEntry-inverted-nanoseconds",
+      "operation": "getScheduleEntry"
+    },
+    {
       "callId": "4130d541-0982-5187-9978-0354d88e58ba",
       "exchanges": [
         {
@@ -13952,6 +14124,50 @@
       "operation": "getProject"
     },
     {
+      "callId": "44304823-4802-56e8-bf63-eb0fe72b1497",
+      "exchanges": [
+        {
+          "body": "{\"id\":456,\"name\":\"Project\",\"dock\":[{\"name\":\"schedule\",\"id\":7},{\"name\":\"todoset\",\"id\":3}],\"DOCK\":[{\"id\":8},{\"NAME\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/123/projects/456.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "456",
+          "name": "Project",
+          "scheduleId": "8",
+          "todoSetId": "3"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "getProject-repeated-dock-fields",
+      "operation": "getProject"
+    },
+    {
       "callId": "b81d3531-1aa2-5994-a311-bee120342f8b",
       "exchanges": [
         {
@@ -14112,6 +14328,51 @@
       "operation": "listProjects"
     },
     {
+      "callId": "255b2cda-2b33-5b7c-9fb1-b51785e81c38",
+      "exchanges": [
+        {
+          "body": "[{\"id\":1,\"name\":\" \",\"dock\":\"not part of the collection projection\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/123/projects.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "projects": [
+            {
+              "id": "1",
+              "name": " "
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "123"
+      },
+      "name": "listProjects-ignore-detail-fields",
+      "operation": "listProjects"
+    },
+    {
       "callId": "b81d3531-1aa2-5994-a311-bee120342f8b",
       "exchanges": [
         {
@@ -14156,6 +14417,53 @@
         "todoListId": "789"
       },
       "name": "listTodos-list-ignores-detail-fields",
+      "operation": "listTodos"
+    },
+    {
+      "callId": "b8a36df4-2c39-5900-af8b-df3bed3cb096",
+      "exchanges": [
+        {
+          "body": "[{\"id\":3,\"content\":\"Task\",\"assignees\":\"not part of the collection projection\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/123/todolists/789/todos.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "todos": [
+            {
+              "completed": false,
+              "content": "Task",
+              "id": "3"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "123",
+        "todoListId": "789"
+      },
+      "name": "listTodos-ignore-detail-fields",
       "operation": "listTodos"
     },
     {
@@ -14250,6 +14558,96 @@
         "todoId": "321"
       },
       "name": "getTodo-invalid-assignee",
+      "operation": "getTodo"
+    },
+    {
+      "callId": "a6cbb663-2d96-5b7b-ab29-910d9ba8b41b",
+      "exchanges": [
+        {
+          "body": "{\"id\":321,\"content\":\"Task\",\"assignees\":[{\"id\":5},{\"id\":6}],\"assignees\":[null,{\"other\":true}],\"completion_subscribers\":[{\"id\":2}],\"COMPLETION_SUBSCRIBERS\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/123/todos/321.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "assigneeIds": [
+            "5",
+            "6"
+          ],
+          "completed": false,
+          "content": "Task",
+          "id": "321"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "getTodo-merged-people-fields",
+      "operation": "getTodo"
+    },
+    {
+      "callId": "71f31309-7b94-5158-987f-8890e4107bd5",
+      "exchanges": [
+        {
+          "body": "{\"id\":321,\"content\":\"Task\",\"assignees\":[{\"id\":9223372036854775808}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/123/todos/321.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "completed": false,
+          "content": "",
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "getTodo-overflow-person-id",
       "operation": "getTodo"
     },
     {
@@ -14424,6 +14822,49 @@
         "messageId": "789"
       },
       "name": "getMessage-mismatched-id",
+      "operation": "getMessage"
+    },
+    {
+      "callId": "6257897c-8eee-5729-b02e-48de92355177",
+      "exchanges": [
+        {
+          "body": "{\"ID\":789,\"title\":\"Message\",\"status\":\"drafted\",\"STATUS\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/123/messages/789.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "789",
+          "status": "drafted",
+          "subject": "Message"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "getMessage-status-null-keeps-prior",
       "operation": "getMessage"
     },
     {

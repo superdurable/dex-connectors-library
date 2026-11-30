@@ -8,6 +8,728 @@
   },
   "factories": [
     {
+      "name": "newListProjectsStep",
+      "kind": "query",
+      "operationId": "listProjects",
+      "inputType": "ListProjectsInput",
+      "description": "List active projects visible in one Basecamp account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProjectsInput identifies the Basecamp account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetProjectStep",
+      "kind": "query",
+      "operationId": "getProject",
+      "inputType": "GetProjectInput",
+      "description": "Read one Basecamp project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProjectInput identifies one project in an account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID comes from listProjects.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListScheduleEntriesStep",
+      "kind": "query",
+      "operationId": "listScheduleEntries",
+      "inputType": "ListScheduleEntriesInput",
+      "description": "List active schedule entries on one calendar.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListScheduleEntriesInput identifies one project calendar.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "scheduleId": {
+            "description": "ScheduleID comes from getProject's dock.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "scheduleId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetScheduleEntryStep",
+      "kind": "query",
+      "operationId": "getScheduleEntry",
+      "inputType": "GetScheduleEntryInput",
+      "description": "Read one schedule entry.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetScheduleEntryInput identifies one calendar entry.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "entryId": {
+            "description": "EntryID comes from listScheduleEntries or a Basecamp URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "entryId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListMessagesStep",
+      "kind": "query",
+      "operationId": "listMessages",
+      "inputType": "ListMessagesInput",
+      "description": "List active messages on one message board.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListMessagesInput identifies one message board.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "messageBoardId": {
+            "description": "MessageBoardID comes from getProject's dock.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "messageBoardId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetMessageStep",
+      "kind": "query",
+      "operationId": "getMessage",
+      "inputType": "GetMessageInput",
+      "description": "Read one Basecamp message.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetMessageInput identifies one message.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "MessageID comes from listMessages or a Basecamp URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPeopleStep",
+      "kind": "query",
+      "operationId": "listPeople",
+      "inputType": "ListPeopleInput",
+      "description": "List people visible in one Basecamp account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPeopleInput selects one account's people.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProjectPeopleStep",
+      "kind": "query",
+      "operationId": "listProjectPeople",
+      "inputType": "ListProjectPeopleInput",
+      "description": "List active people on a project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProjectPeopleInput selects one project's active people.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID comes from listProjects.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPersonStep",
+      "kind": "query",
+      "operationId": "getPerson",
+      "inputType": "GetPersonInput",
+      "description": "Read one Basecamp person.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPersonInput identifies one person.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "personId": {
+            "description": "PersonID comes from listPeople or project membership.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "personId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTodoListsStep",
+      "kind": "query",
+      "operationId": "listTodoLists",
+      "inputType": "ListTodoListsInput",
+      "description": "List active to-do lists in a to-do set.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTodoListsInput identifies a to-do set.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "todoSetId": {
+            "description": "TodoSetID comes from getProject or the project dock.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "todoSetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTodoListStep",
+      "kind": "query",
+      "operationId": "getTodoList",
+      "inputType": "GetTodoListInput",
+      "description": "Read one to-do list.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTodoListInput identifies one to-do list.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "todoListId": {
+            "description": "TodoListID comes from listTodoLists or a Basecamp URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "todoListId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTodosStep",
+      "kind": "query",
+      "operationId": "listTodos",
+      "inputType": "ListTodosInput",
+      "description": "List to-dos in a Basecamp to-do list.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTodosInput identifies a to-do list in an account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "todoListId": {
+            "description": "TodoListID comes from the project's to-do set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "todoListId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTodoStep",
+      "kind": "query",
+      "operationId": "getTodo",
+      "inputType": "GetTodoInput",
+      "description": "Read one Basecamp to-do.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTodoInput identifies one to-do in an account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "todoId": {
+            "description": "TodoID comes from a to-do list or another Basecamp result.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "todoId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListAccountsStep",
       "kind": "query",
       "operationId": "listAccounts",

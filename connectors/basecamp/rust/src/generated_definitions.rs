@@ -3,6 +3,298 @@
 use dex_connectors_sdk as sdk;
 use std::time::Duration;
 
+pub struct ListProjects;
+
+impl ListProjects {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"listProjects"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Basecamp returned the projects.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp conclusively rejected the read.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned malformed or oversized project JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Account ID or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct GetProject;
+
+impl GetProject {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"getProject"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"Basecamp returned the project.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The project does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp conclusively rejected the read.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned malformed or oversized project JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"IDs or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct ListScheduleEntries;
+
+impl ListScheduleEntries {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"listScheduleEntries"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned invalid schedule JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct GetScheduleEntry;
+
+impl GetScheduleEntry {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"getScheduleEntry"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The schedule entry does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned invalid schedule JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct ListMessages;
+
+impl ListMessages {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"listMessages"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned invalid message JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct GetMessage;
+
+impl GetMessage {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"getMessage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The message does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned invalid message JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct ListPeople;
+
+impl ListPeople {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"listPeople"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned invalid person JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct ListProjectPeople;
+
+impl ListProjectPeople {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"listProjectPeople"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned invalid person JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct GetPerson;
+
+impl GetPerson {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"getPerson"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The requested person or project does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned invalid person JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct ListTodoLists;
+
+impl ListTodoLists {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"listTodoLists"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned invalid to-do list JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct GetTodoList;
+
+impl GetTodoList {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"getTodoList"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"Basecamp returned the requested result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The to-do list does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned invalid to-do list JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct ListTodos;
+
+impl ListTodos {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"listTodos"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Basecamp returned the to-dos.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp conclusively rejected the read.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned malformed or oversized to-do JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"IDs or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct GetTodo;
+
+impl GetTodo {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"basecamp", r"getTodo"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"Basecamp returned the to-do.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The to-do does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Basecamp conclusively rejected the read.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Basecamp returned malformed or oversized to-do JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"IDs or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
 pub struct ListAccounts;
 
 impl ListAccounts {

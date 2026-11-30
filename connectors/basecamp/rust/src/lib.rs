@@ -6,6 +6,11 @@
 #[rustfmt::skip]
 mod generated_definitions;
 mod credentials;
+mod resource_json;
+mod resource_models;
+mod resource_queries;
+pub use resource_models::*;
+pub use resource_queries::*;
 mod provider_fields;
 pub use credentials::{Credentials, project_credentials};
 use provider_fields::BalanceFields as WireFields;
@@ -85,7 +90,7 @@ impl Default for Config {
 }
 
 /// Bound account query. Construct once and share the HTTP client across calls.
-pub struct ListAccountsOperation {
+struct QueryClient {
     refresh: ManifestCredentialRefreshDriver<Credentials>,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
     http: ProviderHttpClient,
@@ -93,11 +98,12 @@ pub struct ListAccountsOperation {
     max_response_bytes: usize,
 }
 
-impl ListAccountsOperation {
+impl QueryClient {
     /// Bind a Dex Web project connection, including its API settings and per-call credential resolution.
     pub fn from_project(
         project: &sdk::projectconfig::LoadedProject,
         connection_name: &str,
+        resources: bool,
     ) -> Result<Self, Box<dyn std::error::Error>> {
         let key = sdk::projectconfig::ConnectionKey::new("basecamp", connection_name);
         let entry = project
@@ -142,13 +148,14 @@ impl ListAccountsOperation {
             }
         }
         let provider = project_credentials(project, connection_name)?;
-        Ok(Self::new(config, Arc::new(provider))?)
+        Ok(Self::new(config, Arc::new(provider), resources)?)
     }
 
     /// Construct a bounded, redirect-safe transport without contacting the provider.
     pub fn new(
         config: Config,
         credentials: Arc<dyn CredentialProvider<Credentials>>,
+        resources: bool,
     ) -> Result<Self, ValidationError> {
         let mut config = config;
         if config.base_url.is_empty() {
@@ -157,15 +164,24 @@ impl ListAccountsOperation {
         if !config.api_base_url.is_empty() {
             sdk::providerhttp::validate_base_url(&config.api_base_url)?;
         }
+        sdk::providerhttp::validate_base_url(&config.base_url)?;
         let defaults = Config::default();
+        let endpoint = if resources {
+            if config.api_base_url.is_empty() {
+                &defaults.api_base_url
+            } else {
+                &config.api_base_url
+            }
+        } else {
+            &config.base_url
+        };
         if config.timeout.is_zero() {
             config.timeout = defaults.timeout;
         }
         if config.max_response_bytes == 0 {
             config.max_response_bytes = defaults.max_response_bytes;
         }
-        let policy = if config
-            .base_url
+        let policy = if endpoint
             .get(..7)
             .is_some_and(|scheme| scheme.eq_ignore_ascii_case("http://"))
         {
@@ -174,12 +190,7 @@ impl ListAccountsOperation {
             AddressPolicy::PublicHttps
         };
         let http = ProviderHttpClient::new(config.timeout, policy)?;
-        Self::with_base_url(
-            credentials,
-            http,
-            config.max_response_bytes,
-            &config.base_url,
-        )
+        Self::with_base_url(credentials, http, config.max_response_bytes, endpoint)
     }
 
     /// Bind the deployment origin, a caller-supplied transport and a positive byte limit.
@@ -189,8 +200,7 @@ impl ListAccountsOperation {
         max_response_bytes: usize,
         base_url: &str,
     ) -> Result<Self, ValidationError> {
-        let origin = sdk::providerhttp::validate_base_url(base_url)?;
-        let endpoint = origin;
+        let endpoint = sdk::providerhttp::validate_base_url(base_url)?;
         if max_response_bytes == 0 {
             return Err(ValidationError::new(
                 "Basecamp response size limit must be positive",
@@ -213,29 +223,19 @@ impl ListAccountsOperation {
             max_response_bytes,
         })
     }
-}
-
-impl Query for ListAccountsOperation {
-    type Input = ListAccountsInput;
-    type Output = AccountsPage;
-
-    fn definition(&self) -> QueryDefinition {
-        generated_definitions::ListAccounts::definition()
-    }
-
-    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> QueryAttempt<Self::Output> {
-        if input.offset < 0 || !(0..=100).contains(&input.limit) {
-            return rejected(
-                "defect",
-                FailureKind::Validation,
-                "Invalid Basecamp offset or limit",
-            );
-        }
-        let limit = if input.limit == 0 { 100 } else { input.limit };
+    fn read<O: Default>(
+        &self,
+        call: &Call<'_>,
+        operation: &str,
+        path: &str,
+        singular: bool,
+        decode: impl FnOnce(&[u8]) -> Option<O>,
+    ) -> QueryAttempt<O> {
         let credentials = match sdk::resolve_credential(&*self.credentials, call, &self.refresh) {
             Ok(credentials) => credentials,
             Err(error) if sdk::is_reauthorization_required(&*error) => {
                 return rejected(
+                    operation,
                     "defect",
                     FailureKind::Authentication,
                     "Basecamp connection needs authorization",
@@ -243,6 +243,7 @@ impl Query for ListAccountsOperation {
             }
             Err(_) => {
                 return retry(
+                    operation,
                     FailureKind::Transport,
                     "Basecamp credential resolution failed",
                     0.0,
@@ -252,19 +253,26 @@ impl Query for ListAccountsOperation {
         let token = credentials.access_token.reveal();
         if !sdk::providerhttp::is_header_safe_credential(token) {
             return rejected(
+                operation,
                 "defect",
                 FailureKind::Authentication,
                 "Invalid Basecamp credentials",
             );
         }
-        let request =
-            ProviderHttpRequest::new("GET", format!("{}/authorization.json", self.endpoint))
-                .header("Accept", "application/json")
-                .header("User-Agent", "Dex Connector (support@superdurable.io)")
-                .header("Authorization", format!("Bearer {token}"));
+        let request = ProviderHttpRequest::new("GET", format!("{}{path}", self.endpoint))
+            .header("Accept", "application/json")
+            .header("User-Agent", "Dex Connector (support@superdurable.io)")
+            .header("Authorization", format!("Bearer {token}"));
         let mut response = match self.http.send_traced(&request) {
             Ok(response) => response,
-            Err(_) => return retry(FailureKind::Transport, "Basecamp request failed", 0.0),
+            Err(_) => {
+                return retry(
+                    operation,
+                    FailureKind::Transport,
+                    "Basecamp request failed",
+                    0.0,
+                );
+            }
         };
         let status = response.status();
         let delay = parse_retry_after(
@@ -277,6 +285,7 @@ impl Query for ListAccountsOperation {
             .is_ok_and(|bytes| contains_access_token(bytes, token))
         {
             return rejected(
+                operation,
                 "defect",
                 FailureKind::Authentication,
                 "Basecamp response contained a credential",
@@ -285,6 +294,7 @@ impl Query for ListAccountsOperation {
         match status {
             429 => {
                 return retry(
+                    operation,
                     FailureKind::RateLimit,
                     "Basecamp rate limited the request",
                     delay,
@@ -292,6 +302,7 @@ impl Query for ListAccountsOperation {
             }
             408 | 500.. => {
                 return retry(
+                    operation,
                     FailureKind::Availability,
                     "Basecamp is temporarily unavailable",
                     delay,
@@ -303,21 +314,110 @@ impl Query for ListAccountsOperation {
             Ok(body) => body,
             Err(ProviderHttpError::BodyTooLarge(_)) => {
                 return rejected(
+                    operation,
                     "invalidResponse",
                     FailureKind::ResponseTooLarge,
                     "Basecamp response exceeded the configured limit",
                 );
             }
-            Err(_) => return retry(FailureKind::Transport, "Basecamp response interrupted", 0.0),
+            Err(_) => {
+                return retry(
+                    operation,
+                    FailureKind::Transport,
+                    "Basecamp response interrupted",
+                    0.0,
+                );
+            }
         };
+        if singular && status == 404 {
+            return rejected(
+                operation,
+                "notFound",
+                FailureKind::NotFound,
+                "Basecamp resource does not exist",
+            );
+        }
         if status != 200 {
             return rejected(
+                operation,
                 "providerRejected",
                 FailureKind::ProviderRejection,
                 "Basecamp rejected the account request",
             );
         }
-        decode_page(&body, input.offset, limit).unwrap_or_else(invalid)
+        match decode(&body) {
+            Some(output) => QueryAttempt::branch(
+                if singular { "found" } else { "listed" },
+                output,
+                Receipt::default(),
+                None,
+            ),
+            None => rejected(
+                operation,
+                "invalidResponse",
+                FailureKind::Protocol,
+                "Invalid Basecamp response",
+            ),
+        }
+    }
+}
+/// Bound account query. Construct once and share the HTTP client across calls.
+pub struct ListAccountsOperation {
+    client: QueryClient,
+}
+impl ListAccountsOperation {
+    /// Bind the Launchpad API settings and project credential storage for the named connection.
+    pub fn from_project(
+        project: &sdk::projectconfig::LoadedProject,
+        connection_name: &str,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
+        Ok(Self {
+            client: QueryClient::from_project(project, connection_name, false)?,
+        })
+    }
+    /// Construct the bounded OAuth account reader from the deployment configuration.
+    pub fn new(
+        config: Config,
+        credentials: Arc<dyn CredentialProvider<Credentials>>,
+    ) -> Result<Self, ValidationError> {
+        Ok(Self {
+            client: QueryClient::new(config, credentials, false)?,
+        })
+    }
+    /// Bind a Launchpad origin, caller-provided HTTP transport and positive response byte limit.
+    pub fn with_base_url(
+        credentials: Arc<dyn CredentialProvider<Credentials>>,
+        http: ProviderHttpClient,
+        max_response_bytes: usize,
+        base_url: &str,
+    ) -> Result<Self, ValidationError> {
+        Ok(Self {
+            client: QueryClient::with_base_url(credentials, http, max_response_bytes, base_url)?,
+        })
+    }
+}
+impl Query for ListAccountsOperation {
+    type Input = ListAccountsInput;
+    type Output = AccountsPage;
+
+    fn definition(&self) -> QueryDefinition {
+        generated_definitions::ListAccounts::definition()
+    }
+
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> QueryAttempt<Self::Output> {
+        if input.offset < 0 || !(0..=100).contains(&input.limit) {
+            return rejected(
+                "listAccounts",
+                "defect",
+                FailureKind::Validation,
+                "Invalid Basecamp offset or limit",
+            );
+        }
+        let limit = if input.limit == 0 { 100 } else { input.limit };
+        self.client
+            .read(call, "listAccounts", "/authorization.json", false, |body| {
+                decode_page(body, input.offset, limit)
+            })
     }
 }
 /// Bind the account operation to its branch targets and validate the Step configuration.
@@ -332,7 +432,7 @@ pub fn new_list_accounts_step<Input>(
     QueryStep::new(config)
 }
 
-fn contains_access_token(mut body: &[u8], token: &str) -> bool {
+fn contains_access_token(body: &[u8], token: &str) -> bool {
     if body
         .windows(token.len())
         .any(|window| window == token.as_bytes())
@@ -342,6 +442,8 @@ fn contains_access_token(mut body: &[u8], token: &str) -> bool {
     if !body.contains(&b'\\') {
         return false;
     }
+    let wire = resource_json::provider_json(body);
+    let mut body = wire.as_bytes();
     while let Some(start) = body.iter().position(|&byte| byte == b'"') {
         let mut strings =
             serde_json::Deserializer::from_slice(&body[start..]).into_iter::<String>();
@@ -356,14 +458,7 @@ fn contains_access_token(mut body: &[u8], token: &str) -> bool {
     false
 }
 
-fn invalid() -> QueryAttempt<AccountsPage> {
-    rejected(
-        "invalidResponse",
-        FailureKind::Protocol,
-        "Invalid Basecamp response",
-    )
-}
-fn decode_page(body: &[u8], offset: i64, limit: i64) -> Option<QueryAttempt<AccountsPage>> {
+fn decode_page(body: &[u8], offset: i64, limit: i64) -> Option<AccountsPage> {
     let fields: WireFields = serde_json::from_slice(body).ok()?;
     let entries = fields.optional::<Vec<WireFields>>("accounts").ok()??;
     let mut seen = std::collections::HashSet::new();
@@ -390,30 +485,27 @@ fn decode_page(body: &[u8], offset: i64, limit: i64) -> Option<QueryAttempt<Acco
         }
         total += 1;
     }
-    Some(QueryAttempt::branch(
-        "listed",
-        AccountsPage {
-            accounts,
-            offset,
-            limit,
-            total,
-        },
-        Receipt::default(),
-        None,
-    ))
+    Some(AccountsPage {
+        accounts,
+        offset,
+        limit,
+        total,
+    })
 }
-fn rejected(branch: &str, kind: FailureKind, message: &str) -> QueryAttempt<AccountsPage> {
+fn rejected<O: Default>(
+    operation: &str,
+    branch: &str,
+    kind: FailureKind,
+    message: &str,
+) -> QueryAttempt<O> {
     QueryAttempt::branch(
         branch,
-        AccountsPage::default(),
+        O::default(),
         Receipt::default(),
-        Some(Failure::new(kind, r"basecamp", "listAccounts", message)),
+        Some(Failure::new(kind, r"basecamp", operation, message)),
     )
 }
 
-fn retry(kind: FailureKind, message: &str, delay: f64) -> QueryAttempt<AccountsPage> {
-    QueryAttempt::retry(
-        Failure::new(kind, r"basecamp", "listAccounts", message),
-        delay,
-    )
+fn retry<O>(operation: &str, kind: FailureKind, message: &str, delay: f64) -> QueryAttempt<O> {
+    QueryAttempt::retry(Failure::new(kind, r"basecamp", operation, message), delay)
 }
