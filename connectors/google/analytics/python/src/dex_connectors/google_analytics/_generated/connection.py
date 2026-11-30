@@ -11,13 +11,13 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_PROPERTY_DEFINITION, LIST_AUDIENCES_DEFINITION, LIST_DATA_STREAMS_DEFINITION, LIST_PROPERTIES_DEFINITION, RUN_REPORT_DEFINITION
+from .definitions import CONNECTOR_ID, GET_PROPERTY_DEFINITION, LIST_AUDIENCES_DEFINITION, LIST_DATA_STREAMS_DEFINITION, LIST_PROPERTIES_DEFINITION, RUN_REALTIME_REPORT_DEFINITION, RUN_REPORT_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import AudiencesPage, DataStreamsPage, GetPropertyInput, ListAudiencesInput, ListDataStreamsInput, ListPropertiesInput, PropertiesPage, Property, ReportPage, RunReportInput
+from ..models import AudiencesPage, DataStreamsPage, GetPropertyInput, ListAudiencesInput, ListDataStreamsInput, ListPropertiesInput, PropertiesPage, Property, ReportPage, RunRealtimeReportInput, RunReportInput
 
 class Connection:
 
-    __slots__ = ('_run_report', '_get_property', '_list_audiences', '_list_properties', '_list_data_streams', '_client', 'reference')
+    __slots__ = ('_run_report', '_get_property', '_list_audiences', '_list_properties', '_list_data_streams', '_run_realtime_report', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -26,10 +26,11 @@ class Connection:
         list_audiences: Query[ListAudiencesInput, AudiencesPage],
         list_properties: Query[ListPropertiesInput, PropertiesPage],
         list_data_streams: Query[ListDataStreamsInput, DataStreamsPage],
+        run_realtime_report: Query[RunRealtimeReportInput, ReportPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or run_report is None or get_property is None or list_audiences is None or list_properties is None or list_data_streams is None:
+        if reference.provider != CONNECTOR_ID or run_report is None or get_property is None or list_audiences is None or list_properties is None or list_data_streams is None or run_realtime_report is None:
             raise ValueError("Google Analytics 4 connection provider and operations are required")
         if run_report.definition().operation != RUN_REPORT_DEFINITION.operation:
             raise ValueError("Google Analytics 4 connection operation identity differs")
@@ -41,12 +42,15 @@ class Connection:
             raise ValueError("Google Analytics 4 connection operation identity differs")
         if list_data_streams.definition().operation != LIST_DATA_STREAMS_DEFINITION.operation:
             raise ValueError("Google Analytics 4 connection operation identity differs")
+        if run_realtime_report.definition().operation != RUN_REALTIME_REPORT_DEFINITION.operation:
+            raise ValueError("Google Analytics 4 connection operation identity differs")
         self.reference = reference
         self._run_report = run_report
         self._get_property = get_property
         self._list_audiences = list_audiences
         self._list_properties = list_properties
         self._list_data_streams = list_data_streams
+        self._run_realtime_report = run_realtime_report
         self._client = client
 
     def run_report(self) -> Query[RunReportInput, ReportPage]:
@@ -64,6 +68,9 @@ class Connection:
     def list_data_streams(self) -> Query[ListDataStreamsInput, DataStreamsPage]:
         return self._list_data_streams
 
+    def run_realtime_report(self) -> Query[RunRealtimeReportInput, ReportPage]:
+        return self._run_realtime_report
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -80,7 +87,7 @@ setattr(Connection, '__module__', 'dex_connectors.google_analytics.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Google Analytics 4 client is required")
-    return Connection(reference, client.run_report(), client.get_property(), client.list_audiences(), client.list_properties(), client.list_data_streams(), client)
+    return Connection(reference, client.run_report(), client.get_property(), client.list_audiences(), client.list_properties(), client.list_data_streams(), client.run_realtime_report(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.google_analytics.connection')
 
@@ -91,9 +98,10 @@ def new_connection_with_operations(
     list_audiences: Query[ListAudiencesInput, AudiencesPage],
     list_properties: Query[ListPropertiesInput, PropertiesPage],
     list_data_streams: Query[ListDataStreamsInput, DataStreamsPage],
+    run_realtime_report: Query[RunRealtimeReportInput, ReportPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, run_report, get_property, list_audiences, list_properties, list_data_streams)
+    return Connection(reference, run_report, get_property, list_audiences, list_properties, list_data_streams, run_realtime_report)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.google_analytics.connection')
 

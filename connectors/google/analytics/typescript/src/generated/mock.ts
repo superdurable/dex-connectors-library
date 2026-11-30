@@ -4,11 +4,27 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListPropertiesInput, Property, PropertiesPage, ListDataStreamsInput, DataStream, DataStreamsPage, RunReportInput, ReportRow, ReportPage, GetPropertyInput, ListAudiencesInput, Audience, AudiencesPage } from './models.js';
-import { ListPropertiesInputSchema, PropertySchema, PropertiesPageSchema, ListDataStreamsInputSchema, DataStreamSchema, DataStreamsPageSchema, RunReportInputSchema, ReportRowSchema, ReportPageSchema, GetPropertyInputSchema, ListAudiencesInputSchema, AudienceSchema, AudiencesPageSchema } from './models.js';
-import { ProviderID, ListPropertiesDefinition, ListDataStreamsDefinition, RunReportDefinition, GetPropertyDefinition, ListAudiencesDefinition } from './definitions.js';
+import type { RunRealtimeReportInput, ReportRow, ReportPage, ListPropertiesInput, Property, PropertiesPage, ListDataStreamsInput, DataStream, DataStreamsPage, RunReportInput, GetPropertyInput, ListAudiencesInput, Audience, AudiencesPage } from './models.js';
+import { RunRealtimeReportInputSchema, ReportRowSchema, ReportPageSchema, ListPropertiesInputSchema, PropertySchema, PropertiesPageSchema, ListDataStreamsInputSchema, DataStreamSchema, DataStreamsPageSchema, RunReportInputSchema, GetPropertyInputSchema, ListAudiencesInputSchema, AudienceSchema, AudiencesPageSchema } from './models.js';
+import { ProviderID, RunRealtimeReportDefinition, ListPropertiesDefinition, ListDataStreamsDefinition, RunReportDefinition, GetPropertyDefinition, ListAudiencesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for RunRealtimeReportInput in scripted cases. */
+export const emptyRunRealtimeReportInput: RunRealtimeReportInput = RunRealtimeReportInputSchema.parse({
+  "propertyId": '',
+  "dimensions": [],
+  "metrics": [],
+});
+/** Go zero value for ReportRow in scripted cases. */
+export const emptyReportRow: ReportRow = ReportRowSchema.parse({
+  "dimensions": [],
+  "metrics": [],
+});
+/** Go zero value for ReportPage in scripted cases. */
+export const emptyReportPage: ReportPage = ReportPageSchema.parse({
+  "rows": [],
+  "rowCount": 0,
+});
 /** Go zero value for ListPropertiesInput in scripted cases. */
 export const emptyListPropertiesInput: ListPropertiesInput = ListPropertiesInputSchema.parse({
   "accountId": '',
@@ -47,16 +63,6 @@ export const emptyRunReportInput: RunReportInput = RunReportInputSchema.parse({
   "metrics": [],
   "offset": 0,
 });
-/** Go zero value for ReportRow in scripted cases. */
-export const emptyReportRow: ReportRow = ReportRowSchema.parse({
-  "dimensions": [],
-  "metrics": [],
-});
-/** Go zero value for ReportPage in scripted cases. */
-export const emptyReportPage: ReportPage = ReportPageSchema.parse({
-  "rows": [],
-  "rowCount": 0,
-});
 /** Go zero value for GetPropertyInput in scripted cases. */
 export const emptyGetPropertyInput: GetPropertyInput = GetPropertyInputSchema.parse({
   "propertyId": '',
@@ -77,6 +83,24 @@ export const emptyAudiencesPage: AudiencesPage = AudiencesPageSchema.parse({
   "audiences": [],
   "nextPageToken": '',
 });
+
+/** Script the reported branch. */
+export function runRealtimeReportReported(value: ReportPage, failure?: Failure): Case<ReportPage> { return branchCase("reported", value, failure); }
+/** Script the providerRejected branch. */
+export function runRealtimeReportProviderRejected(value: ReportPage, failure?: Failure): Case<ReportPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function runRealtimeReportInvalidResponse(value: ReportPage, failure?: Failure): Case<ReportPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function runRealtimeReportDefect(value: ReportPage, failure?: Failure): Case<ReportPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of runRealtimeReport. */
+export function runRealtimeReportRetry(failure: Failure, retryAfterMs = 0): Case<ReportPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario reportedDefault for runRealtimeReport. */
+export function runRealtimeReportReportedDefault(): Case<ReportPage> {
+  const value = ReportPageSchema.parse({"rowCount":1,"rows":[{"dimensions":["US"],"metrics":["5"]}]});
+  return branchCase("reported", value);
+}
+/** Default runRealtimeReport scenario. */
+export function runRealtimeReportDefault(): Case<ReportPage> { return runRealtimeReportReportedDefault(); }
 
 /** Script the listed branch. */
 export function listPropertiesListed(value: PropertiesPage, failure?: Failure): Case<PropertiesPage> { return branchCase("listed", value, failure); }
@@ -172,6 +196,7 @@ export function listAudiencesDefault(): Case<AudiencesPage> { return listAudienc
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #runRealtimeReport: MockQuery<RunRealtimeReportInput, ReportPage>;
   readonly #listProperties: MockQuery<ListPropertiesInput, PropertiesPage>;
   readonly #listDataStreams: MockQuery<ListDataStreamsInput, DataStreamsPage>;
   readonly #runReport: MockQuery<RunReportInput, ReportPage>;
@@ -180,6 +205,7 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#runRealtimeReport = newQuery<RunRealtimeReportInput, ReportPage>(RunRealtimeReportDefinition).default(runRealtimeReportDefault());
     this.#listProperties = newQuery<ListPropertiesInput, PropertiesPage>(ListPropertiesDefinition).default(listPropertiesDefault());
     this.#listDataStreams = newQuery<ListDataStreamsInput, DataStreamsPage>(ListDataStreamsDefinition).default(listDataStreamsDefault());
     this.#runReport = newQuery<RunReportInput, ReportPage>(RunReportDefinition).default(runReportDefault());
@@ -189,12 +215,14 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  runRealtimeReport(): MockQuery<RunRealtimeReportInput, ReportPage> { return this.#runRealtimeReport; }
   listProperties(): MockQuery<ListPropertiesInput, PropertiesPage> { return this.#listProperties; }
   listDataStreams(): MockQuery<ListDataStreamsInput, DataStreamsPage> { return this.#listDataStreams; }
   runReport(): MockQuery<RunReportInput, ReportPage> { return this.#runReport; }
   getProperty(): MockQuery<GetPropertyInput, Property> { return this.#getProperty; }
   listAudiences(): MockQuery<ListAudiencesInput, AudiencesPage> { return this.#listAudiences; }
   assertNoFailures(): void {
+    this.#runRealtimeReport.assertNoFailures();
     this.#listProperties.assertNoFailures();
     this.#listDataStreams.assertNoFailures();
     this.#runReport.assertNoFailures();

@@ -21,6 +21,7 @@ GET_PROPERTY_OPERATION_ID = "getProperty"
 LIST_AUDIENCES_OPERATION_ID = "listAudiences"
 LIST_PROPERTIES_OPERATION_ID = "listProperties"
 LIST_DATA_STREAMS_OPERATION_ID = "listDataStreams"
+RUN_REALTIME_REPORT_OPERATION_ID = "runRealtimeReport"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
@@ -97,6 +98,21 @@ LIST_DATA_STREAMS_DEFINITION = QueryDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Google rejected the data stream listing.", True),
         BranchDefinition(INVALID_RESPONSE, "Google returned malformed or oversized data stream JSON.", True),
         BranchDefinition(DEFECT, "Property ID or page input is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+RUN_REALTIME_REPORT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, RUN_REALTIME_REPORT_OPERATION_ID),
+    (
+        BranchDefinition(REPORTED, "Google returned realtime report rows.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Google rejected the realtime request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Google returned malformed or oversized report JSON.", True),
+        BranchDefinition(DEFECT, "Local report input or credentials are invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

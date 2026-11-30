@@ -31,6 +31,7 @@ if TYPE_CHECKING:
         ListAudiencesOperation,
         ListDataStreamsOperation,
         ListPropertiesOperation,
+        RunRealtimeReportOperation,
         RunReportOperation,
     )
 
@@ -64,6 +65,12 @@ class Client:
         self.max_response_bytes = config.max_response_bytes
         self.credentials = credentials
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+
+    def run_realtime_report(self) -> RunRealtimeReportOperation:
+        """Bind the realtime report Query."""
+        from .operations import RunRealtimeReportOperation
+
+        return RunRealtimeReportOperation(self)
 
     def run_report(self) -> RunReportOperation:
         """Bind the bounded report Query."""

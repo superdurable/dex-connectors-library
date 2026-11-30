@@ -17,6 +17,7 @@ from .models import (
     Property,
     ReportPage,
     ReportRow,
+    RunRealtimeReportInput,
     RunReportInput,
 )
 from .operations import (
@@ -24,6 +25,7 @@ from .operations import (
     ListAudiencesOperation,
     ListDataStreamsOperation,
     ListPropertiesOperation,
+    RunRealtimeReportOperation,
     RunReportOperation,
 )
 from .steps import (
@@ -31,6 +33,7 @@ from .steps import (
     new_list_audiences_step,
     new_list_data_streams_step,
     new_list_properties_step,
+    new_run_realtime_report_step,
     new_run_report_step,
 )
 
@@ -49,6 +52,7 @@ __all__ = [
     "Credentials",
     "Connection",
     "RunReportInput",
+    "RunRealtimeReportInput",
     "ReportRow",
     "ReportPage",
     "GetPropertyInput",
@@ -57,12 +61,14 @@ __all__ = [
     "Audience",
     "AudiencesPage",
     "RunReportOperation",
+    "RunRealtimeReportOperation",
     "GetPropertyOperation",
     "ListAudiencesOperation",
     "new_connection",
     "new_connection_with_operations",
     "new_project_connection",
     "new_run_report_step",
+    "new_run_realtime_report_step",
     "new_get_property_step",
     "new_list_audiences_step",
 ]

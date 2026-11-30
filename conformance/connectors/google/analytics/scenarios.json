@@ -2844,6 +2844,607 @@
       },
       "name": "listDataStreams-invalid-token-type",
       "operation": "listDataStreams"
+    },
+    {
+      "callId": "d3438bab-208f-5572-aeb8-0c25d42862c1",
+      "exchanges": [
+        {
+          "body": "{\"rows\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runRealtimeReport",
+          "requestBody": {
+            "dimensions": [
+              {
+                "name": "country"
+              }
+            ],
+            "limit": "100",
+            "metrics": [
+              {
+                "name": "activeUsers"
+              }
+            ],
+            "minuteRanges": [
+              {
+                "endMinutesAgo": 0,
+                "startMinutesAgo": 29
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "reported",
+        "failureKind": "",
+        "output": {
+          "rowCount": 0,
+          "rows": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "country"
+        ],
+        "endMinutesAgo": 0,
+        "limit": 0,
+        "metrics": [
+          "activeUsers"
+        ],
+        "propertyId": "123456789",
+        "startMinutesAgo": 0
+      },
+      "name": "runRealtimeReport-default-window",
+      "operation": "runRealtimeReport"
+    },
+    {
+      "callId": "ab7dd2ca-e1d6-500a-85f9-7cedab107c4a",
+      "exchanges": [
+        {
+          "body": "{\"ROWS\": [{\"DimensionValues\": [null], \"metricValues\": [{}]}], \"rowCount\": \"+1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runRealtimeReport",
+          "requestBody": {
+            "dimensions": [
+              {
+                "name": "country"
+              }
+            ],
+            "limit": "10",
+            "metrics": [
+              {
+                "name": "activeUsers"
+              }
+            ],
+            "minuteRanges": [
+              {
+                "endMinutesAgo": 5,
+                "startMinutesAgo": 20
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "reported",
+        "failureKind": "",
+        "output": {
+          "rowCount": 1,
+          "rows": [
+            {
+              "dimensions": [
+                ""
+              ],
+              "metrics": [
+                ""
+              ]
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "country"
+        ],
+        "endMinutesAgo": 5,
+        "limit": 10,
+        "metrics": [
+          "activeUsers"
+        ],
+        "propertyId": "123456789",
+        "startMinutesAgo": 20
+      },
+      "name": "runRealtimeReport-empty-cells",
+      "operation": "runRealtimeReport"
+    },
+    {
+      "callId": "345a18eb-ddb0-5234-acb9-a53d9b371668",
+      "exchanges": [
+        {
+          "body": "{\"rows\": [{\"dimensionValues\": [], \"metricValues\": [{\"value\": \"9\"}]}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runRealtimeReport",
+          "requestBody": {
+            "dimensions": [
+              {
+                "name": "country"
+              }
+            ],
+            "limit": "10",
+            "metrics": [
+              {
+                "name": "activeUsers"
+              }
+            ],
+            "minuteRanges": [
+              {
+                "endMinutesAgo": 5,
+                "startMinutesAgo": 20
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "rowCount": 0,
+          "rows": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "country"
+        ],
+        "endMinutesAgo": 5,
+        "limit": 10,
+        "metrics": [
+          "activeUsers"
+        ],
+        "propertyId": "123456789",
+        "startMinutesAgo": 20
+      },
+      "name": "runRealtimeReport-columns-mismatch",
+      "operation": "runRealtimeReport"
+    },
+    {
+      "callId": "199dd18f-edcd-5683-a881-86d6a4147930",
+      "exchanges": [
+        {
+          "body": "{\"rowCount\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runRealtimeReport",
+          "requestBody": {
+            "dimensions": [
+              {
+                "name": "country"
+              }
+            ],
+            "limit": "10",
+            "metrics": [
+              {
+                "name": "activeUsers"
+              }
+            ],
+            "minuteRanges": [
+              {
+                "endMinutesAgo": 5,
+                "startMinutesAgo": 20
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "rowCount": 0,
+          "rows": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "country"
+        ],
+        "endMinutesAgo": 5,
+        "limit": 10,
+        "metrics": [
+          "activeUsers"
+        ],
+        "propertyId": "123456789",
+        "startMinutesAgo": 20
+      },
+      "name": "runRealtimeReport-null-count",
+      "operation": "runRealtimeReport"
+    },
+    {
+      "callId": "2abce22b-872b-571a-874c-06b4a519f893",
+      "exchanges": [
+        {
+          "body": "{\"rows\": [{}, {}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runRealtimeReport",
+          "requestBody": {
+            "dimensions": [
+              {
+                "name": "country"
+              }
+            ],
+            "limit": "1",
+            "metrics": [
+              {
+                "name": "activeUsers"
+              }
+            ],
+            "minuteRanges": [
+              {
+                "endMinutesAgo": 5,
+                "startMinutesAgo": 20
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "rowCount": 0,
+          "rows": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "country"
+        ],
+        "endMinutesAgo": 5,
+        "limit": 1,
+        "metrics": [
+          "activeUsers"
+        ],
+        "propertyId": "123456789",
+        "startMinutesAgo": 20
+      },
+      "name": "runRealtimeReport-too-many-rows",
+      "operation": "runRealtimeReport"
+    },
+    {
+      "callId": "75372404-2800-541a-b2fb-54595fd1f57c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "rowCount": 0,
+          "rows": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "country"
+        ],
+        "endMinutesAgo": 3,
+        "limit": 10,
+        "metrics": [
+          "activeUsers"
+        ],
+        "propertyId": "123456789",
+        "startMinutesAgo": 2
+      },
+      "name": "runRealtimeReport-range-inverted",
+      "operation": "runRealtimeReport"
+    },
+    {
+      "callId": "905d48fd-4da7-5354-92f7-311ce3517581",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "rowCount": 0,
+          "rows": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "country"
+        ],
+        "endMinutesAgo": 5,
+        "limit": 10,
+        "metrics": [
+          "activeUsers"
+        ],
+        "propertyId": "123456789",
+        "startMinutesAgo": 30
+      },
+      "name": "runRealtimeReport-range-too-old",
+      "operation": "runRealtimeReport"
+    },
+    {
+      "callId": "012d4668-c20a-5d5a-885e-9490082fac34",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "rowCount": 0,
+          "rows": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "country"
+        ],
+        "endMinutesAgo": 5,
+        "limit": 10,
+        "metrics": [],
+        "propertyId": "123456789",
+        "startMinutesAgo": 20
+      },
+      "name": "runRealtimeReport-empty-metrics",
+      "operation": "runRealtimeReport"
+    },
+    {
+      "callId": "f84c0972-168d-5fac-b0c1-ef25b3aa064f",
+      "exchanges": [
+        {
+          "body": "{\"rowCount\":1e2}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runRealtimeReport",
+          "requestBody": {
+            "dimensions": [
+              {
+                "name": "country"
+              }
+            ],
+            "limit": "10",
+            "metrics": [
+              {
+                "name": "activeUsers"
+              }
+            ],
+            "minuteRanges": [
+              {
+                "endMinutesAgo": 5,
+                "startMinutesAgo": 20
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "rowCount": 0,
+          "rows": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "country"
+        ],
+        "endMinutesAgo": 5,
+        "limit": 10,
+        "metrics": [
+          "activeUsers"
+        ],
+        "propertyId": "123456789",
+        "startMinutesAgo": 20
+      },
+      "name": "runRealtimeReport-exponent-count",
+      "operation": "runRealtimeReport"
+    },
+    {
+      "callId": "10385331-58eb-522d-b98f-0a29b9c249b3",
+      "exchanges": [
+        {
+          "body": "{\"rowCount\":1.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runRealtimeReport",
+          "requestBody": {
+            "dimensions": [
+              {
+                "name": "country"
+              }
+            ],
+            "limit": "10",
+            "metrics": [
+              {
+                "name": "activeUsers"
+              }
+            ],
+            "minuteRanges": [
+              {
+                "endMinutesAgo": 5,
+                "startMinutesAgo": 20
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "rowCount": 0,
+          "rows": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "country"
+        ],
+        "endMinutesAgo": 5,
+        "limit": 10,
+        "metrics": [
+          "activeUsers"
+        ],
+        "propertyId": "123456789",
+        "startMinutesAgo": 20
+      },
+      "name": "runRealtimeReport-fraction-count",
+      "operation": "runRealtimeReport"
     }
   ],
   "schemaVersion": 1

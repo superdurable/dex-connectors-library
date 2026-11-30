@@ -16,4 +16,5 @@ from ._generated.models import PropertiesPage as PropertiesPage
 from ._generated.models import Property as Property
 from ._generated.models import ReportPage as ReportPage
 from ._generated.models import ReportRow as ReportRow
+from ._generated.models import RunRealtimeReportInput as RunRealtimeReportInput
 from ._generated.models import RunReportInput as RunReportInput

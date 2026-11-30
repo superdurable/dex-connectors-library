@@ -5,10 +5,10 @@ import { it } from 'vitest';
 import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { Analytics4Client } from '../src/client.js';
-import { ListPropertiesInputSchema, ListDataStreamsInputSchema, GetPropertyInputSchema, ListAudiencesInputSchema, RunReportInputSchema } from '../src/generated/models.js';
+import { ListPropertiesInputSchema, ListDataStreamsInputSchema, GetPropertyInputSchema, ListAudiencesInputSchema, RunRealtimeReportInputSchema, RunReportInputSchema } from '../src/generated/models.js';
 import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/google/analytics/scenarios.json', import.meta.url)).filter(scenario => ['runReport', 'listProperties', 'listDataStreams', 'getProperty', 'listAudiences'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/google/analytics/scenarios.json', import.meta.url));
 const connection = { provider: 'google-analytics-4', name: 'google-analytics-4' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeAnalytics4));
 
@@ -27,6 +27,7 @@ async function invokeAnalytics4(scenario: Scenario, recorder: ExchangeRecorder) 
     reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false,
   };
   switch (scenario.operation) {
+    case 'runRealtimeReport': return client.runRealtimeReport().invoke(call, RunRealtimeReportInputSchema.parse(scenario.input));
     case 'runReport': return client.runReport().invoke(call, RunReportInputSchema.parse(scenario.input));
     case 'listProperties': return client.listProperties().invoke(call, ListPropertiesInputSchema.parse(scenario.input));
     case 'listDataStreams': return client.listDataStreams().invoke(call, ListDataStreamsInputSchema.parse(scenario.input));

@@ -4,9 +4,9 @@
 import { SecretString, ReauthorizationRequiredError, resolveCredential, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type CredentialRefreshDriver, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oauthtoken';
 import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { ListPropertiesDefinition, ListDataStreamsDefinition, GetPropertyDefinition, ListAudiencesDefinition, RunReportDefinition } from './generated/definitions.js';
+import { ListPropertiesDefinition, ListDataStreamsDefinition, GetPropertyDefinition, ListAudiencesDefinition, RunRealtimeReportDefinition, RunReportDefinition } from './generated/definitions.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
-import type { ListPropertiesInput, PropertiesPage, ListDataStreamsInput, DataStreamsPage, DataStream, Audience, AudiencesPage, Config, Credentials, GetPropertyInput, ListAudiencesInput, Property, ReportPage, ReportRow, RunReportInput } from './generated/models.js';
+import type { ListPropertiesInput, PropertiesPage, ListDataStreamsInput, DataStreamsPage, DataStream, Audience, AudiencesPage, Config, Credentials, GetPropertyInput, ListAudiencesInput, Property, ReportPage, ReportRow, RunRealtimeReportInput, RunReportInput } from './generated/models.js';
 
 /** Injectable provider transport and OAuth refresh dependencies. */
 export interface Analytics4ClientOptions {
@@ -48,6 +48,7 @@ export class Analytics4Client {
     this.now = options.now ?? (() => new Date());
   }
 
+  /** Bind the realtime report Query. */ runRealtimeReport(): RunRealtimeReportOperation { return new RunRealtimeReportOperation(this); }
   /** Bind the report Query. */ runReport(): RunReportOperation { return new RunReportOperation(this); }
   /** Bind the property Query. */ getProperty(): GetPropertyOperation { return new GetPropertyOperation(this); }
   /** Bind the listProperties Query. */ listProperties(): ListPropertiesOperation { return new ListPropertiesOperation(this); }
@@ -268,4 +269,86 @@ export class ListDataStreamsOperation implements Query<ListDataStreamsInput, Dat
     }
     return newQueryBranch('listed', { dataStreams, ...(nextPageToken ? { nextPageToken } : {}) });
   }
+}
+
+/** Read GA4 dimensions and metrics over an inclusive minute range. */
+export class RunRealtimeReportOperation implements Query<RunRealtimeReportInput, ReportPage> {
+  /** Bind the GA4 Data API client. */
+  constructor(private readonly client: Analytics4Client) {}
+  /** Return the generated realtime report Query contract. */
+  definition(): QueryDefinition { return RunRealtimeReportDefinition; }
+  /** Read one bounded realtime report. */
+  async invoke(call: Call, input: RunRealtimeReportInput): Promise<QueryAttempt<ReportPage>> {
+    const operation = 'runRealtimeReport';
+    const empty: ReportPage = { rows: [], rowCount: 0 };
+    const dimensions = input?.dimensions ?? [];
+    const metrics = input?.metrics ?? [];
+    const start = input?.startMinutesAgo ?? 0;
+    const end = input?.endMinutesAgo ?? 0;
+    const requestedLimit = input?.limit ?? 0;
+    if (!input || !validPropertyID(input.propertyId)
+      || !validNames(dimensions, maxReportDimensions, false) || !validNames(metrics, maxReportMetrics, true)
+      || !Number.isInteger(start) || !Number.isInteger(end) || end < 0 || end > start || start > 29
+      || !Number.isInteger(requestedLimit) || requestedLimit < 0 || requestedLimit > 10_000)
+      return queryBranch(operation, 'defect', empty, 'VALIDATION', 'realtime report input is invalid');
+    const limit = requestedLimit || 100;
+    const payload = {
+      dimensions: dimensions.map(name => ({ name })),
+      metrics: metrics.map(name => ({ name })),
+      minuteRanges: [{ startMinutesAgo: start || 29, endMinutesAgo: end }],
+      limit: String(limit),
+    };
+    const exchange = await this.client.request(call, 'data', 'POST', `/v1beta/properties/${input.propertyId}:runRealtimeReport`, payload);
+    const failure = classifyRead(operation, exchange, empty);
+    if (failure) return failure;
+    const page = decodeRealtimeReport(exchange.body, dimensions.length, metrics.length, limit);
+    if (!page) return queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', 'Google returned invalid realtime report JSON');
+    return newQueryBranch('reported', page);
+  }
+}
+
+function realtimeFields(value: unknown): Record<string, unknown> | undefined {
+  if (value === null) return {};
+  if (!isObject(value)) return undefined;
+  return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+}
+
+function realtimeColumns(value: unknown, count: number): string[] | undefined {
+  const cells: unknown = value ?? [];
+  if (!Array.isArray(cells) || cells.length !== count) return undefined;
+  const values: string[] = [];
+  for (const cell of cells) {
+    const fields = realtimeFields(cell);
+    if (!fields || (fields.value != null && typeof fields.value !== 'string')) return undefined;
+    values.push(fields.value ?? '');
+  }
+  return values;
+}
+
+function decodeRealtimeReport(body: Uint8Array, dimensionCount: number, metricCount: number, limit: number): ReportPage | undefined {
+  let value: unknown;
+  try {
+    // Go validates rowCount against the original integer literal.
+    value = JSON.parse(Buffer.from(body).toString('utf8'), (key: string, field: unknown, context?: { source?: string }) =>
+      key.toLowerCase() === 'rowcount' && typeof field === 'number' ? context?.source ?? field : field);
+  } catch {
+    return undefined;
+  }
+  const document = realtimeFields(value);
+  if (!document) return undefined;
+  const rawCount = document.rowcount === undefined ? 0 : document.rowcount;
+  if ((typeof rawCount !== 'number' && typeof rawCount !== 'string') || !/^[+-]?[0-9]+$/.test(String(rawCount))) return undefined;
+  const rowCount = Number(rawCount);
+  const providerRows = document.rows ?? [];
+  if (!Number.isSafeInteger(rowCount) || rowCount < 0 || !Array.isArray(providerRows) || providerRows.length > limit) return undefined;
+  const rows: ReportRow[] = [];
+  for (const row of providerRows) {
+    const fields = realtimeFields(row);
+    if (!fields) return undefined;
+    const dimensions = realtimeColumns(fields.dimensionvalues, dimensionCount);
+    const metrics = realtimeColumns(fields.metricvalues, metricCount);
+    if (!dimensions || !metrics) return undefined;
+    rows.push({ dimensions, metrics });
+  }
+  return { rows, rowCount };
 }

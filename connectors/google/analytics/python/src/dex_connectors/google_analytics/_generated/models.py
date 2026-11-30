@@ -225,3 +225,31 @@ class DataStreamsPage:
 DataStreamsPage.__annotations__['data_streams'] = tuple[DataStream, ...] | None
 DataStreamsPage.__dataclass_fields__['data_streams'].type = tuple[DataStream, ...] | None
 setattr(DataStreamsPage, '__module__', 'dex_connectors.google_analytics.models')
+
+
+# RunRealtimeReportInput requests a bounded report over the last 30 minutes.
+@dataclass(frozen=True, slots=True)
+class RunRealtimeReportInput:
+    # PropertyID is the numeric GA4 property ID.
+    property_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'propertyId'})
+    # Dimensions are up to nine realtime dimension names.
+    dimensions: tuple[str, ...] = ()
+    # Metrics are one to ten realtime metric names.
+    metrics: tuple[str, ...] = ()
+    # StartMinutesAgo is the older inclusive minute, at most 29; zero with EndMinutesAgo zero uses 29.
+    start_minutes_ago: int = _dataclass_field(default=0, metadata={'dex_json_name': 'startMinutesAgo', 'dex_json_omit_default': True})
+    # EndMinutesAgo is the newer inclusive minute, at most StartMinutesAgo.
+    end_minutes_ago: int = _dataclass_field(default=0, metadata={'dex_json_name': 'endMinutesAgo', 'dex_json_omit_default': True})
+    # Limit is the maximum rows, 1 to 10000; zero uses 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'dimensions', _replace_nil_slices(self.dimensions, 1))
+        object.__setattr__(self, 'metrics', _replace_nil_slices(self.metrics, 1))
+
+
+RunRealtimeReportInput.__annotations__['dimensions'] = tuple[str, ...] | None
+RunRealtimeReportInput.__dataclass_fields__['dimensions'].type = tuple[str, ...] | None
+RunRealtimeReportInput.__annotations__['metrics'] = tuple[str, ...] | None
+RunRealtimeReportInput.__dataclass_fields__['metrics'].type = tuple[str, ...] | None
+setattr(RunRealtimeReportInput, '__module__', 'dex_connectors.google_analytics.models')

@@ -102,6 +102,35 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** RunRealtimeReportInput requests a bounded report over the last 30 minutes. */
+export interface RunRealtimeReportInput {
+  /** PropertyID is the numeric GA4 property ID. */
+  "propertyId": string;
+  /** Dimensions are up to nine realtime dimension names. */
+  "dimensions": Array<string> | null;
+  /** Metrics are one to ten realtime metric names. */
+  "metrics": Array<string> | null;
+  /** StartMinutesAgo is the older inclusive minute, at most 29; zero with EndMinutesAgo zero uses 29. */
+  "startMinutesAgo"?: number | undefined;
+  /** EndMinutesAgo is the newer inclusive minute, at most StartMinutesAgo. */
+  "endMinutesAgo"?: number | undefined;
+  /** Limit is the maximum rows, 1 to 10000; zero uses 100. */
+  "limit"?: number | undefined;
+}
+/** ReportRow contains ordered dimension and metric strings from one GA4 row. */
+export interface ReportRow {
+  /** Dimensions match the input dimension order. */
+  "dimensions": Array<string> | null;
+  /** Metrics match the input metric order. */
+  "metrics": Array<string> | null;
+}
+/** ReportPage is a bounded GA4 report page and the total matching row count. */
+export interface ReportPage {
+  /** Rows are at most the requested limit. */
+  "rows": Array<ReportRow> | null;
+  /** RowCount is the total number of matching rows across all pages. */
+  "rowCount": number;
+}
 /** ListPropertiesInput selects one Analytics account and page. */
 export interface ListPropertiesInput {
   /** AccountID is the numeric Analytics account ID from Admin. */
@@ -171,20 +200,6 @@ export interface RunReportInput {
   /** Offset is the zero-based row offset. */
   "offset": number;
 }
-/** ReportRow contains ordered dimension and metric strings from one GA4 row. */
-export interface ReportRow {
-  /** Dimensions match the input dimension order. */
-  "dimensions": Array<string> | null;
-  /** Metrics match the input metric order. */
-  "metrics": Array<string> | null;
-}
-/** ReportPage is a bounded GA4 report page and the total matching row count. */
-export interface ReportPage {
-  /** Rows are at most the requested limit. */
-  "rows": Array<ReportRow> | null;
-  /** RowCount is the total number of matching rows across all pages. */
-  "rowCount": number;
-}
 /** GetPropertyInput selects one numeric GA4 property ID. */
 export interface GetPropertyInput {
   /** PropertyID is the numeric GA4 Property ID from Analytics Admin. */
@@ -215,6 +230,28 @@ export interface AudiencesPage {
   /** NextPageToken is Google's opaque cursor; blank means the page is final. */
   "nextPageToken": string;
 }
+
+/** Runtime validator for RunRealtimeReportInput. */
+export const RunRealtimeReportInputSchema = z.strictObject({
+  "propertyId": z.string(),
+  "dimensions": z.array(z.string()).nullable(),
+  "metrics": z.array(z.string()).nullable(),
+  "startMinutesAgo": z.number().int().optional(),
+  "endMinutesAgo": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<RunRealtimeReportInput>;
+
+/** Runtime validator for ReportRow. */
+export const ReportRowSchema = z.strictObject({
+  "dimensions": z.array(z.string()).nullable(),
+  "metrics": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<ReportRow>;
+
+/** Runtime validator for ReportPage. */
+export const ReportPageSchema = z.strictObject({
+  "rows": z.array(ReportRowSchema).nullable(),
+  "rowCount": z.number().int(),
+}) satisfies z.ZodType<ReportPage>;
 
 /** Runtime validator for ListPropertiesInput. */
 export const ListPropertiesInputSchema = z.strictObject({
@@ -267,18 +304,6 @@ export const RunReportInputSchema = z.strictObject({
   "limit": z.number().int().optional(),
   "offset": z.number().int(),
 }) satisfies z.ZodType<RunReportInput>;
-
-/** Runtime validator for ReportRow. */
-export const ReportRowSchema = z.strictObject({
-  "dimensions": z.array(z.string()).nullable(),
-  "metrics": z.array(z.string()).nullable(),
-}) satisfies z.ZodType<ReportRow>;
-
-/** Runtime validator for ReportPage. */
-export const ReportPageSchema = z.strictObject({
-  "rows": z.array(ReportRowSchema).nullable(),
-  "rowCount": z.number().int(),
-}) satisfies z.ZodType<ReportPage>;
 
 /** Runtime validator for GetPropertyInput. */
 export const GetPropertyInputSchema = z.strictObject({

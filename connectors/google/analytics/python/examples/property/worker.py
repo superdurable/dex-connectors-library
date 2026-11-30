@@ -15,6 +15,7 @@ from dex_connectors.google_analytics import new_project_connection
 from .flow import CONNECTION_NAME, PropertyFlow
 from .list_data_streams import DataStreamsFlow
 from .list_properties import PropertiesFlow
+from .run_realtime_report import RealtimeReportFlow
 
 
 async def run_worker() -> None:
@@ -25,7 +26,12 @@ async def run_worker() -> None:
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
         registry = dex.Registry(
-            [PropertiesFlow(connection), DataStreamsFlow(connection), PropertyFlow(connection)],
+            [
+                PropertiesFlow(connection),
+                RealtimeReportFlow(connection),
+                DataStreamsFlow(connection),
+                PropertyFlow(connection),
+            ],
             allow_async_handlers=True,
         )
         cache_directory = os.environ.get(

@@ -9,6 +9,35 @@ export const ConnectorID = "google-analytics-4";
 /** Provider identity for named connections. */
 export const ProviderID = "google-analytics-4";
 
+/** Branch IDs for runRealtimeReport. */
+export const RunRealtimeReportBranch = {
+  Reported: "reported",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned realtime report rows. */
+export const RunRealtimeReportBranchReported = RunRealtimeReportBranch.Reported;
+/** Google rejected the realtime request. */
+export const RunRealtimeReportBranchProviderRejected = RunRealtimeReportBranch.ProviderRejected;
+/** Google returned malformed or oversized report JSON. */
+export const RunRealtimeReportBranchInvalidResponse = RunRealtimeReportBranch.InvalidResponse;
+/** Local report input or credentials are invalid. */
+export const RunRealtimeReportBranchDefect = RunRealtimeReportBranch.Defect;
+/** Manifest definition for runRealtimeReport. */
+export const RunRealtimeReportDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "runRealtimeReport" },
+  branches: [
+    { id: "reported", description: "Google returned realtime report rows." },
+    { id: "providerRejected", description: "Google rejected the realtime request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized report JSON.", optional: true },
+    { id: "defect", description: "Local report input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for runRealtimeReport. */
+export const RunRealtimeReportMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listProperties. */
 export const ListPropertiesBranch = {
   Listed: "listed",

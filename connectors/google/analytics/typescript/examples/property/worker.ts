@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
+import { RealtimeReportFlow } from './run_realtime_report.js';
 import { PropertiesFlow } from './list_properties.js';
 import { DataStreamsFlow } from './list_data_streams.js';
 import { ConnectionName, PropertyFlow } from './flow.js';
@@ -14,7 +15,7 @@ import { ConnectionName, PropertyFlow } from './flow.js';
 export async function runAnalytics4Worker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new PropertiesFlow(connection), new DataStreamsFlow(connection), new PropertyFlow(connection)]);
+  const registry = new Registry([new PropertiesFlow(connection), new RealtimeReportFlow(connection), new DataStreamsFlow(connection), new PropertyFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-google-analytics-4-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

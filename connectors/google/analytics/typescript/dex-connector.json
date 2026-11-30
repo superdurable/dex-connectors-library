@@ -8,6 +8,89 @@
   },
   "factories": [
     {
+      "name": "newRunRealtimeReportStep",
+      "kind": "query",
+      "operationId": "runRealtimeReport",
+      "inputType": "RunRealtimeReportInput",
+      "description": "Run one bounded GA4 realtime report for the last 30 minutes.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "reported",
+          "field": "reported",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RunRealtimeReportInput requests a bounded report over the last 30 minutes.",
+        "properties": {
+          "dimensions": {
+            "description": "Dimensions are up to nine realtime dimension names.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "endMinutesAgo": {
+            "description": "EndMinutesAgo is the newer inclusive minute, at most StartMinutesAgo.",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "Limit is the maximum rows, 1 to 10000; zero uses 100.",
+            "type": "integer"
+          },
+          "metrics": {
+            "description": "Metrics are one to ten realtime metric names.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "propertyId": {
+            "description": "PropertyID is the numeric GA4 property ID.",
+            "type": "string"
+          },
+          "startMinutesAgo": {
+            "description": "StartMinutesAgo is the older inclusive minute, at most 29; zero with EndMinutesAgo zero uses 29.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dimensions",
+          "metrics",
+          "propertyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListPropertiesStep",
       "kind": "query",
       "operationId": "listProperties",
