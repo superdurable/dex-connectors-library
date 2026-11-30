@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/deel/scenarios.json")
-    if scenario["operation"] == "getContract"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/deel/scenarios.json")
 CONNECTION = sdk.ConnectionRef("deel", "deel")
 TEST_CREDENTIALS = deel.Credentials(sdk.SecretString("sample-deel-api-token"))
 ADAPTER = conformance.PythonOperationAdapter(

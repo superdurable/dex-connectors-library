@@ -1654,6 +1654,417 @@
       },
       "name": "getContract-transportFailure",
       "operation": "getContract"
+    },
+    {
+      "callId": "4fa01627-7162-510f-8d8e-6dba447e0099",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contracts",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-deel-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "contracts": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listContracts-firstEmptyPage",
+      "operation": "listContracts"
+    },
+    {
+      "callId": "9562d2dd-6603-520d-beec-243d4388a32a",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"a/b\",\"type\":\"project\",\"status\":\"ok\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contracts",
+          "query": {
+            "after_cursor": [
+              "next"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-deel-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contracts": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "afterCursor": "next",
+        "limit": 10
+      },
+      "name": "listContracts-invalidSummary",
+      "operation": "listContracts"
+    },
+    {
+      "callId": "2bc2136e-a2ce-5282-a36e-63cb1ec91b2a",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[{\"ID\":\"abc\",\"TYPE\":\"project\",\"STATUS\":\"pending\",\"amount\":999}],\"PAGE\":{\"CURSOR\":\"a/b+\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contracts",
+          "query": {
+            "after_cursor": [
+              "a/b+"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-deel-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "contracts": [
+            {
+              "id": "abc",
+              "status": "pending",
+              "type": "project"
+            }
+          ],
+          "nextCursor": "a/b+"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "afterCursor": "a/b+",
+        "limit": 100
+      },
+      "name": "listContracts-upperCaseFields",
+      "operation": "listContracts"
+    },
+    {
+      "callId": "08e0250c-ceba-55b6-a191-1444137d4170",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"a\",\"status\":\"ok\"},{\"id\":\"b\",\"status\":\" \"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contracts/123e4567-e89b-12d3-a456-426614174000/tasks",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-deel-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "tasks": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contractId": "123e4567-e89b-12d3-a456-426614174000"
+      },
+      "name": "listContractTasks-mixedInvalidTask",
+      "operation": "listContractTasks"
+    },
+    {
+      "callId": "389bb04c-8d04-59c1-936d-68563f19e601",
+      "exchanges": [
+        {
+          "body": "{\"has_more\":true,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contracts/123e4567-e89b-12d3-a456-426614174000/amendments",
+          "query": {
+            "cursor": [
+              "next"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-deel-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "amendments": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contractId": "123e4567-e89b-12d3-a456-426614174000",
+        "cursor": "next",
+        "limit": 10
+      },
+      "name": "listContractAmendments-missingContinuation",
+      "operation": "listContractAmendments"
+    },
+    {
+      "callId": "bbc0b469-cbd2-5435-ab20-9896d2510fef",
+      "exchanges": [
+        {
+          "body": "{\"has_more\":false,\"cursor\":\"old\",\"data\":[{\"id\":\"a\",\"status\":\"new\",\"rate\":900}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contracts/123e4567-e89b-12d3-a456-426614174000/amendments",
+          "query": {
+            "cursor": [
+              "next"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-deel-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "amendments": [
+            {
+              "id": "a",
+              "signStatus": "",
+              "status": "new"
+            }
+          ],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contractId": "123e4567-e89b-12d3-a456-426614174000",
+        "cursor": "next",
+        "limit": 10
+      },
+      "name": "listContractAmendments-lastPage",
+      "operation": "listContractAmendments"
+    },
+    {
+      "callId": "8040d095-f21d-5bca-9f60-f7534b581005",
+      "exchanges": [
+        {
+          "body": "{\"has_more\":false,\"next_cursor\":\"old\",\"data\":[{\"id\":\"a\",\"name\":\"Other\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contracts/termination-reasons",
+          "query": {
+            "cursor": [
+              "next"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-deel-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "",
+          "reasons": [
+            {
+              "frequency": "",
+              "id": "a",
+              "name": "Other"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "next",
+        "limit": 10
+      },
+      "name": "listTerminationReasons-lastPage",
+      "operation": "listTerminationReasons"
+    },
+    {
+      "callId": "5c6d7b6c-56c2-5c03-8f95-d19c4bc407d8",
+      "exchanges": [
+        {
+          "body": "{\"has_more\":true,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contracts/termination-reasons",
+          "query": {
+            "cursor": [
+              "next"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-deel-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "reasons": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "next",
+        "limit": 10
+      },
+      "name": "listTerminationReasons-missingContinuation",
+      "operation": "listTerminationReasons"
+    },
+    {
+      "callId": "69eca743-b610-506e-9ce3-151c41508107",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"unexpected\":NaN}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contracts",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-deel-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contracts": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listContracts-nonJsonNumber",
+      "operation": "listContracts"
     }
   ],
   "schemaVersion": 1

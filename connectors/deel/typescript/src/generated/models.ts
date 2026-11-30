@@ -64,10 +64,12 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetContractInput selects a contract by its non-secret Deel ID. */
-export interface GetContractInput {
-  /** ContractID is the ID shown in Deel Contracts or returned by the API. */
-  "contractId": string;
+/** ListContractsInput selects one page of visible contracts. */
+export interface ListContractsInput {
+  /** AfterCursor is the previous page's opaque cursor; blank starts at the first page. */
+  "afterCursor"?: string | undefined;
+  /** Limit is 1 through 100; zero uses Deel's default of 50. */
+  "limit"?: number | undefined;
 }
 /** ContractStatus excludes worker, client, and compensation details. */
 export interface ContractStatus {
@@ -78,11 +80,89 @@ export interface ContractStatus {
   /** Status is the contract workflow state such as in_progress. */
   "status": string;
 }
+/** ContractPage contains contract identities and workflow states without personal details. */
+export interface ContractPage {
+  /** Contracts is the current page, possibly empty. */
+  "contracts": Array<ContractStatus> | null;
+  /** NextCursor is blank when Deel returns no continuation. */
+  "nextCursor": string;
+}
+/** ListContractTasksInput selects tasks for one contract. */
+export interface ListContractTasksInput {
+  /** ContractID is the non-secret contract ID from Deel Contracts. */
+  "contractId": string;
+}
+/** ContractTask is a task identity and workflow status without amounts or attachments. */
+export interface ContractTask {
+  /** ID is the task's opaque provider ID. */
+  "id": string;
+  /** Status is the provider's task workflow status. */
+  "status": string;
+}
+/** ContractTaskList is the list of tasks for one contract. */
+export interface ContractTaskList {
+  /** Tasks excludes amounts, descriptions, and attachments. */
+  "tasks": Array<ContractTask> | null;
+}
+/** ListContractAmendmentsInput selects one page of a contract's amendments. */
+export interface ListContractAmendmentsInput {
+  /** ContractID is the contract ID from Deel Contracts. */
+  "contractId": string;
+  /** Cursor is the previous page's opaque cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** Limit is 1 through 100; zero uses Deel's default of 20. */
+  "limit"?: number | undefined;
+}
+/** ContractAmendment is an amendment identity and workflow state without compensation details. */
+export interface ContractAmendment {
+  /** ID is the amendment's provider ID. */
+  "id": string;
+  /** Status is the amendment workflow status. */
+  "status": string;
+  /** SignStatus is the signature workflow status. */
+  "signStatus": string;
+}
+/** ContractAmendmentPage is one bounded page of amendments. */
+export interface ContractAmendmentPage {
+  /** Amendments contains this page, possibly empty. */
+  "amendments": Array<ContractAmendment> | null;
+  /** NextCursor is blank when there are no further pages. */
+  "nextCursor": string;
+}
+/** ListTerminationReasonsInput selects one page of standard reasons. */
+export interface ListTerminationReasonsInput {
+  /** Cursor is the previous page's opaque cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** Limit is 1 through 100; zero uses Deel's default of 20. */
+  "limit"?: number | undefined;
+}
+/** TerminationReason is a provider-defined reason identifier and label. */
+export interface TerminationReason {
+  /** ID is the reason's provider ID. */
+  "id": string;
+  /** Name is the reason label. */
+  "name": string;
+  /** Frequency is Deel's frequency category. */
+  "frequency": string;
+}
+/** TerminationReasonPage is one page of standard reasons. */
+export interface TerminationReasonPage {
+  /** Reasons contains this page, possibly empty. */
+  "reasons": Array<TerminationReason> | null;
+  /** NextCursor is blank when there are no further pages. */
+  "nextCursor": string;
+}
+/** GetContractInput selects a contract by its non-secret Deel ID. */
+export interface GetContractInput {
+  /** ContractID is the ID shown in Deel Contracts or returned by the API. */
+  "contractId": string;
+}
 
-/** Runtime validator for GetContractInput. */
-export const GetContractInputSchema = z.strictObject({
-  "contractId": z.string(),
-}) satisfies z.ZodType<GetContractInput>;
+/** Runtime validator for ListContractsInput. */
+export const ListContractsInputSchema = z.strictObject({
+  "afterCursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListContractsInput>;
 
 /** Runtime validator for ContractStatus. */
 export const ContractStatusSchema = z.strictObject({
@@ -90,3 +170,69 @@ export const ContractStatusSchema = z.strictObject({
   "type": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<ContractStatus>;
+
+/** Runtime validator for ContractPage. */
+export const ContractPageSchema = z.strictObject({
+  "contracts": z.array(ContractStatusSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<ContractPage>;
+
+/** Runtime validator for ListContractTasksInput. */
+export const ListContractTasksInputSchema = z.strictObject({
+  "contractId": z.string(),
+}) satisfies z.ZodType<ListContractTasksInput>;
+
+/** Runtime validator for ContractTask. */
+export const ContractTaskSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<ContractTask>;
+
+/** Runtime validator for ContractTaskList. */
+export const ContractTaskListSchema = z.strictObject({
+  "tasks": z.array(ContractTaskSchema).nullable(),
+}) satisfies z.ZodType<ContractTaskList>;
+
+/** Runtime validator for ListContractAmendmentsInput. */
+export const ListContractAmendmentsInputSchema = z.strictObject({
+  "contractId": z.string(),
+  "cursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListContractAmendmentsInput>;
+
+/** Runtime validator for ContractAmendment. */
+export const ContractAmendmentSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "signStatus": z.string(),
+}) satisfies z.ZodType<ContractAmendment>;
+
+/** Runtime validator for ContractAmendmentPage. */
+export const ContractAmendmentPageSchema = z.strictObject({
+  "amendments": z.array(ContractAmendmentSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<ContractAmendmentPage>;
+
+/** Runtime validator for ListTerminationReasonsInput. */
+export const ListTerminationReasonsInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListTerminationReasonsInput>;
+
+/** Runtime validator for TerminationReason. */
+export const TerminationReasonSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "frequency": z.string(),
+}) satisfies z.ZodType<TerminationReason>;
+
+/** Runtime validator for TerminationReasonPage. */
+export const TerminationReasonPageSchema = z.strictObject({
+  "reasons": z.array(TerminationReasonSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<TerminationReasonPage>;
+
+/** Runtime validator for GetContractInput. */
+export const GetContractInputSchema = z.strictObject({
+  "contractId": z.string(),
+}) satisfies z.ZodType<GetContractInput>;

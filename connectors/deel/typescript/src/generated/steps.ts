@@ -5,7 +5,125 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetContractInput, ContractStatus } from './models.js';
+import type { ListContractsInput, ContractPage, ListContractTasksInput, ContractTaskList, ListContractAmendmentsInput, ContractAmendmentPage, ListTerminationReasonsInput, TerminationReasonPage, GetContractInput, ContractStatus } from './models.js';
+
+/** Configuration for the listContracts connector Step. */
+export interface ListContractsStepConfig<StepInput, OperationInput = ListContractsInput, OperationOutput = ContractPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContracts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Deel returned a contract page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Deel rejected the list request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Deel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContracts Step from a named connection. */
+export function newListContractsStep<StepInput, OperationInput = ListContractsInput, OperationOutput = ContractPage>(configuration: ListContractsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContracts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listContractTasks connector Step. */
+export interface ListContractTasksStepConfig<StepInput, OperationInput = ListContractTasksInput, OperationOutput = ContractTaskList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContractTasks(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Deel returned contract tasks. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Deel did not expose the contract. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Deel rejected the task request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Deel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContractTasks Step from a named connection. */
+export function newListContractTasksStep<StepInput, OperationInput = ListContractTasksInput, OperationOutput = ContractTaskList>(configuration: ListContractTasksStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContractTasks(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listContractAmendments connector Step. */
+export interface ListContractAmendmentsStepConfig<StepInput, OperationInput = ListContractAmendmentsInput, OperationOutput = ContractAmendmentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContractAmendments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Deel returned an amendment page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Deel did not expose the contract. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Deel rejected the amendment request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Deel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContractAmendments Step from a named connection. */
+export function newListContractAmendmentsStep<StepInput, OperationInput = ListContractAmendmentsInput, OperationOutput = ContractAmendmentPage>(configuration: ListContractAmendmentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContractAmendments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTerminationReasons connector Step. */
+export interface ListTerminationReasonsStepConfig<StepInput, OperationInput = ListTerminationReasonsInput, OperationOutput = TerminationReasonPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTerminationReasons(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Deel returned termination reasons. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Deel rejected the reason request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Deel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTerminationReasons Step from a named connection. */
+export function newListTerminationReasonsStep<StepInput, OperationInput = ListTerminationReasonsInput, OperationOutput = TerminationReasonPage>(configuration: ListTerminationReasonsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTerminationReasons(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getContract connector Step. */
 export interface GetContractStepConfig<StepInput, OperationInput = GetContractInput, OperationOutput = ContractStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

@@ -9,6 +9,130 @@ export const ConnectorID = "deel";
 /** Provider identity for named connections. */
 export const ProviderID = "deel";
 
+/** Branch IDs for listContracts. */
+export const ListContractsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Deel returned a contract page. */
+export const ListContractsBranchListed = ListContractsBranch.Listed;
+/** Deel rejected the list request. */
+export const ListContractsBranchProviderRejected = ListContractsBranch.ProviderRejected;
+/** Deel returned malformed or oversized JSON. */
+export const ListContractsBranchInvalidResponse = ListContractsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListContractsBranchDefect = ListContractsBranch.Defect;
+/** Manifest definition for listContracts. */
+export const ListContractsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContracts" },
+  branches: [
+    { id: "listed", description: "Deel returned a contract page." },
+    { id: "providerRejected", description: "Deel rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Deel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContracts. */
+export const ListContractsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContractTasks. */
+export const ListContractTasksBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Deel returned contract tasks. */
+export const ListContractTasksBranchListed = ListContractTasksBranch.Listed;
+/** Deel did not expose the contract. */
+export const ListContractTasksBranchNotFound = ListContractTasksBranch.NotFound;
+/** Deel rejected the task request. */
+export const ListContractTasksBranchProviderRejected = ListContractTasksBranch.ProviderRejected;
+/** Deel returned malformed or oversized JSON. */
+export const ListContractTasksBranchInvalidResponse = ListContractTasksBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListContractTasksBranchDefect = ListContractTasksBranch.Defect;
+/** Manifest definition for listContractTasks. */
+export const ListContractTasksDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContractTasks" },
+  branches: [
+    { id: "listed", description: "Deel returned contract tasks." },
+    { id: "notFound", description: "Deel did not expose the contract.", optional: true },
+    { id: "providerRejected", description: "Deel rejected the task request.", optional: true },
+    { id: "invalidResponse", description: "Deel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContractTasks. */
+export const ListContractTasksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContractAmendments. */
+export const ListContractAmendmentsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Deel returned an amendment page. */
+export const ListContractAmendmentsBranchListed = ListContractAmendmentsBranch.Listed;
+/** Deel did not expose the contract. */
+export const ListContractAmendmentsBranchNotFound = ListContractAmendmentsBranch.NotFound;
+/** Deel rejected the amendment request. */
+export const ListContractAmendmentsBranchProviderRejected = ListContractAmendmentsBranch.ProviderRejected;
+/** Deel returned malformed or oversized JSON. */
+export const ListContractAmendmentsBranchInvalidResponse = ListContractAmendmentsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListContractAmendmentsBranchDefect = ListContractAmendmentsBranch.Defect;
+/** Manifest definition for listContractAmendments. */
+export const ListContractAmendmentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContractAmendments" },
+  branches: [
+    { id: "listed", description: "Deel returned an amendment page." },
+    { id: "notFound", description: "Deel did not expose the contract.", optional: true },
+    { id: "providerRejected", description: "Deel rejected the amendment request.", optional: true },
+    { id: "invalidResponse", description: "Deel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContractAmendments. */
+export const ListContractAmendmentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTerminationReasons. */
+export const ListTerminationReasonsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Deel returned termination reasons. */
+export const ListTerminationReasonsBranchListed = ListTerminationReasonsBranch.Listed;
+/** Deel rejected the reason request. */
+export const ListTerminationReasonsBranchProviderRejected = ListTerminationReasonsBranch.ProviderRejected;
+/** Deel returned malformed or oversized JSON. */
+export const ListTerminationReasonsBranchInvalidResponse = ListTerminationReasonsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListTerminationReasonsBranchDefect = ListTerminationReasonsBranch.Defect;
+/** Manifest definition for listTerminationReasons. */
+export const ListTerminationReasonsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTerminationReasons" },
+  branches: [
+    { id: "listed", description: "Deel returned termination reasons." },
+    { id: "providerRejected", description: "Deel rejected the reason request.", optional: true },
+    { id: "invalidResponse", description: "Deel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTerminationReasons. */
+export const ListTerminationReasonsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getContract. */
 export const GetContractBranch = {
   Found: "found",

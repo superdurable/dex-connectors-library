@@ -16,6 +16,7 @@ from dex_connectors.sdk import ConnectionRef, SecretString, StaticCredentialProv
 from dex_connectors.deel import (
     Client,
     Config,
+    ContractPage,
     ContractStatus,
     Credentials,
     GetContractInput,
@@ -23,6 +24,7 @@ from dex_connectors.deel import (
 )
 
 from .flow import CONNECTION_NAME, ContractInspectionFlow
+from .listing import ContractListingFlow, ContractListingRequest
 
 
 @pytest.mark.asyncio
@@ -32,6 +34,15 @@ async def test_contract_inspection_retries_503(tmp_path: Path) -> None:
     requests: list[httpx.Request] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/contracts":
+            assert dict(request.url.params) == {"after_cursor": "next", "limit": "10"}
+            return httpx.Response(
+                200,
+                json={
+                    "data": [{"id": "abc", "status": "active", "type": "project", "amount": 123}],
+                    "page": {"cursor": "last"},
+                },
+            )
         requests.append(request)
         assert request.url.path == "/api/contracts/123e4567-e89b-12d3-a456-426614174000"
         assert request.headers["Authorization"] == "Bearer sample-deel-api-token"
@@ -58,7 +69,8 @@ async def test_contract_inspection_retries_503(tmp_path: Path) -> None:
         )
         connection = new_connection(provider, reference)
         flow = ContractInspectionFlow(connection)
-        registry = dex.Registry([flow], allow_async_handlers=True)
+        listing = ContractListingFlow(connection)
+        registry = dex.Registry([flow, listing], allow_async_handlers=True)
         cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
         worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
         worker_task = asyncio.create_task(worker.start())
@@ -74,6 +86,13 @@ async def test_contract_inspection_retries_503(tmp_path: Path) -> None:
                 assert result.single_output(ContractStatus).id == "123e4567-e89b-12d3-a456-426614174000"
                 assert result.single_output(ContractStatus).status == "in_progress"
                 assert len(requests) == 2
+                listing_id = f"deel-python-list-{uuid4().hex}"
+                await client.start_flow(listing, listing_id, ContractListingRequest("next", 10))
+                listed = await client.wait_for_flow(listing_id, timedelta(seconds=25))
+                assert listed.status == dex.FlowStatus.COMPLETED, listed.error_message
+                assert listed.single_output(ContractPage) == ContractPage(
+                    (ContractStatus("abc", "project", "active"),), "last"
+                )
         finally:
             await worker.stop()
             await worker_task

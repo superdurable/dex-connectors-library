@@ -11,14 +11,14 @@ spec:
   provider: deel
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-deel
-      operations: [getContract]
+      operations: [getContract, listContracts, listContractTasks, listContractAmendments, listTerminationReasons]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-deel"
-      operations: [getContract]
+      operations: [getContract, listContracts, listContractTasks, listContractAmendments, listTerminationReasons]
       triggers: []
   codegen:
     go:

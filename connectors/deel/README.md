@@ -1,6 +1,6 @@
 # Deel connector
 
-The Go, Python, and TypeScript `getContract` Query reads a Deel contract's ID, type, and status. Go also supports `listContracts`, `listContractTasks`, `listContractAmendments`, and `listTerminationReasons`. Worker, client, compensation, task amounts, attachments, and amendment rates are excluded from Dex Results.
+The Go, Python, and TypeScript `getContract` Query reads a Deel contract's ID, type, and status. All three languages also support `listContracts`, `listContractTasks`, `listContractAmendments`, and `listTerminationReasons`. Worker, client, compensation, task amounts, attachments, and amendment rates are excluded from Dex Results.
 
 ## Connect
 
@@ -12,4 +12,4 @@ Leave `baseUrl` blank for the Sandbox API at `https://api-staging.letsdeel.com/r
 
 ## Examples and verification
 
-Run the [Go](go/examples/contract-inspection/README.md), [Python](python/examples/contract_inspection/README.md), or [TypeScript](typescript/examples/contract-inspection/README.md) contract inspection Flow with the static `deel` connection. The Go worker also registers `DeelContractListing` for `listContracts`. Go-recorded conformance checks requests, branches, retries, and outputs for each declared language operation. Local integration tests exercise real Dex with fixture providers. Real Deel authorization and provider behavior remain unverified.
+Run the [Go](go/examples/contract-inspection/README.md), [Python](python/examples/contract_inspection/README.md), or [TypeScript](typescript/examples/contract-inspection/README.md) contract inspection Flow with the static `deel` connection. The [Python listing Flow](python/examples/contract_inspection/listing.py), [TypeScript listing Flow](typescript/examples/contract-inspection/listing.ts) and the Go worker expose paginated contract summaries. The Go worker registers `DeelContractListing` for `listContracts`. Go-recorded conformance checks requests, branches, retries, and outputs for each declared language operation. Local integration tests exercise real Dex with fixture providers. Real Deel authorization and provider behavior remain unverified.
