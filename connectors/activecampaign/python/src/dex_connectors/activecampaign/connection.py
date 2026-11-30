@@ -60,6 +60,7 @@ from ._generated.definitions import (
     UPDATE_DEAL_NOTE_DEFINITION,
     UPDATE_ECOMMERCE_CUSTOMER_DEFINITION,
     UPDATE_TAG_DEFINITION,
+    UPSERT_ECOMMERCE_ORDER_DEFINITION,
 )
 from .client import Client
 from .models import (
@@ -105,6 +106,7 @@ from .models import (
     EcommerceOrderProductMetadata,
     EcommerceOrderProductsPage,
     EcommerceOrdersPage,
+    EcommerceOrderUpsertMetadata,
     GetAccountContactInput,
     GetAccountInput,
     GetConnectionInput,
@@ -146,6 +148,7 @@ from .models import (
     UpdateDealNoteInput,
     UpdateEcommerceCustomerInput,
     UpdateTagInput,
+    UpsertEcommerceOrderInput,
 )
 
 
@@ -181,6 +184,7 @@ class Connection:
         "_create_deal_note",
         "_create_ecommerce_customer",
         "_create_tag",
+        "_upsert_ecommerce_order",
         "_apply_tag_to_contact",
         "_remove_tag_from_contact",
         "_subscribe_contact_to_list",
@@ -241,6 +245,8 @@ class Connection:
         create_ecommerce_customer: Mutation[CreateEcommerceCustomerInput, EcommerceCustomerMetadata]
         | None = None,
         create_tag: Mutation[CreateTagInput, TagMetadata] | None = None,
+        upsert_ecommerce_order: Mutation[UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata]
+        | None = None,
         apply_tag_to_contact: Mutation[ApplyTagToContactInput, ContactTagAssociation] | None = None,
         remove_tag_from_contact: Mutation[RemoveTagFromContactInput, ContactTagRemoval] | None = None,
         subscribe_contact_to_list: Mutation[SetContactListMembershipInput, ContactListMembership]
@@ -306,6 +312,7 @@ class Connection:
             (create_deal_note, CREATE_DEAL_NOTE_DEFINITION),
             (create_ecommerce_customer, CREATE_ECOMMERCE_CUSTOMER_DEFINITION),
             (create_tag, CREATE_TAG_DEFINITION),
+            (upsert_ecommerce_order, UPSERT_ECOMMERCE_ORDER_DEFINITION),
             (apply_tag_to_contact, APPLY_TAG_TO_CONTACT_DEFINITION),
             (remove_tag_from_contact, REMOVE_TAG_FROM_CONTACT_DEFINITION),
             (subscribe_contact_to_list, SUBSCRIBE_CONTACT_TO_LIST_DEFINITION),
@@ -362,6 +369,7 @@ class Connection:
         self._create_deal_note = create_deal_note
         self._create_ecommerce_customer = create_ecommerce_customer
         self._create_tag = create_tag
+        self._upsert_ecommerce_order = upsert_ecommerce_order
         self._apply_tag_to_contact = apply_tag_to_contact
         self._remove_tag_from_contact = remove_tag_from_contact
         self._subscribe_contact_to_list = subscribe_contact_to_list
@@ -674,6 +682,12 @@ class Connection:
             raise ValueError("createTag is not bound to this ActiveCampaign connection")
         return self._create_tag
 
+    def upsert_ecommerce_order(self) -> Mutation[UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata]:
+        """Return the upsertEcommerceOrder Mutation bound to this connection."""
+        if self._upsert_ecommerce_order is None:
+            raise ValueError("upsertEcommerceOrder is not bound to this ActiveCampaign connection")
+        return self._upsert_ecommerce_order
+
     def apply_tag_to_contact(self) -> Mutation[ApplyTagToContactInput, ContactTagAssociation]:
         """Return the applyTagToContact Mutation bound to this connection."""
         if self._apply_tag_to_contact is None:
@@ -743,6 +757,7 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         create_deal_note=client.create_deal_note(),
         create_ecommerce_customer=client.create_ecommerce_customer(),
         create_tag=client.create_tag(),
+        upsert_ecommerce_order=client.upsert_ecommerce_order(),
         apply_tag_to_contact=client.apply_tag_to_contact(),
         remove_tag_from_contact=client.remove_tag_from_contact(),
         subscribe_contact_to_list=client.subscribe_contact_to_list(),
@@ -802,6 +817,7 @@ def new_connection_with_operations(
     create_ecommerce_customer: Mutation[CreateEcommerceCustomerInput, EcommerceCustomerMetadata]
     | None = None,
     create_tag: Mutation[CreateTagInput, TagMetadata] | None = None,
+    upsert_ecommerce_order: Mutation[UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata] | None = None,
     apply_tag_to_contact: Mutation[ApplyTagToContactInput, ContactTagAssociation] | None = None,
     remove_tag_from_contact: Mutation[RemoveTagFromContactInput, ContactTagRemoval] | None = None,
     subscribe_contact_to_list: Mutation[SetContactListMembershipInput, ContactListMembership] | None = None,
@@ -863,6 +879,7 @@ def new_connection_with_operations(
         create_deal_note=create_deal_note,
         create_ecommerce_customer=create_ecommerce_customer,
         create_tag=create_tag,
+        upsert_ecommerce_order=upsert_ecommerce_order,
         apply_tag_to_contact=apply_tag_to_contact,
         remove_tag_from_contact=remove_tag_from_contact,
         subscribe_contact_to_list=subscribe_contact_to_list,
@@ -925,6 +942,7 @@ def new_project_connection(
         create_deal_note=binding.create_deal_note(),
         create_ecommerce_customer=binding.create_ecommerce_customer(),
         create_tag=binding.create_tag(),
+        upsert_ecommerce_order=binding.upsert_ecommerce_order(),
         apply_tag_to_contact=binding.apply_tag_to_contact(),
         remove_tag_from_contact=binding.remove_tag_from_contact(),
         subscribe_contact_to_list=binding.subscribe_contact_to_list(),

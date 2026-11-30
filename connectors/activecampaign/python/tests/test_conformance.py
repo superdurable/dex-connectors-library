@@ -16,64 +16,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/activecampaign/scenarios.json")
-    if scenario["operation"]
-    in {
-        "listContacts",
-        "getContact",
-        "listAccounts",
-        "getAccount",
-        "listTags",
-        "getTag",
-        "listLists",
-        "getList",
-        "listDealNotes",
-        "getDealNote",
-        "updateAccount",
-        "updateAccountContact",
-        "updateConnection",
-        "updateContact",
-        "syncContact",
-        "updateDeal",
-        "updateDealNote",
-        "updateEcommerceCustomer",
-        "updateTag",
-        "createAccount",
-        "createAccountContact",
-        "createConnection",
-        "createDeal",
-        "createDealNote",
-        "createEcommerceCustomer",
-        "createTag",
-        "applyTagToContact",
-        "removeTagFromContact",
-        "subscribeContactToList",
-        "unsubscribeContactFromList",
-        "deleteAccount",
-        "deleteAccountContact",
-        "deleteConnection",
-        "deleteDeal",
-        "deleteEcommerceCustomer",
-        "deleteTag",
-        "listDeals",
-        "getDeal",
-        "listEcommerceCustomers",
-        "getEcommerceCustomer",
-        "listEcommerceOrders",
-        "getEcommerceOrder",
-        "listEcommerceOrderProducts",
-        "getEcommerceOrderProduct",
-        "listProductsForEcommerceOrder",
-        "listAccountContacts",
-        "getAccountContact",
-        "listContactListMemberships",
-        "listContactTags",
-        "listConnections",
-        "getConnection",
-    }
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/activecampaign/scenarios.json")
 CONNECTION = sdk.ConnectionRef("activecampaign", "activecampaign")
 ADAPTER = conformance.PythonOperationAdapter(
     "activecampaign",
@@ -92,6 +35,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         http_client,
     ),
     with_context=True,
+    decode_input_with_dex=True,
     input_types={
         "subscribeContactToList": activecampaign.SetContactListMembershipInput,
         "unsubscribeContactFromList": activecampaign.SetContactListMembershipInput,

@@ -12,6 +12,7 @@ import { ContactAudienceFlow } from './contact-audience.js';
 import { ResourceUpdateFlow } from './resource-update.js';
 import { ContactMembershipFlow } from './contact-membership.js';
 import { ResourceCreationFlow } from './resource-creation.js';
+import { StoreOrderFlow } from './store-order.js';
 import { ResourceDeletionFlow } from './resource-deletion.js';
 import { DealInspectionFlow } from './deal-inspection.js';
 import { EcommerceCustomerInspectionFlow } from './ecommerce-customer-inspection.js';
@@ -37,6 +38,7 @@ export async function runActiveCampaignWorker(signal: AbortSignal): Promise<void
     new ResourceUpdateFlow(connection),
     new ContactMembershipFlow(connection),
     new ResourceCreationFlow(connection),
+    new StoreOrderFlow(connection),
     new EcommerceCustomerInspectionFlow(connection),
     new EcommerceOrderInspectionFlow(connection),
     new EcommerceOrderProductInspectionFlow(connection),

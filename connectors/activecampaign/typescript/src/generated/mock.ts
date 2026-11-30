@@ -4,11 +4,37 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListEcommerceOrdersInput, EcommerceOrderMetadata, EcommerceOrdersPage, GetEcommerceOrderInput, ListEcommerceOrderProductsInput, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomerMetadata, EcommerceCustomersPage, GetEcommerceCustomerInput, CreateEcommerceCustomerInput, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionMetadata, ConnectionsPage, GetConnectionInput, CreateConnectionInput, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactAssociation, AccountContactsPage, GetAccountContactInput, CreateAccountContactInput, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, CreateAccountInput, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembership, ContactListMembershipsPage, SetContactListMembershipInput, ListContactTagsInput, ContactTagAssociation, ContactTagAssociations, ApplyTagToContactInput, RemoveTagFromContactInput, ContactTagRemoval, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, CreateDealNoteInput, UpdateDealNoteInput, ListDealsInput, DealMetadata, DealsPage, GetDealInput, CreateDealInput, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagMetadata, TagsPage, GetTagInput, CreateTagInput, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput, SyncContactInput, UpdateContactInput } from './models.js';
-import { parseExactIntegerJSON, ListEcommerceOrdersInputSchema, EcommerceOrderMetadataSchema, EcommerceOrdersPageSchema, GetEcommerceOrderInputSchema, ListEcommerceOrderProductsInputSchema, EcommerceOrderProductMetadataSchema, EcommerceOrderProductsPageSchema, GetEcommerceOrderProductInputSchema, ListProductsForEcommerceOrderInputSchema, ListEcommerceCustomersInputSchema, EcommerceCustomerMetadataSchema, EcommerceCustomersPageSchema, GetEcommerceCustomerInputSchema, CreateEcommerceCustomerInputSchema, UpdateEcommerceCustomerInputSchema, DeleteEcommerceCustomerInputSchema, EcommerceCustomerDeletionSchema, ListConnectionsInputSchema, ConnectionMetadataSchema, ConnectionsPageSchema, GetConnectionInputSchema, CreateConnectionInputSchema, UpdateConnectionInputSchema, DeleteConnectionInputSchema, ConnectionDeletionSchema, ListAccountContactsInputSchema, AccountContactAssociationSchema, AccountContactsPageSchema, GetAccountContactInputSchema, CreateAccountContactInputSchema, UpdateAccountContactInputSchema, DeleteAccountContactInputSchema, AccountContactDeletionSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, CreateAccountInputSchema, UpdateAccountInputSchema, DeleteAccountInputSchema, AccountDeletionSchema, ListContactListMembershipsInputSchema, ContactListMembershipSchema, ContactListMembershipsPageSchema, SetContactListMembershipInputSchema, ListContactTagsInputSchema, ContactTagAssociationSchema, ContactTagAssociationsSchema, ApplyTagToContactInputSchema, RemoveTagFromContactInputSchema, ContactTagRemovalSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, CreateDealNoteInputSchema, UpdateDealNoteInputSchema, ListDealsInputSchema, DealMetadataSchema, DealsPageSchema, GetDealInputSchema, CreateDealInputSchema, UpdateDealInputSchema, DeleteDealInputSchema, DealDeletionSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, CreateTagInputSchema, UpdateTagInputSchema, DeleteTagInputSchema, TagDeletionSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema, SyncContactInputSchema, UpdateContactInputSchema } from './models.js';
-import { ProviderID, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, CreateEcommerceCustomerDefinition, UpdateEcommerceCustomerDefinition, DeleteEcommerceCustomerDefinition, ListConnectionsDefinition, GetConnectionDefinition, CreateConnectionDefinition, UpdateConnectionDefinition, DeleteConnectionDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, CreateAccountContactDefinition, UpdateAccountContactDefinition, DeleteAccountContactDefinition, ListAccountsDefinition, GetAccountDefinition, CreateAccountDefinition, UpdateAccountDefinition, DeleteAccountDefinition, ListContactListMembershipsDefinition, SubscribeContactToListDefinition, UnsubscribeContactFromListDefinition, ListContactTagsDefinition, ApplyTagToContactDefinition, RemoveTagFromContactDefinition, ListDealNotesDefinition, GetDealNoteDefinition, CreateDealNoteDefinition, UpdateDealNoteDefinition, ListDealsDefinition, GetDealDefinition, CreateDealDefinition, UpdateDealDefinition, DeleteDealDefinition, ListTagsDefinition, GetTagDefinition, CreateTagDefinition, UpdateTagDefinition, DeleteTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition, SyncContactDefinition, UpdateContactDefinition } from './definitions.js';
+import type { EcommerceOrderLineItemInput, UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata, ListEcommerceOrdersInput, EcommerceOrderMetadata, EcommerceOrdersPage, GetEcommerceOrderInput, ListEcommerceOrderProductsInput, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomerMetadata, EcommerceCustomersPage, GetEcommerceCustomerInput, CreateEcommerceCustomerInput, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionMetadata, ConnectionsPage, GetConnectionInput, CreateConnectionInput, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactAssociation, AccountContactsPage, GetAccountContactInput, CreateAccountContactInput, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, CreateAccountInput, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembership, ContactListMembershipsPage, SetContactListMembershipInput, ListContactTagsInput, ContactTagAssociation, ContactTagAssociations, ApplyTagToContactInput, RemoveTagFromContactInput, ContactTagRemoval, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, CreateDealNoteInput, UpdateDealNoteInput, ListDealsInput, DealMetadata, DealsPage, GetDealInput, CreateDealInput, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagMetadata, TagsPage, GetTagInput, CreateTagInput, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput, SyncContactInput, UpdateContactInput } from './models.js';
+import { parseExactIntegerJSON, EcommerceOrderLineItemInputSchema, UpsertEcommerceOrderInputSchema, EcommerceOrderUpsertMetadataSchema, ListEcommerceOrdersInputSchema, EcommerceOrderMetadataSchema, EcommerceOrdersPageSchema, GetEcommerceOrderInputSchema, ListEcommerceOrderProductsInputSchema, EcommerceOrderProductMetadataSchema, EcommerceOrderProductsPageSchema, GetEcommerceOrderProductInputSchema, ListProductsForEcommerceOrderInputSchema, ListEcommerceCustomersInputSchema, EcommerceCustomerMetadataSchema, EcommerceCustomersPageSchema, GetEcommerceCustomerInputSchema, CreateEcommerceCustomerInputSchema, UpdateEcommerceCustomerInputSchema, DeleteEcommerceCustomerInputSchema, EcommerceCustomerDeletionSchema, ListConnectionsInputSchema, ConnectionMetadataSchema, ConnectionsPageSchema, GetConnectionInputSchema, CreateConnectionInputSchema, UpdateConnectionInputSchema, DeleteConnectionInputSchema, ConnectionDeletionSchema, ListAccountContactsInputSchema, AccountContactAssociationSchema, AccountContactsPageSchema, GetAccountContactInputSchema, CreateAccountContactInputSchema, UpdateAccountContactInputSchema, DeleteAccountContactInputSchema, AccountContactDeletionSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, CreateAccountInputSchema, UpdateAccountInputSchema, DeleteAccountInputSchema, AccountDeletionSchema, ListContactListMembershipsInputSchema, ContactListMembershipSchema, ContactListMembershipsPageSchema, SetContactListMembershipInputSchema, ListContactTagsInputSchema, ContactTagAssociationSchema, ContactTagAssociationsSchema, ApplyTagToContactInputSchema, RemoveTagFromContactInputSchema, ContactTagRemovalSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, CreateDealNoteInputSchema, UpdateDealNoteInputSchema, ListDealsInputSchema, DealMetadataSchema, DealsPageSchema, GetDealInputSchema, CreateDealInputSchema, UpdateDealInputSchema, DeleteDealInputSchema, DealDeletionSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, CreateTagInputSchema, UpdateTagInputSchema, DeleteTagInputSchema, TagDeletionSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema, SyncContactInputSchema, UpdateContactInputSchema } from './models.js';
+import { ProviderID, UpsertEcommerceOrderDefinition, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, CreateEcommerceCustomerDefinition, UpdateEcommerceCustomerDefinition, DeleteEcommerceCustomerDefinition, ListConnectionsDefinition, GetConnectionDefinition, CreateConnectionDefinition, UpdateConnectionDefinition, DeleteConnectionDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, CreateAccountContactDefinition, UpdateAccountContactDefinition, DeleteAccountContactDefinition, ListAccountsDefinition, GetAccountDefinition, CreateAccountDefinition, UpdateAccountDefinition, DeleteAccountDefinition, ListContactListMembershipsDefinition, SubscribeContactToListDefinition, UnsubscribeContactFromListDefinition, ListContactTagsDefinition, ApplyTagToContactDefinition, RemoveTagFromContactDefinition, ListDealNotesDefinition, GetDealNoteDefinition, CreateDealNoteDefinition, UpdateDealNoteDefinition, ListDealsDefinition, GetDealDefinition, CreateDealDefinition, UpdateDealDefinition, DeleteDealDefinition, ListTagsDefinition, GetTagDefinition, CreateTagDefinition, UpdateTagDefinition, DeleteTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition, SyncContactDefinition, UpdateContactDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for EcommerceOrderLineItemInput in scripted cases. */
+export const emptyEcommerceOrderLineItemInput: EcommerceOrderLineItemInput = EcommerceOrderLineItemInputSchema.parse({
+  "storeLineItemId": '',
+  "productStorePrimaryId": '',
+  "name": '',
+  "quantity": 0,
+  "priceAmount": '',
+});
+/** Go zero value for UpsertEcommerceOrderInput in scripted cases. */
+export const emptyUpsertEcommerceOrderInput: UpsertEcommerceOrderInput = UpsertEcommerceOrderInputSchema.parse({
+  "connectionId": '',
+  "storeOrderId": '',
+  "storeCustomerId": '',
+  "email": '',
+  "createdAt": '',
+  "currency": '',
+  "finalAmount": '',
+  "creationSource": '',
+  "status": '',
+});
+/** Go zero value for EcommerceOrderUpsertMetadata in scripted cases. */
+export const emptyEcommerceOrderUpsertMetadata: EcommerceOrderUpsertMetadata = EcommerceOrderUpsertMetadataSchema.parse({
+  "connectionId": '',
+  "storeOrderId": '',
+  "email": '',
+});
 /** Go zero value for ListEcommerceOrdersInput in scripted cases. */
 export const emptyListEcommerceOrdersInput: ListEcommerceOrdersInput = ListEcommerceOrdersInputSchema.parse({
 });
@@ -433,6 +459,22 @@ export const emptySyncContactInput: SyncContactInput = SyncContactInputSchema.pa
 export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
   "contactId": '',
 });
+
+/** Script the upserted branch. */
+export function upsertEcommerceOrderUpserted(value: EcommerceOrderUpsertMetadata, failure?: Failure): Case<EcommerceOrderUpsertMetadata> { return branchCase("upserted", value, failure); }
+/** Script the providerRejected branch. */
+export function upsertEcommerceOrderProviderRejected(value: EcommerceOrderUpsertMetadata, failure?: Failure): Case<EcommerceOrderUpsertMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function upsertEcommerceOrderDefect(value: EcommerceOrderUpsertMetadata, failure?: Failure): Case<EcommerceOrderUpsertMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of upsertEcommerceOrder. */
+export function upsertEcommerceOrderRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrderUpsertMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario upsertedDefault for upsertEcommerceOrder. */
+export function upsertEcommerceOrderUpsertedDefault(): Case<EcommerceOrderUpsertMetadata> {
+  const value = EcommerceOrderUpsertMetadataSchema.parse(parseExactIntegerJSON("{\"connectionId\":\"3\",\"email\":\"person@example.com\",\"storeOrderId\":\"store-order-1\"}"));
+  return branchCase("upserted", value);
+}
+/** Default upsertEcommerceOrder scenario. */
+export function upsertEcommerceOrderDefault(): Case<EcommerceOrderUpsertMetadata> { return upsertEcommerceOrderUpsertedDefault(); }
 
 /** Script the listed branch. */
 export function listEcommerceOrdersListed(value: EcommerceOrdersPage, failure?: Failure): Case<EcommerceOrdersPage> { return branchCase("listed", value, failure); }
@@ -1404,6 +1446,7 @@ export function updateContactDefault(): Case<ContactMetadata> { return updateCon
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #upsertEcommerceOrder: MockMutation<UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata>;
   readonly #listEcommerceOrders: MockQuery<ListEcommerceOrdersInput, EcommerceOrdersPage>;
   readonly #getEcommerceOrder: MockQuery<GetEcommerceOrderInput, EcommerceOrderMetadata>;
   readonly #listEcommerceOrderProducts: MockQuery<ListEcommerceOrderProductsInput, EcommerceOrderProductsPage>;
@@ -1458,6 +1501,7 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#upsertEcommerceOrder = newMutation<UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata>(UpsertEcommerceOrderDefinition).default(upsertEcommerceOrderDefault());
     this.#listEcommerceOrders = newQuery<ListEcommerceOrdersInput, EcommerceOrdersPage>(ListEcommerceOrdersDefinition).default(listEcommerceOrdersDefault());
     this.#getEcommerceOrder = newQuery<GetEcommerceOrderInput, EcommerceOrderMetadata>(GetEcommerceOrderDefinition).default(getEcommerceOrderDefault());
     this.#listEcommerceOrderProducts = newQuery<ListEcommerceOrderProductsInput, EcommerceOrderProductsPage>(ListEcommerceOrderProductsDefinition).default(listEcommerceOrderProductsDefault());
@@ -1513,6 +1557,7 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  upsertEcommerceOrder(): MockMutation<UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata> { return this.#upsertEcommerceOrder; }
   listEcommerceOrders(): MockQuery<ListEcommerceOrdersInput, EcommerceOrdersPage> { return this.#listEcommerceOrders; }
   getEcommerceOrder(): MockQuery<GetEcommerceOrderInput, EcommerceOrderMetadata> { return this.#getEcommerceOrder; }
   listEcommerceOrderProducts(): MockQuery<ListEcommerceOrderProductsInput, EcommerceOrderProductsPage> { return this.#listEcommerceOrderProducts; }
@@ -1565,6 +1610,7 @@ export class GeneratedMock implements Operations {
   syncContact(): MockMutation<SyncContactInput, ContactMetadata> { return this.#syncContact; }
   updateContact(): MockMutation<UpdateContactInput, ContactMetadata> { return this.#updateContact; }
   assertNoFailures(): void {
+    this.#upsertEcommerceOrder.assertNoFailures();
     this.#listEcommerceOrders.assertNoFailures();
     this.#getEcommerceOrder.assertNoFailures();
     this.#listEcommerceOrderProducts.assertNoFailures();

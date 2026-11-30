@@ -40,10 +40,12 @@ from ._generated.models import DeleteTagInput as DeleteTagInput
 from ._generated.models import EcommerceCustomerDeletion as EcommerceCustomerDeletion
 from ._generated.models import EcommerceCustomerMetadata as EcommerceCustomerMetadata
 from ._generated.models import EcommerceCustomersPage as EcommerceCustomersPage
+from ._generated.models import EcommerceOrderLineItemInput as EcommerceOrderLineItemInput
 from ._generated.models import EcommerceOrderMetadata as EcommerceOrderMetadata
 from ._generated.models import EcommerceOrderProductMetadata as EcommerceOrderProductMetadata
 from ._generated.models import EcommerceOrderProductsPage as EcommerceOrderProductsPage
 from ._generated.models import EcommerceOrdersPage as EcommerceOrdersPage
+from ._generated.models import EcommerceOrderUpsertMetadata as EcommerceOrderUpsertMetadata
 from ._generated.models import GetAccountContactInput as GetAccountContactInput
 from ._generated.models import GetAccountInput as GetAccountInput
 from ._generated.models import GetConnectionInput as GetConnectionInput
@@ -85,3 +87,4 @@ from ._generated.models import UpdateDealInput as UpdateDealInput
 from ._generated.models import UpdateDealNoteInput as UpdateDealNoteInput
 from ._generated.models import UpdateEcommerceCustomerInput as UpdateEcommerceCustomerInput
 from ._generated.models import UpdateTagInput as UpdateTagInput
+from ._generated.models import UpsertEcommerceOrderInput as UpsertEcommerceOrderInput

@@ -86,7 +86,7 @@ class ResourceDeletionFlow(dex.Flow[DeletionSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            deleted=self.complete,
+            deleted=dex.StepRef("ReturnDeletion"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -99,7 +99,7 @@ class ResourceDeletionFlow(dex.Flow[DeletionSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            deleted=self.complete,
+            deleted=dex.StepRef("ReturnDeletion"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -112,7 +112,7 @@ class ResourceDeletionFlow(dex.Flow[DeletionSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            deleted=self.complete,
+            deleted=dex.StepRef("ReturnDeletion"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -125,7 +125,7 @@ class ResourceDeletionFlow(dex.Flow[DeletionSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            deleted=self.complete,
+            deleted=dex.StepRef("ReturnDeletion"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -138,7 +138,7 @@ class ResourceDeletionFlow(dex.Flow[DeletionSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            deleted=self.complete,
+            deleted=dex.StepRef("ReturnDeletion"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -151,7 +151,7 @@ class ResourceDeletionFlow(dex.Flow[DeletionSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            deleted=self.complete,
+            deleted=dex.StepRef("ReturnDeletion"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",

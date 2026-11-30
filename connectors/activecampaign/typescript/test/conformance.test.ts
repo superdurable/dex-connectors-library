@@ -114,66 +114,10 @@ import {
   type CreateTagInput,
 } from '../src/generated/models.js';
 
+import { UpsertEcommerceOrderInputSchema, type UpsertEcommerceOrderInput, type EcommerceOrderUpsertMetadata } from '../src/generated/models.js';
 const scenarios = loadScenarios(
   new URL('../../../../conformance/connectors/activecampaign/scenarios.json', import.meta.url),
   { exactIntegerInputs: (operation) => ['createDeal', 'updateDeal'].includes(operation) },
-).filter((scenario) =>
-  [
-    'listContacts',
-    'getContact',
-    'listAccounts',
-    'getAccount',
-    'listTags',
-    'getTag',
-    'listLists',
-    'getList',
-    'listDealNotes',
-    'getDealNote',
-    'deleteAccount',
-    'deleteAccountContact',
-    'deleteConnection',
-    'deleteDeal',
-    'deleteEcommerceCustomer',
-    'deleteTag',
-    'updateAccount',
-    'updateAccountContact',
-    'updateConnection',
-    'updateContact',
-    'syncContact',
-    'updateDeal',
-    'updateDealNote',
-    'updateEcommerceCustomer',
-    'updateTag',
-    'createAccount',
-    'createAccountContact',
-    'createConnection',
-    'createDeal',
-    'createDealNote',
-    'createEcommerceCustomer',
-    'createTag',
-    'applyTagToContact',
-    'removeTagFromContact',
-    'subscribeContactToList',
-    'unsubscribeContactFromList',
-
-
-    'listDeals',
-    'getDeal',
-    'listEcommerceCustomers',
-    'getEcommerceCustomer',
-    'listEcommerceOrders',
-    'getEcommerceOrder',
-    'listEcommerceOrderProducts',
-    'getEcommerceOrderProduct',
-    'listProductsForEcommerceOrder',
-
-    'listAccountContacts',
-    'getAccountContact',
-    'listContactListMemberships',
-    'listContactTags',
-    'listConnections',
-    'getConnection',
-  ].includes(scenario.operation),
 );
 const connection = { provider: 'activecampaign', name: 'activecampaign' };
 it.each(scenarios)('matches Go conformance: $name', (scenario) =>
@@ -479,6 +423,15 @@ async function invokeActiveCampaign(
       client.createTag(),
       scenario.idempotencyKey!,
       (recording) => runMutation(recording as Mutation<CreateTagInput, TagMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'upsertEcommerceOrder') {
+    const input = UpsertEcommerceOrderInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.upsertEcommerceOrder(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata>, call, input),
       (error) => error instanceof RetryError,
     );
   }

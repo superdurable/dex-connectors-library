@@ -32,6 +32,7 @@ export {
   CreateDealNoteOperation,
   CreateEcommerceCustomerOperation,
   CreateTagOperation,
+  UpsertEcommerceOrderOperation,
   ApplyTagToContactOperation,
   RemoveTagFromContactOperation,
   SubscribeContactToListOperation,
@@ -129,6 +130,7 @@ export function newConnectionWithOperations(
     operations.createDealNote &&
     operations.createEcommerceCustomer &&
     operations.createTag &&
+    operations.upsertEcommerceOrder &&
     operations.applyTagToContact &&
     operations.removeTagFromContact &&
     operations.subscribeContactToList &&
@@ -354,6 +356,11 @@ export function newConnectionWithOperations(
       if (!operations.createTag)
         throw new TypeError('createTag is not bound to this ActiveCampaign connection');
       return operations.createTag();
+    },
+    upsertEcommerceOrder: () => {
+      if (!operations.upsertEcommerceOrder)
+        throw new TypeError('upsertEcommerceOrder is not bound to this ActiveCampaign connection');
+      return operations.upsertEcommerceOrder();
     },
 
     applyTagToContact: () => {

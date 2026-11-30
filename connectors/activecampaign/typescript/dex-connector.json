@@ -8,6 +8,133 @@
   },
   "factories": [
     {
+      "name": "newUpsertEcommerceOrderStep",
+      "kind": "mutation",
+      "operationId": "upsertEcommerceOrder",
+      "inputType": "UpsertEcommerceOrderInput",
+      "description": "Create or replace a store order through the ecommerce GraphQL API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "upserted",
+          "field": "upserted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "EcommerceOrderLineItemInput": {
+            "additionalProperties": false,
+            "description": "EcommerceOrderLineItemInput describes one store product line in major currency units.",
+            "properties": {
+              "name": {
+                "description": "Name is the purchased product's display name.",
+                "type": "string"
+              },
+              "priceAmount": {
+                "description": "PriceAmount is the non-negative unit price in major currency units.",
+                "type": "string"
+              },
+              "productStorePrimaryId": {
+                "description": "ProductStorePrimaryID identifies the purchased store product or variant.",
+                "type": "string"
+              },
+              "quantity": {
+                "description": "Quantity is a positive count of purchased units.",
+                "type": "integer"
+              },
+              "storeLineItemId": {
+                "description": "StoreLineItemID is the stable external line ID.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "priceAmount",
+              "productStorePrimaryId",
+              "quantity",
+              "storeLineItemId"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpsertEcommerceOrderInput identifies a store order and its absolute commercial state.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID is the numeric Deep Data connection ID.",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "CreatedAt is the store creation timestamp in RFC3339 format.",
+            "type": "string"
+          },
+          "creationSource": {
+            "description": "CreationSource is REAL_TIME or HISTORICAL; REAL_TIME can start order automations.",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency is the three-letter ISO currency code.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the purchasing contact's email address.",
+            "type": "string"
+          },
+          "finalAmount": {
+            "description": "FinalAmount is the non-negative total in major currency units, with up to four decimal places.",
+            "type": "string"
+          },
+          "lineItems": {
+            "description": "LineItems optionally replaces the order's product lines; nil lets the provider retain its default behavior.",
+            "items": {
+              "$ref": "#/$defs/EcommerceOrderLineItemInput"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "Status is the provider's normalized order status.",
+            "type": "string"
+          },
+          "storeCustomerId": {
+            "description": "StoreCustomerID is the stable customer ID in the external store.",
+            "type": "string"
+          },
+          "storeOrderId": {
+            "description": "StoreOrderID is the stable order ID in the external store.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId",
+          "createdAt",
+          "creationSource",
+          "currency",
+          "email",
+          "finalAmount",
+          "status",
+          "storeCustomerId",
+          "storeOrderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListEcommerceOrdersStep",
       "kind": "query",
       "operationId": "listEcommerceOrders",

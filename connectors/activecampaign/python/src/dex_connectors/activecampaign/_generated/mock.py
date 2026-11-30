@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AccountContactAssociation, AccountContactDeletion, AccountContactsPage, AccountDeletion, AccountMetadata, AccountsPage, ApplyTagToContactInput, ConnectionDeletion, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactMetadata, ContactTagAssociation, ContactTagAssociations, ContactTagRemoval, ContactsPage, CreateAccountContactInput, CreateAccountInput, CreateConnectionInput, CreateDealInput, CreateDealNoteInput, CreateEcommerceCustomerInput, CreateTagInput, DealDeletion, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, RemoveTagFromContactInput, SetContactListMembershipInput, SyncContactInput, TagDeletion, TagMetadata, TagsPage, UpdateAccountContactInput, UpdateAccountInput, UpdateConnectionInput, UpdateContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput
-from .definitions import CONNECTOR_ID, APPLIED, APPLY_TAG_TO_CONTACT_DEFINITION, CREATED, CREATE_ACCOUNT_CONTACT_DEFINITION, CREATE_ACCOUNT_DEFINITION, CREATE_CONNECTION_DEFINITION, CREATE_DEAL_DEFINITION, CREATE_DEAL_NOTE_DEFINITION, CREATE_ECOMMERCE_CUSTOMER_DEFINITION, CREATE_TAG_DEFINITION, DEFECT, DELETED, DELETE_ACCOUNT_CONTACT_DEFINITION, DELETE_ACCOUNT_DEFINITION, DELETE_CONNECTION_DEFINITION, DELETE_DEAL_DEFINITION, DELETE_ECOMMERCE_CUSTOMER_DEFINITION, DELETE_TAG_DEFINITION, FOUND, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_ECOMMERCE_CUSTOMER_DEFINITION, GET_ECOMMERCE_ORDER_DEFINITION, GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_ECOMMERCE_CUSTOMERS_DEFINITION, LIST_ECOMMERCE_ORDERS_DEFINITION, LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION, LIST_LISTS_DEFINITION, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION, LIST_TAGS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, REMOVED, REMOVE_TAG_FROM_CONTACT_DEFINITION, SUBSCRIBED, SUBSCRIBE_CONTACT_TO_LIST_DEFINITION, SYNCED, SYNC_CONTACT_DEFINITION, UNCERTAIN, UNSUBSCRIBED, UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION, UPDATED, UPDATE_ACCOUNT_CONTACT_DEFINITION, UPDATE_ACCOUNT_DEFINITION, UPDATE_CONNECTION_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_DEAL_DEFINITION, UPDATE_DEAL_NOTE_DEFINITION, UPDATE_ECOMMERCE_CUSTOMER_DEFINITION, UPDATE_TAG_DEFINITION
+from ..models import AccountContactAssociation, AccountContactDeletion, AccountContactsPage, AccountDeletion, AccountMetadata, AccountsPage, ApplyTagToContactInput, ConnectionDeletion, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactMetadata, ContactTagAssociation, ContactTagAssociations, ContactTagRemoval, ContactsPage, CreateAccountContactInput, CreateAccountInput, CreateConnectionInput, CreateDealInput, CreateDealNoteInput, CreateEcommerceCustomerInput, CreateTagInput, DealDeletion, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderLineItemInput, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrderUpsertMetadata, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, RemoveTagFromContactInput, SetContactListMembershipInput, SyncContactInput, TagDeletion, TagMetadata, TagsPage, UpdateAccountContactInput, UpdateAccountInput, UpdateConnectionInput, UpdateContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput, UpsertEcommerceOrderInput
+from .definitions import CONNECTOR_ID, APPLIED, APPLY_TAG_TO_CONTACT_DEFINITION, CREATED, CREATE_ACCOUNT_CONTACT_DEFINITION, CREATE_ACCOUNT_DEFINITION, CREATE_CONNECTION_DEFINITION, CREATE_DEAL_DEFINITION, CREATE_DEAL_NOTE_DEFINITION, CREATE_ECOMMERCE_CUSTOMER_DEFINITION, CREATE_TAG_DEFINITION, DEFECT, DELETED, DELETE_ACCOUNT_CONTACT_DEFINITION, DELETE_ACCOUNT_DEFINITION, DELETE_CONNECTION_DEFINITION, DELETE_DEAL_DEFINITION, DELETE_ECOMMERCE_CUSTOMER_DEFINITION, DELETE_TAG_DEFINITION, FOUND, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_ECOMMERCE_CUSTOMER_DEFINITION, GET_ECOMMERCE_ORDER_DEFINITION, GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_ECOMMERCE_CUSTOMERS_DEFINITION, LIST_ECOMMERCE_ORDERS_DEFINITION, LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION, LIST_LISTS_DEFINITION, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION, LIST_TAGS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, REMOVED, REMOVE_TAG_FROM_CONTACT_DEFINITION, SUBSCRIBED, SUBSCRIBE_CONTACT_TO_LIST_DEFINITION, SYNCED, SYNC_CONTACT_DEFINITION, UNCERTAIN, UNSUBSCRIBED, UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION, UPDATED, UPDATE_ACCOUNT_CONTACT_DEFINITION, UPDATE_ACCOUNT_DEFINITION, UPDATE_CONNECTION_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_DEAL_DEFINITION, UPDATE_DEAL_NOTE_DEFINITION, UPDATE_ECOMMERCE_CUSTOMER_DEFINITION, UPDATE_TAG_DEFINITION, UPSERTED, UPSERT_ECOMMERCE_ORDER_DEFINITION
 
 def list_contacts_listed(value: ContactsPage, failure: Failure | None = None) -> Case[ContactsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -1666,6 +1666,31 @@ def create_tag_created_default() -> Case[TagMetadata]:
 
 setattr(create_tag_created_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
 
+def upsert_ecommerce_order_upserted(value: EcommerceOrderUpsertMetadata, failure: Failure | None = None) -> Case[EcommerceOrderUpsertMetadata]:
+    return Case.branch_result(UPSERTED, value, failure)
+
+setattr(upsert_ecommerce_order_upserted, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def upsert_ecommerce_order_provider_rejected(value: EcommerceOrderUpsertMetadata, failure: Failure | None = None) -> Case[EcommerceOrderUpsertMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(upsert_ecommerce_order_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def upsert_ecommerce_order_defect(value: EcommerceOrderUpsertMetadata, failure: Failure | None = None) -> Case[EcommerceOrderUpsertMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(upsert_ecommerce_order_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def upsert_ecommerce_order_retry(failure: Failure, after_seconds: float = 0) -> Case[EcommerceOrderUpsertMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(upsert_ecommerce_order_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def upsert_ecommerce_order_upserted_default() -> Case[EcommerceOrderUpsertMetadata]:
+    return Case.branch_result(UPSERTED, EcommerceOrderUpsertMetadata(connection_id='3', store_order_id='store-order-1', email='person@example.com'))
+
+setattr(upsert_ecommerce_order_upserted_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
 
 class Mock:
 
@@ -1772,6 +1797,8 @@ class Mock:
         self.create_ecommerce_customer_script.default(create_ecommerce_customer_created_default())
         self.create_tag_script: Mutation[CreateTagInput, TagMetadata] = Mutation(CREATE_TAG_DEFINITION)
         self.create_tag_script.default(create_tag_created_default())
+        self.upsert_ecommerce_order_script: Mutation[UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata] = Mutation(UPSERT_ECOMMERCE_ORDER_DEFINITION)
+        self.upsert_ecommerce_order_script.default(upsert_ecommerce_order_upserted_default())
         self._connection = new_connection_with_operations(
             list_contacts=self.list_contacts_script,
             get_contact=self.get_contact_script,
@@ -1824,6 +1851,7 @@ class Mock:
             create_deal_note=self.create_deal_note_script,
             create_ecommerce_customer=self.create_ecommerce_customer_script,
             create_tag=self.create_tag_script,
+            upsert_ecommerce_order=self.upsert_ecommerce_order_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -2165,4 +2193,9 @@ __all__ = [
     "create_tag_defect",
     "create_tag_retry",
     "create_tag_created_default",
+    "upsert_ecommerce_order_upserted",
+    "upsert_ecommerce_order_provider_rejected",
+    "upsert_ecommerce_order_defect",
+    "upsert_ecommerce_order_retry",
+    "upsert_ecommerce_order_upserted_default",
 ]

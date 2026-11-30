@@ -130,6 +130,51 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** EcommerceOrderLineItemInput describes one store product line in major currency units. */
+export interface EcommerceOrderLineItemInput {
+  /** StoreLineItemID is the stable external line ID. */
+  "storeLineItemId": string;
+  /** ProductStorePrimaryID identifies the purchased store product or variant. */
+  "productStorePrimaryId": string;
+  /** Name is the purchased product's display name. */
+  "name": string;
+  /** Quantity is a positive count of purchased units. */
+  "quantity": number;
+  /** PriceAmount is the non-negative unit price in major currency units. */
+  "priceAmount": string;
+}
+/** UpsertEcommerceOrderInput identifies a store order and its absolute commercial state. */
+export interface UpsertEcommerceOrderInput {
+  /** ConnectionID is the numeric Deep Data connection ID. */
+  "connectionId": string;
+  /** StoreOrderID is the stable order ID in the external store. */
+  "storeOrderId": string;
+  /** StoreCustomerID is the stable customer ID in the external store. */
+  "storeCustomerId": string;
+  /** Email is the purchasing contact's email address. */
+  "email": string;
+  /** CreatedAt is the store creation timestamp in RFC3339 format. */
+  "createdAt": string;
+  /** Currency is the three-letter ISO currency code. */
+  "currency": string;
+  /** FinalAmount is the non-negative total in major currency units, with up to four decimal places. */
+  "finalAmount": string;
+  /** CreationSource is REAL_TIME or HISTORICAL; REAL_TIME can start order automations. */
+  "creationSource": string;
+  /** Status is the provider's normalized order status. */
+  "status": string;
+  /** LineItems optionally replaces the order's product lines; nil lets the provider retain its default behavior. */
+  "lineItems"?: Array<EcommerceOrderLineItemInput> | undefined;
+}
+/** EcommerceOrderUpsertMetadata confirms the provider's keyed order identity. */
+export interface EcommerceOrderUpsertMetadata {
+  /** ConnectionID is the provider's ecommerce connection ID. */
+  "connectionId": string;
+  /** StoreOrderID is the stable external order ID. */
+  "storeOrderId": string;
+  /** Email is the contact email returned for this order. */
+  "email": string;
+}
 /** ListEcommerceOrdersInput filters Deep Data orders. */
 export interface ListEcommerceOrdersInput {
   /** ConnectionID optionally filters by numeric ecommerce connection ID. */
@@ -849,6 +894,36 @@ export interface UpdateContactInput {
   /** LastName replaces the family name when supplied; nil leaves it unchanged. */
   "lastName"?: string | undefined;
 }
+
+/** Runtime validator for EcommerceOrderLineItemInput. */
+export const EcommerceOrderLineItemInputSchema = z.strictObject({
+  "storeLineItemId": z.string(),
+  "productStorePrimaryId": z.string(),
+  "name": z.string(),
+  "quantity": z.number().int(),
+  "priceAmount": z.string(),
+}) satisfies z.ZodType<EcommerceOrderLineItemInput>;
+
+/** Runtime validator for UpsertEcommerceOrderInput. */
+export const UpsertEcommerceOrderInputSchema = z.strictObject({
+  "connectionId": z.string(),
+  "storeOrderId": z.string(),
+  "storeCustomerId": z.string(),
+  "email": z.string(),
+  "createdAt": z.string(),
+  "currency": z.string(),
+  "finalAmount": z.string(),
+  "creationSource": z.string(),
+  "status": z.string(),
+  "lineItems": z.array(EcommerceOrderLineItemInputSchema).optional(),
+}) satisfies z.ZodType<UpsertEcommerceOrderInput>;
+
+/** Runtime validator for EcommerceOrderUpsertMetadata. */
+export const EcommerceOrderUpsertMetadataSchema = z.strictObject({
+  "connectionId": z.string(),
+  "storeOrderId": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<EcommerceOrderUpsertMetadata>;
 
 /** Runtime validator for ListEcommerceOrdersInput. */
 export const ListEcommerceOrdersInputSchema = z.strictObject({

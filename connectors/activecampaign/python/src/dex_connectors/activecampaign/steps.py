@@ -55,3 +55,4 @@ from ._generated.steps import new_update_deal_note_step as new_update_deal_note_
 from ._generated.steps import new_update_deal_step as new_update_deal_step
 from ._generated.steps import new_update_ecommerce_customer_step as new_update_ecommerce_customer_step
 from ._generated.steps import new_update_tag_step as new_update_tag_step
+from ._generated.steps import new_upsert_ecommerce_order_step as new_upsert_ecommerce_order_step

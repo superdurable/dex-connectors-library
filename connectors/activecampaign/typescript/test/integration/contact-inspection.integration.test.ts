@@ -19,6 +19,8 @@ import { ContactAudienceFlow } from '../../examples/contact-inspection/contact-a
 import { AccountContactInspectionFlow } from '../../examples/contact-inspection/account-contact-inspection.js';
 import { CommerceConnectionInspectionFlow } from '../../examples/contact-inspection/commerce-connection-inspection.js';
 import { parseExactIntegerJSON } from '@superdurable/connector-activecampaign';
+import { StoreOrderFlow } from '../../examples/contact-inspection/store-order.js';
+import { UpsertEcommerceOrderInputSchema } from '@superdurable/connector-activecampaign';
 import { ResourceCreationFlow, type CreationRequest } from '../../examples/contact-inspection/resource-creation.js';
 import { ContactMembershipFlow } from '../../examples/contact-inspection/contact-membership.js';
 import { ResourceUpdateFlow } from '../../examples/contact-inspection/resource-update.js';
@@ -424,7 +426,7 @@ interface RecordedMutation {
   name: string;
   operation: string;
   input: { contactId: string; tagId?: string; listId?: string };
-  expected: { output: { id?: string; associationId?: string } };
+  expected: { output: { id?: string; associationId?: string; storeOrderId?: string } };
   exchanges: {
     method: string;
     path: string;
@@ -435,6 +437,11 @@ interface RecordedMutation {
   }[];
 }
 it.each([
+  'upsertEcommerceOrder-omit-lines',
+  'upsertEcommerceOrder-empty-lines',
+  'upsertEcommerceOrder-multiple-escaped-lines',
+  'upsertEcommerceOrder-temporary-then-confirmed',
+  'upsertEcommerceOrder-unproven-then-confirmed',
   'createAccount-server-retry-confirmed',
   'createAccountContact-server-retry-confirmed',
   'createConnection-server-retry-confirmed',
@@ -494,16 +501,19 @@ it.each([
       },
     );
     const connection = newConnection(provider, { provider: 'activecampaign', name: ConnectionName });
+    const orderFlow = new StoreOrderFlow(connection);
     const creationFlow = new ResourceCreationFlow(connection);
     const membershipFlow = new ContactMembershipFlow(connection);
-    const registry = new Registry([creationFlow, membershipFlow]);
+    const registry = new Registry([creationFlow, membershipFlow, orderFlow]);
     const worker = new Worker(registry, cache, { serverAddress: dexAddress });
     const client = new Client(registry, cache, { serverAddress: dexAddress });
     try {
       await worker.start();
       await worker.waitPullRegistered({ timeoutMs: 30_000 });
       const flowId = 'activecampaign-write-' + randomUUID();
-      if (scenario.operation.startsWith('create')) {
+      if (scenario.operation === 'upsertEcommerceOrder') {
+        await client.startFlow(orderFlow, flowId, UpsertEcommerceOrderInputSchema.parse(scenario.input));
+      } else if (scenario.operation.startsWith('create')) {
         const request: CreationRequest = { [scenario.operation]: scenario.input };
         await client.startFlow(creationFlow, flowId, request);
       } else {
@@ -527,6 +537,7 @@ it.each([
       expect(receipt.providerObjectId ?? '').toBe(
         scenario.expected.output.id ??
           scenario.expected.output.associationId ??
+          scenario.expected.output.storeOrderId ??
           selection.contactId + ':' + selection.targetId,
       );
       expect(calls).toEqual(

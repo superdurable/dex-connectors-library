@@ -9,6 +9,32 @@ export const ConnectorID = "activecampaign";
 /** Provider identity for named connections. */
 export const ProviderID = "activecampaign";
 
+/** Branch IDs for upsertEcommerceOrder. */
+export const UpsertEcommerceOrderBranch = {
+  Upserted: "upserted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign accepted the keyed order upsert. */
+export const UpsertEcommerceOrderBranchUpserted = UpsertEcommerceOrderBranch.Upserted;
+/** ActiveCampaign conclusively rejected the order. */
+export const UpsertEcommerceOrderBranchProviderRejected = UpsertEcommerceOrderBranch.ProviderRejected;
+/** Local order input or credentials are invalid. */
+export const UpsertEcommerceOrderBranchDefect = UpsertEcommerceOrderBranch.Defect;
+/** Manifest definition for upsertEcommerceOrder. */
+export const UpsertEcommerceOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertEcommerceOrder" },
+  branches: [
+    { id: "upserted", description: "ActiveCampaign accepted the keyed order upsert." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the order.", optional: true },
+    { id: "defect", description: "Local order input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertEcommerceOrder. */
+export const UpsertEcommerceOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listEcommerceOrders. */
 export const ListEcommerceOrdersBranch = {
   Listed: "listed",

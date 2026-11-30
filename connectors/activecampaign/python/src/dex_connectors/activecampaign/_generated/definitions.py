@@ -68,6 +68,7 @@ CREATE_DEAL_OPERATION_ID = "createDeal"
 CREATE_DEAL_NOTE_OPERATION_ID = "createDealNote"
 CREATE_ECOMMERCE_CUSTOMER_OPERATION_ID = "createEcommerceCustomer"
 CREATE_TAG_OPERATION_ID = "createTag"
+UPSERT_ECOMMERCE_ORDER_OPERATION_ID = "upsertEcommerceOrder"
 APPLIED = "applied"
 CREATED = "created"
 DEFECT = "defect"
@@ -83,6 +84,7 @@ SYNCED = "synced"
 UNCERTAIN = "uncertain"
 UNSUBSCRIBED = "unsubscribed"
 UPDATED = "updated"
+UPSERTED = "upserted"
 
 LIST_CONTACTS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_CONTACTS_OPERATION_ID),
@@ -907,4 +909,19 @@ CREATE_TAG_DEFINITION = MutationDefinition(
     ),
     repeat_on_unknown=RepeatOnUnknown.LIMITED,
     max_sends=3,
+)
+
+UPSERT_ECOMMERCE_ORDER_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPSERT_ECOMMERCE_ORDER_OPERATION_ID),
+    (
+        BranchDefinition(UPSERTED, "ActiveCampaign accepted the keyed order upsert.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the order.", True),
+        BranchDefinition(DEFECT, "Local order input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )

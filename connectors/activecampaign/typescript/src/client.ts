@@ -33,6 +33,9 @@ import {
   type CreateTagInput,
 } from './generated/models.js';
 
+import { UpsertEcommerceOrderDefinition } from './generated/definitions.js';
+import type { UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata } from './generated/models.js';
+
 /** Optional transport dependency for provider tests and local Dex examples. */
 export interface ActiveCampaignClientOptions {
   /** One bounded provider request sender. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
@@ -459,6 +462,62 @@ export class ActiveCampaignClient {
     return result;
   }
 
+  /** Write an order under its store key and verify the provider confirmation. */
+  async writeStoreOrder(
+    call: Call,
+    input: UpsertEcommerceOrderInput,
+  ): Promise<MutationAttempt<EcommerceOrderUpsertMetadata>> {
+    const operation = 'upsertEcommerceOrder';
+    const reason = (kind: Failure['kind']) =>
+      failure(operation, kind, 'ActiveCampaign order upsert failed');
+    const empty = { connectionId: '', storeOrderId: '', email: '' };
+    const query = orderUpsertQuery(input);
+    if (query === undefined) return newMutationBranch('defect', empty, {}, reason('VALIDATION'));
+    const result = await this.contactRequest(call, operation, '/ecom/graphql', 'POST', { query });
+    if (!('response' in result)) return newMutationRetry(reason('TRANSPORT'));
+    const { status, headers, body } = result.response;
+    if (status === 429 || status === 503)
+      return newMutationRetry(
+        reason(status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY'),
+        parseRetryAfter(headerValue(headers['retry-after'])),
+      );
+    const incomplete = result.tooLarge || result.interrupted || body.length > this.maxResponseBytes;
+    if (
+      (status < 200 || status >= 300) &&
+      (incomplete || call.context.attempt > 1 || !isDefiniteRefusal(status, body))
+    )
+      return newMutationRetry(reason('TRANSPORT'));
+    if (status !== 200)
+      return newMutationBranch('providerRejected', empty, {}, reason('PROVIDER_REJECTION'));
+    if (incomplete) return newMutationRetry(reason('TRANSPORT'));
+    try {
+      const document = record(
+        JSON.parse(
+          Buffer.from(body).toString('utf8'),
+          (key, value: unknown, context?: { source?: string }) =>
+            key.toLowerCase() === 'connectionid' && typeof value === 'number' ? context?.source : value,
+        ),
+      );
+      if (document.errors != null && (!Array.isArray(document.errors) || document.errors.length))
+        throw new TypeError('GraphQL errors');
+      const order = record(record(document.data).upsertorder);
+      if (
+        order.connectionid !== String(Number(input.connectionId)) ||
+        order.connectionid !== input.connectionId ||
+        order.storeorderid !== input.storeOrderId ||
+        order.email !== input.email
+      )
+        throw new TypeError('order confirmation does not match');
+      return newMutationBranch(
+        'upserted',
+        { connectionId: input.connectionId, storeOrderId: input.storeOrderId, email: input.email },
+        membershipReceipt(call, input.storeOrderId),
+      );
+    } catch {
+      return newMutationRetry(reason('PROTOCOL'));
+    }
+  }
+
   /** Write a tag relationship and validate the provider confirmation. */
   async changeTag<O>(
     call: Call,
@@ -835,6 +894,10 @@ export class ActiveCampaignClient {
     return new CreateTagOperation(this);
   }
 
+  /** Bind the keyed store order upsert. */
+  upsertEcommerceOrder(): UpsertEcommerceOrderOperation {
+    return new UpsertEcommerceOrderOperation(this);
+  }
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(
     call: Call,
@@ -2113,7 +2176,7 @@ function validAccountUrl(value: string): boolean {
 }
 
 function validUpdateLabel(value: string): boolean {
-  return !!value.trim() && Buffer.byteLength(value) <= 250 && !/[\r\n]/u.test(value);
+  return /\P{White_Space}/u.test(value) && Buffer.byteLength(value) <= 250 && !/[\r\n]/u.test(value);
 }
 
 /** Replace selected account fields by provider ID. */
@@ -2891,4 +2954,131 @@ export class CreateTagOperation implements Mutation<CreateTagInput, TagMetadata>
       confirms: () => true,
     });
   }
+}
+
+/** Create or replace the absolute state of a store order through GraphQL. */
+export class UpsertEcommerceOrderOperation
+  implements Mutation<UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata>
+{
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated keyed order upsert contract. */
+  definition(): MutationDefinition {
+    return UpsertEcommerceOrderDefinition;
+  }
+  /** Correlate attempts while the connection and store order ID identify the provider record. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Write the order and verify its connection, store order ID and email in the confirmation. */
+  invoke(
+    call: Call,
+    input: UpsertEcommerceOrderInput,
+  ): Promise<MutationAttempt<EcommerceOrderUpsertMetadata>> {
+    return this.client.writeStoreOrder(call, input);
+  }
+}
+
+const orderAmount = /^(?:0|[1-9][0-9]{0,10})(?:\.[0-9]{1,4})?$/;
+const orderStatuses = new Set([
+  'PENDING',
+  'COMPLETED',
+  'ABANDONED',
+  'RECOVERED',
+  'WAITING',
+  'CANCELLED',
+  'REFUNDED',
+  'FAILED',
+  'RETURNED',
+  'PENDING_PAYMENT',
+]);
+
+function validOrderTimestamp(value: string): boolean {
+  const match =
+    /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2}))$/.exec(
+      value,
+    );
+  if (!match) return false;
+  const year = Number(match[1] ?? 0);
+  const month = Number(match[2] ?? 0);
+  const day = Number(match[3] ?? 0);
+  const hour = Number(match[4] ?? 0);
+  const minute = Number(match[5] ?? 0);
+  const second = Number(match[6] ?? 0);
+  const zoneHour = Number(match[7] ?? 0);
+  const zoneMinute = Number(match[8] ?? 0);
+  if (
+    year < 2000 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > new Date(Date.UTC(year, month, 0)).getUTCDate()
+  )
+    return false;
+  return hour < 24 && minute < 60 && second < 60 && (!match[7] || (zoneHour <= 24 && zoneMinute <= 60));
+}
+
+function orderGraphQLString(value: string): string {
+  return JSON.stringify(value).replace(
+    /[<>&\u2028\u2029]/gu,
+    (char) => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'),
+  );
+}
+
+function orderUpsertQuery(input: UpsertEcommerceOrderInput): string | undefined {
+  const connectionId = Number(input.connectionId);
+  if (
+    !isNumericId(input.connectionId) ||
+    connectionId < 1 ||
+    connectionId > 2147483647 ||
+    !validUpdateLabel(input.storeOrderId) ||
+    !validUpdateLabel(input.storeCustomerId) ||
+    !validCustomerEmail(input.email) ||
+    !validOrderTimestamp(input.createdAt) ||
+    !/^[A-Z]{3}$/.test(input.currency) ||
+    !orderAmount.test(input.finalAmount) ||
+    !['REAL_TIME', 'HISTORICAL'].includes(input.creationSource) ||
+    !orderStatuses.has(input.status)
+  )
+    return undefined;
+  let lineFields = '';
+  if (input.lineItems != null) {
+    if (input.lineItems.length > 100) return undefined;
+    const seen = new Set<string>();
+    const lines: string[] = [];
+    for (const item of input.lineItems) {
+      if (
+        ![item.storeLineItemId, item.productStorePrimaryId, item.name].every(validUpdateLabel) ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity < 1 ||
+        item.quantity > 100000 ||
+        !orderAmount.test(item.priceAmount) ||
+        seen.has(item.storeLineItemId)
+      )
+        return undefined;
+      seen.add(item.storeLineItemId);
+      const fields = [
+        `legacyConnectionId: ${connectionId}`,
+        `storeLineItemId: ${orderGraphQLString(item.storeLineItemId)}`,
+        `productStorePrimaryId: ${orderGraphQLString(item.productStorePrimaryId)}`,
+        `name: ${orderGraphQLString(item.name)}`,
+        `quantity: ${item.quantity}`,
+        `priceAmount: ${item.priceAmount}`,
+      ];
+      lines.push(`{ ${fields.join(', ')} }`);
+    }
+    lineFields = ', lineItems: [' + lines.join(', ') + ']';
+  }
+  const fields = [
+    `legacyConnectionId: ${connectionId}`,
+    `storeOrderId: ${orderGraphQLString(input.storeOrderId)}`,
+    `storeCustomerId: ${orderGraphQLString(input.storeCustomerId)}`,
+    `email: ${orderGraphQLString(input.email)}`,
+    `storeCreatedDate: ${orderGraphQLString(input.createdAt)}`,
+    `currency: ${orderGraphQLString(input.currency)}`,
+    `finalAmount: ${input.finalAmount}`,
+    `creationSource: ${input.creationSource}`,
+    `normalizedStatus: ${input.status}`,
+  ];
+  return `mutation { upsertOrder(order: { ${fields.join(', ')}${lineFields} }) { connectionId storeOrderId email } }`;
 }

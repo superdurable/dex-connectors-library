@@ -40,7 +40,7 @@ type UpsertEcommerceOrderInput struct {
 	// Status is the provider's normalized order status.
 	Status string `json:"status"`
 	// LineItems optionally replaces the order's product lines; nil lets the provider retain its default behavior.
-	LineItems []EcommerceOrderLineItemInput `json:"lineItems,omitempty"`
+	LineItems []EcommerceOrderLineItemInput `json:"lineItems,omitempty" connectorInputDefault:"absent"`
 }
 
 // EcommerceOrderLineItemInput describes one store product line in major currency units.

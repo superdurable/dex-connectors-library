@@ -118,7 +118,7 @@ class ResourceUpdateFlow(dex.Flow[UpdateSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            updated=self.complete,
+            updated=dex.StepRef("ReturnUpdateReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -131,7 +131,7 @@ class ResourceUpdateFlow(dex.Flow[UpdateSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            updated=self.complete,
+            updated=dex.StepRef("ReturnUpdateReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -144,7 +144,7 @@ class ResourceUpdateFlow(dex.Flow[UpdateSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            updated=self.complete,
+            updated=dex.StepRef("ReturnUpdateReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -157,7 +157,7 @@ class ResourceUpdateFlow(dex.Flow[UpdateSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            updated=self.complete,
+            updated=dex.StepRef("ReturnUpdateReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -170,7 +170,7 @@ class ResourceUpdateFlow(dex.Flow[UpdateSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            synced=self.complete,
+            synced=dex.StepRef("ReturnUpdateReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -183,7 +183,7 @@ class ResourceUpdateFlow(dex.Flow[UpdateSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            updated=self.complete,
+            updated=dex.StepRef("ReturnUpdateReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -196,7 +196,7 @@ class ResourceUpdateFlow(dex.Flow[UpdateSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            updated=self.complete,
+            updated=dex.StepRef("ReturnUpdateReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -209,7 +209,7 @@ class ResourceUpdateFlow(dex.Flow[UpdateSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            updated=self.complete,
+            updated=dex.StepRef("ReturnUpdateReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -222,7 +222,7 @@ class ResourceUpdateFlow(dex.Flow[UpdateSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            updated=self.complete,
+            updated=dex.StepRef("ReturnUpdateReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",

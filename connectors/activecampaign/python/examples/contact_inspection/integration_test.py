@@ -5,8 +5,10 @@
 import asyncio
 import json
 import os
+from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
+from typing import TypeVar
 from uuid import uuid4
 
 import dex
@@ -17,9 +19,11 @@ from dex_connectors.sdk import ConnectionRef, Receipt, SecretString, StaticCrede
 from dex_connectors.activecampaign import (
     Client,
     Config,
+    Connection,
     ContactsPage,
     Credentials,
     ListContactsInput,
+    UpsertEcommerceOrderInput,
     new_connection,
 )
 
@@ -58,7 +62,10 @@ from .list_inspection import ListInspection, ListInspectionFlow, ListPageSelecti
 from .resource_creation import CreationRequest, ResourceCreationFlow
 from .resource_deletion import DeletionSelection, ResourceDeletionFlow
 from .resource_update import ResourceUpdateFlow, UpdateSelection
+from .store_order import StoreOrderFlow
 from .tag_inspection import TagInspection, TagInspectionFlow, TagPageSelection
+
+StartInput = TypeVar("StartInput")
 
 
 @pytest.mark.asyncio
@@ -173,7 +180,13 @@ async def test_contact_inspection_retries_503(tmp_path: Path) -> None:
         ),
     ],
 )
-async def test_page_and_detail_through_dex(tmp_path, resource, flow_type, selection, result_type):
+async def test_page_and_detail_through_dex(
+    tmp_path: Path,
+    resource: str,
+    flow_type: Callable[[Connection], dex.Flow[StartInput]],
+    selection: StartInput,
+    result_type: type[object],
+) -> None:
     """Retry only the detail Step and complete an empty page without dispatching a detail read."""
     fixture = Path(
         os.environ.get(
@@ -244,9 +257,9 @@ async def test_page_and_detail_through_dex(tmp_path, resource, flow_type, select
                         expected = {"memberships": memberships, "tags": detail["expected"]["output"]}
                     else:
                         expected = {"record": None if empty_page else detail["expected"]["output"]}
-                    assert (
-                        json.loads(dex.CodecRegistry().resolve(result_type).encode(result).data) == expected
-                    )
+                    encoded = dex.CodecRegistry().resolve(result_type).encode(result).data
+                    assert isinstance(encoded, str)
+                    assert json.loads(encoded) == expected
                     expected_calls = ["/api/3" + page["path"]]
                     if is_audience or not empty_page:
                         expected_calls.extend(["/api/3" + detail["exchanges"][0]["path"]] * 2)
@@ -270,7 +283,7 @@ async def test_page_and_detail_through_dex(tmp_path, resource, flow_type, select
         ("tag", "tags"),
     ],
 )
-async def test_deletion_receipt_after_ambiguous_retry(tmp_path, resource, collection):
+async def test_deletion_receipt_after_ambiguous_retry(tmp_path: Path, resource: str, collection: str) -> None:
     """A later 404 after dispatch remains retryable until absence is confirmed by success."""
     calls = []
 
@@ -337,8 +350,14 @@ async def test_deletion_receipt_after_ambiguous_retry(tmp_path, resource, collec
     ],
 )
 async def test_replacement_receipt_after_retry(
-    tmp_path, operation, resource, id_field, input_field, envelope, wire_field
-):
+    tmp_path: Path,
+    operation: str,
+    resource: str,
+    id_field: str,
+    input_field: str,
+    envelope: str,
+    wire_field: str,
+) -> None:
     """Retry identical absolute field values and complete with the confirmed provider identity."""
     fixture = Path(
         os.environ.get(
@@ -393,7 +412,7 @@ async def test_replacement_receipt_after_retry(
                 outcome = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert outcome.status == dex.FlowStatus.COMPLETED, outcome.error_message
                 receipt = outcome.single_output(Receipt)
-                assert receipt.call_id and receipt.call_id == receipt.idempotency_key
+                assert receipt.call_id and str(receipt.call_id) == str(receipt.idempotency_key)
                 assert receipt.provider == "activecampaign"
                 assert receipt.provider_object_id == scenario["expected"]["output"]["id"]
                 assert receipt.observed_at
@@ -409,6 +428,11 @@ async def test_replacement_receipt_after_retry(
 @pytest.mark.parametrize(
     "scenario_name",
     [
+        "upsertEcommerceOrder-omit-lines",
+        "upsertEcommerceOrder-empty-lines",
+        "upsertEcommerceOrder-multiple-escaped-lines",
+        "upsertEcommerceOrder-temporary-then-confirmed",
+        "upsertEcommerceOrder-unproven-then-confirmed",
         "createAccount-server-retry-confirmed",
         "createAccountContact-server-retry-confirmed",
         "createConnection-server-retry-confirmed",
@@ -462,8 +486,15 @@ async def test_mutation_receipt(tmp_path: Path, scenario_name: str) -> None:
             http_client,
         )
         connection = new_connection(provider, reference)
-        flow: ResourceCreationFlow | ContactMembershipFlow
-        if scenario["operation"].startswith("create"):
+        flow: ResourceCreationFlow | ContactMembershipFlow | StoreOrderFlow
+        if scenario["operation"] == "upsertEcommerceOrder":
+            flow = StoreOrderFlow(connection)
+            selection = (
+                dex.CodecRegistry()
+                .resolve(UpsertEcommerceOrderInput)
+                .decode(dex.Value(dex.WireKind.JSON, json.dumps(source)))
+            )
+        elif scenario["operation"].startswith("create"):
             flow = ResourceCreationFlow(connection)
             selection = (
                 dex.CodecRegistry()
@@ -490,7 +521,11 @@ async def test_mutation_receipt(tmp_path: Path, scenario_name: str) -> None:
                 assert receipt.call_id and str(receipt.call_id) == str(receipt.idempotency_key)
                 assert receipt.provider == "activecampaign"
                 output = scenario["expected"]["output"]
-                expected_id = output["id"] if "id" in output else output.get("associationId")
+                expected_id = (
+                    output["id"]
+                    if "id" in output
+                    else output.get("associationId", output.get("storeOrderId"))
+                )
                 if expected_id is None:
                     expected_id = source["contactId"] + ":" + (source.get("listId") or source["tagId"])
                 assert receipt.provider_object_id == expected_id

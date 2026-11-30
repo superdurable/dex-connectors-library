@@ -17218,7 +17218,24 @@
       },
       "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
       "input": {
-        "connectionId": "bad"
+        "connectionId": "bad",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
       },
       "name": "upsertEcommerceOrder-defect",
       "operation": "upsertEcommerceOrder"
@@ -44944,6 +44961,5631 @@
       },
       "name": "createTag-unicode-supplementary",
       "operation": "createTag"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "  "
+      },
+      "name": "upsertEcommerceOrder-invalid-storeOrderId-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "a\nb"
+      },
+      "name": "upsertEcommerceOrder-invalid-storeOrderId-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "name": "upsertEcommerceOrder-invalid-storeOrderId-2",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-storeCustomerId-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "0",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-connectionId-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "2147483648",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-connectionId-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "-1",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-connectionId-2",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "٢",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-connectionId-3",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "Ada \u003cada@example.com\u003e",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-email-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "a@",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-email-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "1999-12-31T23:59:59Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-createdAt-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-02-29T01:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-createdAt-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-01-01T24:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-createdAt-2",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-01-01",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-createdAt-3",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-01-01T00:00:00+25:00",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-createdAt-4",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "PENDING",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-creationSource-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "real_time",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-creationSource-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "Shipped",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-status-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "RETURNED }",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-status-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "usd",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-currency-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "ABCD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-currency-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "-1",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-finalAmount-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "1e4",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-finalAmount-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "1.00000",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-finalAmount-2",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "01",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-finalAmount-3",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "100000000000",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-finalAmount-4",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "x\ry"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-line-storeLineItemId-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": ""
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-line-storeLineItemId-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": " ",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-line-productStorePrimaryId-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "   ",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-line-name-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-line-name-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 0,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-line-quantity-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 100001,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-line-quantity-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "00.01",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-line-priceAmount-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "-1",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-invalid-line-priceAmount-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-duplicate-lines",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "0"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "1"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "2"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "3"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "4"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "5"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "6"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "7"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "8"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "9"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "10"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "11"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "12"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "13"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "14"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "15"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "16"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "17"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "18"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "19"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "20"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "21"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "22"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "23"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "24"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "25"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "26"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "27"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "28"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "29"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "30"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "31"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "32"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "33"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "34"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "35"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "36"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "37"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "38"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "39"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "40"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "41"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "42"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "43"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "44"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "45"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "46"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "47"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "48"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "49"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "50"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "51"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "52"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "53"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "54"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "55"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "56"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "57"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "58"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "59"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "60"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "61"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "62"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "63"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "64"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "65"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "66"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "67"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "68"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "69"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "70"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "71"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "72"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "73"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "74"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "75"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "76"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "77"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "78"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "79"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "80"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "81"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "82"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "83"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "84"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "85"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "86"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "87"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "88"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "89"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "90"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "91"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "92"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "93"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "94"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "95"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "96"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "97"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "98"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "99"
+          },
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "100"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-too-many-lines",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2000-02-29T02:00:01.000000012Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2000-02-29T02:00:01.000000012Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-createdAt-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2024-02-29T1:00:01,01234567890+24:60\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2024-02-29T1:00:01,01234567890+24:60",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-createdAt-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: ABANDONED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "ABANDONED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-status-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: RECOVERED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "RECOVERED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-status-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: WAITING, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "WAITING",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-status-2",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: CANCELLED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "CANCELLED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-status-3",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: REFUNDED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "REFUNDED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-status-4",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: FAILED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "FAILED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-status-5",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: RETURNED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "RETURNED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-status-6",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: PENDING_PAYMENT, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "PENDING_PAYMENT",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-status-7",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: PENDING, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "PENDING",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-status-8",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: REAL_TIME, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "REAL_TIME",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-creationSource-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 0, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "0",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-finalAmount-0",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 0.0000, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "0.0000",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-finalAmount-1",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 99999999999.9999, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "99999999999.9999",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-valid-finalAmount-2",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-empty-lines",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-omit-lines",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }, { legacyConnectionId: 3, storeLineItemId: \"second\", productStorePrimaryId: \"product-1\", name: \"Crème \\\"\\u003c\\u003e\\u0026🐳\\u2028\\u2029\\\"\", quantity: 100000, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          },
+          {
+            "name": "Crème \"\u003c\u003e\u0026🐳\u2028\u2029\"",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 100000,
+            "storeLineItemId": "second"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-multiple-escaped-lines",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-201",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-204",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 301
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-301",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-400",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-401",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-403",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-404",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-408",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-409",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 411
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-411",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 413
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-413",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 414
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-414",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 415
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-415",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-422",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 12000,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-429",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-500",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-502",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"title\":\"invalid\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 12000,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-http-503",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-broken",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-extra",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-no-data",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}},\"errors\":[null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-partial-errors",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}},\"errors\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-wrong-errors-kind",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}},\"errors\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-null-errors",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"wrong@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-wrong-email",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"wrong\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-wrong-store-key",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3.0,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-float-id",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":\"3\",\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-quoted-id",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "upsertEcommerceOrder-temporary-then-confirmed",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "upsertEcommerceOrder-unproven-then-confirmed",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "upsertEcommerceOrder-transport-then-confirmed",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"title\":\"refused\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "upsertEcommerceOrder-rejection-after-unproven",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":\"03\",\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"store-customer-1\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "03",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "store-customer-1",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-zero-prefixed-id",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "storeOrderId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-identifier-unicode-next-line",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"﻿\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "﻿",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-identifier-zero-width-no-break",
+      "operation": "upsertEcommerceOrder"
+    },
+    {
+      "callId": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"upsertOrder\":{\"connectionId\":3,\"storeOrderId\":\"store-order-1\",\"email\":\"person@example.com\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecom/graphql",
+          "requestBody": {
+            "query": "mutation { upsertOrder(order: { legacyConnectionId: 3, storeOrderId: \"store-order-1\", storeCustomerId: \"\\u001d\", email: \"person@example.com\", storeCreatedDate: \"2026-11-16T10:00:00Z\", currency: \"USD\", finalAmount: 91.11, creationSource: HISTORICAL, normalizedStatus: COMPLETED, lineItems: [{ legacyConnectionId: 3, storeLineItemId: \"line-1\", productStorePrimaryId: \"product-1\", name: \"Spatula\", quantity: 2, priceAmount: 45.55 }] }) { connectionId storeOrderId email } }"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "storeOrderId": "store-order-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5b29f0f-f69d-5d1a-82b5-9d7e833741be",
+      "input": {
+        "connectionId": "3",
+        "createdAt": "2026-11-16T10:00:00Z",
+        "creationSource": "HISTORICAL",
+        "currency": "USD",
+        "email": "person@example.com",
+        "finalAmount": "91.11",
+        "lineItems": [
+          {
+            "name": "Spatula",
+            "priceAmount": "45.55",
+            "productStorePrimaryId": "product-1",
+            "quantity": 2,
+            "storeLineItemId": "line-1"
+          }
+        ],
+        "status": "COMPLETED",
+        "storeCustomerId": "\u001d",
+        "storeOrderId": "store-order-1"
+      },
+      "name": "upsertEcommerceOrder-identifier-ascii-group-separator",
+      "operation": "upsertEcommerceOrder"
     }
   ],
   "schemaVersion": 1

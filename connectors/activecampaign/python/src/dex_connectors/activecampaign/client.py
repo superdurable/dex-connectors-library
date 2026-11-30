@@ -97,6 +97,7 @@ from ._generated.definitions import (
     UPDATE_DEAL_NOTE_DEFINITION,
     UPDATE_ECOMMERCE_CUSTOMER_DEFINITION,
     UPDATE_TAG_DEFINITION,
+    UPSERT_ECOMMERCE_ORDER_DEFINITION,
 )
 from .models import (
     AccountContactAssociation,
@@ -141,6 +142,7 @@ from .models import (
     EcommerceOrderProductMetadata,
     EcommerceOrderProductsPage,
     EcommerceOrdersPage,
+    EcommerceOrderUpsertMetadata,
     GetAccountContactInput,
     GetAccountInput,
     GetConnectionInput,
@@ -182,6 +184,7 @@ from .models import (
     UpdateDealNoteInput,
     UpdateEcommerceCustomerInput,
     UpdateTagInput,
+    UpsertEcommerceOrderInput,
 )
 
 _NUMERIC_ID = re.compile(r"[0-9]{1,24}\Z")
@@ -480,6 +483,10 @@ class Client:
     def create_tag(self) -> "CreateTagOperation":
         """Bind the createTag Mutation."""
         return CreateTagOperation(self)
+
+    def upsert_ecommerce_order(self) -> "UpsertEcommerceOrderOperation":
+        """Bind the upsertEcommerceOrder Mutation."""
+        return UpsertEcommerceOrderOperation(self)
 
     def apply_tag_to_contact(self) -> "ApplyTagToContactOperation":
         """Bind the applyTagToContact Mutation."""
@@ -2090,7 +2097,9 @@ def _valid_account_url(value: str) -> bool:
 
 
 def _valid_update_label(value: str) -> bool:
-    return bool(value.strip()) and len(value.encode()) <= 250 and "\r" not in value and "\n" not in value
+    # Python also treats the ASCII information separators as whitespace. Go preserves them.
+    has_label = bool(value.strip()) or any(character in value for character in "\x1c\x1d\x1e\x1f")
+    return has_label and len(value.encode()) <= 250 and "\r" not in value and "\n" not in value
 
 
 class UpdateAccountOperation:
@@ -3317,3 +3326,173 @@ class CreateTagOperation:
             project=_tag,
             matches=lambda v: v.name == input.name and v.description == input.description,
         )
+
+
+class UpsertEcommerceOrderOperation:
+    """Create or replace the absolute state of a store order through GraphQL."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated keyed order upsert contract."""
+        return UPSERT_ECOMMERCE_ORDER_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpsertEcommerceOrderInput) -> IdempotencyKey:
+        """Correlate attempts while the connection and store order ID identify the provider record."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: UpsertEcommerceOrderInput
+    ) -> MutationAttempt[EcommerceOrderUpsertMetadata]:
+        """Write the order and verify its connection, store order ID and email in the confirmation."""
+
+        def failure(kind: FailureKind) -> Failure:
+            return Failure(
+                kind, "activecampaign", "upsertEcommerceOrder", "ActiveCampaign order upsert failed"
+            )
+
+        query = _order_upsert_query(input)
+        empty = EcommerceOrderUpsertMetadata()
+        if query is None:
+            return MutationAttempt.branch_result("defect", empty, Receipt(), failure(FailureKind.VALIDATION))
+        response = await self.client._contact_request(
+            call, "upsertEcommerceOrder", "POST", "/ecom/graphql", {"query": query}
+        )
+        status = response.status
+        if status == 429:
+            return MutationAttempt.retry(failure(FailureKind.RATE_LIMIT), response.delay)
+        if status == 503:
+            return MutationAttempt.retry(failure(FailureKind.AVAILABILITY), response.delay)
+        if not 200 <= status < 300 and (
+            response.error
+            or (call.context and call.context.attempt > 1)
+            or not _is_definite_refusal(status, response.body)
+        ):
+            return MutationAttempt.retry(failure(FailureKind.TRANSPORT))
+        if status != 200:
+            return MutationAttempt.branch_result(
+                "providerRejected", empty, Receipt(), failure(FailureKind.PROVIDER_REJECTION)
+            )
+        if response.error:
+            return MutationAttempt.retry(failure(FailureKind.TRANSPORT))
+        try:
+            document = _record(_decode_document(response.body, frozenset()))
+            errors = document.get("errors")
+            if errors is not None and (not isinstance(errors, list) or errors):
+                raise ValueError("GraphQL response contains errors")
+            order = _record(_record(document.get("data")).get("upsertorder"))
+            connection_id = order.get("connectionid")
+            if (
+                type(connection_id) not in (int, str)
+                or str(connection_id) != str(int(input.connection_id))
+                or str(connection_id) != input.connection_id
+                or order.get("storeorderid") != input.store_order_id
+                or order.get("email") != input.email
+            ):
+                raise ValueError("order confirmation does not match")
+        except (ValueError, RecursionError):
+            return MutationAttempt.retry(failure(FailureKind.PROTOCOL))
+        metadata = EcommerceOrderUpsertMetadata(
+            connection_id=input.connection_id, store_order_id=input.store_order_id, email=input.email
+        )
+        return MutationAttempt.branch_result(
+            "upserted", metadata, _membership_receipt(call, input.store_order_id)
+        )
+
+
+_ORDER_AMOUNT = re.compile(r"(?:0|[1-9][0-9]{0,10})(?:\.[0-9]{1,4})?")
+_ORDER_TIMESTAMP = re.compile(
+    r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2}))"
+)
+_ORDER_STATUSES = frozenset(
+    (
+        "PENDING",
+        "COMPLETED",
+        "ABANDONED",
+        "RECOVERED",
+        "WAITING",
+        "CANCELLED",
+        "REFUNDED",
+        "FAILED",
+        "RETURNED",
+        "PENDING_PAYMENT",
+    )
+)
+
+
+def _valid_order_timestamp(value: str) -> bool:
+    match = _ORDER_TIMESTAMP.fullmatch(value)
+    if not match:
+        return False
+    year, month, day, hour, minute, second, zone_hour, zone_minute = (
+        int(part or "0") for part in match.groups()
+    )
+    try:
+        datetime(year, month, day, hour, minute, second, tzinfo=UTC)
+    except ValueError:
+        return False
+    return year >= 2000 and zone_hour <= 24 and zone_minute <= 60
+
+
+def _order_graphql_string(value: str) -> str:
+    # Go's JSON string encoder also escapes HTML characters and JavaScript line separators.
+    encoded = json.dumps(value, ensure_ascii=False)
+    for character in "<>&\u2028\u2029":
+        encoded = encoded.replace(character, f"\\u{ord(character):04x}")
+    return encoded
+
+
+def _order_upsert_query(input: UpsertEcommerceOrderInput) -> str | None:
+    if not _is_numeric_id(input.connection_id) or not 1 <= int(input.connection_id) <= 2147483647:
+        return None
+    if (
+        not all(_valid_update_label(value) for value in (input.store_order_id, input.store_customer_id))
+        or not _valid_customer_email(input.email)
+        or not _valid_order_timestamp(input.created_at)
+        or not re.fullmatch("[A-Z]{3}", input.currency)
+        or not _ORDER_AMOUNT.fullmatch(input.final_amount)
+        or input.creation_source not in ("REAL_TIME", "HISTORICAL")
+        or input.status not in _ORDER_STATUSES
+    ):
+        return None
+    connection_id = int(input.connection_id)
+    line_fields = ""
+    if input.line_items is not None:
+        if len(input.line_items) > 100:
+            return None
+        seen: set[str] = set()
+        lines = []
+        for item in input.line_items:
+            if (
+                not all(
+                    _valid_update_label(value)
+                    for value in (item.store_line_item_id, item.product_store_primary_id, item.name)
+                )
+                or type(item.quantity) is not int
+                or not 1 <= item.quantity <= 100000
+                or not _ORDER_AMOUNT.fullmatch(item.price_amount)
+                or item.store_line_item_id in seen
+            ):
+                return None
+            seen.add(item.store_line_item_id)
+            lines.append(
+                f"{{ legacyConnectionId: {connection_id}, "
+                f"storeLineItemId: {_order_graphql_string(item.store_line_item_id)}, "
+                f"productStorePrimaryId: {_order_graphql_string(item.product_store_primary_id)}, "
+                f"name: {_order_graphql_string(item.name)}, "
+                f"quantity: {item.quantity}, priceAmount: {item.price_amount} }}"
+            )
+        line_fields = ", lineItems: [" + ", ".join(lines) + "]"
+    return (
+        f"mutation {{ upsertOrder(order: {{ legacyConnectionId: {connection_id}, "
+        f"storeOrderId: {_order_graphql_string(input.store_order_id)}, "
+        f"storeCustomerId: {_order_graphql_string(input.store_customer_id)}, "
+        f"email: {_order_graphql_string(input.email)}, "
+        f"storeCreatedDate: {_order_graphql_string(input.created_at)}, "
+        f"currency: {_order_graphql_string(input.currency)}, "
+        f"finalAmount: {input.final_amount}, "
+        f"creationSource: {input.creation_source}, "
+        f"normalizedStatus: {input.status}{line_fields} "
+        "}) { connectionId storeOrderId email } }"
+    )

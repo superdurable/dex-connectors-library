@@ -27,6 +27,7 @@ from .list_inspection import ListInspectionFlow
 from .resource_creation import ResourceCreationFlow
 from .resource_deletion import ResourceDeletionFlow
 from .resource_update import ResourceUpdateFlow
+from .store_order import StoreOrderFlow
 from .tag_inspection import TagInspectionFlow
 
 
@@ -48,6 +49,7 @@ async def run_worker() -> None:
                 ResourceUpdateFlow(connection),
                 ContactMembershipFlow(connection),
                 ResourceCreationFlow(connection),
+                StoreOrderFlow(connection),
                 EcommerceCustomerInspectionFlow(connection),
                 EcommerceOrderInspectionFlow(connection),
                 EcommerceOrderProductInspectionFlow(connection),

@@ -82,7 +82,7 @@ class ContactMembershipFlow(dex.Flow[MembershipSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            applied=self.complete,
+            applied=dex.StepRef("ReturnMembershipReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -95,7 +95,7 @@ class ContactMembershipFlow(dex.Flow[MembershipSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            removed=self.complete,
+            removed=dex.StepRef("ReturnMembershipReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -108,7 +108,7 @@ class ContactMembershipFlow(dex.Flow[MembershipSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            subscribed=self.complete,
+            subscribed=dex.StepRef("ReturnMembershipReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",
@@ -121,7 +121,7 @@ class ContactMembershipFlow(dex.Flow[MembershipSelection]):
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: request,
-            unsubscribed=self.complete,
+            unsubscribed=dex.StepRef("ReturnMembershipReceipt"),
             annotations={
                 "groupId": "activecampaign",
                 "groupLabel": "ActiveCampaign",

@@ -57,6 +57,7 @@ from .client import (
     UpdateDealOperation,
     UpdateEcommerceCustomerOperation,
     UpdateTagOperation,
+    UpsertEcommerceOrderOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import (
@@ -98,10 +99,12 @@ from .models import (
     EcommerceCustomerDeletion,
     EcommerceCustomerMetadata,
     EcommerceCustomersPage,
+    EcommerceOrderLineItemInput,
     EcommerceOrderMetadata,
     EcommerceOrderProductMetadata,
     EcommerceOrderProductsPage,
     EcommerceOrdersPage,
+    EcommerceOrderUpsertMetadata,
     GetAccountContactInput,
     GetAccountInput,
     GetConnectionInput,
@@ -143,6 +146,7 @@ from .models import (
     UpdateDealNoteInput,
     UpdateEcommerceCustomerInput,
     UpdateTagInput,
+    UpsertEcommerceOrderInput,
 )
 from .steps import (
     new_apply_tag_to_contact_step,
@@ -196,6 +200,7 @@ from .steps import (
     new_update_deal_step,
     new_update_ecommerce_customer_step,
     new_update_tag_step,
+    new_upsert_ecommerce_order_step,
 )
 
 __all__ = [
@@ -215,6 +220,7 @@ __all__ = [
     "CreateDealNoteInput",
     "CreateEcommerceCustomerInput",
     "CreateTagInput",
+    "UpsertEcommerceOrderInput",
     "ApplyTagToContactInput",
     "ContactTagRemoval",
     "RemoveTagFromContactInput",
@@ -235,6 +241,7 @@ __all__ = [
     "CreateDealNoteOperation",
     "CreateEcommerceCustomerOperation",
     "CreateTagOperation",
+    "UpsertEcommerceOrderOperation",
     "ApplyTagToContactOperation",
     "RemoveTagFromContactOperation",
     "SubscribeContactToListOperation",
@@ -255,6 +262,7 @@ __all__ = [
     "new_create_deal_note_step",
     "new_create_ecommerce_customer_step",
     "new_create_tag_step",
+    "new_upsert_ecommerce_order_step",
     "new_apply_tag_to_contact_step",
     "new_remove_tag_from_contact_step",
     "new_subscribe_contact_to_list_step",
@@ -359,6 +367,8 @@ __all__ = [
     "ListTagsInput",
     "ListsPage",
     "TagMetadata",
+    "EcommerceOrderUpsertMetadata",
+    "EcommerceOrderLineItemInput",
     "TagsPage",
     "new_list_accounts_step",
     "new_get_account_step",

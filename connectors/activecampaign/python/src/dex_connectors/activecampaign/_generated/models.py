@@ -1210,3 +1210,69 @@ class CreateTagInput:
 
 
 setattr(CreateTagInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# EcommerceOrderLineItemInput describes one store product line in major currency units.
+@dataclass(frozen=True, slots=True)
+class EcommerceOrderLineItemInput:
+    # StoreLineItemID is the stable external line ID.
+    store_line_item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'storeLineItemId'})
+    # ProductStorePrimaryID identifies the purchased store product or variant.
+    product_store_primary_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'productStorePrimaryId'})
+    # Name is the purchased product's display name.
+    name: str = ''
+    # Quantity is a positive count of purchased units.
+    quantity: int = 0
+    # PriceAmount is the non-negative unit price in major currency units.
+    price_amount: str = _dataclass_field(default='', metadata={'dex_json_name': 'priceAmount'})
+
+
+setattr(EcommerceOrderLineItemInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# UpsertEcommerceOrderInput identifies a store order and its absolute commercial state.
+@dataclass(frozen=True, slots=True)
+class UpsertEcommerceOrderInput:
+    # ConnectionID is the numeric Deep Data connection ID.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId'})
+    # StoreOrderID is the stable order ID in the external store.
+    store_order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'storeOrderId'})
+    # StoreCustomerID is the stable customer ID in the external store.
+    store_customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'storeCustomerId'})
+    # Email is the purchasing contact's email address.
+    email: str = ''
+    # CreatedAt is the store creation timestamp in RFC3339 format.
+    created_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'createdAt'})
+    # Currency is the three-letter ISO currency code.
+    currency: str = ''
+    # FinalAmount is the non-negative total in major currency units, with up to four decimal places.
+    final_amount: str = _dataclass_field(default='', metadata={'dex_json_name': 'finalAmount'})
+    # CreationSource is REAL_TIME or HISTORICAL; REAL_TIME can start order automations.
+    creation_source: str = _dataclass_field(default='', metadata={'dex_json_name': 'creationSource'})
+    # Status is the provider's normalized order status.
+    status: str = ''
+    # LineItems optionally replaces the order's product lines; nil lets the provider retain its default behavior.
+    line_items: tuple[EcommerceOrderLineItemInput, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'lineItems', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        if self.line_items is not None:
+            object.__setattr__(self, 'line_items', _replace_nil_slices(self.line_items, 1))
+
+
+UpsertEcommerceOrderInput.__annotations__['line_items'] = tuple[EcommerceOrderLineItemInput, ...] | None
+UpsertEcommerceOrderInput.__dataclass_fields__['line_items'].type = tuple[EcommerceOrderLineItemInput, ...] | None
+setattr(UpsertEcommerceOrderInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# EcommerceOrderUpsertMetadata confirms the provider's keyed order identity.
+@dataclass(frozen=True, slots=True)
+class EcommerceOrderUpsertMetadata:
+    # ConnectionID is the provider's ecommerce connection ID.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId'})
+    # StoreOrderID is the stable external order ID.
+    store_order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'storeOrderId'})
+    # Email is the contact email returned for this order.
+    email: str = ''
+
+
+setattr(EcommerceOrderUpsertMetadata, '__module__', 'dex_connectors.activecampaign.models')
