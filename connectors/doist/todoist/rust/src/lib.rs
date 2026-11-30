@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Read, list, update, and delete Todoist tasks in Dex Flows.
+//! Read, list, update, close, reopen, and delete Todoist tasks in Dex Flows.
 
 #[rustfmt::skip]
 mod generated_definitions;
+mod task_status;
+pub use task_status::*;
 mod delete_task;
 pub use delete_task::*;
 mod update_task;
@@ -200,6 +202,14 @@ impl Client {
     pub fn update_task_content(self: &Arc<Self>) -> UpdateTaskContentOperation {
         UpdateTaskContentOperation(self.clone())
     }
+    /// Close a task with a command UUID preserved across retries.
+    pub fn close_task(self: &Arc<Self>) -> CloseTaskOperation {
+        CloseTaskOperation(self.clone())
+    }
+    /// Restore a completed task to active status.
+    pub fn reopen_task(self: &Arc<Self>) -> ReopenTaskOperation {
+        ReopenTaskOperation(self.clone())
+    }
     fn send(
         &self,
         call: &Call<'_>,
@@ -239,7 +249,7 @@ impl Client {
         &self,
         method: &str,
         path: &str,
-        body: Option<Vec<u8>>,
+        body: Option<(&str, Vec<u8>)>,
         credentials: &Credentials,
         deadline: std::time::Instant,
     ) -> Result<ProviderHttpResponse, FailureKind> {
@@ -252,9 +262,7 @@ impl Client {
                 .header("Accept", "application/json")
                 .header("Authorization", format!("Bearer {token}"));
         let request = match body {
-            Some(body) => request
-                .header("Content-Type", "application/json")
-                .body(body),
+            Some((content_type, body)) => request.header("Content-Type", content_type).body(body),
             None => request,
         };
         self.http

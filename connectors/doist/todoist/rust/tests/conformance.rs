@@ -63,6 +63,8 @@ fn replay_go_recordings() {
             "getTask" => scenario.check(client.get_task()),
             "listTasks" => scenario.check(client.list_tasks()),
             "updateTaskContent" => check_mutation(&scenario, client.update_task_content()),
+            "closeTask" => check_mutation(&scenario, client.close_task()),
+            "reopenTask" => check_mutation(&scenario, client.reopen_task()),
             "deleteTask" => check_mutation(&scenario, client.delete_task()),
             _ => panic!("Missing Rust replay for {}", scenario.name),
         }

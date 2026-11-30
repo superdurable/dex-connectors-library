@@ -128,7 +128,7 @@ impl Mutation for UpdateTaskContentOperation {
         let response = match self.0.send_with_credentials(
             "POST",
             &path,
-            Some(payload),
+            Some(("application/json", payload)),
             &credentials,
             start + Duration::from_millis(17_500),
         ) {

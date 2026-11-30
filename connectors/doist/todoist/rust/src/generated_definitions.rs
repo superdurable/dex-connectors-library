@@ -3,6 +3,54 @@
 use dex_connectors_sdk as sdk;
 use std::time::Duration;
 
+pub struct CloseTask;
+
+impl CloseTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"todoist", r"closeTask"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"closed", r"Todoist confirmed the close command.", false),
+                sdk::BranchDefinition::new(r"notFound", r"Todoist found no task with that ID.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Todoist definitively rejected closing the task.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct ReopenTask;
+
+impl ReopenTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"todoist", r"reopenTask"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"reopened", r"Todoist acknowledged reopening or a read-back found the task active.", false),
+                sdk::BranchDefinition::new(r"notFound", r"Todoist found no task with that ID.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Todoist definitively denied reopening.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct GetTask;
 
 impl GetTask {

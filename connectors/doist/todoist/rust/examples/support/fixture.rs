@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use std::{
     error::Error,
     sync::{
-        Arc,
+        Arc, OnceLock,
         atomic::{AtomicUsize, Ordering},
     },
     time::Duration,
@@ -17,6 +17,7 @@ use std::{
 pub struct RecordedProvider {
     pub scenario: Value,
     pub calls: AtomicUsize,
+    close_command_uuid: OnceLock<String>,
 }
 impl RecordedProvider {
     pub fn new(name: &str) -> Self {
@@ -32,6 +33,7 @@ impl RecordedProvider {
         Self {
             scenario,
             calls: AtomicUsize::new(0),
+            close_command_uuid: OnceLock::new(),
         }
     }
     pub fn client(self: &Arc<Self>) -> Result<Arc<Client>, Box<dyn Error>> {
@@ -104,7 +106,29 @@ impl ProviderHttpTransport for RecordedProvider {
                 .any(|(key, value)| key == "Authorization"
                     && value == "Bearer todoist-test-token-never-persist")
         );
-        if let Some(body) = exchange.get("requestBody") {
+        let mut response_body = exchange["body"].as_str().unwrap().to_owned();
+        if let Some(commands) = exchange["form"]["commands"][0].as_str() {
+            let form: Vec<_> = form_urlencoded::parse(&request.body).collect();
+            assert_eq!(form.len(), 1);
+            assert_eq!(form[0].0, "commands");
+            let sent: Value = serde_json::from_str(&form[0].1).unwrap();
+            let uuid = sent[0]["uuid"].as_str().unwrap();
+            assert!(!uuid.is_empty());
+            assert_eq!(
+                self.close_command_uuid.get_or_init(|| uuid.to_owned()),
+                uuid
+            );
+            let recorded_id = self.scenario["callId"].as_str().unwrap();
+            let expected: Value =
+                serde_json::from_str(&commands.replace(recorded_id, uuid)).unwrap();
+            assert_eq!(sent, expected);
+            if request_index == 0 {
+                return Err(ProviderHttpError::Transport(ProviderTransportError::new(
+                    false,
+                )));
+            }
+            response_body = response_body.replace(recorded_id, uuid);
+        } else if let Some(body) = exchange.get("requestBody") {
             assert_eq!(
                 &serde_json::from_slice::<Value>(&request.body).unwrap(),
                 body
@@ -120,9 +144,7 @@ impl ProviderHttpTransport for RecordedProvider {
         Ok(ProviderHttpResponse::new(
             status,
             ResponseHeaders::new(vec![]),
-            Box::new(std::io::Cursor::new(
-                exchange["body"].as_str().unwrap().as_bytes().to_vec(),
-            )),
+            Box::new(std::io::Cursor::new(response_body.into_bytes())),
         ))
     }
 }
