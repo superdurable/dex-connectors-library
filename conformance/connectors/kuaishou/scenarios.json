@@ -360,6 +360,2247 @@
       },
       "name": "listUserVideos-transport",
       "operation": "listUserVideos"
+    },
+    {
+      "callId": "37594aac-7276-56be-83b1-a9dcd1ddd10c",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "3xwn3kkerxj6g9n",
+          "videos": [
+            {
+              "caption": "测试标题",
+              "commentCount": 2,
+              "createdAtMilliseconds": 1596629598574,
+              "likeCount": 1,
+              "pending": false,
+              "photoID": "3xwn3kkerxj6g9n",
+              "viewCount": 3
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": ""
+      },
+      "name": "listUserVideos-first-page",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "9bade6ab-7fe5-56dc-bb50-17950cdf0c1b",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "a*~\u0026+/%?"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "3xwn3kkerxj6g9n",
+          "videos": [
+            {
+              "caption": "测试标题",
+              "commentCount": 2,
+              "createdAtMilliseconds": 1596629598574,
+              "likeCount": 1,
+              "pending": false,
+              "photoID": "3xwn3kkerxj6g9n",
+              "viewCount": 3
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "a*~\u0026+/%?"
+      },
+      "name": "listUserVideos-escaped-cursor",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "57f5ce7d-8f2b-585c-b5e3-3fae1b19de35",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "name": "listUserVideos-long-cursor",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "372da4cd-06ed-573a-8002-bdb9feac836e",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-http-201",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "59791f52-9e14-5a16-9d1c-c368aab5e03d",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-http-302",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "d62d5b17-293f-5125-8ca4-48e15b7b4c28",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-http-400",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "fdc7a947-b32f-5952-a8b8-890855d6238d",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-http-401",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "eafe1280-c9ff-5283-9343-33e8cbaa0e54",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-http-403",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "a702ed76-dd5a-5fb7-ae67-bfeb02859135",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-http-408",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "7118abdd-485d-5077-8ede-de700de942c1",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-http-502",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "b87a4f63-6bb7-5222-aa5f-f0b257480e98",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-http-503",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "01edbf9a-2367-5942-af00-58547d194dd6",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"3xwn3kkerxj6g9n\", \"caption\": \"测试标题\", \"cover\": \"https://example.test/cover\", \"play_url\": \"https://example.test/video\", \"create_time\": 1596629598574, \"like_count\": 9223372036854775808, \"comment_count\": 2, \"view_count\": 3, \"pending\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-field-like_count-9223372036854775808",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "64ecc11a-9beb-5433-b257-5d68be467587",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"3xwn3kkerxj6g9n\", \"caption\": \"测试标题\", \"cover\": \"https://example.test/cover\", \"play_url\": \"https://example.test/video\", \"create_time\": -1, \"like_count\": 1, \"comment_count\": 2, \"view_count\": 3, \"pending\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-field-create_time--1",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "da08ff8a-6998-5a77-9d56-e9feabfac03d",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"3xwn3kkerxj6g9n\", \"caption\": \"测试标题\", \"cover\": \"https://example.test/cover\", \"play_url\": \"https://example.test/video\", \"create_time\": 1596629598574, \"like_count\": null, \"comment_count\": 2, \"view_count\": 3, \"pending\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "3xwn3kkerxj6g9n",
+          "videos": [
+            {
+              "caption": "测试标题",
+              "commentCount": 2,
+              "createdAtMilliseconds": 1596629598574,
+              "likeCount": 0,
+              "pending": false,
+              "photoID": "3xwn3kkerxj6g9n",
+              "viewCount": 3
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-field-like_count-None",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "7f1a7a72-b221-50fa-b068-1f0fce6487c6",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"bad id\", \"caption\": \"测试标题\", \"cover\": \"https://example.test/cover\", \"play_url\": \"https://example.test/video\", \"create_time\": 1596629598574, \"like_count\": 1, \"comment_count\": 2, \"view_count\": 3, \"pending\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-field-photo_id-bad-id",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "531272de-67ff-58a8-a7df-57dd14aaf622",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"3xwn3kkerxj6g9n\", \"caption\": \"测试标题\", \"cover\": \"https://example.test/cover\", \"play_url\": \"https://example.test/video\", \"create_time\": 1596629598574, \"like_count\": 1, \"comment_count\": 2, \"view_count\": 3, \"pending\": 1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-field-pending-1",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "b8e94e69-02bf-53b1-9e48-a785b1726712",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"3xwn3kkerxj6g9n\", \"caption\": {}, \"cover\": \"https://example.test/cover\", \"play_url\": \"https://example.test/video\", \"create_time\": 1596629598574, \"like_count\": 1, \"comment_count\": 2, \"view_count\": 3, \"pending\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-field-caption-{}",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "d7815f20-62a1-5bf8-b581-b271b88bd569",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"3xwn3kkerxj6g9n\", \"caption\": \"测试标题\", \"cover\": \"https://example.test/cover\", \"play_url\": \"https://example.test/video\", \"create_time\": 1596629598574, \"like_count\": 1, \"comment_count\": 2, \"view_count\": \"1\", \"pending\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-field-view_count-1",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "959a592c-9332-5643-9f98-f16a16cbc54b",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"3xwn3kkerxj6g9n\", \"caption\": \"测试标题\", \"cover\": \"https://example.test/cover\", \"play_url\": \"https://example.test/video\", \"create_time\": 1596629598574, \"like_count\": 1, \"comment_count\": false, \"view_count\": 3, \"pending\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-field-comment_count-False",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "e7109305-8a43-5884-b333-db3ce84ca190",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"3xwn3kkerxj6g9n\", \"caption\": \"测试标题\", \"cover\": \"https://example.test/cover\", \"play_url\": \"https://example.test/video\", \"create_time\": 9223372036854775807, \"like_count\": 9223372036854775807, \"comment_count\": 9223372036854775807, \"view_count\": 9223372036854775807, \"pending\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "3xwn3kkerxj6g9n",
+          "videos": [
+            {
+              "caption": "测试标题",
+              "commentCount": 9223372036854775807,
+              "createdAtMilliseconds": 9223372036854775807,
+              "likeCount": 9223372036854775807,
+              "pending": false,
+              "photoID": "3xwn3kkerxj6g9n",
+              "viewCount": 9223372036854775807
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-signed-maximum",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "fd1f4fc4-9222-5f63-845b-3929c79a3f1f",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"first\"}, {\"photo_id\": \"last\", \"pending\": true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "last",
+          "videos": [
+            {
+              "caption": "",
+              "commentCount": 0,
+              "createdAtMilliseconds": 0,
+              "likeCount": 0,
+              "pending": false,
+              "photoID": "first",
+              "viewCount": 0
+            },
+            {
+              "caption": "",
+              "commentCount": 0,
+              "createdAtMilliseconds": 0,
+              "likeCount": 0,
+              "pending": true,
+              "photoID": "last",
+              "viewCount": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-minimal",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "c87d77bf-07e2-5674-8e81-51a2e9762389",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-null-entry",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "9c158218-36d4-583d-8bef-5dd6e0baf8e0",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}, {\"photo_id\": \"video\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-too-many",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "775bcd54-97a4-5192-b6da-b99b6251da99",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": [{\"photo_id\": \"3xwn3kkerxj6g9n\", \"caption\": null, \"cover\": null, \"play_url\": null, \"create_time\": null, \"like_count\": null, \"comment_count\": null, \"view_count\": null, \"pending\": null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "3xwn3kkerxj6g9n",
+          "videos": [
+            {
+              "caption": "",
+              "commentCount": 0,
+              "createdAtMilliseconds": 0,
+              "likeCount": 0,
+              "pending": false,
+              "photoID": "3xwn3kkerxj6g9n",
+              "viewCount": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-null-scalars",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "677644bf-c008-51df-abdc-5bf2626d4b21",
+      "exchanges": [
+        {
+          "body": "{\"RESULT\": 1, \"VIDEO_LIST\": [{\"PHOTO_ID\": \"3xwn3kkerxj6g9n\", \"CAPTION\": \"测试标题\", \"COVER\": \"https://example.test/cover\", \"PLAY_URL\": \"https://example.test/video\", \"CREATE_TIME\": 1596629598574, \"LIKE_COUNT\": 1, \"COMMENT_COUNT\": 2, \"VIEW_COUNT\": 3, \"PENDING\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "3xwn3kkerxj6g9n",
+          "videos": [
+            {
+              "caption": "测试标题",
+              "commentCount": 2,
+              "createdAtMilliseconds": 1596629598574,
+              "likeCount": 1,
+              "pending": false,
+              "photoID": "3xwn3kkerxj6g9n",
+              "viewCount": 3
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-alternate-case",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "9aa8a22d-1d44-559e-af0d-572d2d768a7d",
+      "exchanges": [
+        {
+          "body": "{\"result\": -9, \"video_list\": [{\"photo_id\": \"3xwn3kkerxj6g9n\", \"caption\": \"测试标题\", \"cover\": \"https://example.test/cover\", \"play_url\": \"https://example.test/video\", \"create_time\": 1596629598574, \"like_count\": false, \"comment_count\": 2, \"view_count\": 3, \"pending\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-denied-malformed",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "11bfe886-5948-5bc9-9eb7-9a3fcec42390",
+      "exchanges": [
+        {
+          "body": "{\"result\": -9, \"video_list\": [{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-denied-incomplete",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "424a40b4-9f38-5a40-9c16-d1abfe4ad3e0",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-no-code",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "c6de2551-7bb6-5509-b476-fa6786dd003d",
+      "exchanges": [
+        {
+          "body": "{\"result\": 1, \"video_list\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-null-list",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "c2cd097c-3697-5b80-ab10-315271cb50be",
+      "exchanges": [
+        {
+          "body": "{\"result\": 9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-numeric-result-overflow",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "3853b47c-e855-5b94-b74a-eccb82ab4f6c",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-trailing",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "b1dd3cad-f107-5346-822c-44bdb24b61a4",
+      "exchanges": [
+        {
+          "body": "﻿{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-bom",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "edcfc01e-9731-5eb5-9991-62fefa206bc4",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"v\",\"like_count\":1.0}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-fractional-count",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "1f3b13a3-87b0-5b48-9a8c-e6c2a1d21312",
+      "exchanges": [
+        {
+          "body": "{\"result\":1e0,\"video_list\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-decimal-result",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "9482f4c0-c4f0-5f74-ad03-9ceda02944e2",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"a\",\"caption\":\"old\"},{\"photo_id\":\"b\"}],\"VIDEO_LIST\":[{\"caption\":\"new\",\"caption\":null},null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "b",
+          "videos": [
+            {
+              "caption": "new",
+              "commentCount": 0,
+              "createdAtMilliseconds": 0,
+              "likeCount": 0,
+              "pending": false,
+              "photoID": "a",
+              "viewCount": 0
+            },
+            {
+              "caption": "",
+              "commentCount": 0,
+              "createdAtMilliseconds": 0,
+              "likeCount": 0,
+              "pending": false,
+              "photoID": "b",
+              "viewCount": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-overlay",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "d76440bc-3381-57a9-83de-fef56e0fa091",
+      "exchanges": [
+        {
+          "body": "{\"result\":\"1\",\"result\":1,\"video_list\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-invalid-before-overwrite",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "e9f63008-e062-5b87-ade9-f3460b5d1888",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"a\",\"caption\":\"\\ud800\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "a",
+          "videos": [
+            {
+              "caption": "�",
+              "commentCount": 0,
+              "createdAtMilliseconds": 0,
+              "likeCount": 0,
+              "pending": false,
+              "photoID": "a",
+              "viewCount": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-caption-surrogate",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "9d177234-2cb7-5a78-895c-a9028d52c6b4",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-oversize",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "69bf07e5-1b32-5675-8109-7a96a12733a1",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-oversize-503",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "67d01393-9057-5fb4-8c4d-0a6e56a7c78d",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-oversize-403",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "2dfbb89a-97d2-5919-b1e0-4dcae19854a6",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-missing-credentials",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "9ab19c06-0bc4-580b-986d-4a40717aaa89",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextCursor": "",
+          "videos": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-invalid-app-id",
+      "operation": "listUserVideos"
+    },
+    {
+      "attempts": 2,
+      "callId": "353c7056-dafc-53e9-82de-a8ac7af16aa0",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"3xwn3kkerxj6g9n\",\"caption\":\"测试标题\",\"cover\":\"https://example.test/cover\",\"play_url\":\"https://example.test/video\",\"create_time\":1596629598574,\"like_count\":1,\"comment_count\":2,\"view_count\":3,\"pending\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "3xwn3kkerxj6g9n",
+          "videos": [
+            {
+              "caption": "测试标题",
+              "commentCount": 2,
+              "createdAtMilliseconds": 1596629598574,
+              "likeCount": 1,
+              "pending": false,
+              "photoID": "3xwn3kkerxj6g9n",
+              "viewCount": 3
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "listUserVideos-retry-recovery",
+      "operation": "listUserVideos"
+    },
+    {
+      "callId": "8b8f0c09-570d-5331-b435-f2baf0788541",
+      "exchanges": [
+        {
+          "body": "{\"result\":1,\"video_list\":[{\"photo_id\":\"a\"},{\"photo_id\":\"b\"}],\"video_list\":[{}],\"video_list\":[{},{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/photo/list",
+          "query": {
+            "access_token": [
+              "token456"
+            ],
+            "app_id": [
+              "app123"
+            ],
+            "count": [
+              "20"
+            ],
+            "cursor": [
+              "priorID"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "b",
+          "videos": [
+            {
+              "caption": "",
+              "commentCount": 0,
+              "createdAtMilliseconds": 0,
+              "likeCount": 0,
+              "pending": false,
+              "photoID": "a",
+              "viewCount": 0
+            },
+            {
+              "caption": "",
+              "commentCount": 0,
+              "createdAtMilliseconds": 0,
+              "likeCount": 0,
+              "pending": false,
+              "photoID": "b",
+              "viewCount": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "priorID"
+      },
+      "name": "listUserVideos-repeated-slice",
+      "operation": "listUserVideos"
     }
   ],
   "schemaVersion": 1

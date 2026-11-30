@@ -21,10 +21,15 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     kuaishou,
     lambda http_client, recorder: kuaishou.Client(
-        kuaishou.Config(),
+        kuaishou.Config(max_response_bytes=16 if "-oversize" in recorder.scenario["name"] else 262144),
         conformance.static_credentials(
             CONNECTION,
-            kuaishou.Credentials("app123", sdk.SecretString("token456")),
+            kuaishou.Credentials(
+                "invalid app" if recorder.scenario["name"].endswith("-invalid-app-id") else "app123",
+                sdk.SecretString(
+                    "" if recorder.scenario["name"].endswith("-missing-credentials") else "token456"
+                ),
+            ),
         ),
         http_client,
     ),

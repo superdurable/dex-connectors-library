@@ -1,0 +1,42 @@
+{
+  "listUserVideos": {
+    "branches": [
+      {
+        "description": "Kuaishou returned one video page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Kuaishou conclusively rejected the list query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Kuaishou returned malformed or oversized video JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local credentials, page size, or cursor are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "kuaishou",
+      "operationId": "listUserVideos"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

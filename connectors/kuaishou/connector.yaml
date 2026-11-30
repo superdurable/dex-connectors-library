@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: kuaishou
   languages:
-    python: {version: v0.1.0, operations: [listUserVideos], triggers: []}
-    typescript: {version: v0.1.0, operations: [listUserVideos], triggers: []}
+    rust: {version: v0.1.0, operations: [listUserVideos], triggers: []}
+    java: {version: v0.1.0, operations: [listUserVideos], triggers: []}
+    python: {version: v0.1.1, operations: [listUserVideos], triggers: []}
+    typescript: {version: v0.2.0, exactIntegerModels: [UserVideo], operations: [listUserVideos], triggers: []}
   codegen:
     go:
       package: kuaishou

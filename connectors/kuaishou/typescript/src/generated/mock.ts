@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { ListUserVideosInput, UserVideo, UserVideosPage } from './models.js';
-import { ListUserVideosInputSchema, UserVideoSchema, UserVideosPageSchema } from './models.js';
+import { parseExactIntegerJSON, ListUserVideosInputSchema, UserVideoSchema, UserVideosPageSchema } from './models.js';
 import { ProviderID, ListUserVideosDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -41,7 +41,7 @@ export function listUserVideosDefect(value: UserVideosPage, failure?: Failure): 
 export function listUserVideosRetry(failure: Failure, retryAfterMs = 0): Case<UserVideosPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listUserVideos. */
 export function listUserVideosListedDefault(): Case<UserVideosPage> {
-  const value = UserVideosPageSchema.parse({"nextCursor":"3xwn3kkerxj6g9n","videos":[{"caption":"测试标题","commentCount":1,"createdAtMilliseconds":1596629598574,"likeCount":1,"pending":false,"photoID":"3xwn3kkerxj6g9n","viewCount":1}]});
+  const value = UserVideosPageSchema.parse(parseExactIntegerJSON("{\"nextCursor\":\"3xwn3kkerxj6g9n\",\"videos\":[{\"caption\":\"测试标题\",\"commentCount\":1,\"createdAtMilliseconds\":1596629598574,\"likeCount\":1,\"pending\":false,\"photoID\":\"3xwn3kkerxj6g9n\",\"viewCount\":1}]}"));
   return branchCase("listed", value);
 }
 /** Default listUserVideos scenario. */

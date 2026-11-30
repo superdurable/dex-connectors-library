@@ -1,6 +1,6 @@
 # Kuaishou connector
 
-The Go `listUserVideos` Query reads one page of videos belonging to the authorized Kuaishou account through the [official Open Platform endpoint](https://open.kuaishou.com/platformDocs/openAbility/contentManagement/searchForVideos). The connector returns video IDs, captions, creation timestamps, engagement counts, and processing status. It omits cover and playback URLs. The returned `nextCursor` is the last photo ID; another request with that cursor fetches the next page, which may be empty.
+The `listUserVideos` Query reads one page of videos belonging to the authorized Kuaishou account through the [official Open Platform endpoint](https://open.kuaishou.com/platformDocs/openAbility/contentManagement/searchForVideos). The connector returns video IDs, captions, creation timestamps, engagement counts, and processing status. It omits cover and playback URLs. The returned `nextCursor` is the last photo ID; another request with that cursor fetches the next page, which may be empty.
 
 ## Connect
 
@@ -13,3 +13,5 @@ The runnable Flow is in [`go/examples/user-videos`](go/examples/user-videos). Pr
 The [Python package](python/) implements the same `ListUserVideos` Query with Go-recorded replay and a real Dex Worker/Client mock example. Live provider authorization remains unverified.
 
 The [TypeScript package](typescript/README.md) implements the same `listUserVideos` Query, including Go-recorded conformance replay and a real Dex Worker and Client integration test.
+
+The Java and Rust packages expose the same paginated query. Their examples use the named Dex project connection and return the last video identifier for the next request. [Java example](java/README.md) · [Rust example](rust/README.md)

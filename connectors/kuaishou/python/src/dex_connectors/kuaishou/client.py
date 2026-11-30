@@ -3,8 +3,8 @@
 """Read authorized Kuaishou video metadata without raw account data."""
 
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
-from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
@@ -146,43 +146,98 @@ class ListUserVideosOperation:
                     "providerRejected", FailureKind.PROVIDER_REJECTION, f"Kuaishou rejected HTTP {status}"
                 )
             try:
-                wire: Any = json.loads(body)
-                if not isinstance(wire, dict) or type(wire.get("result")) is not int:
-                    raise ValueError("missing result code")
-                if wire["result"] != 1:
+                page = _decode_video_page(body, self.client.page_size)
+                if page is None:
                     return _branch(
                         "providerRejected", FailureKind.PROVIDER_REJECTION, "Kuaishou rejected the query"
                     )
-                items = wire.get("video_list")
-                if not isinstance(items, list) or len(items) > self.client.page_size:
-                    raise ValueError("invalid video list")
-                videos = tuple(
-                    UserVideo(
-                        photo_id=item["photo_id"],
-                        caption=item.get("caption", ""),
-                        created_at_milliseconds=item.get("create_time", 0),
-                        like_count=item.get("like_count", 0),
-                        comment_count=item.get("comment_count", 0),
-                        view_count=item.get("view_count", 0),
-                        pending=item.get("pending", False),
-                    )
-                    for item in items
-                )
-                if any(
-                    not _opaque(video.photo_id, 128)
-                    or min(
-                        video.created_at_milliseconds, video.like_count, video.comment_count, video.view_count
-                    )
-                    < 0
-                    for video in videos
-                ):
-                    raise ValueError("invalid video metadata")
-            except (KeyError, TypeError, ValueError, UnicodeDecodeError):
+            except (ValueError, RecursionError):
                 return _branch(
                     "invalidResponse", FailureKind.PROTOCOL, "Kuaishou returned invalid video data"
                 )
-            return QueryAttempt.branch_result(
-                "listed", UserVideosPage(videos, videos[-1].photo_id if videos else ""), Receipt()
-            )
+            return QueryAttempt.branch_result("listed", page, Receipt())
         finally:
             await response.aclose()
+
+
+class _Members(list[tuple[str, object]]):
+    """Keep duplicate provider fields in wire order."""
+
+
+def _names(document: object) -> list[tuple[str, object]]:
+    if document is None:
+        return []
+    if not isinstance(document, _Members):
+        raise ValueError("expected video object")
+    return [(name.replace("ſ", "s").replace("K", "k").lower(), value) for name, value in document]
+
+
+def _integer(value: object) -> int:
+    if type(value) is not int or not -(1 << 63) <= value < (1 << 63):
+        raise ValueError("expected signed 64-bit integer")
+    return value
+
+
+def _text(value: object) -> str:
+    if not isinstance(value, str):
+        raise ValueError("expected text")
+    return value.encode("utf-16-le", errors="surrogatepass").decode("utf-16-le", errors="replace")
+
+
+def _invalid_constant(token: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def _decode_video_page(body: bytes, limit: int) -> UserVideosPage | None:
+    document = json.loads(body.decode("utf-8"), object_pairs_hook=_Members, parse_constant=_invalid_constant)
+    result: int | None = None
+    videos: list[UserVideo] = []
+    length: int | None = None
+    for name, value in _names(document):
+        if name == "result":
+            result = None if value is None else _integer(value)
+        elif name == "video_list":
+            if value is not None and (not isinstance(value, list) or isinstance(value, _Members)):
+                raise ValueError("expected video list")
+            length = len(value) if isinstance(value, list) else None
+            if not value:
+                videos.clear()
+            for index, row in enumerate(value if isinstance(value, list) else []):
+                video = videos[index] if index < len(videos) else UserVideo()
+                for field, member in _names(row):
+                    if member is None:
+                        continue
+                    if field == "photo_id":
+                        video = replace(video, photo_id=_text(member))
+                    elif field == "caption":
+                        video = replace(video, caption=_text(member))
+                    elif field == "create_time":
+                        video = replace(video, created_at_milliseconds=_integer(member))
+                    elif field == "like_count":
+                        video = replace(video, like_count=_integer(member))
+                    elif field == "comment_count":
+                        video = replace(video, comment_count=_integer(member))
+                    elif field == "view_count":
+                        video = replace(video, view_count=_integer(member))
+                    elif field == "pending":
+                        if type(member) is not bool:
+                            raise ValueError("expected boolean")
+                        video = replace(video, pending=member)
+                if index < len(videos):
+                    videos[index] = video
+                else:
+                    videos.append(video)
+    if result is None:
+        raise ValueError("missing result code")
+    if result != 1:
+        return None
+    if length is None or length > limit:
+        raise ValueError("invalid page size")
+    page = tuple(videos[:length])
+    if any(
+        not _opaque(video.photo_id, 128)
+        or min(video.created_at_milliseconds, video.like_count, video.comment_count, video.view_count) < 0
+        for video in page
+    ):
+        raise ValueError("invalid video metadata")
+    return UserVideosPage(page, page[-1].photo_id if page else "")

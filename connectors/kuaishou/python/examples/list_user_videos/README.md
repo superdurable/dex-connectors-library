@@ -1,6 +1,6 @@
 # kuaishou listUserVideos example
 
-`ListUserVideosFlow` calls the manifest-declared `listUserVideos` Query through the static `kuaishou` connection, persists the typed result as a Dex Attribute, and completes the Flow. Optional provider failure branches are unwired and therefore fail the Flow. The integration test starts a real Dex Worker and Client using the connector's generated provider mock; `tests/test_conformance.py` separately replays exact Go-recorded HTTP requests and outcomes.
+`ListUserVideosFlow` calls the manifest-declared `listUserVideos` Query through the static `kuaishou` connection, persists the typed result as a Dex Attribute, and completes the Flow. Optional provider failure branches are unwired and therefore fail the Flow. The integration test starts a real Dex Worker and Client with the generated mock and a simulated provider that returns HTTP 503 before a page with a 64-bit view count. `tests/test_conformance.py` separately replays exact Go-recorded HTTP requests and outcomes.
 
 Create a `kuaishou` connection in Dex Web using the authorization guide in `../../../connector.yaml`. Its configuration fields already carry provider links, formats, blank behavior, and displayed defaults. The Query has no separate configuration UI fields.
 
