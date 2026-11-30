@@ -2,15 +2,57 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListLeadsInput, LeadPage, GetLeadInput, Lead } from './models.js';
+import type { ListMeetingsInput, MeetingPage, GetMeetingInput, MeetingActivity, DeleteMeetingInput, DeletedMeeting, ListSMSInput, SMSPage, GetSMSInput, SMSActivity, DeleteSMSInput, DeletedSMS, ListEmailsInput, EmailPage, GetEmailInput, EmailActivity, DeleteEmailInput, DeletedEmail, DeleteCallInput, DeletedCall, ListNotesInput, NotePage, GetNoteInput, Note, DeleteNoteInput, DeletedNote, ListTasksInput, TaskPage, GetTaskInput, Task, DeleteTaskInput, DeletedTask, DeleteOpportunityInput, DeletedOpportunity, ListLeadsInput, LeadPage, DeleteLeadInput, DeletedLead, ListContactsInput, ContactPage, GetContactInput, Contact, DeleteContactInput, DeletedContact, GetLeadInput, Lead } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listMeetings through this connection. */
+  listMeetings(): Query<ListMeetingsInput, MeetingPage>;
+  /** Invoke getMeeting through this connection. */
+  getMeeting(): Query<GetMeetingInput, MeetingActivity>;
+  /** Invoke deleteMeeting through this connection. */
+  deleteMeeting(): Mutation<DeleteMeetingInput, DeletedMeeting>;
+  /** Invoke listSMS through this connection. */
+  listSMS(): Query<ListSMSInput, SMSPage>;
+  /** Invoke getSMS through this connection. */
+  getSMS(): Query<GetSMSInput, SMSActivity>;
+  /** Invoke deleteSMS through this connection. */
+  deleteSMS(): Mutation<DeleteSMSInput, DeletedSMS>;
+  /** Invoke listEmails through this connection. */
+  listEmails(): Query<ListEmailsInput, EmailPage>;
+  /** Invoke getEmail through this connection. */
+  getEmail(): Query<GetEmailInput, EmailActivity>;
+  /** Invoke deleteEmail through this connection. */
+  deleteEmail(): Mutation<DeleteEmailInput, DeletedEmail>;
+  /** Invoke deleteCall through this connection. */
+  deleteCall(): Mutation<DeleteCallInput, DeletedCall>;
+  /** Invoke listNotes through this connection. */
+  listNotes(): Query<ListNotesInput, NotePage>;
+  /** Invoke getNote through this connection. */
+  getNote(): Query<GetNoteInput, Note>;
+  /** Invoke deleteNote through this connection. */
+  deleteNote(): Mutation<DeleteNoteInput, DeletedNote>;
+  /** Invoke listTasks through this connection. */
+  listTasks(): Query<ListTasksInput, TaskPage>;
+  /** Invoke getTask through this connection. */
+  getTask(): Query<GetTaskInput, Task>;
+  /** Invoke deleteTask through this connection. */
+  deleteTask(): Mutation<DeleteTaskInput, DeletedTask>;
+  /** Invoke deleteOpportunity through this connection. */
+  deleteOpportunity(): Mutation<DeleteOpportunityInput, DeletedOpportunity>;
   /** Invoke listLeads through this connection. */
   listLeads(): Query<ListLeadsInput, LeadPage>;
+  /** Invoke deleteLead through this connection. */
+  deleteLead(): Mutation<DeleteLeadInput, DeletedLead>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactPage>;
+  /** Invoke getContact through this connection. */
+  getContact(): Query<GetContactInput, Contact>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, DeletedContact>;
   /** Invoke getLead through this connection. */
   getLead(): Query<GetLeadInput, Lead>;
 }

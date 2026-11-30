@@ -64,6 +64,254 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListMeetingsInput selects a page of meetings on one lead. */
+export interface ListMeetingsInput {
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Skip is the zero-based offset. */
+  "skip"?: number | undefined;
+  /** Limit caps meetings; zero uses 100. */
+  "limit"?: number | undefined;
+}
+/** MeetingActivity contains a Close meeting and its user supplied note. */
+export interface MeetingActivity {
+  /** ID is the provider-assigned activity identifier. */
+  "id": string;
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Title is the meeting title. */
+  "title": string;
+  /** Status is the provider's meeting state. */
+  "status": string;
+  /** StartsAt is the provider timestamp for the meeting start. */
+  "startsAt": string;
+  /** EndsAt is the provider timestamp for the meeting end. */
+  "endsAt": string;
+  /** UserNoteHTML is the rich text note on the meeting. */
+  "userNoteHTML": string;
+}
+/** MeetingPage contains a bounded page of meeting activities. */
+export interface MeetingPage {
+  /** Meetings contains the returned activities. */
+  "meetings": Array<MeetingActivity> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetMeetingInput identifies a Close meeting activity. */
+export interface GetMeetingInput {
+  /** MeetingID is the Close acti_ identifier. */
+  "meetingId": string;
+}
+/** DeleteMeetingInput identifies a meeting activity to remove. */
+export interface DeleteMeetingInput {
+  /** MeetingID identifies the activity. */
+  "meetingId": string;
+}
+/** DeletedMeeting confirms that a meeting activity is absent. */
+export interface DeletedMeeting {
+  /** MeetingID identifies the absent meeting. */
+  "meetingId": string;
+}
+/** ListSMSInput selects a page of SMS activities on one lead. */
+export interface ListSMSInput {
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Skip is the zero-based offset. */
+  "skip"?: number | undefined;
+  /** Limit caps messages; zero uses 100. */
+  "limit"?: number | undefined;
+}
+/** SMSActivity contains a Close SMS activity. */
+export interface SMSActivity {
+  /** ID is the provider-assigned activity identifier. */
+  "id": string;
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Status is the Close delivery state. */
+  "status": string;
+  /** Text is the message content. */
+  "text": string;
+  /** LocalPhone is the sender E.164 number. */
+  "localPhone": string;
+  /** RemotePhone is the recipient E.164 number. */
+  "remotePhone": string;
+}
+/** SMSPage contains a bounded page of SMS activities. */
+export interface SMSPage {
+  /** Messages contains the returned activities. */
+  "messages": Array<SMSActivity> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetSMSInput identifies a Close SMS activity. */
+export interface GetSMSInput {
+  /** SMSID is the Close acti_ identifier. */
+  "smsId": string;
+}
+/** DeleteSMSInput identifies an SMS activity to remove. */
+export interface DeleteSMSInput {
+  /** SMSID identifies the activity. */
+  "smsId": string;
+}
+/** DeletedSMS confirms that an SMS activity is absent. */
+export interface DeletedSMS {
+  /** SMSID identifies the absent SMS. */
+  "smsId": string;
+}
+/** ListEmailsInput selects a page of emails on one lead. */
+export interface ListEmailsInput {
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Skip is the zero-based offset. */
+  "skip"?: number | undefined;
+  /** Limit caps emails; zero uses 100. */
+  "limit"?: number | undefined;
+}
+/** EmailActivity contains the public fields needed to work with a Close email. */
+export interface EmailActivity {
+  /** ID is the provider-assigned activity identifier. */
+  "id": string;
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Status is draft, outbox, scheduled, sent, inbox, or error. */
+  "status": string;
+  /** Subject is the email subject. */
+  "subject": string;
+  /** BodyText is the plaintext message body. */
+  "bodyText": string;
+  /** Sender is the sending email address. */
+  "sender": string;
+  /** To contains recipient addresses. */
+  "to": Array<string> | null;
+}
+/** EmailPage contains a bounded page of email activities. */
+export interface EmailPage {
+  /** Emails contains the returned activities. */
+  "emails": Array<EmailActivity> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetEmailInput identifies a Close email activity. */
+export interface GetEmailInput {
+  /** EmailID is the Close acti_ identifier. */
+  "emailId": string;
+}
+/** DeleteEmailInput identifies an email activity to remove. */
+export interface DeleteEmailInput {
+  /** EmailID identifies the activity. */
+  "emailId": string;
+}
+/** DeletedEmail confirms that an email activity is absent. */
+export interface DeletedEmail {
+  /** EmailID identifies the absent email. */
+  "emailId": string;
+}
+/** DeleteCallInput identifies a call activity to remove. */
+export interface DeleteCallInput {
+  /** CallID identifies the call activity to remove. */
+  "callId": string;
+}
+/** DeletedCall confirms that a call activity is absent. */
+export interface DeletedCall {
+  /** CallID identifies the absent call. */
+  "callId": string;
+}
+/** ListNotesInput selects a page of notes on one lead. */
+export interface ListNotesInput {
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Skip is the zero-based offset. */
+  "skip"?: number | undefined;
+  /** Limit caps notes; zero uses 100. */
+  "limit"?: number | undefined;
+}
+/** Note identifies a plaintext Close note activity on a lead. */
+export interface Note {
+  /** ID is the provider-assigned activity identifier. */
+  "id": string;
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Note contains the plaintext body. */
+  "note": string;
+  /** Title is the optional note title. */
+  "title": string;
+  /** Pinned reports whether the note is pinned. */
+  "pinned": boolean;
+}
+/** NotePage contains a bounded page of note activities. */
+export interface NotePage {
+  /** Notes contains the returned notes. */
+  "notes": Array<Note> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetNoteInput identifies one Close note activity. */
+export interface GetNoteInput {
+  /** NoteID is the Close acti_ identifier. */
+  "noteId": string;
+}
+/** DeleteNoteInput identifies a note to remove. */
+export interface DeleteNoteInput {
+  /** NoteID identifies the note to remove. */
+  "noteId": string;
+}
+/** DeletedNote confirms that a note is absent. */
+export interface DeletedNote {
+  /** NoteID identifies the absent note. */
+  "noteId": string;
+}
+/** ListTasksInput selects a page of lead tasks. */
+export interface ListTasksInput {
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Skip is the zero-based offset. */
+  "skip"?: number | undefined;
+  /** Limit caps records; zero uses 100. */
+  "limit"?: number | undefined;
+}
+/** Task identifies a Close lead task and its completion state. */
+export interface Task {
+  /** ID is the provider-assigned task identifier. */
+  "id": string;
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Text is the task's description. */
+  "text": string;
+  /** IsComplete reports whether the task has been completed. */
+  "isComplete": boolean;
+}
+/** TaskPage contains a bounded page of Close tasks. */
+export interface TaskPage {
+  /** Tasks contains the returned task records. */
+  "tasks": Array<Task> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetTaskInput identifies a single Close task. */
+export interface GetTaskInput {
+  /** TaskID is the Close task_ identifier. */
+  "taskId": string;
+}
+/** DeleteTaskInput identifies one task to remove. */
+export interface DeleteTaskInput {
+  /** TaskID identifies the task to remove. */
+  "taskId": string;
+}
+/** DeletedTask confirms that a task is absent. */
+export interface DeletedTask {
+  /** TaskID identifies the absent task. */
+  "taskId": string;
+}
+/** DeleteOpportunityInput identifies one opportunity to remove. */
+export interface DeleteOpportunityInput {
+  /** OpportunityID identifies the opportunity to remove. */
+  "opportunityId": string;
+}
+/** DeletedOpportunity confirms that an opportunity is absent. */
+export interface DeletedOpportunity {
+  /** OpportunityID identifies the absent opportunity. */
+  "opportunityId": string;
+}
 /** ListLeadsInput selects one Close lead page. */
 export interface ListLeadsInput {
   /** Skip is the zero-based offset into the lead list. */
@@ -85,11 +333,270 @@ export interface LeadPage {
   /** HasMore reports whether another lead page exists. */
   "hasMore": boolean;
 }
+/** DeleteLeadInput identifies one lead to remove. */
+export interface DeleteLeadInput {
+  /** LeadID identifies the Close lead and its child records. */
+  "leadId": string;
+}
+/** DeletedLead confirms that a lead is absent after deletion. */
+export interface DeletedLead {
+  /** LeadID identifies the absent lead. */
+  "leadId": string;
+}
+/** ListContactsInput selects a page under one lead. */
+export interface ListContactsInput {
+  /** LeadID is the parent lead identifier. */
+  "leadId": string;
+  /** Skip is the zero-based offset. */
+  "skip"?: number | undefined;
+  /** Limit caps returned contacts; zero uses 100. */
+  "limit"?: number | undefined;
+}
+/** Contact identifies a person and the lead that owns them. */
+export interface Contact {
+  /** ID is Close's contact identifier. */
+  "id": string;
+  /** Name is the contact's name or display name. */
+  "name": string;
+  /** LeadID is the parent lead identifier. */
+  "leadId": string;
+}
+/** ContactPage contains a bounded contact page. */
+export interface ContactPage {
+  /** Contacts holds the returned contacts. */
+  "contacts": Array<Contact> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetContactInput identifies one Close contact. */
+export interface GetContactInput {
+  /** ContactID is the Close cont_ identifier. */
+  "contactId": string;
+}
+/** DeleteContactInput identifies one contact to remove. */
+export interface DeleteContactInput {
+  /** ContactID is the Close cont_ identifier. */
+  "contactId": string;
+}
+/** DeletedContact confirms that a contact is absent. */
+export interface DeletedContact {
+  /** ContactID identifies the absent contact. */
+  "contactId": string;
+}
 /** GetLeadInput identifies one Close lead. */
 export interface GetLeadInput {
   /** LeadID is the Close lead_ identifier. */
   "leadId": string;
 }
+
+/** Runtime validator for ListMeetingsInput. */
+export const ListMeetingsInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "skip": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListMeetingsInput>;
+
+/** Runtime validator for MeetingActivity. */
+export const MeetingActivitySchema = z.strictObject({
+  "id": z.string(),
+  "leadId": z.string(),
+  "title": z.string(),
+  "status": z.string(),
+  "startsAt": z.string(),
+  "endsAt": z.string(),
+  "userNoteHTML": z.string(),
+}) satisfies z.ZodType<MeetingActivity>;
+
+/** Runtime validator for MeetingPage. */
+export const MeetingPageSchema = z.strictObject({
+  "meetings": z.array(MeetingActivitySchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<MeetingPage>;
+
+/** Runtime validator for GetMeetingInput. */
+export const GetMeetingInputSchema = z.strictObject({
+  "meetingId": z.string(),
+}) satisfies z.ZodType<GetMeetingInput>;
+
+/** Runtime validator for DeleteMeetingInput. */
+export const DeleteMeetingInputSchema = z.strictObject({
+  "meetingId": z.string(),
+}) satisfies z.ZodType<DeleteMeetingInput>;
+
+/** Runtime validator for DeletedMeeting. */
+export const DeletedMeetingSchema = z.strictObject({
+  "meetingId": z.string(),
+}) satisfies z.ZodType<DeletedMeeting>;
+
+/** Runtime validator for ListSMSInput. */
+export const ListSMSInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "skip": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListSMSInput>;
+
+/** Runtime validator for SMSActivity. */
+export const SMSActivitySchema = z.strictObject({
+  "id": z.string(),
+  "leadId": z.string(),
+  "status": z.string(),
+  "text": z.string(),
+  "localPhone": z.string(),
+  "remotePhone": z.string(),
+}) satisfies z.ZodType<SMSActivity>;
+
+/** Runtime validator for SMSPage. */
+export const SMSPageSchema = z.strictObject({
+  "messages": z.array(SMSActivitySchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<SMSPage>;
+
+/** Runtime validator for GetSMSInput. */
+export const GetSMSInputSchema = z.strictObject({
+  "smsId": z.string(),
+}) satisfies z.ZodType<GetSMSInput>;
+
+/** Runtime validator for DeleteSMSInput. */
+export const DeleteSMSInputSchema = z.strictObject({
+  "smsId": z.string(),
+}) satisfies z.ZodType<DeleteSMSInput>;
+
+/** Runtime validator for DeletedSMS. */
+export const DeletedSMSSchema = z.strictObject({
+  "smsId": z.string(),
+}) satisfies z.ZodType<DeletedSMS>;
+
+/** Runtime validator for ListEmailsInput. */
+export const ListEmailsInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "skip": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListEmailsInput>;
+
+/** Runtime validator for EmailActivity. */
+export const EmailActivitySchema = z.strictObject({
+  "id": z.string(),
+  "leadId": z.string(),
+  "status": z.string(),
+  "subject": z.string(),
+  "bodyText": z.string(),
+  "sender": z.string(),
+  "to": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<EmailActivity>;
+
+/** Runtime validator for EmailPage. */
+export const EmailPageSchema = z.strictObject({
+  "emails": z.array(EmailActivitySchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<EmailPage>;
+
+/** Runtime validator for GetEmailInput. */
+export const GetEmailInputSchema = z.strictObject({
+  "emailId": z.string(),
+}) satisfies z.ZodType<GetEmailInput>;
+
+/** Runtime validator for DeleteEmailInput. */
+export const DeleteEmailInputSchema = z.strictObject({
+  "emailId": z.string(),
+}) satisfies z.ZodType<DeleteEmailInput>;
+
+/** Runtime validator for DeletedEmail. */
+export const DeletedEmailSchema = z.strictObject({
+  "emailId": z.string(),
+}) satisfies z.ZodType<DeletedEmail>;
+
+/** Runtime validator for DeleteCallInput. */
+export const DeleteCallInputSchema = z.strictObject({
+  "callId": z.string(),
+}) satisfies z.ZodType<DeleteCallInput>;
+
+/** Runtime validator for DeletedCall. */
+export const DeletedCallSchema = z.strictObject({
+  "callId": z.string(),
+}) satisfies z.ZodType<DeletedCall>;
+
+/** Runtime validator for ListNotesInput. */
+export const ListNotesInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "skip": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListNotesInput>;
+
+/** Runtime validator for Note. */
+export const NoteSchema = z.strictObject({
+  "id": z.string(),
+  "leadId": z.string(),
+  "note": z.string(),
+  "title": z.string(),
+  "pinned": z.boolean(),
+}) satisfies z.ZodType<Note>;
+
+/** Runtime validator for NotePage. */
+export const NotePageSchema = z.strictObject({
+  "notes": z.array(NoteSchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<NotePage>;
+
+/** Runtime validator for GetNoteInput. */
+export const GetNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<GetNoteInput>;
+
+/** Runtime validator for DeleteNoteInput. */
+export const DeleteNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<DeleteNoteInput>;
+
+/** Runtime validator for DeletedNote. */
+export const DeletedNoteSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<DeletedNote>;
+
+/** Runtime validator for ListTasksInput. */
+export const ListTasksInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "skip": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListTasksInput>;
+
+/** Runtime validator for Task. */
+export const TaskSchema = z.strictObject({
+  "id": z.string(),
+  "leadId": z.string(),
+  "text": z.string(),
+  "isComplete": z.boolean(),
+}) satisfies z.ZodType<Task>;
+
+/** Runtime validator for TaskPage. */
+export const TaskPageSchema = z.strictObject({
+  "tasks": z.array(TaskSchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<TaskPage>;
+
+/** Runtime validator for GetTaskInput. */
+export const GetTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<GetTaskInput>;
+
+/** Runtime validator for DeleteTaskInput. */
+export const DeleteTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<DeleteTaskInput>;
+
+/** Runtime validator for DeletedTask. */
+export const DeletedTaskSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<DeletedTask>;
+
+/** Runtime validator for DeleteOpportunityInput. */
+export const DeleteOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<DeleteOpportunityInput>;
+
+/** Runtime validator for DeletedOpportunity. */
+export const DeletedOpportunitySchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<DeletedOpportunity>;
 
 /** Runtime validator for ListLeadsInput. */
 export const ListLeadsInputSchema = z.strictObject({
@@ -108,6 +615,51 @@ export const LeadPageSchema = z.strictObject({
   "leads": z.array(LeadSchema).nullable(),
   "hasMore": z.boolean(),
 }) satisfies z.ZodType<LeadPage>;
+
+/** Runtime validator for DeleteLeadInput. */
+export const DeleteLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+}) satisfies z.ZodType<DeleteLeadInput>;
+
+/** Runtime validator for DeletedLead. */
+export const DeletedLeadSchema = z.strictObject({
+  "leadId": z.string(),
+}) satisfies z.ZodType<DeletedLead>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "skip": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for Contact. */
+export const ContactSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "leadId": z.string(),
+}) satisfies z.ZodType<Contact>;
+
+/** Runtime validator for ContactPage. */
+export const ContactPageSchema = z.strictObject({
+  "contacts": z.array(ContactSchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<ContactPage>;
+
+/** Runtime validator for GetContactInput. */
+export const GetContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<DeleteContactInput>;
+
+/** Runtime validator for DeletedContact. */
+export const DeletedContactSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<DeletedContact>;
 
 /** Runtime validator for GetLeadInput. */
 export const GetLeadInputSchema = z.strictObject({

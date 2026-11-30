@@ -1,7 +1,7 @@
 # Close TypeScript connector
 
-`@superdurable/connector-close` provides typed `listLeads` and `getLead`
-read Queries for Dex. It resolves the secret API key from the named connection
+`@superdurable/connector-close` provides 14 read Queries and nine delete Mutations
+for Dex. It resolves the secret API key from the named connection
 on each call. The key never enters a Flow input, receipt, or result.
 
 ## Install and connect
@@ -12,7 +12,7 @@ npm install @superdurable/connector-close @superdurable/connectors-sdk @superdur
 
 Create a Dex Web `close` connection named `close`. From
 [Close Settings > Developer > API Keys](https://app.close.com/settings/api/),
-create a token with read access and paste it into the secret `api_key` field.
+create a token for a user who may read or delete the selected resource and paste it into the secret `api_key` field.
 Leave `baseUrl`, `timeout`, and `maxResponseBytes` blank for their manifest
 defaults. See the [runnable lookup example](examples/close-lookup/README.md)
 for Worker and starter files.
@@ -27,6 +27,24 @@ malformed or oversized JSON selects `invalidResponse`; invalid local input or
 credentials select `defect`. Rate limits, 408, 409, 5xx, and transport failures
 retry under the Dex Step retry policy. Provider error bodies are never copied
 into failures.
+
+| Close resource | Read factories | Delete factory |
+| --- | --- | --- |
+| Lead | `newListLeadsStep`, `newGetLeadStep` | `newDeleteLeadStep` |
+| Contact | `newListContactsStep`, `newGetContactStep` | `newDeleteContactStep` |
+| Task | `newListTasksStep`, `newGetTaskStep` | `newDeleteTaskStep` |
+| Note | `newListNotesStep`, `newGetNoteStep` | `newDeleteNoteStep` |
+| Email | `newListEmailsStep`, `newGetEmailStep` | `newDeleteEmailStep` |
+| SMS | `newListSMSStep`, `newGetSMSStep` | `newDeleteSMSStep` |
+| Meeting | `newListMeetingsStep`, `newGetMeetingStep` | `newDeleteMeetingStep` |
+| Opportunity | — | `newDeleteOpportunityStep` |
+| Call | — | `newDeleteCallStep` |
+
+Lists of related records require a `leadId` and accept optional `skip` and `limit`. A zero or omitted limit requests 100 records. A detail query takes the ID returned by the list. The [contact inspection Flow](examples/close-lookup/flow/contact-inspection.ts) runs both Steps and returns an empty result when the page has no records.
+
+The [deletion Flow](examples/close-lookup/flow/resource-deletion.ts) requires an explicit resource and ID. Deleting a lead also removes its child records. A successful response or a first-attempt 404 with a definite Close refusal selects `deleted` and returns the resource ID. Conflicting responses, ambiguous bodies and refusals after an unconfirmed attempt retry under the Step policy. A definite first-attempt refusal selects `providerRejected` for other supported refusal statuses. The operation uses the Dex call ID to correlate attempts and sends no idempotency header to Close.
+
+The connection factories infer the operations provided by the client or mock. Existing code typed as `Connection` retains its two lead Queries. For explicit typing, the [deletion Flow](examples/close-lookup/flow/resource-deletion.ts) uses `Connection<Operations>`, and each inspection Flow names the two Queries it needs.
 
 ## Verification
 

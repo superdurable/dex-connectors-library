@@ -15,9 +15,9 @@ spec:
       operations: [listLeads, getLead, listContacts, getContact, listOpportunities, getOpportunity, listTasks, getTask, listNotes, getNote, listCalls, getCall, listEmails, getEmail, listSMS, getSMS, listMeetings, getMeeting]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: '@superdurable/connector-close'
-      operations: [listLeads, getLead]
+      operations: [listLeads, getLead, listContacts, getContact, listTasks, getTask, listNotes, getNote, listEmails, getEmail, listSMS, getSMS, listMeetings, getMeeting, deleteLead, deleteContact, deleteOpportunity, deleteTask, deleteNote, deleteCall, deleteEmail, deleteSMS, deleteMeeting]
       triggers: []
   codegen:
     go:
