@@ -1,0 +1,47 @@
+{
+  "getOnlineVersion": {
+    "branches": [
+      {
+        "description": "vivo returned the online app version.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "vivo has no online app for this package.",
+        "id": "noData",
+        "optional": true
+      },
+      {
+        "description": "vivo rejected the credentials or request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "vivo returned malformed or oversized version data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local credentials or package name are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "vivo",
+      "operationId": "getOnlineVersion"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

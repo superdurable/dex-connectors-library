@@ -44,11 +44,13 @@ fn decoded_path(path: &str) -> String {
     String::from_utf8(decoded).expect("UTF-8 provider path")
 }
 
+type OriginResolver = Arc<dyn Fn(&str) -> &'static str + Send + Sync>;
+
 struct RecordedProvider {
     exchanges: Mutex<VecDeque<Value>>,
     requests: Mutex<usize>,
     scenario: String,
-    origin: &'static str,
+    origin: OriginResolver,
     check_content: fn(&ProviderHttpRequest, &Value, &str),
 }
 
@@ -70,7 +72,7 @@ impl ProviderHttpTransport for RecordedProvider {
         assert_eq!(
             decoded_path(
                 endpoint
-                    .strip_prefix(self.origin)
+                    .strip_prefix((self.origin)(exchange["path"].as_str().unwrap()))
                     .expect("provider endpoint")
             ),
             exchange["path"].as_str().unwrap(),
@@ -112,7 +114,11 @@ impl ProviderHttpTransport for RecordedProvider {
     }
 }
 
-fn check_request_content(request: &ProviderHttpRequest, exchange: &Value, scenario: &str) {
+pub(super) fn check_request_content(
+    request: &ProviderHttpRequest,
+    exchange: &Value,
+    scenario: &str,
+) {
     let headers: BTreeMap<_, _> = request
         .headers
         .iter()
@@ -157,6 +163,16 @@ pub(super) fn replay_with_content_check(
     check_content: fn(&ProviderHttpRequest, &Value, &str),
     run: impl Fn(Scenario<'_>),
 ) {
+    replay_at_origins(connector, move |_| origin, check_content, run);
+}
+
+pub(super) fn replay_at_origins(
+    connector: &str,
+    origin: impl Fn(&str) -> &'static str + Send + Sync + 'static,
+    check_content: fn(&ProviderHttpRequest, &Value, &str),
+    run: impl Fn(Scenario<'_>),
+) {
+    let origin: OriginResolver = Arc::new(origin);
     let fixture = std::env::var("CONNECTOR_CONFORMANCE_FIXTURE").unwrap_or_else(|_| FIXTURE.into());
     let document: Value = serde_json::from_slice(&std::fs::read(fixture).unwrap()).unwrap();
     let scenarios = document["scenarios"].as_array().unwrap();
@@ -167,7 +183,7 @@ pub(super) fn replay_with_content_check(
         let operation_id = scenario["operation"].as_str().unwrap();
         let recorded = Arc::new(RecordedProvider {
             scenario: name.into(),
-            origin,
+            origin: origin.clone(),
             check_content,
             exchanges: Mutex::new(scenario["exchanges"].as_array().unwrap().clone().into()),
             requests: Mutex::new(0),

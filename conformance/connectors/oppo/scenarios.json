@@ -596,6 +596,416 @@
       "input": {},
       "name": "getPushQuota-authHTTPServerError",
       "operation": "getPushQuota"
+    },
+    {
+      "callId": "405332b0-b7e9-5dca-8d79-754ee113806f",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"auth_token\":\"secret-token\"}}",
+          "form": {
+            "app_key": [
+              "test-app-key"
+            ],
+            "sign": [
+              "1338dbc313aa33e15ba3502b3063fb57efb796bf9625c537051484cdd5b94c0d"
+            ],
+            "timestamp": [
+              "1731510000000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/server/v1/auth",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"total_count\":0,\"push_count\":9223372036854775807,\"remain_count\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/server/v1/feedback/fetch_push_permit",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Auth_token": [
+              "secret-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pushCount": 0,
+          "remainCount": 0,
+          "totalCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getPushQuota-counter-sum-overflow",
+      "operation": "getPushQuota"
+    },
+    {
+      "callId": "e80e4a87-3d07-5dd5-91a2-23bb7dd149a1",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"auth_token\":\"secret-token\"}}",
+          "form": {
+            "app_key": [
+              "test-app-key"
+            ],
+            "sign": [
+              "1338dbc313aa33e15ba3502b3063fb57efb796bf9625c537051484cdd5b94c0d"
+            ],
+            "timestamp": [
+              "1731510000000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/server/v1/auth",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"total_count\":10,\"push_count\":2,\"remain_count\":3}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/server/v1/feedback/fetch_push_permit",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Auth_token": [
+              "secret-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "pushCount": 2,
+          "remainCount": 3,
+          "totalCount": 10
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getPushQuota-unused-quota",
+      "operation": "getPushQuota"
+    },
+    {
+      "callId": "a9fb2e56-c6c8-534e-8c57-f3fc66564f66",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"auth_token\":\"secret-token\"}}",
+          "form": {
+            "app_key": [
+              "test-app-key"
+            ],
+            "sign": [
+              "1338dbc313aa33e15ba3502b3063fb57efb796bf9625c537051484cdd5b94c0d"
+            ],
+            "timestamp": [
+              "1731510000000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/server/v1/auth",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":13}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/server/v1/feedback/fetch_push_permit",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Auth_token": [
+              "secret-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getPushQuota-quota-code-rate-limit",
+      "operation": "getPushQuota"
+    },
+    {
+      "callId": "a8b9af47-79ec-5cd3-a497-e6ad9025df7f",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"auth_token\":\"secret-token\"}}",
+          "form": {
+            "app_key": [
+              "test-app-key"
+            ],
+            "sign": [
+              "1338dbc313aa33e15ba3502b3063fb57efb796bf9625c537051484cdd5b94c0d"
+            ],
+            "timestamp": [
+              "1731510000000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/server/v1/auth",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":-1}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/server/v1/feedback/fetch_push_permit",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Auth_token": [
+              "secret-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getPushQuota-quota-code-unavailable",
+      "operation": "getPushQuota"
+    },
+    {
+      "callId": "5b4b68a1-70d0-5b80-b78e-42f32037dbf2",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"auth_token\":\"\"}}",
+          "form": {
+            "app_key": [
+              "test-app-key"
+            ],
+            "sign": [
+              "1338dbc313aa33e15ba3502b3063fb57efb796bf9625c537051484cdd5b94c0d"
+            ],
+            "timestamp": [
+              "1731510000000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/server/v1/auth",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pushCount": 0,
+          "remainCount": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getPushQuota-auth-empty-token",
+      "operation": "getPushQuota"
+    },
+    {
+      "callId": "55dd5933-4934-50b8-a542-643910cf3316",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"auth_token\":\"secret-token\"}}",
+          "form": {
+            "app_key": [
+              "test-app-key"
+            ],
+            "sign": [
+              "1338dbc313aa33e15ba3502b3063fb57efb796bf9625c537051484cdd5b94c0d"
+            ],
+            "timestamp": [
+              "1731510000000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/server/v1/auth",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/server/v1/feedback/fetch_push_permit",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Auth_token": [
+              "secret-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pushCount": 0,
+          "remainCount": 0,
+          "totalCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getPushQuota-quota-http-rejection",
+      "operation": "getPushQuota"
+    },
+    {
+      "callId": "ab88e897-6a05-59dc-9b0c-0fa5b15d3c6c",
+      "exchanges": [
+        {
+          "body": "null",
+          "form": {
+            "app_key": [
+              "test-app-key"
+            ],
+            "sign": [
+              "1338dbc313aa33e15ba3502b3063fb57efb796bf9625c537051484cdd5b94c0d"
+            ],
+            "timestamp": [
+              "1731510000000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/server/v1/auth",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pushCount": 0,
+          "remainCount": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getPushQuota-auth-http-rejection",
+      "operation": "getPushQuota"
     }
   ],
   "schemaVersion": 1

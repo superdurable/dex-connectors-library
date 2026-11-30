@@ -126,6 +126,9 @@ public abstract class QueryScenarios {
         return parameters;
     }
 
+    /** Return the expected provider origin for the recorded path. */
+    protected String requestOrigin(String path) { return origin; }
+
     private final class RecordedProvider implements ProviderHttpTransport {
         final JsonNode exchanges;
         int attempted;
@@ -139,7 +142,7 @@ public abstract class QueryScenarios {
             assertEquals(exchange.get("method").asText(), request.getMethod());
             String[] url = request.getUrl().split("\\?", 2);
             java.net.URI endpoint = java.net.URI.create(url[0]);
-            java.net.URI base = java.net.URI.create(origin);
+            java.net.URI base = java.net.URI.create(requestOrigin(exchange.required("path").asText()));
             assertEquals(base.getScheme(), endpoint.getScheme());
             assertEquals(base.getRawAuthority(), endpoint.getRawAuthority());
             assertNull(endpoint.getRawFragment());

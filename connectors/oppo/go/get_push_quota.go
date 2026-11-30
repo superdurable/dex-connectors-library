@@ -102,7 +102,7 @@ func (operation GetPushQuotaOperation) Invoke(call sdkgo.Call, _ GetPushQuotaInp
 	if *quotaWire.Code != 0 {
 		return classifyPushCode(*quotaWire.Code, "quota", quotaRetryDelay)
 	}
-	if quotaWire.Data == nil || quotaWire.Data.TotalCount == nil || quotaWire.Data.PushCount == nil || quotaWire.Data.RemainCount == nil || *quotaWire.Data.TotalCount < 0 || *quotaWire.Data.PushCount < 0 || *quotaWire.Data.RemainCount < 0 || *quotaWire.Data.PushCount+*quotaWire.Data.RemainCount > *quotaWire.Data.TotalCount {
+	if quotaWire.Data == nil || quotaWire.Data.TotalCount == nil || quotaWire.Data.PushCount == nil || quotaWire.Data.RemainCount == nil || *quotaWire.Data.TotalCount < 0 || *quotaWire.Data.PushCount < 0 || *quotaWire.Data.RemainCount < 0 || *quotaWire.Data.PushCount > *quotaWire.Data.TotalCount-*quotaWire.Data.RemainCount {
 		return quotaBranch(GetPushQuotaBranchInvalidResponse, sdkgo.FailureProtocol, "OPPO Push returned invalid quota counters")
 	}
 	return sdkgo.NewQueryBranch(GetPushQuotaBranchFound, GetPushQuotaOutput{
