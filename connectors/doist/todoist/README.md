@@ -313,3 +313,7 @@ Worker startup, and opt-in live tests of the same checked-in Flows.
 ## Rust package
 
 The [Rust package](rust/README.md) provides typed Steps and runnable Workers for creating a task, reading a task, listing a page, replacing task fields, closing a task, reopening a task, and deleting a task by ID.
+
+## Java package
+
+The [Java package](java/README.md) provides typed Steps and runnable Flows for task lookup, pagination, and deletion.

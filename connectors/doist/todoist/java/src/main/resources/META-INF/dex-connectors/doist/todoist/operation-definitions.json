@@ -1,0 +1,129 @@
+{
+  "deleteTask": {
+    "branches": [
+      {
+        "description": "Todoist acknowledged the deletion.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "Todoist returned 404; the task is missing or inaccessible, possibly after an earlier successful attempt.",
+        "id": "alreadyAbsent",
+        "optional": true
+      },
+      {
+        "description": "Todoist conclusively rejected deletion.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input is invalid, or the connection credentials are invalid, missing, or need reauthorization.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "todoist",
+      "operationId": "deleteTask"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getTask": {
+    "branches": [
+      {
+        "description": "Todoist returned the active task.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The active task does not exist or is not accessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Todoist conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Todoist returned malformed or oversized task data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input is invalid, or the connection credentials are invalid, missing, or need reauthorization.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "todoist",
+      "operationId": "getTask"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listTasks": {
+    "branches": [
+      {
+        "description": "Todoist returned a page of active tasks, possibly empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Todoist conclusively rejected the list request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Todoist returned malformed or oversized page data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input is invalid, or the connection credentials are invalid, missing, or need reauthorization.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "todoist",
+      "operationId": "listTasks"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
