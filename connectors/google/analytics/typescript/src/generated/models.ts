@@ -102,6 +102,58 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** ListPropertiesInput selects one Analytics account and page. */
+export interface ListPropertiesInput {
+  /** AccountID is the numeric Analytics account ID from Admin. */
+  "accountId": string;
+  /** PageSize is 1 to 200; zero uses 50. */
+  "pageSize"?: number | undefined;
+  /** PageToken is the prior page's opaque cursor; blank starts at the first page. */
+  "pageToken"?: string | undefined;
+}
+/** Property contains non-secret GA4 property metadata. */
+export interface Property {
+  /** Name is the GA4 resource name, such as properties/123456789. */
+  "name": string;
+  /** DisplayName is the human-readable name in Analytics Admin. */
+  "displayName": string;
+  /** TimeZone is the IANA reporting time zone. */
+  "timeZone": string;
+  /** CurrencyCode is the property's ISO 4217 reporting currency when configured. */
+  "currencyCode": string;
+}
+/** PropertiesPage contains one page of accessible properties. */
+export interface PropertiesPage {
+  /** Properties are property identities and display metadata. */
+  "properties": Array<Property> | null;
+  /** NextPageToken is Google's opaque cursor; blank ends pagination. */
+  "nextPageToken"?: string | undefined;
+}
+/** ListDataStreamsInput selects one property and stream page. */
+export interface ListDataStreamsInput {
+  /** PropertyID is the numeric GA4 property ID. */
+  "propertyId": string;
+  /** PageSize is 1 to 200; zero uses 50. */
+  "pageSize"?: number | undefined;
+  /** PageToken is the prior page's opaque cursor; blank starts at the first page. */
+  "pageToken"?: string | undefined;
+}
+/** DataStream contains non-secret GA4 stream identity and display metadata. */
+export interface DataStream {
+  /** Name is properties/{property}/dataStreams/{stream}. */
+  "name": string;
+  /** DisplayName is the stream name in Analytics Admin. */
+  "displayName": string;
+  /** Type identifies WEB_DATA_STREAM, IOS_APP_DATA_STREAM, or ANDROID_APP_DATA_STREAM. */
+  "type": string;
+}
+/** DataStreamsPage contains one page of property data streams. */
+export interface DataStreamsPage {
+  /** DataStreams are returned stream identities. */
+  "dataStreams": Array<DataStream> | null;
+  /** NextPageToken is Google's opaque cursor; blank ends pagination. */
+  "nextPageToken"?: string | undefined;
+}
 /** RunReportInput selects one GA4 report page with up to nine dimensions and ten metrics. */
 export interface RunReportInput {
   /** PropertyID is the numeric GA4 Property ID from Analytics Admin. */
@@ -138,17 +190,6 @@ export interface GetPropertyInput {
   /** PropertyID is the numeric GA4 Property ID from Analytics Admin. */
   "propertyId": string;
 }
-/** Property contains non-secret GA4 property metadata. */
-export interface Property {
-  /** Name is the GA4 resource name, such as properties/123456789. */
-  "name": string;
-  /** DisplayName is the human-readable name in Analytics Admin. */
-  "displayName": string;
-  /** TimeZone is the IANA reporting time zone. */
-  "timeZone": string;
-  /** CurrencyCode is the property's ISO 4217 reporting currency when configured. */
-  "currencyCode": string;
-}
 /** ListAudiencesInput selects one page of audiences for a numeric property ID. */
 export interface ListAudiencesInput {
   /** PropertyID is the numeric GA4 Property ID from Analytics Admin. */
@@ -174,6 +215,47 @@ export interface AudiencesPage {
   /** NextPageToken is Google's opaque cursor; blank means the page is final. */
   "nextPageToken": string;
 }
+
+/** Runtime validator for ListPropertiesInput. */
+export const ListPropertiesInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListPropertiesInput>;
+
+/** Runtime validator for Property. */
+export const PropertySchema = z.strictObject({
+  "name": z.string(),
+  "displayName": z.string(),
+  "timeZone": z.string(),
+  "currencyCode": z.string(),
+}) satisfies z.ZodType<Property>;
+
+/** Runtime validator for PropertiesPage. */
+export const PropertiesPageSchema = z.strictObject({
+  "properties": z.array(PropertySchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<PropertiesPage>;
+
+/** Runtime validator for ListDataStreamsInput. */
+export const ListDataStreamsInputSchema = z.strictObject({
+  "propertyId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListDataStreamsInput>;
+
+/** Runtime validator for DataStream. */
+export const DataStreamSchema = z.strictObject({
+  "name": z.string(),
+  "displayName": z.string(),
+  "type": z.string(),
+}) satisfies z.ZodType<DataStream>;
+
+/** Runtime validator for DataStreamsPage. */
+export const DataStreamsPageSchema = z.strictObject({
+  "dataStreams": z.array(DataStreamSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<DataStreamsPage>;
 
 /** Runtime validator for RunReportInput. */
 export const RunReportInputSchema = z.strictObject({
@@ -202,14 +284,6 @@ export const ReportPageSchema = z.strictObject({
 export const GetPropertyInputSchema = z.strictObject({
   "propertyId": z.string(),
 }) satisfies z.ZodType<GetPropertyInput>;
-
-/** Runtime validator for Property. */
-export const PropertySchema = z.strictObject({
-  "name": z.string(),
-  "displayName": z.string(),
-  "timeZone": z.string(),
-  "currencyCode": z.string(),
-}) satisfies z.ZodType<Property>;
 
 /** Runtime validator for ListAudiencesInput. */
 export const ListAudiencesInputSchema = z.strictObject({

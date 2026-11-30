@@ -5,11 +5,15 @@
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { RunReportInput, ReportPage, GetPropertyInput, Property, ListAudiencesInput, AudiencesPage } from './models.js';
+import type { ListPropertiesInput, PropertiesPage, ListDataStreamsInput, DataStreamsPage, RunReportInput, ReportPage, GetPropertyInput, Property, ListAudiencesInput, AudiencesPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listProperties through this connection. */
+  listProperties(): Query<ListPropertiesInput, PropertiesPage>;
+  /** Invoke listDataStreams through this connection. */
+  listDataStreams(): Query<ListDataStreamsInput, DataStreamsPage>;
   /** Invoke runReport through this connection. */
   runReport(): Query<RunReportInput, ReportPage>;
   /** Invoke getProperty through this connection. */

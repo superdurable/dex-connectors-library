@@ -18,7 +18,8 @@ from connector_scenarios import PythonOperationAdapter, load_scenarios, replay, 
 SCENARIOS = [
     scenario
     for scenario in load_scenarios(ROOT / "conformance/connectors/google/analytics/scenarios.json")
-    if scenario["operation"] in {"runReport", "getProperty", "listAudiences"}
+    if scenario["operation"]
+    in {"runReport", "listProperties", "listDataStreams", "getProperty", "listAudiences"}
 ]
 CONNECTION = sdk.ConnectionRef("google-analytics-4", "google-analytics-4")
 

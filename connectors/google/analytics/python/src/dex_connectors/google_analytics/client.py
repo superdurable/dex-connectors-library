@@ -26,7 +26,13 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
-    from .operations import GetPropertyOperation, ListAudiencesOperation, RunReportOperation
+    from .operations import (
+        GetPropertyOperation,
+        ListAudiencesOperation,
+        ListDataStreamsOperation,
+        ListPropertiesOperation,
+        RunReportOperation,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,6 +82,18 @@ class Client:
         from .operations import ListAudiencesOperation
 
         return ListAudiencesOperation(self)
+
+    def list_properties(self) -> ListPropertiesOperation:
+        """Bind the listProperties Query."""
+        from .operations import ListPropertiesOperation
+
+        return ListPropertiesOperation(self)
+
+    def list_data_streams(self) -> ListDataStreamsOperation:
+        """Bind the listDataStreams Query."""
+        from .operations import ListDataStreamsOperation
+
+        return ListDataStreamsOperation(self)
 
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""

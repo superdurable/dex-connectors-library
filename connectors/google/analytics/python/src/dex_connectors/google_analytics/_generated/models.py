@@ -149,3 +149,79 @@ class AudiencesPage:
 AudiencesPage.__annotations__['audiences'] = tuple[Audience, ...] | None
 AudiencesPage.__dataclass_fields__['audiences'].type = tuple[Audience, ...] | None
 setattr(AudiencesPage, '__module__', 'dex_connectors.google_analytics.models')
+
+
+# ListPropertiesInput selects one Analytics account and page.
+@dataclass(frozen=True, slots=True)
+class ListPropertiesInput:
+    # AccountID is the numeric Analytics account ID from Admin.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # PageSize is 1 to 200; zero uses 50.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # PageToken is the prior page's opaque cursor; blank starts at the first page.
+    page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'pageToken', 'dex_json_omit_default': True})
+
+
+setattr(ListPropertiesInput, '__module__', 'dex_connectors.google_analytics.models')
+
+
+# PropertiesPage contains one page of accessible properties.
+@dataclass(frozen=True, slots=True)
+class PropertiesPage:
+    # Properties are property identities and display metadata.
+    properties: tuple[Property, ...] = ()
+    # NextPageToken is Google's opaque cursor; blank ends pagination.
+    next_page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextPageToken', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'properties', _replace_nil_slices(self.properties, 1))
+
+
+PropertiesPage.__annotations__['properties'] = tuple[Property, ...] | None
+PropertiesPage.__dataclass_fields__['properties'].type = tuple[Property, ...] | None
+setattr(PropertiesPage, '__module__', 'dex_connectors.google_analytics.models')
+
+
+# ListDataStreamsInput selects one property and stream page.
+@dataclass(frozen=True, slots=True)
+class ListDataStreamsInput:
+    # PropertyID is the numeric GA4 property ID.
+    property_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'propertyId'})
+    # PageSize is 1 to 200; zero uses 50.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # PageToken is the prior page's opaque cursor; blank starts at the first page.
+    page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'pageToken', 'dex_json_omit_default': True})
+
+
+setattr(ListDataStreamsInput, '__module__', 'dex_connectors.google_analytics.models')
+
+
+# DataStream contains non-secret GA4 stream identity and display metadata.
+@dataclass(frozen=True, slots=True)
+class DataStream:
+    # Name is properties/{property}/dataStreams/{stream}.
+    name: str = ''
+    # DisplayName is the stream name in Analytics Admin.
+    display_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'displayName'})
+    # Type identifies WEB_DATA_STREAM, IOS_APP_DATA_STREAM, or ANDROID_APP_DATA_STREAM.
+    type: str = ''
+
+
+setattr(DataStream, '__module__', 'dex_connectors.google_analytics.models')
+
+
+# DataStreamsPage contains one page of property data streams.
+@dataclass(frozen=True, slots=True)
+class DataStreamsPage:
+    # DataStreams are returned stream identities.
+    data_streams: tuple[DataStream, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'dataStreams'})
+    # NextPageToken is Google's opaque cursor; blank ends pagination.
+    next_page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextPageToken', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data_streams', _replace_nil_slices(self.data_streams, 1))
+
+
+DataStreamsPage.__annotations__['data_streams'] = tuple[DataStream, ...] | None
+DataStreamsPage.__dataclass_fields__['data_streams'].type = tuple[DataStream, ...] | None
+setattr(DataStreamsPage, '__module__', 'dex_connectors.google_analytics.models')

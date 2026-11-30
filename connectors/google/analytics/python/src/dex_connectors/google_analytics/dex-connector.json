@@ -4,9 +4,123 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-google-analytics",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_list_properties_step",
+      "kind": "query",
+      "operationId": "listProperties",
+      "inputType": "ListPropertiesInput",
+      "description": "List one page of GA4 properties under an Analytics account.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPropertiesInput selects one Analytics account and page.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric Analytics account ID from Admin.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 to 200; zero uses 50.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the prior page's opaque cursor; blank starts at the first page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_data_streams_step",
+      "kind": "query",
+      "operationId": "listDataStreams",
+      "inputType": "ListDataStreamsInput",
+      "description": "List one page of GA4 data streams for a property.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDataStreamsInput selects one property and stream page.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is 1 to 200; zero uses 50.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the prior page's opaque cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "propertyId": {
+            "description": "PropertyID is the numeric GA4 property ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "propertyId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_run_report_step",
       "kind": "query",

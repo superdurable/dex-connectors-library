@@ -2547,6 +2547,303 @@
       },
       "name": "listDataStreams-transportFailure",
       "operation": "listDataStreams"
+    },
+    {
+      "callId": "2dfb1c18-6f4e-5710-af23-1739efa1c676",
+      "exchanges": [
+        {
+          "body": "{\"properties\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1beta/properties",
+          "query": {
+            "filter": [
+              "parent:accounts/1234"
+            ],
+            "pageSize": [
+              "50"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "properties": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "1234",
+        "pageSize": 0,
+        "pageToken": ""
+      },
+      "name": "listProperties-empty-defaults",
+      "operation": "listProperties"
+    },
+    {
+      "callId": "f03dc843-ff83-55c2-b29e-0604c5061c4c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1beta/properties",
+          "query": {
+            "filter": [
+              "parent:accounts/1234"
+            ],
+            "pageSize": [
+              "50"
+            ],
+            "pageToken": [
+              "after +/中"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "properties": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "1234",
+        "pageSize": 0,
+        "pageToken": "after +/中"
+      },
+      "name": "listProperties-escaped-token",
+      "operation": "listProperties"
+    },
+    {
+      "callId": "ec9e93a3-bcbd-5323-a395-70a7c854645e",
+      "exchanges": [
+        {
+          "body": "{\"nextPageToken\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1beta/properties",
+          "query": {
+            "filter": [
+              "parent:accounts/1234"
+            ],
+            "pageSize": [
+              "50"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "properties": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "1234",
+        "pageSize": 0,
+        "pageToken": ""
+      },
+      "name": "listProperties-invalid-token-type",
+      "operation": "listProperties"
+    },
+    {
+      "callId": "8af308f7-3d3c-58c1-ab24-980306f9980f",
+      "exchanges": [
+        {
+          "body": "{\"dataStreams\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1beta/properties/123456789/dataStreams",
+          "query": {
+            "pageSize": [
+              "50"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "dataStreams": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 0,
+        "pageToken": "",
+        "propertyId": "123456789"
+      },
+      "name": "listDataStreams-empty-defaults",
+      "operation": "listDataStreams"
+    },
+    {
+      "callId": "1ff1daa8-d467-56f8-9c83-26fb0feebe69",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1beta/properties/123456789/dataStreams",
+          "query": {
+            "pageSize": [
+              "50"
+            ],
+            "pageToken": [
+              "after +/中"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "dataStreams": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 0,
+        "pageToken": "after +/中",
+        "propertyId": "123456789"
+      },
+      "name": "listDataStreams-escaped-token",
+      "operation": "listDataStreams"
+    },
+    {
+      "callId": "2163d61a-9ccd-565b-9ea7-f3ae3b9d8953",
+      "exchanges": [
+        {
+          "body": "{\"nextPageToken\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1beta/properties/123456789/dataStreams",
+          "query": {
+            "pageSize": [
+              "50"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-analytics-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dataStreams": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 0,
+        "pageToken": "",
+        "propertyId": "123456789"
+      },
+      "name": "listDataStreams-invalid-token-type",
+      "operation": "listDataStreams"
     }
   ],
   "schemaVersion": 1

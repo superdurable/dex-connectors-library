@@ -5,7 +5,63 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { RunReportInput, ReportPage, GetPropertyInput, Property, ListAudiencesInput, AudiencesPage } from './models.js';
+import type { ListPropertiesInput, PropertiesPage, ListDataStreamsInput, DataStreamsPage, RunReportInput, ReportPage, GetPropertyInput, Property, ListAudiencesInput, AudiencesPage } from './models.js';
+
+/** Configuration for the listProperties connector Step. */
+export interface ListPropertiesStepConfig<StepInput, OperationInput = ListPropertiesInput, OperationOutput = PropertiesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listProperties(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google returned a property page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Google rejected the property listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google returned malformed or oversized property JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Account ID or page input is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listProperties Step from a named connection. */
+export function newListPropertiesStep<StepInput, OperationInput = ListPropertiesInput, OperationOutput = PropertiesPage>(configuration: ListPropertiesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listProperties(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listDataStreams connector Step. */
+export interface ListDataStreamsStepConfig<StepInput, OperationInput = ListDataStreamsInput, OperationOutput = DataStreamsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listDataStreams(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google returned a data stream page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Google rejected the data stream listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google returned malformed or oversized data stream JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Property ID or page input is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listDataStreams Step from a named connection. */
+export function newListDataStreamsStep<StepInput, OperationInput = ListDataStreamsInput, OperationOutput = DataStreamsPage>(configuration: ListDataStreamsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listDataStreams(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the runReport connector Step. */
 export interface RunReportStepConfig<StepInput, OperationInput = RunReportInput, OperationOutput = ReportPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

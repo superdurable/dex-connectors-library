@@ -4,9 +4,9 @@
 import { SecretString, ReauthorizationRequiredError, resolveCredential, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type CredentialRefreshDriver, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oauthtoken';
 import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { GetPropertyDefinition, ListAudiencesDefinition, RunReportDefinition } from './generated/definitions.js';
+import { ListPropertiesDefinition, ListDataStreamsDefinition, GetPropertyDefinition, ListAudiencesDefinition, RunReportDefinition } from './generated/definitions.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
-import type { Audience, AudiencesPage, Config, Credentials, GetPropertyInput, ListAudiencesInput, Property, ReportPage, ReportRow, RunReportInput } from './generated/models.js';
+import type { ListPropertiesInput, PropertiesPage, ListDataStreamsInput, DataStreamsPage, DataStream, Audience, AudiencesPage, Config, Credentials, GetPropertyInput, ListAudiencesInput, Property, ReportPage, ReportRow, RunReportInput } from './generated/models.js';
 
 /** Injectable provider transport and OAuth refresh dependencies. */
 export interface Analytics4ClientOptions {
@@ -50,6 +50,8 @@ export class Analytics4Client {
 
   /** Bind the report Query. */ runReport(): RunReportOperation { return new RunReportOperation(this); }
   /** Bind the property Query. */ getProperty(): GetPropertyOperation { return new GetPropertyOperation(this); }
+  /** Bind the listProperties Query. */ listProperties(): ListPropertiesOperation { return new ListPropertiesOperation(this); }
+  /** Bind the listDataStreams Query. */ listDataStreams(): ListDataStreamsOperation { return new ListDataStreamsOperation(this); }
   /** Bind the audience Query. */ listAudiences(): ListAudiencesOperation { return new ListAudiencesOperation(this); }
 
   /** Send one bounded provider request for a Query. */
@@ -199,3 +201,71 @@ function failedExchange(error: NonNullable<Analytics4Exchange['error']>): Analyt
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function header(headers: ProviderResponse['headers'], name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
+
+/** Read a page of GA4 properties. */
+export class ListPropertiesOperation implements Query<ListPropertiesInput, PropertiesPage> {
+  /** Bind the provider client. */ constructor(private readonly client: Analytics4Client) {}
+  /** Return the generated Query definition. */ definition(): QueryDefinition { return ListPropertiesDefinition; }
+  /** Read a page of property metadata. */
+  async invoke(call: Call, input: ListPropertiesInput): Promise<QueryAttempt<PropertiesPage>> {
+    const operation = 'listProperties'; const empty: PropertiesPage = { properties: [] };
+    const requestedPageSize = input?.pageSize ?? 0;
+    const token = input?.pageToken ?? '';
+    if (!input || !validPropertyID(input.accountId) || !Number.isSafeInteger(requestedPageSize) || requestedPageSize < 0 || requestedPageSize > 200 || typeof token !== 'string' || Buffer.byteLength(token) > 4096 || /[\r\n]/.test(token))
+      return queryBranch(operation, 'defect', empty, 'VALIDATION', 'account or page input is invalid');
+    const pageSize = requestedPageSize || 50;
+    const query = new URLSearchParams({ filter: `parent:accounts/${input.accountId}`, pageSize: String(pageSize) });
+    if (token) query.set('pageToken', token);
+    const exchange = await this.client.request(call, 'admin', 'GET', `/v1beta/properties?${query}`);
+    const decision = classifyRead(operation, exchange, empty);
+    if (decision) return decision;
+    const document = parseJSON(exchange.body);
+    if (!isObject(document) || (document.properties != null && !Array.isArray(document.properties)))
+      return queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', 'Google returned invalid property list JSON');
+    const entries = (document.properties ?? []) as unknown[];
+    const nextPageToken = document.nextPageToken ?? '';
+    if (entries.length > pageSize || typeof nextPageToken !== 'string' || Buffer.byteLength(nextPageToken) > 4096)
+      return queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', 'Google returned invalid property list JSON');
+    const properties: Property[] = [];
+    for (const entry of entries) {
+      if (!isObject(entry) || typeof entry.name !== 'string' || !entry.name.startsWith('properties/') || typeof entry.displayName !== 'string' || !entry.displayName || (entry.timeZone != null && typeof entry.timeZone !== 'string') || (entry.currencyCode != null && typeof entry.currencyCode !== 'string'))
+        return queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', 'Google returned incomplete property metadata');
+      properties.push({ name: entry.name, displayName: entry.displayName, timeZone: (entry.timeZone as string | undefined) ?? '', currencyCode: (entry.currencyCode as string | undefined) ?? '' });
+    }
+    return newQueryBranch('listed', { properties, ...(nextPageToken ? { nextPageToken } : {}) });
+  }
+}
+
+/** Read a page of GA4 data streams. */
+export class ListDataStreamsOperation implements Query<ListDataStreamsInput, DataStreamsPage> {
+  /** Bind the provider client. */ constructor(private readonly client: Analytics4Client) {}
+  /** Return the generated Query definition. */ definition(): QueryDefinition { return ListDataStreamsDefinition; }
+  /** Read a page of stream metadata. */
+  async invoke(call: Call, input: ListDataStreamsInput): Promise<QueryAttempt<DataStreamsPage>> {
+    const operation = 'listDataStreams'; const empty: DataStreamsPage = { dataStreams: [] };
+    const requestedPageSize = input?.pageSize ?? 0;
+    const token = input?.pageToken ?? '';
+    if (!input || !validPropertyID(input.propertyId) || !Number.isSafeInteger(requestedPageSize) || requestedPageSize < 0 || requestedPageSize > 200 || typeof token !== 'string' || Buffer.byteLength(token) > 4096 || /[\r\n]/.test(token))
+      return queryBranch(operation, 'defect', empty, 'VALIDATION', 'property or page input is invalid');
+    const pageSize = requestedPageSize || 50;
+    const query = new URLSearchParams({ pageSize: String(pageSize) });
+    if (token) query.set('pageToken', token);
+    const exchange = await this.client.request(call, 'admin', 'GET', `/v1beta/properties/${input.propertyId}/dataStreams?${query}`);
+    const decision = classifyRead(operation, exchange, empty);
+    if (decision) return decision;
+    const document = parseJSON(exchange.body);
+    if (!isObject(document) || (document.dataStreams != null && !Array.isArray(document.dataStreams)))
+      return queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', 'Google returned invalid data stream JSON');
+    const entries = (document.dataStreams ?? []) as unknown[];
+    const nextPageToken = document.nextPageToken ?? '';
+    if (entries.length > pageSize || typeof nextPageToken !== 'string' || Buffer.byteLength(nextPageToken) > 4096)
+      return queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', 'Google returned invalid data stream JSON');
+    const dataStreams: DataStream[] = [];
+    for (const entry of entries) {
+      if (!isObject(entry) || typeof entry.name !== 'string' || !entry.name.startsWith(`properties/${input.propertyId}/dataStreams/`) || typeof entry.displayName !== 'string' || !entry.displayName || typeof entry.type !== 'string' || !entry.type)
+        return queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', 'Google returned incomplete stream metadata');
+      dataStreams.push({ name: entry.name, displayName: entry.displayName, type: entry.type });
+    }
+    return newQueryBranch('listed', { dataStreams, ...(nextPageToken ? { nextPageToken } : {}) });
+  }
+}
