@@ -181,43 +181,52 @@ class ListTicketStatusesOperation:
         finally:
             await response.aclose()
         try:
-            wire = json.loads(body)
-        except (UnicodeDecodeError, ValueError):
+            wire = json.loads(body.decode("utf-8", errors="replace"), object_hook=_provider_fields)
+            if not isinstance(wire, dict):
+                raise ValueError("invalid status envelope")
+            code = _signed_integer(wire.get("code"))
+            entries = wire.get("status")
+            if entries is not None and not isinstance(entries, list):
+                raise ValueError("invalid status list")
+            statuses = [_read_status(item, code == 1000) for item in entries or ()]
+            if code == 1000 and entries is None:
+                raise ValueError("missing status list")
+        except (ValueError, RecursionError):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        if (
-            not isinstance(wire, dict)
-            or not isinstance(wire.get("code"), int)
-            or isinstance(wire["code"], bool)
-        ):
-            return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        if wire["code"] != 1000:
-            kind = FailureKind.AUTHENTICATION if wire["code"] == 2059 else FailureKind.PROVIDER_REJECTION
+        if code != 1000:
+            kind = FailureKind.AUTHENTICATION if code == 2059 else FailureKind.PROVIDER_REJECTION
             return self._branch("providerRejected", kind)
-        values = wire.get("status")
-        if not isinstance(values, list):
-            return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        statuses: list[TicketStatus] = []
-        for item in values:
-            if not isinstance(item, dict):
-                return self._branch("invalidResponse", FailureKind.PROTOCOL)
-            identifier, name, english, enabled, color = (
-                item.get("status_id"),
-                item.get("name", ""),
-                item.get("en_name", ""),
-                item.get("enable"),
-                item.get("color", ""),
-            )
-            if (
-                not isinstance(identifier, int)
-                or isinstance(identifier, bool)
-                or identifier <= 0
-                or not isinstance(name, str)
-                or not name
-                or not isinstance(english, str)
-                or not english
-                or not isinstance(enabled, bool)
-                or not isinstance(color, str)
-            ):
-                return self._branch("invalidResponse", FailureKind.PROTOCOL)
-            statuses.append(TicketStatus(identifier, name, english, enabled, color))
         return QueryAttempt.branch_result("listed", ListTicketStatusesOutput(tuple(statuses)), Receipt())
+
+
+def _provider_fields(fields: dict[str, object]) -> dict[str, object]:
+    return {name.replace("ſ", "s").replace("K", "k").lower(): value for name, value in fields.items()}
+
+
+def _signed_integer(value: object) -> int:
+    if type(value) is not int or not -(1 << 63) <= value < (1 << 63):
+        raise ValueError("invalid Udesk integer")
+    return value
+
+
+def _text_field(value: object) -> str:
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("invalid Udesk text")
+    return value
+
+
+def _read_status(item: object, require_fields: bool) -> TicketStatus:
+    if item is None:
+        item = {}
+    if not isinstance(item, dict):
+        raise ValueError("invalid Udesk status object")
+    raw_id, enabled = item.get("status_id"), item.get("enable")
+    identifier = 0 if raw_id is None else _signed_integer(raw_id)
+    name, english, color = (_text_field(item.get(key)) for key in ("name", "en_name", "color"))
+    if enabled is not None and not isinstance(enabled, bool):
+        raise ValueError("invalid enable flag")
+    if require_fields and (identifier <= 0 or not name or not english or enabled is None):
+        raise ValueError("incomplete status")
+    return TicketStatus(identifier, name, english, bool(enabled), color)

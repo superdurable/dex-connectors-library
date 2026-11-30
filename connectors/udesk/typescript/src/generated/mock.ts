@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { ListTicketStatusesInput, TicketStatus, ListTicketStatusesOutput } from './models.js';
-import { ListTicketStatusesInputSchema, TicketStatusSchema, ListTicketStatusesOutputSchema } from './models.js';
+import { parseExactIntegerJSON, ListTicketStatusesInputSchema, TicketStatusSchema, ListTicketStatusesOutputSchema } from './models.js';
 import { ProviderID, ListTicketStatusesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -37,7 +37,7 @@ export function listTicketStatusesDefect(value: ListTicketStatusesOutput, failur
 export function listTicketStatusesRetry(failure: Failure, retryAfterMs = 0): Case<ListTicketStatusesOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario commonStatuses for listTicketStatuses. */
 export function listTicketStatusesCommonStatuses(): Case<ListTicketStatusesOutput> {
-  const value = ListTicketStatusesOutputSchema.parse({"statuses":[{"color":"#f30000","enabled":true,"englishName":"open","name":"开启","statusId":1},{"color":"#00b38a","enabled":true,"englishName":"resolved","name":"已解决","statusId":2}]});
+  const value = ListTicketStatusesOutputSchema.parse(parseExactIntegerJSON("{\"statuses\":[{\"color\":\"#f30000\",\"enabled\":true,\"englishName\":\"open\",\"name\":\"开启\",\"statusId\":1},{\"color\":\"#00b38a\",\"enabled\":true,\"englishName\":\"resolved\",\"name\":\"已解决\",\"statusId\":2}]}"));
   return branchCase("listed", value);
 }
 /** Default listTicketStatuses scenario. */

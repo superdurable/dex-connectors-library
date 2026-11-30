@@ -1,0 +1,42 @@
+{
+  "listTicketStatuses": {
+    "branches": [
+      {
+        "description": "Udesk returned zero or more ticket statuses.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Udesk rejected authentication or the query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Udesk returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or connection settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "udesk",
+      "operationId": "listTicketStatuses"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

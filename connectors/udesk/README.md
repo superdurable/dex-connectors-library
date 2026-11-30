@@ -11,3 +11,7 @@ Install `github.com/superdurable/dex-connectors-library/connectors/udesk/go@v0.1
 The [Python package](python/README.md) implements the same Query and includes
 a runnable [Flow and Worker](python/examples/list_ticket_statuses/README.md).
 Its Dex integration exercises a synthetic provider.
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) use the same `udesk` connection and support all three enabled-state selections. Their tests verify signed requests and service-unavailable retries through Dex and a loopback HTTP provider. Live Udesk authentication and ticket-status access remain unverified.
+
+The [TypeScript package](typescript/README.md) preserves 64-bit status IDs throughout the Flow. IDs within JavaScript’s safe integer range are numbers. Larger IDs retain their decimal JSON token in `statusId.rawJSON`.

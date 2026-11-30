@@ -11,7 +11,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { UdeskClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import { exactIntegerJSONCodec, newConnection, type Credentials } from '../../src/index.js';
 import { ConnectionName, UdeskListTicketStatusesFlow } from '../../examples/basic/flow.js';
 
 it('retries a provider 503 and persists the result through real Dex', async () => {
@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({code:1000,status:[{status_id:1,name:"Synthetic Status",en_name:"open",enable:true,color:"#f30000"}]}));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"code":1000,"status":[{"status_id":9223372036854775807,"name":"Synthetic Status","en_name":"open","enable":true,"color":"#f30000"}]}');
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -47,7 +47,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, {});
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({statuses:[{statusId:1,name:"Synthetic Status",englishName:"open",enabled:true,color:"#f30000"}]});
+    expect(result.singleOutput(exactIntegerJSONCodec())).toEqual({statuses:[{statusId:exactIntegerJSONCodec().decode({kind:"json",data:"9223372036854775807"}),name:"Synthetic Status",englishName:"open",enabled:true,color:"#f30000"}]});
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();
