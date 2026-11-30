@@ -1,0 +1,171 @@
+{
+  "deleteDocument": {
+    "branches": [
+      {
+        "description": "The document is absent, whether deleted now or already missing.",
+        "id": "absent",
+        "optional": false
+      },
+      {
+        "description": "The requested index does not exist.",
+        "id": "indexNotFound",
+        "optional": true
+      },
+      {
+        "description": "Elasticsearch conclusively rejected the deletion.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local document ID or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "elasticsearch",
+      "operationId": "deleteDocument"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getDocument": {
+    "branches": [
+      {
+        "description": "Elasticsearch returned the document source.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The document or index does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Elasticsearch conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Elasticsearch returned malformed or oversized document data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "elasticsearch",
+      "operationId": "getDocument"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "indexDocument": {
+    "branches": [
+      {
+        "description": "Elasticsearch stored the requested document at the stable ID.",
+        "id": "indexed",
+        "optional": false
+      },
+      {
+        "description": "Elasticsearch conclusively rejected the document replacement.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local document input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "elasticsearch",
+      "operationId": "indexDocument"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchDocuments": {
+    "branches": [
+      {
+        "description": "Elasticsearch returned a search page, possibly empty.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The requested index does not exist.",
+        "id": "indexNotFound",
+        "optional": true
+      },
+      {
+        "description": "Elasticsearch conclusively rejected the search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Elasticsearch returned malformed or oversized search data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "elasticsearch",
+      "operationId": "searchDocuments"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
