@@ -9,6 +9,8 @@ metadata:
   version: v0.1.0
 spec:
   languages:
+    rust: {version: v0.1.0, package: dex-connector-weimob, operations: [getStoreBasic], triggers: []}
+    java: {version: v0.1.0, package: io.superdurable:dex-connector-weimob, operations: [getStoreBasic], triggers: []}
     python: {version: v0.1.0, operations: [getStoreBasic], triggers: []}
     typescript: {version: v0.1.0, operations: [getStoreBasic], triggers: []}
   provider: weimob
