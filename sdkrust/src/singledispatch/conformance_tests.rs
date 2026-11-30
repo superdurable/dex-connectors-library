@@ -301,7 +301,13 @@ fn strict_dispatch_checkpoint_validates_only_the_current_call_in_a_map() {
         let decision = fence.decide();
         assert_eq!(decision.kind, expected);
         if has_provider_id {
-            assert_eq!(decision.marker.unwrap().provider_id, "123");
+            assert_eq!(
+                decision
+                    .marker
+                    .expect("recorded provider marker")
+                    .provider_id,
+                "123"
+            );
         }
     }
 }

@@ -345,6 +345,22 @@ Trigger inbox.
 `webhooktrigger::WebhookEndpoint` handles one complete HTTP request inside the host's own
 server. Requests relayed through Dex are verified with `relaysignature`.
 
+A polling source opens a binding cursor with `LoadedProject::poll_cursor_store` or a
+shared feed cursor with `LoadedProject::poll_feed_cursor_store`. Read the current position,
+record the page's events in the durable inbox, and pass the observed revision to
+`replace_poll_cursor`. The token and optional keyed snapshot commit together. A competing
+revision requires a fresh read. After an ambiguous write, the store reads back the exact
+document before reporting success.
+
+A full-listing source uses `pollingtrigger::diff_keyed_snapshot` to identify added, changed
+and removed items by key and content hash. A delta source uses `apply_keyed_snapshot_changes`
+to combine removals and upserts. Both return UTF-8 key order. A delta source can cap its
+snapshot by evicting the least recently seen items.
+
+Local Dex Web projects persist binding and feed heads under `poll-cursors/` and
+`poll-feeds/` beside `connections.json`. Rust Workers lock the local cursor while committing and lock the inbox directory
+while recording or consuming events. Hosted projects use the configured object store and its conditional writes.
+
 ## Scope of the first version
 
 Version 0.1.0 is not feature-equivalent to the Go, Python, and TypeScript SDKs. It differs as
@@ -358,9 +374,8 @@ follows:
 - There is no text generation (`textgen`) module.
 - There is no built-in S3 client. Hosted configuration takes an application-supplied
   `projectconfig::S3Client` through `load_from_environment_values`.
-- The polling feed toolkit is not ported. Its fetcher, poller, runner, snapshot, and poll-cursor
-  store are missing. The `pollingtrigger` module provides `new_trigger_credential_call` and
-  `PollSchedule`.
+- The `pollingtrigger` module provides `new_trigger_credential_call` and `PollSchedule`.
+  Provider fetch and poll scheduling loops still need a connector implementation.
 - A durable Trigger inbox document containing invalid UTF-8 or lone surrogate escapes is
   refused. Go reads such a document and replaces those characters with U+FFFD. No SDK writes
   such a document.
@@ -370,5 +385,5 @@ follows:
 ```sh
 cargo test
 dexcli dev -dex-port 19901 -web-port 19902 -open=false
-DEX_SERVER_ADDRESS=127.0.0.1:19901 cargo test --test dex_integration -- --ignored --test-threads 1
+DEX_SERVER_ADDRESS=127.0.0.1:19901 cargo test --test dex_integration --test trigger_dex_integration -- --ignored --test-threads 1
 ```

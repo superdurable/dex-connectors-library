@@ -11,6 +11,10 @@ use std::fmt;
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum ProjectConfigError {
+    /// A provider position exceeds the token, snapshot count or encoded document size limit.
+    PollCursorTooLarge,
+    /// A stored poll cursor has an unsupported schema, invalid state or missing revision.
+    PollCursorDocumentInvalid,
     /// A document, key, reference, or argument is invalid.
     Invalid(String),
     /// The requested project object or exact version does not exist.
@@ -78,6 +82,12 @@ impl fmt::Display for ProjectConfigError {
             | ProjectConfigError::RejectedCredentialNotRefreshed(message)
             | ProjectConfigError::RefreshFailed(message)
             | ProjectConfigError::ConnectionNotInFile(message) => formatter.write_str(message),
+            ProjectConfigError::PollCursorTooLarge => {
+                formatter.write_str("project poll cursor state exceeds its bound")
+            }
+            ProjectConfigError::PollCursorDocumentInvalid => {
+                formatter.write_str("project poll cursor document is invalid")
+            }
             ProjectConfigError::ObjectNotFound => formatter.write_str("project object not found"),
             ProjectConfigError::ConnectionNotSelected => {
                 formatter.write_str("project connection is not selected by this scope")

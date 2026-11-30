@@ -895,8 +895,6 @@ func TestPythonGenerateCheckDetectsModelDrift(t *testing.T) {
 	fixtureFiles := map[string][]byte{
 		filepath.Join(repository, "catalog.yaml"): []byte("directories: []\n"),
 		manifestPath: manifestContents,
-		filepath.Join(connectorDirectory, "go", "go.mod"):             []byte("module example.com/bitbucket\n\ngo 1.24\n"),
-		filepath.Join(connectorDirectory, "go", "models.go"):          []byte("package bitbucket\ntype ListRepositoriesInput struct{}\ntype RepositoryPage struct{}\ntype ListPullRequestsInput struct{}\ntype PullRequestPage struct{}\n"),
 		filepath.Join(packageDirectory, "__init__.py"):                []byte(""),
 		filepath.Join(connectorDirectory, "python", "pyproject.toml"): projectContents,
 	}
@@ -907,6 +905,9 @@ func TestPythonGenerateCheckDetectsModelDrift(t *testing.T) {
 		if err := os.WriteFile(path, contents, 0o644); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if err := os.CopyFS(filepath.Join(connectorDirectory, "go"), os.DirFS(filepath.Join(filepath.Dir(manifestSource), "go"))); err != nil {
+		t.Fatal(err)
 	}
 	if err := generate([]string{"--lang", "python", manifestPath}); err != nil {
 		t.Fatal(err)

@@ -131,9 +131,7 @@ fn flow_target_starts_once_per_event_and_marks_blank_ids_undeliverable() {
     };
     let context = TriggerContext::new();
     let event_id = format!("event-{suffix}");
-    target
-        .handle_trigger(&context, &event(&event_id, "hello"))
-        .expect("first delivery starts the Flow");
+    resume_recorded_poll_event(&context, Arc::clone(&target), &event(&event_id, "hello"));
     let result = client
         .wait_for_flow_with_timeout(&flow_id, Duration::from_secs(30))
         .expect("Flow completes");
@@ -160,4 +158,81 @@ fn flow_target_starts_once_per_event_and_marks_blank_ids_undeliverable() {
         .expect("worker thread joins")
         .expect("worker stops cleanly");
     cache.close().expect("cache closes");
+}
+
+fn resume_recorded_poll_event(
+    context: &TriggerContext,
+    target: Arc<dyn TriggerTarget<String>>,
+    event: &TriggerEvent<String>,
+) {
+    use dex_connectors_sdk::pollingtrigger::{KeyedSnapshotOptions, diff_keyed_snapshot};
+    use dex_connectors_sdk::projectconfig::{
+        load_dex_web_project,
+        poll_cursor::{KeyedSnapshotEntry, PollCursorState},
+        trigger_inbox::{TriggerInboxKey, new_durable_trigger_target},
+    };
+
+    let directory = tempfile::tempdir().expect("cursor project");
+    let path = directory.path().join("connections.json");
+    std::fs::write(
+        &path,
+        br#"{"schemaVersion":"connectors.dex.dev/local-connections/v1alpha1","connections":[]}"#,
+    )
+    .expect("connections");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))
+            .expect("permissions");
+    }
+    let key = TriggerInboxKey::new("sample", "main", "itemCreated", "items");
+    let listed = [KeyedSnapshotEntry {
+        key: event.id.clone(),
+        hash: "0123456789abcdef".into(),
+        ..Default::default()
+    }];
+    {
+        let project = load_dex_web_project(&path).expect("first project");
+        let cursor = project.poll_cursor_store(&key).expect("cursor");
+        let before = cursor.read_poll_cursor().expect("first position");
+        let mut diff = diff_keyed_snapshot(None, &listed, KeyedSnapshotOptions::default())
+            .expect("initial provider listing");
+        assert!(diff.added == listed);
+        let inbox = Arc::new(project.trigger_inbox(key.clone()).expect("first inbox"));
+        new_durable_trigger_target(inbox, Arc::clone(&target), None)
+            .prepare_trigger(context, event)
+            .expect("record before advancing position");
+        diff.next.entries[0].seen = 1;
+        cursor
+            .replace_poll_cursor(
+                &before.revision,
+                PollCursorState {
+                    token: "next-page".into(),
+                    commit_count: 1,
+                    snapshot: Some(diff.next),
+                    ..Default::default()
+                },
+            )
+            .expect("commit poll page");
+    }
+    let project = load_dex_web_project(&path).expect("reopened project");
+    let cursor = project.poll_cursor_store(&key).expect("reopened cursor");
+    let resumed = cursor
+        .read_poll_cursor()
+        .expect("resumed position")
+        .state
+        .expect("committed");
+    assert_eq!(resumed.token, "next-page");
+    let same_listing = diff_keyed_snapshot(resumed.snapshot.as_ref(), &listed, Default::default())
+        .expect("re-list after restart");
+    assert!(same_listing.added.is_empty());
+    assert!(same_listing.changed.is_empty());
+    assert!(same_listing.removed.is_empty());
+    assert_eq!(same_listing.next.entries[0].seen, 1);
+    let inbox = Arc::new(project.trigger_inbox(key).expect("reopened inbox"));
+    assert_eq!(inbox.pending().expect("pending").len(), 1);
+    new_durable_trigger_target(Arc::clone(&inbox), target, None)
+        .replay_trigger_deliveries(context)
+        .expect("replay into Dex");
+    assert!(inbox.pending().expect("after delivery").is_empty());
 }

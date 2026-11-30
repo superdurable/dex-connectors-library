@@ -75,7 +75,7 @@ pub(crate) fn is_valid_inbox_name(name: &str) -> bool {
         && !is_go_space(last)
 }
 
-fn is_inbox_identifier(value: &str, is_connector: bool) -> bool {
+pub(super) fn is_inbox_identifier(value: &str, is_connector: bool) -> bool {
     let bytes = value.as_bytes();
     (2..=63).contains(&bytes.len())
         && bytes[0].is_ascii_lowercase()
