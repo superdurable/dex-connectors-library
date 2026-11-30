@@ -414,6 +414,286 @@
       },
       "name": "listContracts-oversized",
       "operation": "listContracts"
+    },
+    {
+      "callId": "16581da6-4662-5c8a-9cc2-f5b15607d588",
+      "exchanges": [
+        {
+          "body": "{\"responseCode\":\"11990006\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/contract/list",
+          "query": {
+            "selectLimit": [
+              "10"
+            ],
+            "selectOffset": [
+              "5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Qys-Open-Accesstoken": [
+              "app-token"
+            ],
+            "X-Qys-Open-Nonce": [
+              "254775d7-3c7c-4e9d-9880-1d4c5fb3dbd0"
+            ],
+            "X-Qys-Open-Signature": [
+              "71f52f41b8708e7e901a018902fa355f"
+            ],
+            "X-Qys-Open-Timestamp": [
+              "1731510000000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": 5
+      },
+      "name": "listContracts-business-rate-limit",
+      "operation": "listContracts"
+    },
+    {
+      "callId": "056ca8ed-1d4c-5eeb-b2ba-94b81b9bfa7d",
+      "exchanges": [
+        {
+          "body": "{\"responseCode\":\"21990001\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/contract/list",
+          "query": {
+            "selectLimit": [
+              "10"
+            ],
+            "selectOffset": [
+              "5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Qys-Open-Accesstoken": [
+              "app-token"
+            ],
+            "X-Qys-Open-Nonce": [
+              "254775d7-3c7c-4e9d-9880-1d4c5fb3dbd0"
+            ],
+            "X-Qys-Open-Signature": [
+              "71f52f41b8708e7e901a018902fa355f"
+            ],
+            "X-Qys-Open-Timestamp": [
+              "1731510000000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": 5
+      },
+      "name": "listContracts-business-unavailable",
+      "operation": "listContracts"
+    },
+    {
+      "callId": "8a8b9f12-8c48-5d35-9c32-b9a8e4cf3b87",
+      "exchanges": [
+        {
+          "body": "{\"responseCode\":\"14990021\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/contract/list",
+          "query": {
+            "selectLimit": [
+              "10"
+            ],
+            "selectOffset": [
+              "5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Qys-Open-Accesstoken": [
+              "app-token"
+            ],
+            "X-Qys-Open-Nonce": [
+              "254775d7-3c7c-4e9d-9880-1d4c5fb3dbd0"
+            ],
+            "X-Qys-Open-Signature": [
+              "71f52f41b8708e7e901a018902fa355f"
+            ],
+            "X-Qys-Open-Timestamp": [
+              "1731510000000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "contracts": [],
+          "nextOffset": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": 5
+      },
+      "name": "listContracts-permission-denied",
+      "operation": "listContracts"
+    },
+    {
+      "callId": "66100450-1f2c-56c0-bda4-2ea8a059abc3",
+      "exchanges": [
+        {
+          "body": "{\"responseCode\":\"00000000\",\"result\":{\"list\":[],\"totalCount\":20}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/contract/list",
+          "query": {
+            "selectLimit": [
+              "10"
+            ],
+            "selectOffset": [
+              "5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Qys-Open-Accesstoken": [
+              "app-token"
+            ],
+            "X-Qys-Open-Nonce": [
+              "254775d7-3c7c-4e9d-9880-1d4c5fb3dbd0"
+            ],
+            "X-Qys-Open-Signature": [
+              "71f52f41b8708e7e901a018902fa355f"
+            ],
+            "X-Qys-Open-Timestamp": [
+              "1731510000000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contracts": [],
+          "nextOffset": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": 5
+      },
+      "name": "listContracts-empty-nonterminal-page",
+      "operation": "listContracts"
+    },
+    {
+      "callId": "c01af598-9cd2-5fe4-a918-b0dcfe4c8194",
+      "exchanges": [
+        {
+          "body": "{\"responseCode\":\"00000000\",\"result\":{\"list\":[{\"id\":\"9223372036854775807\",\"status\":\"COMPLETE\",\"title\":\"redacted\"}],\"totalCount\":6}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/contract/list",
+          "query": {
+            "selectLimit": [
+              "10"
+            ],
+            "selectOffset": [
+              "5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Qys-Open-Accesstoken": [
+              "app-token"
+            ],
+            "X-Qys-Open-Nonce": [
+              "254775d7-3c7c-4e9d-9880-1d4c5fb3dbd0"
+            ],
+            "X-Qys-Open-Signature": [
+              "71f52f41b8708e7e901a018902fa355f"
+            ],
+            "X-Qys-Open-Timestamp": [
+              "1731510000000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "contracts": [
+            {
+              "id": "9223372036854775807",
+              "status": "COMPLETE"
+            }
+          ],
+          "nextOffset": 0,
+          "totalCount": 6
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": 5
+      },
+      "name": "listContracts-terminal-quoted-id",
+      "operation": "listContracts"
     }
   ],
   "schemaVersion": 1
