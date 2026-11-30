@@ -964,6 +964,681 @@
       "name": "getDeviceDetails-oversize",
       "operation": "getDeviceDetails",
       "randomSeed": "SYNTHETIC_CONFORMANCE_TUYA_OVERSIZE"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"result\":{\"access_token\":\"sample-access-token\",\"expire_time\":7200}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/token",
+          "query": {
+            "grant_type": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "a6518a34ce3b5212183f1f3f98ce3853"
+            ],
+            "Sign": [
+              "F2D128B1E579B1C593D8F680A21E4232C377EAF7AF911CF2516EC62E7DF40D14"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":true,\"result\":{\"id\":\"device123\",\"name\":\"Scale\",\"online\":false,\"local_key\":\"DO-NOT-PERSIST\",\"status\":[{\"code\":\"private\",\"value\":\"not-metadata\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/devices/device123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access_token": [
+              "sample-access-token"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "efaf3fae5fff0a7edf8d83b2fa1949c5"
+            ],
+            "Sign": [
+              "A580AECECFFD414599855FD1FD807E6685D151BEDAB57AEB39565BF281DE70B9"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "category": "",
+          "createdAtUnix": 0,
+          "deviceId": "device123",
+          "name": "Scale",
+          "online": false,
+          "productId": "",
+          "updatedAtUnix": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "deviceId": "device123"
+      },
+      "name": "getDeviceDetails-offline",
+      "operation": "getDeviceDetails",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TUYA_OFFLINE"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"result\":{\"access_token\":\"sample-access-token\",\"expire_time\":7200}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/token",
+          "query": {
+            "grant_type": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "2e6d11e0eb80eea1dc2452860102c091"
+            ],
+            "Sign": [
+              "CD30ED9E3AB872CCE91CCED9CE76A40D536A2D1ED693B6B3067A6DF1BA4970C9"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/devices/device123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access_token": [
+              "sample-access-token"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "57ca8028c7fc4dbaabbc248edf7dac18"
+            ],
+            "Sign": [
+              "E1AFCCDE8D72C2F87DEFD1E471717E6881ED598CFF5B8556D6E36E0D51B2C35F"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "deviceId": "device123"
+      },
+      "name": "getDeviceDetails-device-rate-limit-delay",
+      "operation": "getDeviceDetails",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TUYA_DEVICE_RATE_LIMIT_DELAY"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"result\":{\"access_token\":\"sample-access-token\",\"expire_time\":7200}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/token",
+          "query": {
+            "grant_type": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "4db98998ebd39fd176eeccc5d2eeeb1d"
+            ],
+            "Sign": [
+              "7FCCE8D0CE328D2F9E19E6CC0ABCD861A352C14797F14A463FA5CC17ADE09AA1"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":false,\"code\":1000}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/devices/device123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access_token": [
+              "sample-access-token"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "1e7a57b8e3ca9baeb675fec5d9138043"
+            ],
+            "Sign": [
+              "B37BF037DD3A9C28217504B73074547B4261BF4982C4161D2BCB235BC5A54A73"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "category": "",
+          "createdAtUnix": 0,
+          "deviceId": "",
+          "name": "",
+          "online": false,
+          "productId": "",
+          "updatedAtUnix": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "deviceId": "device123"
+      },
+      "name": "getDeviceDetails-device-api-missing",
+      "operation": "getDeviceDetails",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TUYA_DEVICE_API_MISSING"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"result\":{\"access_token\":\"sample-access-token\",\"expire_time\":7200}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/token",
+          "query": {
+            "grant_type": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "2cd884524892cfa775762cd9447c4205"
+            ],
+            "Sign": [
+              "19E7A4BCA59BE78EA61258A16C838885DEDC9C21C785DACE7637E522556EB6CA"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/devices/device123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access_token": [
+              "sample-access-token"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "fac28ff25b965ff76332af9717780dc4"
+            ],
+            "Sign": [
+              "251BA285E7ED582AF439FD6F4D7A4A20F5368766FB02486B7D294CB73A655523"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "category": "",
+          "createdAtUnix": 0,
+          "deviceId": "",
+          "name": "",
+          "online": false,
+          "productId": "",
+          "updatedAtUnix": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "deviceId": "device123"
+      },
+      "name": "getDeviceDetails-device-unauthorized",
+      "operation": "getDeviceDetails",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TUYA_DEVICE_UNAUTHORIZED"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"result\":{\"access_token\":\"sample-access-token\",\"expire_time\":7200}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/token",
+          "query": {
+            "grant_type": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "7d37b89796336d03dc02a74f19ec284b"
+            ],
+            "Sign": [
+              "FF9D4286FEF38D25FF53105C89D7B9CB98B63E0E90AF187B1AF4623F6147D35C"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":false,\"code\":1106}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/devices/device123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access_token": [
+              "sample-access-token"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "296595bfb952be7176d4ab6c348548fe"
+            ],
+            "Sign": [
+              "7445CF131BD79AD7362B3BC058F97D669188BD260611B1C8039F928BE4BB70B3"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "category": "",
+          "createdAtUnix": 0,
+          "deviceId": "",
+          "name": "",
+          "online": false,
+          "productId": "",
+          "updatedAtUnix": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "deviceId": "device123"
+      },
+      "name": "getDeviceDetails-device-api-rejected",
+      "operation": "getDeviceDetails",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TUYA_DEVICE_API_REJECTED"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"result\":{\"access_token\":\"sample-access-token\",\"expire_time\":7200}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/token",
+          "query": {
+            "grant_type": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "667a6225dcad290049552a4046a2ffee"
+            ],
+            "Sign": [
+              "752D2303464F42A443A964C3FF80FF12DFEAEB170180370644290939321D5E73"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":true,\"result\":{\"id\":\"device123\",\"name\":\"Scale\",\"online\":true,\"create_time\":-1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/devices/device123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access_token": [
+              "sample-access-token"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "e4ff935ef6f5d59bd7921454b5f82b11"
+            ],
+            "Sign": [
+              "FBFFDEA86505A43DB77505BCBE71138D8F19B9AF493E779E50579AD2CB78BEAB"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "category": "",
+          "createdAtUnix": 0,
+          "deviceId": "",
+          "name": "",
+          "online": false,
+          "productId": "",
+          "updatedAtUnix": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "deviceId": "device123"
+      },
+      "name": "getDeviceDetails-device-negative-timestamp",
+      "operation": "getDeviceDetails",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TUYA_DEVICE_NEGATIVE_TIMESTAMP"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/token",
+          "query": {
+            "grant_type": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "ee9f1c2336793e49df90e19873eb339c"
+            ],
+            "Sign": [
+              "940720DF67133623E0076C0FC926ED804C0E5D8775FAE30F6C614734A80DAF58"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "category": "",
+          "createdAtUnix": 0,
+          "deviceId": "",
+          "name": "",
+          "online": false,
+          "productId": "",
+          "updatedAtUnix": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "deviceId": "device123"
+      },
+      "name": "getDeviceDetails-token-http-missing",
+      "operation": "getDeviceDetails",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TUYA_TOKEN_HTTP_MISSING"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"result\":{\"access_token\":\"sample-access-token\",\"expire_time\":0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/token",
+          "query": {
+            "grant_type": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Client_id": [
+              "sample-client-id"
+            ],
+            "Nonce": [
+              "60353e4babc584a64605322e3926c610"
+            ],
+            "Sign": [
+              "CC0BE30C4660854BAC8B2F2260E70AE52F8A49AD29150257C083F3F6B182E5E3"
+            ],
+            "Sign_method": [
+              "HMAC-SHA256"
+            ],
+            "T": [
+              "1767323045000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "category": "",
+          "createdAtUnix": 0,
+          "deviceId": "",
+          "name": "",
+          "online": false,
+          "productId": "",
+          "updatedAtUnix": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "deviceId": "device123"
+      },
+      "name": "getDeviceDetails-token-zero-expiry",
+      "operation": "getDeviceDetails",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TUYA_TOKEN_ZERO_EXPIRY"
     }
   ],
   "schemaVersion": 1

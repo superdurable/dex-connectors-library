@@ -112,8 +112,17 @@ export class GetDeviceDetailsOperation implements Query<GetDeviceDetailsInput, G
     }
     if (!isObject(deviceWire.result)) return branch('invalidResponse', 'PROTOCOL');
     const data = deviceWire.result;
-    if (data.id !== input.deviceId || typeof data.name !== 'string' || !data.name || typeof data.online !== 'boolean' || !Number.isSafeInteger(data.create_time) || (data.create_time as number) < 0 || !Number.isSafeInteger(data.update_time) || (data.update_time as number) < 0) return branch('invalidResponse', 'PROTOCOL');
-    return newQueryBranch('found', { deviceId: input.deviceId, name: data.name, online: data.online, category: typeof data.category === 'string' ? data.category : '', productId: typeof data.product_id === 'string' ? data.product_id : '', createdAtUnix: data.create_time as number, updatedAtUnix: data.update_time as number });
+    const createdAtUnix = data.create_time ?? 0;
+    const updatedAtUnix = data.update_time ?? 0;
+    const category = data.category ?? '';
+    const productId = data.product_id ?? '';
+    if (data.id !== input.deviceId || typeof data.name !== 'string' || !data.name ||
+        typeof data.online !== 'boolean' || typeof category !== 'string' || typeof productId !== 'string' ||
+        typeof createdAtUnix !== 'number' || !Number.isSafeInteger(createdAtUnix) || createdAtUnix < 0 ||
+        typeof updatedAtUnix !== 'number' || !Number.isSafeInteger(updatedAtUnix) || updatedAtUnix < 0) {
+      return branch('invalidResponse', 'PROTOCOL');
+    }
+    return newQueryBranch('found', { deviceId: input.deviceId, name: data.name, online: data.online, category, productId, createdAtUnix, updatedAtUnix });
   }
 }
 

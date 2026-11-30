@@ -1,0 +1,47 @@
+{
+  "getDeviceDetails": {
+    "branches": [
+      {
+        "description": "Tuya returned the device's safe metadata.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Tuya reported the device does not exist or is inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Tuya rejected token acquisition, signature, permission, or device access.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Tuya returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "tuya",
+      "operationId": "getDeviceDetails"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

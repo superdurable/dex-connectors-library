@@ -22,6 +22,12 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
     if (request.url?.startsWith('/v1.0/token')) { response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ success: true, result: { access_token: 'integration-token', expire_time: 7200 } })); return; }
+    if (request.url === '/v1.0/devices/offline') {
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
+        success: true, result: { id: 'offline', name: 'Offline scale', online: false, local_key: 'must-not-persist' },
+      }));
+      return;
+    }
     response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ success: true, result: { id: 'device123', name: 'Scale', online: true, category: 'qt', product_id: 'product42', create_time: 1560827137, update_time: 1589764585, local_key: 'must-not-persist' } }));
   });
   server.listen(0, '127.0.0.1');
@@ -46,6 +52,12 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     expect(result.status, result.errorMessage).toBe('completed');
     expect(result.singleOutput()).toEqual({ deviceId: 'device123', name: 'Scale', online: true, category: 'qt', productId: 'product42', createdAtUnix: 1560827137, updatedAtUnix: 1589764585 });
     expect(attempts).toBe(3);
+    const offlineFlowId = `tuya-offline-${randomUUID()}`;
+    await client.startFlow(flow, offlineFlowId, { deviceId: 'offline' });
+    const offline = await client.waitForFlow(offlineFlowId, 60_000);
+    expect(offline.status, offline.errorMessage).toBe('completed');
+    expect(offline.singleOutput()).toEqual({ deviceId: 'offline', name: 'Offline scale', online: false, category: '', productId: '', createdAtUnix: 0, updatedAtUnix: 0 });
+    expect(attempts).toBe(5);
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });
