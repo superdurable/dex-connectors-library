@@ -2,11 +2,7 @@
 
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/spotify/go@v0.25.0`.
 
-The Python port is `dex-connector-spotify==0.2.0`. Its generated
-`new_project_connection` binds the same `listPlaylistTracks` Query and Spotify
-OAuth refresh contract. See the [Python package](python/README.md) and
-[runnable Flow](python/examples/playlist_tracks/README.md). The Python package
-release version is independent of the Go module version.
+The Python package supports all twelve Spotify Queries through the same named OAuth connection. The catalog example reads tracks, artists, albums, and playlists. The playlist tracks example preserves the track order and pagination of an owned or collaborative playlist. [Python package and runnable examples](python/README.md)
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/spotify`.
 

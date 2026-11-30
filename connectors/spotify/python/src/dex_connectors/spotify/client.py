@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Spotify playlist HTTP client and Go-compatible Query classification."""
+"""Bind Spotify catalog and playlist Queries to a shared OAuth transport."""
 
 import ipaddress
 import json
@@ -14,6 +14,7 @@ from dex_connectors.sdk import (
     CredentialProvider,
     Failure,
     FailureKind,
+    Query,
     QueryAttempt,
     QueryDefinition,
     Receipt,
@@ -27,6 +28,8 @@ from dex_connectors.sdk.providerhttp import (
     send_traced,
 )
 
+from . import catalog, models
+from ._generated import definitions
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import (
@@ -40,9 +43,22 @@ from ._generated.definitions import (
     PROVIDER_REJECTED,
 )
 from ._generated.timestamps import parse_go_datetime
-from .models import ListPlaylistTracksInput, PlaylistAlbum, PlaylistArtist, PlaylistTrack, PlaylistTrackPage
-
-_SPOTIFY_ID = re.compile(r"[A-Za-z0-9]{22}\Z")
+from ._metadata import (
+    _SPOTIFY_ID,
+    _album,
+    _array,
+    _artist,
+    _boolean,
+    _external_url,
+    _field_boolean,
+    _field_integer,
+    _field_string,
+    _metadata,
+    _object,
+    _spotify_uri,
+    _string,
+)
+from .models import ListPlaylistTracksInput, PlaylistTrack, PlaylistTrackPage
 
 
 def _encode_query(values: dict[str, str]) -> str:
@@ -70,7 +86,7 @@ def _is_loopback(host: str | None) -> bool:
 
 
 class Client:
-    """Send bounded playlist requests with a call-time Spotify credential source.
+    """Send bounded Spotify catalog and playlist requests with a call-time credential source.
 
     The client takes ownership of an injected HTTP client and closes it in
     ``aclose``. The generated project connection shares this transport with
@@ -115,6 +131,175 @@ class Client:
         """Return the playlist Query bound to this client."""
         return ListPlaylistTracksOperation(self)
 
+    def get_track(self) -> Query[models.GetTrackInput, models.TrackSummary]:
+        """Bind the getTrack Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.GET_TRACK_DEFINITION,
+            definitions.FOUND,
+            models.TrackSummary,
+            "track",
+            catalog._get_track,
+            catalog._track,
+        )
+
+    def search_tracks(self) -> Query[models.SearchTracksInput, models.TrackSummaryPage]:
+        """Bind the searchTracks Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.SEARCH_TRACKS_DEFINITION,
+            definitions.LISTED,
+            models.TrackSummaryPage,
+            "trackPage",
+            catalog._search_tracks,
+            catalog._track_page,
+        )
+
+    def get_artist(self) -> Query[models.GetArtistInput, models.ArtistSummary]:
+        """Bind the getArtist Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.GET_ARTIST_DEFINITION,
+            definitions.FOUND,
+            models.ArtistSummary,
+            "artist",
+            catalog._get_artist,
+            catalog._artist,
+        )
+
+    def search_artists(self) -> Query[models.SearchArtistsInput, models.ArtistSummaryPage]:
+        """Bind the searchArtists Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.SEARCH_ARTISTS_DEFINITION,
+            definitions.LISTED,
+            models.ArtistSummaryPage,
+            "artistPage",
+            catalog._search_artists,
+            catalog._artist_page,
+        )
+
+    def get_album(self) -> Query[models.GetAlbumInput, models.AlbumSummary]:
+        """Bind the getAlbum Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.GET_ALBUM_DEFINITION,
+            definitions.FOUND,
+            models.AlbumSummary,
+            "album",
+            catalog._get_album,
+            catalog._album,
+        )
+
+    def search_albums(self) -> Query[models.SearchAlbumsInput, models.AlbumSummaryPage]:
+        """Bind the searchAlbums Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.SEARCH_ALBUMS_DEFINITION,
+            definitions.LISTED,
+            models.AlbumSummaryPage,
+            "albumPage",
+            catalog._search_albums,
+            catalog._album_page,
+        )
+
+    def get_playlist(self) -> Query[models.GetPlaylistInput, models.PlaylistSummary]:
+        """Bind the getPlaylist Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.GET_PLAYLIST_DEFINITION,
+            definitions.FOUND,
+            models.PlaylistSummary,
+            "playlist",
+            catalog._get_playlist,
+            catalog._playlist,
+        )
+
+    def search_playlists(self) -> Query[models.SearchPlaylistsInput, models.PlaylistSummaryPage]:
+        """Bind the searchPlaylists Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.SEARCH_PLAYLISTS_DEFINITION,
+            definitions.LISTED,
+            models.PlaylistSummaryPage,
+            "playlistPage",
+            catalog._search_playlists,
+            catalog._playlist_page,
+        )
+
+    def list_artist_albums(self) -> Query[models.ListArtistAlbumsInput, models.AlbumSummaryPage]:
+        """Bind the listArtistAlbums Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.LIST_ARTIST_ALBUMS_DEFINITION,
+            definitions.LISTED,
+            models.AlbumSummaryPage,
+            "albumPage",
+            catalog._artist_albums,
+            catalog._album_page,
+        )
+
+    def list_album_tracks(self) -> Query[models.ListAlbumTracksInput, models.AlbumTrackPage]:
+        """Bind the listAlbumTracks Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.LIST_ALBUM_TRACKS_DEFINITION,
+            definitions.LISTED,
+            models.AlbumTrackPage,
+            "trackPage",
+            catalog._album_tracks,
+            catalog._album_track_page,
+        )
+
+    def list_user_playlists(self) -> Query[models.ListUserPlaylistsInput, models.PlaylistSummaryPage]:
+        """Bind the listUserPlaylists Spotify catalog Query to this client."""
+        return catalog._CatalogQuery(
+            self._read,
+            definitions.LIST_USER_PLAYLISTS_DEFINITION,
+            definitions.LISTED,
+            models.PlaylistSummaryPage,
+            "playlistPage",
+            catalog._user_playlists,
+            catalog._playlist_page,
+        )
+
+    async def _read(self, call: Call, path: str, query: dict[str, str]) -> tuple[int, httpx.Headers, bytes]:
+        try:
+            credentials = await self.credentials.resolve(call)
+            if not isinstance(credentials, Credentials) or not credentials.access_token.reveal():
+                raise ValueError("missing Spotify access token")
+        except Exception as error:
+            raise catalog._AuthorizationUnavailable from error
+        target = self.endpoint + path
+        if query:
+            target += "?" + _encode_query(query)
+        for attempt in range(2):
+            request = self.http_client.build_request(
+                "GET",
+                target,
+                headers={
+                    "Accept": "application/json",
+                    "Authorization": f"Bearer {credentials.access_token.reveal()}",
+                    "User-Agent": "superdurable-dex-spotify-connector/0.1",
+                },
+                timeout=self.config.timeout_seconds,
+            )
+            response, _ = await send_traced(self.http_client, request)
+            body = await read_bounded_body(response, self.config.max_response_bytes)
+            if (
+                response.status_code == 401
+                and attempt == 0
+                and hasattr(self.credentials, "resolve_after_rejection")
+            ):
+                try:
+                    credentials = await self.credentials.resolve_after_rejection(call)
+                    if credentials.access_token.reveal():
+                        continue
+                except Exception:
+                    pass
+            return response.status_code, response.headers, body
+        raise AssertionError("Spotify request did not return a response")
+
     async def aclose(self) -> None:
         """Close the provider and OAuth transport after Worker shutdown."""
         await self.http_client.aclose()
@@ -138,54 +323,25 @@ class ListPlaylistTracksOperation:
             playlist_id, market, limit, offset = _validate_input(input)
         except ValueError as error:
             return _branch(DEFECT, FailureKind.VALIDATION, str(error))
-        try:
-            credentials = await self.client.credentials.resolve(call)
-            if not isinstance(credentials, Credentials) or not credentials.access_token.reveal():
-                raise ValueError("missing access token")
-        except Exception:
-            return _branch(
-                DEFECT, FailureKind.AUTHENTICATION, "Spotify authorization is unavailable or revoked"
-            )
         query_values = {"limit": str(limit), "offset": str(offset)}
         if market:
             query_values["market"] = market
-        target = f"{self.client.endpoint}/playlists/{playlist_id}/items?{_encode_query(query_values)}"
-        for request_attempt in range(2):
-            try:
-                request = self.client.http_client.build_request(
-                    "GET",
-                    target,
-                    headers={
-                        "Accept": "application/json",
-                        "Authorization": f"Bearer {credentials.access_token.reveal()}",
-                        "User-Agent": "superdurable-dex-spotify-connector/0.1",
-                    },
-                    timeout=self.client.config.timeout_seconds,
-                )
-                response, _ = await send_traced(self.client.http_client, request)
-                status = response.status_code
-                headers = response.headers
-                body = await read_bounded_body(response, self.client.config.max_response_bytes)
-            except BodyTooLargeError:
-                return _branch(
-                    INVALID_RESPONSE,
-                    FailureKind.RESPONSE_TOO_LARGE,
-                    "Spotify playlist response exceeds the configured size limit",
-                )
-            except (ProviderTransportError, httpx.HTTPError, ValueError):
-                return QueryAttempt.retry(_failure(FailureKind.AVAILABILITY, "Spotify is unavailable"))
-            if (
-                status == 401
-                and request_attempt == 0
-                and hasattr(self.client.credentials, "resolve_after_rejection")
-            ):
-                try:
-                    credentials = await self.client.credentials.resolve_after_rejection(call)
-                    if credentials.access_token.reveal():
-                        continue
-                except Exception:
-                    pass
-            break
+        try:
+            status, headers, body = await self.client._read(
+                call, f"/playlists/{playlist_id}/items", query_values
+            )
+        except catalog._AuthorizationUnavailable:
+            return _branch(
+                DEFECT, FailureKind.AUTHENTICATION, "Spotify authorization is unavailable or revoked"
+            )
+        except BodyTooLargeError:
+            return _branch(
+                INVALID_RESPONSE,
+                FailureKind.RESPONSE_TOO_LARGE,
+                "Spotify playlist response exceeds the configured size limit",
+            )
+        except (ProviderTransportError, httpx.HTTPError, ValueError):
+            return QueryAttempt.retry(_failure(FailureKind.AVAILABILITY, "Spotify is unavailable"))
         if status == 429:
             delay = _retry_after(headers)
             return QueryAttempt.retry(
@@ -237,121 +393,6 @@ def _validate_input(input: ListPlaylistTracksInput) -> tuple[str, str, int, int]
 
 def _retry_after(headers: httpx.Headers) -> float:
     return parse_retry_after(headers.get("Retry-After", ""), datetime.now(UTC)) or 60.0
-
-
-def _object(value: object) -> dict[str, object]:
-    if not isinstance(value, dict):
-        raise ValueError("expected object")
-    return value
-
-
-def _string(value: object) -> str:
-    if not isinstance(value, str):
-        raise ValueError("expected string")
-    return value
-
-
-def _integer(value: object) -> int:
-    if type(value) is not int or not -(2**63) <= value <= 2**63 - 1:
-        raise ValueError("expected integer")
-    return value
-
-
-def _boolean(value: object) -> bool:
-    if type(value) is not bool:
-        raise ValueError("expected boolean")
-    return value
-
-
-def _field_string(value: dict[str, object], key: str) -> str:
-    item = value.get(key, "")
-    return "" if item is None else _string(item)
-
-
-def _field_integer(value: dict[str, object], key: str) -> int:
-    item = value.get(key, 0)
-    return 0 if item is None else _integer(item)
-
-
-def _field_boolean(value: dict[str, object], key: str) -> bool:
-    item = value.get(key, False)
-    return False if item is None else _boolean(item)
-
-
-def _array(value: object) -> list[object]:
-    if not isinstance(value, list):
-        raise ValueError("expected array")
-    return value
-
-
-def _metadata(value: str, required: bool = False) -> str:
-    if required and not value:
-        raise ValueError("missing metadata")
-    if len(value.encode()) > 4096 or any(
-        ord(character) < 32 or 127 <= ord(character) < 160 for character in value
-    ):
-        raise ValueError("invalid metadata")
-    return value
-
-
-def _spotify_uri(value: str) -> str:
-    if value and (not value.startswith("spotify:") or len(value.encode()) > 2048):
-        raise ValueError("invalid Spotify URI")
-    return _metadata(value)
-
-
-def _spotify_url(value: str) -> str:
-    if not value:
-        return value
-    parsed = urlsplit(value)
-    if (
-        len(value.encode()) > 2048
-        or parsed.scheme != "https"
-        or (parsed.hostname or "").lower() != "open.spotify.com"
-        or parsed.username is not None
-    ):
-        raise ValueError("invalid Spotify URL")
-    return value
-
-
-def _external_url(provider: dict[str, object]) -> str:
-    external = provider.get("external_urls")
-    if external is None:
-        return ""
-    return _spotify_url(_field_string(_object(external), "spotify"))
-
-
-def _artist(provider: object) -> PlaylistArtist:
-    value = _object(provider)
-    artist_id = _field_string(value, "id")
-    if artist_id and not _SPOTIFY_ID.fullmatch(artist_id):
-        raise ValueError("invalid Spotify artist ID")
-    return PlaylistArtist(
-        artist_id,
-        _spotify_uri(_field_string(value, "uri")),
-        _external_url(value),
-        _metadata(_field_string(value, "name"), True),
-    )
-
-
-def _album(provider: object) -> PlaylistAlbum:
-    value = _object(provider)
-    album_id = _field_string(value, "id")
-    if album_id and not _SPOTIFY_ID.fullmatch(album_id):
-        raise ValueError("invalid Spotify album ID")
-    artists = tuple(_artist(artist) for artist in _array(value.get("artists")))
-    precision = _field_string(value, "release_date_precision")
-    if precision and precision not in ("year", "month", "day"):
-        raise ValueError("invalid Spotify release date precision")
-    return PlaylistAlbum(
-        album_id,
-        _spotify_uri(_field_string(value, "uri")),
-        _external_url(value),
-        _metadata(_field_string(value, "name"), True),
-        _metadata(_field_string(value, "release_date")),
-        precision,
-        artists,
-    )
 
 
 def _track(provider: object, item: dict[str, object], position: int) -> PlaylistTrack:
