@@ -42,6 +42,7 @@ from ._generated.definitions import GET_USER_DETAIL_DEFINITION as GET_USER_DETAI
 from ._generated.definitions import GET_USER_DETAIL_OPERATION_ID as GET_USER_DETAIL_OPERATION_ID
 from ._generated.definitions import INVALID_RESPONSE as INVALID_RESPONSE
 from ._generated.definitions import PROVIDER_REJECTED as PROVIDER_REJECTED
+from ._provider_response import decode_provider_response
 from .models import GetUserDetailInput, UserDetail
 
 _DEFAULT_TIMEOUT_SECONDS = 15
@@ -77,12 +78,6 @@ def _valid_user_id(value: str) -> bool:
     return bool(value) and len(value.encode()) <= 64 and all(
         character in "abcdefghijklmnopqrstuvwxyz0123456789-_." for character in value
     )
-
-
-def _wire_field(document: dict[str, Any], name: str) -> Any:
-    if name in document:
-        return document[name]
-    return next((value for key, value in document.items() if key.casefold() == name.casefold()), None)
 
 
 def _failure(kind: FailureKind, message: str) -> Failure:
@@ -187,11 +182,9 @@ class Client:
             if reply.error or reply.status != 200:
                 return reply
             try:
-                wire = json.loads(reply.body)
-                if not isinstance(wire, dict):
-                    raise ValueError("token response is not an object")
-                token = _wire_field(wire, "access_token")
-                expires_in = _wire_field(wire, "expires_in")
+                wire = decode_provider_response(reply.body, "token")
+                token = wire.get("access_token")
+                expires_in = wire.get("expires_in")
                 if (
                     not isinstance(token, str) or not token
                     or any(character in token for character in " \t\r\n")
@@ -276,24 +269,22 @@ class GetUserDetailOperation:
         if classified is not None:
             return classified
         try:
-            wire = json.loads(user_reply.body)
-            if not isinstance(wire, dict):
-                raise ValueError("user response is not an object")
+            wire = decode_provider_response(user_reply.body, "envelope")
         except (ValueError, UnicodeDecodeError):
             return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Easemob returned invalid user JSON")
-        entities = _wire_field(wire, "entities")
-        count = _wire_field(wire, "count")
+        entities = wire.get("entities")
+        count = wire.get("count")
         if type(count) is not int or count != 1 or not isinstance(entities, list) or len(entities) != 1:
             return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Easemob returned an invalid user count")
         entity = entities[0]
         if not isinstance(entity, dict):
             return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Easemob returned invalid user JSON")
-        user_id = _wire_field(entity, "username")
-        user_uuid = _wire_field(entity, "uuid")
-        created = _wire_field(entity, "created")
-        modified = _wire_field(entity, "modified")
-        activated = _wire_field(entity, "activated")
-        nickname = _wire_field(entity, "nickname")
+        user_id = entity.get("username")
+        user_uuid = entity.get("uuid")
+        created = entity.get("created")
+        modified = entity.get("modified")
+        activated = entity.get("activated")
+        nickname = entity.get("nickname")
         if nickname is None:
             nickname = ""
         if not (

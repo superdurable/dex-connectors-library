@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetUserDetailInput, UserDetail } from './models.js';
-import { GetUserDetailInputSchema, UserDetailSchema } from './models.js';
+import { parseExactIntegerJSON, GetUserDetailInputSchema, UserDetailSchema } from './models.js';
 import { ProviderID, GetUserDetailDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -35,7 +35,7 @@ export function getUserDetailDefect(value: UserDetail, failure?: Failure): Case<
 export function getUserDetailRetry(failure: Failure, retryAfterMs = 0): Case<UserDetail> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getUserDetail. */
 export function getUserDetailFoundDefault(): Case<UserDetail> {
-  const value = UserDetailSchema.parse({"activated":true,"createdAtMilliseconds":1542795196504,"modifiedAtMilliseconds":1542795196504,"nickname":"Sample User","userId":"user1","userUuid":"0ffe2d80-0000-0000-8d66-279e3e1c214b"});
+  const value = UserDetailSchema.parse(parseExactIntegerJSON("{\"activated\":true,\"createdAtMilliseconds\":1542795196504,\"modifiedAtMilliseconds\":1542795196504,\"nickname\":\"Sample User\",\"userId\":\"user1\",\"userUuid\":\"0ffe2d80-0000-0000-8d66-279e3e1c214b\"}"));
   return branchCase("found", value);
 }
 /** Default getUserDetail scenario. */

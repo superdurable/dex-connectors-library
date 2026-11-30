@@ -867,6 +867,430 @@
       },
       "name": "getUserDetail-invalid-input",
       "operation": "getUserDetail"
+    },
+    {
+      "callId": "213e4667-62ed-5bf8-baf7-77df8022a3a9",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"token-one\",\"expires_in\":3600}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/demo/chat/token",
+          "requestBody": {
+            "client_id": "client-id",
+            "client_secret": "client-secret",
+            "grant_type": "client_credentials"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"count\":\"1\",\"count\":1,\"entities\":[{\"uuid\":\"uuid-test\",\"created\":1542795196504,\"modified\":1542795196504,\"username\":\"user1\",\"activated\":true,\"nickname\":\"Sample User\",\"push_token\":\"PRIVATE-PUSH-TOKEN\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/demo/chat/users/user1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer token-one"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activated": false,
+          "createdAtMilliseconds": 0,
+          "modifiedAtMilliseconds": 0,
+          "nickname": "",
+          "userId": "",
+          "userUuid": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "userId": "user1"
+      },
+      "name": "getUserDetail-duplicate-count-type",
+      "operation": "getUserDetail"
+    },
+    {
+      "callId": "213e4667-62ed-5bf8-baf7-77df8022a3a9",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"token-one\",\"expires_in\":3600}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/demo/chat/token",
+          "requestBody": {
+            "client_id": "client-id",
+            "client_secret": "client-secret",
+            "grant_type": "client_credentials"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"count\":0,\"Count\":1,\"entities\":[{\"uuid\":\"uuid-test\",\"created\":9007199254740993,\"modified\":9223372036854775807,\"username\":\"user1\",\"activated\":true,\"nickname\":\"Sample User\",\"push_token\":\"PRIVATE-PUSH-TOKEN\"}],\"ENTITIES\":[{\"nickname\":null,\"activated\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/demo/chat/users/user1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer token-one"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "activated": false,
+          "createdAtMilliseconds": 9007199254740993,
+          "modifiedAtMilliseconds": 9223372036854775807,
+          "nickname": "Sample User",
+          "userId": "user1",
+          "userUuid": "uuid-test"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "userId": "user1"
+      },
+      "name": "getUserDetail-duplicate-user-merge",
+      "operation": "getUserDetail"
+    },
+    {
+      "callId": "213e4667-62ed-5bf8-baf7-77df8022a3a9",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"token-one\",\"expires_in\":3600}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/demo/chat/token",
+          "requestBody": {
+            "client_id": "client-id",
+            "client_secret": "client-secret",
+            "grant_type": "client_credentials"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"count\":1,\"entities\":[{\"uuid\":\"uuid-test\",\"created\":1.0,\"modified\":1542795196504,\"username\":\"user1\",\"activated\":true,\"nickname\":\"Sample User\",\"push_token\":\"PRIVATE-PUSH-TOKEN\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/demo/chat/users/user1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer token-one"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activated": false,
+          "createdAtMilliseconds": 0,
+          "modifiedAtMilliseconds": 0,
+          "nickname": "",
+          "userId": "",
+          "userUuid": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "userId": "user1"
+      },
+      "name": "getUserDetail-fractional-created",
+      "operation": "getUserDetail"
+    },
+    {
+      "callId": "213e4667-62ed-5bf8-baf7-77df8022a3a9",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"token-one\",\"expires_in\":3600}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/demo/chat/token",
+          "requestBody": {
+            "client_id": "client-id",
+            "client_secret": "client-secret",
+            "grant_type": "client_credentials"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"count\":1,\"entities\":[{\"uuid\":\"uuid-test\",\"created\":1542795196504,\"modified\":9223372036854775808,\"username\":\"user1\",\"activated\":true,\"nickname\":\"Sample User\",\"push_token\":\"PRIVATE-PUSH-TOKEN\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/demo/chat/users/user1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer token-one"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activated": false,
+          "createdAtMilliseconds": 0,
+          "modifiedAtMilliseconds": 0,
+          "nickname": "",
+          "userId": "",
+          "userUuid": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "userId": "user1"
+      },
+      "name": "getUserDetail-overflow-modified",
+      "operation": "getUserDetail"
+    },
+    {
+      "callId": "213e4667-62ed-5bf8-baf7-77df8022a3a9",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"token-one\",\"expires_in\":3600}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/demo/chat/token",
+          "requestBody": {
+            "client_id": "client-id",
+            "client_secret": "client-secret",
+            "grant_type": "client_credentials"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"count\":1,\"entities\":[{\"uuid\":\"uuid-test\",\"created\":1542795196504,\"modified\":1542795196504,\"username\":\"user1\",\"activated\":true,\"nickname\":42,\"push_token\":\"PRIVATE-PUSH-TOKEN\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/demo/chat/users/user1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer token-one"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activated": false,
+          "createdAtMilliseconds": 0,
+          "modifiedAtMilliseconds": 0,
+          "nickname": "",
+          "userId": "",
+          "userUuid": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "userId": "user1"
+      },
+      "name": "getUserDetail-invalid-nickname",
+      "operation": "getUserDetail"
+    },
+    {
+      "callId": "213e4667-62ed-5bf8-baf7-77df8022a3a9",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":12,\"access_token\":\"token-one\",\"expires_in\":3600}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/demo/chat/token",
+          "requestBody": {
+            "client_id": "client-id",
+            "client_secret": "client-secret",
+            "grant_type": "client_credentials"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activated": false,
+          "createdAtMilliseconds": 0,
+          "modifiedAtMilliseconds": 0,
+          "nickname": "",
+          "userId": "",
+          "userUuid": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "userId": "user1"
+      },
+      "name": "getUserDetail-token-duplicate-wrong-type",
+      "operation": "getUserDetail"
+    },
+    {
+      "callId": "213e4667-62ed-5bf8-baf7-77df8022a3a9",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"token-one\",\"expires_in\":60.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/demo/chat/token",
+          "requestBody": {
+            "client_id": "client-id",
+            "client_secret": "client-secret",
+            "grant_type": "client_credentials"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activated": false,
+          "createdAtMilliseconds": 0,
+          "modifiedAtMilliseconds": 0,
+          "nickname": "",
+          "userId": "",
+          "userUuid": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "userId": "user1"
+      },
+      "name": "getUserDetail-token-fractional-lifetime",
+      "operation": "getUserDetail"
     }
   ],
   "schemaVersion": 1

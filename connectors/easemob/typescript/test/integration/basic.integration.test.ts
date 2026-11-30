@@ -11,7 +11,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { EasemobClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import { newConnection, exactIntegerJSONCodec, parseExactIntegerJSON, type UserDetail, type Credentials } from '../../src/index.js';
 import { ConnectionName, EasemobInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries a provider 503 and persists the result through real Dex', async () => {
@@ -22,7 +22,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
     if (attempts === 2) { response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ access_token: 'test-token', expires_in: 3600 })); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ count: 1, entities: [{ uuid: 'uuid-test', created: 1542795196504, modified: 1542795196504, username: 'user1', activated: true, nickname: 'Sample User' }] }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"count":1,"entities":[{"uuid":"uuid-test","created":9007199254740993,"modified":9223372036854775807,"username":"user1","activated":true,"nickname":"Sample User"}]}');
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -44,7 +44,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, { userId: 'user1' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ userId: 'user1', userUuid: 'uuid-test', createdAtMilliseconds: 1542795196504, modifiedAtMilliseconds: 1542795196504, activated: true, nickname: 'Sample User' });
+    expect(result.singleOutput(exactIntegerJSONCodec<UserDetail>())).toEqual({ userId: 'user1', userUuid: 'uuid-test', createdAtMilliseconds: parseExactIntegerJSON('9007199254740993'), modifiedAtMilliseconds: parseExactIntegerJSON('9223372036854775807'), activated: true, nickname: 'Sample User' });
     expect(attempts).toBe(3);
   } finally {
     await client.close(); await worker.close(); cache.close();
