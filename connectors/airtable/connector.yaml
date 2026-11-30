@@ -13,7 +13,7 @@ spec:
     java:
       version: v0.1.0
       operations: [listRecords, getRecord, upsertRecords, deleteRecord, updateRecords, createRecord]
-      triggers: []
+      triggers: [recordChanged]
     rust:
       version: v0.1.0
       operations: [listRecords, getRecord, upsertRecords, deleteRecord, updateRecords, createRecord]

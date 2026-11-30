@@ -546,6 +546,16 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "defineRecordChangedTriggerBinding",
+      "kind": "trigger",
+      "triggerName": "recordChanged",
+      "fields": {
+        "connectionName": "connectionName",
+        "bindingName": "bindingName",
+        "configurationUI": "configurationUI"
+      }
     }
   ]
 }

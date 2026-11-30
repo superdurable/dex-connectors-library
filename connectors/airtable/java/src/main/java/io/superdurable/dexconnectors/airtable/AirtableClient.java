@@ -23,6 +23,9 @@ public final class AirtableClient {
   private final ProviderHttpTransport transport;
   private final long byteLimit;
   private final String origin;
+  final int pollPageSize;
+  final Duration pollInterval;
+  final AirtablePollQuota pollQuota = new AirtablePollQuota();
   private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(25);
 
   /** Bind the default provider endpoint and resolve credentials for each read. */
@@ -40,6 +43,18 @@ public final class AirtableClient {
       CredentialProvider<AirtableCredentials> credentials,
       ProviderHttpTransport transport,
       long maxResponseBytes) {
+    this(baseUrl, credentials, transport, maxResponseBytes, Duration.ofSeconds(30), 100);
+  }
+
+  private AirtableClient(
+      String baseUrl,
+      CredentialProvider<AirtableCredentials> credentials,
+      ProviderHttpTransport transport,
+      long maxResponseBytes,
+      Duration pollInterval,
+      int pollPageSize) {
+    this.pollInterval = pollInterval;
+    this.pollPageSize = pollPageSize;
     this.origin =
         ProviderHttp.validateBaseUrl(baseUrl.isEmpty() ? DEFAULT_ORIGIN : baseUrl)
             .replaceAll("/+$", "");
@@ -68,6 +83,8 @@ public final class AirtableClient {
     if (!"airtable".equals(selected.getProvider()))
       throw new IllegalArgumentException("Airtable connection provider differs");
     String baseUrl = DEFAULT_ORIGIN;
+    Duration interval = Duration.ofSeconds(30);
+    int pageSize = 100;
     long limit = 4194304;
     Iterator<Map.Entry<String, JsonNode>> fields = selected.getConfiguration().fields();
     while (fields.hasNext()) {
@@ -89,6 +106,11 @@ public final class AirtableClient {
                   && value.longValue() < 1000000000L))
             throw new IllegalArgumentException("Invalid Airtable polling setting");
 
+          if (value.longValue() != 0) {
+            if (field.getKey().equals("pollInterval"))
+              interval = Duration.ofNanos(value.longValue());
+            else pageSize = value.intValue();
+          }
           break;
         case "maxResponseBytes":
           if (!value.isIntegralNumber() || !value.canConvertToLong())
@@ -120,7 +142,9 @@ public final class AirtableClient {
                     ? AddressPolicy.PRIVATE_NETWORK_HTTP
                     : AddressPolicy.PUBLIC_HTTPS)
             : transport,
-        limit);
+        limit,
+        interval,
+        pageSize);
   }
 
   /** Read one record by base, table, and record ID. */

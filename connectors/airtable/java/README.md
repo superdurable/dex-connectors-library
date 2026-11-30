@@ -31,3 +31,9 @@ Start the [upsert Worker](examples/io/superdurable/dexconnectors/airtable/Upsert
 ## Append one record
 
 Start the [creation Worker](examples/io/superdurable/dexconnectors/airtable/CreateRecordFlow.java) with `./gradlew airtableWorker`. Start `JavaAirtableCreateRecord` with `baseId`, `tableIdOrName`, and a `fields` object on the write connection. The Flow completes with the created record. A lost response may lead to a duplicate. The connector reads back a checkpointed record ID before resending, and selects `uncertain` if it cannot confirm creation after reaching the send cap.
+
+## Start a Flow when a record changes
+
+The [record change Worker](examples/io/superdurable/dexconnectors/airtable/RecordChangedFlow.java) polls the table selected for the `intake-record-changed` binding on the `airtable` connection. In Dex Web, choose a base, table, and Last modified time field with **Include time** enabled. The connection needs access to the base and the `schema.bases:read` and `data.records:read` scopes. Start the Worker with `./gradlew airtableWorker --args=record-changed`.
+
+The first poll records a baseline. Each subsequent change starts a Flow with the record, its modification time in UTC, and an indicator that its creation time is within one second. The project runner persists the cursor and pending deliveries. A restarted Worker can resume an open page or read a renamed field from the schema using its stable ID.

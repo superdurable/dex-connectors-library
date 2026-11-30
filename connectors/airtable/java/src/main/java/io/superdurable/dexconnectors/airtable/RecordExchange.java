@@ -147,6 +147,12 @@ final class RecordExchange {
             "Airtable rejected the record request",
             Duration.ZERO,
             status);
+      if ("recordChanged".equals(call.getOperation().getOperationId())) {
+        JsonNode pollResponse = AirtableClient.JSON.readTree(body);
+        if (pollResponse == null || containsCredential(pollResponse, token))
+          return branch(
+              "invalidResponse", FailureKind.PROTOCOL, "Invalid Airtable poll response", receipt);
+      }
       return new RecordExchange(body, receipt, "", null, "", Duration.ZERO, status);
     } catch (BodyTooLargeException oversized) {
       return branch(
@@ -165,6 +171,16 @@ final class RecordExchange {
           error instanceof ProviderTransportException
               && ((ProviderTransportException) error).isProvablyNotSent());
     }
+  }
+
+  private static boolean containsCredential(JsonNode value, String token) {
+    if (value.isTextual()) return value.textValue().contains(token);
+    if (value.isObject()) {
+      java.util.Iterator<String> names = value.fieldNames();
+      while (names.hasNext()) if (names.next().contains(token)) return true;
+    }
+    for (JsonNode child : value) if (containsCredential(child, token)) return true;
+    return false;
   }
 
   static String escapeSegment(String value) {

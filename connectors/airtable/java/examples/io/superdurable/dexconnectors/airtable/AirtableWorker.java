@@ -16,6 +16,24 @@ public final class AirtableWorker {
   public static void main(String[] args) throws Exception {
     String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
     try (HostedProjectStorage storage = HostedProjectStorage.open(System.getenv())) {
+      if (args.length == 1 && "record-changed".equals(args[0])) {
+        io.superdurable.dexconnectors.sdk.trigger.TriggerContext context =
+            new io.superdurable.dexconnectors.sdk.trigger.TriggerContext();
+        Thread shutdown =
+            new Thread(context.getCancellation()::cancel, "airtable-record-change-shutdown");
+        Runtime.getRuntime().addShutdownHook(shutdown);
+        try {
+          RecordChangedFlow.serve(
+              storage.load(), context, Files.createTempDirectory("airtable-record-change"));
+        } finally {
+          try {
+            Runtime.getRuntime().removeShutdownHook(shutdown);
+          } catch (IllegalStateException exiting) {
+            context.getCancellation().cancel();
+          }
+        }
+        return;
+      }
       serve(AirtableClient.fromProject(storage.load(), "airtable"), address);
     }
   }
