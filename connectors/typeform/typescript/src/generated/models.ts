@@ -384,6 +384,37 @@ export interface Webhook {
   /** UpdatedAt is when the webhook last changed, in UTC. */
   "updatedAt"?: string | undefined;
 }
+/** ListWebhooksInput identifies a form whose webhooks should be listed. */
+export interface ListWebhooksInput {
+  /** FormID is the form ID from its Typeform URL. */
+  "formId": string;
+}
+/** WebhookList contains the form's webhooks without their signing secrets. */
+export interface WebhookList {
+  /** Webhooks contains the stored webhooks. */
+  "webhooks": Array<Webhook> | null;
+}
+/** GetWebhookInput identifies one form webhook by its tag. */
+export interface GetWebhookInput {
+  /** FormID is the form ID from its Typeform URL. */
+  "formId": string;
+  /** Tag identifies the webhook within the form. */
+  "tag": string;
+}
+/** DeleteWebhookInput identifies one form webhook to remove. */
+export interface DeleteWebhookInput {
+  /** FormID is the form ID from its Typeform URL. */
+  "formId": string;
+  /** Tag identifies the webhook within the form. */
+  "tag": string;
+}
+/** DeletedWebhook identifies a webhook removed or already absent. */
+export interface DeletedWebhook {
+  /** FormID is the form ID from its Typeform URL. */
+  "formId": string;
+  /** Tag identifies the webhook within the form. */
+  "tag": string;
+}
 
 /** Runtime validator for ListFormsInput. */
 export const ListFormsInputSchema = z.strictObject({
@@ -561,3 +592,31 @@ export const WebhookSchema = z.strictObject({
   "createdAt": GoTimeJSONSchema.optional(),
   "updatedAt": GoTimeJSONSchema.optional(),
 }) satisfies z.ZodType<Webhook>;
+
+/** Runtime validator for ListWebhooksInput. */
+export const ListWebhooksInputSchema = z.strictObject({
+  "formId": z.string(),
+}) satisfies z.ZodType<ListWebhooksInput>;
+
+/** Runtime validator for WebhookList. */
+export const WebhookListSchema = z.strictObject({
+  "webhooks": z.array(WebhookSchema).nullable(),
+}) satisfies z.ZodType<WebhookList>;
+
+/** Runtime validator for GetWebhookInput. */
+export const GetWebhookInputSchema = z.strictObject({
+  "formId": z.string(),
+  "tag": z.string(),
+}) satisfies z.ZodType<GetWebhookInput>;
+
+/** Runtime validator for DeleteWebhookInput. */
+export const DeleteWebhookInputSchema = z.strictObject({
+  "formId": z.string(),
+  "tag": z.string(),
+}) satisfies z.ZodType<DeleteWebhookInput>;
+
+/** Runtime validator for DeletedWebhook. */
+export const DeletedWebhookSchema = z.strictObject({
+  "formId": z.string(),
+  "tag": z.string(),
+}) satisfies z.ZodType<DeletedWebhook>;

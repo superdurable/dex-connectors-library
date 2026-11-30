@@ -6,10 +6,9 @@ import { runMutation, RetryError, SecretString, type Call, type Mutation } from 
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 import { TypeformClient } from '../src/client.js';
-import { GetFormInputSchema, ListFormsInputSchema, ListResponsesInputSchema, UpsertWebhookInputSchema, type UpsertWebhookInput } from '../src/generated/models.js';
+import { DeleteWebhookInputSchema, GetWebhookInputSchema, ListWebhooksInputSchema, GetFormInputSchema, ListFormsInputSchema, ListResponsesInputSchema, UpsertWebhookInputSchema, type UpsertWebhookInput } from '../src/generated/models.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/typeform/scenarios.json', import.meta.url))
-  .filter(scenario => ['listForms', 'getForm', 'listResponses', 'upsertWebhook'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/typeform/scenarios.json', import.meta.url));
 const connection = { provider: 'typeform', name: 'forms' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeTypeform));
 function productionMutation<Input, Output>(operation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
@@ -23,5 +22,8 @@ async function invokeTypeform(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'getForm') return client.getForm().invoke(call, GetFormInputSchema.parse(scenario.input));
   if (scenario.operation === 'listResponses') return client.listResponses().invoke(call, ListResponsesInputSchema.parse(scenario.input));
   if (scenario.operation === 'upsertWebhook') return productionMutation(client.upsertWebhook(), call, UpsertWebhookInputSchema.parse(scenario.input) as UpsertWebhookInput, scenario.idempotencyKey!);
+  if (scenario.operation === 'listWebhooks') return client.listWebhooks().invoke(call, ListWebhooksInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getWebhook') return client.getWebhook().invoke(call, GetWebhookInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteWebhook') return productionMutation(client.deleteWebhook(), call, DeleteWebhookInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown operation ${scenario.operation}`);
 }

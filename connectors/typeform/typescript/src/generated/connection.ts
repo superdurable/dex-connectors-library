@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListFormsInput, FormPage, GetFormInput, Form, ListResponsesInput, ResponsePage, UpsertWebhookInput, Webhook } from './models.js';
+import type { ListFormsInput, FormPage, GetFormInput, Form, ListResponsesInput, ResponsePage, UpsertWebhookInput, Webhook, ListWebhooksInput, WebhookList, GetWebhookInput, DeleteWebhookInput, DeletedWebhook } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -17,6 +17,12 @@ export interface Operations {
   listResponses(): Query<ListResponsesInput, ResponsePage>;
   /** Invoke upsertWebhook through this connection. */
   upsertWebhook(): Mutation<UpsertWebhookInput, Webhook>;
+  /** Invoke listWebhooks through this connection. */
+  listWebhooks(): Query<ListWebhooksInput, WebhookList>;
+  /** Invoke getWebhook through this connection. */
+  getWebhook(): Query<GetWebhookInput, Webhook>;
+  /** Invoke deleteWebhook through this connection. */
+  deleteWebhook(): Mutation<DeleteWebhookInput, DeletedWebhook>;
 }
 
 /** Named connector connection kept outside Flow state. */

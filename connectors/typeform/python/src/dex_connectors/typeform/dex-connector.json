@@ -264,6 +264,168 @@
       }
     },
     {
+      "name": "new_list_webhooks_step",
+      "kind": "query",
+      "operationId": "listWebhooks",
+      "inputType": "ListWebhooksInput",
+      "description": "List a form's webhooks without exposing their signing secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListWebhooksInput identifies a form whose webhooks should be listed.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the form ID from its Typeform URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_webhook_step",
+      "kind": "query",
+      "operationId": "getWebhook",
+      "inputType": "GetWebhookInput",
+      "description": "Read one form webhook by tag without exposing its signing secret.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetWebhookInput identifies one form webhook by its tag.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the form ID from its Typeform URL.",
+            "type": "string"
+          },
+          "tag": {
+            "description": "Tag identifies the webhook within the form.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formId",
+          "tag"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_webhook_step",
+      "kind": "mutation",
+      "operationId": "deleteWebhook",
+      "inputType": "DeleteWebhookInput",
+      "description": "Delete a form webhook by tag; an already absent webhook is considered deleted.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteWebhookInput identifies one form webhook to remove.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the form ID from its Typeform URL.",
+            "type": "string"
+          },
+          "tag": {
+            "description": "Tag identifies the webhook within the form.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formId",
+          "tag"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "define_response_submitted_trigger_binding",
       "kind": "trigger",
       "triggerName": "responseSubmitted",

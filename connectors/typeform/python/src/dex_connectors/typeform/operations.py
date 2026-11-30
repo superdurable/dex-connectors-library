@@ -33,6 +33,8 @@ from ._generated import definitions as definitions
 from ._generated.connection import is_credential_material_error
 from .client import Client, Credentials, _IncompleteErrorBody
 from .models import (
+    DeletedWebhook,
+    DeleteWebhookInput,
     Form,
     FormAnswer,
     FormAnswerChoice,
@@ -47,11 +49,14 @@ from .models import (
     FormSummary,
     FormVariable,
     GetFormInput,
+    GetWebhookInput,
     ListFormsInput,
     ListResponsesInput,
+    ListWebhooksInput,
     ResponsePage,
     UpsertWebhookInput,
     Webhook,
+    WebhookList,
 )
 
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
@@ -376,6 +381,16 @@ class _Operation:
         try:
             response, response_body = await self.client.request(token, method, path, query, body)
         except BodyTooLargeError:
+            if method == "DELETE":
+                return None, _attempt(
+                    operation,
+                    True,
+                    "retry",
+                    empty,
+                    call,
+                    FailureKind.TRANSPORT,
+                    "Typeform delete response was incomplete",
+                )
             if is_idempotent_write:
                 return None, _attempt(
                     operation, mutation, "retry", empty, call, FailureKind.PROTOCOL, _UNSETTLED_PUT
@@ -404,6 +419,54 @@ class _Operation:
                 call,
                 FailureKind.LOCAL_DEFECT,
                 "Typeform request could not be built",
+            )
+        if method == "DELETE":
+            status = response.status_code
+            if status == 204 and not response_body:
+                return b"", None
+            if status in (429, 503):
+                delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+                return None, _attempt(
+                    operation,
+                    True,
+                    "retry",
+                    empty,
+                    call,
+                    FailureKind.AVAILABILITY,
+                    "Typeform temporarily refused the delete",
+                    retry_seconds=delay,
+                )
+            if status in (400, 401, 403, 404, 411, 413, 414, 415, 422) and not isinstance(
+                response_body, _IncompleteErrorBody
+            ):
+                try:
+                    error_body = json.loads(response_body)
+                except (UnicodeDecodeError, ValueError):
+                    error_body = None
+                if isinstance(error_body, dict) and len(error_body) == 1:
+                    key, code = next(iter(error_body.items()))
+                    if key.lower() == "code" and isinstance(code, str) and code:
+                        if status == 404 and code == "NOT_EXISTING_ID":
+                            return b"", None
+                        return None, _attempt(
+                            operation,
+                            True,
+                            "providerRejected",
+                            empty,
+                            call,
+                            FailureKind.PROVIDER_REJECTION,
+                            "Typeform rejected the webhook delete",
+                            True,
+                            object_id,
+                        )
+            return None, _attempt(
+                operation,
+                True,
+                "retry",
+                empty,
+                call,
+                FailureKind.AVAILABILITY,
+                "Typeform webhook delete outcome is unknown",
             )
         if not 200 <= response.status_code < 300:
             branch, kind, message, delay = _classify_status(
@@ -882,34 +945,166 @@ class UpsertWebhookOperation(_Operation):
             return result
         try:
             assert body is not None
-            data = _parse_body(body)
-            webhook_id = _string(data.get("id"))
-            form_id, tag, url = (
-                _string(data.get("form_id")),
-                _string(data.get("tag")),
-                _string(data.get("url")),
-            )
-            enabled = _boolean(data.get("enabled"))
+            webhook = _decode_webhook(_parse_body(body))
             if (
-                not webhook_id
-                or form_id != input.form_id
-                or tag != input.tag
-                or not url
-                or enabled == input.disabled
+                webhook.form_id != input.form_id
+                or webhook.tag != input.tag
+                or webhook.is_enabled == input.disabled
             ):
                 raise ValueError(_MALFORMED)
-            events = _object(data.get("event_types") or {})
-            webhook = Webhook(
-                id=webhook_id,
-                form_id=form_id,
-                tag=tag,
-                url=url,
-                is_enabled=enabled,
-                event_types=tuple(sorted(key for key, active in events.items() if _boolean(active))),
-                created_at=_timestamp(data.get("created_at")),
-                updated_at=_timestamp(data.get("updated_at")),
-            )
         except (ValueError, TypeError, AttributeError):
             # A malformed 2xx leaves the webhook state unconfirmed; repeating the PUT is harmless.
             return _attempt(operation, True, "retry", empty, call, FailureKind.PROTOCOL, _UNSETTLED_PUT)
         return MutationAttempt.branch_result("upserted", webhook, self.client.receipt(call, webhook.id))
+
+
+def _decode_webhook(value: Any) -> Webhook:
+    data = _object(value)
+    webhook_id, form_id, tag, url = (_string(data.get(key)) for key in ("id", "form_id", "tag", "url"))
+    if not all((webhook_id, form_id, tag, url)):
+        raise ValueError(_MALFORMED)
+    subscriptions = data.get("event_types")
+    events = {} if subscriptions is None else _object(subscriptions)
+    return Webhook(
+        id=webhook_id,
+        form_id=form_id,
+        tag=tag,
+        url=url,
+        is_enabled=_boolean(data.get("enabled")),
+        event_types=tuple(sorted(key for key, active in events.items() if _boolean(active))),
+        created_at=_timestamp(data.get("created_at")),
+        updated_at=_timestamp(data.get("updated_at")),
+    )
+
+
+class ListWebhooksOperation(_Operation):
+    """List a form’s webhook registrations."""
+
+    def definition(self) -> Any:
+        """Return the generated listWebhooks definition."""
+        return definitions.LIST_WEBHOOKS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListWebhooksInput) -> QueryAttempt[WebhookList]:
+        """List a form’s webhook registrations."""
+        operation, empty = "listWebhooks", WebhookList()
+        if not isinstance(input.form_id, str) or not _ID.fullmatch(input.form_id):
+            return _attempt(
+                operation, False, "defect", empty, call, FailureKind.VALIDATION, "invalid webhook identity"
+            )
+        body, result = await self._exchange(
+            call, operation, False, empty, "GET", f"/forms/{input.form_id}/webhooks", object_id=input.form_id
+        )
+        if result is not None:
+            return result
+        assert body is not None
+        try:
+            items = _parse_body(body).get("items")
+            if not isinstance(items, list):
+                raise ValueError(_MALFORMED)
+            hooks = tuple(_decode_webhook(item) for item in items)
+            if any(hook.form_id != input.form_id for hook in hooks):
+                raise ValueError(_MALFORMED)
+            return QueryAttempt.branch_result(
+                "listed", WebhookList(hooks), self.client.receipt(call, input.form_id)
+            )
+        except (ValueError, TypeError, AttributeError):
+            return _attempt(
+                operation,
+                False,
+                "invalidResponse",
+                empty,
+                call,
+                FailureKind.PROTOCOL,
+                _MALFORMED,
+                True,
+                input.form_id,
+            )
+
+
+class GetWebhookOperation(_Operation):
+    """Read a form webhook by tag."""
+
+    def definition(self) -> Any:
+        """Return the generated getWebhook definition."""
+        return definitions.GET_WEBHOOK_DEFINITION
+
+    async def invoke(self, call: Call, input: GetWebhookInput) -> QueryAttempt[Webhook]:
+        """Read a form webhook by tag."""
+        operation, empty = "getWebhook", Webhook()
+        if (
+            not isinstance(input.form_id, str)
+            or not _ID.fullmatch(input.form_id)
+            or not isinstance(input.tag, str)
+            or not _TAG.fullmatch(input.tag)
+        ):
+            return _attempt(
+                operation, False, "defect", empty, call, FailureKind.VALIDATION, "invalid webhook identity"
+            )
+        body, result = await self._exchange(
+            call,
+            operation,
+            False,
+            empty,
+            "GET",
+            f"/forms/{input.form_id}/webhooks/{input.tag}",
+            object_id=input.form_id,
+        )
+        if result is not None:
+            return result
+        assert body is not None
+        try:
+            hook = _decode_webhook(_parse_body(body))
+            if hook.form_id != input.form_id or hook.tag != input.tag:
+                raise ValueError(_MALFORMED)
+            return QueryAttempt.branch_result("found", hook, self.client.receipt(call, hook.id))
+        except (ValueError, TypeError, AttributeError):
+            return _attempt(
+                operation,
+                False,
+                "invalidResponse",
+                empty,
+                call,
+                FailureKind.PROTOCOL,
+                _MALFORMED,
+                True,
+                input.form_id,
+            )
+
+
+class DeleteWebhookOperation(_Operation):
+    """Remove a form webhook by tag."""
+
+    def definition(self) -> Any:
+        """Return the generated deleteWebhook definition."""
+        return definitions.DELETE_WEBHOOK_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteWebhookInput) -> IdempotencyKey:
+        """Record the Call ID for this idempotent delete."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteWebhookInput) -> MutationAttempt[DeletedWebhook]:
+        """Remove a form webhook by tag."""
+        operation, empty = "deleteWebhook", DeletedWebhook()
+        if (
+            not isinstance(input.form_id, str)
+            or not _ID.fullmatch(input.form_id)
+            or not isinstance(input.tag, str)
+            or not _TAG.fullmatch(input.tag)
+        ):
+            return _attempt(
+                operation, True, "defect", empty, call, FailureKind.VALIDATION, "invalid webhook identity"
+            )
+        body, result = await self._exchange(
+            call,
+            operation,
+            True,
+            empty,
+            "DELETE",
+            f"/forms/{input.form_id}/webhooks/{input.tag}",
+            object_id=input.tag,
+        )
+        if result is not None:
+            return result
+        return MutationAttempt.branch_result(
+            "deleted", DeletedWebhook(input.form_id, input.tag), self.client.receipt(call, input.tag)
+        )

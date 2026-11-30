@@ -5,10 +5,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Registry, Worker, openBlobCache, type BlobCache, type Flow } from '@superdurable/dex';
-import type { ListFormsInput } from '@superdurable/connector-typeform';
 
 /** Run the Typeform Flow Worker until the host aborts. */
-export async function runListFormsWorker(flow: Flow<ListFormsInput>, signal: AbortSignal): Promise<void> {
+export async function runListFormsWorker<Input>(flow: Flow<Input>, signal: AbortSignal): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), 'dex-typeform-list-worker-'));
   let cache: BlobCache | undefined;
   let worker: Worker | undefined;

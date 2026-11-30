@@ -445,6 +445,67 @@ Webhook.__dataclass_fields__['event_types'].type = tuple[str, ...] | None
 setattr(Webhook, '__module__', 'dex_connectors.typeform.models')
 
 
+# ListWebhooksInput identifies a form whose webhooks should be listed.
+@dataclass(frozen=True, slots=True)
+class ListWebhooksInput:
+    # FormID is the form ID from its Typeform URL.
+    form_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'formId'})
+
+
+setattr(ListWebhooksInput, '__module__', 'dex_connectors.typeform.models')
+
+
+# WebhookList contains the form's webhooks without their signing secrets.
+@dataclass(frozen=True, slots=True)
+class WebhookList:
+    # Webhooks contains the stored webhooks.
+    webhooks: tuple[Webhook, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'webhooks', _replace_nil_slices(self.webhooks, 1))
+
+
+WebhookList.__annotations__['webhooks'] = tuple[Webhook, ...] | None
+WebhookList.__dataclass_fields__['webhooks'].type = tuple[Webhook, ...] | None
+setattr(WebhookList, '__module__', 'dex_connectors.typeform.models')
+
+
+# GetWebhookInput identifies one form webhook by its tag.
+@dataclass(frozen=True, slots=True)
+class GetWebhookInput:
+    # FormID is the form ID from its Typeform URL.
+    form_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'formId'})
+    # Tag identifies the webhook within the form.
+    tag: str = ''
+
+
+setattr(GetWebhookInput, '__module__', 'dex_connectors.typeform.models')
+
+
+# DeleteWebhookInput identifies one form webhook to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteWebhookInput:
+    # FormID is the form ID from its Typeform URL.
+    form_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'formId'})
+    # Tag identifies the webhook within the form.
+    tag: str = ''
+
+
+setattr(DeleteWebhookInput, '__module__', 'dex_connectors.typeform.models')
+
+
+# DeletedWebhook identifies a webhook removed or already absent.
+@dataclass(frozen=True, slots=True)
+class DeletedWebhook:
+    # FormID is the form ID from its Typeform URL.
+    form_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'formId'})
+    # Tag identifies the webhook within the form.
+    tag: str = ''
+
+
+setattr(DeletedWebhook, '__module__', 'dex_connectors.typeform.models')
+
+
 # FormResponseEvent is one verified form_response webhook. The Trigger event ID is the form ID and the
 # response token, such as lT4Z3j:a3a12ec67a1365927098a606107fac15, so every redelivery of one submission,
 # and a copy sent by a second webhook of the same form, keeps one ID.

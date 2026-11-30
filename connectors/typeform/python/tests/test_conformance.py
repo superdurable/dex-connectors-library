@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/typeform/scenarios.json")
-    if scenario["operation"] in {"listForms", "getForm", "listResponses", "upsertWebhook"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/typeform/scenarios.json")
 CONNECTION = sdk.ConnectionRef("typeform", "forms")
 ADAPTER = conformance.PythonOperationAdapter(
     "typeform",

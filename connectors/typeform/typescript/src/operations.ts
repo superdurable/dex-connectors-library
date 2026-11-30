@@ -3,9 +3,9 @@
 
 import { newMutationBranch, newQueryBranch, type Call, type Mutation, type MutationAttempt, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
 import type { TypeformClient } from './client.js';
-import { GetFormDefinition, ListFormsDefinition, ListResponsesDefinition, UpsertWebhookDefinition } from './generated/definitions.js';
-import { emptyForm, emptyFormPage, emptyResponsePage, emptyWebhook } from './generated/mock.js';
-import type { Form, FormAnswer, FormField, FormPage, FormResponse, GetFormInput, ListFormsInput, ListResponsesInput, ResponsePage, UpsertWebhookInput, Webhook } from './generated/models.js';
+import { DeleteWebhookDefinition, GetWebhookDefinition, ListWebhooksDefinition, GetFormDefinition, ListFormsDefinition, ListResponsesDefinition, UpsertWebhookDefinition } from './generated/definitions.js';
+import { emptyDeletedWebhook, emptyWebhookList, emptyForm, emptyFormPage, emptyResponsePage, emptyWebhook } from './generated/mock.js';
+import type { DeleteWebhookInput, DeletedWebhook, GetWebhookInput, ListWebhooksInput, WebhookList, Form, FormAnswer, FormField, FormPage, FormResponse, GetFormInput, ListFormsInput, ListResponsesInput, ResponsePage, UpsertWebhookInput, Webhook } from './generated/models.js';
 
 const idPattern = /^[A-Za-z0-9_-]{1,128}$/;
 const tagPattern = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
@@ -153,4 +153,64 @@ export function decodeFormResponse(source: Record<string, unknown>): FormRespons
 function decodeAnswer(source: Record<string, unknown>): FormAnswer {
   const field = object(source.field); const fieldId = string(field.id); const fieldType = string(field.type); const type = string(source.type); if (!fieldId || !fieldType || !type) throw new TypeError('invalid answer'); const answer: FormAnswer = { fieldId, fieldType, type, ...(string(field.ref) ? { fieldRef: string(field.ref) } : {}) }; const fields: Record<string, keyof FormAnswer> = { text: 'text', email: 'email', url: 'url', file_url: 'fileUrl', date: 'date', phone_number: 'phoneNumber', number: 'number', boolean: 'boolean' }; if (type in fields) { const raw = source[type]; if (raw === undefined || raw === null) throw new TypeError('missing answer'); const key = fields[type]!; if (type === 'boolean' ? typeof raw !== 'boolean' : type === 'number' ? typeof raw !== 'number' : typeof raw !== 'string') throw new TypeError('wrong answer type'); Object.assign(answer, { [key]: raw }); } else if (type === 'choice') { const choice = object(source.choice); answer.choice = { ...(string(choice.id) ? { id: string(choice.id) } : {}), ...(string(choice.ref) ? { ref: string(choice.ref) } : {}), ...(string(choice.label) ? { label: string(choice.label) } : {}), ...(string(choice.other) ? { other: string(choice.other) } : {}) }; } else if (type === 'choices') { const choices = source.choices; if (Array.isArray(choices)) { answer.choices = choices.length ? { ids: [], labels: [], refs: [] } : {}; for (const raw of choices) { const choice = object(raw); answer.choices.ids!.push(string(choice.id)); answer.choices.labels!.push(string(choice.label)); answer.choices.refs!.push(string(choice.ref)); if (string(choice.other)) answer.choices.other = string(choice.other); } } else { const choice = object(choices); answer.choices = { ...(choice.ids ? { ids: array(choice.ids).map(string) } : {}), ...(choice.labels ? { labels: array(choice.labels).map(string) } : {}), ...(choice.refs ? { refs: array(choice.refs).map(string) } : {}), ...(string(choice.other) ? { other: string(choice.other) } : {}) }; } } else if (type === 'payment') { const payment = object(source.payment); answer.payment = { amount: string(payment.amount), isSuccessful: boolean(payment.success) }; } else if (type === 'signature') { const signature = object(source.signature); answer.signature = { url: string(signature.url), ...(string(signature.type) ? { method: string(signature.type) } : {}) }; } else if (type === 'multi_format') { const format = object(source.multi_format); answer.multiFormat = { ...(string(format.text) ? { text: string(format.text) } : {}), ...(string(format.video_id) ? { videoId: string(format.video_id) } : {}), ...(string(format.audio_id) ? { audioId: string(format.audio_id) } : {}), ...(string(format.transcript) ? { transcript: string(format.transcript) } : {}) }; } return answer;
 }
-function decodeWebhook(body: Uint8Array): Webhook { const source = parsed(body); const id = string(source.id), formId = string(source.form_id), tag = string(source.tag), url = string(source.url); if (!id || !formId || !tag || !url || source.enabled === undefined || source.enabled === null) throw new TypeError('invalid webhook'); const events = source.event_types ? object(source.event_types) : {}; const eventTypes = Object.entries(events).filter(([, subscribed]) => boolean(subscribed)).map(([name]) => name).sort(); const createdAt = timestamp(source.created_at); const updatedAt = timestamp(source.updated_at); return { id, formId, tag, url, isEnabled: boolean(source.enabled), eventTypes, ...(createdAt ? { createdAt } : {}), ...(updatedAt ? { updatedAt } : {}) }; }
+function decodeWebhook(body: Uint8Array): Webhook { return decodeWebhookRecord(parsed(body)); }
+function decodeWebhookRecord(source: Record<string, unknown>): Webhook { const id = string(source.id), formId = string(source.form_id), tag = string(source.tag), url = string(source.url); if (!id || !formId || !tag || !url || source.enabled === undefined || source.enabled === null) throw new TypeError('invalid webhook'); const events = source.event_types ? object(source.event_types) : {}; const eventTypes = Object.entries(events).filter(([, subscribed]) => boolean(subscribed)).map(([name]) => name).sort(); const createdAt = timestamp(source.created_at); const updatedAt = timestamp(source.updated_at); return { id, formId, tag, url, isEnabled: boolean(source.enabled), eventTypes, ...(createdAt ? { createdAt } : {}), ...(updatedAt ? { updatedAt } : {}) }; }
+
+/** List a form’s webhook registrations. */
+export class ListWebhooksOperation implements Query<ListWebhooksInput, WebhookList> {
+  /** Bind the Typeform client. */ constructor(private readonly client: TypeformClient) {}
+  /** Manifest definition. */ definition() { return ListWebhooksDefinition; }
+  /** List a form’s webhook registrations. */
+  async invoke(call: Call, input: ListWebhooksInput): Promise<QueryAttempt<WebhookList>> {
+    const operation = 'listWebhooks';
+    if (typeof input.formId !== 'string' || !idPattern.test(input.formId)) return validation(this.client, operation, emptyWebhookList, 'invalid webhook identity');
+    const resolved = await this.client.resolve(call, operation);
+    if ('outcome' in resolved) return this.client.queryOutcome(call,resolved.outcome,emptyWebhookList,'', true);
+    const result = await this.client.exchange(call, operation, resolved.credentials, 'GET', `/forms/${input.formId}/webhooks`);
+    if ('outcome' in result) return this.client.queryOutcome(call,result.outcome,emptyWebhookList,input.formId, true);
+    try {
+      const items=parsed(result.response.body).items;
+      if (!Array.isArray(items)) throw new TypeError('invalid webhook list');
+      const webhooks=items.map(item=>decodeWebhookRecord(object(item)));
+      if(webhooks.some(hook=>hook.formId!==input.formId)) throw new TypeError('different form');
+      return newQueryBranch('listed',{webhooks},this.client.receipt(call,input.formId));
+    } catch { return this.client.queryOutcome(call,this.client.malformed(operation),emptyWebhookList,input.formId,true); }
+  }
+}
+
+/** Read a form webhook by tag. */
+export class GetWebhookOperation implements Query<GetWebhookInput, Webhook> {
+  /** Bind the Typeform client. */ constructor(private readonly client: TypeformClient) {}
+  /** Manifest definition. */ definition() { return GetWebhookDefinition; }
+  /** Read a form webhook by tag. */
+  async invoke(call: Call, input: GetWebhookInput): Promise<QueryAttempt<Webhook>> {
+    const operation = 'getWebhook';
+    if (typeof input.formId !== 'string' || !idPattern.test(input.formId) || typeof input.tag !== 'string' || !tagPattern.test(input.tag)) return validation(this.client, operation, emptyWebhook, 'invalid webhook identity');
+    const resolved = await this.client.resolve(call, operation);
+    if ('outcome' in resolved) return this.client.queryOutcome(call,resolved.outcome,emptyWebhook,'', true);
+    const result = await this.client.exchange(call, operation, resolved.credentials, 'GET', `/forms/${input.formId}/webhooks/${input.tag}`);
+    if ('outcome' in result) return this.client.queryOutcome(call,result.outcome,emptyWebhook,input.formId, true);
+    try {
+      const hook=decodeWebhook(result.response.body);
+      if(hook.formId!==input.formId || hook.tag!==input.tag) throw new TypeError('different webhook');
+      return newQueryBranch('found',hook,this.client.receipt(call,hook.id));
+    } catch { return this.client.queryOutcome(call,this.client.malformed(operation),emptyWebhook,input.formId,true); }
+  }
+}
+
+/** Remove a form webhook by tag. */
+export class DeleteWebhookOperation implements Mutation<DeleteWebhookInput, DeletedWebhook> {
+  /** Bind the Typeform client. */ constructor(private readonly client: TypeformClient) {}
+  /** Manifest definition. */ definition() { return DeleteWebhookDefinition; }
+  /** Record the Call ID for an idempotent delete. */ idempotencyKey(callId: string): string { return callId; }
+  /** Remove a form webhook by tag. */
+  async invoke(call: Call, input: DeleteWebhookInput): Promise<MutationAttempt<DeletedWebhook>> {
+    const operation = 'deleteWebhook';
+    if (typeof input.formId !== 'string' || !idPattern.test(input.formId) || typeof input.tag !== 'string' || !tagPattern.test(input.tag)) return newMutationBranch('defect', emptyDeletedWebhook, {}, this.client.failure(operation, 'VALIDATION', 'invalid webhook identity'));
+    const resolved = await this.client.resolve(call, operation);
+    if ('outcome' in resolved) return this.client.mutationOutcome(call,resolved.outcome,emptyDeletedWebhook,'');
+    const result = await this.client.exchange(call, operation, resolved.credentials, 'DELETE', `/forms/${input.formId}/webhooks/${input.tag}`);
+    if ('outcome' in result) return this.client.mutationOutcome(call,result.outcome,emptyDeletedWebhook,input.tag);
+    return newMutationBranch('deleted', {formId:input.formId,tag:input.tag},this.client.receipt(call,input.tag));
+  }
+}

@@ -8,7 +8,15 @@ from ._generated.definitions import *  # noqa: F403
 from .client import Client
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import *  # noqa: F403
-from .operations import GetFormOperation, ListFormsOperation, ListResponsesOperation, UpsertWebhookOperation
+from .operations import (
+    DeleteWebhookOperation,
+    GetFormOperation,
+    GetWebhookOperation,
+    ListFormsOperation,
+    ListResponsesOperation,
+    ListWebhooksOperation,
+    UpsertWebhookOperation,
+)
 from .steps import *  # noqa: F403
 from .triggers import (
     ProjectResponseSubmittedTriggerRoute,
@@ -22,6 +30,10 @@ from .triggers import (
 )
 
 __all__ = [
+    "DeleteWebhookInput", "DeleteWebhookOperation", "new_delete_webhook_step", "DELETE_WEBHOOK_DEFINITION",
+    "GetWebhookInput", "GetWebhookOperation", "new_get_webhook_step", "GET_WEBHOOK_DEFINITION",
+    "ListWebhooksInput", "ListWebhooksOperation", "new_list_webhooks_step", "LIST_WEBHOOKS_DEFINITION",
+    "DeletedWebhook", "WebhookList", "DELETED",
     "Client", "Config", "Connection", "Credentials", "Form", "FormAnswer", "FormAnswerChoice",
     "FormAnswerChoices", "FormAnswerMultiFormat", "FormAnswerPayment", "FormAnswerSignature",
     "FormField", "FormFieldChoice", "FormPage", "FormResponse", "FormSummary", "FormVariable",

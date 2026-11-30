@@ -13,12 +13,12 @@ spec:
     python:
       version: v0.3.0
       package: dex-connector-typeform
-      operations: [listForms, getForm, listResponses, upsertWebhook]
+      operations: [listForms, getForm, listResponses, upsertWebhook, listWebhooks, getWebhook, deleteWebhook]
       triggers: [responseSubmitted]
     typescript:
       version: v0.3.0
       package: "@superdurable/connector-typeform"
-      operations: [listForms, getForm, listResponses, upsertWebhook]
+      operations: [listForms, getForm, listResponses, upsertWebhook, listWebhooks, getWebhook, deleteWebhook]
       triggers: [responseSubmitted]
   codegen:
     go:

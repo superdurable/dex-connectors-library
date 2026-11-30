@@ -335,7 +335,7 @@ dev = [
 
 [[package]]
 name = "dex-connectors-sdk"
-version = "0.14.0"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -345,9 +345,9 @@ dependencies = [
     { name = "httpcore" },
     { name = "httpx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cd/f8/bfdfb7b989c542e803edc179fe22013f4d6502a34c41d088c64736d6f7e4/dex_connectors_sdk-0.14.0.tar.gz", hash = "sha256:77e068ca4cba400ba2672db789ee7c6384a031cb2931dd2d7f13bacfe6f16090", size = 402114, upload-time = "2026-11-22T22:23:24.713Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3b/bb/16f57d6258cd5c02cbdae98dfe4ed35e55146c73eb13693eaaf56ca8f34a/dex_connectors_sdk-0.12.0.tar.gz", hash = "sha256:9d0cb7086b9c61712ecbca829c05cfc4f4d45663b077659855d9a4784eafdbd3", size = 374308, upload-time = "2026-11-15T22:17:52.158Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/70/99/fc5fc5794330cd597ab4506afc9ba020f0cc74e65cabdd585689e52f8120/dex_connectors_sdk-0.14.0-py3-none-any.whl", hash = "sha256:7ed8dcbfd1497e403fb660f49ce59e2526e538cc16aa6adeab245cdebb72ddb1", size = 217803, upload-time = "2026-11-22T22:23:23.491Z" },
+    { url = "https://files.pythonhosted.org/packages/66/41/3d2fd56b92e0b4325eb3eb59a744de6f5a45c6976cc4a0f5a6aa983b83f8/dex_connectors_sdk-0.12.0-py3-none-any.whl", hash = "sha256:b4b6e264187a72ce44e1aab20737882bcde824a3cb170bbd62f6ea7076e13333", size = 204649, upload-time = "2026-11-15T22:17:50.84Z" },
 ]
 
 [[package]]
