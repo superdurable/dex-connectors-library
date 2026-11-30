@@ -8,25 +8,42 @@ use std::{collections::HashMap, sync::Arc};
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
 
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
+fn check_mutation<M: dex_connectors_sdk::Mutation>(
+    scenario: &http_query_operations::Scenario<'_>,
+    operation: M,
+) where
+    M::Input: serde::de::DeserializeOwned,
+{
+    mutation_attempts::replay(
+        operation,
+        &scenario.call,
+        scenario.document,
+        || scenario.request_counts(),
+        http_query_operations::same_json_value,
+    );
+}
+
 #[test]
 fn replay_go_recordings() {
     let manifest: serde_json::Value =
         serde_json::from_str(include_str!("../dex-connector.json")).unwrap();
-    let queries: std::collections::HashSet<_> = manifest["factories"]
+    let operations: std::collections::HashSet<_> = manifest["factories"]
         .as_array()
         .unwrap()
         .iter()
-        .filter(|factory| factory["kind"] == "query")
         .map(|factory| factory["operationId"].as_str().unwrap())
         .collect();
-    assert!(!queries.is_empty());
+    assert!(!operations.is_empty());
     http_query_operations::replay("close", "https://api.close.com", |scenario| {
         let key = if scenario.name == "getLead-missing-key" {
             ""
         } else {
             "test-secret-key"
         };
-        if !queries.contains(scenario.operation_id) {
+        if !operations.contains(scenario.operation_id) {
             return;
         }
         let credentials = Arc::new(StaticCredentialProvider::new(HashMap::from([(
@@ -65,7 +82,16 @@ fn replay_go_recordings() {
             "getSMS" => scenario.check(client.get_sms()),
             "listMeetings" => scenario.check(client.list_meetings()),
             "getMeeting" => scenario.check(client.get_meeting()),
-            _ => panic!("Unrecognized Close query"),
+            "deleteLead" => check_mutation(&scenario, client.delete_lead()),
+            "deleteContact" => check_mutation(&scenario, client.delete_contact()),
+            "deleteOpportunity" => check_mutation(&scenario, client.delete_opportunity()),
+            "deleteTask" => check_mutation(&scenario, client.delete_task()),
+            "deleteNote" => check_mutation(&scenario, client.delete_note()),
+            "deleteCall" => check_mutation(&scenario, client.delete_call()),
+            "deleteEmail" => check_mutation(&scenario, client.delete_email()),
+            "deleteSMS" => check_mutation(&scenario, client.delete_sms()),
+            "deleteMeeting" => check_mutation(&scenario, client.delete_meeting()),
+            _ => panic!("Unrecognized Close operation"),
         }
     });
 }

@@ -29,19 +29,28 @@ impl RecordApi {
             .unwrap()
             .iter()
             .find(|s| {
-                s["operation"] == operation
-                    && matches!(s["expected"]["branch"].as_str(), Some("found" | "listed"))
+                if operation.starts_with("delete") {
+                    s["name"] == format!("{operation}-confirm-after-unknown-and-404")
+                } else {
+                    s["operation"] == operation
+                        && matches!(s["expected"]["branch"].as_str(), Some("found" | "listed"))
+                }
             })
             .unwrap()
             .clone();
-        let exchange = scenario["exchanges"][0].clone();
+        let mut exchanges = scenario["exchanges"].as_array().unwrap().clone();
+        if !operation.starts_with("delete") {
+            let mut unavailable = exchanges[0].clone();
+            unavailable["status"] = json!(503);
+            exchanges.insert(0, unavailable);
+        }
         let server = thread::spawn(move || {
-            for attempt in 1..=2 {
+            for exchange in exchanges {
                 let request = listener
                     .recv_timeout(Duration::from_secs(40))
                     .unwrap()
                     .expect("Close API request");
-                assert_eq!(request.method().as_str(), "GET");
+                assert_eq!(request.method().as_str(), exchange["method"]);
                 assert!(
                     request
                         .headers()
@@ -62,7 +71,7 @@ impl RecordApi {
                     json!(values),
                     exchange.get("query").cloned().unwrap_or_else(|| json!({}))
                 );
-                let status = if attempt == 1 { 503 } else { 200 };
+                let status = u16::try_from(exchange["status"].as_u64().unwrap()).unwrap();
                 request
                     .respond(
                         Response::from_string(exchange["body"].as_str().unwrap())

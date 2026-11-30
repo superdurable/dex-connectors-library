@@ -332,6 +332,159 @@ class RecordFlowTest {
         }
     }
 
+    @Test
+    void retryDeleteLead() throws Exception {
+        try (Fixture api = new Fixture("deleteLead")) {
+            DeletedLead result =
+                    read(
+                            new DeleteLeadFlow(api.client.deleteLead()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"),
+                                    DeleteLeadFlow.DeleteLeadRequest.class),
+                            DeletedLead.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryDeleteContact() throws Exception {
+        try (Fixture api = new Fixture("deleteContact")) {
+            DeletedContact result =
+                    read(
+                            new DeleteContactFlow(api.client.deleteContact()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"),
+                                    DeleteContactFlow.DeleteContactRequest.class),
+                            DeletedContact.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryDeleteOpportunity() throws Exception {
+        try (Fixture api = new Fixture("deleteOpportunity")) {
+            DeletedOpportunity result =
+                    read(
+                            new DeleteOpportunityFlow(api.client.deleteOpportunity()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"),
+                                    DeleteOpportunityFlow.DeleteOpportunityRequest.class),
+                            DeletedOpportunity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryDeleteTask() throws Exception {
+        try (Fixture api = new Fixture("deleteTask")) {
+            DeletedTask result =
+                    read(
+                            new DeleteTaskFlow(api.client.deleteTask()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"),
+                                    DeleteTaskFlow.DeleteTaskRequest.class),
+                            DeletedTask.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryDeleteNote() throws Exception {
+        try (Fixture api = new Fixture("deleteNote")) {
+            DeletedNote result =
+                    read(
+                            new DeleteNoteFlow(api.client.deleteNote()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"),
+                                    DeleteNoteFlow.DeleteNoteRequest.class),
+                            DeletedNote.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryDeleteCall() throws Exception {
+        try (Fixture api = new Fixture("deleteCall")) {
+            DeletedCall result =
+                    read(
+                            new DeleteCallFlow(api.client.deleteCall()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"),
+                                    DeleteCallFlow.DeleteCallRequest.class),
+                            DeletedCall.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryDeleteEmail() throws Exception {
+        try (Fixture api = new Fixture("deleteEmail")) {
+            DeletedEmail result =
+                    read(
+                            new DeleteEmailFlow(api.client.deleteEmail()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"),
+                                    DeleteEmailFlow.DeleteEmailRequest.class),
+                            DeletedEmail.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryDeleteSMS() throws Exception {
+        try (Fixture api = new Fixture("deleteSMS")) {
+            DeletedSMS result =
+                    read(
+                            new DeleteSMSFlow(api.client.deleteSMS()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"),
+                                    DeleteSMSFlow.DeleteSMSRequest.class),
+                            DeletedSMS.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryDeleteMeeting() throws Exception {
+        try (Fixture api = new Fixture("deleteMeeting")) {
+            DeletedMeeting result =
+                    read(
+                            new DeleteMeetingFlow(api.client.deleteMeeting()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"),
+                                    DeleteMeetingFlow.DeleteMeetingRequest.class),
+                            DeletedMeeting.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
     private <I, O> O read(Flow<I> flow, I input, Class<O> output) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
@@ -389,11 +542,14 @@ class RecordFlowTest {
                                     false)
                             .filter(
                                     s ->
-                                            operation.equals(s.path("operation").asText())
-                                                    && Arrays.asList("found", "listed")
-                                                            .contains(
-                                                                    s.at("/expected/branch")
-                                                                            .asText()))
+                                            operation.startsWith("delete")
+                                                    ? (operation + "-confirm-after-unknown-and-404")
+                                                            .equals(s.path("name").asText())
+                                                    : operation.equals(s.path("operation").asText())
+                                                            && Arrays.asList("found", "listed")
+                                                                    .contains(
+                                                                            s.at("/expected/branch")
+                                                                                    .asText()))
                             .findFirst()
                             .get();
             server =
@@ -411,9 +567,11 @@ class RecordFlowTest {
                         "Basic dGVzdC1zZWNyZXQta2V5Og==",
                         exchange.getRequestHeaders().getFirst("Authorization"));
                 int attempt = sent.incrementAndGet();
-                int status = attempt == 1 ? 503 : 200;
-                JsonNode recorded = scenario.at("/exchanges/0");
-                assertEquals("GET", exchange.getRequestMethod());
+                boolean deletion = "deleted".equals(scenario.at("/expected/branch").asText());
+                JsonNode recorded =
+                        scenario.required("exchanges").required(deletion ? attempt - 1 : 0);
+                int status = !deletion && attempt == 1 ? 503 : recorded.required("status").asInt();
+                assertEquals(recorded.required("method").asText(), exchange.getRequestMethod());
                 assertEquals(
                         recorded.required("path").asText(), exchange.getRequestURI().getPath());
                 Map<String, List<String>> params = new TreeMap<>();

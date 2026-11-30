@@ -5,6 +5,7 @@ package io.superdurable.dexconnectors.close;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import io.superdurable.dexconnectors.conformance.MutationScenarios;
 import io.superdurable.dexconnectors.conformance.QueryScenarios;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
@@ -12,9 +13,9 @@ import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
 import java.util.*;
 
 class ConnectorConformanceTest extends QueryScenarios {
-    private static final Set<String> QUERIES = declaredQueries();
+    private static final Set<String> OPERATIONS = declaredOperations();
 
-    private static Set<String> declaredQueries() {
+    private static Set<String> declaredOperations() {
         Set<String> ids = new HashSet<>();
         try (java.io.InputStream resource =
                 ConnectorConformanceTest.class.getResourceAsStream(
@@ -23,8 +24,7 @@ class ConnectorConformanceTest extends QueryScenarios {
                     CloseClient.JSON
                             .readTree(Objects.requireNonNull(resource))
                             .required("factories"))
-                if ("query".equals(factory.required("kind").asText()))
-                    ids.add(factory.required("operationId").asText());
+                ids.add(factory.required("operationId").asText());
             return Collections.unmodifiableSet(ids);
         } catch (java.io.IOException error) {
             throw new IllegalStateException("Invalid Close package metadata", error);
@@ -36,7 +36,7 @@ class ConnectorConformanceTest extends QueryScenarios {
                 "../../../conformance/connectors/close/scenarios.json",
                 "https://api.close.com",
                 "close",
-                QUERIES,
+                OPERATIONS,
                 "test-secret-key",
                 "getLead-missing-key",
                 "getLead-oversize");
@@ -44,7 +44,106 @@ class ConnectorConformanceTest extends QueryScenarios {
 
     @Override
     protected boolean isMutationScenario(String operation) {
-        return !QUERIES.contains(operation);
+        return !OPERATIONS.contains(operation);
+    }
+
+    @Override
+    protected boolean replayMutation(
+            Call call,
+            JsonNode scenario,
+            CredentialProvider<SecretString> credentials,
+            ProviderHttpTransport transport,
+            java.util.function.IntSupplier attempted,
+            java.util.function.IntSupplier sent)
+            throws Exception {
+        CloseClient client =
+                new CloseClient(credentials, "https://api.close.com/api/v1", transport, 4 << 20);
+        JsonNode input = scenario.required("input");
+        switch (scenario.required("operation").asText()) {
+            case "deleteLead":
+                MutationScenarios.replay(
+                        client.deleteLead(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, DeleteLeadInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteContact":
+                MutationScenarios.replay(
+                        client.deleteContact(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, DeleteContactInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteOpportunity":
+                MutationScenarios.replay(
+                        client.deleteOpportunity(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, DeleteOpportunityInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteTask":
+                MutationScenarios.replay(
+                        client.deleteTask(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, DeleteTaskInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteNote":
+                MutationScenarios.replay(
+                        client.deleteNote(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, DeleteNoteInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteCall":
+                MutationScenarios.replay(
+                        client.deleteCall(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, DeleteCallInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteEmail":
+                MutationScenarios.replay(
+                        client.deleteEmail(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, DeleteEmailInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteSMS":
+                MutationScenarios.replay(
+                        client.deleteSMS(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, DeleteSMSInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteMeeting":
+                MutationScenarios.replay(
+                        client.deleteMeeting(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, DeleteMeetingInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            default:
+                return false;
+        }
     }
 
     @Override

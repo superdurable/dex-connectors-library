@@ -509,3 +509,165 @@ pub struct TaskPage {
     #[serde(rename = "hasMore")]
     pub has_more: bool,
 }
+
+/// DeleteLeadInput identifies one lead to remove.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeleteLeadInput {
+    /// LeadID identifies the Close lead and its child records.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+}
+
+/// DeletedLead confirms that a lead is absent after deletion.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeletedLead {
+    /// LeadID identifies the absent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+}
+
+/// DeleteContactInput identifies one contact to remove.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeleteContactInput {
+    /// ContactID is the Close cont_ identifier.
+    #[serde(rename = "contactId")]
+    pub contact_id: String,
+}
+
+/// DeletedContact confirms that a contact is absent.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeletedContact {
+    /// ContactID identifies the absent contact.
+    #[serde(rename = "contactId")]
+    pub contact_id: String,
+}
+
+/// DeleteOpportunityInput identifies one opportunity to remove.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeleteOpportunityInput {
+    /// OpportunityID identifies the opportunity to remove.
+    #[serde(rename = "opportunityId")]
+    pub opportunity_id: String,
+}
+
+/// DeletedOpportunity confirms that an opportunity is absent.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeletedOpportunity {
+    /// OpportunityID identifies the absent opportunity.
+    #[serde(rename = "opportunityId")]
+    pub opportunity_id: String,
+}
+
+/// DeleteTaskInput identifies one task to remove.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeleteTaskInput {
+    /// TaskID identifies the task to remove.
+    #[serde(rename = "taskId")]
+    pub task_id: String,
+}
+
+/// DeletedTask confirms that a task is absent.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeletedTask {
+    /// TaskID identifies the absent task.
+    #[serde(rename = "taskId")]
+    pub task_id: String,
+}
+
+/// DeleteNoteInput identifies a note to remove.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeleteNoteInput {
+    /// NoteID identifies the note to remove.
+    #[serde(rename = "noteId")]
+    pub note_id: String,
+}
+
+/// DeletedNote confirms that a note is absent.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeletedNote {
+    /// NoteID identifies the absent note.
+    #[serde(rename = "noteId")]
+    pub note_id: String,
+}
+
+/// DeleteCallInput identifies a call activity to remove.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeleteCallInput {
+    /// CallID identifies the call activity to remove.
+    #[serde(rename = "callId")]
+    pub call_id: String,
+}
+
+/// DeletedCall confirms that a call activity is absent.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeletedCall {
+    /// CallID identifies the absent call.
+    #[serde(rename = "callId")]
+    pub call_id: String,
+}
+
+/// DeleteEmailInput identifies an email activity to remove.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeleteEmailInput {
+    /// EmailID identifies the activity.
+    #[serde(rename = "emailId")]
+    pub email_id: String,
+}
+
+/// DeletedEmail confirms that an email activity is absent.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeletedEmail {
+    /// EmailID identifies the absent email.
+    #[serde(rename = "emailId")]
+    pub email_id: String,
+}
+
+/// DeleteSMSInput identifies an SMS activity to remove.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeleteSMSInput {
+    /// SMSID identifies the activity.
+    #[serde(rename = "smsId")]
+    pub sms_id: String,
+}
+
+/// DeletedSMS confirms that an SMS activity is absent.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeletedSMS {
+    /// SMSID identifies the absent SMS.
+    #[serde(rename = "smsId")]
+    pub sms_id: String,
+}
+
+/// DeleteMeetingInput identifies a meeting activity to remove.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeleteMeetingInput {
+    /// MeetingID identifies the activity.
+    #[serde(rename = "meetingId")]
+    pub meeting_id: String,
+}
+
+/// DeletedMeeting confirms that a meeting activity is absent.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeletedMeeting {
+    /// MeetingID identifies the absent meeting.
+    #[serde(rename = "meetingId")]
+    pub meeting_id: String,
+}

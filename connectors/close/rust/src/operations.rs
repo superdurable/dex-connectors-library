@@ -608,7 +608,7 @@ impl Client {
         let Some(path) = path else {
             return branch("defect", FailureKind::Validation, "Invalid Close filters");
         };
-        let mut response = match self.send(call, &path) {
+        let mut response = match self.send(call, "GET", &path) {
             Ok(response) => response,
             Err(FailureKind::Authentication) => {
                 return branch(
@@ -617,7 +617,7 @@ impl Client {
                     "connection credentials are unavailable",
                 );
             }
-            Err(kind) => return retry(kind, "provider request failed", 0.0),
+            Err(_) => return retry(FailureKind::Availability, "provider request failed", 0.0),
         };
         let status = response.status();
         if status == 429 || status == 408 || status == 409 || status >= 500 {

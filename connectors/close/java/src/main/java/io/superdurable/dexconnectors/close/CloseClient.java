@@ -13,7 +13,7 @@ import java.io.*;
 import java.time.*;
 import java.util.*;
 
-/** Shared binding for Close CRM record queries. */
+/** Shared binding for Close CRM record queries and deletions. */
 public final class CloseClient {
     static final ObjectMapper JSON =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
@@ -320,6 +320,114 @@ public final class CloseClient {
                 RecordResponses::meetingActivity);
     }
 
+    /** Delete the selected Close lead. */
+    public Mutation<DeleteLeadInput, DeletedLead> deleteLead() {
+        return new RecordDeletion<>(
+                this,
+                "deleteLead",
+                "/lead/",
+                "lead_",
+                "leadId must be a Close lead ID",
+                input -> input.leadId,
+                DeletedLead::new);
+    }
+
+    /** Delete the selected Close contact. */
+    public Mutation<DeleteContactInput, DeletedContact> deleteContact() {
+        return new RecordDeletion<>(
+                this,
+                "deleteContact",
+                "/contact/",
+                "cont_",
+                "contactId must be a Close contact ID",
+                input -> input.contactId,
+                DeletedContact::new);
+    }
+
+    /** Delete the selected Close opportunity. */
+    public Mutation<DeleteOpportunityInput, DeletedOpportunity> deleteOpportunity() {
+        return new RecordDeletion<>(
+                this,
+                "deleteOpportunity",
+                "/opportunity/",
+                "oppo_",
+                "opportunityId is invalid",
+                input -> input.opportunityId,
+                DeletedOpportunity::new);
+    }
+
+    /** Delete the selected Close task. */
+    public Mutation<DeleteTaskInput, DeletedTask> deleteTask() {
+        return new RecordDeletion<>(
+                this,
+                "deleteTask",
+                "/task/",
+                "task_",
+                "taskId is invalid",
+                input -> input.taskId,
+                DeletedTask::new);
+    }
+
+    /** Delete the selected Close note. */
+    public Mutation<DeleteNoteInput, DeletedNote> deleteNote() {
+        return new RecordDeletion<>(
+                this,
+                "deleteNote",
+                "/activity/note/",
+                "acti_",
+                "noteId is invalid",
+                input -> input.noteId,
+                DeletedNote::new);
+    }
+
+    /** Delete the selected Close call. */
+    public Mutation<DeleteCallInput, DeletedCall> deleteCall() {
+        return new RecordDeletion<>(
+                this,
+                "deleteCall",
+                "/activity/call/",
+                "acti_",
+                "callId is invalid",
+                input -> input.callId,
+                DeletedCall::new);
+    }
+
+    /** Delete the selected Close email. */
+    public Mutation<DeleteEmailInput, DeletedEmail> deleteEmail() {
+        return new RecordDeletion<>(
+                this,
+                "deleteEmail",
+                "/activity/email/",
+                "acti_",
+                "emailId is invalid",
+                input -> input.emailId,
+                DeletedEmail::new);
+    }
+
+    /** Delete the selected Close SMS. */
+    public Mutation<DeleteSMSInput, DeletedSMS> deleteSMS() {
+        return new RecordDeletion<>(
+                this,
+                "deleteSMS",
+                "/activity/sms/",
+                "acti_",
+                "smsId is invalid",
+                input -> input.smsId,
+                DeletedSMS::new);
+    }
+
+    /** Delete the selected Close meeting. */
+    public Mutation<DeleteMeetingInput, DeletedMeeting> deleteMeeting() {
+        return new RecordDeletion<>(
+                this,
+                "deleteMeeting",
+                "/activity/meeting/",
+                "acti_",
+                "meetingId is invalid",
+                input -> input.meetingId,
+                DeletedMeeting::new);
+    }
+
     static <T> T definition(String name, Class<T> type) {
         try {
             return JSON.treeToValue(DEFINITIONS.required(name), type);
@@ -328,7 +436,8 @@ public final class CloseClient {
         }
     }
 
-    ProviderHttpResponse send(Call call, String path) throws IOException, InterruptedException {
+    ProviderHttpResponse send(Call call, String method, String path)
+            throws IOException, InterruptedException {
         SecretString key;
         try {
             key = credentials.resolve(call);
@@ -338,7 +447,7 @@ public final class CloseClient {
         if (key == null || !ProviderHttp.isHeaderSafeCredential(key.reveal()))
             throw new CredentialFailure();
         return transport.send(
-                ProviderHttpRequest.newBuilder("GET", baseUrl + path)
+                ProviderHttpRequest.newBuilder(method, baseUrl + path)
                         .header("Accept", "application/json")
                         .header(
                                 "Authorization",

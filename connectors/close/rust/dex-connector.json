@@ -119,6 +119,55 @@
       }
     },
     {
+      "name": "new_delete_meeting_step",
+      "kind": "mutation",
+      "operationId": "deleteMeeting",
+      "inputType": "DeleteMeetingInput",
+      "description": "Delete a meeting activity.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteMeetingInput identifies a meeting activity to remove.",
+        "properties": {
+          "meetingId": {
+            "description": "MeetingID identifies the activity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meetingId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_sms_step",
       "kind": "query",
       "operationId": "listSMS",
@@ -220,6 +269,55 @@
         "properties": {
           "smsId": {
             "description": "SMSID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "smsId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_sms_step",
+      "kind": "mutation",
+      "operationId": "deleteSMS",
+      "inputType": "DeleteSMSInput",
+      "description": "Delete an SMS activity.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSMSInput identifies an SMS activity to remove.",
+        "properties": {
+          "smsId": {
+            "description": "SMSID identifies the activity.",
             "type": "string"
           }
         },
@@ -341,6 +439,55 @@
       }
     },
     {
+      "name": "new_delete_email_step",
+      "kind": "mutation",
+      "operationId": "deleteEmail",
+      "inputType": "DeleteEmailInput",
+      "description": "Delete an email activity.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteEmailInput identifies an email activity to remove.",
+        "properties": {
+          "emailId": {
+            "description": "EmailID identifies the activity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_calls_step",
       "kind": "query",
       "operationId": "listCalls",
@@ -442,6 +589,55 @@
         "properties": {
           "callId": {
             "description": "CallID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "callId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_call_step",
+      "kind": "mutation",
+      "operationId": "deleteCall",
+      "inputType": "DeleteCallInput",
+      "description": "Delete a call activity by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCallInput identifies a call activity to remove.",
+        "properties": {
+          "callId": {
+            "description": "CallID identifies the call activity to remove.",
             "type": "string"
           }
         },
@@ -563,6 +759,55 @@
       }
     },
     {
+      "name": "new_delete_note_step",
+      "kind": "mutation",
+      "operationId": "deleteNote",
+      "inputType": "DeleteNoteInput",
+      "description": "Delete a note activity by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteNoteInput identifies a note to remove.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID identifies the note to remove.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_tasks_step",
       "kind": "query",
       "operationId": "listTasks",
@@ -664,6 +909,55 @@
         "properties": {
           "taskId": {
             "description": "TaskID is the Close task_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_task_step",
+      "kind": "mutation",
+      "operationId": "deleteTask",
+      "inputType": "DeleteTaskInput",
+      "description": "Delete a task by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTaskInput identifies one task to remove.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID identifies the task to remove.",
             "type": "string"
           }
         },
@@ -785,6 +1079,55 @@
       }
     },
     {
+      "name": "new_delete_opportunity_step",
+      "kind": "mutation",
+      "operationId": "deleteOpportunity",
+      "inputType": "DeleteOpportunityInput",
+      "description": "Delete an opportunity by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteOpportunityInput identifies one opportunity to remove.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID identifies the opportunity to remove.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_leads_step",
       "kind": "query",
       "operationId": "listLeads",
@@ -831,6 +1174,55 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_lead_step",
+      "kind": "mutation",
+      "operationId": "deleteLead",
+      "inputType": "DeleteLeadInput",
+      "description": "Delete a lead and its child records.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteLeadInput identifies one lead to remove.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the Close lead and its child records.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
         "type": "object"
       }
     },
@@ -933,6 +1325,55 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetContactInput identifies one Close contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the Close cont_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_step",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Delete one contact from its lead.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput identifies one contact to remove.",
         "properties": {
           "contactId": {
             "description": "ContactID is the Close cont_ identifier.",

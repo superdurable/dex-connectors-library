@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Close CRM record queries for Dex Flows.
+//! Close CRM record queries and deletions for Dex Flows.
 
 #[rustfmt::skip]
 mod generated_definitions;
 
+mod deletes;
+pub use deletes::*;
 mod models;
 mod operations;
 mod provider_fields;
@@ -24,11 +26,11 @@ use std::{sync::Arc, time::Duration};
 /// The private API key resolved for each attempt of the named connection.
 pub type Credentials = SecretString;
 
-/// Endpoint, per-request timeout and maximum body size used by the Close queries.
+/// Endpoint, per-request timeout and maximum body size used by Close requests.
 pub struct Config {
     /// Close API root for the workspace. HTTP is supported only for loopback tests.
     pub base_url: String,
-    /// Maximum duration per API read. Defaults to 30 seconds.
+    /// Maximum duration per API request. Defaults to 30 seconds.
     pub timeout: Duration,
     /// Maximum bytes in a successful response. Defaults to 4 MiB.
     pub max_response_bytes: usize,
@@ -235,7 +237,12 @@ impl Client {
     pub fn get_meeting(self: &Arc<Self>) -> GetMeetingOperation {
         GetMeetingOperation(self.clone())
     }
-    fn send(&self, call: &Call<'_>, path: &str) -> Result<ProviderHttpResponse, FailureKind> {
+    fn send(
+        &self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+    ) -> Result<ProviderHttpResponse, FailureKind> {
         let key = self
             .credentials
             .resolve(call)
@@ -243,7 +250,7 @@ impl Client {
         if !providerhttp::is_header_safe_credential(key.reveal()) {
             return Err(FailureKind::Authentication);
         }
-        let request = ProviderHttpRequest::new("GET", format!("{}{path}", self.endpoint))
+        let request = ProviderHttpRequest::new(method, format!("{}{path}", self.endpoint))
             .header("Accept", "application/json")
             .header(
                 "Authorization",
@@ -251,6 +258,6 @@ impl Client {
             );
         self.http
             .send_traced(&request)
-            .map_err(|_| FailureKind::Availability)
+            .map_err(|_| FailureKind::Transport)
     }
 }

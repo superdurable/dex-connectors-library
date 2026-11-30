@@ -48,6 +48,30 @@ impl GetMeeting {
     }
 }
 
+pub struct DeleteMeeting;
+
+impl DeleteMeeting {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"deleteMeeting"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Close returned the deleteMeeting result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListSMS;
 
 impl ListSMS {
@@ -89,6 +113,30 @@ impl GetSMS {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct DeleteSMS;
+
+impl DeleteSMS {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"deleteSMS"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Close returned the deleteSMS result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -138,6 +186,30 @@ impl GetEmail {
     }
 }
 
+pub struct DeleteEmail;
+
+impl DeleteEmail {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"deleteEmail"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Close returned the deleteEmail result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListCalls;
 
 impl ListCalls {
@@ -179,6 +251,30 @@ impl GetCall {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct DeleteCall;
+
+impl DeleteCall {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"deleteCall"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Close accepted deletion or the call is already absent.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the deletion.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -228,6 +324,30 @@ impl GetNote {
     }
 }
 
+pub struct DeleteNote;
+
+impl DeleteNote {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"deleteNote"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Close accepted deletion or the note is already absent.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the deletion.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListTasks;
 
 impl ListTasks {
@@ -269,6 +389,30 @@ impl GetTask {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct DeleteTask;
+
+impl DeleteTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"deleteTask"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Close accepted deletion or the task is already absent.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the deletion.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -318,6 +462,30 @@ impl GetOpportunity {
     }
 }
 
+pub struct DeleteOpportunity;
+
+impl DeleteOpportunity {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"deleteOpportunity"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Close accepted deletion or the opportunity is already absent.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the deletion.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListLeads;
 
 impl ListLeads {
@@ -336,6 +504,30 @@ impl ListLeads {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct DeleteLead;
+
+impl DeleteLead {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"deleteLead"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Close accepted deletion or the lead is already absent.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the deletion.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -381,6 +573,30 @@ impl GetContact {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct DeleteContact;
+
+impl DeleteContact {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"deleteContact"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Close accepted deletion or the contact is already absent.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the deletion.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }

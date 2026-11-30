@@ -16,7 +16,7 @@ The Python package is [`dex-connector-close`](python/README.md), imported as
 The TypeScript package is [`@superdurable/connector-close`](typescript/README.md)
 and provides 14 list and detail Queries and nine resource-specific delete Mutations.
 
-The [Java package](java/README.md) and [Rust crate](rust/README.md) implement all 18 list and detail queries, with runnable Flows for each operation.
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement all 18 list and detail queries and all nine deletions, with runnable Flows for each operation.
 
 ## Operations
 
@@ -26,52 +26,52 @@ The [Java package](java/README.md) and [Rust crate](rust/README.md) implement al
 | `getLead` | [Close getLead](https://developer.close.com/api/resources/leads/get) |
 | `createLead` (Go, Python) | [Close create lead](https://developer.close.com/api/resources/leads/create) |
 | `updateLead` (Go, Python) | [Close update lead](https://developer.close.com/api/resources/leads/update) |
-| `deleteLead` (Go, Python, TypeScript) | [Close delete lead](https://developer.close.com/api/resources/leads/delete) |
+| `deleteLead` (Go, Python, TypeScript, Java, Rust) | [Close delete lead](https://developer.close.com/api/resources/leads/delete) |
 | `listContacts` (Go, Python, TypeScript) | [Close list contacts](https://developer.close.com/api/resources/contacts/list) |
 | `getContact` (Go, Python, TypeScript) | [Close get contact](https://developer.close.com/api/resources/contacts/get) |
 | `createContact` (Go, Python) | [Close create contact](https://developer.close.com/api/resources/contacts/create) |
 | `updateContact` (Go, Python) | [Close update contact](https://developer.close.com/api/resources/contacts/update) |
-| `deleteContact` (Go, Python, TypeScript) | [Close delete contact](https://developer.close.com/api/resources/contacts/delete) |
+| `deleteContact` (Go, Python, TypeScript, Java, Rust) | [Close delete contact](https://developer.close.com/api/resources/contacts/delete) |
 | `listOpportunities` (Go, Python) | [Close list opportunities](https://developer.close.com/api/resources/opportunities/list) |
 | `getOpportunity` (Go, Python) | [Close get opportunity](https://developer.close.com/api/resources/opportunities/get) |
 | `createOpportunity` (Go, Python) | [Close create opportunity](https://developer.close.com/api/resources/opportunities/create) |
 | `updateOpportunity` (Go, Python) | [Close update opportunity](https://developer.close.com/api/resources/opportunities/update) |
-| `deleteOpportunity` (Go, Python, TypeScript) | [Close delete opportunity](https://developer.close.com/api/resources/opportunities/delete) |
+| `deleteOpportunity` (Go, Python, TypeScript, Java, Rust) | [Close delete opportunity](https://developer.close.com/api/resources/opportunities/delete) |
 | `listTasks` (Go, Python, TypeScript) | [Close list tasks](https://developer.close.com/api/resources/tasks/list) |
 | `getTask` (Go, Python, TypeScript) | [Close get task](https://developer.close.com/api/resources/tasks/get) |
 | `createTask` (Go, Python) | [Close create task](https://developer.close.com/api/resources/tasks/create) |
 | `updateTask` (Go, Python) | [Close update task](https://developer.close.com/api/resources/tasks/update) |
-| `deleteTask` (Go, Python, TypeScript) | [Close delete task](https://developer.close.com/api/resources/tasks/delete) |
+| `deleteTask` (Go, Python, TypeScript, Java, Rust) | [Close delete task](https://developer.close.com/api/resources/tasks/delete) |
 | `listNotes` (Go, Python, TypeScript) | [Close list notes](https://developer.close.com/api/resources/activities/notes/list) |
 | `getNote` (Go, Python, TypeScript) | [Close get note](https://developer.close.com/api/resources/activities/notes/get) |
 | `createNote` (Go, Python) | [Close create note](https://developer.close.com/api/resources/activities/notes/create) |
 | `updateNote` (Go, Python) | [Close update note](https://developer.close.com/api/resources/activities/notes/update) |
-| `deleteNote` (Go, Python, TypeScript) | [Close delete note](https://developer.close.com/api/resources/activities/notes/delete) |
+| `deleteNote` (Go, Python, TypeScript, Java, Rust) | [Close delete note](https://developer.close.com/api/resources/activities/notes/delete) |
 | `listCalls` (Go, Python) | [Close list calls](https://developer.close.com/api/resources/activities/calls/list) |
 | `getCall` (Go, Python) | [Close get call](https://developer.close.com/api/resources/activities/calls/get) |
 | `logCall` (Go, Python) | [Close log external call](https://developer.close.com/api/resources/activities/calls/create) |
 | `updateCall` (Go, Python) | [Close update call](https://developer.close.com/api/resources/activities/calls/update) |
-| `deleteCall` (Go, Python, TypeScript) | [Close delete call](https://developer.close.com/api/resources/activities/calls/delete) |
+| `deleteCall` (Go, Python, TypeScript, Java, Rust) | [Close delete call](https://developer.close.com/api/resources/activities/calls/delete) |
 | `listEmails` (Go, Python, TypeScript) | [Close list emails](https://developer.close.com/api/resources/activities/emails/list) |
 | `getEmail` (Go, Python, TypeScript) | [Close get email](https://developer.close.com/api/resources/activities/emails/get) |
 | `createEmail` (Go, Python) | [Close create or send email](https://developer.close.com/api/resources/activities/emails/create) |
 | `updateEmailDraft` (Go, Python) | [Close update draft email](https://developer.close.com/api/resources/activities/emails/update) |
-| `deleteEmail` (Go, Python, TypeScript) | [Close delete email](https://developer.close.com/api/resources/activities/emails/delete) |
+| `deleteEmail` (Go, Python, TypeScript, Java, Rust) | [Close delete email](https://developer.close.com/api/resources/activities/emails/delete) |
 | `sendEmailDraft` (Go, Python) | [Close update draft email to outbox](https://developer.close.com/api/resources/activities/emails/update) |
 | `listSMS` (Go, Python, TypeScript) | [Close list SMS](https://developer.close.com/api/resources/activities/sms/list) |
 | `getSMS` (Go, Python, TypeScript) | [Close get SMS](https://developer.close.com/api/resources/activities/sms/get) |
 | `createSMS` (Go, Python) | [Close create or send SMS](https://developer.close.com/api/resources/activities/sms/create) |
 | `updateSMSDraft` (Go, Python) | [Close update draft SMS](https://developer.close.com/api/resources/activities/sms/update) |
-| `deleteSMS` (Go, Python, TypeScript) | [Close delete SMS](https://developer.close.com/api/resources/activities/sms/delete) |
+| `deleteSMS` (Go, Python, TypeScript, Java, Rust) | [Close delete SMS](https://developer.close.com/api/resources/activities/sms/delete) |
 | `sendSMSDraft` (Go, Python) | [Close update draft SMS to outbox](https://developer.close.com/api/resources/activities/sms/update) |
 | `listMeetings` (Go, Python, TypeScript) | [Close list meetings](https://developer.close.com/api/resources/activities/meetings/list) |
 | `getMeeting` (Go, Python, TypeScript) | [Close get meeting](https://developer.close.com/api/resources/activities/meetings/get) |
 | `updateMeeting` (Go, Python) | [Close update meeting](https://developer.close.com/api/resources/activities/meetings/update) |
-| `deleteMeeting` (Go, Python, TypeScript) | [Close delete meeting](https://developer.close.com/api/resources/activities/meetings/delete) |
+| `deleteMeeting` (Go, Python, TypeScript, Java, Rust) | [Close delete meeting](https://developer.close.com/api/resources/activities/meetings/delete) |
 
 Close's published meeting API documents list, get, update, and delete operations, with no create endpoint. Meeting creation remains with the provider's calendar sync or UI.
 
-Each operation returns a bounded, typed response. A 404 on a single-resource read or update selects `notFound`; a 404 on delete confirms that the record is absent. Definitive 4xx select `providerRejected`; 429 and 503 Retry. Absolute updates and deletes are repeat safe. Malformed or oversized read responses select `invalidResponse`. An unusable update response leaves the write unconfirmed and retries under the Step policy. An unusable create response retries while a possible send remains, then selects `uncertain`. Invalid local input or missing credentials selects `defect` before a request. Provider error bodies are not copied into failures.
+Each operation returns a bounded, typed response. A 404 on a single-resource read or update selects `notFound`; a definitive 404 on the first deletion attempt confirms absence. A 404 after an unconfirmed write retries. Definitive 4xx select `providerRejected`; 429 and 503 Retry. Absolute updates and deletes are repeat safe. Malformed or oversized read responses select `invalidResponse`. An unusable update response leaves the write unconfirmed and retries under the Step policy. An unusable create response retries while a possible send remains, then selects `uncertain`. Invalid local input or missing credentials selects `defect` before a request. Provider error bodies are not copied into failures.
 
 Lead, contact, opportunity, task, note, external call, email, and SMS creation use the `limited` repeat tier and a default cap of three possible sends. A proven connection failure before dispatch preserves the remaining send allowance. Setting `createEmail.status` or `createSMS.status` to `outbox` sends the message through Close; `draft` saves it for review. `sendEmailDraft` and `sendSMSDraft` move an existing draft to outbox with the same bounded retry cap. After an uncertain attempt they read the known activity ID; `outbox` or `sent` confirms success. Draft content updates cannot change status or send. If a response contains a created ID, a later attempt reads that resource before resending. When the outcome stays unknown at the cap, the operation selects `uncertain`; an application must reconcile possible duplicates. Close does not document server-side deduplication for these POST requests. Other activity and webhook subscription operations remain outside this release.
 

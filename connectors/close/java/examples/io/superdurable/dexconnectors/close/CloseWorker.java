@@ -25,6 +25,15 @@ public final class CloseWorker {
                 new Registry(
                         java.util.Arrays.<Flow<?>>asList(
                                 new ListLeadsFlow(client.listLeads()),
+                                new DeleteLeadFlow(client.deleteLead()),
+                                new DeleteContactFlow(client.deleteContact()),
+                                new DeleteOpportunityFlow(client.deleteOpportunity()),
+                                new DeleteTaskFlow(client.deleteTask()),
+                                new DeleteNoteFlow(client.deleteNote()),
+                                new DeleteCallFlow(client.deleteCall()),
+                                new DeleteEmailFlow(client.deleteEmail()),
+                                new DeleteSMSFlow(client.deleteSMS()),
+                                new DeleteMeetingFlow(client.deleteMeeting()),
                                 new GetLeadFlow(client.getLead()),
                                 new ListContactsFlow(client.listContacts()),
                                 new GetContactFlow(client.getContact()),
