@@ -10,8 +10,7 @@ import { join } from 'node:path';
 import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
-import { HuaweiCloudClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import { HuaweiCloudClient, newConnection, type Credentials } from '@superdurable/connector-huaweicloud';
 import { ConnectionName, HuaweiCloudInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries a provider 503 and persists the result through real Dex', async () => {

@@ -7,3 +7,7 @@ Create an IAM user with a password. A HUAWEI ID password cannot directly obtain 
 The runnable [list-projects example](go/examples/list-projects/README.md) demonstrates the generated operation-specific Step and static `huaweicloud` connection. Real Huawei Cloud authorization remains to be tested with a user-controlled Dex Web Connection.
 
 The [TypeScript package](typescript/README.md) implements `listAccessibleProjects` and includes a [runnable Dex Flow](typescript/examples/basic/README.md). Local scenarios replay the Go provider contract; live Huawei Cloud IAM authorization remains unverified.
+
+## Java and Rust
+
+The [Java Worker](java/) and [Rust Worker](rust/) use the `huaweicloud` connection to obtain a domain-scoped IAM token and list accessible projects.

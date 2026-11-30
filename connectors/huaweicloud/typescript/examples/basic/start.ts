@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListAccessibleProjectsInputSchema, newProjectConnection } from '../../src/index.js';
+import { ListAccessibleProjectsInputSchema, newProjectConnection } from '@superdurable/connector-huaweicloud';
 import { ConnectionName, HuaweiCloudInspectionFlow } from './flow.js';
 
 const input = ListAccessibleProjectsInputSchema.parse(JSON.parse(process.argv[2] || '{}') as unknown);

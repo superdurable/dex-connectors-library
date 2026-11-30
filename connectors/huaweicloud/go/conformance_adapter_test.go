@@ -5,6 +5,7 @@ package huaweicloud
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -24,8 +25,11 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, _ string,
 	if scenario.Name == "listAccessibleProjects-defect" {
 		credentials = Credentials{}
 	}
+	if scenario.Name == "listAccessibleProjects-wide-credential" {
+		credentials.AccountName = sdkgo.NewSecretString(strings.Repeat("界", 171))
+	}
 	config := Config{}
-	if scenario.Name == "listAccessibleProjects-oversizedAuth" {
+	if strings.HasSuffix(scenario.Name, "-oversizedAuth") {
 		config.MaxResponseBytes = 16
 	}
 	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))

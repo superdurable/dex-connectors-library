@@ -23,13 +23,17 @@ ADAPTER = conformance.PythonOperationAdapter(
     lambda http_client, recorder: huaweicloud.Client(
         huaweicloud.Config(
             max_response_bytes=16
-            if recorder.scenario["name"] == "listAccessibleProjects-oversizedAuth"
+            if recorder.scenario["name"].endswith("-oversizedAuth")
             else 1048576
         ),
         conformance.static_credentials(
             CONNECTION,
             huaweicloud.Credentials(
-                sdk.SecretString("example-account"),
+                sdk.SecretString(
+                    "界" * 171
+                    if recorder.scenario["name"].endswith("-wide-credential")
+                    else "example-account"
+                ),
                 sdk.SecretString("example-user"),
                 sdk.SecretString("synthetic-test-password"),
             ),

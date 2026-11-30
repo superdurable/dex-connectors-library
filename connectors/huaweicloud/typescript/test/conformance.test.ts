@@ -3,7 +3,7 @@
 
 import { it } from 'vitest';
 import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
-import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { HuaweiCloudClient } from '../src/client.js';
 import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
@@ -12,10 +12,14 @@ const connection = { provider: 'huaweicloud', name: 'huaweicloud' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeHuaweiCloud, ''));
 
 async function invokeHuaweiCloud(scenario: Scenario, recorder: ExchangeRecorder) {
-  const accountName = scenario.name.endsWith('defect') ? '' : 'example-account';
+  const accountName = scenario.name.endsWith('defect') ? '' : scenario.name.endsWith('-wide-credential') ? '界'.repeat(171) : 'example-account';
   const credentials: Array<[typeof connection, { accountName: SecretString; iamUsername: SecretString; iamPassword: SecretString }]> = [[connection, { accountName: new SecretString(accountName), iamUsername: new SecretString('example-user'), iamPassword: new SecretString('synthetic-test-password') }]];
   const client = new HuaweiCloudClient({ maxResponseBytes: scenario.name.endsWith('oversizedAuth') ? 16 : 1048576 }, new StaticCredentialProvider(credentials), {
-    send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
+    send: async request => {
+      const reply = await answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
+      if (reply.body.length > request.maxResponseBytes) throw new BodyTooLargeError(reply.status, reply.headers);
+      return reply;
+    },
   });
   const call: Call = {
     context: { flowId: 'huaweicloud-conformance', cancellationSignal: new AbortController().signal } as Call['context'],

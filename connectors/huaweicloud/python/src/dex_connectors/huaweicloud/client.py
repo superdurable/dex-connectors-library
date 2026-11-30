@@ -48,10 +48,14 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Li
     return QueryAttempt.retry(_failure(kind, message), delay)
 
 
+def _iam_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {key.lower(): value for key, value in pairs}
+
+
 def _valid_credential(value: str) -> bool:
     return (
         bool(value)
-        and len(value) <= 512
+        and len(value.encode()) <= 512
         and value.strip() == value
         and all(ord(c) >= 32 and ord(c) != 127 for c in value)
     )
@@ -176,7 +180,9 @@ class ListAccessibleProjectsOperation:
         if status != 200:
             return self._rejected(status, "projects")
         try:
-            wire: Any = json.loads(response_body)
+            wire: Any = json.loads(
+                response_body.decode("utf-8", errors="replace"), object_pairs_hook=_iam_fields
+            )
             rows = wire["projects"]
             if not isinstance(rows, list):
                 raise ValueError("projects missing")
@@ -191,9 +197,10 @@ class ListAccessibleProjectsOperation:
                     or not row["domain_id"]
                 ):
                     raise ValueError("invalid project")
-                projects.append(
-                    AccessibleProject(row["id"], row.get("name", ""), row["enabled"], row["domain_id"])
-                )
+                name = row.get("name")
+                if name is not None and not isinstance(name, str):
+                    raise ValueError("invalid project name")
+                projects.append(AccessibleProject(row["id"], name or "", row["enabled"], row["domain_id"]))
         except (KeyError, TypeError, ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "IAM returned invalid project data")
         return QueryAttempt.branch_result("found", ListAccessibleProjectsOutput(tuple(projects)), Receipt())
