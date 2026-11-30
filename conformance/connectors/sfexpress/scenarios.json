@@ -366,6 +366,859 @@
       "name": "queryRoutes-transport",
       "operation": "queryRoutes",
       "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_transport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"apiResultCode\":\"A1000\",\"apiResultData\":\"{\\\"success\\\":true,\\\"msgData\\\":{\\\"routeResps\\\":[{\\\"mailNo\\\":\\\"SF1234567890123\\\",\\\"routes\\\":[]}]}}\"}",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "1628e705-54f1-4c70-b23d-ee604642d507"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "routes": [],
+          "waybillNumber": "SF1234567890123"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-empty-history",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_empty-history"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"apiResultCode\":\"A1000\",\"apiResultData\":\"{\\\"success\\\":true,\\\"msgData\\\":{\\\"routeResps\\\":[{\\\"mailNo\\\":\\\"SF1234567890124\\\",\\\"routes\\\":[]}]}}\"}",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "179dcdda-a568-4940-8139-24be278295e5"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-waybill-mismatch",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_waybill-mismatch"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"apiResultCode\":\"A1000\",\"apiResultData\":\"{\\\"success\\\":true,\\\"msgData\\\":{\\\"routeResps\\\":[{\\\"mailNo\\\":\\\"SF1234567890123\\\",\\\"routes\\\":[{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"\\\",\\\"acceptAddress\\\":\\\"Private location\\\"}]}]}}\"}",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "914ba60e-a6f8-4806-96e5-f297c3610d0f"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-missing-remark",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_missing-remark"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"apiResultCode\":\"A1000\",\"apiResultData\":\"{\\\"success\\\":true,\\\"msgData\\\":{\\\"routeResps\\\":[{\\\"mailNo\\\":\\\"SF1234567890123\\\",\\\"routes\\\":[{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"}]}]}}\"}",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "e525d1e3-d790-42c1-b858-afe27e10b35a"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-over-route-limit",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_over-route-limit"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"apiResultCode\":\"A1000\",\"apiResultData\":\"{\\\"success\\\":true,\\\"msgData\\\":{\\\"routeResps\\\":[{\\\"mailNo\\\":\\\"SF1234567890123\\\",\\\"routes\\\":[{\\\"opcode\\\":\\\"50\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"},{\\\"opcode\\\":\\\"80\\\",\\\"acceptTime\\\":\\\"2026-11-13 09:30:00\\\",\\\"remark\\\":\\\"Sensitive recipient details\\\",\\\"acceptAddress\\\":\\\"Private location\\\"}]}]}}\"}",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "8dee3136-e13d-40f8-8b43-6b11cf922f50"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "routes": [
+            {
+              "occurredAt": "2026-11-13 09:30:00",
+              "opcode": "50"
+            },
+            {
+              "occurredAt": "2026-11-13 09:30:00",
+              "opcode": "80"
+            }
+          ],
+          "waybillNumber": "SF1234567890123"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-ordered-events",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_ordered-events"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"apiResultCode\":\"A1009\"}",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "3db1c914-bf5c-4a92-ba0e-1ba7da6d91b9"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-gateway-retry-delay",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_gateway-retry-delay"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"apiResultCode\":\"A1000\",\"apiResultData\":\"{\\\"success\\\":false,\\\"errorCode\\\":\\\"A1099\\\"}\"}",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "083a5afe-fdd5-4c25-8c49-6f4d1bd3bb9c"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-business-retry-delay",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_business-retry-delay"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"apiResultCode\":\"A1000\",\"apiResultData\":\"{\\\"success\\\":false,\\\"errorCode\\\":\\\"REJECTED\\\"}\"}",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "ff22417a-6a1f-469f-ae86-6d24803830d2"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-business-rejected",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_business-rejected"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "null",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "d46305ad-eec0-4b86-ad86-6d2c1a65f34b"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-http-400",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_http-400"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "null",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "4a0622d6-43ee-472d-ac5e-980f322b9ec7"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-http-401",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_http-401"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "null",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "1efbb363-ed90-4305-acbb-0230b80a6105"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-http-403",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_http-403"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "null",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "d5312ea7-fed9-4de8-9894-e1a01194f6c9"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-http-404",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_http-404"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "null",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "a310c33f-b644-46d3-b866-8bc2c089e506"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 412
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-http-412",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_http-412"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "sf123456"
+      },
+      "name": "queryRoutes-invalid-waybill",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_invalid-waybill"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"apiResultCode\":\"A1000\",\"apiResultData\":\"more than sixteen bytes\"}",
+          "form": {
+            "msgData": [
+              "{\"language\":\"0\",\"trackingType\":\"1\",\"trackingNumber\":[\"SF1234567890123\"],\"methodType\":\"1\"}"
+            ],
+            "msgDigest": [
+              "hgnD7Bs5U44e/1qyOKrenw=="
+            ],
+            "partnerID": [
+              "customer-1"
+            ],
+            "requestID": [
+              "eb69d00b-3683-491b-bff2-35faf65780d4"
+            ],
+            "serviceCode": [
+              "EXP_RECE_SEARCH_ROUTES"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/std/service",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "routes": [],
+          "waybillNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNumber": "SF1234567890123"
+      },
+      "name": "queryRoutes-oversized",
+      "operation": "queryRoutes",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_sfexpress_oversized"
     }
   ],
   "schemaVersion": 1

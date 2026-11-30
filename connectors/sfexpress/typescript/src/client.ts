@@ -76,8 +76,13 @@ export class QueryRoutesOperation implements Query<QueryRoutesInput, RouteQueryR
     const { status, body } = exchange.response;
     if (status === 429) return retry('RATE_LIMIT', exchange.retryAfterMs);
     if (status === 408 || status >= 500) return retry('AVAILABILITY', exchange.retryAfterMs);
-    if (status !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
+    if (status !== 200) {
+      if (status === 401) return branch('providerRejected', 'AUTHENTICATION');
+      if (status === 403) return branch('providerRejected', 'AUTHORIZATION');
+      if ([400, 404, 412].includes(status)) return branch('providerRejected', 'VALIDATION');
+      return branch('providerRejected', 'PROVIDER_REJECTION');
+    }
     let envelope: unknown;
     try { envelope = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; }
     catch { return branch('invalidResponse', 'PROTOCOL'); }

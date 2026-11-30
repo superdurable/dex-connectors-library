@@ -22,6 +22,7 @@ it('retries one 503 and persists the provider result through real Dex', async ()
   const server = createServer((request, response) => {
     requests++;
     if (requests === 1) { response.writeHead(503).end(); return; }
+    if (requests === 3) { response.writeHead(401).end(); return; }
     const selected = bodies[0];
     response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(selected));
   });
@@ -52,6 +53,11 @@ it('retries one 503 and persists the provider result through real Dex', async ()
     expect(result.status, result.errorMessage).toBe('completed');
     expect(result.singleOutput()).toEqual({ waybillNumber: "SF1234567890123", routes: [{ occurredAt: "2026-11-13 09:30:00", opcode: "50" }] });
     expect(requests).toBe(2);
+    const rejectedId = `sfexpress-rejected-${randomUUID()}`;
+    await client.startFlow(flow, rejectedId, { waybillNumber: 'SF1234567890123' });
+    const rejected = await client.waitForFlow(rejectedId, 60_000);
+    expect(rejected.status).toBe('failed');
+    expect(requests).toBe(3);
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });
