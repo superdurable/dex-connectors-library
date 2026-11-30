@@ -14,6 +14,8 @@ COMPATIBILITY_MODELS = {
     "algolia": {"SaveObjectInput"},
     "brevo": {"ContactWriteResult"},
     "cloudflare": {"CachePurge"},
+    # Dex decodes arrays inside metric maps as lists across a Worker boundary.
+    "customerio": {"CampaignMetrics"},
     "datadog": {"QueryMetricsInput"},
     "google_gemini": {"Content", "GenerateContentRequest", "GenerateContentResponse", "Part", "Usage"},
     "google_gmail": {

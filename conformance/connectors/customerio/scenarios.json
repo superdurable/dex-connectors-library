@@ -1300,6 +1300,943 @@
       },
       "name": "getCampaignMetrics-transportFailure",
       "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "0148bb34-a1b3-5fb0-9f80-5573978a7c5a",
+      "exchanges": [
+        {
+          "body": "{\"Campaign\": {\"Id\": 1, \"Name\": \"活动\", \"active\": null, \"ignored\": {\"info\": \"private\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "active": false,
+          "id": 1,
+          "name": "活动",
+          "state": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5
+      },
+      "name": "getCampaign-case-and-defaults",
+      "operation": "getCampaign"
+    },
+    {
+      "callId": "7984b3f0-a2d6-5a0f-878e-b354d364b838",
+      "exchanges": [
+        {
+          "body": "{\"campaign\":{\"id\":1.0,\"name\":\"ok\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "active": false,
+          "id": 0,
+          "name": "",
+          "state": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5
+      },
+      "name": "getCampaign-fractional-id",
+      "operation": "getCampaign"
+    },
+    {
+      "callId": "52d2cc57-28e1-5dba-84ad-8d81356f1635",
+      "exchanges": [
+        {
+          "body": "{\"campaign\": {\"id\": 7, \"name\": \"  \"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "active": false,
+          "id": 0,
+          "name": "",
+          "state": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5
+      },
+      "name": "getCampaign-empty-name",
+      "operation": "getCampaign"
+    },
+    {
+      "callId": "fe8d1e42-0834-5d87-805c-1472aac39749",
+      "exchanges": [
+        {
+          "body": "{\"campaign\":{\"id\":5,\"name\":\"Welcome series\",\"active\":true,\"state\":\"running\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5
+      },
+      "name": "getCampaign-retry-timeout",
+      "operation": "getCampaign"
+    },
+    {
+      "callId": "aa903626-80fb-5f0a-b90b-a8f31befb8c8",
+      "exchanges": [
+        {
+          "body": "{\"campaigns\":[{\"id\":5,\"name\":\"Welcome series\",\"active\":true,\"state\":\"running\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "campaigns": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCampaigns-not-found",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "87c9f735-a9ed-5fdc-bd6e-00af32ef487e",
+      "exchanges": [
+        {
+          "body": "{\"CAMPAIGNS\": [{\"ID\": 7, \"NAME\": \"Z\"}, {\"ID\": 5, \"NAME\": \"A\", \"state\": null, \"active\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "campaigns": [
+            {
+              "active": false,
+              "id": 7,
+              "name": "Z",
+              "state": ""
+            },
+            {
+              "active": false,
+              "id": 5,
+              "name": "A",
+              "state": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCampaigns-ordered-campaigns",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "678a91bd-3e03-54a4-8502-f3a2801355f6",
+      "exchanges": [
+        {
+          "body": "{\"campaigns\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaigns": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCampaigns-null-list",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "7e7f4017-773d-53ab-b511-62698d29d4f5",
+      "exchanges": [
+        {
+          "body": "{\"campaigns\": [null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaigns": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCampaigns-bad-member",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e4e5a047-a708-5c71-9b6e-99ef0690fc13",
+      "exchanges": [
+        {
+          "body": "{\"METRIC\": {\"SERIES\": {\"Sent\": [0, null, 7], \"sent\": []}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5/metrics",
+          "query": {
+            "end": [
+              "1735804800"
+            ],
+            "res": [
+              "days"
+            ],
+            "start": [
+              "1735718400"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "campaignId": 5,
+          "series": {
+            "Sent": [
+              0,
+              0,
+              7
+            ],
+            "sent": []
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 1735804800,
+        "resolution": "days",
+        "startUnix": 1735718400
+      },
+      "name": "getCampaignMetrics-mixed-series",
+      "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "40fccff0-23c3-5f27-a5d8-6cc2f60f7a55",
+      "exchanges": [
+        {
+          "body": "{\"metric\": {\"series\": {}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5/metrics",
+          "query": {
+            "end": [
+              "1735804800"
+            ],
+            "res": [
+              "days"
+            ],
+            "start": [
+              "1735718400"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "campaignId": 5,
+          "series": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 1735804800,
+        "resolution": "days",
+        "startUnix": 1735718400
+      },
+      "name": "getCampaignMetrics-no-series",
+      "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "bcab4e69-b49a-58ab-acd1-0047b5db28b6",
+      "exchanges": [
+        {
+          "body": "{\"metric\": {\"series\": null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5/metrics",
+          "query": {
+            "end": [
+              "1735804800"
+            ],
+            "res": [
+              "days"
+            ],
+            "start": [
+              "1735718400"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaignId": 0,
+          "series": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 1735804800,
+        "resolution": "days",
+        "startUnix": 1735718400
+      },
+      "name": "getCampaignMetrics-null-series",
+      "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "d6bdb5ab-d519-5948-b857-0f0c5330836a",
+      "exchanges": [
+        {
+          "body": "{\"metric\": {\"series\": {\"m\": [-1]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5/metrics",
+          "query": {
+            "end": [
+              "1735804800"
+            ],
+            "res": [
+              "days"
+            ],
+            "start": [
+              "1735718400"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaignId": 0,
+          "series": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 1735804800,
+        "resolution": "days",
+        "startUnix": 1735718400
+      },
+      "name": "getCampaignMetrics-negative",
+      "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "2b076d8a-6711-5475-bbe3-4cc9885cb034",
+      "exchanges": [
+        {
+          "body": "{\"metric\": {\"series\": {\"m\": null}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5/metrics",
+          "query": {
+            "end": [
+              "1735804800"
+            ],
+            "res": [
+              "days"
+            ],
+            "start": [
+              "1735718400"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaignId": 0,
+          "series": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 1735804800,
+        "resolution": "days",
+        "startUnix": 1735718400
+      },
+      "name": "getCampaignMetrics-null-array",
+      "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "bb9a4289-1775-5da1-96a8-8494f156bd89",
+      "exchanges": [
+        {
+          "body": "{\"metric\": {\"series\": {\"\": []}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5/metrics",
+          "query": {
+            "end": [
+              "1735804800"
+            ],
+            "res": [
+              "days"
+            ],
+            "start": [
+              "1735718400"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaignId": 0,
+          "series": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 1735804800,
+        "resolution": "days",
+        "startUnix": 1735718400
+      },
+      "name": "getCampaignMetrics-missing-name",
+      "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "915dc90e-337a-5a02-8ef5-83789d9b23b8",
+      "exchanges": [
+        {
+          "body": "{\"metric\": {\"series\": {\"m\": [9223372036854775808]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5/metrics",
+          "query": {
+            "end": [
+              "1735804800"
+            ],
+            "res": [
+              "days"
+            ],
+            "start": [
+              "1735718400"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaignId": 0,
+          "series": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 1735804800,
+        "resolution": "days",
+        "startUnix": 1735718400
+      },
+      "name": "getCampaignMetrics-overflow",
+      "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "27ebf76b-22bc-56ef-9a61-5656f01212f6",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "campaignId": 0,
+          "series": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 1,
+        "resolution": "days",
+        "startUnix": 1735718400
+      },
+      "name": "getCampaignMetrics-reversed",
+      "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "4b15945d-6ebb-5c11-bfed-a2f42ffbcd3d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "campaignId": 0,
+          "series": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 316224002,
+        "resolution": "days",
+        "startUnix": 1
+      },
+      "name": "getCampaignMetrics-long-window",
+      "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "e0936cb3-5263-5df8-b7a9-244d7698c34a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "campaignId": 0,
+          "series": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 1735804800,
+        "resolution": "seconds",
+        "startUnix": 1735718400
+      },
+      "name": "getCampaignMetrics-resolution",
+      "operation": "getCampaignMetrics"
+    },
+    {
+      "callId": "ca1bb644-9a73-517c-9d3e-3d433fda6524",
+      "exchanges": [
+        {
+          "body": "{\"results\":[{\"cio_id\":\"a3000001\",\"email\":\"person@example.com\",\"id\":2}]}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/customers",
+          "query": {
+            "email": [
+              "person@example.com"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "email": "person@example.com"
+      },
+      "name": "getCustomersByEmail-rate-limit-delay",
+      "operation": "getCustomersByEmail"
+    },
+    {
+      "callId": "e3e61700-4271-58c3-b0fa-b5730fc8cda6",
+      "exchanges": [
+        {
+          "body": "{\"campaign\":{\"id\":5,\"name\":\"Welcome series\",\"active\":true,\"state\":\"running\"}}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5
+      },
+      "name": "getCampaign-rate-limit-delay",
+      "operation": "getCampaign"
+    },
+    {
+      "callId": "604be85d-3838-5e2a-a7bd-ac55cc5043f0",
+      "exchanges": [
+        {
+          "body": "{\"campaigns\":[{\"id\":5,\"name\":\"Welcome series\",\"active\":true,\"state\":\"running\"}]}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCampaigns-rate-limit-delay",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "1f860242-3d07-5a45-bca1-97832fd3de11",
+      "exchanges": [
+        {
+          "body": "{\"metric\":{\"series\":{\"sent\":[1],\"delivered\":[1]}}}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/campaigns/5/metrics",
+          "query": {
+            "end": [
+              "1735804800"
+            ],
+            "res": [
+              "days"
+            ],
+            "start": [
+              "1735718400"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-customerio-private-key"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "campaignId": 5,
+        "endUnix": 1735804800,
+        "resolution": "days",
+        "startUnix": 1735718400
+      },
+      "name": "getCampaignMetrics-rate-limit-delay",
+      "operation": "getCampaignMetrics"
     }
   ],
   "schemaVersion": 1

@@ -4,11 +4,17 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetCustomersByEmailInput, CustomerLookupPage } from './models.js';
+import type { GetCampaignInput, CampaignSummary, ListCampaignsInput, CampaignsPage, GetCampaignMetricsInput, CampaignMetrics, GetCustomersByEmailInput, CustomerLookupPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getCampaign through this connection. */
+  getCampaign(): Query<GetCampaignInput, CampaignSummary>;
+  /** Invoke listCampaigns through this connection. */
+  listCampaigns(): Query<ListCampaignsInput, CampaignsPage>;
+  /** Invoke getCampaignMetrics through this connection. */
+  getCampaignMetrics(): Query<GetCampaignMetricsInput, CampaignMetrics>;
   /** Invoke getCustomersByEmail through this connection. */
   getCustomersByEmail(): Query<GetCustomersByEmailInput, CustomerLookupPage>;
 }

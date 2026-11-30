@@ -10,15 +10,17 @@ metadata:
 spec:
   provider: customerio
   languages:
+    java: {version: v0.1.0, operations: [getCustomersByEmail, getCampaign, listCampaigns, getCampaignMetrics], triggers: []}
+    rust: {version: v0.1.0, operations: [getCustomersByEmail, getCampaign, listCampaigns, getCampaignMetrics], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-customerio
-      operations: [getCustomersByEmail]
+      operations: [getCustomersByEmail, getCampaign, listCampaigns, getCampaignMetrics]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-customerio"
-      operations: [getCustomersByEmail]
+      operations: [getCustomersByEmail, getCampaign, listCampaigns, getCampaignMetrics]
       triggers: []
   codegen:
     go:

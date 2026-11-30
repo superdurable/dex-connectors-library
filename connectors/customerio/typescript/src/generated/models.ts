@@ -64,6 +64,48 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** GetCampaignInput identifies an automation by its positive ID. */
+export interface GetCampaignInput {
+  /** CampaignID is the integer shown in the automation URL. */
+  "campaignId": number;
+}
+/** CampaignSummary contains the stable public identity and status of one automation. */
+export interface CampaignSummary {
+  /** ID is the Customer.io campaign ID. */
+  "id": number;
+  /** Name is the automation name. */
+  "name": string;
+  /** Active indicates that the automation is enabled. */
+  "active": boolean;
+  /** State is the provider's automation lifecycle state. */
+  "state": string;
+}
+/** ListCampaignsInput requests the workspace's automations. */
+export interface ListCampaignsInput {
+}
+/** CampaignsPage contains all automations returned by the App API. */
+export interface CampaignsPage {
+  /** Campaigns are the returned automations in provider order. */
+  "campaigns": Array<CampaignSummary> | null;
+}
+/** GetCampaignMetricsInput selects a UTC metrics window and increment. */
+export interface GetCampaignMetricsInput {
+  /** CampaignID is the positive automation ID. */
+  "campaignId": number;
+  /** StartUnix is the inclusive UTC start time in Unix seconds. */
+  "startUnix": number;
+  /** EndUnix is the UTC end time in Unix seconds. */
+  "endUnix": number;
+  /** Resolution is hours, days, weeks, or months. */
+  "resolution": string;
+}
+/** CampaignMetrics contains the provider's numeric series for one campaign. */
+export interface CampaignMetrics {
+  /** CampaignID identifies the requested automation. */
+  "campaignId": number;
+  /** Series maps provider metric names to counts in the requested increments. */
+  "series": { [key: string]: Array<number> | null } | null;
+}
 /** GetCustomersByEmailInput identifies an exact non-secret customer email address. */
 export interface GetCustomersByEmailInput {
   /** Email is the complete email address shown on the Customer.io People page. */
@@ -76,6 +118,42 @@ export interface CustomerLookupPage {
   /** CustomerIDs are the matching cio_id values in provider order. */
   "customerIDs": Array<string> | null;
 }
+
+/** Runtime validator for GetCampaignInput. */
+export const GetCampaignInputSchema = z.strictObject({
+  "campaignId": z.number().int(),
+}) satisfies z.ZodType<GetCampaignInput>;
+
+/** Runtime validator for CampaignSummary. */
+export const CampaignSummarySchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+  "active": z.boolean(),
+  "state": z.string(),
+}) satisfies z.ZodType<CampaignSummary>;
+
+/** Runtime validator for ListCampaignsInput. */
+export const ListCampaignsInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListCampaignsInput>;
+
+/** Runtime validator for CampaignsPage. */
+export const CampaignsPageSchema = z.strictObject({
+  "campaigns": z.array(CampaignSummarySchema).nullable(),
+}) satisfies z.ZodType<CampaignsPage>;
+
+/** Runtime validator for GetCampaignMetricsInput. */
+export const GetCampaignMetricsInputSchema = z.strictObject({
+  "campaignId": z.number().int(),
+  "startUnix": z.number().int(),
+  "endUnix": z.number().int(),
+  "resolution": z.string(),
+}) satisfies z.ZodType<GetCampaignMetricsInput>;
+
+/** Runtime validator for CampaignMetrics. */
+export const CampaignMetricsSchema = z.strictObject({
+  "campaignId": z.number().int(),
+  "series": z.record(z.string(), z.array(z.number().int()).nullable()).nullable(),
+}) satisfies z.ZodType<CampaignMetrics>;
 
 /** Runtime validator for GetCustomersByEmailInput. */
 export const GetCustomersByEmailInputSchema = z.strictObject({

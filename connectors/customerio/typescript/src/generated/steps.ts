@@ -5,7 +5,97 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetCustomersByEmailInput, CustomerLookupPage } from './models.js';
+import type { GetCampaignInput, CampaignSummary, ListCampaignsInput, CampaignsPage, GetCampaignMetricsInput, CampaignMetrics, GetCustomersByEmailInput, CustomerLookupPage } from './models.js';
+
+/** Configuration for the getCampaign connector Step. */
+export interface GetCampaignStepConfig<StepInput, OperationInput = GetCampaignInput, OperationOutput = CampaignSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCampaign(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Customer.io returned the campaign. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No accessible campaign has this ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Customer.io rejected the campaign lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Customer.io returned invalid or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or App API credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCampaign Step from a named connection. */
+export function newGetCampaignStep<StepInput, OperationInput = GetCampaignInput, OperationOutput = CampaignSummary>(configuration: GetCampaignStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCampaign(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCampaigns connector Step. */
+export interface ListCampaignsStepConfig<StepInput, OperationInput = ListCampaignsInput, OperationOutput = CampaignsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCampaigns(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Customer.io returned the campaign list. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Customer.io rejected the campaign list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Customer.io returned invalid or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** App API credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCampaigns Step from a named connection. */
+export function newListCampaignsStep<StepInput, OperationInput = ListCampaignsInput, OperationOutput = CampaignsPage>(configuration: ListCampaignsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCampaigns(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCampaignMetrics connector Step. */
+export interface GetCampaignMetricsStepConfig<StepInput, OperationInput = GetCampaignMetricsInput, OperationOutput = CampaignMetrics> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCampaignMetrics(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Customer.io returned campaign metric series. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No accessible campaign has this ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Customer.io rejected the metrics request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Customer.io returned invalid or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or App API credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCampaignMetrics Step from a named connection. */
+export function newGetCampaignMetricsStep<StepInput, OperationInput = GetCampaignMetricsInput, OperationOutput = CampaignMetrics>(configuration: GetCampaignMetricsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCampaignMetrics(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getCustomersByEmail connector Step. */
 export interface GetCustomersByEmailStepConfig<StepInput, OperationInput = GetCustomersByEmailInput, OperationOutput = CustomerLookupPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

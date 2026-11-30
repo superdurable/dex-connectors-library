@@ -4,11 +4,41 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetCustomersByEmailInput, CustomerLookupPage } from './models.js';
-import { GetCustomersByEmailInputSchema, CustomerLookupPageSchema } from './models.js';
-import { ProviderID, GetCustomersByEmailDefinition } from './definitions.js';
+import type { GetCampaignInput, CampaignSummary, ListCampaignsInput, CampaignsPage, GetCampaignMetricsInput, CampaignMetrics, GetCustomersByEmailInput, CustomerLookupPage } from './models.js';
+import { GetCampaignInputSchema, CampaignSummarySchema, ListCampaignsInputSchema, CampaignsPageSchema, GetCampaignMetricsInputSchema, CampaignMetricsSchema, GetCustomersByEmailInputSchema, CustomerLookupPageSchema } from './models.js';
+import { ProviderID, GetCampaignDefinition, ListCampaignsDefinition, GetCampaignMetricsDefinition, GetCustomersByEmailDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for GetCampaignInput in scripted cases. */
+export const emptyGetCampaignInput: GetCampaignInput = GetCampaignInputSchema.parse({
+  "campaignId": 0,
+});
+/** Go zero value for CampaignSummary in scripted cases. */
+export const emptyCampaignSummary: CampaignSummary = CampaignSummarySchema.parse({
+  "id": 0,
+  "name": '',
+  "active": false,
+  "state": '',
+});
+/** Go zero value for ListCampaignsInput in scripted cases. */
+export const emptyListCampaignsInput: ListCampaignsInput = ListCampaignsInputSchema.parse({
+});
+/** Go zero value for CampaignsPage in scripted cases. */
+export const emptyCampaignsPage: CampaignsPage = CampaignsPageSchema.parse({
+  "campaigns": [],
+});
+/** Go zero value for GetCampaignMetricsInput in scripted cases. */
+export const emptyGetCampaignMetricsInput: GetCampaignMetricsInput = GetCampaignMetricsInputSchema.parse({
+  "campaignId": 0,
+  "startUnix": 0,
+  "endUnix": 0,
+  "resolution": '',
+});
+/** Go zero value for CampaignMetrics in scripted cases. */
+export const emptyCampaignMetrics: CampaignMetrics = CampaignMetricsSchema.parse({
+  "campaignId": 0,
+  "series": {},
+});
 /** Go zero value for GetCustomersByEmailInput in scripted cases. */
 export const emptyGetCustomersByEmailInput: GetCustomersByEmailInput = GetCustomersByEmailInputSchema.parse({
   "email": '',
@@ -18,6 +48,64 @@ export const emptyCustomerLookupPage: CustomerLookupPage = CustomerLookupPageSch
   "email": '',
   "customerIDs": [],
 });
+
+/** Script the found branch. */
+export function getCampaignFound(value: CampaignSummary, failure?: Failure): Case<CampaignSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCampaignNotFound(value: CampaignSummary, failure?: Failure): Case<CampaignSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCampaignProviderRejected(value: CampaignSummary, failure?: Failure): Case<CampaignSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCampaignInvalidResponse(value: CampaignSummary, failure?: Failure): Case<CampaignSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCampaignDefect(value: CampaignSummary, failure?: Failure): Case<CampaignSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCampaign. */
+export function getCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCampaign. */
+export function getCampaignFoundDefault(): Case<CampaignSummary> {
+  const value = CampaignSummarySchema.parse({"active":true,"id":5,"name":"Welcome series","state":"running"});
+  return branchCase("found", value);
+}
+/** Default getCampaign scenario. */
+export function getCampaignDefault(): Case<CampaignSummary> { return getCampaignFoundDefault(); }
+
+/** Script the listed branch. */
+export function listCampaignsListed(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCampaignsProviderRejected(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCampaignsInvalidResponse(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCampaignsDefect(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCampaigns. */
+export function listCampaignsRetry(failure: Failure, retryAfterMs = 0): Case<CampaignsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCampaigns. */
+export function listCampaignsListedDefault(): Case<CampaignsPage> {
+  const value = CampaignsPageSchema.parse({"campaigns":[{"active":true,"id":5,"name":"Welcome series","state":"running"}]});
+  return branchCase("listed", value);
+}
+/** Default listCampaigns scenario. */
+export function listCampaignsDefault(): Case<CampaignsPage> { return listCampaignsListedDefault(); }
+
+/** Script the found branch. */
+export function getCampaignMetricsFound(value: CampaignMetrics, failure?: Failure): Case<CampaignMetrics> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCampaignMetricsNotFound(value: CampaignMetrics, failure?: Failure): Case<CampaignMetrics> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCampaignMetricsProviderRejected(value: CampaignMetrics, failure?: Failure): Case<CampaignMetrics> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCampaignMetricsInvalidResponse(value: CampaignMetrics, failure?: Failure): Case<CampaignMetrics> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCampaignMetricsDefect(value: CampaignMetrics, failure?: Failure): Case<CampaignMetrics> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCampaignMetrics. */
+export function getCampaignMetricsRetry(failure: Failure, retryAfterMs = 0): Case<CampaignMetrics> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCampaignMetrics. */
+export function getCampaignMetricsFoundDefault(): Case<CampaignMetrics> {
+  const value = CampaignMetricsSchema.parse({"campaignId":5,"series":{"delivered":[1],"sent":[1]}});
+  return branchCase("found", value);
+}
+/** Default getCampaignMetrics scenario. */
+export function getCampaignMetricsDefault(): Case<CampaignMetrics> { return getCampaignMetricsFoundDefault(); }
 
 /** Script the found branch. */
 export function getCustomersByEmailFound(value: CustomerLookupPage, failure?: Failure): Case<CustomerLookupPage> { return branchCase("found", value, failure); }
@@ -39,17 +127,29 @@ export function getCustomersByEmailDefault(): Case<CustomerLookupPage> { return 
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getCampaign: MockQuery<GetCampaignInput, CampaignSummary>;
+  readonly #listCampaigns: MockQuery<ListCampaignsInput, CampaignsPage>;
+  readonly #getCampaignMetrics: MockQuery<GetCampaignMetricsInput, CampaignMetrics>;
   readonly #getCustomersByEmail: MockQuery<GetCustomersByEmailInput, CustomerLookupPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getCampaign = newQuery<GetCampaignInput, CampaignSummary>(GetCampaignDefinition).default(getCampaignDefault());
+    this.#listCampaigns = newQuery<ListCampaignsInput, CampaignsPage>(ListCampaignsDefinition).default(listCampaignsDefault());
+    this.#getCampaignMetrics = newQuery<GetCampaignMetricsInput, CampaignMetrics>(GetCampaignMetricsDefinition).default(getCampaignMetricsDefault());
     this.#getCustomersByEmail = newQuery<GetCustomersByEmailInput, CustomerLookupPage>(GetCustomersByEmailDefinition).default(getCustomersByEmailDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getCampaign(): MockQuery<GetCampaignInput, CampaignSummary> { return this.#getCampaign; }
+  listCampaigns(): MockQuery<ListCampaignsInput, CampaignsPage> { return this.#listCampaigns; }
+  getCampaignMetrics(): MockQuery<GetCampaignMetricsInput, CampaignMetrics> { return this.#getCampaignMetrics; }
   getCustomersByEmail(): MockQuery<GetCustomersByEmailInput, CustomerLookupPage> { return this.#getCustomersByEmail; }
   assertNoFailures(): void {
+    this.#getCampaign.assertNoFailures();
+    this.#listCampaigns.assertNoFailures();
+    this.#getCampaignMetrics.assertNoFailures();
     this.#getCustomersByEmail.assertNoFailures();
   }
 }
