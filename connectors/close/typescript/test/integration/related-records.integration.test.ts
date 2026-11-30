@@ -32,6 +32,7 @@ it.each(inspections)(
   async ({ Flow, collection, id }) => {
     const address = process.env.DEX_FLOW_SERVICE_ADDRESS;
     if (!address) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running Dex service');
+    const limit = collection === '/api/v1/task/' ? 1000 : 0;
     const paths: string[] = [];
     const row = { id, lead_id: 'lead_example' };
     const server = createServer((request, response) => {
@@ -48,7 +49,7 @@ it.each(inspections)(
       if (
         url.pathname === collection &&
         url.searchParams.get('lead_id') === 'lead_example' &&
-        url.searchParams.get('_limit') === '100' &&
+        url.searchParams.get('_limit') === String(limit || 100) &&
         (collection !== '/api/v1/task/' || url.searchParams.get('_type') === 'lead')
       ) {
         const data = url.searchParams.get('_skip') === '10' ? [] : [row];
@@ -82,7 +83,7 @@ it.each(inspections)(
       await worker.waitPullRegistered({ timeoutMs: 30_000 });
       for (const skip of [0, 10]) {
         const flowId = `close-record-${randomUUID()}`;
-        await client.startFlow(flow, flowId, { leadId: 'lead_example', skip });
+        await client.startFlow(flow, flowId, { leadId: 'lead_example', skip, limit });
         const result = await client.waitForFlow(flowId, 60_000);
         expect(result.status, result.errorMessage).toBe('completed');
         const outcome = result.singleOutput<{ record: { id: string; leadId: string } | null }>();

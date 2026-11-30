@@ -57,6 +57,7 @@ async def test_lead_record_inspection(
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
     reference = ConnectionRef("close", "close")
     row = {"id": identity, "lead_id": "lead_sample", "status_id": "stat_sample"}
+    limit = {"/task/": 1000, "/opportunity/": 250}.get(collection, 0)
     paths: list[str] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
@@ -66,7 +67,7 @@ async def test_lead_record_inspection(
             return httpx.Response(503)
         if path == collection:
             assert request.url.params["lead_id"] == "lead_sample"
-            assert request.url.params["_limit"] == "100"
+            assert request.url.params["_limit"] == str(limit or 100)
             if collection == "/task/":
                 assert request.url.params["_type"] == "lead"
             rows = [] if request.url.params["_skip"] == "10" else [row]
@@ -91,7 +92,9 @@ async def test_lead_record_inspection(
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 for skip in (0, 10):
                     flow_id = f"close-inspection-{uuid4().hex}"
-                    await client.start_flow(flow, flow_id, request_type(lead_id="lead_sample", skip=skip))
+                    await client.start_flow(
+                        flow, flow_id, request_type(lead_id="lead_sample", skip=skip, limit=limit)
+                    )
                     result = await client.wait_for_flow(flow_id, timedelta(seconds=45))
                     assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                     record = result.single_output(outcome_type).record

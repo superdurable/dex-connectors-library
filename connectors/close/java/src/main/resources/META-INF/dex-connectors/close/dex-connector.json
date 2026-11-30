@@ -1,0 +1,1003 @@
+{
+  "connectorId": "close",
+  "releaseTag": "connectors/close/go/v0.3.1",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-close",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newListMeetingsStep",
+      "kind": "query",
+      "operationId": "listMeetings",
+      "inputType": "ListMeetingsInput",
+      "description": "List a bounded page of meeting activities on a lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListMeetingsInput selects a page of meetings on one lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps meetings; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetMeetingStep",
+      "kind": "query",
+      "operationId": "getMeeting",
+      "inputType": "GetMeetingInput",
+      "description": "Read one meeting activity by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetMeetingInput identifies a Close meeting activity.",
+        "properties": {
+          "meetingId": {
+            "description": "MeetingID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meetingId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSMSStep",
+      "kind": "query",
+      "operationId": "listSMS",
+      "inputType": "ListSMSInput",
+      "description": "List a bounded page of SMS activities on a lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSMSInput selects a page of SMS activities on one lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps messages; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSMSStep",
+      "kind": "query",
+      "operationId": "getSMS",
+      "inputType": "GetSMSInput",
+      "description": "Read one SMS activity by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSMSInput identifies a Close SMS activity.",
+        "properties": {
+          "smsId": {
+            "description": "SMSID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "smsId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListEmailsStep",
+      "kind": "query",
+      "operationId": "listEmails",
+      "inputType": "ListEmailsInput",
+      "description": "List a bounded page of email activities on a lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEmailsInput selects a page of emails on one lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps emails; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetEmailStep",
+      "kind": "query",
+      "operationId": "getEmail",
+      "inputType": "GetEmailInput",
+      "description": "Read one email activity by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEmailInput identifies a Close email activity.",
+        "properties": {
+          "emailId": {
+            "description": "EmailID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCallsStep",
+      "kind": "query",
+      "operationId": "listCalls",
+      "inputType": "ListCallsInput",
+      "description": "List a bounded page of call activities on a lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCallsInput selects a page of calls on one lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps calls; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCallStep",
+      "kind": "query",
+      "operationId": "getCall",
+      "inputType": "GetCallInput",
+      "description": "Read one call activity by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCallInput identifies a single Close call activity.",
+        "properties": {
+          "callId": {
+            "description": "CallID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "callId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListNotesStep",
+      "kind": "query",
+      "operationId": "listNotes",
+      "inputType": "ListNotesInput",
+      "description": "List a bounded page of note activities on a lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListNotesInput selects a page of notes on one lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps notes; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetNoteStep",
+      "kind": "query",
+      "operationId": "getNote",
+      "inputType": "GetNoteInput",
+      "description": "Read one note activity by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetNoteInput identifies one Close note activity.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTasksStep",
+      "kind": "query",
+      "operationId": "listTasks",
+      "inputType": "ListTasksInput",
+      "description": "List a bounded page of lead tasks.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTasksInput selects a page of lead tasks.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps records; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTaskStep",
+      "kind": "query",
+      "operationId": "getTask",
+      "inputType": "GetTaskInput",
+      "description": "Read one task by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTaskInput identifies a single Close task.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is the Close task_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListOpportunitiesStep",
+      "kind": "query",
+      "operationId": "listOpportunities",
+      "inputType": "ListOpportunitiesInput",
+      "description": "List a bounded page of opportunities on a lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListOpportunitiesInput selects a page under one lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps records; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetOpportunityStep",
+      "kind": "query",
+      "operationId": "getOpportunity",
+      "inputType": "GetOpportunityInput",
+      "description": "Read one opportunity by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetOpportunityInput identifies a single Close opportunity.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is the Close oppo_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListLeadsStep",
+      "kind": "query",
+      "operationId": "listLeads",
+      "inputType": "ListLeadsInput",
+      "description": "Read Close data from the documented listLeads endpoint.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListLeadsInput selects one Close lead page.",
+        "properties": {
+          "limit": {
+            "description": "Limit caps leads returned; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset into the lead list.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactsStep",
+      "kind": "query",
+      "operationId": "listContacts",
+      "inputType": "ListContactsInput",
+      "description": "List a bounded page of contacts for one lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactsInput selects a page under one lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID is the parent lead identifier.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps returned contacts; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetContactStep",
+      "kind": "query",
+      "operationId": "getContact",
+      "inputType": "GetContactInput",
+      "description": "Fetch one contact by its Close identifier.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetContactInput identifies one Close contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the Close cont_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetLeadStep",
+      "kind": "query",
+      "operationId": "getLead",
+      "inputType": "GetLeadInput",
+      "description": "Read Close data from the documented getLead endpoint.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetLeadInput identifies one Close lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID is the Close lead_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

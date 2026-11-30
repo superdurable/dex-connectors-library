@@ -175,9 +175,9 @@ async function invokeClose(
     return reply;
   };
   const client = new CloseClient(
-    { baseUrl: 'http://127.0.0.1:21201/api/v1' },
+    { baseUrl: 'http://127.0.0.1:21201/api/v1', maxResponseBytes: scenario.name === 'getLead-oversize' ? 16 : 4194304 },
     {
-      resolve: async () => ({ apiKey: new SecretString('test-secret-key') }),
+      resolve: async () => ({ apiKey: new SecretString(scenario.name === 'getLead-missing-key' ? '' : 'test-secret-key') }),
     },
     { send: sender },
   );

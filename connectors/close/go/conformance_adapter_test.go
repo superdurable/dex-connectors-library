@@ -17,8 +17,16 @@ const conformanceFixturePathPrefix = ""
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	connection := sdkgo.ConnectionRef{Provider: "close", Name: "close"}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		connection: {APIKey: sdkgo.NewSecretString(testAPIKey)},
+	config := Config{BaseURL: endpoint}
+	key := testAPIKey
+	switch scenario.Name {
+	case "getLead-missing-key":
+		key = ""
+	case "getLead-oversize":
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{
+		connection: {APIKey: sdkgo.NewSecretString(key)},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	writeContext := &closeMutationConformanceContext{attempt: 1}

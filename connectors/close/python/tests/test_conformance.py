@@ -30,9 +30,19 @@ ADAPTER = conformance.PythonOperationAdapter(
     "close",
     CONNECTION,
     close,
-    lambda client, _: close.Client(
-        close.Config(base_url="http://127.0.0.1:21244/api/v1"),
-        conformance.static_credentials(CONNECTION, close.Credentials(sdk.SecretString("test-secret-key"))),
+    lambda client, recorder: close.Client(
+        close.Config(
+            base_url="http://127.0.0.1:21244/api/v1",
+            max_response_bytes=16 if recorder.scenario["name"] == "getLead-oversize" else 4194304,
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            close.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"] == "getLead-missing-key" else "test-secret-key"
+                )
+            ),
+        ),
         client,
     ),
     with_context=True,

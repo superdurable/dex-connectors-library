@@ -194,7 +194,7 @@ export class CloseClient {
     return pageQuery(this, definitions.ListTasksDefinition, '/task/', decodeTask, (rows, hasMore) => ({
       tasks: rows,
       hasMore,
-    }));
+    }), 1000);
   }
 
   /** Bind the getTask Query. */

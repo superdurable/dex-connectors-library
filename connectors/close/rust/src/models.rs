@@ -1,0 +1,511 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+use serde::{Deserialize, Serialize};
+
+/// CallActivity identifies a recorded Close call and its result.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CallActivity {
+    /// ID is the provider-assigned activity identifier.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Direction is inbound or outbound.
+    #[serde(rename = "direction")]
+    pub direction: String,
+    /// Status is the provider's call state.
+    #[serde(rename = "status")]
+    pub status: String,
+    /// DurationSeconds is the optional call duration in seconds.
+    #[serde(rename = "durationSeconds")]
+    pub duration_seconds: Option<i64>,
+    /// Note is the plaintext call note.
+    #[serde(rename = "note")]
+    pub note: String,
+}
+
+/// CallPage contains a bounded page of call activities.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CallPage {
+    /// Calls contains the returned call activities.
+    #[serde(rename = "calls")]
+    pub calls: Vec<CallActivity>,
+    /// HasMore reports whether another page exists.
+    #[serde(rename = "hasMore")]
+    pub has_more: bool,
+}
+
+/// Contact identifies a person and the lead that owns them.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Contact {
+    /// ID is Close's contact identifier.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// Name is the contact's name or display name.
+    #[serde(rename = "name")]
+    pub name: String,
+    /// LeadID is the parent lead identifier.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+}
+
+/// ContactPage contains a bounded contact page.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ContactPage {
+    /// Contacts holds the returned contacts.
+    #[serde(rename = "contacts")]
+    pub contacts: Vec<Contact>,
+    /// HasMore reports whether another page exists.
+    #[serde(rename = "hasMore")]
+    pub has_more: bool,
+}
+
+/// EmailActivity contains the public fields needed to work with a Close email.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct EmailActivity {
+    /// ID is the provider-assigned activity identifier.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Status is draft, outbox, scheduled, sent, inbox, or error.
+    #[serde(rename = "status")]
+    pub status: String,
+    /// Subject is the email subject.
+    #[serde(rename = "subject")]
+    pub subject: String,
+    /// BodyText is the plaintext message body.
+    #[serde(rename = "bodyText")]
+    pub body_text: String,
+    /// Sender is the sending email address.
+    #[serde(rename = "sender")]
+    pub sender: String,
+    /// To contains recipient addresses.
+    #[serde(rename = "to")]
+    pub to: Vec<String>,
+}
+
+/// EmailPage contains a bounded page of email activities.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct EmailPage {
+    /// Emails contains the returned activities.
+    #[serde(rename = "emails")]
+    pub emails: Vec<EmailActivity>,
+    /// HasMore reports whether another page exists.
+    #[serde(rename = "hasMore")]
+    pub has_more: bool,
+}
+
+/// GetCallInput identifies a single Close call activity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GetCallInput {
+    /// CallID is the Close acti_ identifier.
+    #[serde(rename = "callId")]
+    pub call_id: String,
+}
+
+/// GetContactInput identifies one Close contact.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GetContactInput {
+    /// ContactID is the Close cont_ identifier.
+    #[serde(rename = "contactId")]
+    pub contact_id: String,
+}
+
+/// GetEmailInput identifies a Close email activity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GetEmailInput {
+    /// EmailID is the Close acti_ identifier.
+    #[serde(rename = "emailId")]
+    pub email_id: String,
+}
+
+/// GetLeadInput identifies one Close lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GetLeadInput {
+    /// LeadID is the Close lead_ identifier.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+}
+
+/// GetMeetingInput identifies a Close meeting activity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GetMeetingInput {
+    /// MeetingID is the Close acti_ identifier.
+    #[serde(rename = "meetingId")]
+    pub meeting_id: String,
+}
+
+/// GetNoteInput identifies one Close note activity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GetNoteInput {
+    /// NoteID is the Close acti_ identifier.
+    #[serde(rename = "noteId")]
+    pub note_id: String,
+}
+
+/// GetOpportunityInput identifies a single Close opportunity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GetOpportunityInput {
+    /// OpportunityID is the Close oppo_ identifier.
+    #[serde(rename = "opportunityId")]
+    pub opportunity_id: String,
+}
+
+/// GetSMSInput identifies a Close SMS activity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GetSMSInput {
+    /// SMSID is the Close acti_ identifier.
+    #[serde(rename = "smsId")]
+    pub sms_id: String,
+}
+
+/// GetTaskInput identifies a single Close task.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GetTaskInput {
+    /// TaskID is the Close task_ identifier.
+    #[serde(rename = "taskId")]
+    pub task_id: String,
+}
+
+/// Lead identifies a Close lead and its display name.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Lead {
+    /// ID is the provider-assigned resource identity.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// Name is the resource display name.
+    #[serde(rename = "name")]
+    pub name: String,
+}
+
+/// LeadPage contains one page and a continuation flag.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LeadPage {
+    /// Leads contains the returned Close lead records.
+    #[serde(rename = "leads")]
+    pub leads: Vec<Lead>,
+    /// HasMore reports whether another lead page exists.
+    #[serde(rename = "hasMore")]
+    pub has_more: bool,
+}
+
+/// ListCallsInput selects a page of calls on one lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListCallsInput {
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Skip is the zero-based offset.
+    #[serde(rename = "skip")]
+    pub skip: i64,
+    /// Limit caps calls; zero uses 100.
+    #[serde(rename = "limit")]
+    pub limit: i64,
+}
+
+/// ListContactsInput selects a page under one lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListContactsInput {
+    /// LeadID is the parent lead identifier.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Skip is the zero-based offset.
+    #[serde(rename = "skip")]
+    pub skip: i64,
+    /// Limit caps returned contacts; zero uses 100.
+    #[serde(rename = "limit")]
+    pub limit: i64,
+}
+
+/// ListEmailsInput selects a page of emails on one lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListEmailsInput {
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Skip is the zero-based offset.
+    #[serde(rename = "skip")]
+    pub skip: i64,
+    /// Limit caps emails; zero uses 100.
+    #[serde(rename = "limit")]
+    pub limit: i64,
+}
+
+/// ListLeadsInput selects one Close lead page.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListLeadsInput {
+    /// Skip is the zero-based offset into the lead list.
+    #[serde(rename = "skip")]
+    pub skip: i64,
+    /// Limit caps leads returned; zero uses 100.
+    #[serde(rename = "limit")]
+    pub limit: i64,
+}
+
+/// ListMeetingsInput selects a page of meetings on one lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListMeetingsInput {
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Skip is the zero-based offset.
+    #[serde(rename = "skip")]
+    pub skip: i64,
+    /// Limit caps meetings; zero uses 100.
+    #[serde(rename = "limit")]
+    pub limit: i64,
+}
+
+/// ListNotesInput selects a page of notes on one lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListNotesInput {
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Skip is the zero-based offset.
+    #[serde(rename = "skip")]
+    pub skip: i64,
+    /// Limit caps notes; zero uses 100.
+    #[serde(rename = "limit")]
+    pub limit: i64,
+}
+
+/// ListOpportunitiesInput selects a page under one lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListOpportunitiesInput {
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Skip is the zero-based offset.
+    #[serde(rename = "skip")]
+    pub skip: i64,
+    /// Limit caps records; zero uses 100.
+    #[serde(rename = "limit")]
+    pub limit: i64,
+}
+
+/// ListSMSInput selects a page of SMS activities on one lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListSMSInput {
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Skip is the zero-based offset.
+    #[serde(rename = "skip")]
+    pub skip: i64,
+    /// Limit caps messages; zero uses 100.
+    #[serde(rename = "limit")]
+    pub limit: i64,
+}
+
+/// ListTasksInput selects a page of lead tasks.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListTasksInput {
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Skip is the zero-based offset.
+    #[serde(rename = "skip")]
+    pub skip: i64,
+    /// Limit caps records; zero uses 100.
+    #[serde(rename = "limit")]
+    pub limit: i64,
+}
+
+/// MeetingActivity contains a Close meeting and its user supplied note.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MeetingActivity {
+    /// ID is the provider-assigned activity identifier.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Title is the meeting title.
+    #[serde(rename = "title")]
+    pub title: String,
+    /// Status is the provider's meeting state.
+    #[serde(rename = "status")]
+    pub status: String,
+    /// StartsAt is the provider timestamp for the meeting start.
+    #[serde(rename = "startsAt")]
+    pub starts_at: String,
+    /// EndsAt is the provider timestamp for the meeting end.
+    #[serde(rename = "endsAt")]
+    pub ends_at: String,
+    /// UserNoteHTML is the rich text note on the meeting.
+    #[serde(rename = "userNoteHTML")]
+    pub user_note_html: String,
+}
+
+/// MeetingPage contains a bounded page of meeting activities.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MeetingPage {
+    /// Meetings contains the returned activities.
+    #[serde(rename = "meetings")]
+    pub meetings: Vec<MeetingActivity>,
+    /// HasMore reports whether another page exists.
+    #[serde(rename = "hasMore")]
+    pub has_more: bool,
+}
+
+/// Note identifies a plaintext Close note activity on a lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Note {
+    /// ID is the provider-assigned activity identifier.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Note contains the plaintext body.
+    #[serde(rename = "note")]
+    pub note: String,
+    /// Title is the optional note title.
+    #[serde(rename = "title")]
+    pub title: String,
+    /// Pinned reports whether the note is pinned.
+    #[serde(rename = "pinned")]
+    pub pinned: bool,
+}
+
+/// NotePage contains a bounded page of note activities.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct NotePage {
+    /// Notes contains the returned notes.
+    #[serde(rename = "notes")]
+    pub notes: Vec<Note>,
+    /// HasMore reports whether another page exists.
+    #[serde(rename = "hasMore")]
+    pub has_more: bool,
+}
+
+/// Opportunity identifies a Close deal and its monetary value in cents.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Opportunity {
+    /// ID is the provider-assigned opportunity identifier.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// LeadID identifies the lead that owns the opportunity.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// ValueCents is the optional monetary value in the organization's currency, in cents.
+    #[serde(rename = "valueCents")]
+    pub value_cents: Option<i64>,
+    /// StatusID identifies the current opportunity stage.
+    #[serde(rename = "statusId")]
+    pub status_id: String,
+}
+
+/// OpportunityPage contains a bounded page of opportunities.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OpportunityPage {
+    /// Opportunities contains the returned records.
+    #[serde(rename = "opportunities")]
+    pub opportunities: Vec<Opportunity>,
+    /// HasMore reports whether another page exists.
+    #[serde(rename = "hasMore")]
+    pub has_more: bool,
+}
+
+/// SMSActivity contains a Close SMS activity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SMSActivity {
+    /// ID is the provider-assigned activity identifier.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Status is the Close delivery state.
+    #[serde(rename = "status")]
+    pub status: String,
+    /// Text is the message content.
+    #[serde(rename = "text")]
+    pub text: String,
+    /// LocalPhone is the sender E.164 number.
+    #[serde(rename = "localPhone")]
+    pub local_phone: String,
+    /// RemotePhone is the recipient E.164 number.
+    #[serde(rename = "remotePhone")]
+    pub remote_phone: String,
+}
+
+/// SMSPage contains a bounded page of SMS activities.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SMSPage {
+    /// Messages contains the returned activities.
+    #[serde(rename = "messages")]
+    pub messages: Vec<SMSActivity>,
+    /// HasMore reports whether another page exists.
+    #[serde(rename = "hasMore")]
+    pub has_more: bool,
+}
+
+/// Task identifies a Close lead task and its completion state.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Task {
+    /// ID is the provider-assigned task identifier.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Text is the task's description.
+    #[serde(rename = "text")]
+    pub text: String,
+    /// IsComplete reports whether the task has been completed.
+    #[serde(rename = "isComplete")]
+    pub is_complete: bool,
+}
+
+/// TaskPage contains a bounded page of Close tasks.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TaskPage {
+    /// Tasks contains the returned task records.
+    #[serde(rename = "tasks")]
+    pub tasks: Vec<Task>,
+    /// HasMore reports whether another page exists.
+    #[serde(rename = "hasMore")]
+    pub has_more: bool,
+}

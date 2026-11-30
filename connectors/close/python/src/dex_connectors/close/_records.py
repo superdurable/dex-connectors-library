@@ -32,13 +32,13 @@ def record_path(collection: str, identity: str, prefix: str, message: str) -> st
     return f"{collection}{identity}/"
 
 
-def lead_page_path(collection: str, lead_id: str, skip: int, limit: int) -> str:
+def lead_page_path(collection: str, lead_id: str, skip: int, limit: int, maximum_limit: int = 100) -> str:
     if (
         not has_record_id(lead_id, "lead_")
         or type(skip) is not int
         or type(limit) is not int
         or not 0 <= skip <= 2**63 - 1
-        or not 0 <= limit <= 100
+        or not 0 <= limit <= maximum_limit
     ):
         raise ValueError("leadId, skip, or limit is invalid")
     task_type = "&_type=lead" if collection == "/task/" else ""

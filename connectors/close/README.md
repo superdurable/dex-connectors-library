@@ -16,6 +16,8 @@ The Python package is [`dex-connector-close`](python/README.md), imported as
 The TypeScript package is [`@superdurable/connector-close`](typescript/README.md)
 and provides 14 list and detail Queries and nine resource-specific delete Mutations.
 
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement all 18 list and detail queries, with runnable Flows for each operation.
+
 ## Operations
 
 | Operation | Official API reference |

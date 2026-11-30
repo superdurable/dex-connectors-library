@@ -1,0 +1,375 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.close;
+
+import com.fasterxml.jackson.databind.*;
+
+import io.superdurable.dexconnectors.sdk.*;
+import io.superdurable.dexconnectors.sdk.projectconfig.*;
+import io.superdurable.dexconnectors.sdk.providerhttp.*;
+
+import java.io.*;
+import java.time.*;
+import java.util.*;
+
+/** Shared binding for Close CRM record queries. */
+public final class CloseClient {
+    static final ObjectMapper JSON =
+            new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final String BASE_URL = "https://api.close.com/api/v1";
+    private static final JsonNode DEFINITIONS = readResource("operation-definitions.json");
+    private final CredentialProvider<SecretString> credentials;
+    private final ProviderHttpTransport transport;
+    private final String baseUrl;
+    private final int byteLimit;
+
+    /** Use the public API, a 30-second request timeout, and a 4 MiB response limit. */
+    public CloseClient(CredentialProvider<SecretString> credentials) {
+        this(
+                credentials,
+                BASE_URL,
+                new ProviderHttpClient(Duration.ofSeconds(30), AddressPolicy.PUBLIC_HTTPS),
+                4 << 20);
+    }
+
+    /**
+     * Bind a configured API root, a caller-owned transport, and a positive response limit in bytes.
+     */
+    public CloseClient(
+            CredentialProvider<SecretString> credentials,
+            String baseUrl,
+            ProviderHttpTransport transport,
+            int maxResponseBytes) {
+        this.credentials = Objects.requireNonNull(credentials);
+        this.transport = Objects.requireNonNull(transport);
+        this.baseUrl = ProviderHttp.validateBaseUrl(baseUrl).replaceAll("/+$", "");
+        if (maxResponseBytes <= 0)
+            throw new IllegalArgumentException("Invalid Close endpoint or response size");
+        this.byteLimit = maxResponseBytes;
+    }
+
+    /** Load the connection's settings and bind its project credential provider. */
+    public static CloseClient fromProject(LoadedProject project, String connectionName) {
+        ConnectionConfiguration selected =
+                project.getConfiguration().getConnections().stream()
+                        .filter(
+                                entry ->
+                                        "close".equals(entry.getConnectorId())
+                                                && connectionName.equals(entry.getConnectionName()))
+                        .findFirst()
+                        .orElseThrow(
+                                () -> new IllegalArgumentException("Close connection is missing"));
+        if (!"close".equals(selected.getProvider()))
+            throw new IllegalArgumentException("Close connection provider differs");
+        long timeout = 30000000000L;
+        String baseUrl = BASE_URL;
+        int limit = 4194304;
+        Iterator<Map.Entry<String, JsonNode>> fields = selected.getConfiguration().fields();
+        while (fields.hasNext()) {
+            Map.Entry<String, JsonNode> field = fields.next();
+            JsonNode value = field.getValue();
+            switch (field.getKey()) {
+                case "baseUrl":
+                    if (!value.isTextual())
+                        throw new IllegalArgumentException("Invalid Close base URL");
+                    if (!value.textValue().isEmpty()) baseUrl = value.textValue();
+                    break;
+                case "timeout":
+                    if (value.isTextual() && value.textValue().isEmpty()) break;
+                    if (!value.isIntegralNumber()
+                            || !value.canConvertToLong()
+                            || value.longValue() < 0)
+                        throw new IllegalArgumentException("Invalid Close timeout setting");
+                    if (value.longValue() != 0) timeout = value.longValue();
+                    break;
+                case "maxResponseBytes":
+                    if (value.isTextual() && value.textValue().isEmpty()) break;
+                    if (!value.isIntegralNumber() || !value.canConvertToInt())
+                        throw new IllegalArgumentException("Invalid Close response limit");
+                    if (value.intValue() != 0) limit = value.intValue();
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unknown Close configuration field");
+            }
+        }
+        ProjectCredentialProvider<SecretString> provider =
+                new ProjectCredentialProvider<>(
+                        project.getConnections(),
+                        new ConnectionKey("close", connectionName),
+                        material -> {
+                            JsonNode token = material.get("api_key");
+                            if (material.size() != 1
+                                    || token == null
+                                    || !token.isTextual()
+                                    || token.textValue().isEmpty())
+                                throw new IllegalArgumentException("Invalid Close credentials");
+                            return new SecretString(token.textValue());
+                        },
+                        null);
+        return new CloseClient(
+                provider,
+                baseUrl,
+                new ProviderHttpClient(
+                        Duration.ofNanos(timeout),
+                        baseUrl.startsWith("http://")
+                                ? AddressPolicy.PRIVATE_NETWORK_HTTP
+                                : AddressPolicy.PUBLIC_HTTPS),
+                limit);
+    }
+
+    /** List one page of leads. */
+    public Query<ListLeadsInput, LeadPage> listLeads() {
+        return new RecordQuery<>(
+                this,
+                "listLeads",
+                "listed",
+                new LeadPage(null, false),
+                i -> ReadPaths.page("/lead/", null, i.skip, i.limit, 100),
+                node -> RecordResponses.page(node, RecordResponses::lead, LeadPage::new));
+    }
+
+    /** Read one Close lead by ID. */
+    public Query<GetLeadInput, Lead> getLead() {
+        return new RecordQuery<>(
+                this,
+                "getLead",
+                "found",
+                new Lead(null, null),
+                i -> ReadPaths.detail("/lead/", i.leadId, "lead_"),
+                RecordResponses::leadDetail);
+    }
+
+    /** List one page of contacts. */
+    public Query<ListContactsInput, ContactPage> listContacts() {
+        return new RecordQuery<>(
+                this,
+                "listContacts",
+                "listed",
+                new ContactPage(null, false),
+                i -> ReadPaths.page("/contact/", i.leadId, i.skip, i.limit, 100),
+                node -> RecordResponses.page(node, RecordResponses::contact, ContactPage::new));
+    }
+
+    /** Read one Close contact by ID. */
+    public Query<GetContactInput, Contact> getContact() {
+        return new RecordQuery<>(
+                this,
+                "getContact",
+                "found",
+                new Contact(null, null, null),
+                i -> ReadPaths.detail("/contact/", i.contactId, "cont_"),
+                RecordResponses::contact);
+    }
+
+    /** List one page of opportunities. */
+    public Query<ListOpportunitiesInput, OpportunityPage> listOpportunities() {
+        return new RecordQuery<>(
+                this,
+                "listOpportunities",
+                "listed",
+                new OpportunityPage(null, false),
+                i -> ReadPaths.page("/opportunity/", i.leadId, i.skip, i.limit, 250),
+                node ->
+                        RecordResponses.page(
+                                node, RecordResponses::opportunity, OpportunityPage::new));
+    }
+
+    /** Read one Close opportunity by ID. */
+    public Query<GetOpportunityInput, Opportunity> getOpportunity() {
+        return new RecordQuery<>(
+                this,
+                "getOpportunity",
+                "found",
+                new Opportunity(null, null, null, null),
+                i -> ReadPaths.detail("/opportunity/", i.opportunityId, "oppo_"),
+                RecordResponses::opportunity);
+    }
+
+    /** List one page of tasks. */
+    public Query<ListTasksInput, TaskPage> listTasks() {
+        return new RecordQuery<>(
+                this,
+                "listTasks",
+                "listed",
+                new TaskPage(null, false),
+                i -> ReadPaths.page("/task/", i.leadId, i.skip, i.limit, 1000),
+                node -> RecordResponses.page(node, RecordResponses::task, TaskPage::new));
+    }
+
+    /** Read one Close task by ID. */
+    public Query<GetTaskInput, Task> getTask() {
+        return new RecordQuery<>(
+                this,
+                "getTask",
+                "found",
+                new Task(null, null, null, false),
+                i -> ReadPaths.detail("/task/", i.taskId, "task_"),
+                RecordResponses::task);
+    }
+
+    /** List one page of notes. */
+    public Query<ListNotesInput, NotePage> listNotes() {
+        return new RecordQuery<>(
+                this,
+                "listNotes",
+                "listed",
+                new NotePage(null, false),
+                i -> ReadPaths.page("/activity/note/", i.leadId, i.skip, i.limit, 100),
+                node -> RecordResponses.page(node, RecordResponses::note, NotePage::new));
+    }
+
+    /** Read one Close note by ID. */
+    public Query<GetNoteInput, Note> getNote() {
+        return new RecordQuery<>(
+                this,
+                "getNote",
+                "found",
+                new Note(null, null, null, null, false),
+                i -> ReadPaths.detail("/activity/note/", i.noteId, "acti_"),
+                RecordResponses::note);
+    }
+
+    /** List one page of call activities. */
+    public Query<ListCallsInput, CallPage> listCalls() {
+        return new RecordQuery<>(
+                this,
+                "listCalls",
+                "listed",
+                new CallPage(null, false),
+                i -> ReadPaths.page("/activity/call/", i.leadId, i.skip, i.limit, 100),
+                node -> RecordResponses.page(node, RecordResponses::callActivity, CallPage::new));
+    }
+
+    /** Read one Close call activity by ID. */
+    public Query<GetCallInput, CallActivity> getCall() {
+        return new RecordQuery<>(
+                this,
+                "getCall",
+                "found",
+                new CallActivity(null, null, null, null, null, null),
+                i -> ReadPaths.detail("/activity/call/", i.callId, "acti_"),
+                RecordResponses::callActivity);
+    }
+
+    /** List one page of email activities. */
+    public Query<ListEmailsInput, EmailPage> listEmails() {
+        return new RecordQuery<>(
+                this,
+                "listEmails",
+                "listed",
+                new EmailPage(null, false),
+                i -> ReadPaths.page("/activity/email/", i.leadId, i.skip, i.limit, 100),
+                node -> RecordResponses.page(node, RecordResponses::emailActivity, EmailPage::new));
+    }
+
+    /** Read one Close email activity by ID. */
+    public Query<GetEmailInput, EmailActivity> getEmail() {
+        return new RecordQuery<>(
+                this,
+                "getEmail",
+                "found",
+                new EmailActivity(null, null, null, null, null, null, null),
+                i -> ReadPaths.detail("/activity/email/", i.emailId, "acti_"),
+                RecordResponses::emailActivity);
+    }
+
+    /** List one page of SMS activities. */
+    public Query<ListSMSInput, SMSPage> listSMS() {
+        return new RecordQuery<>(
+                this,
+                "listSMS",
+                "listed",
+                new SMSPage(null, false),
+                i -> ReadPaths.page("/activity/sms/", i.leadId, i.skip, i.limit, 100),
+                node -> RecordResponses.page(node, RecordResponses::sMSActivity, SMSPage::new));
+    }
+
+    /** Read one Close SMS activity by ID. */
+    public Query<GetSMSInput, SMSActivity> getSMS() {
+        return new RecordQuery<>(
+                this,
+                "getSMS",
+                "found",
+                new SMSActivity(null, null, null, null, null, null),
+                i -> ReadPaths.detail("/activity/sms/", i.smsId, "acti_"),
+                RecordResponses::sMSActivity);
+    }
+
+    /** List one page of meeting activities. */
+    public Query<ListMeetingsInput, MeetingPage> listMeetings() {
+        return new RecordQuery<>(
+                this,
+                "listMeetings",
+                "listed",
+                new MeetingPage(null, false),
+                i -> ReadPaths.page("/activity/meeting/", i.leadId, i.skip, i.limit, 100),
+                node ->
+                        RecordResponses.page(
+                                node, RecordResponses::meetingActivity, MeetingPage::new));
+    }
+
+    /** Read one Close meeting activity by ID. */
+    public Query<GetMeetingInput, MeetingActivity> getMeeting() {
+        return new RecordQuery<>(
+                this,
+                "getMeeting",
+                "found",
+                new MeetingActivity(null, null, null, null, null, null, null),
+                i -> ReadPaths.detail("/activity/meeting/", i.meetingId, "acti_"),
+                RecordResponses::meetingActivity);
+    }
+
+    static <T> T definition(String name, Class<T> type) {
+        try {
+            return JSON.treeToValue(DEFINITIONS.required(name), type);
+        } catch (IOException error) {
+            throw new IllegalStateException("Invalid Close operation definition", error);
+        }
+    }
+
+    ProviderHttpResponse send(Call call, String path) throws IOException, InterruptedException {
+        SecretString key;
+        try {
+            key = credentials.resolve(call);
+        } catch (IOException | RuntimeException error) {
+            throw new CredentialFailure();
+        }
+        if (key == null || !ProviderHttp.isHeaderSafeCredential(key.reveal()))
+            throw new CredentialFailure();
+        return transport.send(
+                ProviderHttpRequest.newBuilder("GET", baseUrl + path)
+                        .header("Accept", "application/json")
+                        .header(
+                                "Authorization",
+                                "Basic "
+                                        + Base64.getEncoder()
+                                                .encodeToString(
+                                                        (key.reveal() + ":")
+                                                                .getBytes(
+                                                                        java.nio.charset
+                                                                                .StandardCharsets
+                                                                                .UTF_8)))
+                        .build());
+    }
+
+    static final class CredentialFailure extends IOException {}
+
+    static Duration retryDelay(ProviderHttpResponse response) {
+        return ProviderHttp.parseRetryAfter(
+                response.getHeaders().first("Retry-After"), Instant.now());
+    }
+
+    int byteLimit() {
+        return byteLimit;
+    }
+
+    private static JsonNode readResource(String name) {
+        try (InputStream in =
+                CloseClient.class.getResourceAsStream("/META-INF/dex-connectors/close/" + name)) {
+            return JSON.readTree(Objects.requireNonNull(in));
+        } catch (IOException e) {
+            throw new IllegalStateException("Invalid Close resource", e);
+        }
+    }
+}

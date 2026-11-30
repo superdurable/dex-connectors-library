@@ -25,6 +25,7 @@ export function pageQuery<Input extends LeadWindow, Row, Page>(
   collection: string,
   decode: (value: unknown) => Row,
   page: (rows: Row[], hasMore: boolean) => Page,
+  maximumLimit = 100,
 ): Query<Input, Page> {
   const operation = definition.operation.operationId;
   return {
@@ -38,7 +39,7 @@ export function pageQuery<Input extends LeadWindow, Row, Page>(
         skip < 0 ||
         !Number.isSafeInteger(limit) ||
         limit < 0 ||
-        limit > 100
+        limit > maximumLimit
       ) {
         return newQueryBranch(
           'defect',

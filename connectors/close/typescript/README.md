@@ -39,7 +39,7 @@ into failures.
 | Opportunity | — | `newDeleteOpportunityStep` |
 | Call | — | `newDeleteCallStep` |
 
-Lists of related records require a `leadId` and accept optional `skip` and `limit`. A zero or omitted limit requests 100 records. A detail query takes the ID returned by the list. The [contact inspection Flow](examples/close-lookup/flow/contact-inspection.ts) runs both Steps and returns an empty result when the page has no records.
+Lists of related records require a `leadId` and accept optional `skip` and `limit`. A zero or omitted limit requests 100 records. Task lists accept up to 1000 records per page. A detail query takes the ID returned by the list. The [contact inspection Flow](examples/close-lookup/flow/contact-inspection.ts) runs both Steps and returns an empty result when the page has no records.
 
 The [deletion Flow](examples/close-lookup/flow/resource-deletion.ts) requires an explicit resource and ID. Deleting a lead also removes its child records. A successful response or a first-attempt 404 with a definite Close refusal selects `deleted` and returns the resource ID. Conflicting responses, ambiguous bodies and refusals after an unconfirmed attempt retry under the Step policy. A definite first-attempt refusal selects `providerRejected` for other supported refusal statuses. The operation uses the Dex call ID to correlate attempts and sends no idempotency header to Close.
 

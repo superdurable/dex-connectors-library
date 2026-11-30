@@ -78,3 +78,5 @@ Run `uv run pytest tests` for provider parity and manifest contract checks.
 With a headless Dex service running, run `DEX_FLOW_SERVICE_ADDRESS=localhost:8801 uv run pytest examples/close_lookup/integration_test.py` to exercise all eight list/detail pairs, a retried 503, and empty pages. The provider responses in this suite are simulated.
 
 Run `DEX_FLOW_SERVICE_ADDRESS=localhost:8801 uv run pytest examples/close_lookup/mutation_integration_test.py` from a repository checkout to exercise all 28 Mutations on the same Dex service. The tests replay Go-recorded provider responses, including a draft found in the outbox after a failed response, repeated writes, and an exhausted creation send limit.
+
+Task lists accept up to 1000 records per page. Opportunity lists accept up to 250. Omit the limit or use zero to request the default 100 records.
