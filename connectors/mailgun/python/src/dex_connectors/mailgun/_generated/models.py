@@ -93,3 +93,60 @@ class DomainsOutput:
 DomainsOutput.__annotations__['domains'] = tuple[Domain, ...] | None
 DomainsOutput.__dataclass_fields__['domains'].type = tuple[Domain, ...] | None
 setattr(DomainsOutput, '__module__', 'dex_connectors.mailgun.models')
+
+
+# MessageHeader is one validated name and value for an email header.
+@dataclass(frozen=True, slots=True)
+class MessageHeader:
+    # Name is the header name without Mailgun's h: prefix.
+    name: str = ''
+    # Value is the header value without line breaks.
+    value: str = ''
+
+
+setattr(MessageHeader, '__module__', 'dex_connectors.mailgun.models')
+
+
+# SendMessageInput selects a verified domain and email content for one send.
+@dataclass(frozen=True, slots=True)
+class SendMessageInput:
+    # DomainName is the verified sending domain from Mailgun > Send > Domains.
+    domain_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'domainName'})
+    # From is an authorized sender email address on that domain.
+    from_: str = _dataclass_field(default='', metadata={'dex_json_name': 'from'})
+    # To is a non-empty list of recipient email addresses.
+    to: tuple[str, ...] = ()
+    # Cc lists optional visible copy recipients.
+    cc: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Bcc lists optional blind copy recipients.
+    bcc: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # ReplyTo is an optional reply address.
+    reply_to: str = _dataclass_field(default='', metadata={'dex_json_name': 'replyTo', 'dex_json_omit_default': True})
+    # Subject is the bounded email subject.
+    subject: str = ''
+    # Text is the optional plain-text body; either Text or HTML is required.
+    text: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # HTML is the optional HTML body; either Text or HTML is required.
+    html: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Tags are optional Mailgun analytics tags.
+    tags: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # CustomHeaders are optional email headers sent with Mailgun's h: prefix.
+    custom_headers: tuple[MessageHeader, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'customHeaders', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'to', _replace_nil_slices(self.to, 1))
+
+
+SendMessageInput.__annotations__['to'] = tuple[str, ...] | None
+SendMessageInput.__dataclass_fields__['to'].type = tuple[str, ...] | None
+setattr(SendMessageInput, '__module__', 'dex_connectors.mailgun.models')
+
+
+# SentMessage contains Mailgun's confirmed message ID.
+@dataclass(frozen=True, slots=True)
+class SentMessage:
+    # ID identifies the queued Mailgun message.
+    id: str = ''
+
+
+setattr(SentMessage, '__module__', 'dex_connectors.mailgun.models')

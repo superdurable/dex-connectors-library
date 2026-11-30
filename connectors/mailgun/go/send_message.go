@@ -10,6 +10,7 @@ import (
 	"errors"
 	"mime/multipart"
 	"net/http"
+	"net/http/httptrace"
 	"regexp"
 	"strings"
 	"time"
@@ -105,12 +106,20 @@ func (operation SendMessageOperation) Invoke(call sdkgo.Call, input SendMessageI
 	var status int
 	var retryAfterDuration time.Duration
 	var requestError error
+	var observation dispatchObservation
 	err = fence.Dispatch(func(requestContext context.Context) error {
+		requestContext = httptrace.WithClientTrace(requestContext, observation.clientTrace())
 		body, status, retryAfterDuration, requestError = operation.client.doWithContext(call, requestContext, http.MethodPost, "/v3/"+input.DomainName+"/messages", nil, payload, contentType)
 		return nil
 	})
 	if err != nil {
 		return sdkgo.NewMutationRetry[SentMessage](sentMessageFailure(sdkgo.FailureAvailability, "Mailgun send was not dispatched after a durable claim"), 0)
+	}
+	if errors.Is(requestError, errRequest) && observation.isProvablyUndispatched() {
+		if err := fence.RecordCanResend(); err != nil {
+			return sdkgo.NewMutationRetry[SentMessage](sentMessageFailure(sdkgo.FailureAvailability, "Mailgun retry checkpoint failed"), 0)
+		}
+		return sdkgo.NewMutationRetry[SentMessage](sentMessageFailure(sdkgo.FailureTransport, "Mailgun send did not reach the provider"), 0)
 	}
 	if status == http.StatusTooManyRequests || status == http.StatusServiceUnavailable {
 		if err := fence.RecordCanResend(); err != nil {

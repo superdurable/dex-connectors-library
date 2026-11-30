@@ -75,6 +75,7 @@ from ._generated.definitions import (
     PROVIDER_REJECTED as PROVIDER_REJECTED,
 )
 from .models import Domain, DomainsOutput, Event, EventsOutput, GetEventsInput, ListDomainsInput
+from .send_message import SendMessageOperation
 
 _DEFAULT_BASE_URL = "https://api.mailgun.net"
 _DEFAULT_TIMEOUT_SECONDS = 15
@@ -105,6 +106,10 @@ class Client:
         self.http_client = http_client or new_provider_http_client(
             config.timeout_seconds or _DEFAULT_TIMEOUT_SECONDS
         )
+
+    def send_message(self) -> "SendMessageOperation":
+        """Bind one bounded Mailgun send to this connection."""
+        return SendMessageOperation(self)
 
     def get_events(self) -> "GetEventsOperation":
         """Bind the domain event page Query to this client."""

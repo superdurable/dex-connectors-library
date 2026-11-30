@@ -16,6 +16,9 @@ from ._generated.models import (
 from ._generated.models import (
     ListDomainsInput as ListDomainsInput,
 )
+from ._generated.models import MessageHeader as MessageHeader
+from ._generated.models import SendMessageInput as SendMessageInput
+from ._generated.models import SentMessage as SentMessage
 
 EventsOutput.__doc__ = "Events on the first page."
 DomainsOutput.__doc__ = "Domains on the page and Mailgun's total domain count."

@@ -2433,6 +2433,1632 @@
       ],
       "name": "sendMessage-resendEmpty400",
       "operation": "sendMessage"
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/example.test/messages",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VuZGVyQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"from\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSBzdWJqZWN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"subject\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "dG9AZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"to\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Y2NAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"cc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "YmNjQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"bcc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "cmVwbHlAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:Reply-To\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSB0ZXh0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"text\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "PHA+RXhhbXBsZSBIVE1MPC9wPg==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"html\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"o:tag\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:X-Workflow\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "transportFailure": "before-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-proved-not-sent-at-last-dispatch",
+      "operation": "sendMessage",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "output": {
+          "id": "\u003csaved@example.test\u003e"
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-confirmed-id-checkpoint",
+      "operation": "sendMessage",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+        "providerId": "\u003csaved@example.test\u003e",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-cap-already-reached",
+      "operation": "sendMessage",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-missing-credentials",
+      "operation": "sendMessage"
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AUTHENTICATION",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-resend-missing-credentials",
+      "operation": "sendMessage",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"invalid domain\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/example.test/messages",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VuZGVyQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"from\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSBzdWJqZWN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"subject\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "dG9AZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"to\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Y2NAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"cc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "YmNjQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"bcc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "cmVwbHlAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:Reply-To\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSB0ZXh0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"text\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "PHA+RXhhbXBsZSBIVE1MPC9wPg==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"html\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"o:tag\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:X-Workflow\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-resend-definite-refusal",
+      "operation": "sendMessage",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"\u003caccepted@example.test\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/example.test/messages",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VuZGVyQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"from\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSBzdWJqZWN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"subject\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "dG9AZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"to\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Y2NAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"cc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "YmNjQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"bcc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "cmVwbHlAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:Reply-To\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSB0ZXh0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"text\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "PHA+RXhhbXBsZSBIVE1MPC9wPg==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"html\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"o:tag\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:X-Workflow\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "providerId": "\u003caccepted@example.test\u003e",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "\u003caccepted@example.test\u003e"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-accepted-202",
+      "operation": "sendMessage"
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"missing-brackets\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/example.test/messages",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VuZGVyQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"from\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSBzdWJqZWN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"subject\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "dG9AZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"to\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Y2NAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"cc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "YmNjQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"bcc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "cmVwbHlAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:Reply-To\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSB0ZXh0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"text\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "PHA+RXhhbXBsZSBIVE1MPC9wPg==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"html\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"o:tag\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:X-Workflow\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "PROTOCOL",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-invalid-id-at-cap",
+      "operation": "sendMessage",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [
+        {
+          "body": "{\"id\":123,\"id\":\"\u003cevent@example.test\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/example.test/messages",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VuZGVyQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"from\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSBzdWJqZWN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"subject\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "dG9AZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"to\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Y2NAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"cc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "YmNjQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"bcc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "cmVwbHlAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:Reply-To\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSB0ZXh0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"text\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "PHA+RXhhbXBsZSBIVE1MPC9wPg==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"html\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"o:tag\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:X-Workflow\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-invalid-overwritten-id",
+      "operation": "sendMessage"
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"\u003ca-long-message-id@example.test\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/example.test/messages",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VuZGVyQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"from\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSBzdWJqZWN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"subject\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "dG9AZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"to\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Y2NAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"cc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "YmNjQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"bcc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "cmVwbHlAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:Reply-To\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSB0ZXh0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"text\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "PHA+RXhhbXBsZSBIVE1MPC9wPg==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"html\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"o:tag\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:X-Workflow\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-oversized",
+      "operation": "sendMessage"
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [
+        {
+          "body": "{\"data\":{ },\"message\":\"inconclusive\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/example.test/messages",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VuZGVyQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"from\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSBzdWJqZWN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"subject\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "dG9AZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"to\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Y2NAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"cc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "YmNjQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"bcc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "cmVwbHlAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:Reply-To\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSB0ZXh0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"text\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "PHA+RXhhbXBsZSBIVE1MPC9wPg==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"html\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"o:tag\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:X-Workflow\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-raw-data-is-not-empty",
+      "operation": "sendMessage"
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [
+        {
+          "body": "{\"accepted\":true,\"message\":\"queued\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/example.test/messages",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VuZGVyQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"from\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSBzdWJqZWN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"subject\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "dG9AZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"to\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Y2NAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"cc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "YmNjQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"bcc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "cmVwbHlAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:Reply-To\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "RXhhbXBsZSB0ZXh0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"text\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "PHA+RXhhbXBsZSBIVE1MPC9wPg==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"html\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"o:tag\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:X-Workflow\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Workflow",
+            "value": "example"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "Example subject",
+        "tags": [
+          "example"
+        ],
+        "text": "Example text",
+        "to": [
+          "to@example.test"
+        ]
+      },
+      "name": "sendMessage-confirmation-precedes-refusal",
+      "operation": "sendMessage"
+    },
+    {
+      "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"\u003cqueued@example.test\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/example.test/messages",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VuZGVyQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"from\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "5Y+R56Wo",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"subject\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "b25lQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"to\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "dHdvQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"to\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Y2NAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"cc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "YmNjQGV4YW1wbGUudGVzdA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"bcc\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "cmVwbHlAZXhhbXBsZS50ZXN0",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:Reply-To\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Zmlyc3QKc2Vjb25kDQp0aGlyZA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"text\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "PHA+RXhhbXBsZSBIVE1MPC9wPg==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"html\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Zmlyc3Q=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"o:tag\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "Zmlyc3Q=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"o:tag\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "5LiA",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:X-Test\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "5LqM",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"h:X-Test\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "23d3e129-246d-5142-ae23-b3154534adb4",
+          "providerId": "\u003cqueued@example.test\u003e",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "\u003cqueued@example.test\u003e"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "23d3e129-246d-5142-ae23-b3154534adb4",
+      "input": {
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "customHeaders": [
+          {
+            "name": "X-Test",
+            "value": "一"
+          },
+          {
+            "name": "X-Test",
+            "value": "二"
+          }
+        ],
+        "domainName": "example.test",
+        "from": "sender@example.test",
+        "html": "\u003cp\u003eExample HTML\u003c/p\u003e",
+        "replyTo": "reply@example.test",
+        "subject": "发票",
+        "tags": [
+          "first",
+          "first"
+        ],
+        "text": "first\nsecond\r\nthird",
+        "to": [
+          "one@example.test",
+          "two@example.test"
+        ]
+      },
+      "name": "sendMessage-multipart-bytes",
+      "operation": "sendMessage"
     }
   ],
   "schemaVersion": 1

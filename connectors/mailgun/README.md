@@ -1,6 +1,6 @@
 # Mailgun connector
 
-The Go manifest declares `v0.3.0`; after release, install with `go get github.com/superdurable/dex-connectors-library/connectors/mailgun/go@v0.3.0`.
+The Go manifest declares `v0.3.1`; after release, install with `go get github.com/superdurable/dex-connectors-library/connectors/mailgun/go@v0.3.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/mailgun`.
 
@@ -42,10 +42,13 @@ Provider error bodies and secrets are never copied into failures, receipts, or o
 The generated `mailgunmock` package uses one consistent default answer per operation:
 
 - `getEvents` default `listedDefault`: `{"events":[{"id":"event_meridian","event":"delivered","timestamp":1793100000}]}`
+- `sendMessage` default `sentDefault` returns the confirmed sample message ID.
 - `listDomains` default `listedDefault`: `{"domains":[{"name":"example.test","state":"active"}],"totalCount":1}`
 
 `examples/demo/flow/workflow_mock_integration_test.go` starts both read and send Flows through the mock connection in CI. Go-recorded provider scenarios cover the multipart send, rejection, 429/503, transport, resend, and uncertain cap. Provider unit tests use local HTTP servers for the read request shapes.
 
+The [Python send Flow](python/examples/demo/send_message.py) and [TypeScript send Flow](typescript/examples/send-message/README.md) use the same bounded multipart send. A confirmed failure to establish a connection preserves the remaining send budget. A durable provider ID completes the send after a restart.
+
 ## Unverified live behavior
 
-A real account key, US/EU base URL choice, send/read permissions, and Dex Web connection form have not been verified. A mock-backed Dex Flow does not establish provider delivery. All operations use HTTP Basic username `api` with the key as the password.
+The Dex Web connection form was verified locally with a synthetic key. Real Mailgun authorization, region selection, permissions and delivery remain unverified. All operations use HTTP Basic username `api` with the key as the password.

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "mailgun";
@@ -66,3 +66,32 @@ export const ListDomainsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listDomains. */
 export const ListDomainsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for sendMessage. */
+export const SendMessageBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Mailgun confirmed the queued message. */
+export const SendMessageBranchSent = SendMessageBranch.Sent;
+/** Mailgun conclusively rejected the message. */
+export const SendMessageBranchProviderRejected = SendMessageBranch.ProviderRejected;
+/** Mailgun may have queued the message but confirmation is unavailable at the send cap. */
+export const SendMessageBranchUncertain = SendMessageBranch.Uncertain;
+/** Message input or credentials are invalid. */
+export const SendMessageBranchDefect = SendMessageBranch.Defect;
+/** Manifest definition for sendMessage. */
+export const SendMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendMessage" },
+  branches: [
+    { id: "sent", description: "Mailgun confirmed the queued message." },
+    { id: "providerRejected", description: "Mailgun conclusively rejected the message.", optional: true },
+    { id: "uncertain", description: "Mailgun may have queued the message but confirmation is unavailable at the send cap.", optional: true },
+    { id: "defect", description: "Message input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+};
+/** Manifest metadata for sendMessage. */
+export const SendMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

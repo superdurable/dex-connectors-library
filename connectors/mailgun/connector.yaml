@@ -6,18 +6,18 @@ metadata:
   description: Read Mailgun events and domains, and send email through a verified sending domain.
   company: Mailgun
   categories: [communication, developer-tools]
-  version: v0.3.0
+  version: v0.3.1
 spec:
   provider: mailgun
   languages:
     python:
-      version: v0.1.0
-      operations: [getEvents, listDomains]
+      version: v0.2.0
+      operations: [getEvents, listDomains, sendMessage]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-mailgun'
-      operations: [getEvents, listDomains]
+      operations: [getEvents, listDomains, sendMessage]
       triggers: []
   codegen:
     go:

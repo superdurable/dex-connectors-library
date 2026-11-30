@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetEventsInput, Event, EventsOutput, ListDomainsInput, Domain, DomainsOutput } from './models.js';
-import { GetEventsInputSchema, EventSchema, EventsOutputSchema, ListDomainsInputSchema, DomainSchema, DomainsOutputSchema } from './models.js';
-import { ProviderID, GetEventsDefinition, ListDomainsDefinition } from './definitions.js';
+import type { GetEventsInput, Event, EventsOutput, ListDomainsInput, Domain, DomainsOutput, MessageHeader, SendMessageInput, SentMessage } from './models.js';
+import { GetEventsInputSchema, EventSchema, EventsOutputSchema, ListDomainsInputSchema, DomainSchema, DomainsOutputSchema, MessageHeaderSchema, SendMessageInputSchema, SentMessageSchema } from './models.js';
+import { ProviderID, GetEventsDefinition, ListDomainsDefinition, SendMessageDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetEventsInput in scripted cases. */
@@ -35,6 +35,22 @@ export const emptyDomain: Domain = DomainSchema.parse({
 export const emptyDomainsOutput: DomainsOutput = DomainsOutputSchema.parse({
   "domains": [],
   "totalCount": 0,
+});
+/** Go zero value for MessageHeader in scripted cases. */
+export const emptyMessageHeader: MessageHeader = MessageHeaderSchema.parse({
+  "name": '',
+  "value": '',
+});
+/** Go zero value for SendMessageInput in scripted cases. */
+export const emptySendMessageInput: SendMessageInput = SendMessageInputSchema.parse({
+  "domainName": '',
+  "from": '',
+  "to": [],
+  "subject": '',
+});
+/** Go zero value for SentMessage in scripted cases. */
+export const emptySentMessage: SentMessage = SentMessageSchema.parse({
+  "id": '',
 });
 
 /** Script the listed branch. */
@@ -73,23 +89,45 @@ export function listDomainsListedDefault(): Case<DomainsOutput> {
 /** Default listDomains scenario. */
 export function listDomainsDefault(): Case<DomainsOutput> { return listDomainsListedDefault(); }
 
+/** Script the sent branch. */
+export function sendMessageSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendMessageProviderRejected(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendMessageDefect(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendMessage. */
+export function sendMessageRetry(failure: Failure, retryAfterMs = 0): Case<SentMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendMessage attempt. */
+export function sendMessageUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendMessage. */
+export function sendMessageSentDefault(): Case<SentMessage> {
+  const value = SentMessageSchema.parse({"id":"\u003c20261116.example@example.test\u003e"});
+  return branchCase("sent", value);
+}
+/** Default sendMessage scenario. */
+export function sendMessageDefault(): Case<SentMessage> { return sendMessageSentDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getEvents: MockQuery<GetEventsInput, EventsOutput>;
   readonly #listDomains: MockQuery<ListDomainsInput, DomainsOutput>;
+  readonly #sendMessage: MockMutation<SendMessageInput, SentMessage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getEvents = newQuery<GetEventsInput, EventsOutput>(GetEventsDefinition).default(getEventsDefault());
     this.#listDomains = newQuery<ListDomainsInput, DomainsOutput>(ListDomainsDefinition).default(listDomainsDefault());
+    this.#sendMessage = newMutation<SendMessageInput, SentMessage>(SendMessageDefinition).default(sendMessageDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getEvents(): MockQuery<GetEventsInput, EventsOutput> { return this.#getEvents; }
   listDomains(): MockQuery<ListDomainsInput, DomainsOutput> { return this.#listDomains; }
+  sendMessage(): MockMutation<SendMessageInput, SentMessage> { return this.#sendMessage; }
   assertNoFailures(): void {
     this.#getEvents.assertNoFailures();
     this.#listDomains.assertNoFailures();
+    this.#sendMessage.assertNoFailures();
   }
 }

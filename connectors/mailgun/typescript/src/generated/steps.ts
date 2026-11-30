@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetEventsInput, EventsOutput, ListDomainsInput, DomainsOutput } from './models.js';
+import type { GetEventsInput, EventsOutput, ListDomainsInput, DomainsOutput, SendMessageInput, SentMessage } from './models.js';
 
 /** Configuration for the getEvents connector Step. */
 export interface GetEventsStepConfig<StepInput, OperationInput = GetEventsInput, OperationOutput = EventsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -59,6 +59,34 @@ export function newListDomainsStep<StepInput, OperationInput = ListDomainsInput,
     goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendMessage connector Step. */
+export interface SendMessageStepConfig<StepInput, OperationInput = SendMessageInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Mailgun confirmed the queued message. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Mailgun conclusively rejected the message. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Mailgun may have queued the message but confirmation is unavailable at the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Message input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendMessage Step from a named connection. */
+export function newSendMessageStep<StepInput, OperationInput = SendMessageInput, OperationOutput = SentMessage>(configuration: SendMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendMessage(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

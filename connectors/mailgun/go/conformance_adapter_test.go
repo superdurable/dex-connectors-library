@@ -17,11 +17,20 @@ const conformanceFixturePathPrefix = ""
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	attemptContext := &conformanceAttemptContext{attempt: 1}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		testConnection: {APIKey: sdkgo.NewSecretString(testAPIKey)},
+	prior := conformancePriorAttempt(t, scenario.PriorHeartbeat, func(value []byte) { attemptContext.lastHeartbeat = value })
+	config := Config{BaseURL: endpoint}
+	apiKey := testAPIKey
+	switch scenario.Name {
+	case "sendMessage-missing-credentials", "sendMessage-resend-missing-credentials":
+		apiKey = ""
+	case "sendMessage-oversized":
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{
+		testConnection: {APIKey: sdkgo.NewSecretString(apiKey)},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
-	return &conformanceMappedInvoker{t: t, scenario: scenario, before: func(attempt int) { attemptContext.attempt = int32(attempt) }, actions: map[string]conformanceOperationInvocation{
+	return &conformanceMappedInvoker{t: t, scenario: scenario, before: func(attempt int) { attemptContext.attempt = prior + int32(attempt) }, actions: map[string]conformanceOperationInvocation{
 		"getEvents":   newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetEvents(), testConnection),
 		"listDomains": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.ListDomains(), testConnection),
 		"sendMessage": newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.SendMessage(), testConnection, scenario.CallID),

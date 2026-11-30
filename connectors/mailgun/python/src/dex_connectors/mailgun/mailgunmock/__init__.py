@@ -13,6 +13,12 @@ from .._generated.mock import get_events_listed as get_events_listed
 from .._generated.mock import get_events_listed_default as _get_events_listed_default
 from .._generated.mock import list_domains_listed as list_domains_listed
 from .._generated.mock import list_domains_listed_default as _list_domains_listed_default
+from .._generated.mock import send_message_defect as send_message_defect
+from .._generated.mock import send_message_provider_rejected as send_message_provider_rejected
+from .._generated.mock import send_message_retry as send_message_retry
+from .._generated.mock import send_message_sent as send_message_sent
+from .._generated.mock import send_message_sent_default as send_message_sent_default
+from .._generated.mock import send_message_uncertain as send_message_uncertain
 from ..client import CONNECTOR_ID as CONNECTOR_ID
 from ..client import GET_EVENTS_DEFINITION as GET_EVENTS_DEFINITION
 from ..client import LIST_DOMAINS_DEFINITION as LIST_DOMAINS_DEFINITION
@@ -41,13 +47,20 @@ def list_domains_default_answer() -> _Case[_DomainsOutput]:
 
 __all__ = [
     "Mock",
+    "send_message_sent",
+    "send_message_sent_default",
+    "send_message_provider_rejected",
+    "send_message_uncertain",
+    "send_message_defect",
+    "send_message_retry",
+
     "get_events_listed",
     "get_events_default_answer",
     "list_domains_listed",
     "list_domains_default_answer",
 ]
 
-Mock.__doc__ = "Script Mailgun Queries, defaulting to their manifest answers."
+Mock.__doc__ = "Script Mailgun operations, defaulting to their manifest answers."
 
 get_events_listed.__doc__ = "Script the successful listed route."
 list_domains_listed.__doc__ = "Script the successful listed route."

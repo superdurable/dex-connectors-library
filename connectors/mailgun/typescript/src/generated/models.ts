@@ -106,6 +106,43 @@ export interface DomainsOutput {
   /** TotalCount is the provider-reported account domain count. */
   "totalCount": number;
 }
+/** MessageHeader is one validated name and value for an email header. */
+export interface MessageHeader {
+  /** Name is the header name without Mailgun's h: prefix. */
+  "name": string;
+  /** Value is the header value without line breaks. */
+  "value": string;
+}
+/** SendMessageInput selects a verified domain and email content for one send. */
+export interface SendMessageInput {
+  /** DomainName is the verified sending domain from Mailgun > Send > Domains. */
+  "domainName": string;
+  /** From is an authorized sender email address on that domain. */
+  "from": string;
+  /** To is a non-empty list of recipient email addresses. */
+  "to": Array<string> | null;
+  /** Cc lists optional visible copy recipients. */
+  "cc"?: Array<string> | undefined;
+  /** Bcc lists optional blind copy recipients. */
+  "bcc"?: Array<string> | undefined;
+  /** ReplyTo is an optional reply address. */
+  "replyTo"?: string | undefined;
+  /** Subject is the bounded email subject. */
+  "subject": string;
+  /** Text is the optional plain-text body; either Text or HTML is required. */
+  "text"?: string | undefined;
+  /** HTML is the optional HTML body; either Text or HTML is required. */
+  "html"?: string | undefined;
+  /** Tags are optional Mailgun analytics tags. */
+  "tags"?: Array<string> | undefined;
+  /** CustomHeaders are optional email headers sent with Mailgun's h: prefix. */
+  "customHeaders"?: Array<MessageHeader> | undefined;
+}
+/** SentMessage contains Mailgun's confirmed message ID. */
+export interface SentMessage {
+  /** ID identifies the queued Mailgun message. */
+  "id": string;
+}
 
 /** Runtime validator for GetEventsInput. */
 export const GetEventsInputSchema = z.strictObject({
@@ -142,3 +179,29 @@ export const DomainsOutputSchema = z.strictObject({
   "domains": z.array(DomainSchema).nullable(),
   "totalCount": z.number().int(),
 }) satisfies z.ZodType<DomainsOutput>;
+
+/** Runtime validator for MessageHeader. */
+export const MessageHeaderSchema = z.strictObject({
+  "name": z.string(),
+  "value": z.string(),
+}) satisfies z.ZodType<MessageHeader>;
+
+/** Runtime validator for SendMessageInput. */
+export const SendMessageInputSchema = z.strictObject({
+  "domainName": z.string(),
+  "from": z.string(),
+  "to": z.array(z.string()).nullable(),
+  "cc": z.array(z.string()).optional(),
+  "bcc": z.array(z.string()).optional(),
+  "replyTo": z.string().optional(),
+  "subject": z.string(),
+  "text": z.string().optional(),
+  "html": z.string().optional(),
+  "tags": z.array(z.string()).optional(),
+  "customHeaders": z.array(MessageHeaderSchema).optional(),
+}) satisfies z.ZodType<SendMessageInput>;
+
+/** Runtime validator for SentMessage. */
+export const SentMessageSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<SentMessage>;

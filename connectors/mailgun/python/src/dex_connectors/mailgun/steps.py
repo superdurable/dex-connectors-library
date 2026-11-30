@@ -21,6 +21,7 @@ from ._generated.steps import (
 from ._generated.steps import (
     new_list_domains_step as new_list_domains_step,
 )
+from ._generated.steps import new_send_message_step as new_send_message_step
 from .connection import Connection as Connection
 from .models import DomainsOutput as DomainsOutput
 from .models import EventsOutput as EventsOutput

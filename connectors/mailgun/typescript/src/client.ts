@@ -6,6 +6,8 @@ import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProvide
 import type { Config, Credentials, DomainsOutput, EventsOutput, GetEventsInput, ListDomainsInput } from './generated/models.js';
 import { GetEventsDefinition, ListDomainsDefinition } from './generated/definitions.js';
 
+import { SendMessageOperation } from './send-message.js';
+
 const defaultBaseUrl = 'https://api.mailgun.net';
 const domainPattern = /^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/;
 
@@ -39,24 +41,28 @@ export class MailgunClient {
   /** Bind the account domains Query. */
   listDomains(): ListDomainsOperation { return new ListDomainsOperation(this); }
 
+  /** Bind the bounded multipart message send. */
+  sendMessage(): SendMessageOperation { return new SendMessageOperation(this.prepareRequest.bind(this),this.send); }
+
+  private async prepareRequest(call: Call, path: string, signal: AbortSignal): Promise<ProviderRequest> {
+    const credentials = await this.credentials.resolve(call, signal);
+    if (!(credentials.apiKey instanceof SecretString) || !isHeaderSafeCredential(credentials.apiKey.reveal())) throw new TypeError('Invalid Mailgun key');
+    return {
+      url: this.baseUrl + path, method: 'GET', signal,
+      headers: {Accept:'application/json', Authorization:'Basic ' + Buffer.from('api:' + credentials.apiKey.reveal()).toString('base64')},
+      maxResponseBytes:this.maxResponseBytes, timeoutMs:this.timeoutMs,
+      addressPolicy:this.baseUrl === defaultBaseUrl || this.baseUrl === 'https://api.eu.mailgun.net' ? 'publicHTTPS' : 'privateNetworkHTTP',
+    };
+  }
+
   /** Resolve private credentials, send once, and classify common HTTP failures. */
   async query<Output>(call: Call, operation: string, path: string, query: URLSearchParams, zero: Output): Promise<WireResult<Output>> {
-    let apiKey: string;
-    try {
-      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
-      if (!(credentials.apiKey instanceof SecretString)) throw new TypeError('invalid Mailgun key');
-      apiKey = credentials.apiKey.reveal();
-      if (!isHeaderSafeCredential(apiKey)) throw new TypeError('invalid Mailgun key');
-    } catch { return { attempt: failed(operation, 'defect', 'AUTHENTICATION', 'connection credentials are unavailable or invalid', zero) }; }
     const suffix = query.size ? `?${query.toString()}` : '';
+    let request: ProviderRequest;
+    try { request = await this.prepareRequest(call, path + suffix, call.context.cancellationSignal); }
+    catch { return { attempt: failed(operation, 'defect', 'AUTHENTICATION', 'connection credentials are unavailable or invalid', zero) }; }
     try {
-      const response = await this.send({
-        url: `${this.baseUrl}${path}${suffix}`, method: 'GET',
-        headers: { Accept: 'application/json', Authorization: `Basic ${Buffer.from(`api:${apiKey}`, 'utf8').toString('base64')}` },
-        maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
-        addressPolicy: this.baseUrl === defaultBaseUrl || this.baseUrl === 'https://api.eu.mailgun.net' ? 'publicHTTPS' : 'privateNetworkHTTP',
-        signal: call.context.cancellationSignal,
-      });
+      const response = await this.send(request);
       const classified = classifyStatus(operation, response.status, response.headers['retry-after'], zero);
       return classified ? { attempt: classified } : { response };
     } catch (error) {
