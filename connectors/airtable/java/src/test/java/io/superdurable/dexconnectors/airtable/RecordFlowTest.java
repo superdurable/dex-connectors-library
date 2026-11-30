@@ -40,6 +40,20 @@ class RecordFlowTest {
   }
 
   @Test
+  void retriesListRecords() throws Exception {
+    try (Fixture api = new Fixture("listRecords-success")) {
+      ListRecordsInput input =
+          AirtableClient.JSON.treeToValue(api.scenario.required("input"), ListRecordsInput.class);
+      RecordPage output =
+          read(new ListRecordsFlow(api.client.listRecords()), input, RecordPage.class);
+      assertEquals(
+          api.scenario.required("expected").required("output"),
+          AirtableClient.JSON.readTree(AirtableClient.JSON.writeValueAsBytes(output)));
+      assertEquals(2, api.sent.get());
+    }
+  }
+
+  @Test
   void retriesDeleteRecord() throws Exception {
     try (Fixture api = new Fixture("deleteRecord-retries-absence-after-dispatch")) {
       DeleteRecordFlow.DeleteRecordRequest input =

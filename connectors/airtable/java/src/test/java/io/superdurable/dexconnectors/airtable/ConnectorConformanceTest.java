@@ -15,7 +15,7 @@ class ConnectorConformanceTest extends QueryScenarios {
         "https://api.airtable.com",
         "airtable",
         new java.util.HashSet<>(
-            java.util.Arrays.asList("getRecord", "deleteRecord", "updateRecords")),
+            java.util.Arrays.asList("listRecords", "getRecord", "deleteRecord", "updateRecords")),
         "patTESTtoken.0123456789abcdef",
         "",
         "");
@@ -23,7 +23,8 @@ class ConnectorConformanceTest extends QueryScenarios {
 
   @Override
   protected boolean includesOperation(String operation) {
-    return "getRecord".equals(operation)
+    return "listRecords".equals(operation)
+        || "getRecord".equals(operation)
         || "deleteRecord".equals(operation)
         || "updateRecords".equals(operation);
   }
@@ -38,7 +39,7 @@ class ConnectorConformanceTest extends QueryScenarios {
       java.util.function.IntSupplier sent)
       throws Exception {
     String op = scenario.required("operation").asText();
-    if ("getRecord".equals(op)) return false;
+    if ("listRecords".equals(op) || "getRecord".equals(op)) return false;
     AirtableClient client =
         new AirtableClient(
             "https://api.airtable.com",
@@ -80,6 +81,10 @@ class ConnectorConformanceTest extends QueryScenarios {
             transport,
             limit);
     JsonNode input = scenario.required("input");
+    if ("listRecords".equals(scenario.required("operation").asText()))
+      return client
+          .listRecords()
+          .invoke(call, AirtableClient.JSON.treeToValue(input, ListRecordsInput.class));
     return client
         .getRecord()
         .invoke(call, AirtableClient.JSON.treeToValue(input, GetRecordInput.class));

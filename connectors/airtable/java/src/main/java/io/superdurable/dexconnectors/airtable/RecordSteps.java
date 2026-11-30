@@ -40,6 +40,36 @@ public final class RecordSteps {
         stepType, inputType, annotations, operation, connection, mapInput, GetRecordResult::new);
   }
 
+  /** Concrete Dex Step input for a ListRecords result. */
+  public static final class ListRecordsResult extends QueryResult<RecordPage> {
+    /** Restore the selected branch and its receipt from Dex. */
+    @JsonCreator
+    public ListRecordsResult(
+        @JsonProperty("branch") String branch,
+        @JsonProperty("value") RecordPage value,
+        @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Bind the ListRecords query to a named connection and configure its branch targets. */
+  public static <I>
+      QueryStep.ConfigBuilder<I, ListRecordsInput, RecordPage, ListRecordsResult>
+          newListRecordsStep(
+              String stepType,
+              Class<I> inputType,
+              StepAnnotations annotations,
+              Query<ListRecordsInput, RecordPage> operation,
+              ConnectionRef connection,
+              Function<I, ListRecordsInput> mapInput) {
+    if (!"airtable".equals(connection.getProvider())) {
+      throw new IllegalArgumentException("Airtable connection provider is invalid");
+    }
+    return QueryStep.newConfig(
+        stepType, inputType, annotations, operation, connection, mapInput, ListRecordsResult::new);
+  }
+
   /** Concrete Dex Step input for a DeleteRecord result. */
   public static final class DeleteRecordResult extends MutationResult<DeletedRecord> {
     /** Restore the selected branch and its receipt from Dex. */

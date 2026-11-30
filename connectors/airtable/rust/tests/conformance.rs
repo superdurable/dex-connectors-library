@@ -60,6 +60,7 @@ fn replay_go_recordings() {
             .unwrap(),
         );
         match scenario.operation_id {
+            "listRecords" => scenario.check(client.list_records()),
             "getRecord" => scenario.check(client.get_record()),
             "updateRecords" => check_mutation(&scenario, client.update_records()),
             "deleteRecord" => check_mutation(&scenario, client.delete_record()),

@@ -72,6 +72,152 @@
       }
     },
     {
+      "name": "newListRecordsStep",
+      "kind": "query",
+      "operationId": "listRecords",
+      "inputType": "ListRecordsInput",
+      "description": "List one bounded page of a table's records, filtered by typed field equality and an optional formula, with a field subset, sort, view, and offset cursor.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "offsetExpired",
+          "field": "offsetExpired",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "FieldEqualityFilter": {
+            "additionalProperties": false,
+            "description": "FieldEqualityFilter matches records whose field equals one typed value. Exactly one of Text, Number, and Checkbox is set; prefer the constructors TextFieldEquals, NumberFieldEquals, and CheckboxFieldEquals. The connector writes the filter as an Airtable formula such as {Policy Key} = \"refund-standard\", so it follows Airtable's formula comparison rules. A linked record, lookup, or multiple select field compares its displayed text, such as the linked records' primary field values joined by commas.",
+            "properties": {
+              "checkbox": {
+                "description": "Checkbox matches a checked box when true and an unchecked box when false.",
+                "type": "boolean"
+              },
+              "field": {
+                "description": "Field is the field name, or its field ID such as fldXXXXXXXXXXXXXX. A name cannot contain a brace or a backslash, because Airtable documents no escape for them inside a field reference; use the field ID instead.",
+                "type": "string"
+              },
+              "number": {
+                "description": "Number matches a number, currency, percent, rating, duration, count, or autonumber field. It must be finite.",
+                "type": "number"
+              },
+              "text": {
+                "description": "Text matches a text, email, URL, phone, single select, or date field. It cannot contain a backslash or a control character such as a line break; use ListRecordsInput.Formula for such values.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "field"
+            ],
+            "type": "object"
+          },
+          "RecordSort": {
+            "additionalProperties": false,
+            "description": "RecordSort orders listed records by one field.",
+            "properties": {
+              "direction": {
+                "description": "Direction is asc or desc; blank sorts ascending.",
+                "enum": [
+                  "asc",
+                  "desc"
+                ],
+                "type": "string"
+              },
+              "field": {
+                "description": "Field is the field name or field ID.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "field"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "ListRecordsInput selects one page of a table's records. Filters and Formula combine with AND into Airtable's filterByFormula: typed equality filters are escaped by the connector, and Formula is passed through as written, so it should come from application code rather than end users. Leaving both blank lists every record. Without Sort or View, Airtable returns records in no particular order.",
+        "properties": {
+          "baseId": {
+            "description": "BaseID is the base ID, such as appXXXXXXXXXXXXXX, from the base picker.",
+            "type": "string"
+          },
+          "fields": {
+            "description": "Fields limits each returned record to these field names or IDs; blank returns every non-empty field.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "filters": {
+            "description": "Filters match records whose fields equal typed values, at most 25.",
+            "items": {
+              "$ref": "#/$defs/FieldEqualityFilter"
+            },
+            "type": "array"
+          },
+          "formula": {
+            "description": "Formula is an optional raw Airtable formula, such as {Amount} > 100, ANDed with Filters.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Offset continues a listing from the previous page's Offset; blank starts at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the most records returned, 1 to 100; zero returns up to 100.",
+            "type": "integer"
+          },
+          "sort": {
+            "description": "Sort orders the records and overrides View's order, at most 10 entries.",
+            "items": {
+              "$ref": "#/$defs/RecordSort"
+            },
+            "type": "array"
+          },
+          "tableIdOrName": {
+            "description": "TableIDOrName is the table ID, such as tblXXXXXXXXXXXXXX from the table picker, which survives renames, or the table name.",
+            "type": "string"
+          },
+          "viewIdOrName": {
+            "description": "ViewIDOrName limits the records to one view, in its order unless Sort is set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseId",
+          "tableIdOrName"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetRecordStep",
       "kind": "query",
       "operationId": "getRecord",

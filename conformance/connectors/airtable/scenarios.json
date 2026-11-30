@@ -99,6 +99,217 @@
       "operation": "listRecords"
     },
     {
+      "callId": "99bdb6c5-61bb-546e-a491-5a08dd130530",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "records": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fields": [
+          "Policy Key",
+          "Approval Limit USD"
+        ],
+        "filters": [
+          {
+            "field": "Amount",
+            "number": 0,
+            "text": "zero"
+          }
+        ],
+        "formula": "{Policy Key} != \"\"",
+        "offset": "next-page",
+        "pageSize": 2,
+        "sort": [
+          {
+            "direction": "asc",
+            "field": "Policy Key"
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "viewIdOrName": "All Policies"
+      },
+      "name": "listRecords-invalid-filter",
+      "operation": "listRecords"
+    },
+    {
+      "callId": "01db6fca-a0cb-5006-ac72-e582876c5b94",
+      "exchanges": [
+        {
+          "body": "{\"records\": [{\"id\": \"recPolicyStandard\", \"createdTime\": \"2026-09-01T09:00:00Z\", \"fields\": {\"Policy Key\": \"refund-standard\", \"Approval Limit USD\": 250, \"Active\": true}}, {\"id\": \"recPolicyStandard\", \"createdTime\": \"2026-09-01T09:00:00Z\", \"fields\": {\"Policy Key\": \"refund-standard\", \"Approval Limit USD\": 250, \"Active\": true}}], \"offset\": \"next-page-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v0/appRefundBase0001/tblPolicies000001/listRecords",
+          "requestBody": {
+            "fields": [
+              "Policy Key",
+              "Approval Limit USD"
+            ],
+            "filterByFormula": "AND({Policy Key} = \"refund-standard\", {Approval Limit USD} = 250, {Active} = TRUE(), ({Policy Key} != \"\"))",
+            "offset": "next-page",
+            "pageSize": 1,
+            "sort": [
+              {
+                "direction": "asc",
+                "field": "Policy Key"
+              }
+            ],
+            "view": "All Policies"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "records": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fields": [
+          "Policy Key",
+          "Approval Limit USD"
+        ],
+        "filters": [
+          {
+            "field": "Policy Key",
+            "text": "refund-standard"
+          },
+          {
+            "field": "Approval Limit USD",
+            "number": 250
+          },
+          {
+            "checkbox": true,
+            "field": "Active"
+          }
+        ],
+        "formula": "{Policy Key} != \"\"",
+        "offset": "next-page",
+        "pageSize": 1,
+        "sort": [
+          {
+            "direction": "asc",
+            "field": "Policy Key"
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "viewIdOrName": "All Policies"
+      },
+      "name": "listRecords-oversized-page",
+      "operation": "listRecords"
+    },
+    {
+      "callId": "48776e9a-90eb-5f35-878f-a099df863d9c",
+      "exchanges": [
+        {
+          "body": "{\"records\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v0/appRefundBase0001/tblPolicies000001/listRecords",
+          "requestBody": {
+            "fields": [
+              "Amount",
+              "Active"
+            ],
+            "filterByFormula": "AND(NOT({Active}), {Note} = \"say \\\"yes\\\"\", {Amount} = 0.005)",
+            "pageSize": 100,
+            "sort": [
+              {
+                "field": "Amount"
+              }
+            ],
+            "view": "All Policies"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "filterFormula": "AND(NOT({Active}), {Note} = \"say \\\"yes\\\"\", {Amount} = 0.005)",
+          "records": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fields": [
+          "Amount",
+          "Amount",
+          "Active"
+        ],
+        "filters": [
+          {
+            "checkbox": false,
+            "field": "Active"
+          },
+          {
+            "field": "Note",
+            "text": "say \"yes\""
+          },
+          {
+            "field": "Amount",
+            "number": 0.005
+          }
+        ],
+        "formula": "",
+        "offset": "",
+        "pageSize": 0,
+        "sort": [
+          {
+            "field": "Amount"
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "viewIdOrName": "All Policies"
+      },
+      "name": "listRecords-filtered-empty-page",
+      "operation": "listRecords"
+    },
+    {
       "callId": "deb1de08-84b3-554e-91d5-e46e685d1f56",
       "exchanges": [
         {

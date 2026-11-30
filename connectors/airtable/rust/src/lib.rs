@@ -9,10 +9,12 @@ pub use update_records::*;
 mod delete_record;
 pub use delete_record::*;
 mod get_record;
+mod list_records;
 mod provider_fields;
 mod record_exchange;
 use dex_connectors_sdk as sdk;
 pub use get_record::*;
+pub use list_records::*;
 use sdk::providerhttp::{self, AddressPolicy, ProviderHttpClient, ProviderHttpTransport};
 use sdk::{CredentialProvider, SecretString, ValidationError};
 use std::{sync::Arc, time::Duration};
@@ -173,6 +175,10 @@ impl Client {
     /// Delete a record using its stable identifier.
     pub fn delete_record(self: &Arc<Self>) -> DeleteRecordOperation {
         DeleteRecordOperation(self.clone())
+    }
+    /// Read one filtered page from a table.
+    pub fn list_records(self: &Arc<Self>) -> ListRecordsOperation {
+        ListRecordsOperation(self.clone())
     }
     /// Read one record from the selected base.
     pub fn get_record(self: &Arc<Self>) -> GetRecordOperation {

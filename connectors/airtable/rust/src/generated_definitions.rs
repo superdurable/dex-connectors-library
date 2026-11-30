@@ -28,6 +28,29 @@ impl DeleteRecord {
     }
 }
 
+pub struct ListRecords;
+
+impl ListRecords {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"airtable", r"listRecords"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Airtable returned one bounded page of matching records; the page may be empty.", false),
+                sdk::BranchDefinition::new(r"offsetExpired", r"Airtable no longer recognizes the offset cursor, so the listing must restart from the first page.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Airtable conclusively rejected the list, such as an unknown base, table, view, or field, an invalid formula, a missing scope, or a rejected token.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Airtable returned an invalid or oversized list response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
 pub struct GetRecord;
 
 impl GetRecord {

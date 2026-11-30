@@ -91,6 +91,51 @@
       "heartbeatTimeout": 0
     }
   },
+  "listRecords": {
+    "branches": [
+      {
+        "description": "Airtable returned one bounded page of matching records; the page may be empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Airtable no longer recognizes the offset cursor, so the listing must restart from the first page.",
+        "id": "offsetExpired",
+        "optional": true
+      },
+      {
+        "description": "Airtable conclusively rejected the list, such as an unknown base, table, view, or field, an invalid formula, a missing scope, or a rejected token.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Airtable returned an invalid or oversized list response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "airtable",
+      "operationId": "listRecords"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "updateRecords": {
     "branches": [
       {

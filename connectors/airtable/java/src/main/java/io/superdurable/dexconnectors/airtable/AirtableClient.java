@@ -128,6 +128,11 @@ public final class AirtableClient {
     return new GetRecordQuery(this);
   }
 
+  /** Read one filtered page. */
+  public Query<ListRecordsInput, RecordPage> listRecords() {
+    return new ListRecordsQuery(this);
+  }
+
   /** Update absolute field values on one to ten records in a table. */
   public Mutation<UpdateRecordsInput, UpdatedRecords> updateRecords() {
     return new UpdateRecordsOperation(this);

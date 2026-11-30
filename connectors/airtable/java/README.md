@@ -14,8 +14,12 @@ The provider replay and local Dex Worker test use recorded Airtable responses. S
 
 ## Delete one record
 
-The [deletion Flow](examples/io/superdurable/dexconnectors/airtable/DeleteRecordFlow.java) uses the same named connection with `data.records:write` access to the selected base. Start `JavaAirtableDeleteRecord` with `baseId`, `tableIdOrName`, and the `recordId` of a disposable record. The Worker registers both Flows. A matching deletion confirmation returns the record ID. A recognized Airtable 404 on the first attempt selects `alreadyAbsent`. A later 404 retries because it cannot establish the outcome of the earlier request.
+The [deletion Flow](examples/io/superdurable/dexconnectors/airtable/DeleteRecordFlow.java) uses the same named connection with `data.records:write` access to the selected base. Start `JavaAirtableDeleteRecord` with `baseId`, `tableIdOrName`, and the `recordId` of a disposable record. A matching deletion confirmation returns the record ID. A recognized Airtable 404 on the first attempt selects `alreadyAbsent`. A later 404 retries because it cannot establish the outcome of the earlier request.
 
 ## Update records
 
 The [batch update Flow](examples/io/superdurable/dexconnectors/airtable/UpdateRecordsFlow.java) uses the `airtable` connection with `data.records:write` access to the selected base. The Worker also registers this Flow. Start `JavaAirtableUpdateRecords` with `baseId`, `tableIdOrName`, and one to ten `records`, each containing a distinct `id` and its `fields` object. A JSON null clears a field. Omitted fields retain their values. Set `typecast` to allow Airtable to convert cell values. The result includes updated records and any recognized attachment warnings.
+
+## List one page
+
+Start the [listing Worker](examples/io/superdurable/dexconnectors/airtable/ListRecordsFlow.java) with `./gradlew airtableWorker`, then start `JavaAirtableListRecords` with `baseId` and `tableIdOrName` using the same read connection. Set `fields`, `filters`, `sort`, or `viewIdOrName` to narrow the selection. Each call returns up to 100 records. Pass the returned `offset` to the next call to continue with the same selection. An empty offset marks the final page.

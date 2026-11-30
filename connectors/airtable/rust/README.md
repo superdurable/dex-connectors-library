@@ -19,3 +19,7 @@ The [deletion Flow](examples/delete_record.rs) uses the same named connection wi
 ## Update records
 
 The [batch update Flow](examples/update_records.rs) uses the `airtable` connection with `data.records:write` access to the selected base. Start the Worker with `cargo run --locked --example update_records`. Start `RustAirtableUpdateRecords` with `baseId`, `tableIdOrName`, and one to ten `records`, each containing a distinct `id` and its `fields` object. A JSON null clears a field. Omitted fields retain their values. Set `typecast` to allow Airtable to convert cell values. The result includes updated records and any recognized attachment warnings.
+
+## List one page
+
+Start the [listing Worker](examples/list_records.rs) with `cargo run --locked --example list_records`, then start `RustAirtableListRecords` with `baseId` and `tableIdOrName` using the same read connection. Set `fields`, `filters`, `sort`, or `viewIdOrName` to narrow the selection. Each call returns up to 100 records. Pass the returned `offset` to the next call to continue with the same selection. An empty offset marks the final page.
