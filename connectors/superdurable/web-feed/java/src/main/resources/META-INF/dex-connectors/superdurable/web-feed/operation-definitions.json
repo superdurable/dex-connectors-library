@@ -1,0 +1,267 @@
+{
+  "discoverFeeds": {
+    "branches": [
+      {
+        "description": "The page was read; the result lists every advertised feed, possibly none.",
+        "id": "discovered",
+        "optional": false
+      },
+      {
+        "description": "The site answered 404 Not Found or 410 Gone for the page URL or its redirect target.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The site refused the request with another 4xx status, such as 401, 403, or 451; nothing was parsed.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The host does not exist, resolves to a private, loopback, or link-local address the connector never connects to, or presents a certificate that fails TLS verification; nothing was read.",
+        "id": "unreachable",
+        "optional": true
+      },
+      {
+        "description": "The response is not an HTML page or has a broken or overlong redirect chain.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The input is invalid, such as a URL that is not absolute http or https, carries user information, or names a port for plain http; nothing was sent.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "web-feed",
+      "operationId": "discoverFeeds"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "readFeed": {
+    "branches": [
+      {
+        "description": "The feed was downloaded and parsed; the result holds its items and the validators for the next conditional GET.",
+        "id": "read",
+        "optional": false
+      },
+      {
+        "description": "The site answered 304 Not Modified to the conditional GET; the result holds only the refreshed validators and no items.",
+        "id": "notModified",
+        "optional": true
+      },
+      {
+        "description": "The site answered 404 Not Found or 410 Gone for the feed URL or its redirect target.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The site refused the request with another 4xx status, such as 401, 403, or 451; nothing was parsed.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The host does not exist, resolves to a private, loopback, or link-local address the connector never connects to, or presents a certificate that fails TLS verification; nothing was read.",
+        "id": "unreachable",
+        "optional": true
+      },
+      {
+        "description": "The response is not a supported feed: an HTML page, an unsupported media type, malformed XML or JSON, a document larger than maxDocumentBytes, or a broken or overlong redirect chain.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The input is invalid, such as a URL that is not absolute http or https, carries user information, or names a port for plain http; nothing was sent.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "web-feed",
+      "operationId": "readFeed"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "readPage": {
+    "branches": [
+      {
+        "description": "The page was downloaded and its readable text extracted; the result holds the text, the page metadata, and the validators for the next conditional GET.",
+        "id": "read",
+        "optional": false
+      },
+      {
+        "description": "The site answered 304 Not Modified to the conditional GET; the result holds only the refreshed validators and no text.",
+        "id": "notModified",
+        "optional": true
+      },
+      {
+        "description": "The site answered 404 Not Found or 410 Gone for the page URL or its redirect target.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The site refused the request with another 4xx status, such as 401, 403, or 451; nothing was parsed.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The host does not exist, resolves to a private, loopback, or link-local address the connector never connects to, or presents a certificate that fails TLS verification; nothing was read.",
+        "id": "unreachable",
+        "optional": true
+      },
+      {
+        "description": "The response is not an HTML or plain-text page: another media type, a page larger than maxDocumentBytes, or a broken or overlong redirect chain.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The input is invalid, such as a URL that is not absolute http or https, carries user information, or names a port for plain http, or a maxTextCharacters out of range; nothing was sent.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "web-feed",
+      "operationId": "readPage"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "readPageMetadata": {
+    "branches": [
+      {
+        "description": "The page was read; every metadata field the page declares is set and the others are empty.",
+        "id": "read",
+        "optional": false
+      },
+      {
+        "description": "The site answered 404 Not Found or 410 Gone for the page URL or its redirect target.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The site refused the request with another 4xx status, such as 401, 403, or 451; nothing was parsed.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The host does not exist, resolves to a private, loopback, or link-local address the connector never connects to, or presents a certificate that fails TLS verification; nothing was read.",
+        "id": "unreachable",
+        "optional": true
+      },
+      {
+        "description": "The response is not an HTML page or has a broken or overlong redirect chain.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The input is invalid, such as a URL that is not absolute http or https, carries user information, or names a port for plain http; nothing was sent.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "web-feed",
+      "operationId": "readPageMetadata"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "readSitemap": {
+    "branches": [
+      {
+        "description": "The sitemap was downloaded and parsed; the result holds the matching entries or child sitemaps and the validators for the next conditional GET.",
+        "id": "read",
+        "optional": false
+      },
+      {
+        "description": "The site answered 304 Not Modified to the conditional GET; the result holds only the refreshed validators.",
+        "id": "notModified",
+        "optional": true
+      },
+      {
+        "description": "The site answered 404 Not Found or 410 Gone for the sitemap URL or its redirect target.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The site refused the request with another 4xx status, such as 401, 403, or 451; nothing was parsed.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The host does not exist, resolves to a private, loopback, or link-local address the connector never connects to, or presents a certificate that fails TLS verification; nothing was read.",
+        "id": "unreachable",
+        "optional": true
+      },
+      {
+        "description": "The response is not a sitemap: an unsupported media type, malformed XML or gzip, a root other than urlset or sitemapindex, a document larger than maxDocumentBytes, or a broken or overlong redirect chain.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The input is invalid, such as a URL that is not absolute http or https, a pathPrefix that does not start with a slash, or a limit out of range; nothing was sent.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "web-feed",
+      "operationId": "readSitemap"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

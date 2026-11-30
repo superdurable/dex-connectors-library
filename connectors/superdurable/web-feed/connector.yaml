@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: web-feed
   languages:
+    rust: {version: v0.1.0, operations: [readFeed, discoverFeeds, readSitemap, readPageMetadata, readPage], triggers: []}
+    java: {version: v0.1.0, operations: [readFeed, discoverFeeds, readSitemap, readPageMetadata, readPage], triggers: []}
     python:
       version: v0.1.0
       timestampFormat: rfc3339Nano
