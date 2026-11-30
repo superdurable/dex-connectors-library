@@ -1141,5 +1141,428 @@
       },
       "heartbeatTimeout": 0
     }
+  },
+  "updateCall": {
+    "branches": [
+      {
+        "description": "Close returned the updated call.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The call activity does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Close conclusively rejected the update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Close returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "updateCall"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateContact": {
+    "branches": [
+      {
+        "description": "Close returned the updated contact.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The contact does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Close conclusively rejected the update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Close returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "updateContact"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateEmailDraft": {
+    "branches": [
+      {
+        "description": "Close returned the updateEmailDraft result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The email activity does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Close conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Close returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "updateEmailDraft"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateLead": {
+    "branches": [
+      {
+        "description": "Close returned the updated lead.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The lead does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Close conclusively rejected the update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Close returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "updateLead"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateMeeting": {
+    "branches": [
+      {
+        "description": "Close returned the updateMeeting result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The meeting activity does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Close conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Close returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "updateMeeting"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateNote": {
+    "branches": [
+      {
+        "description": "Close returned the updated note.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The note does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Close conclusively rejected the update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Close returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "updateNote"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateOpportunity": {
+    "branches": [
+      {
+        "description": "Close returned the updated opportunity.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The opportunity does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Close conclusively rejected the update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Close returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "updateOpportunity"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateSMSDraft": {
+    "branches": [
+      {
+        "description": "Close returned the updateSMSDraft result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The SMS activity does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Close conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Close returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "updateSMSDraft"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateTask": {
+    "branches": [
+      {
+        "description": "Close returned the updated task.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The task does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Close conclusively rejected the update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Close returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "updateTask"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
   }
 }

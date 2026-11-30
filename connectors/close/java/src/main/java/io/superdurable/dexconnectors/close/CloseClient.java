@@ -13,7 +13,7 @@ import java.io.*;
 import java.time.*;
 import java.util.*;
 
-/** Shared binding for Close CRM record queries and deletions. */
+/** Shared binding for Close CRM record queries, updates and deletions. */
 public final class CloseClient {
     static final ObjectMapper JSON =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
@@ -428,6 +428,132 @@ public final class CloseClient {
                 DeletedMeeting::new);
     }
 
+    /** Replace supplied fields on the selected Close lead. */
+    public Mutation<UpdateLeadInput, Lead> updateLead() {
+        return new RecordReplacement<>(
+                this,
+                "updateLead",
+                "/lead/",
+                "lead_",
+                "leadId and at least one valid replacement field are required",
+                input -> input.leadId,
+                ReplacementFields::forLead,
+                RecordResponses::leadDetail,
+                new Lead(null, null));
+    }
+
+    /** Replace supplied fields on the selected Close contact. */
+    public Mutation<UpdateContactInput, Contact> updateContact() {
+        return new RecordReplacement<>(
+                this,
+                "updateContact",
+                "/contact/",
+                "cont_",
+                "contactId and at least one valid replacement field are required",
+                input -> input.contactId,
+                ReplacementFields::forContact,
+                RecordResponses::contact,
+                new Contact(null, null, null));
+    }
+
+    /** Replace supplied fields on the selected Close opportunity. */
+    public Mutation<UpdateOpportunityInput, Opportunity> updateOpportunity() {
+        return new RecordReplacement<>(
+                this,
+                "updateOpportunity",
+                "/opportunity/",
+                "oppo_",
+                "opportunityId and at least one valid field are required",
+                input -> input.opportunityId,
+                ReplacementFields::forOpportunity,
+                RecordResponses::opportunity,
+                new Opportunity(null, null, null, null));
+    }
+
+    /** Replace supplied fields on the selected Close task. */
+    public Mutation<UpdateTaskInput, Task> updateTask() {
+        return new RecordReplacement<>(
+                this,
+                "updateTask",
+                "/task/",
+                "task_",
+                "taskId and at least one valid field are required",
+                input -> input.taskId,
+                ReplacementFields::forTask,
+                RecordResponses::task,
+                new Task(null, null, null, false));
+    }
+
+    /** Replace supplied fields on the selected Close note. */
+    public Mutation<UpdateNoteInput, Note> updateNote() {
+        return new RecordReplacement<>(
+                this,
+                "updateNote",
+                "/activity/note/",
+                "acti_",
+                "noteId and at least one valid field are required",
+                input -> input.noteId,
+                ReplacementFields::forNote,
+                RecordResponses::note,
+                new Note(null, null, null, null, false));
+    }
+
+    /** Replace supplied fields on the selected Close call. */
+    public Mutation<UpdateCallInput, CallActivity> updateCall() {
+        return new RecordReplacement<>(
+                this,
+                "updateCall",
+                "/activity/call/",
+                "acti_",
+                "callId and at least one valid field are required",
+                input -> input.callId,
+                ReplacementFields::forCall,
+                RecordResponses::callActivity,
+                new CallActivity(null, null, null, null, null, null));
+    }
+
+    /** Replace supplied fields on the selected Close email draft. */
+    public Mutation<UpdateEmailDraftInput, EmailActivity> updateEmailDraft() {
+        return new RecordReplacement<>(
+                this,
+                "updateEmailDraft",
+                "/activity/email/",
+                "acti_",
+                "emailId and at least one valid content field are required",
+                input -> input.emailId,
+                ReplacementFields::forEmail,
+                RecordResponses::emailActivity,
+                new EmailActivity(null, null, null, null, null, null, null));
+    }
+
+    /** Replace supplied fields on the selected Close sms draft. */
+    public Mutation<UpdateSMSDraftInput, SMSActivity> updateSMSDraft() {
+        return new RecordReplacement<>(
+                this,
+                "updateSMSDraft",
+                "/activity/sms/",
+                "acti_",
+                "smsId or text is invalid",
+                input -> input.smsId,
+                ReplacementFields::forSMS,
+                RecordResponses::sMSActivity,
+                new SMSActivity(null, null, null, null, null, null));
+    }
+
+    /** Replace supplied fields on the selected Close meeting. */
+    public Mutation<UpdateMeetingInput, MeetingActivity> updateMeeting() {
+        return new RecordReplacement<>(
+                this,
+                "updateMeeting",
+                "/activity/meeting/",
+                "acti_",
+                "meetingId and at least one valid field are required",
+                input -> input.meetingId,
+                ReplacementFields::forMeeting,
+                RecordResponses::meetingActivity,
+                new MeetingActivity(null, null, null, null, null, null, null));
+    }
+
     static <T> T definition(String name, Class<T> type) {
         try {
             return JSON.treeToValue(DEFINITIONS.required(name), type);
@@ -436,7 +562,7 @@ public final class CloseClient {
         }
     }
 
-    ProviderHttpResponse send(Call call, String method, String path)
+    ProviderHttpResponse send(Call call, String method, String path, byte[] body)
             throws IOException, InterruptedException {
         SecretString key;
         try {
@@ -446,7 +572,7 @@ public final class CloseClient {
         }
         if (key == null || !ProviderHttp.isHeaderSafeCredential(key.reveal()))
             throw new CredentialFailure();
-        return transport.send(
+        ProviderHttpRequest.Builder request =
                 ProviderHttpRequest.newBuilder(method, baseUrl + path)
                         .header("Accept", "application/json")
                         .header(
@@ -458,8 +584,9 @@ public final class CloseClient {
                                                                 .getBytes(
                                                                         java.nio.charset
                                                                                 .StandardCharsets
-                                                                                .UTF_8)))
-                        .build());
+                                                                                .UTF_8)));
+        if (body != null) request.header("Content-Type", "application/json").body(body);
+        return transport.send(request.build());
     }
 
     static final class CredentialFailure extends IOException {}

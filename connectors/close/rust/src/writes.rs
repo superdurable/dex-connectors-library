@@ -10,16 +10,27 @@ use serde_json::value::RawValue;
 use std::{collections::BTreeMap, sync::Arc, time::SystemTime};
 
 /// Removes a Close record by ID and returns its ID when the provider confirms deletion.
-pub struct RecordDeletion<I, O> {
+pub type RecordDeletion<I, O> = RecordWrite<I, O>;
+
+/// A repeat-safe replacement or deletion bound to the Close connection.
+pub struct RecordWrite<I, O> {
     client: Arc<Client>,
     definition: fn() -> MutationDefinition,
     collection: &'static str,
     prefix: &'static str,
     validation_message: &'static str,
     identifier: fn(&I) -> &str,
-    result: fn(String) -> O,
+    action: WriteAction<I, O>,
 }
-impl<I, O: sdk::dex_sdk::Value + Clone> Mutation for RecordDeletion<I, O> {
+enum WriteAction<I, O> {
+    Delete(fn(String) -> O),
+    Replace {
+        encode: fn(&I) -> Option<Vec<u8>>,
+        decode: fn(&[u8]) -> Option<O>,
+        empty: fn() -> O,
+    },
+}
+impl<I, O: sdk::dex_sdk::Value + Clone> Mutation for RecordWrite<I, O> {
     type Input = I;
     type Output = O;
     fn definition(&self) -> MutationDefinition {
@@ -34,7 +45,10 @@ impl<I, O: sdk::dex_sdk::Value + Clone> Mutation for RecordDeletion<I, O> {
         let fail = |branch, kind, message: &str| {
             MutationAttempt::branch(
                 branch,
-                (self.result)(String::new()),
+                match self.action {
+                    WriteAction::Delete(result) => result(String::new()),
+                    WriteAction::Replace { empty, .. } => empty(),
+                },
                 Receipt::default(),
                 Some(failure(kind, message)),
             )
@@ -45,8 +59,15 @@ impl<I, O: sdk::dex_sdk::Value + Clone> Mutation for RecordDeletion<I, O> {
         let Some(path) = responses::detail_path(self.collection, id, self.prefix) else {
             return fail("defect", FailureKind::Validation, self.validation_message);
         };
+        let (method, request_body) = match self.action {
+            WriteAction::Delete(_) => ("DELETE", None),
+            WriteAction::Replace { encode, .. } => match encode(input) {
+                Some(body) => ("PUT", Some(body)),
+                None => return fail("defect", FailureKind::Validation, self.validation_message),
+            },
+        };
         let repeated = call.attempt().unwrap_or(1) > 1;
-        let mut response = match self.client.send(call, "DELETE", &path) {
+        let mut response = match self.client.send(call, method, &path, request_body) {
             Ok(response) => response,
             Err(FailureKind::Authentication) if repeated => {
                 return retry(
@@ -80,14 +101,6 @@ impl<I, O: sdk::dex_sdk::Value + Clone> Mutation for RecordDeletion<I, O> {
                 )
             };
         }
-        let deleted = || {
-            MutationAttempt::branch(
-                "deleted",
-                (self.result)(id.to_owned()),
-                Receipt::default(),
-                None,
-            )
-        };
         let body = providerhttp::read_bounded_body(&mut response, self.client.max_response_bytes);
         if status != 200 {
             if !repeated
@@ -98,7 +111,19 @@ impl<I, O: sdk::dex_sdk::Value + Clone> Mutation for RecordDeletion<I, O> {
                     .is_some_and(|fields| confirms_refusal(&fields))
             {
                 if status == 404 {
-                    return deleted();
+                    return match self.action {
+                        WriteAction::Delete(result) => MutationAttempt::branch(
+                            "deleted",
+                            result(id.to_owned()),
+                            Receipt::default(),
+                            None,
+                        ),
+                        WriteAction::Replace { .. } => fail(
+                            "notFound",
+                            FailureKind::NotFound,
+                            "provider resource was not found",
+                        ),
+                    };
                 }
                 let kind = match status {
                     401 => FailureKind::Authentication,
@@ -151,7 +176,21 @@ impl<I, O: sdk::dex_sdk::Value + Clone> Mutation for RecordDeletion<I, O> {
                 0.0,
             );
         }
-        deleted()
+        match self.action {
+            WriteAction::Delete(result) => {
+                MutationAttempt::branch("deleted", result(id.to_owned()), Receipt::default(), None)
+            }
+            WriteAction::Replace { decode, .. } => match decode(&bytes) {
+                Some(record) => {
+                    MutationAttempt::branch("updated", record, Receipt::default(), None)
+                }
+                None => retry(
+                    FailureKind::Protocol,
+                    "provider returned unusable JSON",
+                    0.0,
+                ),
+            },
+        }
     }
 }
 type WriteFields = BTreeMap<String, Box<RawValue>>;
@@ -186,7 +225,7 @@ impl Client {
             prefix: "lead_",
             validation_message: "leadId must be a Close lead ID",
             identifier: |input| &input.lead_id,
-            result: |lead_id| DeletedLead { lead_id },
+            action: WriteAction::Delete(|lead_id| DeletedLead { lead_id }),
         }
     }
 }
@@ -212,7 +251,7 @@ impl Client {
             prefix: "cont_",
             validation_message: "contactId must be a Close contact ID",
             identifier: |input| &input.contact_id,
-            result: |contact_id| DeletedContact { contact_id },
+            action: WriteAction::Delete(|contact_id| DeletedContact { contact_id }),
         }
     }
 }
@@ -238,7 +277,7 @@ impl Client {
             prefix: "oppo_",
             validation_message: "opportunityId is invalid",
             identifier: |input| &input.opportunity_id,
-            result: |opportunity_id| DeletedOpportunity { opportunity_id },
+            action: WriteAction::Delete(|opportunity_id| DeletedOpportunity { opportunity_id }),
         }
     }
 }
@@ -264,7 +303,7 @@ impl Client {
             prefix: "task_",
             validation_message: "taskId is invalid",
             identifier: |input| &input.task_id,
-            result: |task_id| DeletedTask { task_id },
+            action: WriteAction::Delete(|task_id| DeletedTask { task_id }),
         }
     }
 }
@@ -290,7 +329,7 @@ impl Client {
             prefix: "acti_",
             validation_message: "noteId is invalid",
             identifier: |input| &input.note_id,
-            result: |note_id| DeletedNote { note_id },
+            action: WriteAction::Delete(|note_id| DeletedNote { note_id }),
         }
     }
 }
@@ -316,7 +355,7 @@ impl Client {
             prefix: "acti_",
             validation_message: "callId is invalid",
             identifier: |input| &input.call_id,
-            result: |call_id| DeletedCall { call_id },
+            action: WriteAction::Delete(|call_id| DeletedCall { call_id }),
         }
     }
 }
@@ -342,7 +381,7 @@ impl Client {
             prefix: "acti_",
             validation_message: "emailId is invalid",
             identifier: |input| &input.email_id,
-            result: |email_id| DeletedEmail { email_id },
+            action: WriteAction::Delete(|email_id| DeletedEmail { email_id }),
         }
     }
 }
@@ -368,7 +407,7 @@ impl Client {
             prefix: "acti_",
             validation_message: "smsId is invalid",
             identifier: |input| &input.sms_id,
-            result: |sms_id| DeletedSMS { sms_id },
+            action: WriteAction::Delete(|sms_id| DeletedSMS { sms_id }),
         }
     }
 }
@@ -394,7 +433,7 @@ impl Client {
             prefix: "acti_",
             validation_message: "meetingId is invalid",
             identifier: |input| &input.meeting_id,
-            result: |meeting_id| DeletedMeeting { meeting_id },
+            action: WriteAction::Delete(|meeting_id| DeletedMeeting { meeting_id }),
         }
     }
 }
@@ -402,6 +441,276 @@ impl Client {
 pub fn new_delete_meeting_step<I>(
     config: MutationStepConfig<I, DeleteMeetingOperation>,
 ) -> Result<MutationStep<I, DeleteMeetingOperation>, ValidationError> {
+    if config.connection.provider != "close" {
+        return Err(ValidationError::new("Close provider differs"));
+    }
+    MutationStep::new(config)
+}
+
+/// Replace the supplied fields on the selected Close lead.
+pub type UpdateLeadOperation = RecordWrite<UpdateLeadInput, Lead>;
+impl Client {
+    /// Bind the updateLead operation to this connection.
+    pub fn update_lead(self: &Arc<Self>) -> UpdateLeadOperation {
+        RecordWrite {
+            client: self.clone(),
+            definition: definitions::UpdateLead::definition,
+            collection: "/lead/",
+            prefix: "lead_",
+            validation_message: "leadId and at least one valid replacement field are required",
+            identifier: |input| &input.lead_id,
+            action: WriteAction::Replace {
+                encode: crate::replacements::lead,
+                decode: |body| responses::record(body, responses::lead_detail),
+                empty: Lead::default,
+            },
+        }
+    }
+}
+/// Bind the updateLead Step and its branch targets to the named Close connection.
+pub fn new_update_lead_step<I>(
+    config: MutationStepConfig<I, UpdateLeadOperation>,
+) -> Result<MutationStep<I, UpdateLeadOperation>, ValidationError> {
+    if config.connection.provider != "close" {
+        return Err(ValidationError::new("Close provider differs"));
+    }
+    MutationStep::new(config)
+}
+
+/// Replace the supplied fields on the selected Close contact.
+pub type UpdateContactOperation = RecordWrite<UpdateContactInput, Contact>;
+impl Client {
+    /// Bind the updateContact operation to this connection.
+    pub fn update_contact(self: &Arc<Self>) -> UpdateContactOperation {
+        RecordWrite {
+            client: self.clone(),
+            definition: definitions::UpdateContact::definition,
+            collection: "/contact/",
+            prefix: "cont_",
+            validation_message: "contactId and at least one valid replacement field are required",
+            identifier: |input| &input.contact_id,
+            action: WriteAction::Replace {
+                encode: crate::replacements::contact,
+                decode: |body| responses::record(body, responses::contact),
+                empty: Contact::default,
+            },
+        }
+    }
+}
+/// Bind the updateContact Step and its branch targets to the named Close connection.
+pub fn new_update_contact_step<I>(
+    config: MutationStepConfig<I, UpdateContactOperation>,
+) -> Result<MutationStep<I, UpdateContactOperation>, ValidationError> {
+    if config.connection.provider != "close" {
+        return Err(ValidationError::new("Close provider differs"));
+    }
+    MutationStep::new(config)
+}
+
+/// Replace the supplied fields on the selected Close opportunity.
+pub type UpdateOpportunityOperation = RecordWrite<UpdateOpportunityInput, Opportunity>;
+impl Client {
+    /// Bind the updateOpportunity operation to this connection.
+    pub fn update_opportunity(self: &Arc<Self>) -> UpdateOpportunityOperation {
+        RecordWrite {
+            client: self.clone(),
+            definition: definitions::UpdateOpportunity::definition,
+            collection: "/opportunity/",
+            prefix: "oppo_",
+            validation_message: "opportunityId and at least one valid field are required",
+            identifier: |input| &input.opportunity_id,
+            action: WriteAction::Replace {
+                encode: crate::replacements::opportunity,
+                decode: |body| responses::record(body, responses::opportunity),
+                empty: Opportunity::default,
+            },
+        }
+    }
+}
+/// Bind the updateOpportunity Step and its branch targets to the named Close connection.
+pub fn new_update_opportunity_step<I>(
+    config: MutationStepConfig<I, UpdateOpportunityOperation>,
+) -> Result<MutationStep<I, UpdateOpportunityOperation>, ValidationError> {
+    if config.connection.provider != "close" {
+        return Err(ValidationError::new("Close provider differs"));
+    }
+    MutationStep::new(config)
+}
+
+/// Replace the supplied fields on the selected Close task.
+pub type UpdateTaskOperation = RecordWrite<UpdateTaskInput, Task>;
+impl Client {
+    /// Bind the updateTask operation to this connection.
+    pub fn update_task(self: &Arc<Self>) -> UpdateTaskOperation {
+        RecordWrite {
+            client: self.clone(),
+            definition: definitions::UpdateTask::definition,
+            collection: "/task/",
+            prefix: "task_",
+            validation_message: "taskId and at least one valid field are required",
+            identifier: |input| &input.task_id,
+            action: WriteAction::Replace {
+                encode: crate::replacements::task,
+                decode: |body| responses::record(body, responses::task),
+                empty: Task::default,
+            },
+        }
+    }
+}
+/// Bind the updateTask Step and its branch targets to the named Close connection.
+pub fn new_update_task_step<I>(
+    config: MutationStepConfig<I, UpdateTaskOperation>,
+) -> Result<MutationStep<I, UpdateTaskOperation>, ValidationError> {
+    if config.connection.provider != "close" {
+        return Err(ValidationError::new("Close provider differs"));
+    }
+    MutationStep::new(config)
+}
+
+/// Replace the supplied fields on the selected Close note.
+pub type UpdateNoteOperation = RecordWrite<UpdateNoteInput, Note>;
+impl Client {
+    /// Bind the updateNote operation to this connection.
+    pub fn update_note(self: &Arc<Self>) -> UpdateNoteOperation {
+        RecordWrite {
+            client: self.clone(),
+            definition: definitions::UpdateNote::definition,
+            collection: "/activity/note/",
+            prefix: "acti_",
+            validation_message: "noteId and at least one valid field are required",
+            identifier: |input| &input.note_id,
+            action: WriteAction::Replace {
+                encode: crate::replacements::note,
+                decode: |body| responses::record(body, responses::note),
+                empty: Note::default,
+            },
+        }
+    }
+}
+/// Bind the updateNote Step and its branch targets to the named Close connection.
+pub fn new_update_note_step<I>(
+    config: MutationStepConfig<I, UpdateNoteOperation>,
+) -> Result<MutationStep<I, UpdateNoteOperation>, ValidationError> {
+    if config.connection.provider != "close" {
+        return Err(ValidationError::new("Close provider differs"));
+    }
+    MutationStep::new(config)
+}
+
+/// Replace the supplied fields on the selected Close call.
+pub type UpdateCallOperation = RecordWrite<UpdateCallInput, CallActivity>;
+impl Client {
+    /// Bind the updateCall operation to this connection.
+    pub fn update_call(self: &Arc<Self>) -> UpdateCallOperation {
+        RecordWrite {
+            client: self.clone(),
+            definition: definitions::UpdateCall::definition,
+            collection: "/activity/call/",
+            prefix: "acti_",
+            validation_message: "callId and at least one valid field are required",
+            identifier: |input| &input.call_id,
+            action: WriteAction::Replace {
+                encode: crate::replacements::call,
+                decode: |body| responses::record(body, responses::call_activity),
+                empty: CallActivity::default,
+            },
+        }
+    }
+}
+/// Bind the updateCall Step and its branch targets to the named Close connection.
+pub fn new_update_call_step<I>(
+    config: MutationStepConfig<I, UpdateCallOperation>,
+) -> Result<MutationStep<I, UpdateCallOperation>, ValidationError> {
+    if config.connection.provider != "close" {
+        return Err(ValidationError::new("Close provider differs"));
+    }
+    MutationStep::new(config)
+}
+
+/// Replace the supplied fields on the selected Close email draft.
+pub type UpdateEmailDraftOperation = RecordWrite<UpdateEmailDraftInput, EmailActivity>;
+impl Client {
+    /// Bind the updateEmailDraft operation to this connection.
+    pub fn update_email_draft(self: &Arc<Self>) -> UpdateEmailDraftOperation {
+        RecordWrite {
+            client: self.clone(),
+            definition: definitions::UpdateEmailDraft::definition,
+            collection: "/activity/email/",
+            prefix: "acti_",
+            validation_message: "emailId and at least one valid content field are required",
+            identifier: |input| &input.email_id,
+            action: WriteAction::Replace {
+                encode: crate::replacements::email,
+                decode: |body| responses::record(body, responses::email_activity),
+                empty: EmailActivity::default,
+            },
+        }
+    }
+}
+/// Bind the updateEmailDraft Step and its branch targets to the named Close connection.
+pub fn new_update_email_draft_step<I>(
+    config: MutationStepConfig<I, UpdateEmailDraftOperation>,
+) -> Result<MutationStep<I, UpdateEmailDraftOperation>, ValidationError> {
+    if config.connection.provider != "close" {
+        return Err(ValidationError::new("Close provider differs"));
+    }
+    MutationStep::new(config)
+}
+
+/// Replace the supplied fields on the selected Close sms draft.
+pub type UpdateSMSDraftOperation = RecordWrite<UpdateSMSDraftInput, SMSActivity>;
+impl Client {
+    /// Bind the updateSMSDraft operation to this connection.
+    pub fn update_sms_draft(self: &Arc<Self>) -> UpdateSMSDraftOperation {
+        RecordWrite {
+            client: self.clone(),
+            definition: definitions::UpdateSMSDraft::definition,
+            collection: "/activity/sms/",
+            prefix: "acti_",
+            validation_message: "smsId or text is invalid",
+            identifier: |input| &input.sms_id,
+            action: WriteAction::Replace {
+                encode: crate::replacements::sms,
+                decode: |body| responses::record(body, responses::sms_activity),
+                empty: SMSActivity::default,
+            },
+        }
+    }
+}
+/// Bind the updateSMSDraft Step and its branch targets to the named Close connection.
+pub fn new_update_sms_draft_step<I>(
+    config: MutationStepConfig<I, UpdateSMSDraftOperation>,
+) -> Result<MutationStep<I, UpdateSMSDraftOperation>, ValidationError> {
+    if config.connection.provider != "close" {
+        return Err(ValidationError::new("Close provider differs"));
+    }
+    MutationStep::new(config)
+}
+
+/// Replace the supplied fields on the selected Close meeting.
+pub type UpdateMeetingOperation = RecordWrite<UpdateMeetingInput, MeetingActivity>;
+impl Client {
+    /// Bind the updateMeeting operation to this connection.
+    pub fn update_meeting(self: &Arc<Self>) -> UpdateMeetingOperation {
+        RecordWrite {
+            client: self.clone(),
+            definition: definitions::UpdateMeeting::definition,
+            collection: "/activity/meeting/",
+            prefix: "acti_",
+            validation_message: "meetingId and at least one valid field are required",
+            identifier: |input| &input.meeting_id,
+            action: WriteAction::Replace {
+                encode: crate::replacements::meeting,
+                decode: |body| responses::record(body, responses::meeting_activity),
+                empty: MeetingActivity::default,
+            },
+        }
+    }
+}
+/// Bind the updateMeeting Step and its branch targets to the named Close connection.
+pub fn new_update_meeting_step<I>(
+    config: MutationStepConfig<I, UpdateMeetingOperation>,
+) -> Result<MutationStep<I, UpdateMeetingOperation>, ValidationError> {
     if config.connection.provider != "close" {
         return Err(ValidationError::new("Close provider differs"));
     }

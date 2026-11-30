@@ -24702,6 +24702,1537 @@
       },
       "name": "getOpportunity-overflow-cents",
       "operation": "getOpportunity"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "input": {
+        "leadId": "lead_meridian1"
+      },
+      "name": "updateLead-missing-replacement",
+      "operation": "updateLead"
+    },
+    {
+      "attempts": 3,
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/lead/lead_meridian1/",
+          "requestBody": {
+            "description": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/lead/lead_meridian1/",
+          "requestBody": {
+            "description": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"lead_meridian1\",\"name\":\"Meridian Research\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/lead/lead_meridian1/",
+          "requestBody": {
+            "description": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "lead_meridian1",
+          "name": "Meridian Research"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "input": {
+        "description": "",
+        "leadId": "lead_meridian1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateLead-confirm-partial-update",
+      "operation": "updateLead"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "input": {
+        "leadId": "lead_meridian1",
+        "name": " "
+      },
+      "name": "updateLead-unicode-whitespace",
+      "operation": "updateLead"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "input": {
+        "leadId": "lead_meridian1",
+        "name": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      },
+      "name": "updateLead-utf8-byte-limit",
+      "operation": "updateLead"
+    },
+    {
+      "callId": "9d00a774-21e4-5b87-b8be-b600822b8074",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "leadId": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9d00a774-21e4-5b87-b8be-b600822b8074",
+      "input": {
+        "contactId": "cont_meridian1"
+      },
+      "name": "updateContact-missing-replacement",
+      "operation": "updateContact"
+    },
+    {
+      "attempts": 3,
+      "callId": "9d00a774-21e4-5b87-b8be-b600822b8074",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/contact/cont_meridian1/",
+          "requestBody": {
+            "title": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/contact/cont_meridian1/",
+          "requestBody": {
+            "title": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"cont_meridian1\",\"name\":\"Ada Lovelace\",\"lead_id\":\"lead_meridian1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/contact/cont_meridian1/",
+          "requestBody": {
+            "title": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "cont_meridian1",
+          "leadId": "lead_meridian1",
+          "name": "Ada Lovelace"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9d00a774-21e4-5b87-b8be-b600822b8074",
+      "input": {
+        "contactId": "cont_meridian1",
+        "title": ""
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateContact-confirm-partial-update",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "9d00a774-21e4-5b87-b8be-b600822b8074",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"cont_meridian1\",\"name\":\"Ada Lovelace\",\"lead_id\":\"lead_meridian1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/contact/cont_meridian1/",
+          "requestBody": {
+            "title": "Architect"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "cont_meridian1",
+          "leadId": "lead_meridian1",
+          "name": "Ada Lovelace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9d00a774-21e4-5b87-b8be-b600822b8074",
+      "input": {
+        "contactId": "cont_meridian1",
+        "title": "Architect"
+      },
+      "name": "updateContact-omit-name",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "72634bd0-436f-5532-8ab9-70584a29bc08",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "leadId": "",
+          "statusId": "",
+          "valueCents": null
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "72634bd0-436f-5532-8ab9-70584a29bc08",
+      "input": {
+        "opportunityId": "oppo_meridian1"
+      },
+      "name": "updateOpportunity-missing-replacement",
+      "operation": "updateOpportunity"
+    },
+    {
+      "attempts": 3,
+      "callId": "72634bd0-436f-5532-8ab9-70584a29bc08",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/opportunity/oppo_meridian1/",
+          "requestBody": {
+            "value": 0
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/opportunity/oppo_meridian1/",
+          "requestBody": {
+            "value": 0
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"oppo_meridian1\",\"lead_id\":\"lead_meridian1\",\"value\":0,\"status_id\":\"stat_active1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/opportunity/oppo_meridian1/",
+          "requestBody": {
+            "value": 0
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "oppo_meridian1",
+          "leadId": "lead_meridian1",
+          "statusId": "stat_active1",
+          "valueCents": 0
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "72634bd0-436f-5532-8ab9-70584a29bc08",
+      "input": {
+        "opportunityId": "oppo_meridian1",
+        "valueCents": 0
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateOpportunity-confirm-partial-update",
+      "operation": "updateOpportunity"
+    },
+    {
+      "callId": "72634bd0-436f-5532-8ab9-70584a29bc08",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "leadId": "",
+          "statusId": "",
+          "valueCents": null
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "72634bd0-436f-5532-8ab9-70584a29bc08",
+      "input": {
+        "opportunityId": "oppo_meridian1",
+        "valueCents": -1
+      },
+      "name": "updateOpportunity-negative-cents",
+      "operation": "updateOpportunity"
+    },
+    {
+      "callId": "a489c038-dc05-54ab-8681-d7234831c843",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "isComplete": false,
+          "leadId": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a489c038-dc05-54ab-8681-d7234831c843",
+      "input": {
+        "taskId": "task_meridian1"
+      },
+      "name": "updateTask-missing-replacement",
+      "operation": "updateTask"
+    },
+    {
+      "attempts": 3,
+      "callId": "a489c038-dc05-54ab-8681-d7234831c843",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/task/task_meridian1/",
+          "requestBody": {
+            "date": "",
+            "is_complete": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/task/task_meridian1/",
+          "requestBody": {
+            "date": "",
+            "is_complete": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"task_meridian1\",\"lead_id\":\"lead_meridian1\",\"text\":\"Review proposal\",\"is_complete\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/task/task_meridian1/",
+          "requestBody": {
+            "date": "",
+            "is_complete": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "task_meridian1",
+          "isComplete": false,
+          "leadId": "lead_meridian1",
+          "text": "Review proposal"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a489c038-dc05-54ab-8681-d7234831c843",
+      "input": {
+        "date": "",
+        "isComplete": false,
+        "taskId": "task_meridian1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateTask-confirm-partial-update",
+      "operation": "updateTask"
+    },
+    {
+      "callId": "a489c038-dc05-54ab-8681-d7234831c843",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"task_meridian1\",\"lead_id\":\"lead_meridian1\",\"text\":\"Review proposal\",\"is_complete\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/task/task_meridian1/",
+          "requestBody": {
+            "date": "2000-02-29"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "task_meridian1",
+          "isComplete": true,
+          "leadId": "lead_meridian1",
+          "text": "Review proposal"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a489c038-dc05-54ab-8681-d7234831c843",
+      "input": {
+        "date": "2000-02-29",
+        "taskId": "task_meridian1"
+      },
+      "name": "updateTask-leap-day",
+      "operation": "updateTask"
+    },
+    {
+      "callId": "a489c038-dc05-54ab-8681-d7234831c843",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "isComplete": false,
+          "leadId": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a489c038-dc05-54ab-8681-d7234831c843",
+      "input": {
+        "date": "1900-02-29",
+        "taskId": "task_meridian1"
+      },
+      "name": "updateTask-invalid-leap-day",
+      "operation": "updateTask"
+    },
+    {
+      "callId": "a489c038-dc05-54ab-8681-d7234831c843",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "isComplete": false,
+          "leadId": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a489c038-dc05-54ab-8681-d7234831c843",
+      "input": {
+        "assignedTo": "org_other",
+        "taskId": "task_meridian1"
+      },
+      "name": "updateTask-invalid-assignee",
+      "operation": "updateTask"
+    },
+    {
+      "callId": "e06c75d6-6e68-5b66-b460-be34d8a0b022",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "leadId": "",
+          "note": "",
+          "pinned": false,
+          "title": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e06c75d6-6e68-5b66-b460-be34d8a0b022",
+      "input": {
+        "noteId": "acti_meridian1"
+      },
+      "name": "updateNote-missing-replacement",
+      "operation": "updateNote"
+    },
+    {
+      "attempts": 3,
+      "callId": "e06c75d6-6e68-5b66-b460-be34d8a0b022",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/note/acti_meridian1/",
+          "requestBody": {
+            "pinned": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/note/acti_meridian1/",
+          "requestBody": {
+            "pinned": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"acti_meridian1\",\"lead_id\":\"lead_meridian1\",\"note\":\"Proposal reviewed\",\"title\":\"Follow-up\",\"pinned\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/note/acti_meridian1/",
+          "requestBody": {
+            "pinned": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "acti_meridian1",
+          "leadId": "lead_meridian1",
+          "note": "Proposal reviewed",
+          "pinned": false,
+          "title": "Follow-up"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e06c75d6-6e68-5b66-b460-be34d8a0b022",
+      "input": {
+        "noteId": "acti_meridian1",
+        "pinned": false
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateNote-confirm-partial-update",
+      "operation": "updateNote"
+    },
+    {
+      "callId": "e06c75d6-6e68-5b66-b460-be34d8a0b022",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"acti_meridian1\",\"lead_id\":\"lead_meridian1\",\"note\":\"Proposal reviewed\",\"title\":\"\",\"pinned\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/note/acti_meridian1/",
+          "requestBody": {
+            "title": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "acti_meridian1",
+          "leadId": "lead_meridian1",
+          "note": "Proposal reviewed",
+          "pinned": true,
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e06c75d6-6e68-5b66-b460-be34d8a0b022",
+      "input": {
+        "noteId": "acti_meridian1",
+        "title": ""
+      },
+      "name": "updateNote-clear-title",
+      "operation": "updateNote"
+    },
+    {
+      "callId": "387648f1-a660-538e-9f18-b63bdd2779bf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "direction": "",
+          "durationSeconds": null,
+          "id": "",
+          "leadId": "",
+          "note": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "387648f1-a660-538e-9f18-b63bdd2779bf",
+      "input": {
+        "callId": "acti_call_meridian1"
+      },
+      "name": "updateCall-missing-replacement",
+      "operation": "updateCall"
+    },
+    {
+      "attempts": 3,
+      "callId": "387648f1-a660-538e-9f18-b63bdd2779bf",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/call/acti_call_meridian1/",
+          "requestBody": {
+            "note": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/call/acti_call_meridian1/",
+          "requestBody": {
+            "note": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"acti_call_meridian1\",\"lead_id\":\"lead_meridian1\",\"direction\":\"outbound\",\"status\":\"completed\",\"duration\":120,\"note\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/call/acti_call_meridian1/",
+          "requestBody": {
+            "note": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "direction": "outbound",
+          "durationSeconds": 120,
+          "id": "acti_call_meridian1",
+          "leadId": "lead_meridian1",
+          "note": "",
+          "status": "completed"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "387648f1-a660-538e-9f18-b63bdd2779bf",
+      "input": {
+        "callId": "acti_call_meridian1",
+        "note": ""
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateCall-confirm-partial-update",
+      "operation": "updateCall"
+    },
+    {
+      "callId": "387648f1-a660-538e-9f18-b63bdd2779bf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "direction": "",
+          "durationSeconds": null,
+          "id": "",
+          "leadId": "",
+          "note": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "387648f1-a660-538e-9f18-b63bdd2779bf",
+      "input": {
+        "callId": "acti_call_meridian1",
+        "outcomeId": "org_other"
+      },
+      "name": "updateCall-invalid-outcome",
+      "operation": "updateCall"
+    },
+    {
+      "callId": "9cf7a044-8621-5ae0-9505-899627d2d80b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "bodyText": "",
+          "id": "",
+          "leadId": "",
+          "sender": "",
+          "status": "",
+          "subject": "",
+          "to": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9cf7a044-8621-5ae0-9505-899627d2d80b",
+      "input": {
+        "emailId": "acti_email_meridian1"
+      },
+      "name": "updateEmailDraft-missing-replacement",
+      "operation": "updateEmailDraft"
+    },
+    {
+      "attempts": 3,
+      "callId": "9cf7a044-8621-5ae0-9505-899627d2d80b",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/email/acti_email_meridian1/",
+          "requestBody": {
+            "subject": "Revised subject"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/email/acti_email_meridian1/",
+          "requestBody": {
+            "subject": "Revised subject"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"acti_email_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"subject\":\"Revised subject\",\"body_text\":\"Updated body\",\"sender\":\"ada@example.com\",\"to\":[\"bob@example.com\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/email/acti_email_meridian1/",
+          "requestBody": {
+            "subject": "Revised subject"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "bodyText": "Updated body",
+          "id": "acti_email_meridian1",
+          "leadId": "lead_meridian1",
+          "sender": "ada@example.com",
+          "status": "draft",
+          "subject": "Revised subject",
+          "to": [
+            "bob@example.com"
+          ]
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9cf7a044-8621-5ae0-9505-899627d2d80b",
+      "input": {
+        "emailId": "acti_email_meridian1",
+        "subject": "Revised subject"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateEmailDraft-confirm-partial-update",
+      "operation": "updateEmailDraft"
+    },
+    {
+      "callId": "9cf7a044-8621-5ae0-9505-899627d2d80b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "bodyText": "",
+          "id": "",
+          "leadId": "",
+          "sender": "",
+          "status": "",
+          "subject": "",
+          "to": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9cf7a044-8621-5ae0-9505-899627d2d80b",
+      "input": {
+        "bodyText": "",
+        "emailId": "acti_email_meridian1"
+      },
+      "name": "updateEmailDraft-blank-body",
+      "operation": "updateEmailDraft"
+    },
+    {
+      "callId": "8471c5d7-889b-52b4-b04c-7dcd46412a79",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "leadId": "",
+          "localPhone": "",
+          "remotePhone": "",
+          "status": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8471c5d7-889b-52b4-b04c-7dcd46412a79",
+      "input": {
+        "smsId": "acti_sms_meridian1",
+        "text": ""
+      },
+      "name": "updateSMSDraft-empty-text",
+      "operation": "updateSMSDraft"
+    },
+    {
+      "attempts": 3,
+      "callId": "8471c5d7-889b-52b4-b04c-7dcd46412a79",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/sms/acti_sms_meridian1/",
+          "requestBody": {
+            "text": "Revised draft"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/sms/acti_sms_meridian1/",
+          "requestBody": {
+            "text": "Revised draft"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"acti_sms_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"text\":\"Revised draft\",\"local_phone\":\"+16505551234\",\"remote_phone\":\"+18185550123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/sms/acti_sms_meridian1/",
+          "requestBody": {
+            "text": "Revised draft"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "acti_sms_meridian1",
+          "leadId": "lead_meridian1",
+          "localPhone": "+16505551234",
+          "remotePhone": "+18185550123",
+          "status": "draft",
+          "text": "Revised draft"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8471c5d7-889b-52b4-b04c-7dcd46412a79",
+      "input": {
+        "smsId": "acti_sms_meridian1",
+        "text": "Revised draft"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateSMSDraft-confirm-partial-update",
+      "operation": "updateSMSDraft"
+    },
+    {
+      "callId": "8471c5d7-889b-52b4-b04c-7dcd46412a79",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "leadId": "",
+          "localPhone": "",
+          "remotePhone": "",
+          "status": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8471c5d7-889b-52b4-b04c-7dcd46412a79",
+      "input": {
+        "smsId": "acti_sms_meridian1",
+        "text": " "
+      },
+      "name": "updateSMSDraft-blank-text",
+      "operation": "updateSMSDraft"
+    },
+    {
+      "callId": "b048d3d2-703a-58ec-8f48-ce39d7d0f4ad",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "endsAt": "",
+          "id": "",
+          "leadId": "",
+          "startsAt": "",
+          "status": "",
+          "title": "",
+          "userNoteHTML": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b048d3d2-703a-58ec-8f48-ce39d7d0f4ad",
+      "input": {
+        "meetingId": "acti_meeting_meridian1"
+      },
+      "name": "updateMeeting-missing-replacement",
+      "operation": "updateMeeting"
+    },
+    {
+      "attempts": 3,
+      "callId": "b048d3d2-703a-58ec-8f48-ce39d7d0f4ad",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/meeting/acti_meeting_meridian1/",
+          "requestBody": {
+            "user_note_html": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/meeting/acti_meeting_meridian1/",
+          "requestBody": {
+            "user_note_html": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"acti_meeting_meridian1\",\"lead_id\":\"lead_meridian1\",\"title\":\"Review\",\"status\":\"completed\",\"starts_at\":\"2026-11-16T12:00:00Z\",\"ends_at\":\"2026-11-16T13:00:00Z\",\"user_note_html\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/activity/meeting/acti_meeting_meridian1/",
+          "requestBody": {
+            "user_note_html": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "endsAt": "2026-11-16T13:00:00Z",
+          "id": "acti_meeting_meridian1",
+          "leadId": "lead_meridian1",
+          "startsAt": "2026-11-16T12:00:00Z",
+          "status": "completed",
+          "title": "Review",
+          "userNoteHTML": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b048d3d2-703a-58ec-8f48-ce39d7d0f4ad",
+      "input": {
+        "meetingId": "acti_meeting_meridian1",
+        "userNoteHTML": ""
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateMeeting-confirm-partial-update",
+      "operation": "updateMeeting"
     }
   ],
   "schemaVersion": 1

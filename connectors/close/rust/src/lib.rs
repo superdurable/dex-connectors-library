@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Close CRM record queries and deletions for Dex Flows.
+//! Close CRM record queries, updates and deletions for Dex Flows.
 
 #[rustfmt::skip]
 mod generated_definitions;
 
-mod deletes;
-pub use deletes::*;
+mod replacements;
+mod writes;
+pub use writes::*;
 mod models;
 mod operations;
 mod provider_fields;
@@ -242,6 +243,7 @@ impl Client {
         call: &Call<'_>,
         method: &str,
         path: &str,
+        body: Option<Vec<u8>>,
     ) -> Result<ProviderHttpResponse, FailureKind> {
         let key = self
             .credentials
@@ -256,6 +258,12 @@ impl Client {
                 "Authorization",
                 format!("Basic {}", STANDARD.encode(format!("{}:", key.reveal()))),
             );
+        let request = match body {
+            Some(body) => request
+                .header("Content-Type", "application/json")
+                .body(body),
+            None => request,
+        };
         self.http
             .send_traced(&request)
             .map_err(|_| FailureKind::Transport)

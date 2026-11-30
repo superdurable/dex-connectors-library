@@ -29,7 +29,9 @@ impl RecordApi {
             .unwrap()
             .iter()
             .find(|s| {
-                if operation.starts_with("delete") {
+                if operation.starts_with("update") {
+                    s["name"] == format!("{operation}-confirm-partial-update")
+                } else if operation.starts_with("delete") {
                     s["name"] == format!("{operation}-confirm-after-unknown-and-404")
                 } else {
                     s["operation"] == operation
@@ -39,14 +41,14 @@ impl RecordApi {
             .unwrap()
             .clone();
         let mut exchanges = scenario["exchanges"].as_array().unwrap().clone();
-        if !operation.starts_with("delete") {
+        if exchanges.len() == 1 {
             let mut unavailable = exchanges[0].clone();
             unavailable["status"] = json!(503);
             exchanges.insert(0, unavailable);
         }
         let server = thread::spawn(move || {
             for exchange in exchanges {
-                let request = listener
+                let mut request = listener
                     .recv_timeout(Duration::from_secs(40))
                     .unwrap()
                     .expect("Close API request");
@@ -58,6 +60,18 @@ impl RecordApi {
                         .any(|h| h.field.equiv("Authorization")
                             && h.value.as_str() == "Basic dGVzdC1zZWNyZXQta2V5Og==")
                 );
+                if let Some(expected) = exchange.get("requestBody") {
+                    assert!(
+                        request
+                            .headers()
+                            .iter()
+                            .any(|h| h.field.equiv("Content-Type")
+                                && h.value.as_str() == "application/json")
+                    );
+                    let actual: serde_json::Value =
+                        serde_json::from_reader(request.as_reader()).unwrap();
+                    assert_eq!(&actual, expected);
+                }
                 let (path, query) = request.url().split_once('?').unwrap_or((request.url(), ""));
                 assert_eq!(path, exchange["path"]);
                 let mut values = std::collections::BTreeMap::<String, Vec<String>>::new();

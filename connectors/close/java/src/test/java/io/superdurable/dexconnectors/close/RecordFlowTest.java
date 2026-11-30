@@ -485,6 +485,150 @@ class RecordFlowTest {
         }
     }
 
+    @Test
+    void retryUpdateLead() throws Exception {
+        try (Fixture api = new Fixture("updateLead")) {
+            Lead result =
+                    read(
+                            new UpdateLeadFlow(api.client.updateLead()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), UpdateLeadInput.class),
+                            Lead.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryUpdateContact() throws Exception {
+        try (Fixture api = new Fixture("updateContact")) {
+            Contact result =
+                    read(
+                            new UpdateContactFlow(api.client.updateContact()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), UpdateContactInput.class),
+                            Contact.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryUpdateOpportunity() throws Exception {
+        try (Fixture api = new Fixture("updateOpportunity")) {
+            Opportunity result =
+                    read(
+                            new UpdateOpportunityFlow(api.client.updateOpportunity()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), UpdateOpportunityInput.class),
+                            Opportunity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryUpdateTask() throws Exception {
+        try (Fixture api = new Fixture("updateTask")) {
+            Task result =
+                    read(
+                            new UpdateTaskFlow(api.client.updateTask()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), UpdateTaskInput.class),
+                            Task.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryUpdateNote() throws Exception {
+        try (Fixture api = new Fixture("updateNote")) {
+            Note result =
+                    read(
+                            new UpdateNoteFlow(api.client.updateNote()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), UpdateNoteInput.class),
+                            Note.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryUpdateCall() throws Exception {
+        try (Fixture api = new Fixture("updateCall")) {
+            CallActivity result =
+                    read(
+                            new UpdateCallFlow(api.client.updateCall()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), UpdateCallInput.class),
+                            CallActivity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryUpdateEmailDraft() throws Exception {
+        try (Fixture api = new Fixture("updateEmailDraft")) {
+            EmailActivity result =
+                    read(
+                            new UpdateEmailDraftFlow(api.client.updateEmailDraft()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), UpdateEmailDraftInput.class),
+                            EmailActivity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryUpdateSMSDraft() throws Exception {
+        try (Fixture api = new Fixture("updateSMSDraft")) {
+            SMSActivity result =
+                    read(
+                            new UpdateSMSDraftFlow(api.client.updateSMSDraft()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), UpdateSMSDraftInput.class),
+                            SMSActivity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryUpdateMeeting() throws Exception {
+        try (Fixture api = new Fixture("updateMeeting")) {
+            MeetingActivity result =
+                    read(
+                            new UpdateMeetingFlow(api.client.updateMeeting()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), UpdateMeetingInput.class),
+                            MeetingActivity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(3, api.sent.get());
+        }
+    }
+
     private <I, O> O read(Flow<I> flow, I input, Class<O> output) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
@@ -541,15 +685,19 @@ class RecordFlowTest {
                                             .spliterator(),
                                     false)
                             .filter(
-                                    s ->
-                                            operation.startsWith("delete")
-                                                    ? (operation + "-confirm-after-unknown-and-404")
-                                                            .equals(s.path("name").asText())
-                                                    : operation.equals(s.path("operation").asText())
-                                                            && Arrays.asList("found", "listed")
-                                                                    .contains(
-                                                                            s.at("/expected/branch")
-                                                                                    .asText()))
+                                    s -> {
+                                        if (!operation.equals(s.path("operation").asText()))
+                                            return false;
+                                        if (operation.startsWith("update"))
+                                            return (operation
+                                                            + "-confirm-partial-update")
+                                                    .equals(s.path("name").asText());
+                                        if (operation.startsWith("delete"))
+                                            return (operation + "-confirm-after-unknown-and-404")
+                                                    .equals(s.path("name").asText());
+                                        return Arrays.asList("listed", "found")
+                                                .contains(s.at("/expected/branch").asText());
+                                    })
                             .findFirst()
                             .get();
             server =
@@ -567,13 +715,24 @@ class RecordFlowTest {
                         "Basic dGVzdC1zZWNyZXQta2V5Og==",
                         exchange.getRequestHeaders().getFirst("Authorization"));
                 int attempt = sent.incrementAndGet();
-                boolean deletion = "deleted".equals(scenario.at("/expected/branch").asText());
+                boolean recordedAttempts = scenario.required("exchanges").size() > 1;
                 JsonNode recorded =
-                        scenario.required("exchanges").required(deletion ? attempt - 1 : 0);
-                int status = !deletion && attempt == 1 ? 503 : recorded.required("status").asInt();
+                        scenario.required("exchanges").required(recordedAttempts ? attempt - 1 : 0);
+                int status =
+                        !recordedAttempts && attempt == 1
+                                ? 503
+                                : recorded.required("status").asInt();
                 assertEquals(recorded.required("method").asText(), exchange.getRequestMethod());
                 assertEquals(
                         recorded.required("path").asText(), exchange.getRequestURI().getPath());
+                if (recorded.has("requestBody")) {
+                    assertEquals(
+                            "application/json",
+                            exchange.getRequestHeaders().getFirst("Content-Type"));
+                    assertEquals(
+                            recorded.required("requestBody"),
+                            CloseClient.JSON.readTree(exchange.getRequestBody()));
+                }
                 Map<String, List<String>> params = new TreeMap<>();
                 String query = exchange.getRequestURI().getRawQuery();
                 if (query != null) {

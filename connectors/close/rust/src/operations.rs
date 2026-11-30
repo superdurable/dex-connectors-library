@@ -608,7 +608,7 @@ impl Client {
         let Some(path) = path else {
             return branch("defect", FailureKind::Validation, "Invalid Close filters");
         };
-        let mut response = match self.send(call, "GET", &path) {
+        let mut response = match self.send(call, "GET", &path, None) {
             Ok(response) => response,
             Err(FailureKind::Authentication) => {
                 return branch(

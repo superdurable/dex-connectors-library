@@ -671,3 +671,144 @@ pub struct DeletedMeeting {
     #[serde(rename = "meetingId")]
     pub meeting_id: String,
 }
+
+/// UpdateCallInput replaces selected call fields.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateCallInput {
+    /// CallID identifies the call activity to change.
+    #[serde(rename = "callId")]
+    pub call_id: String,
+    /// Note replaces the plaintext note when present.
+    #[serde(rename = "note", skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    /// OutcomeID replaces the Close call outcome when present.
+    #[serde(rename = "outcomeId", skip_serializing_if = "Option::is_none")]
+    pub outcome_id: Option<String>,
+}
+
+/// UpdateContactInput replaces selected contact fields.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateContactInput {
+    /// ContactID identifies the contact to change.
+    #[serde(rename = "contactId")]
+    pub contact_id: String,
+    /// Name replaces the contact name when present.
+    #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Title replaces the contact title when present; empty clears it.
+    #[serde(rename = "title", skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+}
+
+/// UpdateEmailDraftInput replaces content on an existing draft without sending it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateEmailDraftInput {
+    /// EmailID identifies the draft.
+    #[serde(rename = "emailId")]
+    pub email_id: String,
+    /// Subject replaces the subject when present.
+    #[serde(rename = "subject", skip_serializing_if = "Option::is_none")]
+    pub subject: Option<String>,
+    /// BodyText replaces the plaintext content when present.
+    #[serde(rename = "bodyText", skip_serializing_if = "Option::is_none")]
+    pub body_text: Option<String>,
+}
+
+/// UpdateLeadInput replaces selected fields on one lead; omitted pointers preserve existing values.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateLeadInput {
+    /// LeadID identifies the Close lead to change.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Name replaces the lead's name when present.
+    #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Description replaces the lead's description when present; empty clears it.
+    #[serde(rename = "description", skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
+/// UpdateMeetingInput replaces selected fields on a meeting activity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateMeetingInput {
+    /// MeetingID identifies the activity.
+    #[serde(rename = "meetingId")]
+    pub meeting_id: String,
+    /// UserNoteHTML replaces the rich text note when present; empty clears it.
+    #[serde(rename = "userNoteHTML", skip_serializing_if = "Option::is_none")]
+    pub user_note_html: Option<String>,
+    /// OutcomeID replaces the Close meeting outcome when present.
+    #[serde(rename = "outcomeId", skip_serializing_if = "Option::is_none")]
+    pub outcome_id: Option<String>,
+}
+
+/// UpdateNoteInput replaces selected note fields.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateNoteInput {
+    /// NoteID identifies the note to change.
+    #[serde(rename = "noteId")]
+    pub note_id: String,
+    /// Note replaces the plaintext body when present.
+    #[serde(rename = "note", skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    /// Title replaces the title when present; empty clears it.
+    #[serde(rename = "title", skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// Pinned replaces the pinned state when present.
+    #[serde(rename = "pinned", skip_serializing_if = "Option::is_none")]
+    pub pinned: Option<bool>,
+}
+
+/// UpdateOpportunityInput replaces selected fields of one opportunity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateOpportunityInput {
+    /// OpportunityID identifies the opportunity to change.
+    #[serde(rename = "opportunityId")]
+    pub opportunity_id: String,
+    /// ValueCents replaces the monetary value when present, including zero.
+    #[serde(rename = "valueCents", skip_serializing_if = "Option::is_none")]
+    pub value_cents: Option<i64>,
+    /// StatusID replaces the opportunity stage when present.
+    #[serde(rename = "statusId", skip_serializing_if = "Option::is_none")]
+    pub status_id: Option<String>,
+}
+
+/// UpdateSMSDraftInput replaces text on an existing draft without sending it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateSMSDraftInput {
+    /// SMSID identifies the draft.
+    #[serde(rename = "smsId")]
+    pub sms_id: String,
+    /// Text replaces the message content.
+    #[serde(rename = "text")]
+    pub text: String,
+}
+
+/// UpdateTaskInput replaces selected task fields.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateTaskInput {
+    /// TaskID identifies the task to change.
+    #[serde(rename = "taskId")]
+    pub task_id: String,
+    /// Text replaces the task description when present.
+    #[serde(rename = "text", skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// IsComplete replaces the completion state when present.
+    #[serde(rename = "isComplete", skip_serializing_if = "Option::is_none")]
+    pub is_complete: Option<bool>,
+    /// Date replaces the due date when present as YYYY-MM-DD.
+    #[serde(rename = "date", skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
+    /// AssignedTo replaces the assignee with a Close user ID when present.
+    #[serde(rename = "assignedTo", skip_serializing_if = "Option::is_none")]
+    pub assigned_to: Option<String>,
+}

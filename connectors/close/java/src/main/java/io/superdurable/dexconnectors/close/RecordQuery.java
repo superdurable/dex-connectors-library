@@ -53,7 +53,7 @@ final class RecordQuery<I, O> implements Query<I, O> {
         } catch (IllegalArgumentException invalid) {
             return failed("defect", FailureKind.VALIDATION, "Invalid Close filters");
         }
-        try (ProviderHttpResponse response = client.send(call, "GET", path)) {
+        try (ProviderHttpResponse response = client.send(call, "GET", path, null)) {
             if (response.getStatusCode() != 200) return classify(response);
             byte[] body;
             try {

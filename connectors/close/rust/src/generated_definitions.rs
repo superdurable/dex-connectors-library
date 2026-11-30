@@ -48,6 +48,31 @@ impl GetMeeting {
     }
 }
 
+pub struct UpdateMeeting;
+
+impl UpdateMeeting {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"updateMeeting"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Close returned the updateMeeting result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The meeting activity does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteMeeting;
 
 impl DeleteMeeting {
@@ -113,6 +138,31 @@ impl GetSMS {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateSMSDraft;
+
+impl UpdateSMSDraft {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"updateSMSDraft"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Close returned the updateSMSDraft result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The SMS activity does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -186,6 +236,31 @@ impl GetEmail {
     }
 }
 
+pub struct UpdateEmailDraft;
+
+impl UpdateEmailDraft {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"updateEmailDraft"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Close returned the updateEmailDraft result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The email activity does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteEmail;
 
 impl DeleteEmail {
@@ -251,6 +326,31 @@ impl GetCall {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateCall;
+
+impl UpdateCall {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"updateCall"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Close returned the updated call.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The call activity does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the update.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -324,6 +424,31 @@ impl GetNote {
     }
 }
 
+pub struct UpdateNote;
+
+impl UpdateNote {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"updateNote"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Close returned the updated note.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The note does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the update.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteNote;
 
 impl DeleteNote {
@@ -389,6 +514,31 @@ impl GetTask {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateTask;
+
+impl UpdateTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"updateTask"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Close returned the updated task.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The task does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the update.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -462,6 +612,31 @@ impl GetOpportunity {
     }
 }
 
+pub struct UpdateOpportunity;
+
+impl UpdateOpportunity {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"updateOpportunity"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Close returned the updated opportunity.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The opportunity does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the update.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteOpportunity;
 
 impl DeleteOpportunity {
@@ -504,6 +679,31 @@ impl ListLeads {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateLead;
+
+impl UpdateLead {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"updateLead"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Close returned the updated lead.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The lead does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the update.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -573,6 +773,31 @@ impl GetContact {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateContact;
+
+impl UpdateContact {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"updateContact"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Close returned the updated contact.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The contact does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the update.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Close returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
