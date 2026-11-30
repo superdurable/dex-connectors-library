@@ -9,9 +9,11 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [listObjectMetadata], triggers: []}
+    java: {version: v0.1.0, operations: [listObjectMetadata], triggers: []}
+    rust: {version: v0.1.0, operations: [listObjectMetadata], triggers: []}
+    python: {version: v0.1.1, operations: [listObjectMetadata], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       package: "@superdurable/connector-fxiaoke"
       operations: [listObjectMetadata]
       triggers: []

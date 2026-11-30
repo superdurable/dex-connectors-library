@@ -832,6 +832,1064 @@
       "name": "listObjectMetadata-list503",
       "operation": "listObjectMetadata",
       "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-list503"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":0,\"accessToken\":\"access-secret\",\"expiresIn\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "c4ed9369-55cf-4f62-876c-949e7f12f54c"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"errorCode\":50009,\"data\":{\"objects\":[{\"isActive\":1}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/cgi/crm/v2/object/list",
+          "query": {
+            "thirdTraceId": [
+              "a2d35459-8a82-4164-bbe5-c88dd11a77c4"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Fs-Ea": [
+              "enterprise-123"
+            ],
+            "X-Fs-Userid": [
+              "employee-123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "objects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-typed-error-object",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-typed-error-object"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":0,\"accessToken\":\"access-secret\",\"expiresIn\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "358799c8-94c9-44a5-b721-032ea136321f"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"errorCode\":0.0,\"data\":{\"objects\":[{\"describeApiName\":\"AccountObj\",\"describeDisplayName\":\"客户\",\"isActive\":true}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/cgi/crm/v2/object/list",
+          "query": {
+            "thirdTraceId": [
+              "3be0e818-a44a-4f14-90bb-c6a325885702"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Fs-Ea": [
+              "enterprise-123"
+            ],
+            "X-Fs-Userid": [
+              "employee-123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "objects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-fractional-code",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-fractional-code"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":0,\"accessToken\":\"access-secret\",\"expiresIn\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "5bf5bc02-8e4b-4c13-8619-f4462c08e771"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"errorCode\":9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/cgi/crm/v2/object/list",
+          "query": {
+            "thirdTraceId": [
+              "ef6c531a-b071-44a2-9a03-cc330d7333fd"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Fs-Ea": [
+              "enterprise-123"
+            ],
+            "X-Fs-Userid": [
+              "employee-123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "objects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-overflow-code",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-overflow-code"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":0,\"accessToken\":\"access-secret\",\"expiresIn\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "5bec8030-80b1-4cb3-8ba3-dd5458857d21"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"errorCode\":9223372036854775807}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/cgi/crm/v2/object/list",
+          "query": {
+            "thirdTraceId": [
+              "55d51e51-166e-45af-8a9a-75e4699dc3e1"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Fs-Ea": [
+              "enterprise-123"
+            ],
+            "X-Fs-Userid": [
+              "employee-123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "objects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-wide-rejection",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-wide-rejection"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":0,\"accessToken\":\"access-secret\",\"expiresIn\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "d0cd27e6-19a7-4372-82e0-2240bbb93ca5"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\":{\"objects\":[{\"describeApiName\":\"AccountObj\",\"describeDisplayName\":\"客户\",\"isActive\":true}]},\"DATA\":{\"OBJECTS\":[{\"describeApiName\":null,\"isActive\":false}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/cgi/crm/v2/object/list",
+          "query": {
+            "thirdTraceId": [
+              "ce029ad7-4708-464a-b491-fb19981f019b"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Fs-Ea": [
+              "enterprise-123"
+            ],
+            "X-Fs-Userid": [
+              "employee-123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "objects": [
+            {
+              "active": false,
+              "apiName": "AccountObj",
+              "displayName": "客户"
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-merged-objects",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-merged-objects"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":0,\"accessToken\":\"access-secret\",\"expiresIn\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "976ce979-2d5f-4e17-b6a2-88c9b1fda93e"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\":{\"objects\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/cgi/crm/v2/object/list",
+          "query": {
+            "thirdTraceId": [
+              "ada11ccf-456a-4850-8289-e77df679a8d1"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Fs-Ea": [
+              "enterprise-123"
+            ],
+            "X-Fs-Userid": [
+              "employee-123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "objects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-null-objects",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-null-objects"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":\"0\",\"errorCode\":0,\"accessToken\":\"access-secret\",\"expiresIn\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "88a08428-0cd3-443f-bdd7-feb6fcce0d50"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "objects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-invalid-first-token",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-invalid-first-token"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":0,\"ACCESSTOKEN\":\"access-secret\",\"EXPIRESIN\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "663a5ef4-7118-4c01-95e4-d9faa1d16109"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\":{\"objects\":[{\"describeApiName\":\"AccountObj\",\"describeDisplayName\":\"客户\",\"isActive\":true}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/cgi/crm/v2/object/list",
+          "query": {
+            "thirdTraceId": [
+              "fa078cd4-6e8b-4015-8d15-00668a7dda23"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Fs-Ea": [
+              "enterprise-123"
+            ],
+            "X-Fs-Userid": [
+              "employee-123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "objects": [
+            {
+              "active": true,
+              "apiName": "AccountObj",
+              "displayName": "客户"
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-token-case-folding",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-token-case-folding"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":-1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "6726f5bc-d1b9-4875-a4e5-bb2c9c409265"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-transient-1",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-transient-1"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":-2}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "cc8c89d8-06cb-4f17-ae3d-1a34218c2ec7"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-transient-2",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-transient-2"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":14001}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "12c8858e-92db-41b7-9274-f22b22b0a8ba"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-transient-14001",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-transient-14001"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":30004}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "bd5a8f9e-a137-4c0f-a0b9-8caa2ecc9d51"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-transient-30004",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-transient-30004"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":50009}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "7dc9a13b-b759-4198-a55c-36ccf0913d21"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-transient-50009",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-transient-50009"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":0,\"accessToken\":\"access-secret\",\"expiresIn\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "7d35b586-f51c-42be-bf12-35b6a5cefc49"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/cgi/crm/v2/object/list",
+          "query": {
+            "thirdTraceId": [
+              "b3de9c32-3fa0-4686-8503-f04695be1b2a"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Fs-Ea": [
+              "enterprise-123"
+            ],
+            "X-Fs-Userid": [
+              "employee-123"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "objects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-list-http-401",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-list-http-401"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":0,\"accessToken\":\"access-secret\",\"expiresIn\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "ee6a4337-739c-4d42-ba21-43094c8296ab"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/cgi/crm/v2/object/list",
+          "query": {
+            "thirdTraceId": [
+              "fb3404a4-62cb-47a7-a992-7bd241b68b5c"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Fs-Ea": [
+              "enterprise-123"
+            ],
+            "X-Fs-Userid": [
+              "employee-123"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "objects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-list-http-403",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-list-http-403"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":0,\"accessToken\":\"access-secret\",\"expiresIn\":7084,\"ea\":\"enterprise-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth2.0/token",
+          "query": {
+            "thirdTraceId": [
+              "44e879b9-8f73-4a56-8339-9cd258098923"
+            ]
+          },
+          "requestBody": {
+            "appId": "FSAID_123",
+            "appSecret": "app-secret",
+            "grantType": "app_secret",
+            "permanentCode": "permanent-code"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/cgi/crm/v2/object/list",
+          "query": {
+            "thirdTraceId": [
+              "3fa7f5a6-454c-4740-9ffb-9d3cab4fe318"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Fs-Ea": [
+              "enterprise-123"
+            ],
+            "X-Fs-Userid": [
+              "employee-123"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 8000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listObjectMetadata-list-http-408",
+      "operation": "listObjectMetadata",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_fxiaoke_listObjectMetadata-list-http-408"
     }
   ],
   "schemaVersion": 1
