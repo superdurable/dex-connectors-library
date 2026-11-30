@@ -13,8 +13,8 @@ const connection = { provider: 'feihan', name: 'feihan' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeFeihan, ''));
 
 async function invokeFeihan(scenario: Scenario, recorder: ExchangeRecorder) {
-  const credentials: Array<[typeof connection, { projectId: string; password: SecretString; keyStr: SecretString }]> = [[connection, { projectId: 'A12345', password: new SecretString('project-password'), keyStr: new SecretString('private-key') }]];
-  const client = new FeihanClient({ maxResponseBytes: scenario.name.endsWith('oversize') ? 8 : 1_048_576 }, new StaticCredentialProvider(credentials), {
+  const credentials: Array<[typeof connection, { projectId: string; password: SecretString; keyStr: SecretString }]> = [[connection, { projectId: 'A12345', password: new SecretString(scenario.name.endsWith('-missing-password') ? '' : 'project-password'), keyStr: new SecretString('private-key') }]];
+  const client = new FeihanClient({ maxResponseBytes: scenario.name.endsWith('oversize') ? 16 : 262_144 }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {

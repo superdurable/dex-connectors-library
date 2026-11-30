@@ -21,11 +21,15 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     feihan,
     lambda http_client, recorder: feihan.Client(
-        feihan.Config(),
+        feihan.Config(max_response_bytes=16 if recorder.scenario["name"].endswith("-oversize") else 262144),
         conformance.static_credentials(
             CONNECTION,
             feihan.Credentials(
-                "A12345", sdk.SecretString("project-password"), sdk.SecretString("private-key")
+                "A12345",
+                sdk.SecretString(
+                    "" if recorder.scenario["name"].endswith("-missing-password") else "project-password"
+                ),
+                sdk.SecretString("private-key"),
             ),
         ),
         http_client,

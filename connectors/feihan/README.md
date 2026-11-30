@@ -13,3 +13,7 @@ The [TypeScript package](typescript/) provides the same `queryRechargeOrder` Que
 ## Python
 
 The first Python package is [`python/`](python/README.md). It implements the same read-only Query and replays the Go-recorded provider scenarios. Its runnable Flow includes a real Dex Worker and Client integration test.
+
+## Java and Rust
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) run the same order query through the named `feihan` connection. Their integration tests retry a temporary provider failure and verify the signed form against the Go recording.
