@@ -1,16 +1,28 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Asana task creation, queries, updates, and comments for Dex Flows.
+//! Asana task operations and project change Triggers for Dex Flows.
 
 #[rustfmt::skip]
 mod generated_definitions;
 mod add_comment;
 mod create_task;
 mod models;
+mod task_events;
+mod task_trigger;
 mod task_write;
+#[rustfmt::skip]
+mod generated_trigger_bindings;
 pub use add_comment::{AddCommentOperation, new_add_comment_step};
 pub use create_task::{CreateTaskOperation, new_create_task_step};
+pub use generated_trigger_bindings::{TaskChangedTrigger, define_task_changed_trigger_binding};
+pub use task_events::{
+    EventParentReference, TaskChangeAction, TaskChangedEvent, TaskChangedTriggerConfiguration,
+};
+pub use task_trigger::{
+    ProjectTaskChangedRoute, ProjectTaskTriggerRunner, new_project_task_changed_trigger,
+    new_project_task_trigger_runner, new_task_changed_trigger,
+};
 mod operations;
 mod provider_fields;
 mod task;
@@ -46,6 +58,7 @@ pub struct Client {
     max_response_bytes: usize,
     credentials: Arc<dyn CredentialProvider<SecretString>>,
     http: ProviderHttpClient,
+    poll_quota: task_trigger::PollQuota,
 }
 impl Client {
     /// Bind a Dex Web project connection, including its API settings and per-call account credentials.
@@ -53,6 +66,13 @@ impl Client {
         project: &sdk::projectconfig::LoadedProject,
         connection_name: &str,
     ) -> Result<Self, Box<dyn std::error::Error>> {
+        Self::from_project_with_interval(project, connection_name).map(|(client, _)| client)
+    }
+
+    fn from_project_with_interval(
+        project: &sdk::projectconfig::LoadedProject,
+        connection_name: &str,
+    ) -> Result<(Self, Duration), Box<dyn std::error::Error>> {
         let key = sdk::projectconfig::ConnectionKey::new("asana", connection_name);
         let entry = project
             .connection_configuration(&key)
@@ -61,6 +81,7 @@ impl Client {
             return Err("Asana project connection provider differs".into());
         }
         let mut config = Config::default();
+        let mut poll_interval = task_trigger::DEFAULT_POLL_INTERVAL;
         for (name, value) in entry.configuration.to_json_object()? {
             match name.as_str() {
                 "endpoint" if value.as_str() == Some("") => {}
@@ -75,6 +96,9 @@ impl Client {
                     let nanos = value.as_i64().ok_or("invalid Asana poll interval")?;
                     if nanos != 0 && nanos < 5_000_000_000 {
                         return Err("Asana poll interval is below five seconds".into());
+                    }
+                    if nanos > 0 {
+                        poll_interval = Duration::from_nanos(nanos as u64);
                     }
                 }
                 "maxResponseBytes" => {
@@ -102,7 +126,7 @@ impl Client {
             }),
             None,
         )?;
-        Ok(Self::new(config, Arc::new(provider))?)
+        Ok((Self::new(config, Arc::new(provider))?, poll_interval))
     }
 
     /// Construct a client with a redirect-safe transport and call-time credentials.
@@ -148,6 +172,7 @@ impl Client {
             max_response_bytes,
             credentials,
             http,
+            poll_quota: Default::default(),
         })
     }
 

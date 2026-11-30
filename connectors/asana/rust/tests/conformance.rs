@@ -8,6 +8,9 @@ use std::{collections::HashMap, sync::Arc};
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
 
+#[path = "support/task_triggers.rs"]
+mod task_triggers;
+
 #[path = "support/mutation_attempts.rs"]
 mod mutation_attempts;
 
