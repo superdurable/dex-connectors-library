@@ -24,8 +24,9 @@ ADAPTER = conformance.PythonOperationAdapter(
     qiniu,
     lambda http_client, recorder: qiniu.Client(
         qiniu.Config(
-            base_url="http://127.0.0.1:12345",
-            max_response_bytes=16 if recorder.scenario["name"] == "listBuckets-oversized" else 262144,
+            base_url="http://127.0.0.1:12345"
+            + ("/region/v1" if str(recorder.scenario["name"]).endswith("-gateway") else ""),
+            max_response_bytes=16 if "-oversized" in str(recorder.scenario["name"]) else 262144,
         ),
         conformance.static_credentials(
             CONNECTION,

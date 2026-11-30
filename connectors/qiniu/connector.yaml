@@ -9,8 +9,10 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [listBuckets], triggers: []}
-    typescript: {version: v0.1.0, operations: [listBuckets], triggers: []}
+    java: {version: v0.1.0, operations: [listBuckets], triggers: []}
+    rust: {version: v0.1.0, operations: [listBuckets], triggers: []}
+    python: {version: v0.1.1, operations: [listBuckets], triggers: []}
+    typescript: {version: v0.1.1, operations: [listBuckets], triggers: []}
   provider: qiniu
   codegen:
     go:

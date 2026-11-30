@@ -11,3 +11,7 @@ Install `github.com/superdurable/dex-connectors-library/connectors/qiniu/go@v0.1
 The [Python package](python/README.md) implements `listBuckets` and includes a [runnable Dex Flow](python/examples/bucket_list/README.md). Its provider scenarios replay the Go-recorded contract; live provider authorization remains unverified without user-controlled credentials.
 
 The [TypeScript package](typescript/README.md) implements the same `listBuckets` Query, Go-recorded provider scenarios, and a runnable Dex Worker/Client example. Live Qiniu credentials were not available for this port.
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) bind the same `listBuckets` Step to the `qiniu` connection. Both resolve the signing key pair for each attempt.
+
+A trusted gateway can supply a base URL with a path prefix. The signature covers the full request path. Go-recorded scenarios cover gateway signing, mixed-width Unicode bucket names, and retry delays on oversized error responses.

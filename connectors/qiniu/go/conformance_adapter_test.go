@@ -5,6 +5,7 @@ package qiniu
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -22,7 +23,10 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		credentials = Credentials{}
 	}
 	config := Config{BaseURL: endpoint}
-	if scenario.Name == "listBuckets-oversized" {
+	if strings.HasSuffix(scenario.Name, "-gateway") {
+		config.BaseURL += "/region/v1"
+	}
+	if strings.Contains(scenario.Name, "-oversized") {
 		config.MaxResponseBytes = 16
 	}
 	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport), WithClock(func() time.Time { return testNow }))

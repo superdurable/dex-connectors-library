@@ -8,6 +8,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime
 
@@ -60,7 +61,7 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Li
 def _valid_credential(value: object) -> bool:
     return (
         isinstance(value, str)
-        and 0 < len(value.encode()) <= 256
+        and 0 < len(value) <= 256
         and all("!" <= char <= "~" and char != ":" for char in value)
     )
 
@@ -176,7 +177,15 @@ class ListBucketsOperation:
             except ProviderTransportError:
                 return _retry(FailureKind.AVAILABILITY, "Qiniu response was interrupted")
             try:
-                document = json.loads(body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+                document = json.loads(
+                    body.decode("utf-8", errors="replace"),
+                    parse_constant=lambda _: (_ for _ in ()).throw(ValueError()),
+                )
+                if isinstance(document, list):
+                    document = [
+                        re.sub(r"[\ud800-\udfff]", "\ufffd", item) if isinstance(item, str) else item
+                        for item in document
+                    ]
                 if not isinstance(document, list) or any(
                     not isinstance(name, str) or not name or len(name.encode()) > 255 for name in document
                 ):
