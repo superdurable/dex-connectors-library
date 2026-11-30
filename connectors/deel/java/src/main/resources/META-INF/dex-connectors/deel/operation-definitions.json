@@ -1,0 +1,217 @@
+{
+  "getContract": {
+    "branches": [
+      {
+        "description": "Deel returned the contract.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Deel did not expose the contract.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Deel conclusively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Deel returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "deel",
+      "operationId": "getContract"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listContractAmendments": {
+    "branches": [
+      {
+        "description": "Deel returned an amendment page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Deel did not expose the contract.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Deel rejected the amendment request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Deel returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "deel",
+      "operationId": "listContractAmendments"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listContractTasks": {
+    "branches": [
+      {
+        "description": "Deel returned contract tasks.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Deel did not expose the contract.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Deel rejected the task request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Deel returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "deel",
+      "operationId": "listContractTasks"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listContracts": {
+    "branches": [
+      {
+        "description": "Deel returned a contract page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Deel rejected the list request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Deel returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "deel",
+      "operationId": "listContracts"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listTerminationReasons": {
+    "branches": [
+      {
+        "description": "Deel returned termination reasons.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Deel rejected the reason request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Deel returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "deel",
+      "operationId": "listTerminationReasons"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

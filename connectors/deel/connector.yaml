@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: deel
   languages:
+    java: {version: v0.1.0, package: io.superdurable:dex-connector-deel, operations: [getContract, listContracts, listContractTasks, listContractAmendments, listTerminationReasons], triggers: []}
+    rust: {version: v0.1.0, package: dex-connector-deel, operations: [getContract, listContracts, listContractTasks, listContractAmendments, listTerminationReasons], triggers: []}
     python:
       version: v0.2.0
       package: dex-connector-deel

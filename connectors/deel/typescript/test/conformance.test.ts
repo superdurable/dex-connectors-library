@@ -13,8 +13,8 @@ const connection = { provider: 'deel', name: 'deel' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeDeel, '/api'));
 
 async function invokeDeel(scenario: Scenario, recorder: ExchangeRecorder) {
-  const credentials: Array<[typeof connection, { apiToken: SecretString }]> = [[connection, { apiToken: new SecretString('sample-deel-api-token') }]];
-  const client = new DeelClient({ baseUrl: 'http://127.0.0.1:12345/api' }, new StaticCredentialProvider(credentials), {
+  const credentials: Array<[typeof connection, { apiToken: SecretString }]> = [[connection, { apiToken: new SecretString(scenario.name === 'getContract-missingToken' ? '' : 'sample-deel-api-token') }]];
+  const client = new DeelClient({ baseUrl: 'http://127.0.0.1:12345/api', maxResponseBytes: scenario.name === 'listContracts-oversized' ? 16 : 1 << 20 }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {
