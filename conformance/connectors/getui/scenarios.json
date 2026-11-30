@@ -644,6 +644,926 @@
       },
       "name": "getDailyPushReport-reportTransport",
       "operation": "getDailyPushReport"
+    },
+    {
+      "attempts": 2,
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"4102444800000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"2021-01-01\":{\"total\":{\"request_num\":10,\"msg_num\":4,\"target_num\":4,\"receive_num\":4,\"display_num\":2,\"click_num\":2}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "clickedCount": 2,
+          "date": "2021-01-01",
+          "displayedCount": 2,
+          "eligibleMessageCount": 4,
+          "receivedCount": 4,
+          "requestCount": 10,
+          "sentCount": 4
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "getDailyPushReport-cached-token-on-retry",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "attempts": 2,
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"4102444800000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":10001}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"4102444800000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"2021-01-01\":{\"total\":{\"request_num\":10,\"msg_num\":4,\"target_num\":4,\"receive_num\":4,\"display_num\":2,\"click_num\":2}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "clickedCount": 2,
+          "date": "2021-01-01",
+          "displayedCount": 2,
+          "eligibleMessageCount": 4,
+          "receivedCount": 4,
+          "requestCount": 10,
+          "sentCount": 4
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AUTHENTICATION",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "getDailyPushReport-reauthenticate-on-expired-token",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"token\",\"expire_time\":\"1767225660000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "clickedCount": 0,
+          "date": "",
+          "displayedCount": 0,
+          "eligibleMessageCount": 0,
+          "receivedCount": 0,
+          "requestCount": 0,
+          "sentCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getDailyPushReport-expiry-margin",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"+9223372036854775807\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"2021-01-01\":{\"total\":{\"request_num\":10,\"msg_num\":4,\"target_num\":4,\"receive_num\":4,\"display_num\":2,\"click_num\":2}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "clickedCount": 2,
+          "date": "2021-01-01",
+          "displayedCount": 2,
+          "eligibleMessageCount": 4,
+          "receivedCount": 4,
+          "requestCount": 10,
+          "sentCount": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getDailyPushReport-max-expiry-millis",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":12,\"data\":{\"token\":123}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "clickedCount": 0,
+          "date": "",
+          "displayedCount": 0,
+          "eligibleMessageCount": 0,
+          "receivedCount": 0,
+          "requestCount": 0,
+          "sentCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getDailyPushReport-auth-schema-before-rejection",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "clickedCount": 0,
+          "date": "",
+          "displayedCount": 0,
+          "eligibleMessageCount": 0,
+          "receivedCount": 0,
+          "requestCount": 0,
+          "sentCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getDailyPushReport-forbidden-oversized",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "clickedCount": 0,
+          "date": "",
+          "displayedCount": 0,
+          "eligibleMessageCount": 0,
+          "receivedCount": 0,
+          "requestCount": 0,
+          "sentCount": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2026-01-01"
+      },
+      "name": "getDailyPushReport-current-cst-day",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "clickedCount": 0,
+          "date": "",
+          "displayedCount": 0,
+          "eligibleMessageCount": 0,
+          "receivedCount": 0,
+          "requestCount": 0,
+          "sentCount": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2025-02-29"
+      },
+      "name": "getDailyPushReport-invalid-leap-day",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"4102444800000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"0000-02-29\":{\"total\":{\"request_num\":10,\"msg_num\":4,\"target_num\":4,\"receive_num\":4,\"display_num\":2,\"click_num\":2}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/0000-02-29",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "clickedCount": 2,
+          "date": "0000-02-29",
+          "displayedCount": 2,
+          "eligibleMessageCount": 4,
+          "receivedCount": 4,
+          "requestCount": 10,
+          "sentCount": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "0000-02-29"
+      },
+      "name": "getDailyPushReport-year-zero",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"4102444800000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"2021-01-01\":{\"total\":{\"request_num\":9223372036854775807,\"msg_num\":4,\"target_num\":4,\"receive_num\":4,\"display_num\":-1,\"click_num\":2}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "clickedCount": 2,
+          "date": "2021-01-01",
+          "displayedCount": -1,
+          "eligibleMessageCount": 4,
+          "receivedCount": 4,
+          "requestCount": 9223372036854775807,
+          "sentCount": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getDailyPushReport-exact-counts",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"4102444800000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"CODE\":0,\"data\":{\"2021-01-01\":{\"TOTAL\":{\"requeſt_num\":10,\"msg_num\":4,\"target_num\":4,\"receive_num\":4,\"display_num\":2,\"click_num\":2}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "clickedCount": 2,
+          "date": "2021-01-01",
+          "displayedCount": 2,
+          "eligibleMessageCount": 4,
+          "receivedCount": 4,
+          "requestCount": 10,
+          "sentCount": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getDailyPushReport-folded-field-names",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"4102444800000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"2021-01-01\":{\"total\":{\"request_num\":10,\"msg_num\":4.0,\"target_num\":4,\"receive_num\":4,\"display_num\":2,\"click_num\":2}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "clickedCount": 0,
+          "date": "",
+          "displayedCount": 0,
+          "eligibleMessageCount": 0,
+          "receivedCount": 0,
+          "requestCount": 0,
+          "sentCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getDailyPushReport-fractional-counter-token",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"4102444800000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"2021-01-01\":{\"total\":{\"request_num\":10,\"msg_num\":9223372036854775808,\"target_num\":4,\"receive_num\":4,\"display_num\":2,\"click_num\":2}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "clickedCount": 0,
+          "date": "",
+          "displayedCount": 0,
+          "eligibleMessageCount": 0,
+          "receivedCount": 0,
+          "requestCount": 0,
+          "sentCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getDailyPushReport-counter-out-of-range",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"4102444800000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":10001,\"data\":{\"unexpected\":{\"total\":{\"click_num\":true}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "clickedCount": 0,
+          "date": "",
+          "displayedCount": 0,
+          "eligibleMessageCount": 0,
+          "receivedCount": 0,
+          "requestCount": 0,
+          "sentCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getDailyPushReport-schema-before-token-expiry",
+      "operation": "getDailyPushReport"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"token\":\"test-token\",\"expire_time\":\"4102444800000\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/test-app/auth",
+          "requestBody": {
+            "appkey": "test-appkey",
+            "sign": "4b658891e55d70c418c993ede4dee7f1692fe291d1afcaa9cbe33805d0da671b",
+            "timestamp": "1767225600000"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":\"not an integer\",\"code\":0,\"data\":{\"2021-01-01\":{\"total\":{\"request_num\":10,\"msg_num\":4,\"target_num\":4,\"receive_num\":4,\"display_num\":2,\"click_num\":2}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/test-app/report/push/date/2021-01-01",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "clickedCount": 0,
+          "date": "",
+          "displayedCount": 0,
+          "eligibleMessageCount": 0,
+          "receivedCount": 0,
+          "requestCount": 0,
+          "sentCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getDailyPushReport-invalid-overwritten-code",
+      "operation": "getDailyPushReport"
     }
   ],
   "schemaVersion": 1

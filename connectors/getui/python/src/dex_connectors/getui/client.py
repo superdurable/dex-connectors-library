@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: MIT
 """Getui historical push report transport and Go-compatible decisions."""
 
+import asyncio
 import hashlib
 import json
 import re
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
-from typing import Any
 
 import httpx
 from dex_connectors.sdk import (
@@ -32,6 +32,7 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_DAILY_PUSH_REPORT_DEFINITION
 from .models import GetDailyPushReportInput, GetDailyPushReportOutput
+from .report_reply import report_reply, token_reply
 
 _BASE = "https://restapi.getui.com/v2/"
 
@@ -74,7 +75,8 @@ class Client:
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
         self._owns_client = http_client is None
         self.now = now or (lambda: datetime.now(UTC))
-        self.tokens: dict[str, tuple[str, datetime]] = {}
+        self.tokens: dict[str, tuple[str, int]] = {}
+        self._token_lock = asyncio.Lock()
 
     def get_daily_push_report(self) -> "GetDailyPushReportOperation":
         """Bind the historical daily report Query to this client."""
@@ -89,15 +91,21 @@ class Client:
         self, credentials: Credentials
     ) -> tuple[str, QueryAttempt[GetDailyPushReportOutput] | None]:
         """Use a valid cached token or exchange app credentials for a new one."""
+        async with self._token_lock:
+            return await self._acquire_token(credentials)
+
+    async def _acquire_token(
+        self, credentials: Credentials
+    ) -> tuple[str, QueryAttempt[GetDailyPushReportOutput] | None]:
         app_key = credentials.app_key.reveal()
         master_secret = credentials.master_secret.reveal()
         cache_key = hashlib.sha256(
             (credentials.app_id + "\x00" + app_key + "\x00" + master_secret).encode()
         ).hexdigest()
         cached = self.tokens.get(cache_key)
-        if cached and self.now() + timedelta(minutes=1) < cached[1]:
+        if cached and _milliseconds(self.now()) + 60_000 < cached[1]:
             return cached[0], None
-        timestamp = str(int(self.now().timestamp() * 1000))
+        timestamp = str(_milliseconds(self.now()))
         signature = hashlib.sha256((app_key + timestamp + master_secret).encode()).hexdigest()
         payload = json.dumps(
             {"appkey": app_key, "sign": signature, "timestamp": timestamp},
@@ -114,42 +122,18 @@ class Client:
             return "", error
         assert body is not None
         try:
-            wire: Any = json.loads(body)
-        except (ValueError, UnicodeDecodeError):
-            return "", _branch("invalidResponse", FailureKind.PROTOCOL, "Getui returned invalid auth data")
-        if not isinstance(wire, dict) or type(wire.get("code")) is not int:
-            return "", _branch("invalidResponse", FailureKind.PROTOCOL, "Getui returned invalid auth data")
-        if wire["code"] != 0:
-            return "", _branch(
-                "providerRejected",
-                FailureKind.AUTHENTICATION,
-                f"Getui rejected auth with code {wire['code']}",
-            )
-        data = wire.get("data")
-        if not isinstance(data, dict):
-            return "", _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "Getui returned incomplete auth token"
-            )
-        token = data.get("token")
-        expiry_text = data.get("expire_time")
-        if not isinstance(expiry_text, str):
-            return "", _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "Getui returned incomplete auth token"
-            )
-        try:
-            expiry = datetime.fromtimestamp(int(expiry_text) / 1000, UTC)
-        except (ValueError, TypeError, OverflowError):
-            return "", _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "Getui returned incomplete auth token"
-            )
-        if (
-            not isinstance(token, str)
-            or not _valid_opaque(token)
-            or not self.now() + timedelta(minutes=1) < expiry
-        ):
-            return "", _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "Getui returned incomplete auth token"
-            )
+            code, token, expiry_text = token_reply(body)
+            if code:
+                return "", _branch(
+                    "providerRejected", FailureKind.AUTHENTICATION, "Getui rejected authentication"
+                )
+            if not re.fullmatch(r"[+-]?[0-9]+", expiry_text) or not _valid_opaque(token):
+                raise ValueError
+            expiry = int(expiry_text)
+            if expiry >= 1 << 63 or expiry <= _milliseconds(self.now()) + 60_000:
+                raise ValueError
+        except (ValueError, RecursionError):
+            return "", _branch("invalidResponse", FailureKind.PROTOCOL, "Getui returned invalid token data")
         self.tokens[cache_key] = (token, expiry)
         return token, None
 
@@ -209,15 +193,16 @@ class GetDailyPushReportOperation:
     ) -> QueryAttempt[GetDailyPushReportOutput]:
         """Exchange app credentials and classify one historical report response."""
         try:
-            parsed_date = datetime.strptime(input.date, "%Y-%m-%d").date()
-            if parsed_date.isoformat() != input.date:
-                raise ValueError("noncanonical date")
+            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", input.date):
+                raise ValueError
+            year, month, day = map(int, input.date.split("-"))
+            datetime(year or 400, month, day)
         except ValueError:
             return _branch(
                 "defect", FailureKind.VALIDATION, "Getui report date must be a prior YYYY-MM-DD date"
             )
         today = self.client.now().astimezone(timezone(timedelta(hours=8))).date()
-        if parsed_date >= today:
+        if input.date >= today.isoformat():
             return _branch(
                 "defect", FailureKind.VALIDATION, "Getui report date must be a prior YYYY-MM-DD date"
             )
@@ -245,18 +230,15 @@ class GetDailyPushReportOperation:
         if error is not None:
             return error
         assert body is not None
-        return self._decode_report(body, input, credentials)
+        return self._decode_report(body, input, credentials, token)
 
     def _decode_report(
-        self, body: bytes, input: GetDailyPushReportInput, credentials: Credentials
+        self, body: bytes, input: GetDailyPushReportInput, credentials: Credentials, token: str
     ) -> QueryAttempt[GetDailyPushReportOutput]:
         try:
-            wire: Any = json.loads(body)
-        except (ValueError, UnicodeDecodeError):
+            code, output = report_reply(body, input.date)
+        except (ValueError, RecursionError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Getui returned invalid report data")
-        if not isinstance(wire, dict) or type(wire.get("code")) is not int:
-            return _branch("invalidResponse", FailureKind.PROTOCOL, "Getui returned invalid report data")
-        code = wire["code"]
         if code == 10001:
             cache_key = hashlib.sha256(
                 (
@@ -267,7 +249,9 @@ class GetDailyPushReportOperation:
                     + credentials.master_secret.reveal()
                 ).encode()
             ).hexdigest()
-            self.client.tokens.pop(cache_key, None)
+            cached = self.client.tokens.get(cache_key)
+            if cached and cached[0] == token:
+                self.client.tokens.pop(cache_key, None)
             return _retry(FailureKind.AUTHENTICATION, "Getui token expired; renew authentication")
         if code != 0:
             return _branch(
@@ -275,30 +259,10 @@ class GetDailyPushReportOperation:
                 FailureKind.PROVIDER_REJECTION,
                 f"Getui rejected the report with code {code}",
             )
-        data = wire.get("data")
-        if not isinstance(data, dict) or set(data) != {input.date}:
-            return _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "Getui returned an incomplete daily report"
-            )
-        item = data[input.date]
-        total = item.get("total") if isinstance(item, dict) else None
-        fields = ("request_num", "msg_num", "target_num", "receive_num", "display_num", "click_num")
-        if (
-            not isinstance(total, dict)
-            or any(type(total.get(field)) is not int for field in fields)
-            or any(total[field] < (-1 if field == "display_num" else 0) for field in fields)
-        ):
-            return _branch("invalidResponse", FailureKind.PROTOCOL, "Getui returned incomplete report totals")
-        return QueryAttempt.branch_result(
-            "found",
-            GetDailyPushReportOutput(
-                date=input.date,
-                request_count=total["request_num"],
-                eligible_message_count=total["msg_num"],
-                sent_count=total["target_num"],
-                received_count=total["receive_num"],
-                displayed_count=total["display_num"],
-                clicked_count=total["click_num"],
-            ),
-            Receipt(),
-        )
+        if output is None:
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Getui returned incomplete totals")
+        return QueryAttempt.branch_result("found", output, Receipt())
+
+
+def _milliseconds(value: datetime) -> int:
+    return (value - datetime(1970, 1, 1, tzinfo=UTC)) // timedelta(milliseconds=1)

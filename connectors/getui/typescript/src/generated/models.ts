@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -81,17 +147,17 @@ export interface GetDailyPushReportOutput {
   /** Date is the requested calendar date. */
   "date": string;
   /** RequestCount is the number of push requests. */
-  "requestCount": number;
+  "requestCount": SignedInteger;
   /** EligibleMessageCount is the number of messages eligible for delivery. */
-  "eligibleMessageCount": number;
+  "eligibleMessageCount": SignedInteger;
   /** SentCount is the number of messages sent. */
-  "sentCount": number;
+  "sentCount": SignedInteger;
   /** ReceivedCount is the number of messages received. */
-  "receivedCount": number;
+  "receivedCount": SignedInteger;
   /** DisplayedCount is the number displayed, or -1 when unavailable. */
-  "displayedCount": number;
+  "displayedCount": SignedInteger;
   /** ClickedCount is the number clicked. */
-  "clickedCount": number;
+  "clickedCount": SignedInteger;
 }
 
 /** Runtime validator for GetDailyPushReportInput. */
@@ -102,10 +168,10 @@ export const GetDailyPushReportInputSchema = z.strictObject({
 /** Runtime validator for GetDailyPushReportOutput. */
 export const GetDailyPushReportOutputSchema = z.strictObject({
   "date": z.string(),
-  "requestCount": z.number().int(),
-  "eligibleMessageCount": z.number().int(),
-  "sentCount": z.number().int(),
-  "receivedCount": z.number().int(),
-  "displayedCount": z.number().int(),
-  "clickedCount": z.number().int(),
+  "requestCount": signedIntegerSchema,
+  "eligibleMessageCount": signedIntegerSchema,
+  "sentCount": signedIntegerSchema,
+  "receivedCount": signedIntegerSchema,
+  "displayedCount": signedIntegerSchema,
+  "clickedCount": signedIntegerSchema,
 }) satisfies z.ZodType<GetDailyPushReportOutput>;

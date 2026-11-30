@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, StepRef, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetDailyPushReportStep, type Connection, type GetDailyPushReportInput, type GetDailyPushReportOutput } from '@superdurable/connector-getui';
+import { exactIntegerJSONCodec, newGetDailyPushReportStep, type Connection, type GetDailyPushReportInput, type GetDailyPushReportOutput } from '@superdurable/connector-getui';
 
 /** Static Dex Web connection for this example. */
 export const ConnectionName = 'getui';
-const resultAttribute = new Attribute<GetDailyPushReportOutput>('getui-result', jsonCodec<GetDailyPushReportOutput>());
+const resultAttribute = new Attribute<GetDailyPushReportOutput>('getui-result', exactIntegerJSONCodec<GetDailyPushReportOutput>());
 
 /** Query Getui through a typed connector Step. */
 export class GetuiInspectionFlow implements Flow<GetDailyPushReportInput> {
@@ -34,6 +34,7 @@ export class GetuiInspectionFlow implements Flow<GetDailyPushReportInput> {
 // dex:group group-id:result group-label:"Result"
 // dex:explanation text:"Persist the selected provider result and complete the Flow."
 class CompleteInspection implements Step<QueryResult<GetDailyPushReportOutput>> {
+  readonly inputCodec=exactIntegerJSONCodec<QueryResult<GetDailyPushReportOutput>>();
   /** Return the stable Step identity. */ getStepType(): string { return 'CompleteGetui'; }
   /** Persist the Query result. */
   execute(context: Context, result: QueryResult<GetDailyPushReportOutput>): StepDecision {

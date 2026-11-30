@@ -12,7 +12,12 @@ import { SecretString } from '@superdurable/connectors-sdk';
 import { sendProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { expect, it } from 'vitest';
 import { GetuiClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import {
+  exactIntegerJSONCodec,
+  newConnection,
+  type GetDailyPushReportOutput,
+  type Credentials,
+} from '../../src/index.js';
 import { ConnectionName, GetuiInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries a provider 503 and persists the result through real Dex', async () => {
@@ -21,9 +26,21 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   let attempts = 0;
   const server = createServer((_request, response) => {
     attempts++;
-    if (attempts === 1) { response.writeHead(503).end(); return; }
-    if (_request.url?.endsWith('/auth')) { response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 0, data: { token: 'test-token', expire_time: '4102444800000' } })); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 0, data: { '2021-01-01': { total: { request_num: 10, msg_num: 4, target_num: 4, receive_num: 4, display_num: 2, click_num: 2 } } } }));
+    if (attempts === 1 || attempts === 3) {
+      response.writeHead(503).end();
+      return;
+    }
+    if (_request.url?.endsWith('/auth')) {
+      response
+        .writeHead(200, { 'Content-Type': 'application/json' })
+        .end(JSON.stringify({ code: 0, data: { token: 'test-token', expire_time: '4102444800000' } }));
+      return;
+    }
+    response
+      .writeHead(200, { 'Content-Type': 'application/json' })
+      .end(
+        '{"code":0,"data":{"2021-01-01":{"total":{"request_num":9223372036854775807,"msg_num":4,"target_num":4,"receive_num":4,"display_num":2,"click_num":2}}}}',
+      );
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -31,8 +48,23 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   if (!address || typeof address === 'string') throw new Error('Getui fixture port unavailable');
   const directory = await mkdtemp(join(tmpdir(), 'dex-getui-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-  const credentials: Credentials = { appId: 'test-app', appKey: new SecretString('test-appkey'), masterSecret: new SecretString('test-mastersecret') };
-  const provider = new GetuiClient({}, { resolve: async () => credentials }, { send: request => sendProviderRequest({ ...request, url: `http://127.0.0.1:${address.port}${new URL(request.url).pathname}`, addressPolicy: 'privateNetworkHTTP' }) });
+  const credentials: Credentials = {
+    appId: 'test-app',
+    appKey: new SecretString('test-appkey'),
+    masterSecret: new SecretString('test-mastersecret'),
+  };
+  const provider = new GetuiClient(
+    {},
+    { resolve: async () => credentials },
+    {
+      send: (request) =>
+        sendProviderRequest({
+          ...request,
+          url: `http://127.0.0.1:${address.port}${new URL(request.url).pathname}`,
+          addressPolicy: 'privateNetworkHTTP',
+        }),
+    },
+  );
   const connection = newConnection(provider, { provider: 'getui', name: ConnectionName });
   const flow = new GetuiInspectionFlow(connection);
   const registry = new Registry([flow]);
@@ -45,11 +77,23 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, { date: '2021-01-01' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ date: '2021-01-01', requestCount: 10, eligibleMessageCount: 4, sentCount: 4, receivedCount: 4, displayedCount: 2, clickedCount: 2 });
-    expect(attempts).toBe(3);
+    const output = result.singleOutput(exactIntegerJSONCodec<GetDailyPushReportOutput>());
+    expect(JSON.stringify(output.requestCount)).toBe('9223372036854775807');
+    expect({ ...output, requestCount: 0 }).toEqual({
+      date: '2021-01-01',
+      requestCount: 0,
+      eligibleMessageCount: 4,
+      sentCount: 4,
+      receivedCount: 4,
+      displayedCount: 2,
+      clickedCount: 2,
+    });
+    expect(attempts).toBe(4);
   } finally {
-    await client.close(); await worker.close(); cache.close();
+    await client.close();
+    await worker.close();
+    cache.close();
     await rm(directory, { recursive: true, force: true });
-    await new Promise<void>(resolve => server.close(() => resolve()));
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 }, 120_000);
