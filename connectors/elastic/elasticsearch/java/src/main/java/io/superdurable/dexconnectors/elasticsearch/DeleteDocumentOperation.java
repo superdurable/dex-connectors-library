@@ -42,7 +42,8 @@ final class DeleteDocumentOperation implements Mutation<DeleteDocumentInput, Del
 
     if (input == null) throw DispatchFailure.invalidInput();
     String url = ElasticsearchWire.documentUrl(client.config, input.index, input.documentId);
-    ElasticsearchWire.Response response = client.send(call, "DELETE", url, null, false);
+    ElasticsearchWire.Response response =
+        client.send(call, "DELETE", url, null, ElasticsearchClient.RequestKind.DOCUMENT);
     if (response.status != 200 && response.status != 404) throw response.writeFailure();
     JsonNode body = response.body, error = body.path("error");
     if (!ElasticsearchWire.validErrorType(error)
@@ -52,7 +53,8 @@ final class DeleteDocumentOperation implements Mutation<DeleteDocumentInput, Del
       throw new DispatchFailure(
           FailureKind.PROTOCOL, "Elasticsearch deletion confirmation is unusable");
     if (response.status == 404
-        && "index_not_found_exception".equals(error.path("type").textValue())) throw DispatchFailure.missingIndex();
+        && "index_not_found_exception".equals(error.path("type").textValue()))
+      throw DispatchFailure.missingIndex();
     String result = body.path("result").textValue();
     if (!input.index.equals(body.path("_index").textValue())
         || !input.documentId.equals(body.path("_id").textValue())

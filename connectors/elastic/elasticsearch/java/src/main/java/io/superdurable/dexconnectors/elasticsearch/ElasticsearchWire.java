@@ -32,12 +32,23 @@ final class ElasticsearchWire {
 
   static String documentUrl(ElasticsearchClient.Config config, String index, String id)
       throws DispatchFailure {
+    return documentUrl(config, index, "_doc", id);
+  }
+
+  static String documentUrl(
+      ElasticsearchClient.Config config, String index, String endpoint, String id)
+      throws DispatchFailure {
     if (!validIndex(index) || id.isEmpty() || !validText(id) || hasControlDelimiter(id))
       throw DispatchFailure.invalidInput();
     byte[] bytes = id.getBytes(StandardCharsets.UTF_8);
     if (bytes.length > 512) throw DispatchFailure.invalidInput();
     StringBuilder url =
-        new StringBuilder(config.clusterUrl).append('/').append(index).append("/_doc/");
+        new StringBuilder(config.clusterUrl)
+            .append('/')
+            .append(index)
+            .append('/')
+            .append(endpoint)
+            .append('/');
     for (byte raw : bytes) {
       int value = raw & 255;
       if (value >= 'A' && value <= 'Z'
@@ -83,6 +94,24 @@ final class ElasticsearchWire {
         .allMatch(c -> Character.isWhitespace(c) || Character.isSpaceChar(c) || c == 0x85);
   }
 
+  static List<IndexDetails> indexMetadata(Response reply) throws DispatchFailure {
+    if (reply.status != 200) throw DispatchFailure.rejected(reply.status);
+    if (!reply.body.isObject()) throw DispatchFailure.invalidResponse();
+    List<IndexDetails> indices = new ArrayList<>();
+    Iterator<Map.Entry<String, JsonNode>> fields = reply.body.fields();
+    while (fields.hasNext()) {
+      Map.Entry<String, JsonNode> entry = fields.next();
+      JsonNode metadata = entry.getValue();
+      if (!validIndex(entry.getKey())
+          || !metadata.has("settings")
+          || !metadata.has("mappings")
+          || !metadata.has("aliases")) throw DispatchFailure.invalidResponse();
+      indices.add(new IndexDetails(entry.getKey(), metadata));
+    }
+    indices.sort(Comparator.comparing(entry -> entry.index));
+    return indices;
+  }
+
   static final class Response {
     final int status;
     final JsonNode body;
@@ -93,10 +122,16 @@ final class ElasticsearchWire {
     }
 
     DispatchFailure writeFailure() {
-      JsonNode type=body.path("error").path("type");
-      if(Arrays.asList(400,401,403,404,411,413,414,415,422).contains(status) && type.isTextual() && !type.textValue().isEmpty() && !body.has("_id") && !body.has("_index") && !body.has("result") && !body.has("acknowledged"))return DispatchFailure.rejected(status);
-      return new DispatchFailure(FailureKind.AVAILABILITY,
-          "Elasticsearch did not confirm the write outcome");
+      JsonNode type = body.path("error").path("type");
+      if (Arrays.asList(400, 401, 403, 404, 411, 413, 414, 415, 422).contains(status)
+          && type.isTextual()
+          && !type.textValue().isEmpty()
+          && !body.has("_id")
+          && !body.has("_index")
+          && !body.has("result")
+          && !body.has("acknowledged")) return DispatchFailure.rejected(status);
+      return new DispatchFailure(
+          FailureKind.AVAILABILITY, "Elasticsearch did not confirm the write outcome");
     }
   }
 }

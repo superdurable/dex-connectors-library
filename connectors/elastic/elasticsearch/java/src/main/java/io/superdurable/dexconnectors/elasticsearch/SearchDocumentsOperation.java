@@ -54,7 +54,8 @@ final class SearchDocumentsOperation implements Query<SearchDocumentsInput, Sear
             + ElasticsearchWire.queryValue(input.query)
             + "&size="
             + size;
-    JsonNode body = client.send(call, "GET", url, null, true).body;
+    JsonNode body =
+        client.send(call, "GET", url, null, ElasticsearchClient.RequestKind.SEARCH).body;
     JsonNode shards = body.path("_shards"),
         timedOut = body.path("timed_out"),
         page = body.path("hits"),
@@ -64,7 +65,8 @@ final class SearchDocumentsOperation implements Query<SearchDocumentsInput, Sear
         || !timedOut.isBoolean()
         || !ElasticsearchWire.absent(page) && !page.isObject()
         || !ElasticsearchWire.absent(total) && !total.isObject()
-        || !ElasticsearchWire.absent(rows) && !rows.isArray()) throw DispatchFailure.invalidResponse();
+        || !ElasticsearchWire.absent(rows) && !rows.isArray())
+      throw DispatchFailure.invalidResponse();
     long failed = integer(shards.path("failed")), count = integer(total.path("value"));
     String relation = string(total.path("relation"));
     List<SearchHit> hits = new ArrayList<>();

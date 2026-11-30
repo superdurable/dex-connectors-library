@@ -16,7 +16,17 @@ class ConnectorConformanceTest extends QueryScenarios {
 
   private static final Set<String> OPERATIONS =
       new HashSet<>(
-            Arrays.asList("indexDocument", "deleteDocument", "getDocument", "searchDocuments"));
+          Arrays.asList(
+              "indexDocument",
+              "deleteDocument",
+              "getDocument",
+              "searchDocuments",
+              "createIndex",
+              "deleteIndex",
+              "getIndex",
+              "listIndices",
+              "updateDocument",
+              "createDocument"));
 
   @Override
   protected boolean includesOperation(String operation) {
@@ -30,7 +40,7 @@ class ConnectorConformanceTest extends QueryScenarios {
         "elasticsearch",
         OPERATIONS,
         "dex_reader",
-        "",
+        "listIndices-missing-username",
         "");
   }
 
@@ -56,11 +66,47 @@ class ConnectorConformanceTest extends QueryScenarios {
     ElasticsearchClient client = client(credentials, transport, 1 << 22);
     JsonNode input = scenario.required("input");
     switch (scenario.required("operation").asText()) {
+      case "updateDocument":
+        MutationScenarios.replay(
+            client.updateDocument(),
+            call,
+            ElasticsearchClient.JSON.treeToValue(input, UpdateDocumentInput.class),
+            scenario,
+            attempted,
+            sent);
+        break;
+      case "createDocument":
+        MutationScenarios.replay(
+            client.createDocument(),
+            call,
+            ElasticsearchClient.JSON.treeToValue(input, CreateDocumentInput.class),
+            scenario,
+            attempted,
+            sent);
+        break;
       case "indexDocument":
         MutationScenarios.replay(
             client.indexDocument(),
             call,
             ElasticsearchClient.JSON.treeToValue(input, IndexDocumentInput.class),
+            scenario,
+            attempted,
+            sent);
+        break;
+      case "createIndex":
+        MutationScenarios.replay(
+            client.createIndex(),
+            call,
+            ElasticsearchClient.JSON.treeToValue(input, IndexNameInput.class),
+            scenario,
+            attempted,
+            sent);
+        break;
+      case "deleteIndex":
+        MutationScenarios.replay(
+            client.deleteIndex(),
+            call,
+            ElasticsearchClient.JSON.treeToValue(input, IndexNameInput.class),
             scenario,
             attempted,
             sent);
@@ -91,6 +137,14 @@ class ConnectorConformanceTest extends QueryScenarios {
     ElasticsearchClient client = client(credentials, transport, limit);
     JsonNode input = scenario.required("input");
     switch (scenario.required("operation").asText()) {
+      case "getIndex":
+        return client
+            .getIndex()
+            .invoke(call, ElasticsearchClient.JSON.treeToValue(input, IndexNameInput.class));
+      case "listIndices":
+        return client
+            .listIndices()
+            .invoke(call, ElasticsearchClient.JSON.treeToValue(input, ListIndicesInput.class));
       case "getDocument":
         return client
             .getDocument()

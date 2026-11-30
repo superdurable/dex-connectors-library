@@ -7,7 +7,7 @@ import io.superdurable.dex.*;
 import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 import java.nio.file.Files;
 
-/** Serve the four Elasticsearch example Flows on the named elasticsearch connection. */
+/** Serve the ten Elasticsearch example Flows on the named elasticsearch connection. */
 public final class ElasticsearchWorker {
   private ElasticsearchWorker() {}
 
@@ -23,6 +23,12 @@ public final class ElasticsearchWorker {
     Registry registry =
         new Registry(
             java.util.Arrays.<Flow<?>>asList(
+                new CreateIndexFlow(client.createIndex()),
+                new DeleteIndexFlow(client.deleteIndex()),
+                new GetIndexFlow(client.getIndex()),
+                new ListIndicesFlow(client.listIndices()),
+                new UpdateDocumentFlow(client.updateDocument()),
+                new CreateDocumentFlow(client.createDocument()),
                 new IndexDocumentFlow(client.indexDocument()),
                 new DeleteDocumentFlow(client.deleteDocument()),
                 new GetDocumentFlow(client.getDocument()),

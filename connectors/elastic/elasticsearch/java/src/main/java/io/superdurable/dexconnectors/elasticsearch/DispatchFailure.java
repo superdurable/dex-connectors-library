@@ -6,7 +6,8 @@ package io.superdurable.dexconnectors.elasticsearch;
 import io.superdurable.dexconnectors.sdk.*;
 import java.time.Duration;
 
-final class DispatchFailure extends Exception {
+final class DispatchFailure extends java.io.IOException {
+  final boolean canResend;
   final String branch;
   final FailureKind kind;
   final Duration delay;
@@ -16,7 +17,13 @@ final class DispatchFailure extends Exception {
   }
 
   DispatchFailure(FailureKind kind, String message, Duration delay, String branch) {
+    this(kind, message, delay, branch, false);
+  }
+
+  DispatchFailure(
+      FailureKind kind, String message, Duration delay, String branch, boolean canResend) {
     super(message);
+    this.canResend = canResend;
     this.kind = kind;
     this.delay = delay;
     this.branch = branch;

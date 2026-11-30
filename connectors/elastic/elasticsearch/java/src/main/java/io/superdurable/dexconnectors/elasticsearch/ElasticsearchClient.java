@@ -13,7 +13,8 @@ import java.time.*;
 import java.util.*;
 
 /**
- * Elasticsearch project binding shared by all operations. Credentials are resolved on each dispatch.
+ * Elasticsearch project binding shared by all operations. Credentials are resolved on each
+ * dispatch.
  */
 public final class ElasticsearchClient {
   static final ObjectMapper JSON =
@@ -104,7 +105,9 @@ public final class ElasticsearchClient {
     ConnectionConfiguration selected =
         project.getConfiguration().getConnections().stream()
             .filter(
-                c -> "elasticsearch".equals(c.getConnectorId()) && name.equals(c.getConnectionName()))
+                c ->
+                    "elasticsearch".equals(c.getConnectorId())
+                        && name.equals(c.getConnectionName()))
             .findFirst()
             .orElseThrow(() -> new IllegalArgumentException("Elasticsearch connection missing"));
     if (!"elasticsearch".equals(selected.getProvider()))
@@ -115,10 +118,11 @@ public final class ElasticsearchClient {
             Arrays.asList("clusterUrl", "maxDocumentBytes", "timeout", "maxResponseBytes"));
     settings
         .fieldNames()
-        .forEachRemaining(field -> {
-          if (!known.contains(field))
-            throw new IllegalArgumentException("Unknown Elasticsearch setting");
-        });
+        .forEachRemaining(
+            field -> {
+              if (!known.contains(field))
+                throw new IllegalArgumentException("Unknown Elasticsearch setting");
+            });
     Config config =
         new Config(
             setting(settings, "clusterUrl"),
@@ -157,14 +161,44 @@ public final class ElasticsearchClient {
     return value.textValue();
   }
 
+  /** Bind the UpdateDocument operation to this connection. */
+  public Mutation<UpdateDocumentInput, IndexedDocument> updateDocument() {
+    return new UpdateDocumentOperation(this);
+  }
+
+  /** Bind the CreateDocument operation to this connection. */
+  public Mutation<CreateDocumentInput, IndexedDocument> createDocument() {
+    return new CreateDocumentOperation(this);
+  }
+
   /** Bind the IndexDocument operation to this connection. */
   public Mutation<IndexDocumentInput, IndexedDocument> indexDocument() {
     return new IndexDocumentOperation(this);
   }
 
+  /** Bind the CreateIndex operation to this connection. */
+  public Mutation<IndexNameInput, IndexResult> createIndex() {
+    return new CreateIndexOperation(this);
+  }
+
+  /** Bind the DeleteIndex operation to this connection. */
+  public Mutation<IndexNameInput, IndexResult> deleteIndex() {
+    return new DeleteIndexOperation(this);
+  }
+
   /** Bind the DeleteDocument operation to this connection. */
   public Mutation<DeleteDocumentInput, DeletedDocument> deleteDocument() {
     return new DeleteDocumentOperation(this);
+  }
+
+  /** Bind the GetIndex operation to this connection. */
+  public Query<IndexNameInput, IndexDetails> getIndex() {
+    return new GetIndexOperation(this);
+  }
+
+  /** Bind the ListIndices operation to this connection. */
+  public Query<ListIndicesInput, IndexList> listIndices() {
+    return new ListIndicesOperation(this);
   }
 
   /** Bind the GetDocument operation to this connection. */
@@ -195,9 +229,27 @@ public final class ElasticsearchClient {
     }
   }
 
+  enum RequestKind {
+    DOCUMENT,
+    SEARCH,
+    INDEX
+  }
+
   ElasticsearchWire.Response send(
-      Call call, String method, String address, byte[] body, boolean search)
+      Call call, String method, String address, byte[] body, RequestKind kind)
       throws DispatchFailure, InterruptedException {
+    return send(call, method, address, body, kind, null);
+  }
+
+  ElasticsearchWire.Response send(
+      Call call,
+      String method,
+      String address,
+      byte[] body,
+      RequestKind kind,
+      Duration writeTimeout)
+      throws DispatchFailure, InterruptedException {
+    boolean search = kind == RequestKind.SEARCH;
     Credentials material;
     try {
       material = credentials.resolve(call);
@@ -228,6 +280,8 @@ public final class ElasticsearchClient {
         ProviderHttpRequest.newBuilder(method, address)
             .header("Authorization", authorization)
             .header("Accept", "application/json");
+    if (writeTimeout != null)
+      builder.timeout(writeTimeout.compareTo(config.timeout) < 0 ? writeTimeout : config.timeout);
     if (body != null) builder.header("Content-Type", "application/json");
     if (body != null) builder.body(body);
     ProviderHttpResponse response;
@@ -235,16 +289,21 @@ public final class ElasticsearchClient {
       response = transport.send(builder.build());
     } catch (IOException e) {
       throw new DispatchFailure(
-          search ? FailureKind.AVAILABILITY : FailureKind.TRANSPORT, "Elasticsearch request failed");
+          search ? FailureKind.AVAILABILITY : FailureKind.TRANSPORT,
+          "Elasticsearch request failed");
     }
     try (ProviderHttpResponse received = response) {
       int status = received.getStatusCode();
-      if (status == 408 || status == 409 || status == 429 || status >= 500)
+      if (status == 408
+          || (status == 409 && kind != RequestKind.INDEX)
+          || status == 429
+          || status >= 500)
         throw new DispatchFailure(
             status == 429 ? FailureKind.RATE_LIMIT : FailureKind.AVAILABILITY,
             "Elasticsearch is temporarily unavailable",
             ProviderHttp.parseRetryAfter(received.getHeaders().first("Retry-After"), Instant.now()),
-            null);
+            null,
+            status == 429 || status == 503);
       if (search && status != 200)
         throw status == 404 ? DispatchFailure.missingIndex() : DispatchFailure.rejected(status);
       byte[] bytes = received.readBoundedBody(config.maxResponseBytes);
@@ -257,6 +316,8 @@ public final class ElasticsearchClient {
       }
       return new ElasticsearchWire.Response(
           status, json == null ? com.fasterxml.jackson.databind.node.NullNode.instance : json);
+    } catch (DispatchFailure issue) {
+      throw issue;
     } catch (BodyTooLargeException tooLarge) {
       throw new DispatchFailure(
           FailureKind.RESPONSE_TOO_LARGE,

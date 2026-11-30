@@ -46,7 +46,8 @@ final class IndexDocumentOperation implements Mutation<IndexDocumentInput, Index
     if (input.source == null || !input.source.isObject()) throw DispatchFailure.invalidInput();
     byte[] bytes = input.source.toString().getBytes(StandardCharsets.UTF_8);
     if (bytes.length > client.config.maxDocumentBytes) throw DispatchFailure.invalidInput();
-    ElasticsearchWire.Response response = client.send(call, "PUT", url, bytes, false);
+    ElasticsearchWire.Response response =
+        client.send(call, "PUT", url, bytes, ElasticsearchClient.RequestKind.DOCUMENT);
     if (response.status != 200 && response.status != 201) throw response.writeFailure();
     JsonNode body = response.body;
     String result = body.path("result").textValue();

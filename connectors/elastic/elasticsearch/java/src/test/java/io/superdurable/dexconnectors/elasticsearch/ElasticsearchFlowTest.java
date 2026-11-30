@@ -38,6 +38,12 @@ class ElasticsearchFlowTest {
     Map<String, JsonNode> cases = new HashMap<>(), exchanges = new HashMap<>();
     for (JsonNode scenario : scenarios) {
       if (!Arrays.asList(
+              "createIndex-present",
+              "deleteIndex-absent",
+              "getIndex-found",
+              "listIndices-found",
+              "updateDocument-updated",
+              "createDocument-created",
               "indexDocument-indexed",
               "deleteDocument-absent",
               "getDocument-found",
@@ -88,15 +94,45 @@ class ElasticsearchFlowTest {
           ElasticsearchClient.fromProject(
               exampleProject("http://127.0.0.1:" + server.getAddress().getPort()), "elasticsearch");
       verify(
+          cases.get("updateDocument"),
+          new UpdateDocumentFlow(provider.updateDocument()),
+          UpdateDocumentFlow.Request.class,
+          IndexedDocument.class);
+      verify(
+          cases.get("createDocument"),
+          new CreateDocumentFlow(provider.createDocument()),
+          CreateDocumentFlow.Request.class,
+          IndexedDocument.class);
+      verify(
           cases.get("indexDocument"),
           new IndexDocumentFlow(provider.indexDocument()),
           IndexDocumentFlow.Request.class,
           IndexedDocument.class);
       verify(
+          cases.get("createIndex"),
+          new CreateIndexFlow(provider.createIndex()),
+          CreateIndexFlow.Request.class,
+          IndexResult.class);
+      verify(
+          cases.get("deleteIndex"),
+          new DeleteIndexFlow(provider.deleteIndex()),
+          DeleteIndexFlow.Request.class,
+          IndexResult.class);
+      verify(
           cases.get("deleteDocument"),
           new DeleteDocumentFlow(provider.deleteDocument()),
           DeleteDocumentFlow.Request.class,
           DeletedDocument.class);
+      verify(
+          cases.get("getIndex"),
+          new GetIndexFlow(provider.getIndex()),
+          GetIndexFlow.Request.class,
+          IndexDetails.class);
+      verify(
+          cases.get("listIndices"),
+          new ListIndicesFlow(provider.listIndices()),
+          ListIndicesFlow.Request.class,
+          IndexList.class);
       verify(
           cases.get("getDocument"),
           new GetDocumentFlow(provider.getDocument()),
@@ -107,7 +143,7 @@ class ElasticsearchFlowTest {
           new SearchDocumentsFlow(provider.searchDocuments()),
           SearchDocumentsFlow.Request.class,
           SearchPage.class);
-      assertEquals(4, bodies.size());
+      assertEquals(10, bodies.size());
       for (List<String> attempts : bodies.values()) {
         assertEquals(2, attempts.size());
         assertEquals(attempts.get(0), attempts.get(1));
@@ -151,10 +187,11 @@ class ElasticsearchFlowTest {
       try (Worker worker =
           new Worker(registry, cache, WorkerOptions.newBuilder().serverAddress(address).build())) {
         serving =
-            new FutureTask<>(() -> {
-              worker.start();
-              return null;
-            });
+            new FutureTask<>(
+                () -> {
+                  worker.start();
+                  return null;
+                });
         new Thread(serving, "elasticsearch-worker").start();
         worker.waitPullRegistered(Duration.ofSeconds(30));
         String flowId = "elasticsearch-" + UUID.randomUUID();
