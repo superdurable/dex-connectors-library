@@ -255,6 +255,12 @@ Respect each site's terms and `robots.txt`. Poll at a modest interval and use
 conditional GET; the connector honors `Retry-After` but keeps no schedule of
 its own.
 
+## Python package
+
+Install the Python package from this checkout with `pip install ./connectors/superdurable/web-feed/python`.
+
+The [Python package](python/README.md) implements all five Queries and replays the Go-recorded HTTP scenarios. The [runnable Python Flow](python/examples/read_feed/README.md) reads a public feed with the static `web-feed-public` connection and returns its entries.
+
 ## TypeScript package
 
 The [TypeScript package](typescript/README.md) implements all five operations

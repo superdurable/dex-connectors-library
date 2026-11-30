@@ -10,6 +10,12 @@ metadata:
 spec:
   provider: web-feed
   languages:
+    python:
+      version: v0.1.0
+      timestampFormat: rfc3339Nano
+      package: dex-connector-web-feed
+      operations: [readFeed, discoverFeeds, readSitemap, readPageMetadata, readPage]
+      triggers: []
     typescript:
       version: v0.1.0
       package: '@superdurable/connector-web-feed'
