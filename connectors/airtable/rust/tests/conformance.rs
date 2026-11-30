@@ -34,6 +34,7 @@ fn replay_go_recordings() {
         .as_array()
         .unwrap()
         .iter()
+        .filter(|factory| factory["kind"] != "trigger")
         .map(|f| f["operationId"].as_str().unwrap())
         .collect();
     let observed = std::cell::RefCell::new(std::collections::BTreeSet::new());

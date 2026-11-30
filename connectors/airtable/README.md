@@ -14,7 +14,7 @@ Its [runnable list example](typescript/examples/list-records/) uses a static
 test cover the package. Live Airtable authorization, picker behavior, and
 provider requests remain unverified.
 
-The [Java](java/) and [Rust](rust/) packages implement the `listRecords` and `getRecord` Queries and the `createRecord`, `deleteRecord`, `updateRecords`, and `upsertRecords` Mutations, each with a runnable Flow. Java also supports the `recordChanged` polling Trigger with a durable project cursor and inbox.
+The [Java](java/) and [Rust](rust/) packages implement the `listRecords` and `getRecord` Queries and the `createRecord`, `deleteRecord`, `updateRecords`, and `upsertRecords` Mutations, each with a runnable Flow. Java and Rust also support the `recordChanged` polling Trigger with a durable project cursor and inbox.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/airtable`.
 

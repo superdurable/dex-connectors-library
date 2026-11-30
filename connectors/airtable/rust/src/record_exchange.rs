@@ -198,6 +198,17 @@ impl Client {
             }
             Err(_) => return retry(FailureKind::Transport, 0.0, false),
         };
+        if call.operation.operation_id == "recordChanged"
+            && (200..300).contains(&response.status())
+            && contains_credential(&body, token)
+        {
+            return branch(
+                "invalidResponse",
+                FailureKind::Protocol,
+                "Invalid Airtable poll response",
+                receipt,
+            );
+        }
         let delay = providerhttp::parse_retry_after(
             response.headers().get("Retry-After").unwrap_or(""),
             SystemTime::now(),
@@ -301,4 +312,49 @@ pub(crate) fn escape_segment(value: &str) -> String {
         }
     }
     escaped
+}
+
+fn contains_credential(body: &[u8], token: &str) -> bool {
+    // Inspect only string literals so arbitrary-precision cell numbers stay opaque.
+    let mut bytes = body.iter().copied().enumerate();
+    while let Some((start, byte)) = bytes.next() {
+        if byte != b'"' {
+            continue;
+        }
+        loop {
+            match bytes.next() {
+                Some((_, b'\\')) => {
+                    bytes.next();
+                }
+                Some((end, b'"')) => {
+                    match serde_json::from_slice::<std::borrow::Cow<'_, str>>(&body[start..=end]) {
+                        Ok(text) if !text.contains(token) => break,
+                        _ => return true,
+                    }
+                }
+                Some(_) => {}
+                None => return true,
+            }
+        }
+    }
+    false
+}
+#[cfg(test)]
+mod poll_response_tests {
+    use super::contains_credential;
+    #[test]
+    fn detects_escaped_secrets_in_keys_and_values_without_parsing_cell_numbers() {
+        assert!(contains_credential(
+            br#"{"items":[{"test\u002dtoken":42}]}"#,
+            "test-token"
+        ));
+        assert!(contains_credential(
+            br#"{"items":["test\u002dtoken"]}"#,
+            "test-token"
+        ));
+        assert!(!contains_credential(
+            br#"{"amount":1e400,"note":"a \"quoted\" field"}"#,
+            "test-token"
+        ));
+    }
 }

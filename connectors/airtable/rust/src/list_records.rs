@@ -164,7 +164,7 @@ pub struct RecordPage {
     pub filter_formula: String,
 }
 
-fn decode_page(body: &[u8], size: usize, filter_formula: String) -> Option<RecordPage> {
+pub(super) fn decode_page(body: &[u8], size: usize, filter_formula: String) -> Option<RecordPage> {
     let page: ProviderFields = serde_json::from_slice(body).ok()?;
     let records: Vec<ProviderFields> = page.value("records")?;
     let offset = match page.0.get("offset") {

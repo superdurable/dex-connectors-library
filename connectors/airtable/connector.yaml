@@ -17,7 +17,7 @@ spec:
     rust:
       version: v0.1.0
       operations: [listRecords, getRecord, upsertRecords, deleteRecord, updateRecords, createRecord]
-      triggers: []
+      triggers: [recordChanged]
     python:
       version: v0.3.0
       operations: [listRecords, getRecord, upsertRecords, updateRecords, deleteRecord, createRecord]

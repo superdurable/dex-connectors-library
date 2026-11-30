@@ -15,10 +15,22 @@ pub use delete_record::*;
 mod get_record;
 mod list_records;
 mod provider_fields;
+mod record_change_cursor;
+mod record_change_fetcher;
 mod record_exchange;
+mod record_trigger;
+#[rustfmt::skip]
+mod generated_trigger_bindings;
 use dex_connectors_sdk as sdk;
+pub use generated_trigger_bindings::{RecordChangedTrigger, define_record_changed_trigger_binding};
 pub use get_record::*;
 pub use list_records::*;
+pub use record_change_fetcher::{RecordChangedEvent, RecordChangedTriggerConfiguration};
+pub use record_trigger::{
+    ProjectRecordChangedRoute, ProjectRecordChangedTriggerRunner,
+    new_project_record_changed_trigger, new_project_record_changed_trigger_runner,
+    new_record_changed_trigger,
+};
 use sdk::providerhttp::{self, AddressPolicy, ProviderHttpClient, ProviderHttpTransport};
 use sdk::{CredentialProvider, SecretString, ValidationError};
 use std::{sync::Arc, time::Duration};
@@ -51,6 +63,9 @@ pub struct Client {
     max_response_bytes: usize,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
     http: ProviderHttpClient,
+    poll_interval: Duration,
+    poll_page_size: usize,
+    poll_quota: record_trigger::PollQuota,
     next_request: std::sync::Mutex<std::collections::HashMap<String, std::time::Instant>>,
 }
 impl Client {
@@ -82,13 +97,27 @@ impl Client {
             return Err("Airtable project connection provider differs".into());
         }
         let mut config = Config::default();
+        let mut interval = Duration::from_secs(30);
+        let mut page_size = 100;
         for (name, value) in entry.configuration.to_json_object()? {
             match name.as_str() {
                 "endpoint" => {
                     config.endpoint = value.as_str().ok_or("invalid Airtable endpoint")?.into()
                 }
-                "pollInterval" if value.as_u64().is_some_and(|n| n == 0 || n >= 1_000_000_000) => {}
-                "pollPageSize" if value.as_u64().is_some_and(|n| n <= 100) => {}
+                "pollInterval"
+                    if value.as_u64().is_some_and(|n| {
+                        n == 0 || (1_000_000_000..=i64::MAX as u64).contains(&n)
+                    }) =>
+                {
+                    if let Some(ns) = value.as_u64().filter(|n| *n > 0) {
+                        interval = Duration::from_nanos(ns);
+                    }
+                }
+                "pollPageSize" if value.as_u64().is_some_and(|n| n <= 100) => {
+                    if let Some(size) = value.as_u64().filter(|n| *n > 0) {
+                        page_size = size as usize;
+                    }
+                }
                 "maxResponseBytes" => {
                     config.max_response_bytes = value
                         .as_u64()
@@ -116,7 +145,11 @@ impl Client {
             }),
             None,
         )?;
-        Ok(Self::bind(config, Arc::new(provider), transport)?)
+        Ok(Self {
+            poll_interval: interval,
+            poll_page_size: page_size,
+            ..Self::bind(config, Arc::new(provider), transport)?
+        })
     }
 
     /// Construct a client with a redirect-safe transport and call-time credentials.
@@ -169,6 +202,9 @@ impl Client {
             max_response_bytes,
             credentials,
             http,
+            poll_interval: Duration::from_secs(30),
+            poll_page_size: 100,
+            poll_quota: Default::default(),
             next_request: Default::default(),
         })
     }

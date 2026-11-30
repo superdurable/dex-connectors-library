@@ -31,3 +31,9 @@ Start the [upsert Worker](examples/upsert_records.rs) with `cargo run --locked -
 ## Append one record
 
 Start the [creation Worker](examples/create_record.rs) with `cargo run --locked --example create_record`. Start `RustAirtableCreateRecord` with `baseId`, `tableIdOrName`, and a `fields` object on the write connection. The Flow completes with the created record. A lost response may lead to a duplicate. The connector reads back a checkpointed record ID before resending, and selects `uncertain` if it cannot confirm creation after reaching the send cap.
+
+## Start a Flow when a record changes
+
+Start the [record change Worker](examples/record_changed.rs) with `cargo run --locked --example record_changed`. In Dex Web, configure `intake-record-changed` on the `airtable` connection. Select the base, table, and Last modified time field with **Include time** enabled. The connection needs access to the base and the `schema.bases:read` and `data.records:read` scopes.
+
+The Worker seeds the current table position. Later changes start a Flow with the record and its UTC modification time. The project cursor and inbox survive a restart. A renamed field is resolved by its ID, and an expired page offset restarts the scan from the saved time window.
