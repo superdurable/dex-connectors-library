@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { ListKnowledgeEntriesInput, KnowledgeEntry, ListKnowledgeEntriesOutput } from './models.js';
-import { ListKnowledgeEntriesInputSchema, KnowledgeEntrySchema, ListKnowledgeEntriesOutputSchema } from './models.js';
+import { parseExactIntegerJSON, ListKnowledgeEntriesInputSchema, KnowledgeEntrySchema, ListKnowledgeEntriesOutputSchema } from './models.js';
 import { ProviderID, ListKnowledgeEntriesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -39,7 +39,7 @@ export function listKnowledgeEntriesDefect(value: ListKnowledgeEntriesOutput, fa
 export function listKnowledgeEntriesRetry(failure: Failure, retryAfterMs = 0): Case<ListKnowledgeEntriesOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario sampleKnowledge for listKnowledgeEntries. */
 export function listKnowledgeEntriesSampleKnowledge(): Case<ListKnowledgeEntriesOutput> {
-  const value = ListKnowledgeEntriesOutputSchema.parse({"entries":[{"active":true,"category":"Example","hitCount":36,"id":128}],"limit":20,"page":1,"total":1});
+  const value = ListKnowledgeEntriesOutputSchema.parse(parseExactIntegerJSON("{\"entries\":[{\"active\":true,\"category\":\"Example\",\"hitCount\":36,\"id\":128}],\"limit\":20,\"page\":1,\"total\":1}"));
   return branchCase("listed", value);
 }
 /** Default listKnowledgeEntries scenario. */

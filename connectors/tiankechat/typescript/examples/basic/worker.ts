@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { newProjectConnection } from '@superdurable/connector-tiankechat';
 import { ConnectionName, TiankeChatInspectionFlow } from './flow.js';
 
 /** Serve the TiankeChat example Flow. */

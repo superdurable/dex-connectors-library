@@ -43,7 +43,9 @@ async def test_list_knowledge_entries_retries_503(tmp_path: Path) -> None:
                 "total": 1,
                 "page": 1,
                 "limit": 20,
-                "items": [{"id": 7, "category": "shipping", "active": True, "hit_count": 2}],
+                "items": [
+                    {"id": (1 << 63) - 1, "category": "shipping", "active": True, "hit_count": (1 << 53) + 1}
+                ],
             },
         )
 
@@ -66,7 +68,8 @@ async def test_list_knowledge_entries_retries_503(tmp_path: Path) -> None:
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(ListKnowledgeEntriesOutput)
                 assert output.total == 1
-                assert output.entries[0].id == 7
+                assert output.entries[0].id == (1 << 63) - 1
+                assert output.entries[0].hit_count == (1 << 53) + 1
                 assert len(requests) == 2
         finally:
             await worker.stop()

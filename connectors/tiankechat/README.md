@@ -17,3 +17,5 @@ The [Python package](python/README.md) includes a runnable
 the Go-recorded provider scenarios. Its Dex integration uses a synthetic provider.
 
 The [TypeScript package](typescript/) includes a [runnable Dex Flow](typescript/examples/basic/) and Go conformance replay. Live provider authorization remains unverified.
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) expose the paginated query and a runnable Dex Worker. All five languages preserve 64-bit entry identifiers and hit counts, and sign the same ordered pagination parameters.
