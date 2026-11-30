@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, StepRef, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetServiceUsageStep, type Connection, type GetServiceUsageInput, type ServiceUsage } from '@superdurable/connector-upyun';
+import { exactIntegerJSONCodec, newGetServiceUsageStep, type Connection, type GetServiceUsageInput, type ServiceUsage } from '@superdurable/connector-upyun';
 
 /** Static Dex Web connection for this example. */
 export const ConnectionName = 'upyun';
-const resultAttribute = new Attribute<ServiceUsage>('upyun-result', jsonCodec<ServiceUsage>());
+const resultAttribute = new Attribute<ServiceUsage>('upyun-result', exactIntegerJSONCodec<ServiceUsage>());
 
 /** Query Upyun through a typed connector Step. */
 export class UpyunInspectionFlow implements Flow<GetServiceUsageInput> {
@@ -34,6 +34,8 @@ export class UpyunInspectionFlow implements Flow<GetServiceUsageInput> {
 // dex:group group-id:result group-label:"Result"
 // dex:explanation text:"Persist the selected provider result and complete the Flow."
 class CompleteInspection implements Step<QueryResult<ServiceUsage>> {
+  /** Preserve full-width usage counts on the Step transition. */
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<ServiceUsage>>();
   /** Return the stable Step identity. */ getStepType(): string { return 'CompleteUpyun'; }
   /** Persist the Query result. */
   execute(context: Context, result: QueryResult<ServiceUsage>): StepDecision {

@@ -1,0 +1,42 @@
+{
+  "getServiceUsage": {
+    "branches": [
+      {
+        "description": "UPYUN returned the service usage in bytes.",
+        "id": "read",
+        "optional": false
+      },
+      {
+        "description": "UPYUN conclusively rejected the usage query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "UPYUN returned malformed or oversized usage text.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local bucket or operator credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "upyun",
+      "operationId": "getServiceUsage"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

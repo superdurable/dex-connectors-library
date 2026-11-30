@@ -111,16 +111,16 @@ class GetServiceUsageOperation:
             or not password
         ):
             return _branch("defect", FailureKind.AUTHENTICATION, "UPYUN credentials are invalid")
-        uri = "/" + self.client.bucket + "/?usage"
+        url = httpx.URL(self.client.base_url + "/" + self.client.bucket + "/?usage")
         date = format_datetime(self.client.now().astimezone(UTC), usegmt=True)
         key = hashlib.md5(password.encode()).hexdigest().encode()
         signature = base64.b64encode(
-            hmac.new(key, ("GET&" + uri + "&" + date).encode(), hashlib.sha1).digest()
+            hmac.new(key, b"GET&" + url.raw_path + b"&" + date.encode("ascii"), hashlib.sha1).digest()
         ).decode()
         try:
             request = self.client.http_client.build_request(
                 "GET",
-                self.client.base_url + uri,
+                url,
                 headers={"Date": date, "Authorization": "UPYUN " + operator + ":" + signature},
             )
             response, _ = await send_traced(self.client.http_client, request)
@@ -148,7 +148,14 @@ class GetServiceUsageOperation:
                     "providerRejected", FailureKind.PROVIDER_REJECTION, f"UPYUN rejected HTTP {status}"
                 )
             try:
-                amount = int(body.decode("utf-8").strip())
+                text = body.decode("utf-8")
+                match = re.fullmatch(r"[^\S\x1c-\x1f]*([+-]?[0-9]+)[^\S\x1c-\x1f]*", text)
+                if match is None:
+                    raise ValueError("invalid decimal byte count")
+                digits = match[1].lstrip("+-").lstrip("0") or "0"
+                if len(digits) > 19 or (match[1].startswith("-") and digits != "0"):
+                    raise ValueError("usage outside int64")
+                amount = int(digits)
                 if amount < 0 or amount > 2**63 - 1:
                     raise ValueError("usage outside int64")
             except (UnicodeDecodeError, ValueError):

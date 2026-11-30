@@ -11,17 +11,17 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { UpyunClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import { exactIntegerJSONCodec, newConnection, type Credentials } from '../../src/index.js';
 import { ConnectionName, UpyunInspectionFlow } from '../../examples/basic/flow.js';
 
-it('retries a provider 503 and persists the result through real Dex', async () => {
+it('preserves the signed int64 maximum through a real Dex retry and Step transition', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
   let attempts = 0;
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end('2048');
+    response.writeHead(200, { 'Content-Type': 'text/plain' }).end('9223372036854775807');
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -43,7 +43,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, {});
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ bytes: 2048 });
+    expect(JSON.stringify(result.singleOutput(exactIntegerJSONCodec()))).toBe('{"bytes":9223372036854775807}');
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();
