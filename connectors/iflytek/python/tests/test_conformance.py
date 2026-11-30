@@ -21,7 +21,7 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     iflytek,
     lambda http_client, recorder: iflytek.Client(
-        iflytek.Config(),
+        iflytek.Config(max_response_bytes=16 if "-oversized" in recorder.scenario["name"] else 131072),
         conformance.static_credentials(
             CONNECTION, iflytek.Credentials(sdk.SecretString("spark-test-password"))
         ),

@@ -3,8 +3,9 @@
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { completionResponse } from './completion-response.js';
 import { CreateChatCompletionDefinition } from './generated/definitions.js';
-import type { ChatCompletion, Config, CreateChatCompletionInput, Credentials } from './generated/models.js';
+import type { ChatCompletion, SignedInteger, Config, CreateChatCompletionInput, Credentials } from './generated/models.js';
 
 const supportedModels = new Set(['lite', 'generalv3', 'pro-128k', '4.0Ultra']);
 const emptyCompletion: ChatCompletion = { content: '', model: '', promptTokens: 0, completionTokens: 0, totalTokens: 0 };
@@ -59,7 +60,7 @@ export class CreateChatCompletionOperation implements Query<CreateChatCompletion
 
   /** Send and classify one Spark chat request. */
   async invoke(call: Call, input: CreateChatCompletionInput): Promise<QueryAttempt<ChatCompletion>> {
-    if (!input || typeof input.prompt !== 'string' || !input.prompt.trim() || Array.from(input.prompt).length > 2000) return branch('defect', 'VALIDATION', 'Spark prompt must contain 1 to 2000 UTF-8 characters');
+    if (!input || typeof input.prompt !== 'string' || /^\p{White_Space}*$/u.test(input.prompt) || /[\uD800-\uDFFF]/u.test(input.prompt) || Array.from(input.prompt).length > 2000) return branch('defect', 'VALIDATION', 'Spark prompt must contain 1 to 2000 UTF-8 characters');
     let credentials: Credentials;
     try { credentials = await this.client.credentials.resolve(call, call.context.cancellationSignal); }
     catch { return branch('defect', 'AUTHENTICATION', 'Spark APIPassword is unavailable or invalid'); }
@@ -70,23 +71,31 @@ export class CreateChatCompletionOperation implements Query<CreateChatCompletion
     try {
       response = await this.client.send({ url: `${this.client.baseUrl}/v1/chat/completions`, method: 'POST', headers: { Authorization: `Bearer ${password}`, 'Content-Type': 'application/json', Accept: 'application/json' }, body, timeoutMs: this.client.timeoutMs, maxResponseBytes: this.client.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal });
     } catch (error) {
-      if (error instanceof BodyTooLargeError && error.status === 200) return branch('invalidResponse', 'RESPONSE_TOO_LARGE', 'Spark response exceeded the configured limit');
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return classifyStatus(error.status, error.headers ?? {});
+      if (error instanceof BodyTooLargeError && error.status !== undefined) {
+        if (error.status === 408 || error.status === 429 || error.status >= 500) return classifyStatus(error.status, error.headers ?? {});
+        return branch('invalidResponse', 'RESPONSE_TOO_LARGE', 'Spark response exceeded the configured limit');
+      }
       return retry('TRANSPORT', 'Spark request failed');
     }
+    if (response.status === 408 || response.status === 429 || response.status >= 500) return classifyStatus(response.status, response.headers);
+    if (response.body.length > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE', 'Spark response exceeded the configured limit');
     if (response.status !== 200) return classifyStatus(response.status, response.headers);
     let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
+    try { document = completionResponse(response.body); }
     catch { return branch('invalidResponse', 'PROTOCOL', 'Spark returned invalid JSON'); }
-    if (!isRecord(document) || !Number.isSafeInteger(document.code)) return branch('invalidResponse', 'PROTOCOL', 'Spark omitted code');
-    const code = document.code as number;
+    if (!isRecord(document) || document.code == null) return branch('invalidResponse', 'PROTOCOL', 'Spark omitted code');
+    const code = document.code as SignedInteger;
     if (code === 10007 || code === 11202 || code === 11203) return retry('RATE_LIMIT', `Spark rate limited generation (${code})`, retryAfter(response.headers));
-    if (code !== 0) return branch('providerRejected', 'PROVIDER_REJECTION', `Spark rejected generation (${code})`);
+    if (code !== 0) return branch('providerRejected', 'PROVIDER_REJECTION', `Spark rejected generation (${typeof code === 'number' ? code : code.rawJSON})`);
     if (!Array.isArray(document.choices) || document.choices.length !== 1 || !isRecord(document.choices[0]) || !isRecord(document.choices[0].message)) return branch('invalidResponse', 'PROTOCOL', 'Spark returned invalid assistant content');
     const message = document.choices[0].message;
     if (message.role !== 'assistant' || typeof message.content !== 'string' || !message.content || new TextEncoder().encode(message.content).length > 65_536) return branch('invalidResponse', 'PROTOCOL', 'Spark returned invalid assistant content');
-    if (!isRecord(document.usage) || ![document.usage.prompt_tokens, document.usage.completion_tokens, document.usage.total_tokens].every(value => Number.isSafeInteger(value) && (value as number) >= 0)) return branch('invalidResponse', 'PROTOCOL', 'Spark returned invalid token usage');
-    return newQueryBranch('completed', { content: message.content, model: this.client.model, promptTokens: document.usage.prompt_tokens as number, completionTokens: document.usage.completion_tokens as number, totalTokens: document.usage.total_tokens as number });
+    if (!isRecord(document.usage)) return branch('invalidResponse', 'PROTOCOL', 'Spark returned invalid token usage');
+    const promptTokens = (document.usage.prompt_tokens ?? 0) as SignedInteger;
+    const completionTokens = (document.usage.completion_tokens ?? 0) as SignedInteger;
+    const totalTokens = (document.usage.total_tokens ?? 0) as SignedInteger;
+    if ([promptTokens, completionTokens, totalTokens].some(token => typeof token === 'number' ? token < 0 : token.rawJSON.startsWith('-'))) return branch('invalidResponse', 'PROTOCOL', 'Spark returned invalid token usage');
+    return newQueryBranch('completed', { content: message.content, model: this.client.model, promptTokens, completionTokens, totalTokens });
   }
 }
 

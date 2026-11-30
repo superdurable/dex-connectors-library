@@ -26,6 +26,7 @@ from dex_connectors.sdk.providerhttp import (
     send_traced,
 )
 
+from ._completion_response import decode_completion_response
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import CREATE_CHAT_COMPLETION_DEFINITION
@@ -108,7 +109,7 @@ class CreateChatCompletionOperation:
             return _branch(
                 "defect", FailureKind.VALIDATION, "Spark prompt must contain 1 to 2000 UTF-8 characters"
             )
-        if not input.prompt.strip() or len(input.prompt) > 2000:
+        if not any(not character.isspace() or "\x1c" <= character <= "\x1f" for character in input.prompt) or len(input.prompt) > 2000:
             return _branch(
                 "defect", FailureKind.VALIDATION, "Spark prompt must contain 1 to 2000 UTF-8 characters"
             )
@@ -171,7 +172,7 @@ class CreateChatCompletionOperation:
 
 def _decode_completion(body: bytes, model: str, delay: float) -> QueryAttempt[ChatCompletion]:
     try:
-        document: Any = json.loads(body.decode("utf-8"))
+        document: Any = decode_completion_response(body)
     except (ValueError, UnicodeDecodeError):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "Spark returned invalid JSON")
     if not isinstance(document, dict) or type(document.get("code")) is not int:
@@ -198,7 +199,7 @@ def _decode_completion(body: bytes, model: str, delay: float) -> QueryAttempt[Ch
         return _branch("invalidResponse", FailureKind.PROTOCOL, "Spark returned invalid assistant content")
     if not isinstance(usage, dict):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "Spark returned invalid token usage")
-    tokens = (usage.get("prompt_tokens"), usage.get("completion_tokens"), usage.get("total_tokens"))
+    tokens = (usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0), usage.get("total_tokens", 0))
     if any(type(value) is not int or value < 0 for value in tokens):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "Spark returned invalid token usage")
     return QueryAttempt.branch_result(

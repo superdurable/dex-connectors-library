@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { newProjectConnection } from '@superdurable/connector-iflytek';
 import { ConnectionName, ChatCompletionFlow } from './flow.js';
 
 /** Run the iFLYTEK Spark chat Flow with the static project connection. */

@@ -17,12 +17,11 @@ from dex_connectors.iflytek import (
     ChatCompletion,
     Client,
     Config,
-    CreateChatCompletionInput,
     Credentials,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, ChatCompletionFlow
+from .flow import CONNECTION_NAME, ChatCompletionFlow, SparkRequest
 
 
 @pytest.mark.asyncio
@@ -58,7 +57,7 @@ async def test_chat_completion_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"iflytek-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, CreateChatCompletionInput(prompt="你好"))
+                await client.start_flow(flow, flow_id, SparkRequest(prompt="你好"))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(ChatCompletion)

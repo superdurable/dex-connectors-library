@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { CreateChatCompletionInput, ChatCompletion } from './models.js';
-import { CreateChatCompletionInputSchema, ChatCompletionSchema } from './models.js';
+import { parseExactIntegerJSON, CreateChatCompletionInputSchema, ChatCompletionSchema } from './models.js';
 import { ProviderID, CreateChatCompletionDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -34,7 +34,7 @@ export function createChatCompletionDefect(value: ChatCompletion, failure?: Fail
 export function createChatCompletionRetry(failure: Failure, retryAfterMs = 0): Case<ChatCompletion> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario completedDefault for createChatCompletion. */
 export function createChatCompletionCompletedDefault(): Case<ChatCompletion> {
-  const value = ChatCompletionSchema.parse({"completionTokens":3,"content":"你好！","model":"lite","promptTokens":4,"totalTokens":7});
+  const value = ChatCompletionSchema.parse(parseExactIntegerJSON("{\"completionTokens\":3,\"content\":\"你好！\",\"model\":\"lite\",\"promptTokens\":4,\"totalTokens\":7}"));
   return branchCase("completed", value);
 }
 /** Default createChatCompletion scenario. */

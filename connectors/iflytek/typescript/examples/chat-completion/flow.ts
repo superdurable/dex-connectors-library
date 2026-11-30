@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, StepRef, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newCreateChatCompletionStep, type Connection, type CreateChatCompletionInput, type ChatCompletion } from '../../src/index.js';
+import { exactIntegerJSONCodec, newCreateChatCompletionStep, type Connection, type CreateChatCompletionInput, type ChatCompletion } from '@superdurable/connector-iflytek';
 
 /** Static Dex Web connection for the IFLYTEK example. */
 export const ConnectionName = 'iflytek';
-const completionResult = new Attribute<ChatCompletion>('iflytek-chat-completion-result', jsonCodec<ChatCompletion>());
+const completionResult = new Attribute<ChatCompletion>('iflytek-chat-completion-result', exactIntegerJSONCodec<ChatCompletion>());
 
 /** Generate a bounded Spark answer for one prompt. */
 export class ChatCompletionFlow implements Flow<CreateChatCompletionInput> {
@@ -29,9 +29,10 @@ export class ChatCompletionFlow implements Flow<CreateChatCompletionInput> {
   /** Register the durable answer. */ getPersistenceSchema(): PersistenceSchema { return { attributes: [completionResult] }; }
 }
 
-// dex:group group-id:iflytek group-label:"IFLYTEK"
+// dex:group group-id:iflytek group-label:"iFLYTEK Spark"
 // dex:explanation text:"Persist the assistant answer and complete the Flow."
 class CompleteChatCompletion implements Step<QueryResult<ChatCompletion>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<ChatCompletion>>();
   getStepType(): string { return 'CompleteIFLYTEKChat'; }
   execute(context: Context, result: QueryResult<ChatCompletion>): StepDecision { completionResult.set(context, result.value); return gracefulComplete(result.value); }
 }

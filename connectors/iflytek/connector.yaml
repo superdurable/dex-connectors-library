@@ -9,8 +9,10 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [createChatCompletion], triggers: []}
-    typescript: {version: v0.1.0, operations: [createChatCompletion], triggers: []}
+    java: {version: v0.1.0, operations: [createChatCompletion], triggers: []}
+    rust: {version: v0.1.0, operations: [createChatCompletion], triggers: []}
+    python: {version: v0.1.1, operations: [createChatCompletion], triggers: []}
+    typescript: {version: v0.2.0, exactIntegerModels: [ChatCompletion], operations: [createChatCompletion], triggers: []}
   provider: iflytek
   codegen:
     go:
