@@ -1,0 +1,42 @@
+{
+  "listUsers": {
+    "branches": [
+      {
+        "description": "IAM returned one user page, which may be empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "IAM rejected the access key, permissions, or request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "IAM returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection configuration is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "kingsoftcloud",
+      "operationId": "listUsers"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

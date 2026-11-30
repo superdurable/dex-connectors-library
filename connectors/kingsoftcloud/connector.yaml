@@ -9,6 +9,8 @@ metadata:
   version: v0.1.0
 spec:
   languages:
+    java: {version: v0.1.0, package: io.superdurable:dex-connector-kingsoftcloud, operations: [listUsers], triggers: []}
+    rust: {version: v0.1.0, package: dex-connector-kingsoftcloud, operations: [listUsers], triggers: []}
     python: {version: v0.1.0, operations: [listUsers], triggers: []}
     typescript: {version: v0.1.0, package: "@superdurable/connector-kingsoftcloud", operations: [listUsers], triggers: []}
 
