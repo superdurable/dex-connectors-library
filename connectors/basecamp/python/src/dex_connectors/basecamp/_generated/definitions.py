@@ -9,6 +9,7 @@ from dex_connectors.sdk import (
     MutationDefinition,
     OperationRef,
     QueryDefinition,
+    RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
     default_connector_step_execute_retry_policy,
@@ -51,10 +52,18 @@ GRANT_PROJECT_ACCESS_OPERATION_ID = "grantProjectAccess"
 REVOKE_PROJECT_ACCESS_OPERATION_ID = "revokeProjectAccess"
 UPDATE_TODO_OPERATION_ID = "updateTodo"
 UPDATE_SCHEDULE_ENTRY_OPERATION_ID = "updateScheduleEntry"
+CREATE_PROJECT_OPERATION_ID = "createProject"
+CREATE_TODO_LIST_OPERATION_ID = "createTodoList"
+CREATE_TODO_OPERATION_ID = "createTodo"
+CREATE_MESSAGE_OPERATION_ID = "createMessage"
+CREATE_SCHEDULE_ENTRY_OPERATION_ID = "createScheduleEntry"
+ENROLL_PERSON_OPERATION_ID = "enrollPerson"
 ACTIVE = "active"
 ARCHIVED = "archived"
 COMPLETED = "completed"
+CREATED = "created"
 DEFECT = "defect"
+ENROLLED = "enrolled"
 FOUND = "found"
 GRANTED = "granted"
 INVALID_RESPONSE = "invalidResponse"
@@ -66,6 +75,7 @@ PUBLISHED = "published"
 REPOSITIONED = "repositioned"
 REVOKED = "revoked"
 TRASHED = "trashed"
+UNCERTAIN = "uncertain"
 UNPINNED = "unpinned"
 UPDATED = "updated"
 
@@ -298,6 +308,7 @@ ARCHIVE_PROJECT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UNARCHIVE_PROJECT_DEFINITION = MutationDefinition(
@@ -313,6 +324,7 @@ UNARCHIVE_PROJECT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 TRASH_PROJECT_DEFINITION = MutationDefinition(
@@ -328,6 +340,7 @@ TRASH_PROJECT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 PIN_MESSAGE_DEFINITION = MutationDefinition(
@@ -343,6 +356,7 @@ PIN_MESSAGE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UNPIN_MESSAGE_DEFINITION = MutationDefinition(
@@ -358,6 +372,7 @@ UNPIN_MESSAGE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 TRASH_MESSAGE_DEFINITION = MutationDefinition(
@@ -373,6 +388,7 @@ TRASH_MESSAGE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 COMPLETE_TODO_DEFINITION = MutationDefinition(
@@ -388,6 +404,7 @@ COMPLETE_TODO_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UNCOMPLETE_TODO_DEFINITION = MutationDefinition(
@@ -403,6 +420,7 @@ UNCOMPLETE_TODO_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 TRASH_TODO_DEFINITION = MutationDefinition(
@@ -418,6 +436,7 @@ TRASH_TODO_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 TRASH_TODO_LIST_DEFINITION = MutationDefinition(
@@ -433,6 +452,7 @@ TRASH_TODO_LIST_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 TRASH_SCHEDULE_ENTRY_DEFINITION = MutationDefinition(
@@ -448,6 +468,7 @@ TRASH_SCHEDULE_ENTRY_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 REPOSITION_TODO_DEFINITION = MutationDefinition(
@@ -463,6 +484,7 @@ REPOSITION_TODO_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 REPOSITION_TODO_LIST_DEFINITION = MutationDefinition(
@@ -478,6 +500,7 @@ REPOSITION_TODO_LIST_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_PROJECT_DEFINITION = MutationDefinition(
@@ -494,6 +517,7 @@ UPDATE_PROJECT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_TODO_LIST_DEFINITION = MutationDefinition(
@@ -510,6 +534,7 @@ UPDATE_TODO_LIST_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_MESSAGE_DEFINITION = MutationDefinition(
@@ -526,6 +551,7 @@ UPDATE_MESSAGE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 PUBLISH_MESSAGE_DEFINITION = MutationDefinition(
@@ -542,6 +568,7 @@ PUBLISH_MESSAGE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 GRANT_PROJECT_ACCESS_DEFINITION = MutationDefinition(
@@ -557,6 +584,7 @@ GRANT_PROJECT_ACCESS_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 REVOKE_PROJECT_ACCESS_DEFINITION = MutationDefinition(
@@ -572,6 +600,7 @@ REVOKE_PROJECT_ACCESS_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_TODO_DEFINITION = MutationDefinition(
@@ -588,6 +617,7 @@ UPDATE_TODO_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_SCHEDULE_ENTRY_DEFINITION = MutationDefinition(
@@ -604,4 +634,107 @@ UPDATE_SCHEDULE_ENTRY_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Basecamp created the project.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp conclusively rejected creation.", True),
+        BranchDefinition(DEFECT, "Project input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "The outcome cannot be confirmed after the send cap.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_TODO_LIST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TODO_LIST_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Basecamp returned the requested result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Creation cannot be confirmed after the send cap.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_TODO_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TODO_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Basecamp applied the request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected creation.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Creation cannot be confirmed after the send cap.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_MESSAGE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_MESSAGE_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Basecamp returned the requested result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Creation cannot be confirmed after the send cap.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_SCHEDULE_ENTRY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_SCHEDULE_ENTRY_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Basecamp returned the requested result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Creation cannot be confirmed after the send cap.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+ENROLL_PERSON_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, ENROLL_PERSON_OPERATION_ID),
+    (
+        BranchDefinition(ENROLLED, "Basecamp returned the requested result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Enrollment cannot be confirmed after the send cap.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )

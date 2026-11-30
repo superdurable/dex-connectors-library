@@ -31,6 +31,7 @@ _FIELDS = {
     "identity": {"id": "int"},
     "message": {"id": "int", "title": "str", "content": "str", "status": "str"},
     "todoList": {"id": "int", "title": "str", "description": "str"},
+    "enrollment": {"id": "int", "name": "str", "email_address": "str", "status": "str"},
     "person": {"id": "int", "name": "str", "email_address": "str"},
     "scheduleEntry": {
         "id": "int",

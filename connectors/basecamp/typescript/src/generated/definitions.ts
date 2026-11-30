@@ -9,6 +9,37 @@ export const ConnectorID = "basecamp";
 /** Provider identity for named connections. */
 export const ProviderID = "basecamp";
 
+/** Branch IDs for createProject. */
+export const CreateProjectBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp created the project. */
+export const CreateProjectBranchCreated = CreateProjectBranch.Created;
+/** Basecamp conclusively rejected creation. */
+export const CreateProjectBranchProviderRejected = CreateProjectBranch.ProviderRejected;
+/** Project input or credentials are invalid. */
+export const CreateProjectBranchDefect = CreateProjectBranch.Defect;
+/** The outcome cannot be confirmed after the send cap. */
+export const CreateProjectBranchUncertain = CreateProjectBranch.Uncertain;
+/** Manifest definition for createProject. */
+export const CreateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProject" },
+  branches: [
+    { id: "created", description: "Basecamp created the project." },
+    { id: "providerRejected", description: "Basecamp conclusively rejected creation.", optional: true },
+    { id: "defect", description: "Project input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProject. */
+export const CreateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateProject. */
 export const UpdateProjectBranch = {
   Updated: "updated",
@@ -38,6 +69,7 @@ export const UpdateProjectDefinition: MutationDefinition = {
     { id: "defect", description: "Project input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateProject. */
 export const UpdateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -67,6 +99,7 @@ export const ArchiveProjectDefinition: MutationDefinition = {
     { id: "defect", description: "IDs or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for archiveProject. */
 export const ArchiveProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -96,6 +129,7 @@ export const UnarchiveProjectDefinition: MutationDefinition = {
     { id: "defect", description: "IDs or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for unarchiveProject. */
 export const UnarchiveProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -125,6 +159,7 @@ export const TrashProjectDefinition: MutationDefinition = {
     { id: "defect", description: "IDs or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for trashProject. */
 export const TrashProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -253,6 +288,37 @@ export const GetScheduleEntryDefinition: QueryDefinition = {
 /** Manifest metadata for getScheduleEntry. */
 export const GetScheduleEntryMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createScheduleEntry. */
+export const CreateScheduleEntryBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp returned the requested result. */
+export const CreateScheduleEntryBranchCreated = CreateScheduleEntryBranch.Created;
+/** Basecamp rejected the request. */
+export const CreateScheduleEntryBranchProviderRejected = CreateScheduleEntryBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateScheduleEntryBranchDefect = CreateScheduleEntryBranch.Defect;
+/** Creation cannot be confirmed after the send cap. */
+export const CreateScheduleEntryBranchUncertain = CreateScheduleEntryBranch.Uncertain;
+/** Manifest definition for createScheduleEntry. */
+export const CreateScheduleEntryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createScheduleEntry" },
+  branches: [
+    { id: "created", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Creation cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createScheduleEntry. */
+export const CreateScheduleEntryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateScheduleEntry. */
 export const UpdateScheduleEntryBranch = {
   Updated: "updated",
@@ -282,6 +348,7 @@ export const UpdateScheduleEntryDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateScheduleEntry. */
 export const UpdateScheduleEntryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -311,6 +378,7 @@ export const TrashScheduleEntryDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for trashScheduleEntry. */
 export const TrashScheduleEntryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -377,6 +445,37 @@ export const GetMessageDefinition: QueryDefinition = {
 /** Manifest metadata for getMessage. */
 export const GetMessageMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createMessage. */
+export const CreateMessageBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp returned the requested result. */
+export const CreateMessageBranchCreated = CreateMessageBranch.Created;
+/** Basecamp rejected the request. */
+export const CreateMessageBranchProviderRejected = CreateMessageBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateMessageBranchDefect = CreateMessageBranch.Defect;
+/** Creation cannot be confirmed after the send cap. */
+export const CreateMessageBranchUncertain = CreateMessageBranch.Uncertain;
+/** Manifest definition for createMessage. */
+export const CreateMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createMessage" },
+  branches: [
+    { id: "created", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Creation cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createMessage. */
+export const CreateMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateMessage. */
 export const UpdateMessageBranch = {
   Updated: "updated",
@@ -406,6 +505,7 @@ export const UpdateMessageDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateMessage. */
 export const UpdateMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -439,6 +539,7 @@ export const PublishMessageDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for publishMessage. */
 export const PublishMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -468,6 +569,7 @@ export const PinMessageDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for pinMessage. */
 export const PinMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -497,6 +599,7 @@ export const UnpinMessageDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for unpinMessage. */
 export const UnpinMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -526,6 +629,7 @@ export const TrashMessageDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for trashMessage. */
 export const TrashMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -646,6 +750,7 @@ export const GrantProjectAccessDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for grantProjectAccess. */
 export const GrantProjectAccessMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -675,9 +780,41 @@ export const RevokeProjectAccessDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for revokeProjectAccess. */
 export const RevokeProjectAccessMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for enrollPerson. */
+export const EnrollPersonBranch = {
+  Enrolled: "enrolled",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp returned the requested result. */
+export const EnrollPersonBranchEnrolled = EnrollPersonBranch.Enrolled;
+/** Basecamp rejected the request. */
+export const EnrollPersonBranchProviderRejected = EnrollPersonBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const EnrollPersonBranchDefect = EnrollPersonBranch.Defect;
+/** Enrollment cannot be confirmed after the send cap. */
+export const EnrollPersonBranchUncertain = EnrollPersonBranch.Uncertain;
+/** Manifest definition for enrollPerson. */
+export const EnrollPersonDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "enrollPerson" },
+  branches: [
+    { id: "enrolled", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Enrollment cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for enrollPerson. */
+export const EnrollPersonMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listTodoLists. */
 export const ListTodoListsBranch = {
@@ -741,6 +878,37 @@ export const GetTodoListDefinition: QueryDefinition = {
 /** Manifest metadata for getTodoList. */
 export const GetTodoListMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createTodoList. */
+export const CreateTodoListBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp returned the requested result. */
+export const CreateTodoListBranchCreated = CreateTodoListBranch.Created;
+/** Basecamp rejected the request. */
+export const CreateTodoListBranchProviderRejected = CreateTodoListBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateTodoListBranchDefect = CreateTodoListBranch.Defect;
+/** Creation cannot be confirmed after the send cap. */
+export const CreateTodoListBranchUncertain = CreateTodoListBranch.Uncertain;
+/** Manifest definition for createTodoList. */
+export const CreateTodoListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTodoList" },
+  branches: [
+    { id: "created", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Creation cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTodoList. */
+export const CreateTodoListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateTodoList. */
 export const UpdateTodoListBranch = {
   Updated: "updated",
@@ -770,6 +938,7 @@ export const UpdateTodoListDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateTodoList. */
 export const UpdateTodoListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -799,6 +968,7 @@ export const RepositionTodoListDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for repositionTodoList. */
 export const RepositionTodoListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -828,9 +998,41 @@ export const TrashTodoListDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for trashTodoList. */
 export const TrashTodoListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createTodo. */
+export const CreateTodoBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp applied the request. */
+export const CreateTodoBranchCreated = CreateTodoBranch.Created;
+/** Basecamp rejected creation. */
+export const CreateTodoBranchProviderRejected = CreateTodoBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateTodoBranchDefect = CreateTodoBranch.Defect;
+/** Creation cannot be confirmed after the send cap. */
+export const CreateTodoBranchUncertain = CreateTodoBranch.Uncertain;
+/** Manifest definition for createTodo. */
+export const CreateTodoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTodo" },
+  branches: [
+    { id: "created", description: "Basecamp applied the request." },
+    { id: "providerRejected", description: "Basecamp rejected creation.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Creation cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTodo. */
+export const CreateTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for updateTodo. */
 export const UpdateTodoBranch = {
@@ -861,6 +1063,7 @@ export const UpdateTodoDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateTodo. */
 export const UpdateTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -890,6 +1093,7 @@ export const CompleteTodoDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for completeTodo. */
 export const CompleteTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -919,6 +1123,7 @@ export const UncompleteTodoDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for uncompleteTodo. */
 export const UncompleteTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -948,6 +1153,7 @@ export const TrashTodoDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for trashTodo. */
 export const TrashTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -977,6 +1183,7 @@ export const RepositionTodoDefinition: MutationDefinition = {
     { id: "defect", description: "Input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for repositionTodo. */
 export const RepositionTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

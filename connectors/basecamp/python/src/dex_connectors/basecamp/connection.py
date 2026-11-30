@@ -62,6 +62,12 @@ class Connection:
         list_schedule_entries: Query[models.ListScheduleEntriesInput, models.ScheduleEntriesPage]
         | None = None,
         get_schedule_entry: Query[models.GetScheduleEntryInput, models.ScheduleEntry] | None = None,
+        create_project: Mutation[models.CreateProjectInput, models.Project] | None = None,
+        create_todo_list: Mutation[models.CreateTodoListInput, models.TodoList] | None = None,
+        create_todo: Mutation[models.CreateTodoInput, models.Todo] | None = None,
+        create_message: Mutation[models.CreateMessageInput, models.Message] | None = None,
+        create_schedule_entry: Mutation[models.CreateScheduleEntryInput, models.ScheduleEntry] | None = None,
+        enroll_person: Mutation[models.EnrollPersonInput, models.EnrollmentResult] | None = None,
         update_todo: Mutation[models.UpdateTodoInput, models.Todo] | None = None,
         update_schedule_entry: Mutation[models.UpdateScheduleEntryInput, models.ScheduleEntry] | None = None,
         update_project: Mutation[models.UpdateProjectInput, models.Project] | None = None,
@@ -113,6 +119,14 @@ class Connection:
             list_schedule_entries, definitions.LIST_SCHEDULE_ENTRIES_DEFINITION
         )
         self._get_schedule_entry = _check_query(get_schedule_entry, definitions.GET_SCHEDULE_ENTRY_DEFINITION)
+        self._create_project = _check_mutation(create_project, definitions.CREATE_PROJECT_DEFINITION)
+        self._create_todo_list = _check_mutation(create_todo_list, definitions.CREATE_TODO_LIST_DEFINITION)
+        self._create_todo = _check_mutation(create_todo, definitions.CREATE_TODO_DEFINITION)
+        self._create_message = _check_mutation(create_message, definitions.CREATE_MESSAGE_DEFINITION)
+        self._create_schedule_entry = _check_mutation(
+            create_schedule_entry, definitions.CREATE_SCHEDULE_ENTRY_DEFINITION
+        )
+        self._enroll_person = _check_mutation(enroll_person, definitions.ENROLL_PERSON_DEFINITION)
         self._update_todo = _check_mutation(update_todo, definitions.UPDATE_TODO_DEFINITION)
         self._update_schedule_entry = _check_mutation(
             update_schedule_entry, definitions.UPDATE_SCHEDULE_ENTRY_DEFINITION
@@ -333,6 +347,42 @@ class Connection:
             raise ValueError("Basecamp updateScheduleEntry is not bound to this connection")
         return self._update_schedule_entry
 
+    def create_project(self) -> Mutation[models.CreateProjectInput, models.Project]:
+        """Return the bound createProject Mutation, raising ValueError when omitted."""
+        if self._create_project is None:
+            raise ValueError("Basecamp createProject is not bound to this connection")
+        return self._create_project
+
+    def create_todo_list(self) -> Mutation[models.CreateTodoListInput, models.TodoList]:
+        """Return the bound createTodoList Mutation, raising ValueError when omitted."""
+        if self._create_todo_list is None:
+            raise ValueError("Basecamp createTodoList is not bound to this connection")
+        return self._create_todo_list
+
+    def create_todo(self) -> Mutation[models.CreateTodoInput, models.Todo]:
+        """Return the bound createTodo Mutation, raising ValueError when omitted."""
+        if self._create_todo is None:
+            raise ValueError("Basecamp createTodo is not bound to this connection")
+        return self._create_todo
+
+    def create_message(self) -> Mutation[models.CreateMessageInput, models.Message]:
+        """Return the bound createMessage Mutation, raising ValueError when omitted."""
+        if self._create_message is None:
+            raise ValueError("Basecamp createMessage is not bound to this connection")
+        return self._create_message
+
+    def create_schedule_entry(self) -> Mutation[models.CreateScheduleEntryInput, models.ScheduleEntry]:
+        """Return the bound createScheduleEntry Mutation, raising ValueError when omitted."""
+        if self._create_schedule_entry is None:
+            raise ValueError("Basecamp createScheduleEntry is not bound to this connection")
+        return self._create_schedule_entry
+
+    def enroll_person(self) -> Mutation[models.EnrollPersonInput, models.EnrollmentResult]:
+        """Return the bound enrollPerson Mutation, raising ValueError when omitted."""
+        if self._enroll_person is None:
+            raise ValueError("Basecamp enrollPerson is not bound to this connection")
+        return self._enroll_person
+
     async def aclose(self) -> None:
         """Close the owned provider client after the Worker stops."""
         if self._client is not None:
@@ -366,6 +416,12 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         get_message=client.get_message(),
         list_schedule_entries=client.list_schedule_entries(),
         get_schedule_entry=client.get_schedule_entry(),
+        create_project=client.create_project(),
+        create_todo_list=client.create_todo_list(),
+        create_todo=client.create_todo(),
+        create_message=client.create_message(),
+        create_schedule_entry=client.create_schedule_entry(),
+        enroll_person=client.enroll_person(),
         update_todo=client.update_todo(),
         update_schedule_entry=client.update_schedule_entry(),
         update_project=client.update_project(),
@@ -407,6 +463,12 @@ def new_connection_with_operations(
     get_message: Query[models.GetMessageInput, models.Message] | None = None,
     list_schedule_entries: Query[models.ListScheduleEntriesInput, models.ScheduleEntriesPage] | None = None,
     get_schedule_entry: Query[models.GetScheduleEntryInput, models.ScheduleEntry] | None = None,
+    create_project: Mutation[models.CreateProjectInput, models.Project] | None = None,
+    create_todo_list: Mutation[models.CreateTodoListInput, models.TodoList] | None = None,
+    create_todo: Mutation[models.CreateTodoInput, models.Todo] | None = None,
+    create_message: Mutation[models.CreateMessageInput, models.Message] | None = None,
+    create_schedule_entry: Mutation[models.CreateScheduleEntryInput, models.ScheduleEntry] | None = None,
+    enroll_person: Mutation[models.EnrollPersonInput, models.EnrollmentResult] | None = None,
     update_todo: Mutation[models.UpdateTodoInput, models.Todo] | None = None,
     update_schedule_entry: Mutation[models.UpdateScheduleEntryInput, models.ScheduleEntry] | None = None,
     update_project: Mutation[models.UpdateProjectInput, models.Project] | None = None,
@@ -449,6 +511,12 @@ def new_connection_with_operations(
         get_message=get_message,
         list_schedule_entries=list_schedule_entries,
         get_schedule_entry=get_schedule_entry,
+        create_project=create_project,
+        create_todo_list=create_todo_list,
+        create_todo=create_todo,
+        create_message=create_message,
+        create_schedule_entry=create_schedule_entry,
+        enroll_person=enroll_person,
         update_todo=update_todo,
         update_schedule_entry=update_schedule_entry,
         update_project=update_project,

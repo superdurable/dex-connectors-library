@@ -639,3 +639,145 @@ class UpdateScheduleEntryInput:
 UpdateScheduleEntryInput.__annotations__['participant_ids'] = tuple[str, ...] | None
 UpdateScheduleEntryInput.__dataclass_fields__['participant_ids'].type = tuple[str, ...] | None
 setattr(UpdateScheduleEntryInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# CreateProjectInput supplies the account, project name, and description.
+@dataclass(frozen=True, slots=True)
+class CreateProjectInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # Name is the non-blank project name.
+    name: str = ''
+    # Description is optional project context.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateProjectInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# CreateTodoListInput supplies a to-do set and initial title.
+@dataclass(frozen=True, slots=True)
+class CreateTodoListInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # TodoSetID comes from getProject.
+    todo_set_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoSetId'})
+    # Name is the non-blank list title.
+    name: str = ''
+    # Description is optional rich text.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateTodoListInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# CreateTodoInput supplies a to-do list and its initial fields.
+@dataclass(frozen=True, slots=True)
+class CreateTodoInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # TodoListID comes from the project's to-do set.
+    todo_list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoListId'})
+    # Content is a non-blank to-do title.
+    content: str = ''
+    # Description is optional rich text.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # DueOn is an optional YYYY-MM-DD due date.
+    due_on: str = _dataclass_field(default='', metadata={'dex_json_name': 'dueOn', 'dex_json_omit_default': True})
+    # StartsOn is an optional YYYY-MM-DD start date.
+    starts_on: str = _dataclass_field(default='', metadata={'dex_json_name': 'startsOn', 'dex_json_omit_default': True})
+    # AssigneeIDs are Basecamp person IDs.
+    assignee_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'assigneeIds', 'dex_json_omit_default': True})
+    # CompletionSubscriberIDs are people notified on completion.
+    completion_subscriber_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'completionSubscriberIds', 'dex_json_omit_default': True})
+
+
+setattr(CreateTodoInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# CreateMessageInput supplies a message board and initial content.
+@dataclass(frozen=True, slots=True)
+class CreateMessageInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # MessageBoardID comes from getProject.
+    message_board_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageBoardId'})
+    # Subject is a non-blank title.
+    subject: str = ''
+    # Content is optional rich text.
+    content: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Publish posts immediately when true; false saves a draft without notifying.
+    publish: bool = _dataclass_field(default=False, metadata={'dex_json_omit_default': True})
+    # SubscriberIDs are notified on publication; nil uses Basecamp's all-project default.
+    subscriber_ids: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'subscriberIds', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        if self.subscriber_ids is not None:
+            object.__setattr__(self, 'subscriber_ids', _replace_nil_slices(self.subscriber_ids, 1))
+
+
+CreateMessageInput.__annotations__['subscriber_ids'] = tuple[str, ...] | None
+CreateMessageInput.__dataclass_fields__['subscriber_ids'].type = tuple[str, ...] | None
+setattr(CreateMessageInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# CreateScheduleEntryInput supplies a calendar and interval.
+@dataclass(frozen=True, slots=True)
+class CreateScheduleEntryInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # ScheduleID comes from getProject.
+    schedule_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'scheduleId'})
+    # Summary is the non-blank entry title.
+    summary: str = ''
+    # Description is optional rich text.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # StartsAt is RFC3339, or YYYY-MM-DD when AllDay is true.
+    starts_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'startsAt'})
+    # EndsAt is RFC3339, or YYYY-MM-DD when AllDay is true.
+    ends_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'endsAt'})
+    # AllDay treats StartsAt and EndsAt as calendar dates.
+    all_day: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'allDay', 'dex_json_omit_default': True})
+    # Draft creates without publishing when true.
+    draft: bool = _dataclass_field(default=False, metadata={'dex_json_omit_default': True})
+    # ParticipantIDs are Basecamp person IDs.
+    participant_ids: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'participantIds', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        if self.participant_ids is not None:
+            object.__setattr__(self, 'participant_ids', _replace_nil_slices(self.participant_ids, 1))
+
+
+CreateScheduleEntryInput.__annotations__['participant_ids'] = tuple[str, ...] | None
+CreateScheduleEntryInput.__dataclass_fields__['participant_ids'].type = tuple[str, ...] | None
+setattr(CreateScheduleEntryInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# EnrollPersonInput invites or re-enrolls a person by email.
+@dataclass(frozen=True, slots=True)
+class EnrollPersonInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # Name is the person's non-blank display name.
+    name: str = ''
+    # EmailAddress is a deliverable email address; it is not a credential.
+    email_address: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailAddress'})
+    # ProjectIDs optionally grant visible projects during enrollment.
+    project_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'projectIds', 'dex_json_omit_default': True})
+    # Notify controls invitation email; nil uses Basecamp's true default.
+    notify: bool | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(EnrollPersonInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# EnrollmentResult identifies the enrolled person and provider disposition.
+@dataclass(frozen=True, slots=True)
+class EnrollmentResult:
+    # Person is the enrolled or existing account person.
+    person: Person = _dataclass_field(default_factory=Person)
+    # Status is created or existing.
+    status: str = ''
+
+
+setattr(EnrollmentResult, '__module__', 'dex_connectors.basecamp.models')

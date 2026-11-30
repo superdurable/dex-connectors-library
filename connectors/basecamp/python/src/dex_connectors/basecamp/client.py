@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
@@ -277,6 +277,42 @@ class Client:
 
         return resource_changes.update_schedule_entry(self)
 
+    def create_project(self) -> Mutation[models.CreateProjectInput, models.Project]:
+        """Bind the createProject account Mutation."""
+        from . import creations
+
+        return creations.create_project(self)
+
+    def create_todo_list(self) -> Mutation[models.CreateTodoListInput, models.TodoList]:
+        """Bind the createTodoList account Mutation."""
+        from . import creations
+
+        return creations.create_todo_list(self)
+
+    def create_todo(self) -> Mutation[models.CreateTodoInput, models.Todo]:
+        """Bind the createTodo account Mutation."""
+        from . import creations
+
+        return creations.create_todo(self)
+
+    def create_message(self) -> Mutation[models.CreateMessageInput, models.Message]:
+        """Bind the createMessage account Mutation."""
+        from . import creations
+
+        return creations.create_message(self)
+
+    def create_schedule_entry(self) -> Mutation[models.CreateScheduleEntryInput, models.ScheduleEntry]:
+        """Bind the createScheduleEntry account Mutation."""
+        from . import creations
+
+        return creations.create_schedule_entry(self)
+
+    def enroll_person(self) -> Mutation[models.EnrollPersonInput, models.EnrollmentResult]:
+        """Bind the enrollPerson account Mutation."""
+        from . import creations
+
+        return creations.enroll_person(self)
+
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""
         await self.http_client.aclose()
@@ -302,7 +338,12 @@ class Client:
         return await self._send_request(call, method, self.api_base_url + path, body)
 
     async def _send_request(
-        self, call: Call, method: str, url: str, payload: Mapping[str, object] | None = None
+        self,
+        call: Call,
+        method: str,
+        url: str,
+        payload: Mapping[str, object] | None = None,
+        receive_retry_after: Callable[[float], None] | None = None,
     ) -> Exchange:
         try:
             credentials = await self.credentials.resolve(call)
@@ -336,6 +377,8 @@ class Client:
             return Exchange(error="request")
         try:
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            if receive_retry_after is not None:
+                receive_retry_after(retry_after)
             try:
                 body = await read_bounded_body(response, self.max_response_bytes)
                 read_error = ""

@@ -11,13 +11,13 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, ARCHIVE_PROJECT_DEFINITION, COMPLETE_TODO_DEFINITION, GET_MESSAGE_DEFINITION, GET_PERSON_DEFINITION, GET_PROJECT_DEFINITION, GET_SCHEDULE_ENTRY_DEFINITION, GET_TODO_DEFINITION, GET_TODO_LIST_DEFINITION, GRANT_PROJECT_ACCESS_DEFINITION, LIST_ACCOUNTS_DEFINITION, LIST_MESSAGES_DEFINITION, LIST_PEOPLE_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_PROJECT_PEOPLE_DEFINITION, LIST_SCHEDULE_ENTRIES_DEFINITION, LIST_TODOS_DEFINITION, LIST_TODO_LISTS_DEFINITION, PIN_MESSAGE_DEFINITION, PUBLISH_MESSAGE_DEFINITION, REPOSITION_TODO_DEFINITION, REPOSITION_TODO_LIST_DEFINITION, REVOKE_PROJECT_ACCESS_DEFINITION, TRASH_MESSAGE_DEFINITION, TRASH_PROJECT_DEFINITION, TRASH_SCHEDULE_ENTRY_DEFINITION, TRASH_TODO_DEFINITION, TRASH_TODO_LIST_DEFINITION, UNARCHIVE_PROJECT_DEFINITION, UNCOMPLETE_TODO_DEFINITION, UNPIN_MESSAGE_DEFINITION, UPDATE_MESSAGE_DEFINITION, UPDATE_PROJECT_DEFINITION, UPDATE_SCHEDULE_ENTRY_DEFINITION, UPDATE_TODO_DEFINITION, UPDATE_TODO_LIST_DEFINITION
+from .definitions import CONNECTOR_ID, ARCHIVE_PROJECT_DEFINITION, COMPLETE_TODO_DEFINITION, CREATE_MESSAGE_DEFINITION, CREATE_PROJECT_DEFINITION, CREATE_SCHEDULE_ENTRY_DEFINITION, CREATE_TODO_DEFINITION, CREATE_TODO_LIST_DEFINITION, ENROLL_PERSON_DEFINITION, GET_MESSAGE_DEFINITION, GET_PERSON_DEFINITION, GET_PROJECT_DEFINITION, GET_SCHEDULE_ENTRY_DEFINITION, GET_TODO_DEFINITION, GET_TODO_LIST_DEFINITION, GRANT_PROJECT_ACCESS_DEFINITION, LIST_ACCOUNTS_DEFINITION, LIST_MESSAGES_DEFINITION, LIST_PEOPLE_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_PROJECT_PEOPLE_DEFINITION, LIST_SCHEDULE_ENTRIES_DEFINITION, LIST_TODOS_DEFINITION, LIST_TODO_LISTS_DEFINITION, PIN_MESSAGE_DEFINITION, PUBLISH_MESSAGE_DEFINITION, REPOSITION_TODO_DEFINITION, REPOSITION_TODO_LIST_DEFINITION, REVOKE_PROJECT_ACCESS_DEFINITION, TRASH_MESSAGE_DEFINITION, TRASH_PROJECT_DEFINITION, TRASH_SCHEDULE_ENTRY_DEFINITION, TRASH_TODO_DEFINITION, TRASH_TODO_LIST_DEFINITION, UNARCHIVE_PROJECT_DEFINITION, UNCOMPLETE_TODO_DEFINITION, UNPIN_MESSAGE_DEFINITION, UPDATE_MESSAGE_DEFINITION, UPDATE_PROJECT_DEFINITION, UPDATE_SCHEDULE_ENTRY_DEFINITION, UPDATE_TODO_DEFINITION, UPDATE_TODO_LIST_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import AccountsPage, GetMessageInput, GetPersonInput, GetProjectInput, GetScheduleEntryInput, GetTodoInput, GetTodoListInput, ListAccountsInput, ListMessagesInput, ListPeopleInput, ListProjectPeopleInput, ListProjectsInput, ListScheduleEntriesInput, ListTodoListsInput, ListTodosInput, Message, MessageActionResult, MessagesPage, PeoplePage, Person, Project, ProjectActionResult, ProjectPersonAccessInput, ProjectPersonAccessResult, ProjectsPage, RepositionTodoInput, RepositionTodoListInput, ScheduleEntriesPage, ScheduleEntry, ScheduleEntryActionResult, Todo, TodoActionResult, TodoList, TodoListActionResult, TodoListsPage, TodosPage, UpdateMessageInput, UpdateProjectInput, UpdateScheduleEntryInput, UpdateTodoInput, UpdateTodoListInput
+from ..models import AccountsPage, CreateMessageInput, CreateProjectInput, CreateScheduleEntryInput, CreateTodoInput, CreateTodoListInput, EnrollPersonInput, EnrollmentResult, GetMessageInput, GetPersonInput, GetProjectInput, GetScheduleEntryInput, GetTodoInput, GetTodoListInput, ListAccountsInput, ListMessagesInput, ListPeopleInput, ListProjectPeopleInput, ListProjectsInput, ListScheduleEntriesInput, ListTodoListsInput, ListTodosInput, Message, MessageActionResult, MessagesPage, PeoplePage, Person, Project, ProjectActionResult, ProjectPersonAccessInput, ProjectPersonAccessResult, ProjectsPage, RepositionTodoInput, RepositionTodoListInput, ScheduleEntriesPage, ScheduleEntry, ScheduleEntryActionResult, Todo, TodoActionResult, TodoList, TodoListActionResult, TodoListsPage, TodosPage, UpdateMessageInput, UpdateProjectInput, UpdateScheduleEntryInput, UpdateTodoInput, UpdateTodoListInput
 
 class Connection:
 
-    __slots__ = ('_list_accounts', '_list_projects', '_get_project', '_list_schedule_entries', '_get_schedule_entry', '_list_messages', '_get_message', '_list_people', '_list_project_people', '_get_person', '_list_todo_lists', '_get_todo_list', '_list_todos', '_get_todo', '_archive_project', '_unarchive_project', '_trash_project', '_pin_message', '_unpin_message', '_trash_message', '_complete_todo', '_uncomplete_todo', '_trash_todo', '_trash_todo_list', '_trash_schedule_entry', '_reposition_todo', '_reposition_todo_list', '_update_project', '_update_todo_list', '_update_message', '_publish_message', '_grant_project_access', '_revoke_project_access', '_update_todo', '_update_schedule_entry', '_client', 'reference')
+    __slots__ = ('_list_accounts', '_list_projects', '_get_project', '_list_schedule_entries', '_get_schedule_entry', '_list_messages', '_get_message', '_list_people', '_list_project_people', '_get_person', '_list_todo_lists', '_get_todo_list', '_list_todos', '_get_todo', '_archive_project', '_unarchive_project', '_trash_project', '_pin_message', '_unpin_message', '_trash_message', '_complete_todo', '_uncomplete_todo', '_trash_todo', '_trash_todo_list', '_trash_schedule_entry', '_reposition_todo', '_reposition_todo_list', '_update_project', '_update_todo_list', '_update_message', '_publish_message', '_grant_project_access', '_revoke_project_access', '_update_todo', '_update_schedule_entry', '_create_project', '_create_todo_list', '_create_todo', '_create_message', '_create_schedule_entry', '_enroll_person', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -56,10 +56,16 @@ class Connection:
         revoke_project_access: Mutation[ProjectPersonAccessInput, ProjectPersonAccessResult],
         update_todo: Mutation[UpdateTodoInput, Todo],
         update_schedule_entry: Mutation[UpdateScheduleEntryInput, ScheduleEntry],
+        create_project: Mutation[CreateProjectInput, Project],
+        create_todo_list: Mutation[CreateTodoListInput, TodoList],
+        create_todo: Mutation[CreateTodoInput, Todo],
+        create_message: Mutation[CreateMessageInput, Message],
+        create_schedule_entry: Mutation[CreateScheduleEntryInput, ScheduleEntry],
+        enroll_person: Mutation[EnrollPersonInput, EnrollmentResult],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_accounts is None or list_projects is None or get_project is None or list_schedule_entries is None or get_schedule_entry is None or list_messages is None or get_message is None or list_people is None or list_project_people is None or get_person is None or list_todo_lists is None or get_todo_list is None or list_todos is None or get_todo is None or archive_project is None or unarchive_project is None or trash_project is None or pin_message is None or unpin_message is None or trash_message is None or complete_todo is None or uncomplete_todo is None or trash_todo is None or trash_todo_list is None or trash_schedule_entry is None or reposition_todo is None or reposition_todo_list is None or update_project is None or update_todo_list is None or update_message is None or publish_message is None or grant_project_access is None or revoke_project_access is None or update_todo is None or update_schedule_entry is None:
+        if reference.provider != CONNECTOR_ID or list_accounts is None or list_projects is None or get_project is None or list_schedule_entries is None or get_schedule_entry is None or list_messages is None or get_message is None or list_people is None or list_project_people is None or get_person is None or list_todo_lists is None or get_todo_list is None or list_todos is None or get_todo is None or archive_project is None or unarchive_project is None or trash_project is None or pin_message is None or unpin_message is None or trash_message is None or complete_todo is None or uncomplete_todo is None or trash_todo is None or trash_todo_list is None or trash_schedule_entry is None or reposition_todo is None or reposition_todo_list is None or update_project is None or update_todo_list is None or update_message is None or publish_message is None or grant_project_access is None or revoke_project_access is None or update_todo is None or update_schedule_entry is None or create_project is None or create_todo_list is None or create_todo is None or create_message is None or create_schedule_entry is None or enroll_person is None:
             raise ValueError("Basecamp connection provider and operations are required")
         if list_accounts.definition().operation != LIST_ACCOUNTS_DEFINITION.operation:
             raise ValueError("Basecamp connection operation identity differs")
@@ -131,6 +137,18 @@ class Connection:
             raise ValueError("Basecamp connection operation identity differs")
         if update_schedule_entry.definition().operation != UPDATE_SCHEDULE_ENTRY_DEFINITION.operation:
             raise ValueError("Basecamp connection operation identity differs")
+        if create_project.definition().operation != CREATE_PROJECT_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if create_todo_list.definition().operation != CREATE_TODO_LIST_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if create_todo.definition().operation != CREATE_TODO_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if create_message.definition().operation != CREATE_MESSAGE_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if create_schedule_entry.definition().operation != CREATE_SCHEDULE_ENTRY_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if enroll_person.definition().operation != ENROLL_PERSON_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
         self.reference = reference
         self._list_accounts = list_accounts
         self._list_projects = list_projects
@@ -167,6 +185,12 @@ class Connection:
         self._revoke_project_access = revoke_project_access
         self._update_todo = update_todo
         self._update_schedule_entry = update_schedule_entry
+        self._create_project = create_project
+        self._create_todo_list = create_todo_list
+        self._create_todo = create_todo
+        self._create_message = create_message
+        self._create_schedule_entry = create_schedule_entry
+        self._enroll_person = enroll_person
         self._client = client
 
     def list_accounts(self) -> Query[ListAccountsInput, AccountsPage]:
@@ -274,6 +298,24 @@ class Connection:
     def update_schedule_entry(self) -> Mutation[UpdateScheduleEntryInput, ScheduleEntry]:
         return self._update_schedule_entry
 
+    def create_project(self) -> Mutation[CreateProjectInput, Project]:
+        return self._create_project
+
+    def create_todo_list(self) -> Mutation[CreateTodoListInput, TodoList]:
+        return self._create_todo_list
+
+    def create_todo(self) -> Mutation[CreateTodoInput, Todo]:
+        return self._create_todo
+
+    def create_message(self) -> Mutation[CreateMessageInput, Message]:
+        return self._create_message
+
+    def create_schedule_entry(self) -> Mutation[CreateScheduleEntryInput, ScheduleEntry]:
+        return self._create_schedule_entry
+
+    def enroll_person(self) -> Mutation[EnrollPersonInput, EnrollmentResult]:
+        return self._enroll_person
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -290,7 +332,7 @@ setattr(Connection, '__module__', 'dex_connectors.basecamp.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Basecamp client is required")
-    return Connection(reference, client.list_accounts(), client.list_projects(), client.get_project(), client.list_schedule_entries(), client.get_schedule_entry(), client.list_messages(), client.get_message(), client.list_people(), client.list_project_people(), client.get_person(), client.list_todo_lists(), client.get_todo_list(), client.list_todos(), client.get_todo(), client.archive_project(), client.unarchive_project(), client.trash_project(), client.pin_message(), client.unpin_message(), client.trash_message(), client.complete_todo(), client.uncomplete_todo(), client.trash_todo(), client.trash_todo_list(), client.trash_schedule_entry(), client.reposition_todo(), client.reposition_todo_list(), client.update_project(), client.update_todo_list(), client.update_message(), client.publish_message(), client.grant_project_access(), client.revoke_project_access(), client.update_todo(), client.update_schedule_entry(), client)
+    return Connection(reference, client.list_accounts(), client.list_projects(), client.get_project(), client.list_schedule_entries(), client.get_schedule_entry(), client.list_messages(), client.get_message(), client.list_people(), client.list_project_people(), client.get_person(), client.list_todo_lists(), client.get_todo_list(), client.list_todos(), client.get_todo(), client.archive_project(), client.unarchive_project(), client.trash_project(), client.pin_message(), client.unpin_message(), client.trash_message(), client.complete_todo(), client.uncomplete_todo(), client.trash_todo(), client.trash_todo_list(), client.trash_schedule_entry(), client.reposition_todo(), client.reposition_todo_list(), client.update_project(), client.update_todo_list(), client.update_message(), client.publish_message(), client.grant_project_access(), client.revoke_project_access(), client.update_todo(), client.update_schedule_entry(), client.create_project(), client.create_todo_list(), client.create_todo(), client.create_message(), client.create_schedule_entry(), client.enroll_person(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.basecamp.connection')
 
@@ -331,9 +373,15 @@ def new_connection_with_operations(
     revoke_project_access: Mutation[ProjectPersonAccessInput, ProjectPersonAccessResult],
     update_todo: Mutation[UpdateTodoInput, Todo],
     update_schedule_entry: Mutation[UpdateScheduleEntryInput, ScheduleEntry],
+    create_project: Mutation[CreateProjectInput, Project],
+    create_todo_list: Mutation[CreateTodoListInput, TodoList],
+    create_todo: Mutation[CreateTodoInput, Todo],
+    create_message: Mutation[CreateMessageInput, Message],
+    create_schedule_entry: Mutation[CreateScheduleEntryInput, ScheduleEntry],
+    enroll_person: Mutation[EnrollPersonInput, EnrollmentResult],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_accounts, list_projects, get_project, list_schedule_entries, get_schedule_entry, list_messages, get_message, list_people, list_project_people, get_person, list_todo_lists, get_todo_list, list_todos, get_todo, archive_project, unarchive_project, trash_project, pin_message, unpin_message, trash_message, complete_todo, uncomplete_todo, trash_todo, trash_todo_list, trash_schedule_entry, reposition_todo, reposition_todo_list, update_project, update_todo_list, update_message, publish_message, grant_project_access, revoke_project_access, update_todo, update_schedule_entry)
+    return Connection(reference, list_accounts, list_projects, get_project, list_schedule_entries, get_schedule_entry, list_messages, get_message, list_people, list_project_people, get_person, list_todo_lists, get_todo_list, list_todos, get_todo, archive_project, unarchive_project, trash_project, pin_message, unpin_message, trash_message, complete_todo, uncomplete_todo, trash_todo, trash_todo_list, trash_schedule_entry, reposition_todo, reposition_todo_list, update_project, update_todo_list, update_message, publish_message, grant_project_access, revoke_project_access, update_todo, update_schedule_entry, create_project, create_todo_list, create_todo, create_message, create_schedule_entry, enroll_person)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.basecamp.connection')
 

@@ -184,24 +184,10 @@ def update_todo(client: Client) -> _ResourceAction[models.UpdateTodoInput, model
     """Replace the complete editable to-do state, including both person lists."""
 
     def request(value: models.UpdateTodoInput) -> tuple[str, Mapping[str, object], models.Todo]:
-        _validate_text(value.content, value.description, 10000)
         if value.assignee_ids is None or value.completion_subscriber_ids is None:
             raise ValueError("both person lists are required")
         path = f"/{resource_id(value.account_id)}/todos/{resource_id(value.todo_id)}.json"
-        body: dict[str, object] = {
-            "content": value.content,
-            "assignee_ids": [int(resource_id(person)) for person in value.assignee_ids],
-            "completion_subscriber_ids": [
-                int(resource_id(person)) for person in value.completion_subscriber_ids
-            ],
-        }
-        if value.description:
-            body["description"] = value.description
-        for key, date in (("starts_on", value.starts_on), ("due_on", value.due_on)):
-            if date:
-                _resources.calendar_instant(date, True)
-                body[key] = date
-        return path, body, models.Todo()
+        return path, _todo_fields(value), models.Todo()
 
     def decode(value: models.UpdateTodoInput, body: bytes) -> models.Todo:
         result = _resources.todo(resource_records(body, "todoDetails", False)[0], value.todo_id)
@@ -229,24 +215,10 @@ def update_schedule_entry(
     def request(
         value: models.UpdateScheduleEntryInput,
     ) -> tuple[str, Mapping[str, object], models.ScheduleEntry]:
-        _validate_text(value.summary, value.description, 100000)
-        start = _resources.calendar_instant(value.starts_at, value.all_day)
-        end = _resources.calendar_instant(value.ends_at, value.all_day)
-        if end < start or value.status not in ("active", "drafted"):
-            raise ValueError("invalid schedule entry")
+        if value.status not in ("active", "drafted"):
+            raise ValueError("invalid schedule status")
         path = f"/{resource_id(value.account_id)}/schedule_entries/{resource_id(value.entry_id)}.json"
-        body: dict[str, object] = {
-            "summary": value.summary,
-            "starts_at": value.starts_at,
-            "ends_at": value.ends_at,
-            "all_day": value.all_day,
-            "status": value.status,
-        }
-        if value.description:
-            body["description"] = value.description
-        if value.participant_ids is not None:
-            body["participant_ids"] = [int(resource_id(person)) for person in value.participant_ids]
-        return path, body, models.ScheduleEntry()
+        return path, _schedule_fields(value, value.status), models.ScheduleEntry()
 
     def decode(value: models.UpdateScheduleEntryInput, body: bytes) -> models.ScheduleEntry:
         result = _resources.schedule_entry(resource_records(body, "scheduleEntry", False)[0], value.entry_id)
@@ -264,3 +236,43 @@ def update_schedule_entry(
         success_status=200,
         decode=decode,
     )
+
+
+def _todo_fields(value: models.CreateTodoInput | models.UpdateTodoInput) -> dict[str, object]:
+    _validate_text(value.content, value.description, 10000)
+    body: dict[str, object] = {
+        "content": value.content,
+        "assignee_ids": [int(resource_id(person)) for person in value.assignee_ids or ()],
+        "completion_subscriber_ids": [
+            int(resource_id(person)) for person in value.completion_subscriber_ids or ()
+        ],
+    }
+    if value.description:
+        body["description"] = value.description
+    for key, date in (("due_on", value.due_on), ("starts_on", value.starts_on)):
+        if date:
+            _resources.calendar_instant(date, True)
+            body[key] = date
+    return body
+
+
+def _schedule_fields(
+    value: models.CreateScheduleEntryInput | models.UpdateScheduleEntryInput, status: str
+) -> dict[str, object]:
+    _validate_text(value.summary, value.description, 100000)
+    if _resources.calendar_instant(value.starts_at, value.all_day) > _resources.calendar_instant(
+        value.ends_at, value.all_day
+    ):
+        raise ValueError("invalid schedule interval")
+    body: dict[str, object] = {
+        "summary": value.summary,
+        "starts_at": value.starts_at,
+        "ends_at": value.ends_at,
+        "all_day": value.all_day,
+        "status": status,
+    }
+    if value.description:
+        body["description"] = value.description
+    if value.participant_ids is not None:
+        body["participant_ids"] = [int(resource_id(person)) for person in value.participant_ids]
+    return body

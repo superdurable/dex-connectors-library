@@ -6,6 +6,13 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.models import Account as Account
 from ._generated.models import AccountsPage as AccountsPage
+from ._generated.models import CreateMessageInput as CreateMessageInput
+from ._generated.models import CreateProjectInput as CreateProjectInput
+from ._generated.models import CreateScheduleEntryInput as CreateScheduleEntryInput
+from ._generated.models import CreateTodoInput as CreateTodoInput
+from ._generated.models import CreateTodoListInput as CreateTodoListInput
+from ._generated.models import EnrollmentResult as EnrollmentResult
+from ._generated.models import EnrollPersonInput as EnrollPersonInput
 from ._generated.models import GetMessageInput as GetMessageInput
 from ._generated.models import GetPersonInput as GetPersonInput
 from ._generated.models import GetProjectInput as GetProjectInput

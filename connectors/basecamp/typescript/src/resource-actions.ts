@@ -99,7 +99,8 @@ function position(value: models.SignedInteger): models.SignedInteger {
 
 const refusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
 
-function isDefiniteRefusal(status: number, body: Uint8Array): boolean {
+/** Check whether the provider supplied unambiguous rejection evidence. */
+export function isDefiniteRefusal(status: number, body: Uint8Array): boolean {
   if (!refusalStatuses.has(status)) return false;
   const envelope = rawEnvelope(body);
   if (!envelope || envelope.get('success') === 'true') return false;

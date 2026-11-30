@@ -73,3 +73,28 @@ Generate both update graphs from the language package directory.
 dexcli visualize examples/accounts/update-todo.ts --language typescript --schema-version 2.0 --lint app --json --open=false --out /tmp/basecamp-update-todo-typescript
 dexcli visualize examples/accounts/update-schedule-entry.ts --language typescript --schema-version 2.0 --lint app --json --open=false --out /tmp/basecamp-update-schedule-entry-typescript
 ```
+
+## Create resources and enroll people
+
+Start the corresponding Flow with its typed operation input. The Worker uses the same named `basecamp` connection. Look up resource IDs using the account and resource Queries. Each successful Flow returns the resource or enrollment acknowledged by Basecamp.
+
+| Flow | Required resource IDs | Runnable source |
+| --- | --- | --- |
+| `BasecampCreateProjectTypeScript` | account | [CreateProject](create-project.ts) |
+| `BasecampCreateTodoListTypeScript` | account and to-do set | [CreateTodoList](create-todo-list.ts) |
+| `BasecampCreateTodoTypeScript` | account and to-do list | [CreateTodo](create-todo.ts) |
+| `BasecampCreateMessageTypeScript` | account and message board | [CreateMessage](create-message.ts) |
+| `BasecampCreateScheduleEntryTypeScript` | account and schedule | [CreateScheduleEntry](create-schedule-entry.ts) |
+| `BasecampEnrollPersonTypeScript` | account | [EnrollPerson](enroll-person.ts) |
+
+A 429 or 503 permits another attempt. A timeout or ambiguous response consumes a possible send. The default budget allows three possible sends. Basecamp supplies no stable lookup key for these operations, so exhausting the budget routes to `uncertain`. With that optional branch unwired, the example Flow fails. The project creation example also accepts an application-level send cap.
+
+For messages and schedule entries, omitting the subscriber or participant list leaves the provider default in effect. Passing an empty list selects nobody. For enrollment, an omitted `notify` uses the provider default and `false` suppresses the invitation email.
+
+Generate each graph from the language package directory.
+
+```sh
+for operation in create-project create-todo-list create-todo create-message create-schedule-entry enroll-person; do
+  dexcli visualize "examples/accounts/$operation.ts" --language typescript --schema-version 2.0 --lint app --json --open=false --out "/tmp/basecamp-typescript-$operation"
+done
+```

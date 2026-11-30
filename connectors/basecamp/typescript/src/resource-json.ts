@@ -47,6 +47,7 @@ const schemas: Record<string, Record<string, string>> = {
     "title": "string",
     "description": "string"
   },
+  "enrollment": {"id":"int", "name":"string","email_address":"string","status":"string"},
   "person": {
     "id": "int",
     "name": "string",

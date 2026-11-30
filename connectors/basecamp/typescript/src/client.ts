@@ -7,6 +7,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './generated/models.js';
 import * as changes from './resource-changes.js';
+import * as creations from './creations.js';
 import * as actions from './resource-actions.js';
 import * as resources from './resource-queries.js';
 import { ListAccountsOperation } from './operations.js';
@@ -126,6 +127,19 @@ export class BasecampClient {
   /** Bind the updateScheduleEntry account Mutation. */
   updateScheduleEntry() { return changes.updateScheduleEntry(this); }
 
+  /** Bind the createProject account Mutation. */
+  createProject() { return creations.createProject(this); }
+  /** Bind the createTodoList account Mutation. */
+  createTodoList() { return creations.createTodoList(this); }
+  /** Bind the createTodo account Mutation. */
+  createTodo() { return creations.createTodo(this); }
+  /** Bind the createMessage account Mutation. */
+  createMessage() { return creations.createMessage(this); }
+  /** Bind the createScheduleEntry account Mutation. */
+  createScheduleEntry() { return creations.createScheduleEntry(this); }
+  /** Bind the enrollPerson account Mutation. */
+  enrollPerson() { return creations.enrollPerson(this); }
+
   /** Send one bounded GET with a bearer token held outside Flow state. */
   async get(call: Call, path: string): Promise<BasecampExchange> {
     return this.sendToOrigin(call, 'GET', this.baseURL, path);
@@ -137,15 +151,15 @@ export class BasecampClient {
   }
 
   /** Send one account mutation with credentials resolved for this attempt. */
-  changeAccountResource(call: Call, method: string, path: string, body?: object): Promise<BasecampExchange> {
-    return this.sendToOrigin(call, method, this.apiBaseURL, path, body);
+  changeAccountResource(call: Call, method: string, path: string, body?: object, signal?: AbortSignal): Promise<BasecampExchange> {
+    return this.sendToOrigin(call, method, this.apiBaseURL, path, body, signal);
   }
 
-  private async sendToOrigin(call: Call, method: string, origin: string, path: string, body?: object): Promise<BasecampExchange> {
+  private async sendToOrigin(call: Call, method: string, origin: string, path: string, body?: object, signal = call.context.cancellationSignal): Promise<BasecampExchange> {
     if (!path.startsWith('/')) throw new TypeError('Basecamp request path must begin with a slash');
     let token: string;
     try {
-      const resolved = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
+      const resolved = await resolveCredential(this.credentials, call, this.refreshDriver, signal);
       token = resolved.accessToken instanceof SecretString ? resolved.accessToken.reveal() : '';
       if (!isHeaderSafeCredential(token) || (method !== 'GET' && (!resolved.oauthClientId || !resolved.oauthClientSecret?.reveal() || !resolved.refreshToken?.reveal()))) return failedExchange('credential');
     } catch (error) {
@@ -155,14 +169,16 @@ export class BasecampClient {
       url: origin + path, method, ...(body === undefined ? {} : {body: Buffer.from(JSON.stringify(body))}), headers: { ...(body === undefined ? {} : {'Content-Type':'application/json'}), Accept: 'application/json', Authorization: `Bearer ${token}`, 'User-Agent': 'Dex Connector (support@superdurable.io)' },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: origin.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     try { response = await this.sendRequest(request); }
     catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined)
         return { ...failedExchange('tooLarge'), status: error.status, retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after'), this.now()) };
-      if (error instanceof ProviderTransportError) return failedExchange('request');
+      if (error instanceof ProviderTransportError && error.status !== undefined) {
+        return { ...failedExchange('request'), status: error.status, retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after'), this.now()) };
+      }
       return failedExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'), this.now());

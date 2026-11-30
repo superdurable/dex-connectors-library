@@ -4,6 +4,12 @@
 
 from ._generated.steps import new_archive_project_step as new_archive_project_step
 from ._generated.steps import new_complete_todo_step as new_complete_todo_step
+from ._generated.steps import new_create_message_step as new_create_message_step
+from ._generated.steps import new_create_project_step as new_create_project_step
+from ._generated.steps import new_create_schedule_entry_step as new_create_schedule_entry_step
+from ._generated.steps import new_create_todo_list_step as new_create_todo_list_step
+from ._generated.steps import new_create_todo_step as new_create_todo_step
+from ._generated.steps import new_enroll_person_step as new_enroll_person_step
 from ._generated.steps import new_get_message_step as new_get_message_step
 from ._generated.steps import new_get_person_step as new_get_person_step
 from ._generated.steps import new_get_project_step as new_get_project_step

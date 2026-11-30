@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: MIT
 
 import { readFileSync } from 'node:fs';
-import { it } from 'vitest';
+import { expect, it } from 'vitest';
 import { RetryError, runMutation, type Mutation, SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { BasecampClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
-import { answerRecordedRequest, scenarioCall, type HeartbeatContext, invokeProductionMutation, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, scenarioCall, HeartbeatContext, invokeProductionMutation, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
 const metadata = JSON.parse(readFileSync(new URL('../dex-connector.json', import.meta.url), 'utf8')) as {factories: {operationId: string}[]};
 const operations = new Set(metadata.factories.map(factory => factory.operationId));
@@ -54,6 +54,12 @@ async function invokeBasecamp(scenario: Scenario, recorder: ExchangeRecorder, co
     case 'revokeProjectAccess': return checkMutation(client.revokeProjectAccess(), models.ProjectPersonAccessInputSchema.parse(scenario.input));
     case 'updateTodo': return checkMutation(client.updateTodo(), models.UpdateTodoInputSchema.parse(scenario.input));
     case 'updateScheduleEntry': return checkMutation(client.updateScheduleEntry(), models.UpdateScheduleEntryInputSchema.parse(scenario.input));
+    case 'createProject': return checkMutation(client.createProject(), models.CreateProjectInputSchema.parse(scenario.input));
+    case 'createTodoList': return checkMutation(client.createTodoList(), models.CreateTodoListInputSchema.parse(scenario.input));
+    case 'createTodo': return checkMutation(client.createTodo(), models.CreateTodoInputSchema.parse(scenario.input));
+    case 'createMessage': return checkMutation(client.createMessage(), models.CreateMessageInputSchema.parse(scenario.input));
+    case 'createScheduleEntry': return checkMutation(client.createScheduleEntry(), models.CreateScheduleEntryInputSchema.parse(scenario.input));
+    case 'enrollPerson': return checkMutation(client.enrollPerson(), models.EnrollPersonInputSchema.parse(scenario.input));
     case 'listAccounts': return client.listAccounts().invoke(call, models.ListAccountsInputSchema.parse(scenario.input));
     case 'listProjects': return client.listProjects().invoke(call, models.ListProjectsInputSchema.parse(scenario.input));
     case 'getProject': return client.getProject().invoke(call, models.GetProjectInputSchema.parse(scenario.input));
@@ -71,3 +77,42 @@ async function invokeBasecamp(scenario: Scenario, recorder: ExchangeRecorder, co
   }
   throw new Error(`unknown Basecamp operation ${scenario.operation}`);
 }
+
+it.each([
+  [201, 'TRANSPORT', 'claimed'],
+  [429, 'RATE_LIMIT', 'canResend'],
+  [503, 'AVAILABILITY', 'canResend'],
+] as const)('keeps HTTP %i evidence when the creation body is interrupted', async (status, kind, state) => {
+  const source = scenarios.find((scenario) => scenario.name === 'createProject-success')!;
+  const context = new HeartbeatContext(undefined, undefined, source.name, source.callId, true);
+  const call = scenarioCall(source, connection, 'basecamp', context, {
+    reportProgress() {},
+    writeText() {},
+    hasProgressStream: () => false,
+    hasTextStream: () => false,
+  }) as Call;
+  const client = new BasecampClient(
+    { apiBaseUrl: 'http://127.0.0.1:12345' },
+    new StaticCredentialProvider([
+      [
+        connection,
+        {
+          oauthClientId: 'client',
+          oauthClientSecret: new SecretString('secret'),
+          accessToken: new SecretString('test-token'),
+          refreshToken: new SecretString('refresh'),
+        },
+      ],
+    ]),
+    {
+      send: async () => {
+        throw new ProviderTransportError(false, status, { 'retry-after': '2' });
+      },
+    },
+  );
+  const result = await client
+    .createProject()
+    .invoke(call, models.CreateProjectInputSchema.parse(source.input));
+  expect(result).toMatchObject({ kind: 'retry', retryAfterMs: 2000, failure: { kind } });
+  expect(context.marker).toMatchObject({ singleDispatchMarkers: { [source.callId]: { state } } });
+});

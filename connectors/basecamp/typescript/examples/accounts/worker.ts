@@ -8,6 +8,12 @@ import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig'
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, AccountsFlow } from './flow.js';
 
+import { CreateProjectFlow } from './create-project.js';
+import { CreateTodoListFlow } from './create-todo-list.js';
+import { CreateTodoFlow } from './create-todo.js';
+import { CreateMessageFlow } from './create-message.js';
+import { CreateScheduleEntryFlow } from './create-schedule-entry.js';
+import { EnrollPersonFlow } from './enroll-person.js';
 import { ResourceActionFlow } from './resource-actions.js';
 import { UpdateTodoFlow } from './update-todo.js';
 import { UpdateScheduleEntryFlow } from './update-schedule-entry.js';
@@ -21,6 +27,12 @@ export async function runAccountsWorker(signal: AbortSignal): Promise<void> {
     new AccountsFlow(connection),
     new ResourceFlow(connection),
     new ResourceActionFlow(connection),
+    new CreateProjectFlow(connection),
+    new CreateTodoListFlow(connection),
+    new CreateTodoFlow(connection),
+    new CreateMessageFlow(connection),
+    new CreateScheduleEntryFlow(connection),
+    new EnrollPersonFlow(connection),
     new UpdateTodoFlow(connection),
     new UpdateScheduleEntryFlow(connection),
   ]);

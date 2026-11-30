@@ -71,3 +71,28 @@ Generate both update graphs from the language package directory.
 dexcli visualize examples/accounts/update_todo.py --language python --python .venv/bin/python --schema-version 2.0 --lint app --json --open=false --out /tmp/basecamp-update-todo-python
 dexcli visualize examples/accounts/update_schedule_entry.py --language python --python .venv/bin/python --schema-version 2.0 --lint app --json --open=false --out /tmp/basecamp-update-schedule-entry-python
 ```
+
+## Create resources and enroll people
+
+Start the corresponding Flow with its typed operation input. The Worker uses the same named `basecamp` connection. Look up resource IDs using the account and resource Queries. Each successful Flow returns the resource or enrollment acknowledged by Basecamp.
+
+| Flow | Required resource IDs | Runnable source |
+| --- | --- | --- |
+| `BasecampCreateProjectPython` | account | [CreateProject](create_project.py) |
+| `BasecampCreateTodoListPython` | account and to-do set | [CreateTodoList](create_todo_list.py) |
+| `BasecampCreateTodoPython` | account and to-do list | [CreateTodo](create_todo.py) |
+| `BasecampCreateMessagePython` | account and message board | [CreateMessage](create_message.py) |
+| `BasecampCreateScheduleEntryPython` | account and schedule | [CreateScheduleEntry](create_schedule_entry.py) |
+| `BasecampEnrollPersonPython` | account | [EnrollPerson](enroll_person.py) |
+
+A 429 or 503 permits another attempt. A timeout or ambiguous response consumes a possible send. The default budget allows three possible sends. Basecamp supplies no stable lookup key for these operations, so exhausting the budget routes to `uncertain`. With that optional branch unwired, the example Flow fails. The project creation example also accepts an application-level send cap.
+
+For messages and schedule entries, omitting the subscriber or participant list leaves the provider default in effect. Passing an empty list selects nobody. For enrollment, an omitted `notify` uses the provider default and `false` suppresses the invitation email.
+
+Generate each graph from the language package directory.
+
+```sh
+for operation in create_project create_todo_list create_todo create_message create_schedule_entry enroll_person; do
+  dexcli visualize "examples/accounts/$operation.py" --language python --python .venv/bin/python --schema-version 2.0 --lint app --json --open=false --out "/tmp/basecamp-python-$operation"
+done
+```

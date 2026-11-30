@@ -12,6 +12,12 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.basecamp import new_project_connection
 
+from .create_message import CreateMessageFlow
+from .create_project import CreateProjectFlow
+from .create_schedule_entry import CreateScheduleEntryFlow
+from .create_todo import CreateTodoFlow
+from .create_todo_list import CreateTodoListFlow
+from .enroll_person import EnrollPersonFlow
 from .flow import CONNECTION_NAME, AccountsFlow
 from .resource_actions import ResourceActionFlow
 from .resources import ResourceFlow
@@ -31,6 +37,12 @@ async def run_worker() -> None:
                 AccountsFlow(connection),
                 ResourceFlow(connection),
                 ResourceActionFlow(connection),
+                CreateProjectFlow(connection),
+                CreateTodoListFlow(connection),
+                CreateTodoFlow(connection),
+                CreateMessageFlow(connection),
+                CreateScheduleEntryFlow(connection),
+                EnrollPersonFlow(connection),
                 UpdateTodoFlow(connection),
                 UpdateScheduleEntryFlow(connection),
             ],
