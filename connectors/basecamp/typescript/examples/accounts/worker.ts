@@ -8,13 +8,14 @@ import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig'
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, AccountsFlow } from './flow.js';
 
+import { ResourceActionFlow } from './resource-actions.js';
 import { ResourceFlow } from './resources.js';
 
 /** Run the Accounts example with its static project connection. */
 export async function runAccountsWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new AccountsFlow(connection), new ResourceFlow(connection)]);
+  const registry = new Registry([new AccountsFlow(connection), new ResourceFlow(connection), new ResourceActionFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-basecamp-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

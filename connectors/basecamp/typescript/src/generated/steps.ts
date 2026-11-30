@@ -2,10 +2,94 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListProjectsInput, ProjectsPage, GetProjectInput, Project, ListScheduleEntriesInput, ScheduleEntriesPage, GetScheduleEntryInput, ScheduleEntry, ListMessagesInput, MessagesPage, GetMessageInput, Message, ListPeopleInput, PeoplePage, ListProjectPeopleInput, GetPersonInput, Person, ListTodoListsInput, TodoListsPage, GetTodoListInput, TodoList, ListTodosInput, TodosPage, GetTodoInput, Todo, ListAccountsInput, AccountsPage } from './models.js';
+import type { GetProjectInput, ProjectActionResult, ListProjectsInput, ProjectsPage, Project, ListScheduleEntriesInput, ScheduleEntriesPage, GetScheduleEntryInput, ScheduleEntry, ScheduleEntryActionResult, ListMessagesInput, MessagesPage, GetMessageInput, Message, MessageActionResult, ListPeopleInput, PeoplePage, ListProjectPeopleInput, GetPersonInput, Person, ListTodoListsInput, TodoListsPage, GetTodoListInput, TodoList, RepositionTodoListInput, TodoListActionResult, GetTodoInput, TodoActionResult, RepositionTodoInput, ListTodosInput, TodosPage, Todo, ListAccountsInput, AccountsPage } from './models.js';
+
+/** Configuration for the archiveProject connector Step. */
+export interface ArchiveProjectStepConfig<StepInput, OperationInput = GetProjectInput, OperationOutput = ProjectActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ archiveProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp archived the project. */
+  archived: StepTarget<MutationResult<OperationOutput>>;
+  /** The project does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp conclusively rejected archiving. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** IDs or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the archiveProject Step from a named connection. */
+export function newArchiveProjectStep<StepInput, OperationInput = GetProjectInput, OperationOutput = ProjectActionResult>(configuration: ArchiveProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, archived, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.archiveProject(), connection: connection.reference, branches: [
+    goToBranch("archived", archived),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the unarchiveProject connector Step. */
+export interface UnarchiveProjectStepConfig<StepInput, OperationInput = GetProjectInput, OperationOutput = ProjectActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ unarchiveProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp restored the project. */
+  active: StepTarget<MutationResult<OperationOutput>>;
+  /** The project does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp conclusively rejected restoring. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** IDs or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the unarchiveProject Step from a named connection. */
+export function newUnarchiveProjectStep<StepInput, OperationInput = GetProjectInput, OperationOutput = ProjectActionResult>(configuration: UnarchiveProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, active, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.unarchiveProject(), connection: connection.reference, branches: [
+    goToBranch("active", active),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the trashProject connector Step. */
+export interface TrashProjectStepConfig<StepInput, OperationInput = GetProjectInput, OperationOutput = ProjectActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trashProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp trashed the project. */
+  trashed: StepTarget<MutationResult<OperationOutput>>;
+  /** The project does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp conclusively rejected trashing. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** IDs or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the trashProject Step from a named connection. */
+export function newTrashProjectStep<StepInput, OperationInput = GetProjectInput, OperationOutput = ProjectActionResult>(configuration: TrashProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, trashed, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trashProject(), connection: connection.reference, branches: [
+    goToBranch("trashed", trashed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listProjects connector Step. */
 export interface ListProjectsStepConfig<StepInput, OperationInput = ListProjectsInput, OperationOutput = ProjectsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -125,6 +209,34 @@ export function newGetScheduleEntryStep<StepInput, OperationInput = GetScheduleE
   ] });
 }
 
+/** Configuration for the trashScheduleEntry connector Step. */
+export interface TrashScheduleEntryStepConfig<StepInput, OperationInput = GetScheduleEntryInput, OperationOutput = ScheduleEntryActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trashScheduleEntry(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp returned the requested result. */
+  trashed: StepTarget<MutationResult<OperationOutput>>;
+  /** The schedule entry does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the trashScheduleEntry Step from a named connection. */
+export function newTrashScheduleEntryStep<StepInput, OperationInput = GetScheduleEntryInput, OperationOutput = ScheduleEntryActionResult>(configuration: TrashScheduleEntryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, trashed, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trashScheduleEntry(), connection: connection.reference, branches: [
+    goToBranch("trashed", trashed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listMessages connector Step. */
 export interface ListMessagesStepConfig<StepInput, OperationInput = ListMessagesInput, OperationOutput = MessagesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -180,6 +292,90 @@ export function newGetMessageStep<StepInput, OperationInput = GetMessageInput, O
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the pinMessage connector Step. */
+export interface PinMessageStepConfig<StepInput, OperationInput = GetMessageInput, OperationOutput = MessageActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ pinMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp returned the requested result. */
+  pinned: StepTarget<MutationResult<OperationOutput>>;
+  /** The message does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the pinMessage Step from a named connection. */
+export function newPinMessageStep<StepInput, OperationInput = GetMessageInput, OperationOutput = MessageActionResult>(configuration: PinMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, pinned, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.pinMessage(), connection: connection.reference, branches: [
+    goToBranch("pinned", pinned),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the unpinMessage connector Step. */
+export interface UnpinMessageStepConfig<StepInput, OperationInput = GetMessageInput, OperationOutput = MessageActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ unpinMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp returned the requested result. */
+  unpinned: StepTarget<MutationResult<OperationOutput>>;
+  /** The message does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the unpinMessage Step from a named connection. */
+export function newUnpinMessageStep<StepInput, OperationInput = GetMessageInput, OperationOutput = MessageActionResult>(configuration: UnpinMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, unpinned, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.unpinMessage(), connection: connection.reference, branches: [
+    goToBranch("unpinned", unpinned),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the trashMessage connector Step. */
+export interface TrashMessageStepConfig<StepInput, OperationInput = GetMessageInput, OperationOutput = MessageActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trashMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp returned the requested result. */
+  trashed: StepTarget<MutationResult<OperationOutput>>;
+  /** The message does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the trashMessage Step from a named connection. */
+export function newTrashMessageStep<StepInput, OperationInput = GetMessageInput, OperationOutput = MessageActionResult>(configuration: TrashMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, trashed, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trashMessage(), connection: connection.reference, branches: [
+    goToBranch("trashed", trashed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -326,6 +522,174 @@ export function newGetTodoListStep<StepInput, OperationInput = GetTodoListInput,
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the repositionTodoList connector Step. */
+export interface RepositionTodoListStepConfig<StepInput, OperationInput = RepositionTodoListInput, OperationOutput = TodoListActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ repositionTodoList(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp returned the requested result. */
+  repositioned: StepTarget<MutationResult<OperationOutput>>;
+  /** The to-do list does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the repositionTodoList Step from a named connection. */
+export function newRepositionTodoListStep<StepInput, OperationInput = RepositionTodoListInput, OperationOutput = TodoListActionResult>(configuration: RepositionTodoListStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, repositioned, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.repositionTodoList(), connection: connection.reference, branches: [
+    goToBranch("repositioned", repositioned),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the trashTodoList connector Step. */
+export interface TrashTodoListStepConfig<StepInput, OperationInput = GetTodoListInput, OperationOutput = TodoListActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trashTodoList(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp returned the requested result. */
+  trashed: StepTarget<MutationResult<OperationOutput>>;
+  /** The to-do list does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the trashTodoList Step from a named connection. */
+export function newTrashTodoListStep<StepInput, OperationInput = GetTodoListInput, OperationOutput = TodoListActionResult>(configuration: TrashTodoListStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, trashed, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trashTodoList(), connection: connection.reference, branches: [
+    goToBranch("trashed", trashed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the completeTodo connector Step. */
+export interface CompleteTodoStepConfig<StepInput, OperationInput = GetTodoInput, OperationOutput = TodoActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ completeTodo(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp applied the request. */
+  completed: StepTarget<MutationResult<OperationOutput>>;
+  /** The to-do does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp rejected completion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the completeTodo Step from a named connection. */
+export function newCompleteTodoStep<StepInput, OperationInput = GetTodoInput, OperationOutput = TodoActionResult>(configuration: CompleteTodoStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, completed, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.completeTodo(), connection: connection.reference, branches: [
+    goToBranch("completed", completed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the uncompleteTodo connector Step. */
+export interface UncompleteTodoStepConfig<StepInput, OperationInput = GetTodoInput, OperationOutput = TodoActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ uncompleteTodo(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp applied the request. */
+  active: StepTarget<MutationResult<OperationOutput>>;
+  /** The to-do does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp rejected reopening. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the uncompleteTodo Step from a named connection. */
+export function newUncompleteTodoStep<StepInput, OperationInput = GetTodoInput, OperationOutput = TodoActionResult>(configuration: UncompleteTodoStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, active, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.uncompleteTodo(), connection: connection.reference, branches: [
+    goToBranch("active", active),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the trashTodo connector Step. */
+export interface TrashTodoStepConfig<StepInput, OperationInput = GetTodoInput, OperationOutput = TodoActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trashTodo(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp applied the request. */
+  trashed: StepTarget<MutationResult<OperationOutput>>;
+  /** The to-do does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp rejected trashing. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the trashTodo Step from a named connection. */
+export function newTrashTodoStep<StepInput, OperationInput = GetTodoInput, OperationOutput = TodoActionResult>(configuration: TrashTodoStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, trashed, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trashTodo(), connection: connection.reference, branches: [
+    goToBranch("trashed", trashed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the repositionTodo connector Step. */
+export interface RepositionTodoStepConfig<StepInput, OperationInput = RepositionTodoInput, OperationOutput = TodoActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ repositionTodo(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Basecamp applied the request. */
+  repositioned: StepTarget<MutationResult<OperationOutput>>;
+  /** The to-do does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Basecamp rejected repositioning. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the repositionTodo Step from a named connection. */
+export function newRepositionTodoStep<StepInput, OperationInput = RepositionTodoInput, OperationOutput = TodoActionResult>(configuration: RepositionTodoStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, repositioned, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.repositionTodo(), connection: connection.reference, branches: [
+    goToBranch("repositioned", repositioned),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

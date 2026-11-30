@@ -6,6 +6,7 @@ import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oa
 import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './generated/models.js';
+import * as actions from './resource-actions.js';
 import * as resources from './resource-queries.js';
 import { ListAccountsOperation } from './operations.js';
 
@@ -79,28 +80,60 @@ export class BasecampClient {
   /** Bind the getScheduleEntry Query. */
   getScheduleEntry() { return resources.getScheduleEntry(this); }
 
+  /** Bind the archiveProject account Mutation. */
+  archiveProject() { return actions.archiveProject(this); }
+  /** Bind the unarchiveProject account Mutation. */
+  unarchiveProject() { return actions.unarchiveProject(this); }
+  /** Bind the trashProject account Mutation. */
+  trashProject() { return actions.trashProject(this); }
+  /** Bind the pinMessage account Mutation. */
+  pinMessage() { return actions.pinMessage(this); }
+  /** Bind the unpinMessage account Mutation. */
+  unpinMessage() { return actions.unpinMessage(this); }
+  /** Bind the trashMessage account Mutation. */
+  trashMessage() { return actions.trashMessage(this); }
+  /** Bind the completeTodo account Mutation. */
+  completeTodo() { return actions.completeTodo(this); }
+  /** Bind the uncompleteTodo account Mutation. */
+  uncompleteTodo() { return actions.uncompleteTodo(this); }
+  /** Bind the trashTodo account Mutation. */
+  trashTodo() { return actions.trashTodo(this); }
+  /** Bind the trashTodoList account Mutation. */
+  trashTodoList() { return actions.trashTodoList(this); }
+  /** Bind the trashScheduleEntry account Mutation. */
+  trashScheduleEntry() { return actions.trashScheduleEntry(this); }
+  /** Bind the repositionTodo account Mutation. */
+  repositionTodo() { return actions.repositionTodo(this); }
+  /** Bind the repositionTodoList account Mutation. */
+  repositionTodoList() { return actions.repositionTodoList(this); }
+
   /** Send one bounded GET with a bearer token held outside Flow state. */
   async get(call: Call, path: string): Promise<BasecampExchange> {
-    return this.getURL(call, this.baseURL, path);
+    return this.sendToOrigin(call, 'GET', this.baseURL, path);
   }
 
   /** Read a resource below the configured account API origin. */
   async getAccountResource(call: Call, path: string): Promise<BasecampExchange> {
-    return this.getURL(call, this.apiBaseURL, path);
+    return this.sendToOrigin(call, 'GET', this.apiBaseURL, path);
   }
 
-  private async getURL(call: Call, origin: string, path: string): Promise<BasecampExchange> {
+  /** Send one account mutation with credentials resolved for this attempt. */
+  changeAccountResource(call: Call, method: string, path: string, body?: object): Promise<BasecampExchange> {
+    return this.sendToOrigin(call, method, this.apiBaseURL, path, body);
+  }
+
+  private async sendToOrigin(call: Call, method: string, origin: string, path: string, body?: object): Promise<BasecampExchange> {
     if (!path.startsWith('/')) throw new TypeError('Basecamp request path must begin with a slash');
     let token: string;
     try {
       const resolved = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
       token = resolved.accessToken instanceof SecretString ? resolved.accessToken.reveal() : '';
-      if (!token || !isHeaderSafeCredential(token)) return failedExchange('credential');
+      if (!isHeaderSafeCredential(token) || (method !== 'GET' && (!resolved.oauthClientId || !resolved.oauthClientSecret?.reveal() || !resolved.refreshToken?.reveal()))) return failedExchange('credential');
     } catch (error) {
       return failedExchange(error instanceof ReauthorizationRequiredError ? 'credential' : 'refresh');
     }
     const request: ProviderRequest = {
-      url: origin + path, method: 'GET', headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, 'User-Agent': 'Dex Connector (support@superdurable.io)' },
+      url: origin + path, method, ...(body === undefined ? {} : {body: Buffer.from(JSON.stringify(body))}), headers: { ...(body === undefined ? {} : {'Content-Type':'application/json'}), Accept: 'application/json', Authorization: `Bearer ${token}`, 'User-Agent': 'Dex Connector (support@superdurable.io)' },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: origin.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,
@@ -114,6 +147,7 @@ export class BasecampClient {
       return failedExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'), this.now());
+    if (response.body.length > this.maxResponseBytes) return { ...failedExchange("tooLarge"), status:response.status,retryAfterMs };
     if (Buffer.from(response.body).includes(token)) return { ...failedExchange('credential'), status: response.status, retryAfterMs };
     return { status: response.status, body: response.body, retryAfterMs };
   }

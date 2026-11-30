@@ -12,12 +12,13 @@ spec:
   languages:
     python:
       version: v0.3.0
-      operations: [listAccounts, listProjects, getProject, listScheduleEntries, getScheduleEntry, listMessages, getMessage, listPeople, listProjectPeople, getPerson, listTodoLists, getTodoList, listTodos, getTodo]
+      operations: [listAccounts, listProjects, getProject, listScheduleEntries, getScheduleEntry, listMessages, getMessage, listPeople, listProjectPeople, getPerson, listTodoLists, getTodoList, listTodos, getTodo, archiveProject, unarchiveProject, trashProject, pinMessage, unpinMessage, trashMessage, completeTodo, uncompleteTodo, trashTodo, trashTodoList, trashScheduleEntry, repositionTodo, repositionTodoList]
       triggers: []
     typescript:
       version: v0.3.0
       package: '@superdurable/connector-basecamp'
-      operations: [listAccounts, listProjects, getProject, listScheduleEntries, getScheduleEntry, listMessages, getMessage, listPeople, listProjectPeople, getPerson, listTodoLists, getTodoList, listTodos, getTodo]
+      exactIntegerModels: [RepositionTodoInput, RepositionTodoListInput]
+      operations: [listAccounts, listProjects, getProject, listScheduleEntries, getScheduleEntry, listMessages, getMessage, listPeople, listProjectPeople, getPerson, listTodoLists, getTodoList, listTodos, getTodo, archiveProject, unarchiveProject, trashProject, pinMessage, unpinMessage, trashMessage, completeTodo, uncompleteTodo, trashTodo, trashTodoList, trashScheduleEntry, repositionTodo, repositionTodoList]
       triggers: []
   codegen:
     go:

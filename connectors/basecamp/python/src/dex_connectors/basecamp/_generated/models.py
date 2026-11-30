@@ -406,3 +406,93 @@ class GetTodoInput:
 
 
 setattr(GetTodoInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ProjectActionResult identifies the project and its requested status.
+@dataclass(frozen=True, slots=True)
+class ProjectActionResult:
+    # ProjectID is the selected project.
+    project_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectId'})
+    # Status is archived, active, or trashed.
+    status: str = ''
+
+
+setattr(ProjectActionResult, '__module__', 'dex_connectors.basecamp.models')
+
+
+# MessageActionResult identifies a message and applied state change.
+@dataclass(frozen=True, slots=True)
+class MessageActionResult:
+    # MessageID is the selected message.
+    message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageId'})
+    # Status names the applied action.
+    status: str = ''
+
+
+setattr(MessageActionResult, '__module__', 'dex_connectors.basecamp.models')
+
+
+# TodoActionResult identifies the to-do and requested state change.
+@dataclass(frozen=True, slots=True)
+class TodoActionResult:
+    # TodoID is the selected to-do.
+    todo_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoId'})
+    # Status names the applied action.
+    status: str = ''
+
+
+setattr(TodoActionResult, '__module__', 'dex_connectors.basecamp.models')
+
+
+# TodoListActionResult identifies the list and applied action.
+@dataclass(frozen=True, slots=True)
+class TodoListActionResult:
+    # TodoListID is the selected to-do list.
+    todo_list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoListId'})
+    # Status names the applied action.
+    status: str = ''
+
+
+setattr(TodoListActionResult, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ScheduleEntryActionResult identifies the entry and applied action.
+@dataclass(frozen=True, slots=True)
+class ScheduleEntryActionResult:
+    # EntryID is the selected entry.
+    entry_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'entryId'})
+    # Status names the applied action.
+    status: str = ''
+
+
+setattr(ScheduleEntryActionResult, '__module__', 'dex_connectors.basecamp.models')
+
+
+# RepositionTodoInput sets one to-do's absolute position and optional new parent.
+@dataclass(frozen=True, slots=True)
+class RepositionTodoInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # TodoID comes from getTodo or listTodos.
+    todo_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoId'})
+    # Position is one or greater.
+    position: int = 0
+    # ParentID is a to-do list or to-do set ID in the same project; blank retains the parent.
+    parent_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'parentId', 'dex_json_omit_default': True})
+
+
+setattr(RepositionTodoInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# RepositionTodoListInput sets a list's one-based position.
+@dataclass(frozen=True, slots=True)
+class RepositionTodoListInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # TodoListID comes from listTodoLists.
+    todo_list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoListId'})
+    # Position counts incomplete lists and starts at one.
+    position: int = 0
+
+
+setattr(RepositionTodoListInput, '__module__', 'dex_connectors.basecamp.models')

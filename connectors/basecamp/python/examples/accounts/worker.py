@@ -13,6 +13,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.basecamp import new_project_connection
 
 from .flow import CONNECTION_NAME, AccountsFlow
+from .resource_actions import ResourceActionFlow
 from .resources import ResourceFlow
 
 
@@ -24,7 +25,8 @@ async def run_worker() -> None:
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
         registry = dex.Registry(
-            [AccountsFlow(connection), ResourceFlow(connection)], allow_async_handlers=True
+            [AccountsFlow(connection), ResourceFlow(connection), ResourceActionFlow(connection)],
+            allow_async_handlers=True,
         )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",

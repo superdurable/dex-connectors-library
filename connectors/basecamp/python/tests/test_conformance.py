@@ -34,6 +34,7 @@ ADAPTER = conformance.PythonOperationAdapter(
             base_url="http://127.0.0.1:8848",
             max_response_bytes=16
             if str(recorder.scenario["name"]).startswith("listAccounts-oversized")
+            or str(recorder.scenario["name"]).endswith("-ack-too-large")
             else 1_048_576,
         ),
         conformance.static_credentials(
@@ -42,11 +43,31 @@ ADAPTER = conformance.PythonOperationAdapter(
                 "synthetic-client-id",
                 sdk.SecretString("synthetic-client-secret"),
                 sdk.SecretString("test-basecamp-token"),
-                sdk.SecretString("synthetic-refresh-token"),
+                sdk.SecretString(
+                    ""
+                    if recorder.scenario["name"].endswith("-credential-missing")
+                    else "synthetic-refresh-token"
+                ),
             ),
         ),
         http_client,
     ),
+    with_context=True,
+    input_types={
+        "archiveProject": basecamp.GetProjectInput,
+        "unarchiveProject": basecamp.GetProjectInput,
+        "trashProject": basecamp.GetProjectInput,
+        "pinMessage": basecamp.GetMessageInput,
+        "unpinMessage": basecamp.GetMessageInput,
+        "trashMessage": basecamp.GetMessageInput,
+        "completeTodo": basecamp.GetTodoInput,
+        "uncompleteTodo": basecamp.GetTodoInput,
+        "trashTodo": basecamp.GetTodoInput,
+        "trashTodoList": basecamp.GetTodoListInput,
+        "trashScheduleEntry": basecamp.GetScheduleEntryInput,
+        "repositionTodo": basecamp.RepositionTodoInput,
+        "repositionTodoList": basecamp.RepositionTodoListInput,
+    },
 )
 
 

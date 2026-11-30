@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { RefreshingCredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -102,6 +168,20 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** GetProjectInput identifies one project in an account. */
+export interface GetProjectInput {
+  /** AccountID comes from listAccounts. */
+  "accountId": string;
+  /** ProjectID comes from listProjects. */
+  "projectId": string;
+}
+/** ProjectActionResult identifies the project and its requested status. */
+export interface ProjectActionResult {
+  /** ProjectID is the selected project. */
+  "projectId": string;
+  /** Status is archived, active, or trashed. */
+  "status": string;
+}
 /** ListProjectsInput identifies the Basecamp account. */
 export interface ListProjectsInput {
   /** AccountID comes from listAccounts. */
@@ -124,13 +204,6 @@ export interface Project {
 export interface ProjectsPage {
   /** Projects are the visible projects on this page. */
   "projects": Array<Project> | null;
-}
-/** GetProjectInput identifies one project in an account. */
-export interface GetProjectInput {
-  /** AccountID comes from listAccounts. */
-  "accountId": string;
-  /** ProjectID comes from listProjects. */
-  "projectId": string;
 }
 /** ListScheduleEntriesInput identifies one project calendar. */
 export interface ListScheduleEntriesInput {
@@ -168,6 +241,13 @@ export interface GetScheduleEntryInput {
   /** EntryID comes from listScheduleEntries or a Basecamp URL. */
   "entryId": string;
 }
+/** ScheduleEntryActionResult identifies the entry and applied action. */
+export interface ScheduleEntryActionResult {
+  /** EntryID is the selected entry. */
+  "entryId": string;
+  /** Status names the applied action. */
+  "status": string;
+}
 /** ListMessagesInput identifies one message board. */
 export interface ListMessagesInput {
   /** AccountID comes from listAccounts. */
@@ -197,6 +277,13 @@ export interface GetMessageInput {
   "accountId": string;
   /** MessageID comes from listMessages or a Basecamp URL. */
   "messageId": string;
+}
+/** MessageActionResult identifies a message and applied state change. */
+export interface MessageActionResult {
+  /** MessageID is the selected message. */
+  "messageId": string;
+  /** Status names the applied action. */
+  "status": string;
 }
 /** ListPeopleInput selects one account's people. */
 export interface ListPeopleInput {
@@ -259,6 +346,47 @@ export interface GetTodoListInput {
   /** TodoListID comes from listTodoLists or a Basecamp URL. */
   "todoListId": string;
 }
+/** RepositionTodoListInput sets a list's one-based position. */
+export interface RepositionTodoListInput {
+  /** AccountID comes from listAccounts. */
+  "accountId": string;
+  /** TodoListID comes from listTodoLists. */
+  "todoListId": string;
+  /** Position counts incomplete lists and starts at one. */
+  "position": SignedInteger;
+}
+/** TodoListActionResult identifies the list and applied action. */
+export interface TodoListActionResult {
+  /** TodoListID is the selected to-do list. */
+  "todoListId": string;
+  /** Status names the applied action. */
+  "status": string;
+}
+/** GetTodoInput identifies one to-do in an account. */
+export interface GetTodoInput {
+  /** AccountID comes from listAccounts. */
+  "accountId": string;
+  /** TodoID comes from a to-do list or another Basecamp result. */
+  "todoId": string;
+}
+/** TodoActionResult identifies the to-do and requested state change. */
+export interface TodoActionResult {
+  /** TodoID is the selected to-do. */
+  "todoId": string;
+  /** Status names the applied action. */
+  "status": string;
+}
+/** RepositionTodoInput sets one to-do's absolute position and optional new parent. */
+export interface RepositionTodoInput {
+  /** AccountID comes from listAccounts. */
+  "accountId": string;
+  /** TodoID comes from getTodo or listTodos. */
+  "todoId": string;
+  /** Position is one or greater. */
+  "position": SignedInteger;
+  /** ParentID is a to-do list or to-do set ID in the same project; blank retains the parent. */
+  "parentId"?: string | undefined;
+}
 /** ListTodosInput identifies a to-do list in an account. */
 export interface ListTodosInput {
   /** AccountID comes from listAccounts. */
@@ -290,13 +418,6 @@ export interface TodosPage {
   /** Todos are the visible to-dos on this page. */
   "todos": Array<Todo> | null;
 }
-/** GetTodoInput identifies one to-do in an account. */
-export interface GetTodoInput {
-  /** AccountID comes from listAccounts. */
-  "accountId": string;
-  /** TodoID comes from a to-do list or another Basecamp result. */
-  "todoId": string;
-}
 /** ListAccountsInput selects a locally bounded page of authorized accounts. */
 export interface ListAccountsInput {
   /** Offset is the zero-based number of accounts to skip; zero starts at the first account. */
@@ -323,6 +444,18 @@ export interface AccountsPage {
   "total": number;
 }
 
+/** Runtime validator for GetProjectInput. */
+export const GetProjectInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "projectId": z.string(),
+}) satisfies z.ZodType<GetProjectInput>;
+
+/** Runtime validator for ProjectActionResult. */
+export const ProjectActionResultSchema = z.strictObject({
+  "projectId": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<ProjectActionResult>;
+
 /** Runtime validator for ListProjectsInput. */
 export const ListProjectsInputSchema = z.strictObject({
   "accountId": z.string(),
@@ -341,12 +474,6 @@ export const ProjectSchema = z.strictObject({
 export const ProjectsPageSchema = z.strictObject({
   "projects": z.array(ProjectSchema).nullable(),
 }) satisfies z.ZodType<ProjectsPage>;
-
-/** Runtime validator for GetProjectInput. */
-export const GetProjectInputSchema = z.strictObject({
-  "accountId": z.string(),
-  "projectId": z.string(),
-}) satisfies z.ZodType<GetProjectInput>;
 
 /** Runtime validator for ListScheduleEntriesInput. */
 export const ListScheduleEntriesInputSchema = z.strictObject({
@@ -376,6 +503,12 @@ export const GetScheduleEntryInputSchema = z.strictObject({
   "entryId": z.string(),
 }) satisfies z.ZodType<GetScheduleEntryInput>;
 
+/** Runtime validator for ScheduleEntryActionResult. */
+export const ScheduleEntryActionResultSchema = z.strictObject({
+  "entryId": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<ScheduleEntryActionResult>;
+
 /** Runtime validator for ListMessagesInput. */
 export const ListMessagesInputSchema = z.strictObject({
   "accountId": z.string(),
@@ -400,6 +533,12 @@ export const GetMessageInputSchema = z.strictObject({
   "accountId": z.string(),
   "messageId": z.string(),
 }) satisfies z.ZodType<GetMessageInput>;
+
+/** Runtime validator for MessageActionResult. */
+export const MessageActionResultSchema = z.strictObject({
+  "messageId": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<MessageActionResult>;
 
 /** Runtime validator for ListPeopleInput. */
 export const ListPeopleInputSchema = z.strictObject({
@@ -454,6 +593,39 @@ export const GetTodoListInputSchema = z.strictObject({
   "todoListId": z.string(),
 }) satisfies z.ZodType<GetTodoListInput>;
 
+/** Runtime validator for RepositionTodoListInput. */
+export const RepositionTodoListInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "todoListId": z.string(),
+  "position": signedIntegerSchema,
+}) satisfies z.ZodType<RepositionTodoListInput>;
+
+/** Runtime validator for TodoListActionResult. */
+export const TodoListActionResultSchema = z.strictObject({
+  "todoListId": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<TodoListActionResult>;
+
+/** Runtime validator for GetTodoInput. */
+export const GetTodoInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "todoId": z.string(),
+}) satisfies z.ZodType<GetTodoInput>;
+
+/** Runtime validator for TodoActionResult. */
+export const TodoActionResultSchema = z.strictObject({
+  "todoId": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<TodoActionResult>;
+
+/** Runtime validator for RepositionTodoInput. */
+export const RepositionTodoInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "todoId": z.string(),
+  "position": signedIntegerSchema,
+  "parentId": z.string().optional(),
+}) satisfies z.ZodType<RepositionTodoInput>;
+
 /** Runtime validator for ListTodosInput. */
 export const ListTodosInputSchema = z.strictObject({
   "accountId": z.string(),
@@ -476,12 +648,6 @@ export const TodoSchema = z.strictObject({
 export const TodosPageSchema = z.strictObject({
   "todos": z.array(TodoSchema).nullable(),
 }) satisfies z.ZodType<TodosPage>;
-
-/** Runtime validator for GetTodoInput. */
-export const GetTodoInputSchema = z.strictObject({
-  "accountId": z.string(),
-  "todoId": z.string(),
-}) satisfies z.ZodType<GetTodoInput>;
 
 /** Runtime validator for ListAccountsInput. */
 export const ListAccountsInputSchema = z.strictObject({

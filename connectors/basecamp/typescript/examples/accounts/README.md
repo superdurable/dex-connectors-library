@@ -34,3 +34,23 @@ For example, start a project lookup with
 ```json
 {"operation":"getProject","accountId":"123","resourceId":"456"}
 ```
+
+## Change a resource
+
+The account Worker also serves [the resource action Flow](resource-actions.ts). Start `BasecampResourceActionTypeScript` with `operation`, `accountId`, and `resourceId` to change one resource on the named connection. Copy the account ID from `listAccounts` and the resource ID from its list Query. IDs are positive decimal strings.
+
+| Resource | Supported operations |
+| --- | --- |
+| Project | `archiveProject`, `unarchiveProject`, `trashProject` |
+| Message | `pinMessage`, `unpinMessage`, `trashMessage` |
+| To-do | `completeTodo`, `uncompleteTodo`, `trashTodo`, `repositionTodo` |
+| To-do list | `repositionTodoList`, `trashTodoList` |
+| Schedule entry | `trashScheduleEntry` |
+
+For either reposition operation, supply the absolute one-based `position` as a decimal string in the Flow start input. For `repositionTodo`, an optional `parentId` moves the item to another to-do list or set. An empty value keeps its parent. A successful Flow returns the resource ID and its new status. Once a request may have reached Basecamp, a subsequent rejection retries because it cannot establish the earlier outcome.
+
+Generate the action graph from the language package directory.
+
+```sh
+dexcli visualize examples/accounts/resource-actions.ts --language typescript --schema-version 2.0 --lint app --json --open=false --out /tmp/basecamp-actions-typescript
+```

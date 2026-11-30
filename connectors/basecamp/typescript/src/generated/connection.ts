@@ -2,14 +2,20 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListProjectsInput, ProjectsPage, GetProjectInput, Project, ListScheduleEntriesInput, ScheduleEntriesPage, GetScheduleEntryInput, ScheduleEntry, ListMessagesInput, MessagesPage, GetMessageInput, Message, ListPeopleInput, PeoplePage, ListProjectPeopleInput, GetPersonInput, Person, ListTodoListsInput, TodoListsPage, GetTodoListInput, TodoList, ListTodosInput, TodosPage, GetTodoInput, Todo, ListAccountsInput, AccountsPage } from './models.js';
+import type { GetProjectInput, ProjectActionResult, ListProjectsInput, ProjectsPage, Project, ListScheduleEntriesInput, ScheduleEntriesPage, GetScheduleEntryInput, ScheduleEntry, ScheduleEntryActionResult, ListMessagesInput, MessagesPage, GetMessageInput, Message, MessageActionResult, ListPeopleInput, PeoplePage, ListProjectPeopleInput, GetPersonInput, Person, ListTodoListsInput, TodoListsPage, GetTodoListInput, TodoList, RepositionTodoListInput, TodoListActionResult, GetTodoInput, TodoActionResult, RepositionTodoInput, ListTodosInput, TodosPage, Todo, ListAccountsInput, AccountsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke archiveProject through this connection. */
+  archiveProject(): Mutation<GetProjectInput, ProjectActionResult>;
+  /** Invoke unarchiveProject through this connection. */
+  unarchiveProject(): Mutation<GetProjectInput, ProjectActionResult>;
+  /** Invoke trashProject through this connection. */
+  trashProject(): Mutation<GetProjectInput, ProjectActionResult>;
   /** Invoke listProjects through this connection. */
   listProjects(): Query<ListProjectsInput, ProjectsPage>;
   /** Invoke getProject through this connection. */
@@ -18,10 +24,18 @@ export interface Operations {
   listScheduleEntries(): Query<ListScheduleEntriesInput, ScheduleEntriesPage>;
   /** Invoke getScheduleEntry through this connection. */
   getScheduleEntry(): Query<GetScheduleEntryInput, ScheduleEntry>;
+  /** Invoke trashScheduleEntry through this connection. */
+  trashScheduleEntry(): Mutation<GetScheduleEntryInput, ScheduleEntryActionResult>;
   /** Invoke listMessages through this connection. */
   listMessages(): Query<ListMessagesInput, MessagesPage>;
   /** Invoke getMessage through this connection. */
   getMessage(): Query<GetMessageInput, Message>;
+  /** Invoke pinMessage through this connection. */
+  pinMessage(): Mutation<GetMessageInput, MessageActionResult>;
+  /** Invoke unpinMessage through this connection. */
+  unpinMessage(): Mutation<GetMessageInput, MessageActionResult>;
+  /** Invoke trashMessage through this connection. */
+  trashMessage(): Mutation<GetMessageInput, MessageActionResult>;
   /** Invoke listPeople through this connection. */
   listPeople(): Query<ListPeopleInput, PeoplePage>;
   /** Invoke listProjectPeople through this connection. */
@@ -32,6 +46,18 @@ export interface Operations {
   listTodoLists(): Query<ListTodoListsInput, TodoListsPage>;
   /** Invoke getTodoList through this connection. */
   getTodoList(): Query<GetTodoListInput, TodoList>;
+  /** Invoke repositionTodoList through this connection. */
+  repositionTodoList(): Mutation<RepositionTodoListInput, TodoListActionResult>;
+  /** Invoke trashTodoList through this connection. */
+  trashTodoList(): Mutation<GetTodoListInput, TodoListActionResult>;
+  /** Invoke completeTodo through this connection. */
+  completeTodo(): Mutation<GetTodoInput, TodoActionResult>;
+  /** Invoke uncompleteTodo through this connection. */
+  uncompleteTodo(): Mutation<GetTodoInput, TodoActionResult>;
+  /** Invoke trashTodo through this connection. */
+  trashTodo(): Mutation<GetTodoInput, TodoActionResult>;
+  /** Invoke repositionTodo through this connection. */
+  repositionTodo(): Mutation<RepositionTodoInput, TodoActionResult>;
   /** Invoke listTodos through this connection. */
   listTodos(): Query<ListTodosInput, TodosPage>;
   /** Invoke getTodo through this connection. */

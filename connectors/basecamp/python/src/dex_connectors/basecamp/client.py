@@ -25,7 +25,7 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
-    from dex_connectors.sdk import Query
+    from dex_connectors.sdk import Mutation, Query
 
     from . import models
     from .operations import ListAccountsOperation
@@ -144,6 +144,86 @@ class Client:
 
         return resource_queries.get_schedule_entry(self)
 
+    def archive_project(self) -> Mutation[models.GetProjectInput, models.ProjectActionResult]:
+        """Bind the archiveProject account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.archive_project(self)
+
+    def unarchive_project(self) -> Mutation[models.GetProjectInput, models.ProjectActionResult]:
+        """Bind the unarchiveProject account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.unarchive_project(self)
+
+    def trash_project(self) -> Mutation[models.GetProjectInput, models.ProjectActionResult]:
+        """Bind the trashProject account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.trash_project(self)
+
+    def pin_message(self) -> Mutation[models.GetMessageInput, models.MessageActionResult]:
+        """Bind the pinMessage account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.pin_message(self)
+
+    def unpin_message(self) -> Mutation[models.GetMessageInput, models.MessageActionResult]:
+        """Bind the unpinMessage account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.unpin_message(self)
+
+    def trash_message(self) -> Mutation[models.GetMessageInput, models.MessageActionResult]:
+        """Bind the trashMessage account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.trash_message(self)
+
+    def complete_todo(self) -> Mutation[models.GetTodoInput, models.TodoActionResult]:
+        """Bind the completeTodo account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.complete_todo(self)
+
+    def uncomplete_todo(self) -> Mutation[models.GetTodoInput, models.TodoActionResult]:
+        """Bind the uncompleteTodo account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.uncomplete_todo(self)
+
+    def trash_todo(self) -> Mutation[models.GetTodoInput, models.TodoActionResult]:
+        """Bind the trashTodo account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.trash_todo(self)
+
+    def trash_todo_list(self) -> Mutation[models.GetTodoListInput, models.TodoListActionResult]:
+        """Bind the trashTodoList account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.trash_todo_list(self)
+
+    def trash_schedule_entry(
+        self,
+    ) -> Mutation[models.GetScheduleEntryInput, models.ScheduleEntryActionResult]:
+        """Bind the trashScheduleEntry account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.trash_schedule_entry(self)
+
+    def reposition_todo(self) -> Mutation[models.RepositionTodoInput, models.TodoActionResult]:
+        """Bind the repositionTodo account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.reposition_todo(self)
+
+    def reposition_todo_list(self) -> Mutation[models.RepositionTodoListInput, models.TodoListActionResult]:
+        """Bind the repositionTodoList account Mutation."""
+        from . import resource_actions
+
+        return resource_actions.reposition_todo_list(self)
+
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""
         await self.http_client.aclose()
@@ -152,15 +232,25 @@ class Client:
         """Send one GET without returning provider error text or tokens."""
         if not path.startswith("/"):
             raise ValueError("Basecamp request path must begin with a slash")
-        return await self._get_url(call, self.base_url + path)
+        return await self._send_request(call, "GET", self.base_url + path)
 
     async def get_account_resource(self, call: Call, path: str) -> Exchange:
         """Read a resource below the configured account API origin."""
         if not path.startswith("/"):
             raise ValueError("Basecamp request path must begin with a slash")
-        return await self._get_url(call, self.api_base_url + path)
+        return await self._send_request(call, "GET", self.api_base_url + path)
 
-    async def _get_url(self, call: Call, url: str) -> Exchange:
+    async def change_account_resource(
+        self, call: Call, method: str, path: str, body: dict[str, int] | None
+    ) -> Exchange:
+        """Send one account mutation with credentials resolved for this attempt."""
+        if not path.startswith("/"):
+            raise ValueError("Basecamp request path must begin with a slash")
+        return await self._send_request(call, method, self.api_base_url + path, body)
+
+    async def _send_request(
+        self, call: Call, method: str, url: str, payload: dict[str, int] | None = None
+    ) -> Exchange:
         try:
             credentials = await self.credentials.resolve(call)
         except ReauthorizationRequiredError:
@@ -168,12 +258,20 @@ class Client:
         except (ValueError, LookupError, OSError):
             return Exchange(error="refresh")
         token = credentials.access_token.reveal()
-        if not is_header_safe_credential(token):
+        if not is_header_safe_credential(token) or (
+            method != "GET"
+            and (
+                not credentials.oauth_client_id
+                or not credentials.oauth_client_secret.reveal()
+                or not credentials.refresh_token.reveal()
+            )
+        ):
             return Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
+                method,
                 url,
+                json=payload,
                 headers={
                     "Accept": "application/json",
                     "Authorization": "Bearer " + token,

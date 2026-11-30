@@ -14210,6 +14210,4589 @@
       },
       "name": "getTodoList-credential-echo",
       "operation": "getTodoList"
+    },
+    {
+      "attempts": 2,
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "archived",
+        "failureKind": "",
+        "output": {
+          "projectId": "456",
+          "status": "archived"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "archiveProject-retry-then-ack",
+      "operation": "archiveProject"
+    },
+    {
+      "attempts": 2,
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "archiveProject-refusal-after-dispatch",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-ambiguous-refusal",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-unexpected-ack-body",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-echoed-credential",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-credential-missing",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[ ]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-whitespace-array",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-empty-array",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "{\"error\":1,\"data\":[ ]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-conflicting-data",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error\":\"bad\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-success-and-error",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "{\"error\":1,\"error\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-duplicate-error",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "{\"code\":1e999}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-out-of-range-number",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"conflict\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-not-refusal",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "{\"error\":1}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-trailing-json",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "\u003chtml\u003e",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-invalid-json",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-ack-too-large",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/archived.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "archiveProject-timeout",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "01",
+        "projectId": "456"
+      },
+      "name": "archiveProject-invalid-accountId-2-343",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "1\n",
+        "projectId": "456"
+      },
+      "name": "archiveProject-invalid-accountId-2-344",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "0"
+      },
+      "name": "archiveProject-invalid-projectId-1-345",
+      "operation": "archiveProject"
+    },
+    {
+      "callId": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64709735-7e40-5ffa-9991-fdfcc49fc1f7",
+      "input": {
+        "accountId": "123",
+        "projectId": "11111111111111111"
+      },
+      "name": "archiveProject-invalid-projectId-17-346",
+      "operation": "archiveProject"
+    },
+    {
+      "attempts": 2,
+      "callId": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/active.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/active.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "active",
+        "failureKind": "",
+        "output": {
+          "projectId": "456",
+          "status": "active"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "unarchiveProject-retry-then-ack",
+      "operation": "unarchiveProject"
+    },
+    {
+      "attempts": 2,
+      "callId": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/active.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/active.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "unarchiveProject-refusal-after-dispatch",
+      "operation": "unarchiveProject"
+    },
+    {
+      "callId": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/active.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "unarchiveProject-ambiguous-refusal",
+      "operation": "unarchiveProject"
+    },
+    {
+      "callId": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/active.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "unarchiveProject-unexpected-ack-body",
+      "operation": "unarchiveProject"
+    },
+    {
+      "callId": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/status/active.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "unarchiveProject-echoed-credential",
+      "operation": "unarchiveProject"
+    },
+    {
+      "callId": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "962d940e-54bf-5bca-a1fa-2afcf7eb0086",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "unarchiveProject-credential-missing",
+      "operation": "unarchiveProject"
+    },
+    {
+      "attempts": 2,
+      "callId": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/projects/456.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/projects/456.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "trashed",
+        "failureKind": "",
+        "output": {
+          "projectId": "456",
+          "status": "trashed"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "trashProject-retry-then-ack",
+      "operation": "trashProject"
+    },
+    {
+      "attempts": 2,
+      "callId": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/projects/456.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/projects/456.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "trashProject-refusal-after-dispatch",
+      "operation": "trashProject"
+    },
+    {
+      "callId": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/projects/456.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "trashProject-ambiguous-refusal",
+      "operation": "trashProject"
+    },
+    {
+      "callId": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/projects/456.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "trashProject-unexpected-ack-body",
+      "operation": "trashProject"
+    },
+    {
+      "callId": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/projects/456.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "trashProject-echoed-credential",
+      "operation": "trashProject"
+    },
+    {
+      "callId": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f50756ba-9552-5a0d-a3ce-a95115ac8cae",
+      "input": {
+        "accountId": "123",
+        "projectId": "456"
+      },
+      "name": "trashProject-credential-missing",
+      "operation": "trashProject"
+    },
+    {
+      "attempts": 2,
+      "callId": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "pinned",
+        "failureKind": "",
+        "output": {
+          "messageId": "789",
+          "status": "pinned"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "pinMessage-retry-then-ack",
+      "operation": "pinMessage"
+    },
+    {
+      "attempts": 2,
+      "callId": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "pinMessage-refusal-after-dispatch",
+      "operation": "pinMessage"
+    },
+    {
+      "callId": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "pinMessage-ambiguous-refusal",
+      "operation": "pinMessage"
+    },
+    {
+      "callId": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "pinMessage-unexpected-ack-body",
+      "operation": "pinMessage"
+    },
+    {
+      "callId": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "messageId": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "pinMessage-echoed-credential",
+      "operation": "pinMessage"
+    },
+    {
+      "callId": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "messageId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dcfc91d7-541f-5793-87c4-4778eaedf26d",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "pinMessage-credential-missing",
+      "operation": "pinMessage"
+    },
+    {
+      "attempts": 2,
+      "callId": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "unpinned",
+        "failureKind": "",
+        "output": {
+          "messageId": "789",
+          "status": "unpinned"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "unpinMessage-retry-then-ack",
+      "operation": "unpinMessage"
+    },
+    {
+      "attempts": 2,
+      "callId": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "unpinMessage-refusal-after-dispatch",
+      "operation": "unpinMessage"
+    },
+    {
+      "callId": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "unpinMessage-ambiguous-refusal",
+      "operation": "unpinMessage"
+    },
+    {
+      "callId": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "unpinMessage-unexpected-ack-body",
+      "operation": "unpinMessage"
+    },
+    {
+      "callId": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/recordings/789/pin.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "messageId": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "unpinMessage-echoed-credential",
+      "operation": "unpinMessage"
+    },
+    {
+      "callId": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "messageId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f3eb46e9-a8ea-50a3-a3cb-65eb80e381d7",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "unpinMessage-credential-missing",
+      "operation": "unpinMessage"
+    },
+    {
+      "attempts": 2,
+      "callId": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "trashed",
+        "failureKind": "",
+        "output": {
+          "messageId": "789",
+          "status": "trashed"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "trashMessage-retry-then-ack",
+      "operation": "trashMessage"
+    },
+    {
+      "attempts": 2,
+      "callId": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "trashMessage-refusal-after-dispatch",
+      "operation": "trashMessage"
+    },
+    {
+      "callId": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "trashMessage-ambiguous-refusal",
+      "operation": "trashMessage"
+    },
+    {
+      "callId": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "trashMessage-unexpected-ack-body",
+      "operation": "trashMessage"
+    },
+    {
+      "callId": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "messageId": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "trashMessage-echoed-credential",
+      "operation": "trashMessage"
+    },
+    {
+      "callId": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "messageId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1b30b553-3bb5-5b56-9395-3ead46172fbf",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "trashMessage-credential-missing",
+      "operation": "trashMessage"
+    },
+    {
+      "attempts": 2,
+      "callId": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "completed",
+        "failureKind": "",
+        "output": {
+          "status": "completed",
+          "todoId": "321"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "completeTodo-retry-then-ack",
+      "operation": "completeTodo"
+    },
+    {
+      "attempts": 2,
+      "callId": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "completeTodo-refusal-after-dispatch",
+      "operation": "completeTodo"
+    },
+    {
+      "callId": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "completeTodo-ambiguous-refusal",
+      "operation": "completeTodo"
+    },
+    {
+      "callId": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "completeTodo-unexpected-ack-body",
+      "operation": "completeTodo"
+    },
+    {
+      "callId": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "completeTodo-echoed-credential",
+      "operation": "completeTodo"
+    },
+    {
+      "callId": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4fa98b06-749d-551b-9d22-ca9049f33bfe",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "completeTodo-credential-missing",
+      "operation": "completeTodo"
+    },
+    {
+      "attempts": 2,
+      "callId": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "active",
+        "failureKind": "",
+        "output": {
+          "status": "active",
+          "todoId": "321"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "uncompleteTodo-retry-then-ack",
+      "operation": "uncompleteTodo"
+    },
+    {
+      "attempts": 2,
+      "callId": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "uncompleteTodo-refusal-after-dispatch",
+      "operation": "uncompleteTodo"
+    },
+    {
+      "callId": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "uncompleteTodo-ambiguous-refusal",
+      "operation": "uncompleteTodo"
+    },
+    {
+      "callId": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "uncompleteTodo-unexpected-ack-body",
+      "operation": "uncompleteTodo"
+    },
+    {
+      "callId": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/123/todos/321/completion.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "uncompleteTodo-echoed-credential",
+      "operation": "uncompleteTodo"
+    },
+    {
+      "callId": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f2e16b7-970a-5001-8309-b730165291cb",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "uncompleteTodo-credential-missing",
+      "operation": "uncompleteTodo"
+    },
+    {
+      "attempts": 2,
+      "callId": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/321/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/321/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "trashed",
+        "failureKind": "",
+        "output": {
+          "status": "trashed",
+          "todoId": "321"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "trashTodo-retry-then-ack",
+      "operation": "trashTodo"
+    },
+    {
+      "attempts": 2,
+      "callId": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/321/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/321/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "trashTodo-refusal-after-dispatch",
+      "operation": "trashTodo"
+    },
+    {
+      "callId": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/321/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "trashTodo-ambiguous-refusal",
+      "operation": "trashTodo"
+    },
+    {
+      "callId": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/321/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "trashTodo-unexpected-ack-body",
+      "operation": "trashTodo"
+    },
+    {
+      "callId": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/321/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "trashTodo-echoed-credential",
+      "operation": "trashTodo"
+    },
+    {
+      "callId": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c05d6f25-ac65-58e9-9ca0-f0b680a50111",
+      "input": {
+        "accountId": "123",
+        "todoId": "321"
+      },
+      "name": "trashTodo-credential-missing",
+      "operation": "trashTodo"
+    },
+    {
+      "attempts": 2,
+      "callId": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "trashed",
+        "failureKind": "",
+        "output": {
+          "status": "trashed",
+          "todoListId": "789"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "input": {
+        "accountId": "123",
+        "todoListId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "trashTodoList-retry-then-ack",
+      "operation": "trashTodoList"
+    },
+    {
+      "attempts": 2,
+      "callId": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "input": {
+        "accountId": "123",
+        "todoListId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "trashTodoList-refusal-after-dispatch",
+      "operation": "trashTodoList"
+    },
+    {
+      "callId": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "input": {
+        "accountId": "123",
+        "todoListId": "789"
+      },
+      "name": "trashTodoList-ambiguous-refusal",
+      "operation": "trashTodoList"
+    },
+    {
+      "callId": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "input": {
+        "accountId": "123",
+        "todoListId": "789"
+      },
+      "name": "trashTodoList-unexpected-ack-body",
+      "operation": "trashTodoList"
+    },
+    {
+      "callId": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoListId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "input": {
+        "accountId": "123",
+        "todoListId": "789"
+      },
+      "name": "trashTodoList-echoed-credential",
+      "operation": "trashTodoList"
+    },
+    {
+      "callId": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoListId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "373bde4f-5001-59d4-afec-d02838bfd539",
+      "input": {
+        "accountId": "123",
+        "todoListId": "789"
+      },
+      "name": "trashTodoList-credential-missing",
+      "operation": "trashTodoList"
+    },
+    {
+      "attempts": 2,
+      "callId": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "trashed",
+        "failureKind": "",
+        "output": {
+          "entryId": "789",
+          "status": "trashed"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "input": {
+        "accountId": "123",
+        "entryId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "trashScheduleEntry-retry-then-ack",
+      "operation": "trashScheduleEntry"
+    },
+    {
+      "attempts": 2,
+      "callId": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "input": {
+        "accountId": "123",
+        "entryId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "trashScheduleEntry-refusal-after-dispatch",
+      "operation": "trashScheduleEntry"
+    },
+    {
+      "callId": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "input": {
+        "accountId": "123",
+        "entryId": "789"
+      },
+      "name": "trashScheduleEntry-ambiguous-refusal",
+      "operation": "trashScheduleEntry"
+    },
+    {
+      "callId": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "input": {
+        "accountId": "123",
+        "entryId": "789"
+      },
+      "name": "trashScheduleEntry-unexpected-ack-body",
+      "operation": "trashScheduleEntry"
+    },
+    {
+      "callId": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/recordings/789/status/trashed.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "entryId": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "input": {
+        "accountId": "123",
+        "entryId": "789"
+      },
+      "name": "trashScheduleEntry-echoed-credential",
+      "operation": "trashScheduleEntry"
+    },
+    {
+      "callId": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "entryId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7c60c1bd-08d6-587f-abe6-5c052b4cdc5b",
+      "input": {
+        "accountId": "123",
+        "entryId": "789"
+      },
+      "name": "trashScheduleEntry-credential-missing",
+      "operation": "trashScheduleEntry"
+    },
+    {
+      "attempts": 2,
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321/position.json",
+          "requestBody": {
+            "parent_id": 987,
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321/position.json",
+          "requestBody": {
+            "parent_id": 987,
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "repositioned",
+        "failureKind": "",
+        "output": {
+          "status": "repositioned",
+          "todoId": "321"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "987",
+        "position": 2,
+        "todoId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "repositionTodo-retry-then-ack",
+      "operation": "repositionTodo"
+    },
+    {
+      "attempts": 2,
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321/position.json",
+          "requestBody": {
+            "parent_id": 987,
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321/position.json",
+          "requestBody": {
+            "parent_id": 987,
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "987",
+        "position": 2,
+        "todoId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "repositionTodo-refusal-after-dispatch",
+      "operation": "repositionTodo"
+    },
+    {
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321/position.json",
+          "requestBody": {
+            "parent_id": 987,
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "987",
+        "position": 2,
+        "todoId": "321"
+      },
+      "name": "repositionTodo-ambiguous-refusal",
+      "operation": "repositionTodo"
+    },
+    {
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321/position.json",
+          "requestBody": {
+            "parent_id": 987,
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "987",
+        "position": 2,
+        "todoId": "321"
+      },
+      "name": "repositionTodo-unexpected-ack-body",
+      "operation": "repositionTodo"
+    },
+    {
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321/position.json",
+          "requestBody": {
+            "parent_id": 987,
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "987",
+        "position": 2,
+        "todoId": "321"
+      },
+      "name": "repositionTodo-echoed-credential",
+      "operation": "repositionTodo"
+    },
+    {
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "987",
+        "position": 2,
+        "todoId": "321"
+      },
+      "name": "repositionTodo-credential-missing",
+      "operation": "repositionTodo"
+    },
+    {
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "status": "",
+          "todoId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "987",
+        "position": 0,
+        "todoId": "321"
+      },
+      "name": "repositionTodo-zero-position",
+      "operation": "repositionTodo"
+    },
+    {
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321/position.json",
+          "requestBody": {
+            "parent_id": 987,
+            "position": 9223372036854775807
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "repositioned",
+        "failureKind": "",
+        "output": {
+          "status": "repositioned",
+          "todoId": "321"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "987",
+        "position": 9223372036854775807,
+        "todoId": "321"
+      },
+      "name": "repositionTodo-maximum-position",
+      "operation": "repositionTodo"
+    },
+    {
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "status": "",
+          "todoId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "03",
+        "position": 2,
+        "todoId": "321"
+      },
+      "name": "repositionTodo-invalid-parent",
+      "operation": "repositionTodo"
+    },
+    {
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321/position.json",
+          "requestBody": {
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "repositioned",
+        "failureKind": "",
+        "output": {
+          "status": "repositioned",
+          "todoId": "321"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "",
+        "position": 2,
+        "todoId": "321"
+      },
+      "name": "repositionTodo-without-parent",
+      "operation": "repositionTodo"
+    },
+    {
+      "callId": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321/position.json",
+          "requestBody": {
+            "parent_id": 9999999999999999,
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "repositioned",
+        "failureKind": "",
+        "output": {
+          "status": "repositioned",
+          "todoId": "321"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c5add22-6abf-58ae-9fd9-39fce1211e75",
+      "input": {
+        "accountId": "123",
+        "parentId": "9999999999999999",
+        "position": 2,
+        "todoId": "321"
+      },
+      "name": "repositionTodo-large-parent",
+      "operation": "repositionTodo"
+    },
+    {
+      "attempts": 2,
+      "callId": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "exchanges": [
+        {
+          "body": "temporary",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todosets/todolists/789/position.json",
+          "requestBody": {
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todosets/todolists/789/position.json",
+          "requestBody": {
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "repositioned",
+        "failureKind": "",
+        "output": {
+          "status": "repositioned",
+          "todoListId": "789"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "input": {
+        "accountId": "123",
+        "position": 2,
+        "todoListId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "repositionTodoList-retry-then-ack",
+      "operation": "repositionTodoList"
+    },
+    {
+      "attempts": 2,
+      "callId": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todosets/todolists/789/position.json",
+          "requestBody": {
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"resource missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todosets/todolists/789/position.json",
+          "requestBody": {
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "input": {
+        "accountId": "123",
+        "position": 2,
+        "todoListId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "repositionTodoList-refusal-after-dispatch",
+      "operation": "repositionTodoList"
+    },
+    {
+      "callId": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"bad\",\"data\":{\"id\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todosets/todolists/789/position.json",
+          "requestBody": {
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "input": {
+        "accountId": "123",
+        "position": 2,
+        "todoListId": "789"
+      },
+      "name": "repositionTodoList-ambiguous-refusal",
+      "operation": "repositionTodoList"
+    },
+    {
+      "callId": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todosets/todolists/789/position.json",
+          "requestBody": {
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "input": {
+        "accountId": "123",
+        "position": 2,
+        "todoListId": "789"
+      },
+      "name": "repositionTodoList-unexpected-ack-body",
+      "operation": "repositionTodoList"
+    },
+    {
+      "callId": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "exchanges": [
+        {
+          "body": "test-basecamp-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todosets/todolists/789/position.json",
+          "requestBody": {
+            "position": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoListId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "input": {
+        "accountId": "123",
+        "position": 2,
+        "todoListId": "789"
+      },
+      "name": "repositionTodoList-echoed-credential",
+      "operation": "repositionTodoList"
+    },
+    {
+      "callId": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "status": "",
+          "todoListId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "input": {
+        "accountId": "123",
+        "position": 2,
+        "todoListId": "789"
+      },
+      "name": "repositionTodoList-credential-missing",
+      "operation": "repositionTodoList"
+    },
+    {
+      "callId": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "status": "",
+          "todoListId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "input": {
+        "accountId": "123",
+        "position": 0,
+        "todoListId": "789"
+      },
+      "name": "repositionTodoList-zero-position",
+      "operation": "repositionTodoList"
+    },
+    {
+      "callId": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todosets/todolists/789/position.json",
+          "requestBody": {
+            "position": 9223372036854775807
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "repositioned",
+        "failureKind": "",
+        "output": {
+          "status": "repositioned",
+          "todoListId": "789"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4077cf9d-261e-5d83-8bf7-4103963cdbcf",
+      "input": {
+        "accountId": "123",
+        "position": 9223372036854775807,
+        "todoListId": "789"
+      },
+      "name": "repositionTodoList-maximum-position",
+      "operation": "repositionTodoList"
     }
   ],
   "schemaVersion": 1

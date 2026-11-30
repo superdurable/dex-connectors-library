@@ -1,11 +1,11 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Named Basecamp connections with optional application-supplied resource queries."""
+"""Named Basecamp connections with optional application-supplied resource operations."""
 
 from typing import TypeVar
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, QueryDefinition
+from dex_connectors.sdk import ConnectionRef, Mutation, MutationDefinition, Query, QueryDefinition
 from dex_connectors.sdk.projectconfig import LoadedProject
 
 from . import models
@@ -31,6 +31,14 @@ def _bound(query: Query[_Input, _Output] | None, operation: str) -> Query[_Input
     return query
 
 
+def _check_mutation(
+    mutation: Mutation[_Input, _Output] | None, definition: MutationDefinition
+) -> Mutation[_Input, _Output] | None:
+    if mutation is not None and mutation.definition().operation != definition.operation:
+        raise ValueError(f"Basecamp connection requires {definition.operation.operation_id}")
+    return mutation
+
+
 class Connection:
     """Bind account discovery and the resource reads supplied by the application."""
 
@@ -54,6 +62,21 @@ class Connection:
         list_schedule_entries: Query[models.ListScheduleEntriesInput, models.ScheduleEntriesPage]
         | None = None,
         get_schedule_entry: Query[models.GetScheduleEntryInput, models.ScheduleEntry] | None = None,
+        archive_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
+        unarchive_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
+        trash_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
+        pin_message: Mutation[models.GetMessageInput, models.MessageActionResult] | None = None,
+        unpin_message: Mutation[models.GetMessageInput, models.MessageActionResult] | None = None,
+        trash_message: Mutation[models.GetMessageInput, models.MessageActionResult] | None = None,
+        complete_todo: Mutation[models.GetTodoInput, models.TodoActionResult] | None = None,
+        uncomplete_todo: Mutation[models.GetTodoInput, models.TodoActionResult] | None = None,
+        trash_todo: Mutation[models.GetTodoInput, models.TodoActionResult] | None = None,
+        trash_todo_list: Mutation[models.GetTodoListInput, models.TodoListActionResult] | None = None,
+        trash_schedule_entry: Mutation[models.GetScheduleEntryInput, models.ScheduleEntryActionResult]
+        | None = None,
+        reposition_todo: Mutation[models.RepositionTodoInput, models.TodoActionResult] | None = None,
+        reposition_todo_list: Mutation[models.RepositionTodoListInput, models.TodoListActionResult]
+        | None = None,
     ) -> None:
         reference.validate()
         if reference.provider != "basecamp":
@@ -80,6 +103,23 @@ class Connection:
             list_schedule_entries, definitions.LIST_SCHEDULE_ENTRIES_DEFINITION
         )
         self._get_schedule_entry = _check_query(get_schedule_entry, definitions.GET_SCHEDULE_ENTRY_DEFINITION)
+        self._archive_project = _check_mutation(archive_project, definitions.ARCHIVE_PROJECT_DEFINITION)
+        self._unarchive_project = _check_mutation(unarchive_project, definitions.UNARCHIVE_PROJECT_DEFINITION)
+        self._trash_project = _check_mutation(trash_project, definitions.TRASH_PROJECT_DEFINITION)
+        self._pin_message = _check_mutation(pin_message, definitions.PIN_MESSAGE_DEFINITION)
+        self._unpin_message = _check_mutation(unpin_message, definitions.UNPIN_MESSAGE_DEFINITION)
+        self._trash_message = _check_mutation(trash_message, definitions.TRASH_MESSAGE_DEFINITION)
+        self._complete_todo = _check_mutation(complete_todo, definitions.COMPLETE_TODO_DEFINITION)
+        self._uncomplete_todo = _check_mutation(uncomplete_todo, definitions.UNCOMPLETE_TODO_DEFINITION)
+        self._trash_todo = _check_mutation(trash_todo, definitions.TRASH_TODO_DEFINITION)
+        self._trash_todo_list = _check_mutation(trash_todo_list, definitions.TRASH_TODO_LIST_DEFINITION)
+        self._trash_schedule_entry = _check_mutation(
+            trash_schedule_entry, definitions.TRASH_SCHEDULE_ENTRY_DEFINITION
+        )
+        self._reposition_todo = _check_mutation(reposition_todo, definitions.REPOSITION_TODO_DEFINITION)
+        self._reposition_todo_list = _check_mutation(
+            reposition_todo_list, definitions.REPOSITION_TODO_LIST_DEFINITION
+        )
 
     def list_accounts(self) -> Query[models.ListAccountsInput, models.AccountsPage]:
         """Return the account discovery Query."""
@@ -137,6 +177,86 @@ class Connection:
         """Return the bound getScheduleEntry Query, or raise ValueError when omitted."""
         return _bound(self._get_schedule_entry, "getScheduleEntry")
 
+    def archive_project(self) -> Mutation[models.GetProjectInput, models.ProjectActionResult]:
+        """Return the bound archiveProject Mutation, raising ValueError when omitted."""
+        if self._archive_project is None:
+            raise ValueError("Basecamp archiveProject is not bound to this connection")
+        return self._archive_project
+
+    def unarchive_project(self) -> Mutation[models.GetProjectInput, models.ProjectActionResult]:
+        """Return the bound unarchiveProject Mutation, raising ValueError when omitted."""
+        if self._unarchive_project is None:
+            raise ValueError("Basecamp unarchiveProject is not bound to this connection")
+        return self._unarchive_project
+
+    def trash_project(self) -> Mutation[models.GetProjectInput, models.ProjectActionResult]:
+        """Return the bound trashProject Mutation, raising ValueError when omitted."""
+        if self._trash_project is None:
+            raise ValueError("Basecamp trashProject is not bound to this connection")
+        return self._trash_project
+
+    def pin_message(self) -> Mutation[models.GetMessageInput, models.MessageActionResult]:
+        """Return the bound pinMessage Mutation, raising ValueError when omitted."""
+        if self._pin_message is None:
+            raise ValueError("Basecamp pinMessage is not bound to this connection")
+        return self._pin_message
+
+    def unpin_message(self) -> Mutation[models.GetMessageInput, models.MessageActionResult]:
+        """Return the bound unpinMessage Mutation, raising ValueError when omitted."""
+        if self._unpin_message is None:
+            raise ValueError("Basecamp unpinMessage is not bound to this connection")
+        return self._unpin_message
+
+    def trash_message(self) -> Mutation[models.GetMessageInput, models.MessageActionResult]:
+        """Return the bound trashMessage Mutation, raising ValueError when omitted."""
+        if self._trash_message is None:
+            raise ValueError("Basecamp trashMessage is not bound to this connection")
+        return self._trash_message
+
+    def complete_todo(self) -> Mutation[models.GetTodoInput, models.TodoActionResult]:
+        """Return the bound completeTodo Mutation, raising ValueError when omitted."""
+        if self._complete_todo is None:
+            raise ValueError("Basecamp completeTodo is not bound to this connection")
+        return self._complete_todo
+
+    def uncomplete_todo(self) -> Mutation[models.GetTodoInput, models.TodoActionResult]:
+        """Return the bound uncompleteTodo Mutation, raising ValueError when omitted."""
+        if self._uncomplete_todo is None:
+            raise ValueError("Basecamp uncompleteTodo is not bound to this connection")
+        return self._uncomplete_todo
+
+    def trash_todo(self) -> Mutation[models.GetTodoInput, models.TodoActionResult]:
+        """Return the bound trashTodo Mutation, raising ValueError when omitted."""
+        if self._trash_todo is None:
+            raise ValueError("Basecamp trashTodo is not bound to this connection")
+        return self._trash_todo
+
+    def trash_todo_list(self) -> Mutation[models.GetTodoListInput, models.TodoListActionResult]:
+        """Return the bound trashTodoList Mutation, raising ValueError when omitted."""
+        if self._trash_todo_list is None:
+            raise ValueError("Basecamp trashTodoList is not bound to this connection")
+        return self._trash_todo_list
+
+    def trash_schedule_entry(
+        self,
+    ) -> Mutation[models.GetScheduleEntryInput, models.ScheduleEntryActionResult]:
+        """Return the bound trashScheduleEntry Mutation, raising ValueError when omitted."""
+        if self._trash_schedule_entry is None:
+            raise ValueError("Basecamp trashScheduleEntry is not bound to this connection")
+        return self._trash_schedule_entry
+
+    def reposition_todo(self) -> Mutation[models.RepositionTodoInput, models.TodoActionResult]:
+        """Return the bound repositionTodo Mutation, raising ValueError when omitted."""
+        if self._reposition_todo is None:
+            raise ValueError("Basecamp repositionTodo is not bound to this connection")
+        return self._reposition_todo
+
+    def reposition_todo_list(self) -> Mutation[models.RepositionTodoListInput, models.TodoListActionResult]:
+        """Return the bound repositionTodoList Mutation, raising ValueError when omitted."""
+        if self._reposition_todo_list is None:
+            raise ValueError("Basecamp repositionTodoList is not bound to this connection")
+        return self._reposition_todo_list
+
     async def aclose(self) -> None:
         """Close the owned provider client after the Worker stops."""
         if self._client is not None:
@@ -170,6 +290,19 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         get_message=client.get_message(),
         list_schedule_entries=client.list_schedule_entries(),
         get_schedule_entry=client.get_schedule_entry(),
+        archive_project=client.archive_project(),
+        unarchive_project=client.unarchive_project(),
+        trash_project=client.trash_project(),
+        pin_message=client.pin_message(),
+        unpin_message=client.unpin_message(),
+        trash_message=client.trash_message(),
+        complete_todo=client.complete_todo(),
+        uncomplete_todo=client.uncomplete_todo(),
+        trash_todo=client.trash_todo(),
+        trash_todo_list=client.trash_todo_list(),
+        trash_schedule_entry=client.trash_schedule_entry(),
+        reposition_todo=client.reposition_todo(),
+        reposition_todo_list=client.reposition_todo_list(),
     )
 
 
@@ -190,8 +323,22 @@ def new_connection_with_operations(
     get_message: Query[models.GetMessageInput, models.Message] | None = None,
     list_schedule_entries: Query[models.ListScheduleEntriesInput, models.ScheduleEntriesPage] | None = None,
     get_schedule_entry: Query[models.GetScheduleEntryInput, models.ScheduleEntry] | None = None,
+    archive_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
+    unarchive_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
+    trash_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
+    pin_message: Mutation[models.GetMessageInput, models.MessageActionResult] | None = None,
+    unpin_message: Mutation[models.GetMessageInput, models.MessageActionResult] | None = None,
+    trash_message: Mutation[models.GetMessageInput, models.MessageActionResult] | None = None,
+    complete_todo: Mutation[models.GetTodoInput, models.TodoActionResult] | None = None,
+    uncomplete_todo: Mutation[models.GetTodoInput, models.TodoActionResult] | None = None,
+    trash_todo: Mutation[models.GetTodoInput, models.TodoActionResult] | None = None,
+    trash_todo_list: Mutation[models.GetTodoListInput, models.TodoListActionResult] | None = None,
+    trash_schedule_entry: Mutation[models.GetScheduleEntryInput, models.ScheduleEntryActionResult]
+    | None = None,
+    reposition_todo: Mutation[models.RepositionTodoInput, models.TodoActionResult] | None = None,
+    reposition_todo_list: Mutation[models.RepositionTodoListInput, models.TodoListActionResult] | None = None,
 ) -> Connection:
-    """Bind supplied queries, preserving the account-only positional signature."""
+    """Bind supplied operations, preserving the account-only positional signature."""
     return Connection(
         reference,
         list_accounts,
@@ -208,13 +355,26 @@ def new_connection_with_operations(
         get_message=get_message,
         list_schedule_entries=list_schedule_entries,
         get_schedule_entry=get_schedule_entry,
+        archive_project=archive_project,
+        unarchive_project=unarchive_project,
+        trash_project=trash_project,
+        pin_message=pin_message,
+        unpin_message=unpin_message,
+        trash_message=trash_message,
+        complete_todo=complete_todo,
+        uncomplete_todo=uncomplete_todo,
+        trash_todo=trash_todo,
+        trash_todo_list=trash_todo_list,
+        trash_schedule_entry=trash_schedule_entry,
+        reposition_todo=reposition_todo,
+        reposition_todo_list=reposition_todo_list,
     )
 
 
 def new_project_connection(
     project: LoadedProject, connection_name: str, http_client: httpx.AsyncClient | None = None
 ) -> Connection:
-    """Resolve the renewable project connection and bind its resource queries."""
+    """Resolve the renewable project connection and bind its resource operations."""
     bound = generated.new_project_connection(project, connection_name, http_client)
     if bound._client is None:
         raise ValueError("Basecamp project connection requires its provider client")

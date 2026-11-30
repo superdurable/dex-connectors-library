@@ -5,11 +5,11 @@
 from datetime import datetime
 
 from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
-from dex_connectors.sdk.connectormock import Case, Query
+from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import Account, AccountsPage, GetMessageInput, GetPersonInput, GetProjectInput, GetScheduleEntryInput, GetTodoInput, GetTodoListInput, ListAccountsInput, ListMessagesInput, ListPeopleInput, ListProjectPeopleInput, ListProjectsInput, ListScheduleEntriesInput, ListTodoListsInput, ListTodosInput, Message, MessagesPage, PeoplePage, Person, Project, ProjectsPage, ScheduleEntriesPage, ScheduleEntry, Todo, TodoList, TodoListsPage, TodosPage
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_MESSAGE_DEFINITION, GET_PERSON_DEFINITION, GET_PROJECT_DEFINITION, GET_SCHEDULE_ENTRY_DEFINITION, GET_TODO_DEFINITION, GET_TODO_LIST_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_MESSAGES_DEFINITION, LIST_PEOPLE_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_PROJECT_PEOPLE_DEFINITION, LIST_SCHEDULE_ENTRIES_DEFINITION, LIST_TODOS_DEFINITION, LIST_TODO_LISTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED
+from ..models import Account, AccountsPage, GetMessageInput, GetPersonInput, GetProjectInput, GetScheduleEntryInput, GetTodoInput, GetTodoListInput, ListAccountsInput, ListMessagesInput, ListPeopleInput, ListProjectPeopleInput, ListProjectsInput, ListScheduleEntriesInput, ListTodoListsInput, ListTodosInput, Message, MessageActionResult, MessagesPage, PeoplePage, Person, Project, ProjectActionResult, ProjectsPage, RepositionTodoInput, RepositionTodoListInput, ScheduleEntriesPage, ScheduleEntry, ScheduleEntryActionResult, Todo, TodoActionResult, TodoList, TodoListActionResult, TodoListsPage, TodosPage
+from .definitions import CONNECTOR_ID, ACTIVE, ARCHIVED, ARCHIVE_PROJECT_DEFINITION, COMPLETED, COMPLETE_TODO_DEFINITION, DEFECT, FOUND, GET_MESSAGE_DEFINITION, GET_PERSON_DEFINITION, GET_PROJECT_DEFINITION, GET_SCHEDULE_ENTRY_DEFINITION, GET_TODO_DEFINITION, GET_TODO_LIST_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_MESSAGES_DEFINITION, LIST_PEOPLE_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_PROJECT_PEOPLE_DEFINITION, LIST_SCHEDULE_ENTRIES_DEFINITION, LIST_TODOS_DEFINITION, LIST_TODO_LISTS_DEFINITION, NOT_FOUND, PINNED, PIN_MESSAGE_DEFINITION, PROVIDER_REJECTED, REPOSITIONED, REPOSITION_TODO_DEFINITION, REPOSITION_TODO_LIST_DEFINITION, TRASHED, TRASH_MESSAGE_DEFINITION, TRASH_PROJECT_DEFINITION, TRASH_SCHEDULE_ENTRY_DEFINITION, TRASH_TODO_DEFINITION, TRASH_TODO_LIST_DEFINITION, UNARCHIVE_PROJECT_DEFINITION, UNCOMPLETE_TODO_DEFINITION, UNPINNED, UNPIN_MESSAGE_DEFINITION
 
 def list_accounts_listed(value: AccountsPage, failure: Failure | None = None) -> Case[AccountsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -461,6 +461,396 @@ def get_todo_found_default() -> Case[Todo]:
 
 setattr(get_todo_found_default, '__module__', "dex_connectors.basecamp.basecampmock")
 
+def archive_project_archived(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(ARCHIVED, value, failure)
+
+setattr(archive_project_archived, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def archive_project_not_found(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(archive_project_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def archive_project_provider_rejected(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(archive_project_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def archive_project_defect(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(archive_project_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def archive_project_retry(failure: Failure, after_seconds: float = 0) -> Case[ProjectActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(archive_project_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def archive_project_archived_default() -> Case[ProjectActionResult]:
+    return Case.branch_result(ARCHIVED, ProjectActionResult(project_id='123', status='archived'))
+
+setattr(archive_project_archived_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unarchive_project_active(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(ACTIVE, value, failure)
+
+setattr(unarchive_project_active, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unarchive_project_not_found(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(unarchive_project_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unarchive_project_provider_rejected(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(unarchive_project_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unarchive_project_defect(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(unarchive_project_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unarchive_project_retry(failure: Failure, after_seconds: float = 0) -> Case[ProjectActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(unarchive_project_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unarchive_project_active_default() -> Case[ProjectActionResult]:
+    return Case.branch_result(ACTIVE, ProjectActionResult(project_id='123', status='active'))
+
+setattr(unarchive_project_active_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_project_trashed(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(TRASHED, value, failure)
+
+setattr(trash_project_trashed, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_project_not_found(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(trash_project_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_project_provider_rejected(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(trash_project_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_project_defect(value: ProjectActionResult, failure: Failure | None = None) -> Case[ProjectActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(trash_project_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_project_retry(failure: Failure, after_seconds: float = 0) -> Case[ProjectActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(trash_project_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_project_trashed_default() -> Case[ProjectActionResult]:
+    return Case.branch_result(TRASHED, ProjectActionResult(project_id='123', status='trashed'))
+
+setattr(trash_project_trashed_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def pin_message_pinned(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(PINNED, value, failure)
+
+setattr(pin_message_pinned, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def pin_message_not_found(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(pin_message_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def pin_message_provider_rejected(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(pin_message_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def pin_message_defect(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(pin_message_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def pin_message_retry(failure: Failure, after_seconds: float = 0) -> Case[MessageActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(pin_message_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def pin_message_pinned_default() -> Case[MessageActionResult]:
+    return Case.branch_result(PINNED, MessageActionResult(message_id='789', status='pinned'))
+
+setattr(pin_message_pinned_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unpin_message_unpinned(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(UNPINNED, value, failure)
+
+setattr(unpin_message_unpinned, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unpin_message_not_found(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(unpin_message_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unpin_message_provider_rejected(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(unpin_message_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unpin_message_defect(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(unpin_message_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unpin_message_retry(failure: Failure, after_seconds: float = 0) -> Case[MessageActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(unpin_message_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def unpin_message_unpinned_default() -> Case[MessageActionResult]:
+    return Case.branch_result(UNPINNED, MessageActionResult(message_id='789', status='unpinned'))
+
+setattr(unpin_message_unpinned_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_message_trashed(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(TRASHED, value, failure)
+
+setattr(trash_message_trashed, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_message_not_found(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(trash_message_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_message_provider_rejected(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(trash_message_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_message_defect(value: MessageActionResult, failure: Failure | None = None) -> Case[MessageActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(trash_message_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_message_retry(failure: Failure, after_seconds: float = 0) -> Case[MessageActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(trash_message_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_message_trashed_default() -> Case[MessageActionResult]:
+    return Case.branch_result(TRASHED, MessageActionResult(message_id='789', status='trashed'))
+
+setattr(trash_message_trashed_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def complete_todo_completed(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(COMPLETED, value, failure)
+
+setattr(complete_todo_completed, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def complete_todo_not_found(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(complete_todo_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def complete_todo_provider_rejected(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(complete_todo_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def complete_todo_defect(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(complete_todo_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def complete_todo_retry(failure: Failure, after_seconds: float = 0) -> Case[TodoActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(complete_todo_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def complete_todo_completed_default() -> Case[TodoActionResult]:
+    return Case.branch_result(COMPLETED, TodoActionResult(todo_id='321', status='completed'))
+
+setattr(complete_todo_completed_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def uncomplete_todo_active(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(ACTIVE, value, failure)
+
+setattr(uncomplete_todo_active, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def uncomplete_todo_not_found(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(uncomplete_todo_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def uncomplete_todo_provider_rejected(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(uncomplete_todo_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def uncomplete_todo_defect(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(uncomplete_todo_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def uncomplete_todo_retry(failure: Failure, after_seconds: float = 0) -> Case[TodoActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(uncomplete_todo_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def uncomplete_todo_active_default() -> Case[TodoActionResult]:
+    return Case.branch_result(ACTIVE, TodoActionResult(todo_id='321', status='active'))
+
+setattr(uncomplete_todo_active_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_trashed(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(TRASHED, value, failure)
+
+setattr(trash_todo_trashed, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_not_found(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(trash_todo_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_provider_rejected(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(trash_todo_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_defect(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(trash_todo_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_retry(failure: Failure, after_seconds: float = 0) -> Case[TodoActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(trash_todo_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_trashed_default() -> Case[TodoActionResult]:
+    return Case.branch_result(TRASHED, TodoActionResult(todo_id='321', status='trashed'))
+
+setattr(trash_todo_trashed_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_list_trashed(value: TodoListActionResult, failure: Failure | None = None) -> Case[TodoListActionResult]:
+    return Case.branch_result(TRASHED, value, failure)
+
+setattr(trash_todo_list_trashed, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_list_not_found(value: TodoListActionResult, failure: Failure | None = None) -> Case[TodoListActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(trash_todo_list_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_list_provider_rejected(value: TodoListActionResult, failure: Failure | None = None) -> Case[TodoListActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(trash_todo_list_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_list_defect(value: TodoListActionResult, failure: Failure | None = None) -> Case[TodoListActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(trash_todo_list_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_list_retry(failure: Failure, after_seconds: float = 0) -> Case[TodoListActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(trash_todo_list_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_todo_list_trashed_default() -> Case[TodoListActionResult]:
+    return Case.branch_result(TRASHED, TodoListActionResult(todo_list_id='456', status='trashed'))
+
+setattr(trash_todo_list_trashed_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_schedule_entry_trashed(value: ScheduleEntryActionResult, failure: Failure | None = None) -> Case[ScheduleEntryActionResult]:
+    return Case.branch_result(TRASHED, value, failure)
+
+setattr(trash_schedule_entry_trashed, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_schedule_entry_not_found(value: ScheduleEntryActionResult, failure: Failure | None = None) -> Case[ScheduleEntryActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(trash_schedule_entry_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_schedule_entry_provider_rejected(value: ScheduleEntryActionResult, failure: Failure | None = None) -> Case[ScheduleEntryActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(trash_schedule_entry_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_schedule_entry_defect(value: ScheduleEntryActionResult, failure: Failure | None = None) -> Case[ScheduleEntryActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(trash_schedule_entry_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_schedule_entry_retry(failure: Failure, after_seconds: float = 0) -> Case[ScheduleEntryActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(trash_schedule_entry_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def trash_schedule_entry_trashed_default() -> Case[ScheduleEntryActionResult]:
+    return Case.branch_result(TRASHED, ScheduleEntryActionResult(entry_id='789', status='trashed'))
+
+setattr(trash_schedule_entry_trashed_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_repositioned(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(REPOSITIONED, value, failure)
+
+setattr(reposition_todo_repositioned, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_not_found(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(reposition_todo_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_provider_rejected(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(reposition_todo_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_defect(value: TodoActionResult, failure: Failure | None = None) -> Case[TodoActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(reposition_todo_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_retry(failure: Failure, after_seconds: float = 0) -> Case[TodoActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(reposition_todo_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_repositioned_default() -> Case[TodoActionResult]:
+    return Case.branch_result(REPOSITIONED, TodoActionResult(todo_id='321', status='repositioned'))
+
+setattr(reposition_todo_repositioned_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_list_repositioned(value: TodoListActionResult, failure: Failure | None = None) -> Case[TodoListActionResult]:
+    return Case.branch_result(REPOSITIONED, value, failure)
+
+setattr(reposition_todo_list_repositioned, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_list_not_found(value: TodoListActionResult, failure: Failure | None = None) -> Case[TodoListActionResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(reposition_todo_list_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_list_provider_rejected(value: TodoListActionResult, failure: Failure | None = None) -> Case[TodoListActionResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(reposition_todo_list_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_list_defect(value: TodoListActionResult, failure: Failure | None = None) -> Case[TodoListActionResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(reposition_todo_list_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_list_retry(failure: Failure, after_seconds: float = 0) -> Case[TodoListActionResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(reposition_todo_list_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def reposition_todo_list_repositioned_default() -> Case[TodoListActionResult]:
+    return Case.branch_result(REPOSITIONED, TodoListActionResult(todo_list_id='456', status='repositioned'))
+
+setattr(reposition_todo_list_repositioned_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
 
 class Mock:
 
@@ -493,6 +883,32 @@ class Mock:
         self.list_todos_script.default(list_todos_listed_default())
         self.get_todo_script: Query[GetTodoInput, Todo] = Query(GET_TODO_DEFINITION)
         self.get_todo_script.default(get_todo_found_default())
+        self.archive_project_script: Mutation[GetProjectInput, ProjectActionResult] = Mutation(ARCHIVE_PROJECT_DEFINITION)
+        self.archive_project_script.default(archive_project_archived_default())
+        self.unarchive_project_script: Mutation[GetProjectInput, ProjectActionResult] = Mutation(UNARCHIVE_PROJECT_DEFINITION)
+        self.unarchive_project_script.default(unarchive_project_active_default())
+        self.trash_project_script: Mutation[GetProjectInput, ProjectActionResult] = Mutation(TRASH_PROJECT_DEFINITION)
+        self.trash_project_script.default(trash_project_trashed_default())
+        self.pin_message_script: Mutation[GetMessageInput, MessageActionResult] = Mutation(PIN_MESSAGE_DEFINITION)
+        self.pin_message_script.default(pin_message_pinned_default())
+        self.unpin_message_script: Mutation[GetMessageInput, MessageActionResult] = Mutation(UNPIN_MESSAGE_DEFINITION)
+        self.unpin_message_script.default(unpin_message_unpinned_default())
+        self.trash_message_script: Mutation[GetMessageInput, MessageActionResult] = Mutation(TRASH_MESSAGE_DEFINITION)
+        self.trash_message_script.default(trash_message_trashed_default())
+        self.complete_todo_script: Mutation[GetTodoInput, TodoActionResult] = Mutation(COMPLETE_TODO_DEFINITION)
+        self.complete_todo_script.default(complete_todo_completed_default())
+        self.uncomplete_todo_script: Mutation[GetTodoInput, TodoActionResult] = Mutation(UNCOMPLETE_TODO_DEFINITION)
+        self.uncomplete_todo_script.default(uncomplete_todo_active_default())
+        self.trash_todo_script: Mutation[GetTodoInput, TodoActionResult] = Mutation(TRASH_TODO_DEFINITION)
+        self.trash_todo_script.default(trash_todo_trashed_default())
+        self.trash_todo_list_script: Mutation[GetTodoListInput, TodoListActionResult] = Mutation(TRASH_TODO_LIST_DEFINITION)
+        self.trash_todo_list_script.default(trash_todo_list_trashed_default())
+        self.trash_schedule_entry_script: Mutation[GetScheduleEntryInput, ScheduleEntryActionResult] = Mutation(TRASH_SCHEDULE_ENTRY_DEFINITION)
+        self.trash_schedule_entry_script.default(trash_schedule_entry_trashed_default())
+        self.reposition_todo_script: Mutation[RepositionTodoInput, TodoActionResult] = Mutation(REPOSITION_TODO_DEFINITION)
+        self.reposition_todo_script.default(reposition_todo_repositioned_default())
+        self.reposition_todo_list_script: Mutation[RepositionTodoListInput, TodoListActionResult] = Mutation(REPOSITION_TODO_LIST_DEFINITION)
+        self.reposition_todo_list_script.default(reposition_todo_list_repositioned_default())
         self._connection = new_connection_with_operations(
             list_accounts=self.list_accounts_script,
             list_projects=self.list_projects_script,
@@ -508,6 +924,19 @@ class Mock:
             get_todo_list=self.get_todo_list_script,
             list_todos=self.list_todos_script,
             get_todo=self.get_todo_script,
+            archive_project=self.archive_project_script,
+            unarchive_project=self.unarchive_project_script,
+            trash_project=self.trash_project_script,
+            pin_message=self.pin_message_script,
+            unpin_message=self.unpin_message_script,
+            trash_message=self.trash_message_script,
+            complete_todo=self.complete_todo_script,
+            uncomplete_todo=self.uncomplete_todo_script,
+            trash_todo=self.trash_todo_script,
+            trash_todo_list=self.trash_todo_list_script,
+            trash_schedule_entry=self.trash_schedule_entry_script,
+            reposition_todo=self.reposition_todo_script,
+            reposition_todo_list=self.reposition_todo_list_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -608,4 +1037,82 @@ __all__ = [
     "get_todo_defect",
     "get_todo_retry",
     "get_todo_found_default",
+    "archive_project_archived",
+    "archive_project_not_found",
+    "archive_project_provider_rejected",
+    "archive_project_defect",
+    "archive_project_retry",
+    "archive_project_archived_default",
+    "unarchive_project_active",
+    "unarchive_project_not_found",
+    "unarchive_project_provider_rejected",
+    "unarchive_project_defect",
+    "unarchive_project_retry",
+    "unarchive_project_active_default",
+    "trash_project_trashed",
+    "trash_project_not_found",
+    "trash_project_provider_rejected",
+    "trash_project_defect",
+    "trash_project_retry",
+    "trash_project_trashed_default",
+    "pin_message_pinned",
+    "pin_message_not_found",
+    "pin_message_provider_rejected",
+    "pin_message_defect",
+    "pin_message_retry",
+    "pin_message_pinned_default",
+    "unpin_message_unpinned",
+    "unpin_message_not_found",
+    "unpin_message_provider_rejected",
+    "unpin_message_defect",
+    "unpin_message_retry",
+    "unpin_message_unpinned_default",
+    "trash_message_trashed",
+    "trash_message_not_found",
+    "trash_message_provider_rejected",
+    "trash_message_defect",
+    "trash_message_retry",
+    "trash_message_trashed_default",
+    "complete_todo_completed",
+    "complete_todo_not_found",
+    "complete_todo_provider_rejected",
+    "complete_todo_defect",
+    "complete_todo_retry",
+    "complete_todo_completed_default",
+    "uncomplete_todo_active",
+    "uncomplete_todo_not_found",
+    "uncomplete_todo_provider_rejected",
+    "uncomplete_todo_defect",
+    "uncomplete_todo_retry",
+    "uncomplete_todo_active_default",
+    "trash_todo_trashed",
+    "trash_todo_not_found",
+    "trash_todo_provider_rejected",
+    "trash_todo_defect",
+    "trash_todo_retry",
+    "trash_todo_trashed_default",
+    "trash_todo_list_trashed",
+    "trash_todo_list_not_found",
+    "trash_todo_list_provider_rejected",
+    "trash_todo_list_defect",
+    "trash_todo_list_retry",
+    "trash_todo_list_trashed_default",
+    "trash_schedule_entry_trashed",
+    "trash_schedule_entry_not_found",
+    "trash_schedule_entry_provider_rejected",
+    "trash_schedule_entry_defect",
+    "trash_schedule_entry_retry",
+    "trash_schedule_entry_trashed_default",
+    "reposition_todo_repositioned",
+    "reposition_todo_not_found",
+    "reposition_todo_provider_rejected",
+    "reposition_todo_defect",
+    "reposition_todo_retry",
+    "reposition_todo_repositioned_default",
+    "reposition_todo_list_repositioned",
+    "reposition_todo_list_not_found",
+    "reposition_todo_list_provider_rejected",
+    "reposition_todo_list_defect",
+    "reposition_todo_list_retry",
+    "reposition_todo_list_repositioned_default",
 ]
