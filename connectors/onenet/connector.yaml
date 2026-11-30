@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: onenet
   languages:
+    java: {version: v0.1.0, operations: [queryDeviceDetail], triggers: []}
+    rust: {version: v0.1.0, operations: [queryDeviceDetail], triggers: []}
     python: {version: v0.1.0, operations: [queryDeviceDetail], triggers: []}
     typescript: {version: v0.1.0, operations: [queryDeviceDetail], triggers: []}
   codegen:
