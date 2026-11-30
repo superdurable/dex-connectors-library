@@ -1129,8 +1129,8 @@ def _decode_updated_records(body: bytes, requested_record_ids: list[str]) -> Upd
     converted = tuple(_convert_provider_record(record) for record in records)
     if len(converted) != len(requested_record_ids):
         raise _DecodeError("Airtable returned a different number of records than the update wrote")
-    if any(record.id not in requested_record_ids for record in converted):
-        raise _DecodeError("Airtable returned a record the update did not name")
+    if {record.id for record in converted} != set(requested_record_ids):
+        raise _DecodeError("Airtable returned an unexpected or repeated record ID")
     return UpdatedRecords(converted, _known_partial_success_reasons(document.get("details")))
 
 

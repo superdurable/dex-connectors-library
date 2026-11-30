@@ -15,3 +15,7 @@ The provider replay and local Dex Worker test use recorded Airtable responses. S
 ## Delete one record
 
 The [deletion Flow](examples/delete_record.rs) uses the same named connection with `data.records:write` access to the selected base. Start `RustAirtableDeleteRecord` with `baseId`, `tableIdOrName`, and the `recordId` of a disposable record. Run `cargo run --locked --example delete_record` to start its Worker. A matching deletion confirmation returns the record ID. A recognized Airtable 404 on the first attempt selects `alreadyAbsent`. A later 404 retries because it cannot establish the outcome of the earlier request.
+
+## Update records
+
+The [batch update Flow](examples/update_records.rs) uses the `airtable` connection with `data.records:write` access to the selected base. Start the Worker with `cargo run --locked --example update_records`. Start `RustAirtableUpdateRecords` with `baseId`, `tableIdOrName`, and one to ten `records`, each containing a distinct `id` and its `fields` object. A JSON null clears a field. Omitted fields retain their values. Set `typecast` to allow Airtable to convert cell values. The result includes updated records and any recognized attachment warnings.

@@ -128,6 +128,11 @@ public final class AirtableClient {
     return new GetRecordQuery(this);
   }
 
+  /** Update absolute field values on one to ten records in a table. */
+  public Mutation<UpdateRecordsInput, UpdatedRecords> updateRecords() {
+    return new UpdateRecordsOperation(this);
+  }
+
   /** Delete one record using its stable ID. */
   public Mutation<DeleteRecordInput, DeletedRecord> deleteRecord() {
     return new DeleteRecordOperation(this);
@@ -180,7 +185,7 @@ public final class AirtableClient {
     return token;
   }
 
-  ProviderHttpResponse send(String method, String path, String token, long deadline)
+  ProviderHttpResponse send(String method, String path, String token, long deadline, byte[] body)
       throws IOException {
     Duration remaining = Duration.ofNanos(deadline - System.nanoTime());
     if (remaining.compareTo(Duration.ofSeconds(3)) < 0) throw new AttemptExpired();
@@ -190,6 +195,7 @@ public final class AirtableClient {
             .timeout(timeout)
             .header("Accept", "application/json")
             .header("Authorization", "Bearer " + token);
+    if (body != null) request.header("Content-Type", "application/json").body(body);
     return transport.send(request.build());
   }
 

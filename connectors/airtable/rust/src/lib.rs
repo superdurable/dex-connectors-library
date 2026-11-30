@@ -4,6 +4,8 @@
 //! Read records from a selected Airtable base and table through Dex Steps.
 #[rustfmt::skip]
 mod generated_definitions;
+mod update_records;
+pub use update_records::*;
 mod delete_record;
 pub use delete_record::*;
 mod get_record;
@@ -163,6 +165,10 @@ impl Client {
             http,
             next_request: Default::default(),
         })
+    }
+    /// Update named fields on one to ten records of one table.
+    pub fn update_records(self: &Arc<Self>) -> UpdateRecordsOperation {
+        UpdateRecordsOperation(self.clone())
     }
     /// Delete a record using its stable identifier.
     pub fn delete_record(self: &Arc<Self>) -> DeleteRecordOperation {

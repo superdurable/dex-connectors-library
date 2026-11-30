@@ -3137,6 +3137,236 @@
       },
       "name": "deleteRecord-unrecognized-404",
       "operation": "deleteRecord"
+    },
+    {
+      "callId": "b7f87fb5-aab1-59fa-b3c9-f77bd95eebb7",
+      "exchanges": [
+        {
+          "body": "{\"records\":[{\"id\":\"recReviewCreated1\",\"createdTime\":\"2026-09-01T09:00:00Z\",\"fields\":{\"Active\":false,\"Tags\":[\"red\",\"blue\"]}},{\"id\":\"recPolicyStandard\",\"createdTime\":\"2026-09-01T09:00:00Z\",\"fields\":{\"Policy Key\":\"refund-standard\",\"Approval Limit USD\":250,\"Active\":true}}],\"details\":{\"message\":\"partialSuccess\",\"reasons\":[\"attachmentsFailedUploading\",\"unrecognizedWarning\",\"attachmentsFailedUploading\",\"attachmentUploadRateIsTooHigh\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/v0/appRefundBase0001/tblPolicies000001",
+          "requestBody": {
+            "records": [
+              {
+                "fields": {
+                  "Last Decided Case": "case-approved"
+                },
+                "id": "recPolicyStandard"
+              },
+              {
+                "fields": {
+                  "Active": false,
+                  "Notes": null,
+                  "Tags": [
+                    "red",
+                    "blue"
+                  ]
+                },
+                "id": "recReviewCreated1"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "partialSuccessReasons": [
+            "attachmentsFailedUploading",
+            "attachmentUploadRateIsTooHigh"
+          ],
+          "records": [
+            {
+              "createdTime": "2026-09-01T09:00:00Z",
+              "fields": {
+                "Active": false,
+                "Tags": [
+                  "red",
+                  "blue"
+                ]
+              },
+              "id": "recReviewCreated1"
+            },
+            {
+              "createdTime": "2026-09-01T09:00:00Z",
+              "fields": {
+                "Active": true,
+                "Approval Limit USD": 250,
+                "Policy Key": "refund-standard"
+              },
+              "id": "recPolicyStandard"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b7f87fb5-aab1-59fa-b3c9-f77bd95eebb7",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "records": [
+          {
+            "fields": {
+              "Last Decided Case": "case-approved"
+            },
+            "id": "recPolicyStandard"
+          },
+          {
+            "fields": {
+              "Active": false,
+              "Notes": null,
+              "Tags": [
+                "red",
+                "blue"
+              ]
+            },
+            "id": "recReviewCreated1"
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": false
+      },
+      "name": "updateRecords-partial-attachments",
+      "operation": "updateRecords"
+    },
+    {
+      "callId": "b7f87fb5-aab1-59fa-b3c9-f77bd95eebb7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "records": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b7f87fb5-aab1-59fa-b3c9-f77bd95eebb7",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "records": [
+          {
+            "fields": {
+              "Last Decided Case": "case-approved"
+            },
+            "id": "recPolicyStandard"
+          },
+          {
+            "fields": {
+              "Active": false,
+              "Notes": null,
+              "Tags": [
+                "red",
+                "blue"
+              ]
+            },
+            "id": "recPolicyStandard"
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": false
+      },
+      "name": "updateRecords-duplicate-input-id",
+      "operation": "updateRecords"
+    },
+    {
+      "callId": "b7f87fb5-aab1-59fa-b3c9-f77bd95eebb7",
+      "exchanges": [
+        {
+          "body": "{\"records\":[{\"id\":\"recReviewCreated1\",\"createdTime\":\"2026-09-01T09:00:00Z\",\"fields\":{\"Active\":false,\"Tags\":[\"red\",\"blue\"]}},{\"id\":\"recReviewCreated1\",\"createdTime\":\"2026-09-01T09:00:00Z\",\"fields\":{\"Active\":false,\"Tags\":[\"red\",\"blue\"]}}],\"details\":{\"message\":\"partialSuccess\",\"reasons\":[\"attachmentsFailedUploading\",\"unrecognizedWarning\",\"attachmentsFailedUploading\",\"attachmentUploadRateIsTooHigh\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/v0/appRefundBase0001/tblPolicies000001",
+          "requestBody": {
+            "records": [
+              {
+                "fields": {
+                  "Last Decided Case": "case-approved"
+                },
+                "id": "recPolicyStandard"
+              },
+              {
+                "fields": {
+                  "Active": false,
+                  "Notes": null,
+                  "Tags": [
+                    "red",
+                    "blue"
+                  ]
+                },
+                "id": "recReviewCreated1"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b7f87fb5-aab1-59fa-b3c9-f77bd95eebb7",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "records": [
+          {
+            "fields": {
+              "Last Decided Case": "case-approved"
+            },
+            "id": "recPolicyStandard"
+          },
+          {
+            "fields": {
+              "Active": false,
+              "Notes": null,
+              "Tags": [
+                "red",
+                "blue"
+              ]
+            },
+            "id": "recReviewCreated1"
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": false
+      },
+      "name": "updateRecords-duplicate-confirmation",
+      "operation": "updateRecords"
     }
   ],
   "schemaVersion": 1

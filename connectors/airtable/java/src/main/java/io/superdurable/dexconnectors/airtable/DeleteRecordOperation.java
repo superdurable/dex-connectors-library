@@ -35,15 +35,8 @@ final class DeleteRecordOperation implements Mutation<DeleteRecordInput, Deleted
       throws InterruptedException {
     RecordExchange exchange = RecordExchange.send(client, call, input, "DELETE");
     if (exchange.kind != null) {
-      boolean repeated = call.getContext() != null && call.getContext().getAttempt() > 1;
       Failure failure = new Failure(exchange.kind, "airtable", "deleteRecord", exchange.message);
-      if (exchange.branch.isEmpty()
-          || exchange.branch.equals("invalidResponse")
-          || (exchange.status != 0 && (repeated || !exchange.hasDefiniteRefusal()))
-          || (repeated
-              && exchange.branch.equals("defect")
-              && exchange.kind == FailureKind.AUTHENTICATION))
-        return MutationAttempt.retry(failure, exchange.delay);
+      if (exchange.shouldRetryWrite(call)) return MutationAttempt.retry(failure, exchange.delay);
       if (exchange.branch.equals("notFound"))
         return MutationAttempt.branch(
             "alreadyAbsent", new DeletedRecord(input.recordId), exchange.receipt, failure);

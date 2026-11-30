@@ -64,16 +64,10 @@ impl Mutation for DeleteRecordOperation {
                 }
             }
             Err(outcome) => {
-                let repeated = call.attempt().unwrap_or(1) > 1;
-                let local_credential_defect =
-                    outcome.branch == "defect" && outcome.kind == FailureKind::Authentication;
+                let should_retry = outcome.should_retry_write(call);
                 let failure =
                     Failure::new(outcome.kind, "airtable", "deleteRecord", outcome.message);
-                if outcome.branch.is_empty()
-                    || outcome.branch == "invalidResponse"
-                    || (outcome.is_http_failure && (!outcome.has_definite_refusal || repeated))
-                    || (repeated && local_credential_defect)
-                {
+                if should_retry {
                     MutationAttempt::retry(failure, outcome.delay)
                 } else if outcome.branch == "notFound" {
                     MutationAttempt::branch(

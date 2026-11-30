@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"slices"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
 )
@@ -148,10 +147,15 @@ func decodeUpdatedRecords(body []byte, requestedRecordIDs []string) (UpdatedReco
 	if len(records) != len(requestedRecordIDs) {
 		return UpdatedRecords{}, errors.New("Airtable returned a different number of records than the update wrote")
 	}
+	remainingIDs := make(map[string]bool, len(requestedRecordIDs))
+	for _, recordID := range requestedRecordIDs {
+		remainingIDs[recordID] = true
+	}
 	for _, record := range records {
-		if !slices.Contains(requestedRecordIDs, record.ID) {
-			return UpdatedRecords{}, errors.New("Airtable returned a record the update did not name")
+		if !remainingIDs[record.ID] {
+			return UpdatedRecords{}, errors.New("Airtable returned an unexpected or repeated record ID")
 		}
+		delete(remainingIDs, record.ID)
 	}
 	return UpdatedRecords{Records: records, PartialSuccessReasons: knownPartialSuccessReasons(decoded.Details)}, nil
 }

@@ -25,7 +25,8 @@ public final class AirtableWorker {
         new Registry(
             Arrays.<Flow<?>>asList(
                 new GetRecordFlow(client.getRecord()),
-                new DeleteRecordFlow(client.deleteRecord())));
+                new DeleteRecordFlow(client.deleteRecord()),
+                new UpdateRecordsFlow(client.updateRecords())));
 
     try (BlobCache cache =
             BlobCache.open(

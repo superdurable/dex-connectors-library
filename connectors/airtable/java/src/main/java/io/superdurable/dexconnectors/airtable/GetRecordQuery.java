@@ -47,18 +47,20 @@ final class GetRecordQuery implements Query<GetRecordInput, Record> {
   }
 
   static Record decodeRecord(byte[] body, String expected) throws IOException {
-    JsonNode wire = AirtableClient.JSON.readTree(body);
-    if (wire == null || !wire.isObject())
-      throw new IllegalArgumentException("Invalid Airtable record");
-    Map<String, JsonNode> values = new LinkedHashMap<>();
-    wire.fields()
-        .forEachRemaining(
-            field -> values.put(field.getKey().toLowerCase(Locale.ROOT), field.getValue()));
+    Record record = decodeRecord(AirtableClient.JSON.readTree(body));
+    if (!record.id.equals(expected))
+      throw new IllegalArgumentException("Unexpected Airtable record ID");
+    return record;
+  }
+
+  static Record decodeRecord(JsonNode wire) {
+    Map<String, JsonNode> values = providerFields(wire);
     JsonNode id = values.get("id"),
         created = values.get("createdtime"),
         fields = values.get("fields");
     if (id == null
-        || !expected.equals(id.textValue())
+        || !id.isTextual()
+        || !id.textValue().matches("rec[A-Za-z0-9]{14}")
         || created == null
         || !created.isTextual()
         || fields != null && !fields.isNull() && !fields.isObject())
@@ -68,9 +70,19 @@ final class GetRecordQuery implements Query<GetRecordInput, Record> {
     if (fields != null)
       fields.fields().forEachRemaining(field -> cells.put(field.getKey(), field.getValue()));
     return new Record(
-        expected,
+        id.textValue(),
         Rfc3339NanoTimestamp.fromInstant(timestamp.toOffsetDateTime().toInstant()),
         cells);
+  }
+
+  static Map<String, JsonNode> providerFields(JsonNode wire) {
+    if (wire == null || !wire.isObject())
+      throw new IllegalArgumentException("Invalid Airtable record");
+    Map<String, JsonNode> values = new LinkedHashMap<>();
+    wire.fields()
+        .forEachRemaining(
+            field -> values.put(field.getKey().toLowerCase(Locale.ROOT), field.getValue()));
+    return values;
   }
 
   private static QueryAttempt<Record> branch(

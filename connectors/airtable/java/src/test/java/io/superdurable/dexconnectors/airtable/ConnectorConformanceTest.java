@@ -14,7 +14,8 @@ class ConnectorConformanceTest extends QueryScenarios {
         "../../../conformance/connectors/airtable/scenarios.json",
         "https://api.airtable.com",
         "airtable",
-        new java.util.HashSet<>(java.util.Arrays.asList("getRecord", "deleteRecord")),
+        new java.util.HashSet<>(
+            java.util.Arrays.asList("getRecord", "deleteRecord", "updateRecords")),
         "patTESTtoken.0123456789abcdef",
         "",
         "");
@@ -22,7 +23,9 @@ class ConnectorConformanceTest extends QueryScenarios {
 
   @Override
   protected boolean includesOperation(String operation) {
-    return "getRecord".equals(operation) || "deleteRecord".equals(operation);
+    return "getRecord".equals(operation)
+        || "deleteRecord".equals(operation)
+        || "updateRecords".equals(operation);
   }
 
   @Override
@@ -34,20 +37,31 @@ class ConnectorConformanceTest extends QueryScenarios {
       java.util.function.IntSupplier attempted,
       java.util.function.IntSupplier sent)
       throws Exception {
-    if (!"deleteRecord".equals(scenario.required("operation").asText())) return false;
+    String op = scenario.required("operation").asText();
+    if ("getRecord".equals(op)) return false;
     AirtableClient client =
         new AirtableClient(
             "https://api.airtable.com",
             c -> new AirtableCredentials(credentials.resolve(c)),
             transport,
             1 << 20);
-    io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
-        client.deleteRecord(),
-        call,
-        AirtableClient.JSON.treeToValue(scenario.required("input"), DeleteRecordInput.class),
-        scenario,
-        attempted,
-        sent);
+    if ("updateRecords".equals(op)) {
+      io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+          client.updateRecords(),
+          call,
+          AirtableClient.JSON.treeToValue(scenario.required("input"), UpdateRecordsInput.class),
+          scenario,
+          attempted,
+          sent);
+    } else {
+      io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+          client.deleteRecord(),
+          call,
+          AirtableClient.JSON.treeToValue(scenario.required("input"), DeleteRecordInput.class),
+          scenario,
+          attempted,
+          sent);
+    }
     return true;
   }
 

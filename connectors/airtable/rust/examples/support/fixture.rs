@@ -96,6 +96,17 @@ impl ProviderHttpTransport for RecordedProvider {
                 .any(|(key, value)| key == "Authorization"
                     && value == "Bearer airtable-test-token-never-persist")
         );
+        if let Some(expected) = exchange.get("requestBody") {
+            assert_eq!(
+                serde_json::from_slice::<Value>(&request.body).unwrap(),
+                *expected
+            );
+        }
+        if exchange["transportFailure"] == "after-send" {
+            return Err(ProviderHttpError::Transport(ProviderTransportError::new(
+                false,
+            )));
+        }
         let (status, body) = if !recorded_attempts && request_index == 0 {
             (503, "")
         } else {

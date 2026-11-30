@@ -43,16 +43,36 @@ final class RecordExchange {
     if (input == null
         || !input.baseId.matches("app[A-Za-z0-9]{14}")
         || !input.recordId.matches("rec[A-Za-z0-9]{14}")
-        || input.tableIdOrName.isEmpty()
-        || !StandardCharsets.UTF_8.newEncoder().canEncode(input.tableIdOrName)
-        || input.tableIdOrName.getBytes(StandardCharsets.UTF_8).length > 1000
-        || input.tableIdOrName.codePoints().anyMatch(Character::isISOControl))
+        || !validIdentifier(input.tableIdOrName))
       return branch(
           "defect",
           FailureKind.VALIDATION,
           "Invalid Airtable base, table, or record identifier",
           Receipt.empty());
-    long wait = client.reserveRequest(input.baseId);
+    String path =
+        "/v0/" + input.baseId + "/" + escapeSegment(input.tableIdOrName) + "/" + input.recordId;
+    Receipt receipt = Receipt.newBuilder().providerObjectId(input.recordId).build();
+    return sendTable(client, call, method, input.baseId, path, receipt, null);
+  }
+
+  static boolean validIdentifier(String value) {
+    return value != null
+        && !value.isEmpty()
+        && StandardCharsets.UTF_8.newEncoder().canEncode(value)
+        && value.getBytes(StandardCharsets.UTF_8).length <= 1000
+        && value.codePoints().noneMatch(Character::isISOControl);
+  }
+
+  static RecordExchange sendTable(
+      AirtableClient client,
+      Call call,
+      String method,
+      String baseId,
+      String path,
+      Receipt receipt,
+      byte[] requestBody)
+      throws InterruptedException {
+    long wait = client.reserveRequest(baseId);
     if (wait > Duration.ofSeconds(2).toNanos())
       return retry(FailureKind.RATE_LIMIT, Duration.ofNanos(wait));
     TimeUnit.NANOSECONDS.sleep(wait);
@@ -72,16 +92,13 @@ final class RecordExchange {
     } catch (AirtableClient.CredentialUnavailable unavailable) {
       return retry(FailureKind.AVAILABILITY, Duration.ZERO);
     }
-    String path =
-        "/v0/" + input.baseId + "/" + escapeSegment(input.tableIdOrName) + "/" + input.recordId;
-    Receipt receipt = Receipt.newBuilder().providerObjectId(input.recordId).build();
-    try (ProviderHttpResponse response = client.send(method, path, token, deadline)) {
+    try (ProviderHttpResponse response = client.send(method, path, token, deadline, requestBody)) {
       byte[] body = response.readBoundedBody(client.byteLimit());
       int status = response.getStatusCode();
       Duration delay =
           ProviderHttp.parseRetryAfter(response.getHeaders().first("Retry-After"), Instant.now());
       if (status == 429) {
-        client.holdAfterRateLimit(input.baseId);
+        client.holdAfterRateLimit(baseId);
         return retry(
             FailureKind.RATE_LIMIT,
             delay.compareTo(Duration.ofSeconds(30)) < 0 ? Duration.ofSeconds(30) : delay);
@@ -142,6 +159,14 @@ final class RecordExchange {
     if (status == 400 || status == 413 || status == 422) return FailureKind.VALIDATION;
     if (status >= 300 && status < 400) return FailureKind.PROTOCOL;
     return FailureKind.PROVIDER_REJECTION;
+  }
+
+  boolean shouldRetryWrite(Call call) {
+    boolean repeated = call.getContext() != null && call.getContext().getAttempt() > 1;
+    return branch.isEmpty()
+        || branch.equals("invalidResponse")
+        || (status != 0 && (repeated || !hasDefiniteRefusal()))
+        || (repeated && branch.equals("defect") && kind == FailureKind.AUTHENTICATION);
   }
 
   boolean hasDefiniteRefusal() {

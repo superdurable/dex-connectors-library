@@ -90,5 +90,52 @@
       },
       "heartbeatTimeout": 0
     }
+  },
+  "updateRecords": {
+    "branches": [
+      {
+        "description": "Airtable updated every record and returned it.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "A record ID does not exist in the table.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Airtable conclusively rejected the update, such as an invalid cell value, a computed field, a missing scope, or a rejected token.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Kept for compatibility and no longer selected: an invalid or oversized update response now retries, because repeating absolute values is safe.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "airtable",
+      "operationId": "updateRecords"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
   }
 }

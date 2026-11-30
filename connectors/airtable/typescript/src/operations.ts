@@ -210,7 +210,7 @@ export class UpdateRecordsOperation implements Mutation<UpdateRecordsInput, Upda
       if (!Array.isArray(body.records) || body.records.length !== input.records?.length) throw new Error('invalid update response');
       const records = body.records.map(decodeRecord);
       const requestedIds = new Set(input.records!.map(record => record.id));
-      if (records.some(record => !requestedIds.has(record.id))) throw new Error('unexpected updated record');
+      if (records.some(record => !requestedIds.delete(record.id))) throw new Error('unexpected updated record');
       const partialSuccessReasons = decodePartialSuccessReasons(body.details);
       return newMutationBranch('updated', { records, ...(partialSuccessReasons.length ? { partialSuccessReasons } : {}) }, this.client.receipt(call, objectId));
     } catch (error) { return unusableAnswerRetry('updateRecords', error); }

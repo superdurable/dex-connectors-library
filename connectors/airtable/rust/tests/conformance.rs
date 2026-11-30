@@ -61,6 +61,7 @@ fn replay_go_recordings() {
         );
         match scenario.operation_id {
             "getRecord" => scenario.check(client.get_record()),
+            "updateRecords" => check_mutation(&scenario, client.update_records()),
             "deleteRecord" => check_mutation(&scenario, client.delete_record()),
             _ => panic!("Missing Rust replay for {}", scenario.name),
         }

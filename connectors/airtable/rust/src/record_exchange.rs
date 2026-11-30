@@ -19,12 +19,57 @@ pub(crate) struct RecordExchangeFailure {
     pub(crate) is_http_failure: bool,
     pub(crate) has_definite_refusal: bool,
 }
+impl RecordExchangeFailure {
+    fn invalid_input(message: &'static str) -> Self {
+        Self {
+            branch: "defect",
+            kind: FailureKind::Validation,
+            message,
+            receipt: Receipt::default(),
+            delay: 0.0,
+            is_http_failure: false,
+            has_definite_refusal: false,
+        }
+    }
+    pub(crate) fn should_retry_write(&self, call: &Call<'_>) -> bool {
+        let repeated = call.attempt().unwrap_or(1) > 1;
+        self.branch.is_empty()
+            || self.branch == "invalidResponse"
+            || (self.is_http_failure && (!self.has_definite_refusal || repeated))
+            || (repeated && self.branch == "defect" && self.kind == FailureKind::Authentication)
+    }
+}
 impl Client {
     pub(crate) fn exchange_record(
         &self,
         call: &Call<'_>,
         method: &str,
         input: &GetRecordInput,
+    ) -> Result<Vec<u8>, Box<RecordExchangeFailure>> {
+        if !valid_id(&input.base_id, "app")
+            || !valid_id(&input.record_id, "rec")
+            || !valid_identifier(&input.table_id_or_name)
+        {
+            return Err(Box::new(RecordExchangeFailure::invalid_input(
+                "Invalid Airtable base, table, or record identifier",
+            )));
+        }
+        let path = format!(
+            "/v0/{}/{}/{}",
+            input.base_id,
+            escape_segment(&input.table_id_or_name),
+            input.record_id
+        );
+        self.exchange_table(call, method, &input.base_id, path, &input.record_id, None)
+    }
+    pub(crate) fn exchange_table(
+        &self,
+        call: &Call<'_>,
+        method: &str,
+        base_id: &str,
+        path: String,
+        object_id: &str,
+        request_body: Option<Vec<u8>>,
     ) -> Result<Vec<u8>, Box<RecordExchangeFailure>> {
         let branch = |branch, kind, message, receipt| {
             Err(Box::new(RecordExchangeFailure {
@@ -48,20 +93,7 @@ impl Client {
                 has_definite_refusal: false,
             }))
         };
-        if !valid_id(&input.base_id, "app")
-            || !valid_id(&input.record_id, "rec")
-            || input.table_id_or_name.is_empty()
-            || input.table_id_or_name.len() > 1000
-            || input.table_id_or_name.chars().any(char::is_control)
-        {
-            return branch(
-                "defect",
-                FailureKind::Validation,
-                "Invalid Airtable base, table, or record identifier",
-                Receipt::default(),
-            );
-        }
-        if let Err(delay) = self.reserve_request(&input.base_id) {
+        if let Err(delay) = self.reserve_request(base_id) {
             return retry(FailureKind::RateLimit, delay.as_secs_f64());
         }
         let credentials = match self.credentials.resolve(call) {
@@ -102,21 +134,21 @@ impl Client {
                 Receipt::default(),
             );
         }
-        let url = format!(
-            "{}/v0/{}/{}/{}",
-            self.endpoint,
-            input.base_id,
-            escape_segment(&input.table_id_or_name),
-            input.record_id
-        );
-        let request = providerhttp::ProviderHttpRequest::new(method, url)
-            .header("Authorization", format!("Bearer {token}"))
-            .header("Accept", "application/json");
+        let request =
+            providerhttp::ProviderHttpRequest::new(method, format!("{}{}", self.endpoint, path))
+                .header("Authorization", format!("Bearer {token}"))
+                .header("Accept", "application/json");
+        let request = match request_body {
+            Some(body) => request
+                .header("Content-Type", "application/json")
+                .body(body),
+            None => request,
+        };
         let Ok(mut response) = self.http.send_traced(&request) else {
             return retry(FailureKind::Transport, 0.0);
         };
         let receipt = Receipt {
-            provider_object_id: input.record_id.clone(),
+            provider_object_id: object_id.to_owned(),
             ..Receipt::default()
         };
         let body = match providerhttp::read_bounded_body(&mut response, self.max_response_bytes) {
@@ -156,7 +188,7 @@ impl Client {
         let kind = match status {
             200..=299 => return Ok(body),
             429 => {
-                self.hold_after_rate_limit(&input.base_id);
+                self.hold_after_rate_limit(base_id);
                 return retry(FailureKind::RateLimit, delay.max(30.0));
             }
             408 | 500 | 502.. => return retry(FailureKind::Availability, delay),
@@ -215,7 +247,10 @@ impl Client {
             .or_insert(until);
     }
 }
-fn valid_id(value: &str, prefix: &str) -> bool {
+pub(crate) fn valid_identifier(value: &str) -> bool {
+    !value.is_empty() && value.len() <= 1000 && !value.chars().any(char::is_control)
+}
+pub(crate) fn valid_id(value: &str, prefix: &str) -> bool {
     value.strip_prefix(prefix).is_some_and(|suffix| {
         suffix.len() == 14 && suffix.bytes().all(|byte| byte.is_ascii_alphanumeric())
     })

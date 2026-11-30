@@ -134,6 +134,105 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "new_update_records_step",
+      "kind": "mutation",
+      "operationId": "updateRecords",
+      "inputType": "UpdateRecordsInput",
+      "description": "Set the named fields of up to 10 records by record ID, leaving every other field unchanged.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "RecordUpdate": {
+            "additionalProperties": false,
+            "description": "RecordUpdate sets fields on one existing record.",
+            "properties": {
+              "fields": {
+                "additionalProperties": {},
+                "description": "Fields maps field names or IDs to their new cell values. Fields the update does not name keep their values.",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "id": {
+                "description": "ID is the record ID, such as recXXXXXXXXXXXXXX.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fields",
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateRecordsInput updates up to 10 records in one table by record ID. Each value replaces the field's whole value, including every link of a linked record field, so repeating the same update leaves the records unchanged.",
+        "properties": {
+          "baseId": {
+            "description": "BaseID is the base ID, such as appXXXXXXXXXXXXXX.",
+            "type": "string"
+          },
+          "records": {
+            "description": "Records are the one to ten records to update, each named once.",
+            "items": {
+              "$ref": "#/$defs/RecordUpdate"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "tableIdOrName": {
+            "description": "TableIDOrName is the table ID, such as tblXXXXXXXXXXXXXX, or the table name.",
+            "type": "string"
+          },
+          "typecast": {
+            "description": "Typecast lets Airtable convert text to the field's type, such as adding a new select option; false rejects a value of the wrong type.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "baseId",
+          "records",
+          "tableIdOrName"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

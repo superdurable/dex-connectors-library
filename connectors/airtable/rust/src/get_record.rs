@@ -89,8 +89,11 @@ pub fn new_get_record_step<I>(
 }
 fn decode_record(body: &[u8], expected_id: &str) -> Option<Record> {
     let wire: ProviderFields = serde_json::from_slice(body).ok()?;
+    decode_provider_record(wire).filter(|record| record.id == expected_id)
+}
+pub(crate) fn decode_provider_record(wire: ProviderFields) -> Option<Record> {
     let id: String = wire.value("id")?;
-    if id != expected_id {
+    if !crate::record_exchange::valid_id(&id, "rec") {
         return None;
     }
     let timestamp: Rfc3339NanoTimestamp = wire.value("createdtime")?;
