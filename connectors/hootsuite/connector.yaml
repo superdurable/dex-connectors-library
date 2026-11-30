@@ -11,12 +11,12 @@ spec:
   provider: hootsuite
   languages:
     python:
-      version: v0.1.1
-      operations: [listSocialProfiles, listScheduledPosts, schedulePost]
+      version: v0.2.0
+      operations: [listSocialProfiles, listScheduledPosts, schedulePost, getMessage, deleteMessage]
       triggers: []
     typescript:
-      version: v0.1.1
-      operations: [listSocialProfiles, listScheduledPosts, schedulePost]
+      version: v0.2.0
+      operations: [listSocialProfiles, listScheduledPosts, schedulePost, getMessage, deleteMessage]
       triggers: []
   codegen:
     go:

@@ -4,9 +4,107 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-hootsuite",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newGetMessageStep",
+      "kind": "query",
+      "operationId": "getMessage",
+      "inputType": "GetMessageInput",
+      "description": "Retrieve one outbound Hootsuite message by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetMessageInput identifies one outbound Hootsuite message.",
+        "properties": {
+          "id": {
+            "description": "ID is the decimal message ID returned by scheduling or listing.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteMessageStep",
+      "kind": "mutation",
+      "operationId": "deleteMessage",
+      "inputType": "DeleteMessageInput",
+      "description": "Delete an outbound message while Hootsuite permits deletion.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteMessageInput identifies one message to delete.",
+        "properties": {
+          "id": {
+            "description": "ID is the decimal message ID returned by scheduling or listing.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListSocialProfilesStep",
       "kind": "query",

@@ -31,8 +31,12 @@ from dex_connectors.sdk.singledispatch import (
 from ._generated import definitions
 from .client import Exchange
 from .models import (
+    DeletedMessage,
+    DeleteMessageInput,
+    GetMessageInput,
     ListScheduledPostsInput,
     ListSocialProfilesInput,
+    OutboundMessage,
     ScheduledPost,
     ScheduledPostReceipt,
     ScheduledPostsPage,
@@ -551,3 +555,128 @@ async def _local_schedule_failure(
     except Exception:
         pass  # The branch is terminal, so a lost notSent checkpoint cannot cause a resend.
     return _mutation_branch("defect", kind, message)
+
+
+def _valid_message_id(value: str) -> bool:
+    return isinstance(value, str) and 1 <= len(value) <= 40 and value.isascii() and value.isdigit()
+
+
+class GetMessageOperation:
+    """Read a single outbound Hootsuite message."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest message lookup contract."""
+        return definitions.GET_MESSAGE_DEFINITION
+
+    async def invoke(self, call: Call, input: GetMessageInput) -> QueryAttempt[OutboundMessage]:
+        """Read metadata for the requested decimal message ID."""
+        operation = "getMessage"
+        empty = OutboundMessage()
+        if not _valid_message_id(input.id):
+            return _query_branch(operation, "defect", FailureKind.VALIDATION, "Invalid message ID", empty)
+        exchange = await self.client.request(call, "GET", f"/v1/messages/{input.id}")
+        if exchange.status == 404 and exchange.error not in ("credential", "request", "refresh"):
+            return _query_branch(
+                operation, "notFound", FailureKind.PROVIDER_REJECTION, "Message does not exist", empty
+            )
+        decision = _query_failure(operation, exchange, empty)
+        if decision is not None:
+            return decision
+        data = (_document(exchange.body) or {}).get("data")
+        if isinstance(data, dict) and data.get("id") == input.id:
+            state = data.get("state")
+            profile = data.get("socialProfile")
+            scheduled = data.get("scheduledSendTime")
+            if (
+                isinstance(state, str)
+                and state
+                and isinstance(profile, dict)
+                and isinstance(profile.get("id"), str)
+                and profile["id"]
+                and (scheduled is None or isinstance(scheduled, str))
+            ):
+                return QueryAttempt.branch_result(
+                    "found", OutboundMessage(input.id, state, profile["id"], scheduled or ""), Receipt()
+                )
+        return _query_branch(
+            operation, "invalidResponse", FailureKind.PROTOCOL, "Invalid message metadata", empty
+        )
+
+
+class DeleteMessageOperation:
+    """Ensure an outbound message is absent."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest message deletion contract."""
+        return definitions.DELETE_MESSAGE_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, _input: DeleteMessageInput) -> IdempotencyKey:
+        """Identify a repeat of this absolute deletion."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteMessageInput) -> MutationAttempt[DeletedMessage]:
+        """Confirm deletion or classify an unconfirmed provider outcome."""
+        operation = "deleteMessage"
+
+        def branch(name: str, kind: FailureKind, message: str) -> MutationAttempt[DeletedMessage]:
+            return MutationAttempt.branch_result(
+                name, DeletedMessage(), Receipt(), _failure(operation, kind, message)
+            )
+
+        def retry(kind: FailureKind, message: str, delay: float = 0) -> MutationAttempt[DeletedMessage]:
+            return MutationAttempt.retry(_failure(operation, kind, message), delay)
+
+        if not _valid_message_id(input.id):
+            return branch("defect", FailureKind.VALIDATION, "Invalid message ID")
+        exchange = await self.client.request(call, "DELETE", f"/v1/messages/{input.id}")
+        if exchange.error == "credential":
+            return branch("defect", FailureKind.AUTHENTICATION, "Invalid connection credentials")
+        if exchange.error in ("request", "refresh"):
+            return retry(FailureKind.TRANSPORT, "Hootsuite request failed")
+        if exchange.status == 429:
+            return retry(FailureKind.RATE_LIMIT, "Hootsuite rate limited deletion", exchange.retry_after)
+        if exchange.status == 408 or exchange.status >= 500:
+            return retry(
+                FailureKind.AVAILABILITY, "Hootsuite is temporarily unavailable", exchange.retry_after
+            )
+        if exchange.error:
+            return retry(FailureKind.TRANSPORT, "Incomplete deletion response")
+        document = _document(exchange.body)
+        if exchange.status == 200:
+            if not document or set(document) != {"data"} or not isinstance(document["data"], dict):
+                return retry(FailureKind.PROTOCOL, "Malformed deletion receipt")
+        else:
+            errors = (document or {}).get("errors")
+            refusal = (
+                exchange.status in _DEFINITE_REFUSAL_STATUSES
+                and document is not None
+                and len(document) == 1
+                and isinstance(errors, list)
+                and errors
+                and all(
+                    e is None
+                    or (
+                        isinstance(e, dict)
+                        and (
+                            e.get("code") is None
+                            or (type(e["code"]) is int and -(1 << 63) <= e["code"] < 1 << 63)
+                        )
+                    )
+                    for e in errors
+                )
+                and isinstance(errors[0], dict)
+                and errors[0].get("code")
+            )
+            if not refusal:
+                return retry(FailureKind.AVAILABILITY, "Unknown deletion outcome", exchange.retry_after)
+            if exchange.status != 404:
+                return branch(
+                    "providerRejected", FailureKind.PROVIDER_REJECTION, "Hootsuite rejected deletion"
+                )
+        return MutationAttempt.branch_result("deleted", DeletedMessage(input.id), Receipt())

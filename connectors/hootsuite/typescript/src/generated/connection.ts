@@ -5,11 +5,15 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListSocialProfilesInput, SocialProfilesPage, ListScheduledPostsInput, ScheduledPostsPage, SchedulePostInput, ScheduledPostReceipt } from './models.js';
+import type { GetMessageInput, OutboundMessage, DeleteMessageInput, DeletedMessage, ListSocialProfilesInput, SocialProfilesPage, ListScheduledPostsInput, ScheduledPostsPage, SchedulePostInput, ScheduledPostReceipt } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getMessage through this connection. */
+  getMessage(): Query<GetMessageInput, OutboundMessage>;
+  /** Invoke deleteMessage through this connection. */
+  deleteMessage(): Mutation<DeleteMessageInput, DeletedMessage>;
   /** Invoke listSocialProfiles through this connection. */
   listSocialProfiles(): Query<ListSocialProfilesInput, SocialProfilesPage>;
   /** Invoke listScheduledPosts through this connection. */

@@ -126,3 +126,49 @@ class ScheduledPostReceipt:
 
 
 setattr(ScheduledPostReceipt, '__module__', 'dex_connectors.hootsuite.models')
+
+
+# GetMessageInput identifies one outbound Hootsuite message.
+@dataclass(frozen=True, slots=True)
+class GetMessageInput:
+    # ID is the decimal message ID returned by scheduling or listing.
+    id: str = ''
+
+
+setattr(GetMessageInput, '__module__', 'dex_connectors.hootsuite.models')
+
+
+# OutboundMessage identifies one Hootsuite message and its provider state.
+@dataclass(frozen=True, slots=True)
+class OutboundMessage:
+    # ID is the stable Hootsuite message ID.
+    id: str = ''
+    # State is the outbound message state assigned by Hootsuite.
+    state: str = ''
+    # SocialProfileID identifies the destination profile.
+    social_profile_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'socialProfileId'})
+    # ScheduledSendTime is a UTC send time when the message was scheduled.
+    scheduled_send_time: str = _dataclass_field(default='', metadata={'dex_json_name': 'scheduledSendTime', 'dex_json_omit_default': True})
+
+
+setattr(OutboundMessage, '__module__', 'dex_connectors.hootsuite.models')
+
+
+# DeleteMessageInput identifies one message to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteMessageInput:
+    # ID is the decimal message ID returned by scheduling or listing.
+    id: str = ''
+
+
+setattr(DeleteMessageInput, '__module__', 'dex_connectors.hootsuite.models')
+
+
+# DeletedMessage identifies a message absent after deletion.
+@dataclass(frozen=True, slots=True)
+class DeletedMessage:
+    # ID is the removed Hootsuite message ID.
+    id: str = ''
+
+
+setattr(DeletedMessage, '__module__', 'dex_connectors.hootsuite.models')

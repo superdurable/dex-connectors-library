@@ -6,10 +6,10 @@ import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oa
 import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { CheckpointError, DispatchNotAllowedError, InsufficientTimeError, newFence } from '@superdurable/connectors-sdk/singledispatch';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
-import { ListSocialProfilesDefinition, ListScheduledPostsDefinition, SchedulePostDefinition } from './generated/definitions.js';
+import { GetMessageDefinition, DeleteMessageDefinition, ListSocialProfilesDefinition, ListScheduledPostsDefinition, SchedulePostDefinition } from './generated/definitions.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import { isCredentialMaterialError } from './generated/models.js';
-import type { Config, Credentials, ListSocialProfilesInput, SocialProfile, SocialProfilesPage, ListScheduledPostsInput, ScheduledPost, ScheduledPostsPage, SchedulePostInput, ScheduledPostReceipt } from './generated/models.js';
+import type { GetMessageInput, DeleteMessageInput, DeletedMessage, OutboundMessage, Config, Credentials, ListSocialProfilesInput, SocialProfile, SocialProfilesPage, ListScheduledPostsInput, ScheduledPost, ScheduledPostsPage, SchedulePostInput, ScheduledPostReceipt } from './generated/models.js';
 
 const emptyProfiles = (): SocialProfilesPage => ({ profiles: [] });
 const emptyScheduledPosts = (): ScheduledPostsPage => ({ posts: [], nextCursor: '' });
@@ -56,6 +56,10 @@ export class HootsuiteClient {
     this.now = options.now ?? (() => new Date());
   }
 
+  /** Bind the outbound message Query. */
+  getMessage(): GetMessageOperation { return new GetMessageOperation(this); }
+  /** Bind the outbound message deletion Mutation. */
+  deleteMessage(): DeleteMessageOperation { return new DeleteMessageOperation(this); }
   /** Bind the social profile Query. */ listSocialProfiles(): ListSocialProfilesOperation { return new ListSocialProfilesOperation(this); }
   /** Bind the scheduled message Query. */ listScheduledPosts(): ListScheduledPostsOperation { return new ListScheduledPostsOperation(this); }
   /** Bind the scheduled message Mutation. */ schedulePost(): SchedulePostOperation { return new SchedulePostOperation(this); }
@@ -326,3 +330,126 @@ function utcTime(value: unknown): number | undefined { if (typeof value !== 'str
 function header(headers: ProviderResponse['headers'], name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
 /** Match only the Fence's pre-send AggregateError: too little time, and the notSent checkpoint failed. */
 function isFenceInsufficientTimeAggregateError(error: unknown): boolean { return error instanceof AggregateError && error.errors.some(cause => cause instanceof InsufficientTimeError); }
+
+
+/** Read a single outbound Hootsuite message. */
+export class GetMessageOperation implements Query<GetMessageInput, OutboundMessage> {
+  /** Bind a configured Hootsuite client. */
+  constructor(private readonly client: HootsuiteClient) {}
+  /** Return the manifest message lookup contract. */
+  definition(): QueryDefinition {
+    return GetMessageDefinition;
+  }
+  /** Read metadata for the supplied decimal message ID. */
+  async invoke(call: Call, input: GetMessageInput): Promise<QueryAttempt<OutboundMessage>> {
+    const op = 'getMessage';
+    const empty = { id: '', state: '', socialProfileId: '' };
+    if (typeof input?.id !== 'string' || !numericID.test(input.id))
+      return queryBranch(op, 'defect', 'VALIDATION', 'Invalid message ID', empty);
+    const exchange = await this.client.get(call, '/v1/messages/' + input.id);
+    if (exchange.status === 404 && !['request', 'refresh', 'credential'].includes(exchange.error ?? ''))
+      return queryBranch(op, 'notFound', 'PROVIDER_REJECTION', 'Message does not exist', empty);
+    const decision = queryFailure(op, exchange, empty);
+    if (decision) return decision;
+    const document = parseJSON(exchange.body);
+    const data = isObject(document) ? document.data : undefined;
+    if (
+      !isObject(data) ||
+      data.id !== input.id ||
+      typeof data.state !== 'string' ||
+      !data.state ||
+      !isObject(data.socialProfile) ||
+      typeof data.socialProfile.id !== 'string' ||
+      !data.socialProfile.id ||
+      (data.scheduledSendTime != null && typeof data.scheduledSendTime !== 'string')
+    )
+      return queryBranch(op, 'invalidResponse', 'PROTOCOL', 'Invalid message metadata', empty);
+    return newQueryBranch('found', {
+      id: input.id,
+      state: data.state,
+      socialProfileId: data.socialProfile.id,
+      ...(data.scheduledSendTime ? { scheduledSendTime: data.scheduledSendTime } : {}),
+    });
+  }
+}
+
+/** Ensure one outbound Hootsuite message is absent. */
+export class DeleteMessageOperation implements Mutation<DeleteMessageInput, DeletedMessage> {
+  /** Bind a configured Hootsuite client. */
+  constructor(private readonly client: HootsuiteClient) {}
+  /** Return the manifest message deletion contract. */
+  definition(): MutationDefinition {
+    return DeleteMessageDefinition;
+  }
+  /** Identify a repeat of this absolute deletion. */
+  idempotencyKey(callID: CallID): string {
+    return callID;
+  }
+  /** Confirm deletion or classify an unconfirmed provider outcome. */
+  async invoke(call: Call, input: DeleteMessageInput): Promise<MutationAttempt<DeletedMessage>> {
+    const branch = (name: string, kind: Failure['kind'], message: string) =>
+      newMutationBranch(name, { id: '' }, {}, failure('deleteMessage', kind, message));
+    const retry = (kind: Failure['kind'], message: string, delay = 0) =>
+      newMutationRetry<DeletedMessage>(failure('deleteMessage', kind, message), delay);
+    if (typeof input?.id !== 'string' || !numericID.test(input.id))
+      return branch('defect', 'VALIDATION', 'Invalid message ID');
+    const token = await this.client.resolveToken(call);
+    const exchange =
+      typeof token === 'string'
+        ? await this.client.send('DELETE', '/v1/messages/' + input.id, token, call.context.cancellationSignal)
+        : token;
+    if (exchange.error === 'credential')
+      return branch('defect', 'AUTHENTICATION', 'Invalid connection credentials');
+    if (exchange.error === 'request' || exchange.error === 'refresh')
+      return retry('TRANSPORT', 'Hootsuite request failed');
+    if (exchange.status === 429)
+      return retry('RATE_LIMIT', 'Hootsuite rate limited deletion', exchange.retryAfterMs);
+    if (exchange.status === 408 || exchange.status >= 500)
+      return retry('AVAILABILITY', 'Hootsuite is temporarily unavailable', exchange.retryAfterMs);
+    if (exchange.error) return retry('TRANSPORT', 'Incomplete deletion response');
+    if (exchange.status === 200) {
+      const document = parseJSON(exchange.body);
+      if (!isObject(document) || Object.keys(document).length !== 1 || !isObject(document.data))
+        return retry('PROTOCOL', 'Malformed deletion receipt');
+    } else {
+      if (!definiteMessageRefusal(exchange.status, exchange.body)) {
+        return retry('AVAILABILITY', 'Unknown deletion outcome', exchange.retryAfterMs);
+      }
+      if (exchange.status !== 404)
+        return branch('providerRejected', 'PROVIDER_REJECTION', 'Hootsuite rejected deletion');
+    }
+    return newMutationBranch('deleted', { id: input.id });
+  }
+}
+
+function definiteMessageRefusal(status: number, body: Uint8Array): boolean {
+  if (![400, 401, 403, 404, 411, 413, 414, 415, 422].includes(status)) return false;
+  // Preserve the signed integer wire format before JavaScript rounds the provider code.
+  function readCode(key: string, value: unknown, context?: { source?: string }): unknown {
+    if (key !== 'code' || typeof value !== 'number') return value;
+    const source = context?.source ?? '';
+    if (!/^-?[0-9]{1,19}$/.test(source)) return undefinedCode;
+    const code = BigInt(source);
+    return code >= -(1n << 63n) && code < 1n << 63n ? code : undefinedCode;
+  }
+  const undefinedCode = Symbol('invalid Hootsuite error code');
+  let document: unknown;
+  try {
+    document = JSON.parse(Buffer.from(body).toString('utf8'), readCode);
+  } catch {
+    return false;
+  }
+  if (!isObject(document) || Object.keys(document).length !== 1 || !Array.isArray(document.errors))
+    return false;
+  const errors: unknown[] = document.errors;
+  const first = errors[0];
+  return (
+    isObject(first) &&
+    typeof first.code === 'bigint' &&
+    first.code !== 0n &&
+    errors.every(
+      (entry) =>
+        entry === null || (isObject(entry) && (entry.code == null || typeof entry.code === 'bigint')),
+    )
+  );
+}

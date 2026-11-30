@@ -1609,7 +1609,7 @@
       "input": {
         "id": "4138476039"
       },
-      "name": "getMessage-invalidResponse",
+      "name": "getMessage-found-with-schedule",
       "operation": "getMessage"
     },
     {
@@ -2081,6 +2081,396 @@
         "id": "4138476039"
       },
       "name": "deleteMessage-alreadyAbsent",
+      "operation": "deleteMessage"
+    },
+    {
+      "callId": "GET-MESSAGE-CALL-ID",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"1\",\"state\":\"SENT\",\"socialProfile\":{\"id\":\"2\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/messages/4138476039",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-hootsuite-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "socialProfileId": "",
+          "state": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "4138476039"
+      },
+      "name": "getMessage-mismatched-id",
+      "operation": "getMessage"
+    },
+    {
+      "callId": "GET-MESSAGE-CALL-ID",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"4138476039\",\"state\":\"SENT\",\"socialProfile\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/messages/4138476039",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-hootsuite-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "socialProfileId": "",
+          "state": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "4138476039"
+      },
+      "name": "getMessage-invalid-profile",
+      "operation": "getMessage"
+    },
+    {
+      "callId": "GET-MESSAGE-CALL-ID",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/messages/4138476039",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-hootsuite-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "4138476039"
+      },
+      "name": "getMessage-server-error",
+      "operation": "getMessage"
+    },
+    {
+      "callId": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/messages/4138476039",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-hootsuite-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "input": {
+        "id": "4138476039"
+      },
+      "name": "deleteMessage-ambiguous-not-found",
+      "operation": "deleteMessage"
+    },
+    {
+      "callId": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"code\":1}],\"data\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/messages/4138476039",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-hootsuite-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "input": {
+        "id": "4138476039"
+      },
+      "name": "deleteMessage-contradictory-response",
+      "operation": "deleteMessage"
+    },
+    {
+      "callId": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/messages/4138476039",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-hootsuite-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "input": {
+        "id": "4138476039"
+      },
+      "name": "deleteMessage-server-error",
+      "operation": "deleteMessage"
+    },
+    {
+      "callId": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/messages/4138476039",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-hootsuite-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "input": {
+        "id": "4138476039"
+      },
+      "name": "deleteMessage-ambiguous-success",
+      "operation": "deleteMessage"
+    },
+    {
+      "callId": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"code\":7},null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/messages/4138476039",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-hootsuite-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": "4138476039"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "input": {
+        "id": "4138476039"
+      },
+      "name": "deleteMessage-refusal-with-null-entry",
+      "operation": "deleteMessage"
+    },
+    {
+      "callId": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"code\":\"7\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/messages/4138476039",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-hootsuite-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "input": {
+        "id": "4138476039"
+      },
+      "name": "deleteMessage-invalid-refusal-code",
+      "operation": "deleteMessage"
+    },
+    {
+      "callId": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"code\":9223372036854775808}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/messages/4138476039",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-hootsuite-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9fd2a359-d0d5-5a71-99ed-023d11da3a16",
+      "input": {
+        "id": "4138476039"
+      },
+      "name": "deleteMessage-refusal-code-overflow",
       "operation": "deleteMessage"
     }
   ],

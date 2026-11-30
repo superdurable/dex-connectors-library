@@ -99,6 +99,32 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** GetMessageInput identifies one outbound Hootsuite message. */
+export interface GetMessageInput {
+  /** ID is the decimal message ID returned by scheduling or listing. */
+  "id": string;
+}
+/** OutboundMessage identifies one Hootsuite message and its provider state. */
+export interface OutboundMessage {
+  /** ID is the stable Hootsuite message ID. */
+  "id": string;
+  /** State is the outbound message state assigned by Hootsuite. */
+  "state": string;
+  /** SocialProfileID identifies the destination profile. */
+  "socialProfileId": string;
+  /** ScheduledSendTime is a UTC send time when the message was scheduled. */
+  "scheduledSendTime"?: string | undefined;
+}
+/** DeleteMessageInput identifies one message to delete. */
+export interface DeleteMessageInput {
+  /** ID is the decimal message ID returned by scheduling or listing. */
+  "id": string;
+}
+/** DeletedMessage identifies a message absent after deletion. */
+export interface DeletedMessage {
+  /** ID is the removed Hootsuite message ID. */
+  "id": string;
+}
 /** ListSocialProfilesInput requests profiles visible to the connected user. */
 export interface ListSocialProfilesInput {
 }
@@ -163,6 +189,29 @@ export interface ScheduledPostReceipt {
   /** SocialProfileID is the requested destination profile. */
   "socialProfileId": string;
 }
+
+/** Runtime validator for GetMessageInput. */
+export const GetMessageInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetMessageInput>;
+
+/** Runtime validator for OutboundMessage. */
+export const OutboundMessageSchema = z.strictObject({
+  "id": z.string(),
+  "state": z.string(),
+  "socialProfileId": z.string(),
+  "scheduledSendTime": z.string().optional(),
+}) satisfies z.ZodType<OutboundMessage>;
+
+/** Runtime validator for DeleteMessageInput. */
+export const DeleteMessageInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteMessageInput>;
+
+/** Runtime validator for DeletedMessage. */
+export const DeletedMessageSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedMessage>;
 
 /** Runtime validator for ListSocialProfilesInput. */
 export const ListSocialProfilesInputSchema = z.strictObject({
