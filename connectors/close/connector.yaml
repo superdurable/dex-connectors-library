@@ -11,8 +11,8 @@ spec:
   provider: close
   languages:
     python:
-      version: v0.1.0
-      operations: [listLeads, getLead]
+      version: v0.2.0
+      operations: [listLeads, getLead, listContacts, getContact, listOpportunities, getOpportunity, listTasks, getTask, listNotes, getNote, listCalls, getCall, listEmails, getEmail, listSMS, getSMS, listMeetings, getMeeting]
       triggers: []
     typescript:
       version: v0.1.1

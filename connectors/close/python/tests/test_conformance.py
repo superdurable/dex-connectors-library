@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Replay Go-recorded Close provider scenarios through the Python package."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -14,11 +15,16 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
+DECLARED = {
+    factory["operationId"]
+    for factory in json.loads((Path(close.__file__).parent / "dex-connector.json").read_text())["factories"]
+}
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/close/scenarios.json")
-    if scenario["operation"] in ("listLeads", "getLead")
+    if scenario["operation"] in DECLARED
 ]
+assert {scenario["operation"] for scenario in SCENARIOS} == DECLARED
 CONNECTION = sdk.ConnectionRef("close", "close")
 ADAPTER = conformance.PythonOperationAdapter(
     "close",

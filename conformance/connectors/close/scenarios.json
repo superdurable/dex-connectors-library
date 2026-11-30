@@ -16182,6 +16182,1612 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000117",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/contact/",
+          "query": {
+            "_limit": [
+              "100"
+            ],
+            "_skip": [
+              "0"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "contacts": [],
+          "hasMore": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 0,
+        "skip": 0
+      },
+      "name": "listContacts-empty-default-window",
+      "operation": "listContacts"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000117",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"cont_meridian1\",\"name\":\"Ada\",\"lead_id\":\"lead_meridian1\"},{\"id\":\"cont_meridian1\",\"name\":\"Ada\",\"lead_id\":\"bad\"}],\"has_more\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/contact/",
+          "query": {
+            "_limit": [
+              "10"
+            ],
+            "_skip": [
+              "2"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contacts": [],
+          "hasMore": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listContacts-malformed-later-record",
+      "operation": "listContacts"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000124",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"cont_meridian1\",\"NAME\":\"Ada\",\"LEAD_ID\":\"lead_meridian1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/contact/cont_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "cont_meridian1",
+          "leadId": "lead_meridian1",
+          "name": "Ada"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "cont_meridian1"
+      },
+      "name": "getContact-folded-field-names",
+      "operation": "getContact"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000124",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"cont_meridian1\",\"name\":\"\",\"lead_id\":\"lead_meridian1\",\"display_name\":\"J. Chen\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/contact/cont_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "cont_meridian1",
+          "leadId": "lead_meridian1",
+          "name": "J. Chen"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "cont_meridian1"
+      },
+      "name": "getContact-display-name",
+      "operation": "getContact"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/opportunity/",
+          "query": {
+            "_limit": [
+              "100"
+            ],
+            "_skip": [
+              "0"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "hasMore": false,
+          "opportunities": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 0,
+        "skip": 0
+      },
+      "name": "listOpportunities-empty-default-window",
+      "operation": "listOpportunities"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"oppo_meridian1\",\"lead_id\":\"lead_meridian1\",\"value\":50000,\"status_id\":\"stat_active1\"},{\"id\":\"oppo_meridian1\",\"lead_id\":\"bad\",\"value\":50000,\"status_id\":\"stat_active1\"}],\"has_more\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/opportunity/",
+          "query": {
+            "_limit": [
+              "10"
+            ],
+            "_skip": [
+              "2"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasMore": false,
+          "opportunities": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listOpportunities-malformed-later-record",
+      "operation": "listOpportunities"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"oppo_meridian1\",\"LEAD_ID\":\"lead_meridian1\",\"VALUE\":50000,\"STATUS_ID\":\"stat_active1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/opportunity/oppo_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "oppo_meridian1",
+          "leadId": "lead_meridian1",
+          "statusId": "stat_active1",
+          "valueCents": 50000
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "opportunityId": "oppo_meridian1"
+      },
+      "name": "getOpportunity-folded-field-names",
+      "operation": "getOpportunity"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"oppo_meridian1\",\"lead_id\":\"lead_meridian1\",\"value\":-1,\"status_id\":\"stat_active1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/opportunity/oppo_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "leadId": "",
+          "statusId": "",
+          "valueCents": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "opportunityId": "oppo_meridian1"
+      },
+      "name": "getOpportunity-negative-cents",
+      "operation": "getOpportunity"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"oppo_meridian1\",\"lead_id\":\"lead_meridian1\",\"value\":9223372036854775807,\"status_id\":\"stat_active1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/opportunity/oppo_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "oppo_meridian1",
+          "leadId": "lead_meridian1",
+          "statusId": "stat_active1",
+          "valueCents": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "opportunityId": "oppo_meridian1"
+      },
+      "name": "getOpportunity-maximum-cents",
+      "operation": "getOpportunity"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"oppo_meridian1\",\"lead_id\":\"lead_meridian1\",\"value\":9223372036854775808,\"status_id\":\"stat_active1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/opportunity/oppo_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "leadId": "",
+          "statusId": "",
+          "valueCents": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "opportunityId": "oppo_meridian1"
+      },
+      "name": "getOpportunity-overflow",
+      "operation": "getOpportunity"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"oppo_meridian1\",\"lead_id\":\"lead_meridian1\",\"value\":null,\"status_id\":\"stat_active1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/opportunity/oppo_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "oppo_meridian1",
+          "leadId": "lead_meridian1",
+          "statusId": "stat_active1",
+          "valueCents": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "opportunityId": "oppo_meridian1"
+      },
+      "name": "getOpportunity-null-cents",
+      "operation": "getOpportunity"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/task/",
+          "query": {
+            "_limit": [
+              "100"
+            ],
+            "_skip": [
+              "0"
+            ],
+            "_type": [
+              "lead"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "hasMore": false,
+          "tasks": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 0,
+        "skip": 0
+      },
+      "name": "listTasks-empty-default-window",
+      "operation": "listTasks"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"task_meridian1\",\"lead_id\":\"lead_meridian1\",\"text\":\"Review proposal\",\"is_complete\":false},{\"id\":\"task_meridian1\",\"lead_id\":\"bad\",\"text\":\"Review proposal\",\"is_complete\":false}],\"has_more\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/task/",
+          "query": {
+            "_limit": [
+              "10"
+            ],
+            "_skip": [
+              "2"
+            ],
+            "_type": [
+              "lead"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasMore": false,
+          "tasks": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listTasks-malformed-later-record",
+      "operation": "listTasks"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"task_meridian1\",\"LEAD_ID\":\"lead_meridian1\",\"TEXT\":\"Review proposal\",\"IS_COMPLETE\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/task/task_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "task_meridian1",
+          "isComplete": false,
+          "leadId": "lead_meridian1",
+          "text": "Review proposal"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskId": "task_meridian1"
+      },
+      "name": "getTask-folded-field-names",
+      "operation": "getTask"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"task_meridian1\",\"lead_id\":\"lead_meridian1\",\"text\":\"Review proposal\",\"is_complete\":\"false\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/task/task_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "isComplete": false,
+          "leadId": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskId": "task_meridian1"
+      },
+      "name": "getTask-boolean-required",
+      "operation": "getTask"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/note/",
+          "query": {
+            "_limit": [
+              "100"
+            ],
+            "_skip": [
+              "0"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "hasMore": false,
+          "notes": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 0,
+        "skip": 0
+      },
+      "name": "listNotes-empty-default-window",
+      "operation": "listNotes"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"acti_meridian1\",\"lead_id\":\"lead_meridian1\",\"note\":\"Proposal reviewed\",\"title\":\"Follow-up\",\"pinned\":false},{\"id\":\"acti_meridian1\",\"lead_id\":\"bad\",\"note\":\"Proposal reviewed\",\"title\":\"Follow-up\",\"pinned\":false}],\"has_more\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/note/",
+          "query": {
+            "_limit": [
+              "10"
+            ],
+            "_skip": [
+              "2"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasMore": false,
+          "notes": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listNotes-malformed-later-record",
+      "operation": "listNotes"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"acti_meridian1\",\"LEAD_ID\":\"lead_meridian1\",\"NOTE\":\"Proposal reviewed\",\"TITLE\":\"Follow-up\",\"PINNED\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/note/acti_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "acti_meridian1",
+          "leadId": "lead_meridian1",
+          "note": "Proposal reviewed",
+          "pinned": false,
+          "title": "Follow-up"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "noteId": "acti_meridian1"
+      },
+      "name": "getNote-folded-field-names",
+      "operation": "getNote"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/call/",
+          "query": {
+            "_limit": [
+              "100"
+            ],
+            "_skip": [
+              "0"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "calls": [],
+          "hasMore": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 0,
+        "skip": 0
+      },
+      "name": "listCalls-empty-default-window",
+      "operation": "listCalls"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"acti_call_meridian1\",\"lead_id\":\"lead_meridian1\",\"direction\":\"outbound\",\"status\":\"completed\",\"duration\":120,\"note\":\"Follow-up\"},{\"id\":\"acti_call_meridian1\",\"lead_id\":\"bad\",\"direction\":\"outbound\",\"status\":\"completed\",\"duration\":120,\"note\":\"Follow-up\"}],\"has_more\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/call/",
+          "query": {
+            "_limit": [
+              "10"
+            ],
+            "_skip": [
+              "2"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "calls": [],
+          "hasMore": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listCalls-malformed-later-record",
+      "operation": "listCalls"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"acti_call_meridian1\",\"LEAD_ID\":\"lead_meridian1\",\"DIRECTION\":\"outbound\",\"STATUS\":\"completed\",\"DURATION\":120,\"NOTE\":\"Follow-up\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/call/acti_call_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "direction": "outbound",
+          "durationSeconds": 120,
+          "id": "acti_call_meridian1",
+          "leadId": "lead_meridian1",
+          "note": "Follow-up",
+          "status": "completed"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "callId": "acti_call_meridian1"
+      },
+      "name": "getCall-folded-field-names",
+      "operation": "getCall"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"acti_call_meridian1\",\"lead_id\":\"lead_meridian1\",\"direction\":\"outbound\",\"status\":\"completed\",\"duration\":null,\"note\":\"Follow-up\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/call/acti_call_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "direction": "outbound",
+          "durationSeconds": null,
+          "id": "acti_call_meridian1",
+          "leadId": "lead_meridian1",
+          "note": "Follow-up",
+          "status": "completed"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "callId": "acti_call_meridian1"
+      },
+      "name": "getCall-optional-duration",
+      "operation": "getCall"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/email/",
+          "query": {
+            "_limit": [
+              "100"
+            ],
+            "_skip": [
+              "0"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "emails": [],
+          "hasMore": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 0,
+        "skip": 0
+      },
+      "name": "listEmails-empty-default-window",
+      "operation": "listEmails"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"acti_email_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"subject\":\"Follow-up\",\"body_text\":\"Hello\",\"sender\":\"ada@example.com\",\"to\":[\"bob@example.com\"]},{\"id\":\"acti_email_meridian1\",\"lead_id\":\"bad\",\"status\":\"draft\",\"subject\":\"Follow-up\",\"body_text\":\"Hello\",\"sender\":\"ada@example.com\",\"to\":[\"bob@example.com\"]}],\"has_more\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/email/",
+          "query": {
+            "_limit": [
+              "10"
+            ],
+            "_skip": [
+              "2"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "emails": [],
+          "hasMore": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listEmails-malformed-later-record",
+      "operation": "listEmails"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"acti_email_meridian1\",\"LEAD_ID\":\"lead_meridian1\",\"STATUS\":\"draft\",\"SUBJECT\":\"Follow-up\",\"BODY_TEXT\":\"Hello\",\"SENDER\":\"ada@example.com\",\"TO\":[\"bob@example.com\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/email/acti_email_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "bodyText": "Hello",
+          "id": "acti_email_meridian1",
+          "leadId": "lead_meridian1",
+          "sender": "ada@example.com",
+          "status": "draft",
+          "subject": "Follow-up",
+          "to": [
+            "bob@example.com"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "emailId": "acti_email_meridian1"
+      },
+      "name": "getEmail-folded-field-names",
+      "operation": "getEmail"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"acti_email_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"subject\":\"Follow-up\",\"body_text\":\"Hello\",\"sender\":\"ada@example.com\",\"to\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/email/acti_email_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "bodyText": "Hello",
+          "id": "acti_email_meridian1",
+          "leadId": "lead_meridian1",
+          "sender": "ada@example.com",
+          "status": "draft",
+          "subject": "Follow-up",
+          "to": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "emailId": "acti_email_meridian1"
+      },
+      "name": "getEmail-nullable-recipients",
+      "operation": "getEmail"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"acti_email_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"subject\":\"Follow-up\",\"body_text\":\"Hello\",\"sender\":\"ada@example.com\",\"to\":[null,\"sales@example.com\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/email/acti_email_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "bodyText": "Hello",
+          "id": "acti_email_meridian1",
+          "leadId": "lead_meridian1",
+          "sender": "ada@example.com",
+          "status": "draft",
+          "subject": "Follow-up",
+          "to": [
+            "",
+            "sales@example.com"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "emailId": "acti_email_meridian1"
+      },
+      "name": "getEmail-null-recipient-element",
+      "operation": "getEmail"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"acti_email_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"subject\":\"Follow-up\",\"body_text\":\"Hello\",\"sender\":\"ada@example.com\",\"to\":[\"valid@example.com\",27]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/email/acti_email_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "bodyText": "",
+          "id": "",
+          "leadId": "",
+          "sender": "",
+          "status": "",
+          "subject": "",
+          "to": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "emailId": "acti_email_meridian1"
+      },
+      "name": "getEmail-bad-recipient-element",
+      "operation": "getEmail"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/sms/",
+          "query": {
+            "_limit": [
+              "100"
+            ],
+            "_skip": [
+              "0"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "hasMore": false,
+          "messages": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 0,
+        "skip": 0
+      },
+      "name": "listSMS-empty-default-window",
+      "operation": "listSMS"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"acti_sms_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"text\":\"Hello\",\"local_phone\":\"+16505551234\",\"remote_phone\":\"+18185550123\"},{\"id\":\"acti_sms_meridian1\",\"lead_id\":\"bad\",\"status\":\"draft\",\"text\":\"Hello\",\"local_phone\":\"+16505551234\",\"remote_phone\":\"+18185550123\"}],\"has_more\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/sms/",
+          "query": {
+            "_limit": [
+              "10"
+            ],
+            "_skip": [
+              "2"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasMore": false,
+          "messages": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listSMS-malformed-later-record",
+      "operation": "listSMS"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"acti_sms_meridian1\",\"LEAD_ID\":\"lead_meridian1\",\"STATUS\":\"draft\",\"TEXT\":\"Hello\",\"LOCAL_PHONE\":\"+16505551234\",\"REMOTE_PHONE\":\"+18185550123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/sms/acti_sms_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "acti_sms_meridian1",
+          "leadId": "lead_meridian1",
+          "localPhone": "+16505551234",
+          "remotePhone": "+18185550123",
+          "status": "draft",
+          "text": "Hello"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "smsId": "acti_sms_meridian1"
+      },
+      "name": "getSMS-folded-field-names",
+      "operation": "getSMS"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/meeting/",
+          "query": {
+            "_limit": [
+              "100"
+            ],
+            "_skip": [
+              "0"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "hasMore": false,
+          "meetings": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 0,
+        "skip": 0
+      },
+      "name": "listMeetings-empty-default-window",
+      "operation": "listMeetings"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"acti_meeting_meridian1\",\"lead_id\":\"lead_meridian1\",\"title\":\"Review\",\"status\":\"completed\",\"starts_at\":\"2026-11-16T12:00:00Z\",\"ends_at\":\"2026-11-16T13:00:00Z\",\"user_note_html\":\"\u003cp\u003eFollow-up\u003c/p\u003e\"},{\"id\":\"acti_meeting_meridian1\",\"lead_id\":\"bad\",\"title\":\"Review\",\"status\":\"completed\",\"starts_at\":\"2026-11-16T12:00:00Z\",\"ends_at\":\"2026-11-16T13:00:00Z\",\"user_note_html\":\"\u003cp\u003eFollow-up\u003c/p\u003e\"}],\"has_more\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/meeting/",
+          "query": {
+            "_limit": [
+              "10"
+            ],
+            "_skip": [
+              "2"
+            ],
+            "lead_id": [
+              "lead_meridian1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasMore": false,
+          "meetings": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "leadId": "lead_meridian1",
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listMeetings-malformed-later-record",
+      "operation": "listMeetings"
+    },
+    {
+      "callId": "d5599e39-bbd1-54bc-93ad-206bf444480b",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"acti_meeting_meridian1\",\"LEAD_ID\":\"lead_meridian1\",\"TITLE\":\"Review\",\"STATUS\":\"completed\",\"STARTS_AT\":\"2026-11-16T12:00:00Z\",\"ENDS_AT\":\"2026-11-16T13:00:00Z\",\"USER_NOTE_HTML\":\"\u003cp\u003eFollow-up\u003c/p\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/activity/meeting/acti_meeting_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "endsAt": "2026-11-16T13:00:00Z",
+          "id": "acti_meeting_meridian1",
+          "leadId": "lead_meridian1",
+          "startsAt": "2026-11-16T12:00:00Z",
+          "status": "completed",
+          "title": "Review",
+          "userNoteHTML": "\u003cp\u003eFollow-up\u003c/p\u003e"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "meetingId": "acti_meeting_meridian1"
+      },
+      "name": "getMeeting-folded-field-names",
+      "operation": "getMeeting"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000124",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"cont_meridian1\",\"name\":\"Ada\",\"lead_id\":\"lead_meridian1\",\"ignored\":NaN}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/contact/cont_meridian1/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "leadId": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "cont_meridian1"
+      },
+      "name": "getContact-non-json-number",
+      "operation": "getContact"
     }
   ],
   "schemaVersion": 1

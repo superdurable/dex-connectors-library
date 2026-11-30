@@ -4,12 +4,11 @@
 
 import base64
 import json
-import re
 from collections.abc import Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any, TypeVar
+from typing import Any, Generic, TypeVar
 
 import httpx
 from dex_connectors.sdk import BranchDefinition as BranchDefinition
@@ -18,6 +17,7 @@ from dex_connectors.sdk import (
     CredentialProvider,
     Failure,
     FailureKind,
+    Query,
     QueryAttempt,
     QueryDefinition,
     ReauthorizationRequiredError,
@@ -40,6 +40,8 @@ from dex_connectors.sdk.retry_policy import (
     default_connector_step_execute_retry_policy as default_connector_step_execute_retry_policy,
 )
 
+from . import _records
+from ._generated import definitions
 from ._generated.config import (
     Config as Config,
 )
@@ -79,12 +81,48 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     PROVIDER_REJECTED as PROVIDER_REJECTED,
 )
-from .models import GetLeadInput, Lead, LeadPage, ListLeadsInput
+from .models import (
+    CallActivity,
+    CallPage,
+    Contact,
+    ContactPage,
+    EmailActivity,
+    EmailPage,
+    GetCallInput,
+    GetContactInput,
+    GetEmailInput,
+    GetLeadInput,
+    GetMeetingInput,
+    GetNoteInput,
+    GetOpportunityInput,
+    GetSMSInput,
+    GetTaskInput,
+    Lead,
+    LeadPage,
+    ListCallsInput,
+    ListContactsInput,
+    ListEmailsInput,
+    ListLeadsInput,
+    ListMeetingsInput,
+    ListNotesInput,
+    ListOpportunitiesInput,
+    ListSMSInput,
+    ListTasksInput,
+    MeetingActivity,
+    MeetingPage,
+    Note,
+    NotePage,
+    Opportunity,
+    OpportunityPage,
+    SMSActivity,
+    SMSPage,
+    Task,
+    TaskPage,
+)
 
 _DEFAULT_BASE_URL = "https://api.close.com/api/v1"
 _DEFAULT_TIMEOUT_SECONDS = 30
 _DEFAULT_MAX_RESPONSE_BYTES = 4_194_304
-_SAFE_KEY = re.compile(r"[A-Za-z0-9_-]{1,128}")
 
 Output = TypeVar("Output")
 
@@ -118,6 +156,226 @@ class Client:
     def get_lead(self) -> "GetLeadOperation":
         """Bind the lead lookup Query to this client."""
         return GetLeadOperation(self)
+
+    def list_contacts(self) -> Query[ListContactsInput, ContactPage]:
+        """Read a page of Close contacts for a lead."""
+        return _RecordQuery(
+            self,
+            definitions.LIST_CONTACTS_DEFINITION,
+            ListContactsInput,
+            ContactPage,
+            lambda page: _records.lead_page_path("/contact/", page.lead_id, page.skip, page.limit),
+            lambda value: _records.decode_page(value, _records.decode_contact, ContactPage),
+            LISTED,
+            PROVIDER_REJECTED,
+        )
+
+    def get_contact(self) -> Query[GetContactInput, Contact]:
+        """Look up one Close contact by ID."""
+        return _RecordQuery(
+            self,
+            definitions.GET_CONTACT_DEFINITION,
+            GetContactInput,
+            Contact,
+            lambda lookup: _records.record_path(
+                "/contact/", lookup.contact_id, "cont_", "contactId must be a Close contact ID"
+            ),
+            _records.decode_contact,
+            FOUND,
+            NOT_FOUND,
+        )
+
+    def list_opportunities(self) -> Query[ListOpportunitiesInput, OpportunityPage]:
+        """Read a page of Close opportunities for a lead."""
+        return _RecordQuery(
+            self,
+            definitions.LIST_OPPORTUNITIES_DEFINITION,
+            ListOpportunitiesInput,
+            OpportunityPage,
+            lambda page: _records.lead_page_path("/opportunity/", page.lead_id, page.skip, page.limit),
+            lambda value: _records.decode_page(value, _records.decode_opportunity, OpportunityPage),
+            LISTED,
+            PROVIDER_REJECTED,
+        )
+
+    def get_opportunity(self) -> Query[GetOpportunityInput, Opportunity]:
+        """Look up one Close opportunity by ID."""
+        return _RecordQuery(
+            self,
+            definitions.GET_OPPORTUNITY_DEFINITION,
+            GetOpportunityInput,
+            Opportunity,
+            lambda lookup: _records.record_path(
+                "/opportunity/", lookup.opportunity_id, "oppo_", "opportunityId is invalid"
+            ),
+            _records.decode_opportunity,
+            FOUND,
+            NOT_FOUND,
+        )
+
+    def list_tasks(self) -> Query[ListTasksInput, TaskPage]:
+        """Read a page of Close tasks for a lead."""
+        return _RecordQuery(
+            self,
+            definitions.LIST_TASKS_DEFINITION,
+            ListTasksInput,
+            TaskPage,
+            lambda page: _records.lead_page_path("/task/", page.lead_id, page.skip, page.limit),
+            lambda value: _records.decode_page(value, _records.decode_task, TaskPage),
+            LISTED,
+            PROVIDER_REJECTED,
+        )
+
+    def get_task(self) -> Query[GetTaskInput, Task]:
+        """Look up one Close task by ID."""
+        return _RecordQuery(
+            self,
+            definitions.GET_TASK_DEFINITION,
+            GetTaskInput,
+            Task,
+            lambda lookup: _records.record_path("/task/", lookup.task_id, "task_", "taskId is invalid"),
+            _records.decode_task,
+            FOUND,
+            NOT_FOUND,
+        )
+
+    def list_notes(self) -> Query[ListNotesInput, NotePage]:
+        """Read a page of Close notes for a lead."""
+        return _RecordQuery(
+            self,
+            definitions.LIST_NOTES_DEFINITION,
+            ListNotesInput,
+            NotePage,
+            lambda page: _records.lead_page_path("/activity/note/", page.lead_id, page.skip, page.limit),
+            lambda value: _records.decode_page(value, _records.decode_note, NotePage),
+            LISTED,
+            PROVIDER_REJECTED,
+        )
+
+    def get_note(self) -> Query[GetNoteInput, Note]:
+        """Look up one Close note by ID."""
+        return _RecordQuery(
+            self,
+            definitions.GET_NOTE_DEFINITION,
+            GetNoteInput,
+            Note,
+            lambda lookup: _records.record_path(
+                "/activity/note/", lookup.note_id, "acti_", "noteId is invalid"
+            ),
+            _records.decode_note,
+            FOUND,
+            NOT_FOUND,
+        )
+
+    def list_calls(self) -> Query[ListCallsInput, CallPage]:
+        """Read a page of Close calls for a lead."""
+        return _RecordQuery(
+            self,
+            definitions.LIST_CALLS_DEFINITION,
+            ListCallsInput,
+            CallPage,
+            lambda page: _records.lead_page_path("/activity/call/", page.lead_id, page.skip, page.limit),
+            lambda value: _records.decode_page(value, _records.decode_call, CallPage),
+            LISTED,
+            PROVIDER_REJECTED,
+        )
+
+    def get_call(self) -> Query[GetCallInput, CallActivity]:
+        """Look up one Close call by ID."""
+        return _RecordQuery(
+            self,
+            definitions.GET_CALL_DEFINITION,
+            GetCallInput,
+            CallActivity,
+            lambda lookup: _records.record_path(
+                "/activity/call/", lookup.call_id, "acti_", "callId is invalid"
+            ),
+            _records.decode_call,
+            FOUND,
+            NOT_FOUND,
+        )
+
+    def list_emails(self) -> Query[ListEmailsInput, EmailPage]:
+        """Read a page of Close emails for a lead."""
+        return _RecordQuery(
+            self,
+            definitions.LIST_EMAILS_DEFINITION,
+            ListEmailsInput,
+            EmailPage,
+            lambda page: _records.lead_page_path("/activity/email/", page.lead_id, page.skip, page.limit),
+            lambda value: _records.decode_page(value, _records.decode_email, EmailPage),
+            LISTED,
+            PROVIDER_REJECTED,
+        )
+
+    def get_email(self) -> Query[GetEmailInput, EmailActivity]:
+        """Look up one Close email by ID."""
+        return _RecordQuery(
+            self,
+            definitions.GET_EMAIL_DEFINITION,
+            GetEmailInput,
+            EmailActivity,
+            lambda lookup: _records.record_path(
+                "/activity/email/", lookup.email_id, "acti_", "emailId is invalid"
+            ),
+            _records.decode_email,
+            FOUND,
+            NOT_FOUND,
+        )
+
+    def list_sms(self) -> Query[ListSMSInput, SMSPage]:
+        """Read a page of Close SMS messages for a lead."""
+        return _RecordQuery(
+            self,
+            definitions.LIST_SMS_DEFINITION,
+            ListSMSInput,
+            SMSPage,
+            lambda page: _records.lead_page_path("/activity/sms/", page.lead_id, page.skip, page.limit),
+            lambda value: _records.decode_page(value, _records.decode_sms, SMSPage),
+            LISTED,
+            PROVIDER_REJECTED,
+        )
+
+    def get_sms(self) -> Query[GetSMSInput, SMSActivity]:
+        """Look up one Close SMS message by ID."""
+        return _RecordQuery(
+            self,
+            definitions.GET_SMS_DEFINITION,
+            GetSMSInput,
+            SMSActivity,
+            lambda lookup: _records.record_path("/activity/sms/", lookup.sms_id, "acti_", "smsId is invalid"),
+            _records.decode_sms,
+            FOUND,
+            NOT_FOUND,
+        )
+
+    def list_meetings(self) -> Query[ListMeetingsInput, MeetingPage]:
+        """Read a page of Close meetings for a lead."""
+        return _RecordQuery(
+            self,
+            definitions.LIST_MEETINGS_DEFINITION,
+            ListMeetingsInput,
+            MeetingPage,
+            lambda page: _records.lead_page_path("/activity/meeting/", page.lead_id, page.skip, page.limit),
+            lambda value: _records.decode_page(value, _records.decode_meeting, MeetingPage),
+            LISTED,
+            PROVIDER_REJECTED,
+        )
+
+    def get_meeting(self) -> Query[GetMeetingInput, MeetingActivity]:
+        """Look up one Close meeting by ID."""
+        return _RecordQuery(
+            self,
+            definitions.GET_MEETING_DEFINITION,
+            GetMeetingInput,
+            MeetingActivity,
+            lambda lookup: _records.record_path(
+                "/activity/meeting/", lookup.meeting_id, "acti_", "meetingId is invalid"
+            ),
+            _records.decode_meeting,
+            FOUND,
+            NOT_FOUND,
+        )
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -207,7 +465,7 @@ class Client:
             except ProviderTransportError:
                 return _retry(operation, FailureKind.AVAILABILITY, "provider response was interrupted", 0)
             try:
-                value = decode(json.loads(body))
+                value = decode(json.loads(body, parse_constant=_reject_invalid_json_number))
             except (ValueError, TypeError, UnicodeDecodeError):
                 return _failed(
                     operation,
@@ -219,6 +477,46 @@ class Client:
             return QueryAttempt.branch_result(success, value, Receipt())
         finally:
             await response.aclose()
+
+
+Input = TypeVar("Input")
+
+
+class _RecordQuery(Generic[Input, Output]):
+    def __init__(
+        self,
+        client: Client,
+        definition: QueryDefinition,
+        input_type: type[Input],
+        output_type: Callable[[], Output],
+        path: Callable[[Input], str],
+        decode: Callable[[Any], Output],
+        success: str,
+        missing: str,
+    ) -> None:
+        self.client = client
+        self._definition = definition
+        self.input_type = input_type
+        self.output_type = output_type
+        self.path = path
+        self.decode = decode
+        self.success = success
+        self.missing = missing
+
+    def definition(self) -> QueryDefinition:
+        return self._definition
+
+    async def invoke(self, call: Call, input: Input) -> QueryAttempt[Output]:
+        operation = self._definition.operation.operation_id
+        try:
+            if not isinstance(input, self.input_type):
+                raise ValueError("unexpected Close input type")
+            path = self.path(input)
+        except ValueError as invalid:
+            return _failed(operation, DEFECT, self.output_type(), FailureKind.VALIDATION, str(invalid))
+        return await self.client.invoke_get(
+            call, operation, path, self.output_type(), self.success, self.missing, self.decode
+        )
 
 
 class ListLeadsOperation:
@@ -265,18 +563,17 @@ class GetLeadOperation:
     async def invoke(self, call: Call, input: GetLeadInput) -> QueryAttempt[Lead]:
         """Validate the lead ID, read once, then select a branch or safe retry."""
         operation = GET_LEAD_OPERATION_ID
-        if (
-            not isinstance(input, GetLeadInput)
-            or not isinstance(input.lead_id, str)
-            or not input.lead_id.startswith("lead_")
-            or _SAFE_KEY.fullmatch(input.lead_id) is None
-        ):
+        if not isinstance(input, GetLeadInput) or not _records.has_record_id(input.lead_id, "lead_"):
             return _failed(
                 operation, DEFECT, Lead(), FailureKind.VALIDATION, "leadId must be a Close lead ID"
             )
         return await self.client.invoke_get(
             call, operation, "/lead/" + input.lead_id + "/", Lead(), FOUND, NOT_FOUND, _decode_complete_lead
         )
+
+
+def _reject_invalid_json_number(_token: str) -> None:
+    raise ValueError("invalid JSON number")
 
 
 def _failed(
