@@ -251,8 +251,10 @@ dependencies = [
  "form_urlencoded",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "tokio",
+ "uuid",
 ]
 
 [[package]]

@@ -120,6 +120,30 @@ impl ListTasks {
     }
 }
 
+pub struct CreateTask;
+
+impl CreateTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"todoist", r"createTask"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Todoist confirmed creation and returned the task ID.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Todoist conclusively rejected creation.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap is reached, or Todoist accepted the creation with an unreadable answer or a task ID that could not be read back, so the task may exist; the connector does not send it again.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input is invalid, or the connection credentials are invalid, missing, or need reauthorization.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(120000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct DeleteTask;
 
 impl DeleteTask {

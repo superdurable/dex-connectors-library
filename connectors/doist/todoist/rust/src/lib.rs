@@ -1,12 +1,14 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Read, list, update, close, reopen, and delete Todoist tasks in Dex Flows.
+//! Create, read, list, update, close, reopen, and delete Todoist tasks in Dex Flows.
 
 #[rustfmt::skip]
 mod generated_definitions;
 mod task_status;
 pub use task_status::*;
+mod create_task;
+pub use create_task::*;
 mod delete_task;
 pub use delete_task::*;
 mod update_task;
@@ -210,6 +212,10 @@ impl Client {
     pub fn reopen_task(self: &Arc<Self>) -> ReopenTaskOperation {
         ReopenTaskOperation(self.clone())
     }
+    /// Create a task with a stable request ID and bounded resend after an unknown outcome.
+    pub fn create_task(self: &Arc<Self>) -> CreateTaskOperation {
+        CreateTaskOperation(self.clone())
+    }
     fn send(
         &self,
         call: &Call<'_>,
@@ -257,10 +263,7 @@ impl Client {
         if deadline.saturating_duration_since(std::time::Instant::now()) < Duration::from_secs(3) {
             return Err(FailureKind::Availability);
         }
-        let request =
-            providerhttp::ProviderHttpRequest::new(method, format!("{}{path}", self.base_url))
-                .header("Accept", "application/json")
-                .header("Authorization", format!("Bearer {token}"));
+        let request = self.task_request(method, path, token);
         let request = match body {
             Some((content_type, body)) => request.header("Content-Type", content_type).body(body),
             None => request,
@@ -269,4 +272,26 @@ impl Client {
             .send_traced_before(&request, deadline)
             .map_err(|_| FailureKind::Transport)
     }
+    fn task_request(
+        &self,
+        method: &str,
+        path: &str,
+        token: &str,
+    ) -> providerhttp::ProviderHttpRequest {
+        providerhttp::ProviderHttpRequest::new(method, format!("{}{path}", self.base_url))
+            .header("Accept", "application/json")
+            .header("Authorization", format!("Bearer {token}"))
+    }
+}
+
+fn encode_task_fields(fields: &impl serde::Serialize) -> Option<Vec<u8>> {
+    // Go's encoder escapes HTML-sensitive and JavaScript line-separator characters before enforcing the byte limit.
+    let wire = serde_json::to_string(fields)
+        .ok()?
+        .replace('&', "\\u0026")
+        .replace('<', "\\u003c")
+        .replace('>', "\\u003e")
+        .replace('\u{2028}', "\\u2028")
+        .replace('\u{2029}', "\\u2029");
+    (wire.len() <= 1 << 20).then(|| wire.into_bytes())
 }

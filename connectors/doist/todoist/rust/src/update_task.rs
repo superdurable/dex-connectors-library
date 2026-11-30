@@ -56,15 +56,7 @@ impl UpdateTaskContentInput {
         if let Some(value) = &self.description {
             fields.insert("description".into(), value.clone().into());
         }
-        // Go's encoder escapes HTML-sensitive and JavaScript line-separator characters before enforcing the byte limit.
-        let wire = serde_json::to_string(&fields)
-            .ok()?
-            .replace('&', "\\u0026")
-            .replace('<', "\\u003c")
-            .replace('>', "\\u003e")
-            .replace('\u{2028}', "\\u2028")
-            .replace('\u{2029}', "\\u2029");
-        (wire.len() <= 1 << 20).then(|| wire.into_bytes())
+        crate::encode_task_fields(&fields)
     }
     fn matches(&self, task: &Task) -> bool {
         self.content

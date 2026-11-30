@@ -271,6 +271,63 @@
       }
     },
     {
+      "name": "new_create_task_step",
+      "kind": "mutation",
+      "operationId": "createTask",
+      "inputType": "CreateTaskInput",
+      "description": "Create a task with content and optional description or project; omitted project uses Inbox. Sends a stable X-Request-ID and resends an unknown outcome up to the send cap.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTaskInput creates a task; omitted fields use Todoist defaults.",
+        "properties": {
+          "content": {
+            "description": "Content is the complete non-blank UTF-8 task title.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is optional UTF-8 description text.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID chooses a project. Empty creates the task in Inbox.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_delete_task_step",
       "kind": "mutation",
       "operationId": "deleteTask",

@@ -80,7 +80,13 @@ impl ProviderHttpTransport for RecordedProvider {
         _: Duration,
     ) -> Result<ProviderHttpResponse, ProviderHttpError> {
         let request_index = self.calls.fetch_add(1, Ordering::SeqCst);
-        let exchange = &self.scenario["exchanges"][request_index.saturating_sub(1)];
+        let inject_first_failure = self.scenario["intermediate"].is_null();
+        let exchange_index = if inject_first_failure {
+            request_index.saturating_sub(1)
+        } else {
+            request_index
+        };
+        let exchange = &self.scenario["exchanges"][exchange_index];
         assert_eq!(request.method, exchange["method"]);
         let (path, query) = request.url.split_once('?').unwrap_or((&request.url, ""));
         assert_eq!(
@@ -136,7 +142,7 @@ impl ProviderHttpTransport for RecordedProvider {
         } else {
             assert!(request.body.is_empty());
         }
-        let status = if request_index == 0 {
+        let status = if inject_first_failure && request_index == 0 {
             503
         } else {
             exchange["status"].as_u64().unwrap() as u16
