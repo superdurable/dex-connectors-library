@@ -491,6 +491,2401 @@
       "input": {},
       "name": "describeZones-retry-transport",
       "operation": "describeZones"
+    },
+    {
+      "callId": "e575def1-b014-5973-9793-231012ae33f0",
+      "exchanges": [
+        {
+          "body": "{\"ACTION\":\"DescribeZonesResponse\",\"RET_CODE\":0,\"TOTAL_COUNT\":9223372036854775807,\"Zone_Set\":[{\"ZONE_ID\":\"source-1\",\"Status\":\"defunct\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "totalCount": 9223372036854775807,
+          "zones": [
+            {
+              "status": "defunct",
+              "zoneId": "source-1"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-max-count",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "c8dfb690-f8d3-5835-84b6-4632fdce10d6",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":5000}",
+          "headers": {
+            "Retry-After": "Thu, 12 Nov 2026 10:00:30 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 30000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-code-5000",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "9dc01485-c95a-58f4-95ad-79fb9acb3299",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":5100}",
+          "headers": {
+            "Retry-After": "Thu, 12 Nov 2026 10:00:30 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 30000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-code-5100",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "882202a8-fd19-5ecc-92e3-02cde6274a6c",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":5200}",
+          "headers": {
+            "Retry-After": "Thu, 12 Nov 2026 10:00:30 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 30000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-code-5200",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "2dd8c515-41ac-57ab-bddb-5f557fcdecff",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":5300}",
+          "headers": {
+            "Retry-After": "Thu, 12 Nov 2026 10:00:30 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 30000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-code-5300",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "92b46f89-d067-563b-ad36-f8cad123027d",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":501}",
+          "headers": {
+            "Retry-After": "Thu, 12 Nov 2026 10:00:30 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-code-501",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "5caf43ac-34c0-5c58-b36f-9c8cb002c148",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":9223372036854775807}",
+          "headers": {
+            "Retry-After": "Thu, 12 Nov 2026 10:00:30 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-code-9223372036854775807",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "49b12f5b-fe8a-5e61-a857-dc0072414044",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2,\"zone_set\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "totalCount": 2,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-null-zones",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "02f545b8-cc54-5721-98a4-892581cf61fa",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":-1,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-negative-count",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "e47eece7-4af7-5371-a977-4f01b6ae8ac9",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":1,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-count-too-small",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "c636ce3d-0397-5eb4-a3fc-124907226ede",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":9223372036854775808,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-overflow-count",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "ac5b557f-0fe1-594d-8aa4-6c4554927ace",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2.0,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-fraction-count",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "90927909-25ee-5058-ab63-2382b214c77c",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0.0,\"total_count\":2,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-fraction-code",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "54d204bc-ebb1-5749-8816-cb8f588b02fb",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":9223372036854775808,\"total_count\":2,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-overflow-code",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "fc3c1cbf-d299-5f96-920c-a8f0b580114e",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"other\",\"ret_code\":0,\"total_count\":2,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-wrong-action",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "afbdcf7e-bce6-5d9f-813a-87c831ad9613",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2,\"zone_set\":[{\"zone_id\":null,\"status\":\"active\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-null-id",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "aea0e5b0-52d5-5cf9-bd72-7a9998fb0826",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2,\"zone_set\":[{\"zone_id\":\"example\",\"status\":\"other\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-unknown-status",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "c5f8c2d8-3e67-5b47-b0de-09250eb51096",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2,\"zone_set\":[{\"zone_id\":\"example\",\"status\":[\"active\"]}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-mistyped-status",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "c61a7c59-35fa-51c8-b976-43aac69b1723",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":5000,\"total_count\":2,\"zone_set\":[{\"status\":1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-malformed-on-retry",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "73f66afe-7647-5020-8d10-55f7f0a54ee2",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":1201,\"total_count\":\"1\",\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-malformed-count-on-rejection",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "577fb792-023c-5226-90ee-5079b6558a42",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":100,\"zone_set\":[{\"zone_id\":\"z0\",\"status\":\"active\"},{\"zone_id\":\"z1\",\"status\":\"active\"},{\"zone_id\":\"z2\",\"status\":\"active\"},{\"zone_id\":\"z3\",\"status\":\"active\"},{\"zone_id\":\"z4\",\"status\":\"active\"},{\"zone_id\":\"z5\",\"status\":\"active\"},{\"zone_id\":\"z6\",\"status\":\"active\"},{\"zone_id\":\"z7\",\"status\":\"active\"},{\"zone_id\":\"z8\",\"status\":\"active\"},{\"zone_id\":\"z9\",\"status\":\"active\"},{\"zone_id\":\"z10\",\"status\":\"active\"},{\"zone_id\":\"z11\",\"status\":\"active\"},{\"zone_id\":\"z12\",\"status\":\"active\"},{\"zone_id\":\"z13\",\"status\":\"active\"},{\"zone_id\":\"z14\",\"status\":\"active\"},{\"zone_id\":\"z15\",\"status\":\"active\"},{\"zone_id\":\"z16\",\"status\":\"active\"},{\"zone_id\":\"z17\",\"status\":\"active\"},{\"zone_id\":\"z18\",\"status\":\"active\"},{\"zone_id\":\"z19\",\"status\":\"active\"},{\"zone_id\":\"z20\",\"status\":\"active\"},{\"zone_id\":\"z21\",\"status\":\"active\"},{\"zone_id\":\"z22\",\"status\":\"active\"},{\"zone_id\":\"z23\",\"status\":\"active\"},{\"zone_id\":\"z24\",\"status\":\"active\"},{\"zone_id\":\"z25\",\"status\":\"active\"},{\"zone_id\":\"z26\",\"status\":\"active\"},{\"zone_id\":\"z27\",\"status\":\"active\"},{\"zone_id\":\"z28\",\"status\":\"active\"},{\"zone_id\":\"z29\",\"status\":\"active\"},{\"zone_id\":\"z30\",\"status\":\"active\"},{\"zone_id\":\"z31\",\"status\":\"active\"},{\"zone_id\":\"z32\",\"status\":\"active\"},{\"zone_id\":\"z33\",\"status\":\"active\"},{\"zone_id\":\"z34\",\"status\":\"active\"},{\"zone_id\":\"z35\",\"status\":\"active\"},{\"zone_id\":\"z36\",\"status\":\"active\"},{\"zone_id\":\"z37\",\"status\":\"active\"},{\"zone_id\":\"z38\",\"status\":\"active\"},{\"zone_id\":\"z39\",\"status\":\"active\"},{\"zone_id\":\"z40\",\"status\":\"active\"},{\"zone_id\":\"z41\",\"status\":\"active\"},{\"zone_id\":\"z42\",\"status\":\"active\"},{\"zone_id\":\"z43\",\"status\":\"active\"},{\"zone_id\":\"z44\",\"status\":\"active\"},{\"zone_id\":\"z45\",\"status\":\"active\"},{\"zone_id\":\"z46\",\"status\":\"active\"},{\"zone_id\":\"z47\",\"status\":\"active\"},{\"zone_id\":\"z48\",\"status\":\"active\"},{\"zone_id\":\"z49\",\"status\":\"active\"},{\"zone_id\":\"z50\",\"status\":\"active\"},{\"zone_id\":\"z51\",\"status\":\"active\"},{\"zone_id\":\"z52\",\"status\":\"active\"},{\"zone_id\":\"z53\",\"status\":\"active\"},{\"zone_id\":\"z54\",\"status\":\"active\"},{\"zone_id\":\"z55\",\"status\":\"active\"},{\"zone_id\":\"z56\",\"status\":\"active\"},{\"zone_id\":\"z57\",\"status\":\"active\"},{\"zone_id\":\"z58\",\"status\":\"active\"},{\"zone_id\":\"z59\",\"status\":\"active\"},{\"zone_id\":\"z60\",\"status\":\"active\"},{\"zone_id\":\"z61\",\"status\":\"active\"},{\"zone_id\":\"z62\",\"status\":\"active\"},{\"zone_id\":\"z63\",\"status\":\"active\"},{\"zone_id\":\"z64\",\"status\":\"active\"},{\"zone_id\":\"z65\",\"status\":\"active\"},{\"zone_id\":\"z66\",\"status\":\"active\"},{\"zone_id\":\"z67\",\"status\":\"active\"},{\"zone_id\":\"z68\",\"status\":\"active\"},{\"zone_id\":\"z69\",\"status\":\"active\"},{\"zone_id\":\"z70\",\"status\":\"active\"},{\"zone_id\":\"z71\",\"status\":\"active\"},{\"zone_id\":\"z72\",\"status\":\"active\"},{\"zone_id\":\"z73\",\"status\":\"active\"},{\"zone_id\":\"z74\",\"status\":\"active\"},{\"zone_id\":\"z75\",\"status\":\"active\"},{\"zone_id\":\"z76\",\"status\":\"active\"},{\"zone_id\":\"z77\",\"status\":\"active\"},{\"zone_id\":\"z78\",\"status\":\"active\"},{\"zone_id\":\"z79\",\"status\":\"active\"},{\"zone_id\":\"z80\",\"status\":\"active\"},{\"zone_id\":\"z81\",\"status\":\"active\"},{\"zone_id\":\"z82\",\"status\":\"active\"},{\"zone_id\":\"z83\",\"status\":\"active\"},{\"zone_id\":\"z84\",\"status\":\"active\"},{\"zone_id\":\"z85\",\"status\":\"active\"},{\"zone_id\":\"z86\",\"status\":\"active\"},{\"zone_id\":\"z87\",\"status\":\"active\"},{\"zone_id\":\"z88\",\"status\":\"active\"},{\"zone_id\":\"z89\",\"status\":\"active\"},{\"zone_id\":\"z90\",\"status\":\"active\"},{\"zone_id\":\"z91\",\"status\":\"active\"},{\"zone_id\":\"z92\",\"status\":\"active\"},{\"zone_id\":\"z93\",\"status\":\"active\"},{\"zone_id\":\"z94\",\"status\":\"active\"},{\"zone_id\":\"z95\",\"status\":\"active\"},{\"zone_id\":\"z96\",\"status\":\"active\"},{\"zone_id\":\"z97\",\"status\":\"active\"},{\"zone_id\":\"z98\",\"status\":\"active\"},{\"zone_id\":\"z99\",\"status\":\"active\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "totalCount": 100,
+          "zones": [
+            {
+              "status": "active",
+              "zoneId": "z0"
+            },
+            {
+              "status": "active",
+              "zoneId": "z1"
+            },
+            {
+              "status": "active",
+              "zoneId": "z2"
+            },
+            {
+              "status": "active",
+              "zoneId": "z3"
+            },
+            {
+              "status": "active",
+              "zoneId": "z4"
+            },
+            {
+              "status": "active",
+              "zoneId": "z5"
+            },
+            {
+              "status": "active",
+              "zoneId": "z6"
+            },
+            {
+              "status": "active",
+              "zoneId": "z7"
+            },
+            {
+              "status": "active",
+              "zoneId": "z8"
+            },
+            {
+              "status": "active",
+              "zoneId": "z9"
+            },
+            {
+              "status": "active",
+              "zoneId": "z10"
+            },
+            {
+              "status": "active",
+              "zoneId": "z11"
+            },
+            {
+              "status": "active",
+              "zoneId": "z12"
+            },
+            {
+              "status": "active",
+              "zoneId": "z13"
+            },
+            {
+              "status": "active",
+              "zoneId": "z14"
+            },
+            {
+              "status": "active",
+              "zoneId": "z15"
+            },
+            {
+              "status": "active",
+              "zoneId": "z16"
+            },
+            {
+              "status": "active",
+              "zoneId": "z17"
+            },
+            {
+              "status": "active",
+              "zoneId": "z18"
+            },
+            {
+              "status": "active",
+              "zoneId": "z19"
+            },
+            {
+              "status": "active",
+              "zoneId": "z20"
+            },
+            {
+              "status": "active",
+              "zoneId": "z21"
+            },
+            {
+              "status": "active",
+              "zoneId": "z22"
+            },
+            {
+              "status": "active",
+              "zoneId": "z23"
+            },
+            {
+              "status": "active",
+              "zoneId": "z24"
+            },
+            {
+              "status": "active",
+              "zoneId": "z25"
+            },
+            {
+              "status": "active",
+              "zoneId": "z26"
+            },
+            {
+              "status": "active",
+              "zoneId": "z27"
+            },
+            {
+              "status": "active",
+              "zoneId": "z28"
+            },
+            {
+              "status": "active",
+              "zoneId": "z29"
+            },
+            {
+              "status": "active",
+              "zoneId": "z30"
+            },
+            {
+              "status": "active",
+              "zoneId": "z31"
+            },
+            {
+              "status": "active",
+              "zoneId": "z32"
+            },
+            {
+              "status": "active",
+              "zoneId": "z33"
+            },
+            {
+              "status": "active",
+              "zoneId": "z34"
+            },
+            {
+              "status": "active",
+              "zoneId": "z35"
+            },
+            {
+              "status": "active",
+              "zoneId": "z36"
+            },
+            {
+              "status": "active",
+              "zoneId": "z37"
+            },
+            {
+              "status": "active",
+              "zoneId": "z38"
+            },
+            {
+              "status": "active",
+              "zoneId": "z39"
+            },
+            {
+              "status": "active",
+              "zoneId": "z40"
+            },
+            {
+              "status": "active",
+              "zoneId": "z41"
+            },
+            {
+              "status": "active",
+              "zoneId": "z42"
+            },
+            {
+              "status": "active",
+              "zoneId": "z43"
+            },
+            {
+              "status": "active",
+              "zoneId": "z44"
+            },
+            {
+              "status": "active",
+              "zoneId": "z45"
+            },
+            {
+              "status": "active",
+              "zoneId": "z46"
+            },
+            {
+              "status": "active",
+              "zoneId": "z47"
+            },
+            {
+              "status": "active",
+              "zoneId": "z48"
+            },
+            {
+              "status": "active",
+              "zoneId": "z49"
+            },
+            {
+              "status": "active",
+              "zoneId": "z50"
+            },
+            {
+              "status": "active",
+              "zoneId": "z51"
+            },
+            {
+              "status": "active",
+              "zoneId": "z52"
+            },
+            {
+              "status": "active",
+              "zoneId": "z53"
+            },
+            {
+              "status": "active",
+              "zoneId": "z54"
+            },
+            {
+              "status": "active",
+              "zoneId": "z55"
+            },
+            {
+              "status": "active",
+              "zoneId": "z56"
+            },
+            {
+              "status": "active",
+              "zoneId": "z57"
+            },
+            {
+              "status": "active",
+              "zoneId": "z58"
+            },
+            {
+              "status": "active",
+              "zoneId": "z59"
+            },
+            {
+              "status": "active",
+              "zoneId": "z60"
+            },
+            {
+              "status": "active",
+              "zoneId": "z61"
+            },
+            {
+              "status": "active",
+              "zoneId": "z62"
+            },
+            {
+              "status": "active",
+              "zoneId": "z63"
+            },
+            {
+              "status": "active",
+              "zoneId": "z64"
+            },
+            {
+              "status": "active",
+              "zoneId": "z65"
+            },
+            {
+              "status": "active",
+              "zoneId": "z66"
+            },
+            {
+              "status": "active",
+              "zoneId": "z67"
+            },
+            {
+              "status": "active",
+              "zoneId": "z68"
+            },
+            {
+              "status": "active",
+              "zoneId": "z69"
+            },
+            {
+              "status": "active",
+              "zoneId": "z70"
+            },
+            {
+              "status": "active",
+              "zoneId": "z71"
+            },
+            {
+              "status": "active",
+              "zoneId": "z72"
+            },
+            {
+              "status": "active",
+              "zoneId": "z73"
+            },
+            {
+              "status": "active",
+              "zoneId": "z74"
+            },
+            {
+              "status": "active",
+              "zoneId": "z75"
+            },
+            {
+              "status": "active",
+              "zoneId": "z76"
+            },
+            {
+              "status": "active",
+              "zoneId": "z77"
+            },
+            {
+              "status": "active",
+              "zoneId": "z78"
+            },
+            {
+              "status": "active",
+              "zoneId": "z79"
+            },
+            {
+              "status": "active",
+              "zoneId": "z80"
+            },
+            {
+              "status": "active",
+              "zoneId": "z81"
+            },
+            {
+              "status": "active",
+              "zoneId": "z82"
+            },
+            {
+              "status": "active",
+              "zoneId": "z83"
+            },
+            {
+              "status": "active",
+              "zoneId": "z84"
+            },
+            {
+              "status": "active",
+              "zoneId": "z85"
+            },
+            {
+              "status": "active",
+              "zoneId": "z86"
+            },
+            {
+              "status": "active",
+              "zoneId": "z87"
+            },
+            {
+              "status": "active",
+              "zoneId": "z88"
+            },
+            {
+              "status": "active",
+              "zoneId": "z89"
+            },
+            {
+              "status": "active",
+              "zoneId": "z90"
+            },
+            {
+              "status": "active",
+              "zoneId": "z91"
+            },
+            {
+              "status": "active",
+              "zoneId": "z92"
+            },
+            {
+              "status": "active",
+              "zoneId": "z93"
+            },
+            {
+              "status": "active",
+              "zoneId": "z94"
+            },
+            {
+              "status": "active",
+              "zoneId": "z95"
+            },
+            {
+              "status": "active",
+              "zoneId": "z96"
+            },
+            {
+              "status": "active",
+              "zoneId": "z97"
+            },
+            {
+              "status": "active",
+              "zoneId": "z98"
+            },
+            {
+              "status": "active",
+              "zoneId": "z99"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-max-page",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "ae0a1f19-1465-535e-8c8b-634169d5fa99",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":101,\"zone_set\":[{\"zone_id\":\"z0\",\"status\":\"active\"},{\"zone_id\":\"z1\",\"status\":\"active\"},{\"zone_id\":\"z2\",\"status\":\"active\"},{\"zone_id\":\"z3\",\"status\":\"active\"},{\"zone_id\":\"z4\",\"status\":\"active\"},{\"zone_id\":\"z5\",\"status\":\"active\"},{\"zone_id\":\"z6\",\"status\":\"active\"},{\"zone_id\":\"z7\",\"status\":\"active\"},{\"zone_id\":\"z8\",\"status\":\"active\"},{\"zone_id\":\"z9\",\"status\":\"active\"},{\"zone_id\":\"z10\",\"status\":\"active\"},{\"zone_id\":\"z11\",\"status\":\"active\"},{\"zone_id\":\"z12\",\"status\":\"active\"},{\"zone_id\":\"z13\",\"status\":\"active\"},{\"zone_id\":\"z14\",\"status\":\"active\"},{\"zone_id\":\"z15\",\"status\":\"active\"},{\"zone_id\":\"z16\",\"status\":\"active\"},{\"zone_id\":\"z17\",\"status\":\"active\"},{\"zone_id\":\"z18\",\"status\":\"active\"},{\"zone_id\":\"z19\",\"status\":\"active\"},{\"zone_id\":\"z20\",\"status\":\"active\"},{\"zone_id\":\"z21\",\"status\":\"active\"},{\"zone_id\":\"z22\",\"status\":\"active\"},{\"zone_id\":\"z23\",\"status\":\"active\"},{\"zone_id\":\"z24\",\"status\":\"active\"},{\"zone_id\":\"z25\",\"status\":\"active\"},{\"zone_id\":\"z26\",\"status\":\"active\"},{\"zone_id\":\"z27\",\"status\":\"active\"},{\"zone_id\":\"z28\",\"status\":\"active\"},{\"zone_id\":\"z29\",\"status\":\"active\"},{\"zone_id\":\"z30\",\"status\":\"active\"},{\"zone_id\":\"z31\",\"status\":\"active\"},{\"zone_id\":\"z32\",\"status\":\"active\"},{\"zone_id\":\"z33\",\"status\":\"active\"},{\"zone_id\":\"z34\",\"status\":\"active\"},{\"zone_id\":\"z35\",\"status\":\"active\"},{\"zone_id\":\"z36\",\"status\":\"active\"},{\"zone_id\":\"z37\",\"status\":\"active\"},{\"zone_id\":\"z38\",\"status\":\"active\"},{\"zone_id\":\"z39\",\"status\":\"active\"},{\"zone_id\":\"z40\",\"status\":\"active\"},{\"zone_id\":\"z41\",\"status\":\"active\"},{\"zone_id\":\"z42\",\"status\":\"active\"},{\"zone_id\":\"z43\",\"status\":\"active\"},{\"zone_id\":\"z44\",\"status\":\"active\"},{\"zone_id\":\"z45\",\"status\":\"active\"},{\"zone_id\":\"z46\",\"status\":\"active\"},{\"zone_id\":\"z47\",\"status\":\"active\"},{\"zone_id\":\"z48\",\"status\":\"active\"},{\"zone_id\":\"z49\",\"status\":\"active\"},{\"zone_id\":\"z50\",\"status\":\"active\"},{\"zone_id\":\"z51\",\"status\":\"active\"},{\"zone_id\":\"z52\",\"status\":\"active\"},{\"zone_id\":\"z53\",\"status\":\"active\"},{\"zone_id\":\"z54\",\"status\":\"active\"},{\"zone_id\":\"z55\",\"status\":\"active\"},{\"zone_id\":\"z56\",\"status\":\"active\"},{\"zone_id\":\"z57\",\"status\":\"active\"},{\"zone_id\":\"z58\",\"status\":\"active\"},{\"zone_id\":\"z59\",\"status\":\"active\"},{\"zone_id\":\"z60\",\"status\":\"active\"},{\"zone_id\":\"z61\",\"status\":\"active\"},{\"zone_id\":\"z62\",\"status\":\"active\"},{\"zone_id\":\"z63\",\"status\":\"active\"},{\"zone_id\":\"z64\",\"status\":\"active\"},{\"zone_id\":\"z65\",\"status\":\"active\"},{\"zone_id\":\"z66\",\"status\":\"active\"},{\"zone_id\":\"z67\",\"status\":\"active\"},{\"zone_id\":\"z68\",\"status\":\"active\"},{\"zone_id\":\"z69\",\"status\":\"active\"},{\"zone_id\":\"z70\",\"status\":\"active\"},{\"zone_id\":\"z71\",\"status\":\"active\"},{\"zone_id\":\"z72\",\"status\":\"active\"},{\"zone_id\":\"z73\",\"status\":\"active\"},{\"zone_id\":\"z74\",\"status\":\"active\"},{\"zone_id\":\"z75\",\"status\":\"active\"},{\"zone_id\":\"z76\",\"status\":\"active\"},{\"zone_id\":\"z77\",\"status\":\"active\"},{\"zone_id\":\"z78\",\"status\":\"active\"},{\"zone_id\":\"z79\",\"status\":\"active\"},{\"zone_id\":\"z80\",\"status\":\"active\"},{\"zone_id\":\"z81\",\"status\":\"active\"},{\"zone_id\":\"z82\",\"status\":\"active\"},{\"zone_id\":\"z83\",\"status\":\"active\"},{\"zone_id\":\"z84\",\"status\":\"active\"},{\"zone_id\":\"z85\",\"status\":\"active\"},{\"zone_id\":\"z86\",\"status\":\"active\"},{\"zone_id\":\"z87\",\"status\":\"active\"},{\"zone_id\":\"z88\",\"status\":\"active\"},{\"zone_id\":\"z89\",\"status\":\"active\"},{\"zone_id\":\"z90\",\"status\":\"active\"},{\"zone_id\":\"z91\",\"status\":\"active\"},{\"zone_id\":\"z92\",\"status\":\"active\"},{\"zone_id\":\"z93\",\"status\":\"active\"},{\"zone_id\":\"z94\",\"status\":\"active\"},{\"zone_id\":\"z95\",\"status\":\"active\"},{\"zone_id\":\"z96\",\"status\":\"active\"},{\"zone_id\":\"z97\",\"status\":\"active\"},{\"zone_id\":\"z98\",\"status\":\"active\"},{\"zone_id\":\"z99\",\"status\":\"active\"},{\"zone_id\":\"z100\",\"status\":\"active\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-large-page",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "65e53f14-db6e-5581-9e6f-cba67c5c19dd",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "totalCount": 2,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-missing-zones",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "29c069b2-0415-57d3-be2e-1982190afcef",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":5100} {}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-trailing",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "4f63f6a0-7d29-5fbd-9cc7-2490be69beab",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "demo*~+/=!"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "NwaRbTFzIkIvOLC/LLbzf4+TT5jqrpedRTx2Cjc9hRI="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "totalCount": 2,
+          "zones": [
+            {
+              "status": "active",
+              "zoneId": "pek3a"
+            },
+            {
+              "status": "faulty",
+              "zoneId": "gd2"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-punctuation-key",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "e2a1cb9f-7c95-5731-882e-fd7ff979c5e8",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-http-302",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "a3a07c62-f7a6-5669-92d0-0ac833940883",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-http-401",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "ff72efca-ba3f-5d7b-8f9b-62deff0d8282",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-http-403",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "94c8b43d-4396-55f4-b012-e311bf48db52",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-http-408",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "40494fc7-3d40-561c-82e7-a67c376431d6",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-oversized-200",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "916683d1-daf4-5607-bba2-7c2929e165c0",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "totalCount": 0,
+          "zones": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-oversized-401",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "4dcad0b2-ee89-571b-9327-2bcd3327ff70",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-oversized-429",
+      "operation": "describeZones"
+    },
+    {
+      "callId": "be95b13f-7cc1-5e92-bae4-19fde29f8f85",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":2,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"},{\"zone_id\":\"gd2\",\"status\":\"faulty\"}]}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/iaas/",
+          "query": {
+            "access_key_id": [
+              "REDACTED_QINGCLOUD_ACCESS_KEY"
+            ],
+            "action": [
+              "DescribeZones"
+            ],
+            "limit": [
+              "100"
+            ],
+            "signature": [
+              "yCrvz8AFJyymleRHjAtilPi7/LafI4j34J8ONCzsnLk="
+            ],
+            "signature_method": [
+              "HmacSHA256"
+            ],
+            "signature_version": [
+              "1"
+            ],
+            "time_stamp": [
+              "2026-11-12T10:00:00Z"
+            ],
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "describeZones-oversized-503",
+      "operation": "describeZones"
     }
   ],
   "schemaVersion": 1

@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { DescribeZonesInput, Zone, ZonesPage } from './models.js';
-import { DescribeZonesInputSchema, ZoneSchema, ZonesPageSchema } from './models.js';
+import { parseExactIntegerJSON, DescribeZonesInputSchema, ZoneSchema, ZonesPageSchema } from './models.js';
 import { ProviderID, DescribeZonesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -35,7 +35,7 @@ export function describeZonesDefect(value: ZonesPage, failure?: Failure): Case<Z
 export function describeZonesRetry(failure: Failure, retryAfterMs = 0): Case<ZonesPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for describeZones. */
 export function describeZonesListedDefault(): Case<ZonesPage> {
-  const value = ZonesPageSchema.parse({"totalCount":1,"zones":[{"status":"active","zoneId":"pek3a"}]});
+  const value = ZonesPageSchema.parse(parseExactIntegerJSON("{\"totalCount\":1,\"zones\":[{\"status\":\"active\",\"zoneId\":\"pek3a\"}]}"));
   return branchCase("listed", value);
 }
 /** Default describeZones scenario. */

@@ -8,8 +8,7 @@ import hmac
 import json
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 import httpx
 from dex_connectors.sdk import (
@@ -28,6 +27,7 @@ from dex_connectors.sdk.providerhttp import (
     parse_retry_after,
     read_bounded_body,
     send_traced,
+    validate_base_url,
 )
 
 from ._generated.config import Config as Config
@@ -60,12 +60,14 @@ class Client:
             config is None
             or credentials is None
             or config.timeout_seconds <= 0
-            or not 0 < config.max_response_bytes <= 16 << 20
+            or config.max_response_bytes <= 0
         ):
             raise ValueError("QingCloud configuration and credentials are invalid")
         self.credentials = credentials
         self.max_response_bytes = config.max_response_bytes
-        self.base_url = config.base_url.rstrip("/")
+        self.base_url = validate_base_url(config.base_url)
+        if urlsplit(self.base_url).path:
+            raise ValueError("QingCloud API URL must be a host root")
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
         self._owns_client = http_client is None
         self.clock = clock or (lambda: datetime.now(UTC))
@@ -101,13 +103,14 @@ class DescribeZonesOperation:
             access_key = credentials.access_key_id
             secret = credentials.secret_access_key.reveal()
             if (
-                not access_key
+                not isinstance(access_key, str)
+                or not access_key
                 or len(access_key) > 128
                 or any(ord(c) < 33 or ord(c) > 126 for c in access_key)
                 or not secret
             ):
                 raise ValueError("invalid credential")
-        except (ValueError, LookupError, OSError):
+        except (ValueError, LookupError, OSError, AttributeError):
             return _branch(
                 "defect", FailureKind.AUTHENTICATION, "QingCloud credentials are unavailable or invalid"
             )
@@ -130,7 +133,7 @@ class DescribeZonesOperation:
             request = self.client.http_client.build_request(
                 "GET",
                 self.client.base_url + "/iaas/",
-                params=params,
+                params=urlencode(sorted(params.items())),
                 headers={"Accept": "application/json"},
             )
             response, _ = await send_traced(self.client.http_client, request)
@@ -159,51 +162,61 @@ class DescribeZonesOperation:
                     f"QingCloud rejected HTTP {response.status_code}",
                 )
             try:
-                data: Any = json.loads(
-                    body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid number"))
-                )
-            except (UnicodeDecodeError, ValueError):
+                code, total, zones = _decode_zones(body)
+            except ValueError:
                 return _branch(
                     "invalidResponse", FailureKind.PROTOCOL, "QingCloud returned invalid zones JSON"
                 )
-            if not isinstance(data, dict) or type(data.get("ret_code")) is not int:
-                return _branch("invalidResponse", FailureKind.PROTOCOL, "QingCloud omitted ret_code")
-            code = data["ret_code"]
             if code in {5000, 5100, 5200, 5300}:
                 return _retry(FailureKind.AVAILABILITY, "QingCloud reported a temporary server error", delay)
             if code != 0:
                 return _branch(
-                    "providerRejected",
-                    FailureKind.PROVIDER_REJECTION,
-                    f"QingCloud rejected the query with code {code}",
+                    "providerRejected", FailureKind.PROVIDER_REJECTION, "QingCloud rejected DescribeZones"
                 )
-            items = data.get("zone_set")
-            if items is None:
-                items = []
-            total = data.get("total_count")
-            if (
-                data.get("action") != "DescribeZonesResponse"
-                or type(total) is not int
-                or total < 0
-                or not isinstance(items, list)
-                or len(items) > 100
-                or total < len(items)
-            ):
-                return _branch(
-                    "invalidResponse", FailureKind.PROTOCOL, "QingCloud returned inconsistent zones metadata"
-                )
-            zones: list[Zone] = []
-            for item in items:
-                if (
-                    not isinstance(item, dict)
-                    or not isinstance(item.get("zone_id"), str)
-                    or not item["zone_id"]
-                    or item.get("status") not in {"active", "faulty", "defunct"}
-                ):
-                    return _branch(
-                        "invalidResponse", FailureKind.PROTOCOL, "QingCloud returned an invalid zone"
-                    )
-                zones.append(Zone(item["zone_id"], item["status"]))
             return QueryAttempt.branch_result("listed", ZonesPage(tuple(zones), total), Receipt())
         finally:
             await response.aclose()
+
+
+def _signed_integer(value: object) -> int:
+    if type(value) is not int or not -(1 << 63) <= value < (1 << 63):
+        raise ValueError("expected signed 64-bit integer")
+    return value
+
+
+def _decode_zones(body: bytes) -> tuple[int, int, list[Zone]]:
+    def bad_constant(token: str) -> None:
+        raise ValueError(f"invalid JSON constant {token}")
+
+    def fields(value: object) -> dict[str, object]:
+        if not isinstance(value, dict):
+            raise ValueError("expected provider object")
+        return {key.replace("ſ", "s").lower(): field for key, field in value.items()}
+
+    envelope = fields(json.loads(body.decode("utf-8", errors="replace"), parse_constant=bad_constant))
+    code = _signed_integer(envelope.get("ret_code"))
+    action = envelope.get("action")
+    if action is not None and not isinstance(action, str):
+        raise ValueError("expected action string")
+    total = envelope.get("total_count")
+    count = 0 if total is None else _signed_integer(total)
+    entries = envelope.get("zone_set")
+    if entries is None:
+        entries = []
+    if not isinstance(entries, list):
+        raise ValueError("expected zone array")
+    zones = []
+    for item in entries:
+        row = {} if item is None else fields(item)
+        zone_id, status = row.get("zone_id"), row.get("status")
+        if any(value is not None and not isinstance(value, str) for value in (zone_id, status)):
+            raise ValueError("expected zone string field")
+        if code == 0:
+            if not isinstance(zone_id, str) or not zone_id or status not in ("active", "faulty", "defunct"):
+                raise ValueError("invalid zone")
+            zones.append(Zone(zone_id, str(status)))
+    if code == 0 and (
+        action != "DescribeZonesResponse" or total is None or count < len(zones) or len(zones) > 100
+    ):
+        raise ValueError("inconsistent zone metadata")
+    return code, count, zones

@@ -5,11 +5,13 @@
 import asyncio
 import os
 from datetime import timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 import dex
-import httpx
 import pytest
 from dex_connectors.sdk import ConnectionRef, SecretString, StaticCredentialProvider
 
@@ -29,21 +31,30 @@ from .flow import CONNECTION_NAME, QingcloudDescribeZonesFlow
 async def test_query_retries_503_and_persists_result(tmp_path: Path) -> None:
     """Commit the typed output after an availability retry."""
     server_address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
-    requests: list[httpx.Request] = []
+    requests: list[str] = []
 
-    def answer(request: httpx.Request) -> httpx.Response:
-        requests.append(request)
-        if len(requests) == 1:
-            return httpx.Response(503)
-        return httpx.Response(
-            200,
-            content='{"action":"DescribeZonesResponse","ret_code":0,"total_count":1,"zone_set":[{"zone_id":"pek3a","status":"active"}]}',
-        )
+    class ZonesHandler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            requests.append(self.path)
+            response = (
+                b'{"action":"DescribeZonesResponse","ret_code":0,"total_count":9223372036854775807,'
+                b'"zone_set":[{"zone_id":"pek3a","status":"active"}]}'
+            )
+            self.send_response(503 if len(requests) == 1 else 200)
+            self.send_header("Content-Length", str(len(response)))
+            self.end_headers()
+            self.wfile.write(response)
+
+        def log_message(self, format: str, *args: object) -> None:
+            pass  # Signed query strings must stay out of HTTP access logs.
 
     reference = ConnectionRef("qingcloud", CONNECTION_NAME)
     credentials = Credentials("test-key", SecretString("test-secret"))
-    async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
-        provider = Client(Config(), StaticCredentialProvider({reference: credentials}), http_client)
+    with ThreadingHTTPServer(("127.0.0.1", 0), ZonesHandler) as service:
+        serving = Thread(target=service.serve_forever, daemon=True)
+        serving.start()
+        config = Config(base_url=f"http://127.0.0.1:{service.server_port}")
+        provider = Client(config, StaticCredentialProvider({reference: credentials}))
         connection = new_connection(provider, reference)
         flow = QingcloudDescribeZonesFlow(connection)
         registry = dex.Registry([flow], allow_async_handlers=True)
@@ -59,10 +70,19 @@ async def test_query_retries_503_and_persists_result(tmp_path: Path) -> None:
                 await client.start_flow(flow, flow_id, DescribeZonesInput())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
-                assert isinstance(result.single_output(ZonesPage), ZonesPage)
+                assert result.single_output(ZonesPage).total_count == 2**63 - 1
                 assert len(requests) == 2
+                for path in requests:
+                    target = urlsplit(path)
+                    assert target.path == "/iaas/"
+                    query = parse_qs(target.query)
+                    assert query["action"] == ["DescribeZones"]
+                    assert query["access_key_id"] == ["test-key"]
+                    assert query["signature"]
         finally:
             await worker.stop()
             await worker_task
             cache.close()
             await connection.aclose()
+            service.shutdown()
+            serving.join()
