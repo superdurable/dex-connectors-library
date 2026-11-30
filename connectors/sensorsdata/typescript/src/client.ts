@@ -76,13 +76,15 @@ export class ListCampaignsOperation implements Query<ListCampaignsInput, ListCam
     if (wire.code !== 'SUCCESS') return branch('providerRejected', 'PROVIDER_REJECTION');
     const data = wire.data;
     if (!isObject(data) || !Number.isSafeInteger(data.total_page) || !Number.isSafeInteger(data.page_num) || !Number.isSafeInteger(data.page_size) || (data.total_page as number) < 0 || (data.page_num as number) < 0 || (data.page_size as number) < 1 || (data.page_size as number) > 1000) return branch('invalidResponse', 'PROTOCOL');
-    const totalRows = typeof data.total_rows === 'string' && /^\d+$/.test(data.total_rows) ? Number(data.total_rows) : data.total_rows;
+    const totalRows = typeof data.total_rows === 'string' && /^[+-]?[0-9]+$/.test(data.total_rows) ? Number(data.total_rows) : data.total_rows;
     const details = data.campaign_details ?? [];
     if (!Number.isSafeInteger(totalRows) || (totalRows as number) < 0 || !Array.isArray(details) || details.length > pageSize) return branch('invalidResponse', 'PROTOCOL');
     const campaigns: ListCampaignsOutput['campaigns'] = [];
     for (const item of details) {
-      if (!isObject(item) || typeof item.campaign_name !== 'string' || !item.campaign_name || Buffer.byteLength(item.campaign_name) > 1024 || !Number.isSafeInteger(item.branch_num) || (item.branch_num as number) < 0 || typeof item.latest_use_time !== 'string' || Buffer.byteLength(item.latest_use_time) > 64) return branch('invalidResponse', 'PROTOCOL');
-      campaigns.push({ name: item.campaign_name, linkCount: item.branch_num as number, latestUseTime: item.latest_use_time });
+      if (!isObject(item)) return branch('invalidResponse', 'PROTOCOL');
+      const latestUseTime = item.latest_use_time ?? '';
+      if (typeof item.campaign_name !== 'string' || !item.campaign_name || Buffer.byteLength(item.campaign_name) > 1024 || !Number.isSafeInteger(item.branch_num) || (item.branch_num as number) < 0 || typeof latestUseTime !== 'string' || Buffer.byteLength(latestUseTime) > 64) return branch('invalidResponse', 'PROTOCOL');
+      campaigns.push({ name: item.campaign_name, linkCount: item.branch_num as number, latestUseTime });
     }
     return newQueryBranch('listed', { campaigns, totalRows: totalRows as number, totalPages: data.total_page as number, pageNum: data.page_num as number, pageSize: data.page_size as number });
   }

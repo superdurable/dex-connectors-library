@@ -19,3 +19,11 @@ The [`typescript/`](typescript/) package implements `listCampaigns` with the sam
 ## Python
 
 The [Python package](python/README.md) implements the same Query with Go-recorded conformance and a [runnable Flow](python/examples/campaign_catalog/README.md).
+
+## Java and Rust
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) expose the same `listCampaigns` Query. Both use the named `sensorsdata` connection and return campaigns in provider order, together with the returned page number, page size, total pages and total rows. A missing last-use time becomes an empty string.
+
+In Dex Web, select the campaign catalog Flow and open **Connectors → sensorsdata**. Use the cluster origin, project English name and 35-character API key described in the connection guide above. The optional timeout and response size govern each request. Pagination comes from the Flow input. The operation requires no additional setup fields.
+
+With Dex CLI 1.48.0, native FDG rendering shows the SDK Query Step as external. To display its connection form in Dex Web, also load the [Go campaign catalog graph](go/examples/campaign-catalog/README.md) into the rendering directory. The Rust example loads the local connection file. The Java example resolves the same connection name from a hosted project snapshot.

@@ -187,7 +187,9 @@ class ListCampaignsOperation:
                 ):
                     raise ValueError("invalid pagination")
                 total_rows = _parse_total_rows(data.get("total_rows"))
-                details = data.get("campaign_details") or []
+                details = data.get("campaign_details")
+                if details is None:
+                    details = []
                 if not isinstance(details, list) or len(details) > page_size:
                     raise ValueError("invalid campaign count")
                 campaigns: list[Campaign] = []
@@ -199,6 +201,8 @@ class ListCampaignsOperation:
                         item.get("branch_num"),
                         item.get("latest_use_time", ""),
                     )
+                    if latest is None:
+                        latest = ""
                     if (
                         not isinstance(name, str)
                         or not name
@@ -226,7 +230,7 @@ class ListCampaignsOperation:
 def _parse_total_rows(value: object) -> int:
     if type(value) is int:
         total = value
-    elif isinstance(value, str) and re.fullmatch(r"-?[0-9]+", value):
+    elif isinstance(value, str) and re.fullmatch(r"[+-]?[0-9]+", value):
         total = int(value)
     else:
         raise ValueError("invalid total rows")
