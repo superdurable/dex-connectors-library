@@ -9,6 +9,8 @@ metadata:
   version: v0.1.0
 spec:
   languages:
+    rust: {version: v0.1.0, package: dex-connector-useasy, operations: [listAgents], triggers: []}
+    java: {version: v0.1.0, package: io.superdurable:dex-connector-useasy, operations: [listAgents], triggers: []}
     typescript: {version: v0.1.0, package: "@superdurable/connector-useasy", operations: [listAgents], triggers: []}
     python: {version: v0.1.0, operations: [listAgents], triggers: []}
   provider: useasy
