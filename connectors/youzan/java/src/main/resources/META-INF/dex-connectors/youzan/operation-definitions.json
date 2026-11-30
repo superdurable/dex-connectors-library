@@ -1,0 +1,42 @@
+{
+  "getShopBasic": {
+    "branches": [
+      {
+        "description": "Youzan returned the authorized shop.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Youzan conclusively rejected the query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Youzan returned malformed or oversized shop JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local access token is missing or invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "youzan",
+      "operationId": "getShopBasic"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 5,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

@@ -10,4 +10,4 @@ HTTP 429, HTTP 5xx, the documented system exception code `161400100`, and transp
 
 The runnable example is in [`go/examples/shop-read`](go/examples/shop-read). Provider tests use a local HTTP server. Live Youzan authorization and the production shop response remain unverified without a user-controlled application.
 
-The [TypeScript package](typescript/README.md) implements `getShopBasic`, replays the Go-recorded scenarios, and includes a real Dex Worker/Client example. Live Youzan authorization remains unverified without a user-controlled shop token.
+The [Python](python/README.md), [TypeScript](typescript/README.md), [Java](java/README.md), and [Rust](rust/README.md) packages implement the same query and replay the Go-recorded provider scenarios.

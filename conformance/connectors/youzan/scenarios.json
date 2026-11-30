@@ -570,6 +570,208 @@
       "input": {},
       "name": "getShopBasic-transportFailure",
       "operation": "getShopBasic"
+    },
+    {
+      "callId": "71ae1648-0fac-5c54-a143-58678f898d62",
+      "exchanges": [
+        {
+          "body": "{\"code\":161400100}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/youzan.shop.basic.get/3.0.0",
+          "query": {
+            "access_token": [
+              "sample-test-token"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShopBasic-systemWithoutSuccess",
+      "operation": "getShopBasic"
+    },
+    {
+      "callId": "1dec7069-533f-54ee-89b2-9fee6985e041",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"data\":{\"role\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/youzan.shop.basic.get/3.0.0",
+          "query": {
+            "access_token": [
+              "sample-test-token"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "lineOfBusiness": 0,
+          "name": "",
+          "role": 0,
+          "shopID": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShopBasic-invalidRejectedData",
+      "operation": "getShopBasic"
+    },
+    {
+      "callId": "3c9ef77a-1071-5353-b09c-8af1c55b5434",
+      "exchanges": [
+        {
+          "body": "{\"SUCCESS\":true,\"Code\":200,\"DATA\":{\"Sid\":123,\"Name\":\"Shop\",\"url\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/youzan.shop.basic.get/3.0.0",
+          "query": {
+            "access_token": [
+              "sample-test-token"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "lineOfBusiness": 0,
+          "name": "Shop",
+          "role": 0,
+          "shopID": 123
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShopBasic-minimalShop",
+      "operation": "getShopBasic"
+    },
+    {
+      "callId": "1e15a85e-dda2-5e4f-b616-84772a17857c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/youzan.shop.basic.get/3.0.0",
+          "query": {
+            "access_token": [
+              "sample-test-token"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShopBasic-http408",
+      "operation": "getShopBasic"
+    },
+    {
+      "callId": "b0c6737f-75b4-51df-8396-9d4d7041e34a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/youzan.shop.basic.get/3.0.0",
+          "query": {
+            "access_token": [
+              "sample-test-token"
+            ]
+          },
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShopBasic-http500",
+      "operation": "getShopBasic"
     }
   ],
   "schemaVersion": 1
