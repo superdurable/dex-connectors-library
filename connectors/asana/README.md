@@ -37,12 +37,12 @@ It also exposes one Trigger:
 
 | Trigger | Source | Languages |
 | --- | --- | --- |
-| `taskChanged` | `GET /events?resource=<project gid>&sync=` | Go, Python, TypeScript, Rust |
+| `taskChanged` | `GET /events?resource=<project gid>&sync=` | Go, Python, TypeScript, Java, Rust |
 
 - `taskChanged` delivers each task, subtasks included, added to, changed in,
   removed from, deleted from, or restored to one project, read through the
   Asana Events API. See [taskChanged Trigger](#taskchanged-trigger). The
-  Python and TypeScript packages implement it from 0.2.0. The [Rust example](rust/README.md#watch-task-changes) runs it with a durable project cursor and inbox.
+  Python and TypeScript packages implement it from 0.2.0. The [Java](java/README.md#watch-task-changes) and [Rust](rust/README.md#watch-task-changes) examples run it with a durable project cursor and inbox.
 
 ## Authentication
 

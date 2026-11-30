@@ -24,6 +24,8 @@ public final class AsanaClient {
     private final ProviderHttpTransport transport;
     private final String baseUrl;
     private final long byteLimit;
+    private final Duration pollInterval;
+    final AsanaPollQuota pollQuota = new AsanaPollQuota();
 
     /** Bind the default provider endpoint and resolve credentials for each invocation. */
     public AsanaClient(CredentialProvider<SecretString> credentials) {
@@ -50,6 +52,16 @@ public final class AsanaClient {
             String baseUrl,
             ProviderHttpTransport transport,
             long maxResponseBytes) {
+        this(credentials, baseUrl, transport, maxResponseBytes, Duration.ofSeconds(30));
+    }
+
+    private AsanaClient(
+            CredentialProvider<SecretString> credentials,
+            String baseUrl,
+            ProviderHttpTransport transport,
+            long maxResponseBytes,
+            Duration pollInterval) {
+        this.pollInterval = pollInterval;
         this.credentials = Objects.requireNonNull(credentials);
         this.transport = Objects.requireNonNull(transport);
         this.baseUrl = ProviderHttp.validateBaseUrl(baseUrl.isEmpty() ? DEFAULT_BASE_URL : baseUrl);
@@ -76,6 +88,7 @@ public final class AsanaClient {
             throw new IllegalArgumentException("Asana connection provider differs");
 
         long limit = 4194304;
+        Duration interval = Duration.ofSeconds(30);
         Iterator<Map.Entry<String, JsonNode>> fields = selected.getConfiguration().fields();
         while (fields.hasNext()) {
             Map.Entry<String, JsonNode> field = fields.next();
@@ -93,6 +106,7 @@ public final class AsanaClient {
                             || !value.canConvertToLong()
                             || (value.longValue() != 0 && value.longValue() < 5000000000L))
                         throw new IllegalArgumentException("Invalid Asana poll interval");
+                    if (value.longValue() != 0) interval = Duration.ofNanos(value.longValue());
                     break;
                 case "maxResponseBytes":
                     if (value.isTextual() && value.textValue().isEmpty()) break;
@@ -122,7 +136,8 @@ public final class AsanaClient {
                         baseUrl.startsWith("http://")
                                 ? AddressPolicy.PRIVATE_NETWORK_HTTP
                                 : AddressPolicy.PUBLIC_HTTPS),
-                limit);
+                limit,
+                interval);
     }
 
     /** Read a task with its notes, workspace and custom fields. */
@@ -181,6 +196,10 @@ public final class AsanaClient {
         if (body != null)
             request.header("Content-Type", "application/json").body(JSON.writeValueAsBytes(body));
         return transport.send(request.build());
+    }
+
+    Duration pollInterval() {
+        return pollInterval;
     }
 
     long byteLimit() {

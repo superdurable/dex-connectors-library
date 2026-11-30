@@ -5,6 +5,7 @@ package io.superdurable.dexconnectors.asana;
 
 import io.superdurable.dex.*;
 import io.superdurable.dexconnectors.examples.HostedProjectStorage;
+import io.superdurable.dexconnectors.sdk.trigger.TriggerContext;
 
 import java.nio.file.Files;
 import java.util.Arrays;
@@ -16,7 +17,28 @@ public final class AsanaWorker {
     /** Start a Worker with the provider connection supplied through its environment. */
     public static void main(String[] args) throws Exception {
         try (HostedProjectStorage storage = HostedProjectStorage.open(System.getenv())) {
-            serve(AsanaClient.fromProject(storage.load(), "asana"));
+            if (args.length == 1 && "task-changed".equals(args[0])) {
+                TriggerContext context = new TriggerContext();
+                Thread shutdown =
+                        new Thread(context.getCancellation()::cancel, "asana-task-change-shutdown");
+                Runtime.getRuntime().addShutdownHook(shutdown);
+                try {
+                    TaskChangedFlow.serve(
+                            storage.load(),
+                            context,
+                            Files.createTempDirectory("asana-task-change"));
+                } finally {
+                    try {
+                        Runtime.getRuntime().removeShutdownHook(shutdown);
+                    } catch (IllegalStateException shuttingDown) {
+                        context.getCancellation().cancel();
+                    }
+                }
+            } else if (args.length == 0) {
+                serve(AsanaClient.fromProject(storage.load(), "asana"));
+            } else {
+                throw new IllegalArgumentException("Expected zero arguments or task-changed");
+            }
         }
     }
 

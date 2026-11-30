@@ -1,4 +1,4 @@
-# Asana task Steps for Java
+# Asana task Steps and Trigger for Java
 
 Configure an Asana connection named `asana` in Dex Web using the personal access token setup in the [connector guide](../README.md). Each operation resolves the token for its call. The endpoint defaults to `https://app.asana.com/api/1.0` and the response limit defaults to 4 MiB.
 
@@ -41,3 +41,24 @@ dexcli visualize examples/io/superdurable/dexconnectors/asana/AddCommentFlow.jav
 ```
 
 Dex CLI analyzes each example file in isolation. It reports warnings for the imported Step and input types and may display the completion Step as unreachable. The Worker tests exercise the branch into that Step.
+
+## Watch task changes
+
+The [task change Flow](examples/io/superdurable/dexconnectors/asana/TaskChangedFlow.java) watches the project saved for the `asana-task-watcher` connection and `project-task-changes` binding. On first start it records a baseline. Each subsequent task change starts one Flow with ID `asana-task-change-<event ID>`. The Worker restores its cursor and pending deliveries when it reopens the project. An expired token or a change of project establishes a fresh baseline.
+
+Generate the setup and Flow graphs from this directory. The [generator](examples/task_changed_graphs.py) uses Python 3, Dex CLI and the published Asana Go module. Dex CLI 1.48.0 reads the Flow steps from Java and the released project picker from the Go graph.
+
+```sh
+python3 examples/task_changed_graphs.py /tmp/asana-java-task-graphs
+dexcli dev -open=false -flow-rendering-dir /tmp/asana-java-task-graphs
+```
+
+In Dex Web **Connectors**, open **asana-task-watcher** and authorize it using the personal access token guide. Select **project-task-changes**, choose the workspace and project and save. The picker saves the workspace gid, project gid and project name. Its manual field accepts the non-secret numeric gid in the Asana project's URL. A hosted Worker reads that binding from its pinned project configuration. Supply the hosted `DEX_PROJECT_*` environment and the Dex server address to the Worker. The Java SDK currently supports hosted configuration and does not load a local Dex Web connections file.
+
+```sh
+./gradlew --include-build ../../../sdkjava asanaWorker --args=task-changed
+```
+
+Use `ProjectTaskChanges.newProjectTaskChangedTrigger` for one binding. For multiple bindings on a connection, pass the named delivery targets to `newProjectTaskTriggerRunner` so all respect the provider's Retry-After. `newTaskChangedTrigger` uses a process-local cursor. Every poll resolves the credential again.
+
+The provider tests replay the Go-recorded events. The Worker integration test runs against a real Dex service with a simulated Asana API and a shared test project store, restarts the Worker, and verifies the completed Flow and saved cursor.

@@ -88,7 +88,7 @@ final class AsanaQueries {
         return value.replaceAll("(?U)^\\s+|\\s+$", "");
     }
 
-    private static String escape(String value) {
+    static String escape(String value) {
         try {
             return URLEncoder.encode(value, "UTF-8").replace("*", "%2A").replace("%7E", "~");
         } catch (UnsupportedEncodingException impossible) {
