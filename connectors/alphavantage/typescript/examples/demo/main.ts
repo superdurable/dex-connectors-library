@@ -9,6 +9,7 @@ import { newProjectConnection } from '@superdurable/connector-alphavantage';
 import { AlphaVantageQuoteDemo, ConnectionName } from './flow.js';
 
 import { AlphaVantageSearchSymbolsTypeScript } from './search-symbols.js';
+import { AlphaVantageGetTimeSeriesDailyTypeScript } from './get-time-series-daily.js';
 import { AlphaVantageGetCurrencyExchangeRateTypeScript } from './get-currency-exchange-rate.js';
 import { AlphaVantageGetMarketStatusTypeScript } from './get-market-status.js';
 import { AlphaVantageGetTopGainersLosersTypeScript } from './get-top-gainers-losers.js';
@@ -23,6 +24,7 @@ try {
   const flows = [
     new AlphaVantageQuoteDemo(connection),
     new AlphaVantageSearchSymbolsTypeScript(connection),
+    new AlphaVantageGetTimeSeriesDailyTypeScript(connection),
     new AlphaVantageGetCurrencyExchangeRateTypeScript(connection),
     new AlphaVantageGetMarketStatusTypeScript(connection),
     new AlphaVantageGetTopGainersLosersTypeScript(connection),

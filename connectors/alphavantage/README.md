@@ -13,6 +13,8 @@ The TypeScript package is [`@superdurable/connector-alphavantage`](typescript/RE
 Its [runnable demo](typescript/examples/demo/README.md) uses the same static
 `alphavantage` connection and the generated `newGetGlobalQuoteStep` factory.
 
+The [Java](java/README.md) and [Rust](rust/README.md) packages also implement all six Queries, with a runnable Dex Flow for each.
+
 ## Operations and official references
 
 | Operation | Query | Official documentation |
@@ -56,7 +58,7 @@ The generated `alphavantagemock` package supplies these consistent defaults:
 - `getMarketStatus`: one US equity venue.
 - `getTopGainersLosers`: one ticker in each US market list.
 
-Python and TypeScript implement all six Queries. Both packages replay the same Go-verified requests, outcomes, and retries. Their four market-data example Flows also run on Dex with a loopback HTTP provider that exercises credential resolution across a retry.
+Python and TypeScript implement all six Queries. All four language ports replay the same Go-verified requests, outcomes, and retries. The Python and TypeScript market-data example Flows also run on Dex with a loopback HTTP provider that exercises credential resolution across a retry.
 
 ## Unverified live behavior
 

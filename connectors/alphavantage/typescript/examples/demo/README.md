@@ -17,7 +17,7 @@ For a credential-free check through a real Dex Worker, Client, and retry
 boundary, run `npm run integration:demo` while `dexcli dev` is running. It
 uses the generated mock with the same Flow and static connection name.
 
-The [package README](../../README.md#market-data-examples) lists the four other registered Flows and their inputs. Run `npm run integration:market` to exercise them through the local Dex service.
+The [package README](../../README.md#market-data-examples) lists the five other registered Flows and their inputs. Run `npm run integration:market` to exercise them through the local Dex service.
 
 Generate the strict FDG 2.0 view from the package directory. When working from source, first make the local manifest discoverable under the package name.
 

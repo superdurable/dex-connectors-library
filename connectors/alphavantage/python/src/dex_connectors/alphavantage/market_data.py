@@ -6,6 +6,9 @@ from typing import Any
 
 from .models import (
     CurrencyExchangeRateOutput,
+    DailyPrice,
+    DailySeriesOutput,
+    GlobalQuoteOutput,
     MarketMover,
     MarketMoversOutput,
     MarketStatusOutput,
@@ -66,7 +69,7 @@ def _rows(document: object, key: str, names: tuple[str, ...]) -> list[tuple[str,
                 _text_fields(entry, names, backing[i] if i < len(backing) else ())
                 for i, entry in enumerate(member)
             ]
-            backing[:len(rows)] = rows
+            backing[: len(rows)] = rows
         else:
             raise ValueError("expected a provider array")
     if rows is None or any(not all(row) for row in rows):
@@ -111,4 +114,38 @@ def decode_movers(document: object, limit: int) -> MarketMoversOutput:
 
     return MarketMoversOutput(
         updated, movers("top_gainers"), movers("top_losers"), movers("most_actively_traded")
+    )
+
+
+def decode_global_quote(document: object) -> GlobalQuoteOutput:
+    """Return the latest quote after overlaying provider fields in wire order."""
+    names = ("01. symbol", "05. price", "07. latest trading day")
+    values: tuple[str, ...] = ("", "", "")
+    for quote in _members(document, "Global Quote"):
+        values = _text_fields(quote, names, values)
+    if not any(values):
+        raise NoDataError
+    if not all(values):
+        raise ValueError("incomplete quote")
+    return GlobalQuoteOutput(*values)
+
+
+def decode_daily(document: object, symbol: str) -> DailySeriesOutput:
+    """Return compact daily prices in descending date order."""
+    dates: dict[str, tuple[str, ...]] = {}
+    names = ("1. open", "2. high", "3. low", "4. close", "5. volume")
+    for series in _members(document, "Time Series (Daily)"):
+        if series is None:
+            dates.clear()
+            continue
+        if not isinstance(series, WireObject):
+            raise ValueError("expected provider series")
+        for date, day in series.pairs:
+            dates[date] = _text_fields(day, names)
+    if not dates:
+        raise NoDataError
+    if any(not all(fields) for fields in dates.values()):
+        raise ValueError("incomplete daily prices")
+    return DailySeriesOutput(
+        symbol, tuple(DailyPrice(date, *dates[date]) for date in sorted(dates, reverse=True))
     )

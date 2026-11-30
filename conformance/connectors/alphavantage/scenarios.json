@@ -7302,6 +7302,546 @@
       },
       "name": "searchSymbols-regrown-list",
       "operation": "searchSymbols"
+    },
+    {
+      "callId": "11ede00d-fe41-5bee-965e-0c38787f2f80",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-null-document",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "bb54e65a-2a49-5fa8-a1e5-77aeffab5faa",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-null-document",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "3179ecdb-06f1-536d-804c-e49ed0c24400",
+      "exchanges": [
+        {
+          "body": "{\"Global Quote\":{\"05. PRICE\":9},\"Global Quote\":{\"01. symbol\": \"IBM\", \"05. price\": \"255.25\", \"07. latest trading day\": \"2026-10-28\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-duplicate-invalid-quote",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "f6ff3751-b3fb-5e76-96d9-c091d3fe5803",
+      "exchanges": [
+        {
+          "body": "{\"Global Quote\":{\"01. symbol\": \"IBM\", \"05. price\": \"255.25\", \"07. latest trading day\": \"2026-10-28\"},\"global quote\":{\"05. PRICE\":\"123.4567890\",\"01. symbol\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "latestTradingDay": "2026-10-28",
+          "price": "123.4567890",
+          "symbol": "IBM"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-overlay-quote",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "ee07e3b6-df5b-5307-8d3a-ece94f2ab6fb",
+      "exchanges": [
+        {
+          "body": "{\"Global Quote\":{\"01. symbol\":42}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "GLOBAL_QUOTE"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "latestTradingDay": "",
+          "price": "",
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getGlobalQuote-numeric-quote",
+      "operation": "getGlobalQuote"
+    },
+    {
+      "callId": "d71d2c9c-95ed-56dc-a4e7-9f5b8ad96ed8",
+      "exchanges": [
+        {
+          "body": "{\"Time Series (Daily)\":{\"2025-01-01\":{\"1. open\": \"254.00\", \"2. high\": \"256.00\", \"3. low\": \"253.00\", \"4. close\": \"255.25\", \"5. volume\": \"1200000\"}},\"TIME SERIES (DAILY)\":{\"2025-01-02\":{\"1. open\": \"254.00\", \"2. high\": \"256.00\", \"3. low\": \"253.00\", \"4. close\": \"255.25\", \"5. volume\": \"1200000\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "days": [
+            {
+              "close": "255.25",
+              "date": "2025-01-02",
+              "high": "256.00",
+              "low": "253.00",
+              "open": "254.00",
+              "volume": "1200000"
+            },
+            {
+              "close": "255.25",
+              "date": "2025-01-01",
+              "high": "256.00",
+              "low": "253.00",
+              "open": "254.00",
+              "volume": "1200000"
+            }
+          ],
+          "symbol": "IBM"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-merged-series",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "0a0d52dc-ede7-577b-b006-81f9083bb2e4",
+      "exchanges": [
+        {
+          "body": "{\"Time Series (Daily)\":{\"2025-01-01\":{\"1. open\": \"254.00\", \"2. high\": \"256.00\", \"3. low\": \"253.00\", \"4. close\": \"255.25\", \"5. volume\": \"1200000\"}},\"Time Series (Daily)\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-reset-series",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "21dcd4e8-0717-5222-9c99-058f567959e3",
+      "exchanges": [
+        {
+          "body": "{\"Time Series (Daily)\":{\"2025-01-01\":{\"1. open\": \"254.00\", \"2. high\": \"256.00\", \"3. low\": \"253.00\", \"4. close\": \"255.25\", \"5. volume\": \"1200000\"},\"2025-01-01\":{\"4. close\":\"12\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-replaced-date",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "8637d291-2f9c-5753-a40c-ac822f421d2c",
+      "exchanges": [
+        {
+          "body": "{\"Time Series (Daily)\":{\"2025-01-01\":{\"1. open\":12},\"2025-01-01\":{\"1. open\": \"254.00\", \"2. high\": \"256.00\", \"3. low\": \"253.00\", \"4. close\": \"255.25\", \"5. volume\": \"1200000\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "days": [],
+          "symbol": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-invalid-overwritten-date",
+      "operation": "getTimeSeriesDaily"
+    },
+    {
+      "callId": "41094b48-3bc8-5fc0-b13d-f2cecb790076",
+      "exchanges": [
+        {
+          "body": "{\"Time Series (Daily)\": {\"2026-10-29\": {\"1. open\": \"254.00\", \"2. high\": \"256.00\", \"3. low\": \"253.00\", \"4. close\": \"255.25\", \"5. volume\": \"1200000\"}, \"\\ue010\": {\"1. open\": \"254.00\", \"2. high\": \"256.00\", \"3. low\": \"253.00\", \"4. close\": \"255.25\", \"5. volume\": \"1200000\"}, \"\\ud800\\udc10\": {\"1. open\": \"254.00\", \"2. high\": \"256.00\", \"3. low\": \"253.00\", \"4. close\": \"255.25\", \"5. volume\": \"1200000\"}, \"a\": {\"1. open\": \"254.00\", \"2. high\": \"256.00\", \"3. low\": \"253.00\", \"4. close\": \"255.25\", \"5. volume\": \"1200000\"}, \"Z\": {\"1. open\": \"254.00\", \"2. high\": \"256.00\", \"3. low\": \"253.00\", \"4. close\": \"255.25\", \"5. volume\": \"1200000\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/query",
+          "query": {
+            "apikey": [
+              "test-key-123"
+            ],
+            "function": [
+              "TIME_SERIES_DAILY"
+            ],
+            "outputsize": [
+              "compact"
+            ],
+            "symbol": [
+              "IBM"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "days": [
+            {
+              "close": "255.25",
+              "date": "𐀐",
+              "high": "256.00",
+              "low": "253.00",
+              "open": "254.00",
+              "volume": "1200000"
+            },
+            {
+              "close": "255.25",
+              "date": "",
+              "high": "256.00",
+              "low": "253.00",
+              "open": "254.00",
+              "volume": "1200000"
+            },
+            {
+              "close": "255.25",
+              "date": "a",
+              "high": "256.00",
+              "low": "253.00",
+              "open": "254.00",
+              "volume": "1200000"
+            },
+            {
+              "close": "255.25",
+              "date": "Z",
+              "high": "256.00",
+              "low": "253.00",
+              "open": "254.00",
+              "volume": "1200000"
+            },
+            {
+              "close": "255.25",
+              "date": "2026-10-29",
+              "high": "256.00",
+              "low": "253.00",
+              "open": "254.00",
+              "volume": "1200000"
+            }
+          ],
+          "symbol": "IBM"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "symbol": "IBM"
+      },
+      "name": "getTimeSeriesDaily-provider-date-order",
+      "operation": "getTimeSeriesDaily"
     }
   ],
   "schemaVersion": 1

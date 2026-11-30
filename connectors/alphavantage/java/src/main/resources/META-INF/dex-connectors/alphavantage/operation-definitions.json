@@ -1,0 +1,257 @@
+{
+  "getCurrencyExchangeRate": {
+    "branches": [
+      {
+        "description": "Alpha Vantage returned an exchange rate.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No exchange rate exists for the currency pair.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "alphavantage",
+      "operationId": "getCurrencyExchangeRate"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getGlobalQuote": {
+    "branches": [
+      {
+        "description": "Alpha Vantage returned the requested result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No market data exists for the requested symbol.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "alphavantage",
+      "operationId": "getGlobalQuote"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getMarketStatus": {
+    "branches": [
+      {
+        "description": "Alpha Vantage returned trading venue statuses.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The provider conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "alphavantage",
+      "operationId": "getMarketStatus"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getTimeSeriesDaily": {
+    "branches": [
+      {
+        "description": "Alpha Vantage returned the requested result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No market data exists for the requested symbol.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "alphavantage",
+      "operationId": "getTimeSeriesDaily"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getTopGainersLosers": {
+    "branches": [
+      {
+        "description": "Alpha Vantage returned market mover lists.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The provider conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "alphavantage",
+      "operationId": "getTopGainersLosers"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchSymbols": {
+    "branches": [
+      {
+        "description": "Alpha Vantage returned matching symbols, possibly empty.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The provider conclusively rejected the search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "alphavantage",
+      "operationId": "searchSymbols"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

@@ -21,6 +21,7 @@ import dex_connectors.alphavantage as av
 
 from .get_currency_exchange_rate import GetCurrencyExchangeRateFlow, GetCurrencyExchangeRateRequest
 from .get_market_status import GetMarketStatusFlow, GetMarketStatusRequest
+from .get_time_series_daily import GetTimeSeriesDailyFlow, GetTimeSeriesDailyRequest
 from .get_top_gainers_losers import GetTopGainersLosersFlow, GetTopGainersLosersRequest
 from .search_symbols import SearchSymbolsFlow, SearchSymbolsRequest
 
@@ -58,6 +59,7 @@ class MarketFeed:
     ("operation", "flow_type", "request_type", "output_type"),
     [
         ("searchSymbols", SearchSymbolsFlow, SearchSymbolsRequest, av.SymbolSearchOutput),
+        ("getTimeSeriesDaily", GetTimeSeriesDailyFlow, GetTimeSeriesDailyRequest, av.DailySeriesOutput),
         (
             "getCurrencyExchangeRate",
             GetCurrencyExchangeRateFlow,

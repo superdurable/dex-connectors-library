@@ -23,10 +23,11 @@ real Worker and Client check. Live Alpha Vantage authorization and provider quot
 
 ## Market data examples
 
-All four Flows use the `alphavantage` connection. The example Worker registers them alongside the quote Flow.
+These five Flows use the `alphavantage` connection. The example Worker registers them alongside the quote Flow.
 
 | Operation | Runnable Flow | Flow input |
 | --- | --- | --- |
+| `getTimeSeriesDaily` | [AlphaVantageGetTimeSeriesDailyTypeScript](examples/demo/get-time-series-daily.ts) | `{"symbol":"IBM"}` |
 | `searchSymbols` | [AlphaVantageSearchSymbolsTypeScript](examples/demo/search-symbols.ts) | `{"keywords":"IBM"}` |
 | `getCurrencyExchangeRate` | [AlphaVantageGetCurrencyExchangeRateTypeScript](examples/demo/get-currency-exchange-rate.ts) | `{"fromCurrency":"USD","toCurrency":"JPY"}` |
 | `getMarketStatus` | [AlphaVantageGetMarketStatusTypeScript](examples/demo/get-market-status.ts) | `{"region":"United States"}` |

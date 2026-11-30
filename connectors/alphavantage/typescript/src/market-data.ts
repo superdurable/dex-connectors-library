@@ -4,6 +4,8 @@
 import { parseTree, type Node, type ParseError } from 'jsonc-parser';
 import type {
   CurrencyExchangeRateOutput,
+  DailySeriesOutput,
+  GlobalQuoteOutput,
   MarketMover,
   MarketMoversOutput,
   MarketStatusOutput,
@@ -144,4 +146,53 @@ export function decodeMovers(text: string, limit: number): MarketMoversOutput {
     topLosers: movers('top_losers'),
     mostActivelyTraded: movers('most_actively_traded'),
   };
+}
+
+export function decodeQuote(text: string): GlobalQuoteOutput {
+  const names = ['01. symbol', '05. price', '07. latest trading day'];
+  let values = ['', '', ''];
+  for (const quote of members(root(text), 'Global Quote'))
+    values = strings(quote, names, values);
+  if (values.every((value) => !value)) throw new NoDataError();
+  if (values.some((value) => !value)) throw new TypeError('incomplete quote');
+  return {
+    symbol: values[0]!,
+    price: values[1]!,
+    latestTradingDay: values[2]!,
+  };
+}
+
+export function decodeDaily(text: string, symbol: string): DailySeriesOutput {
+  const dates = new Map<string, string[]>();
+  const names = ['1. open', '2. high', '3. low', '4. close', '5. volume'];
+  for (const series of members(root(text), 'Time Series (Daily)')) {
+    if (series.type === 'null') {
+      dates.clear();
+      continue;
+    }
+    if (series.type !== 'object')
+      throw new TypeError('expected provider series');
+    for (const property of series.children ?? []) {
+      const [key, value] = property.children ?? [];
+      if (typeof key?.value !== 'string' || !value)
+        throw new TypeError('invalid date field');
+      dates.set(key.value, strings(value, names));
+    }
+  }
+  if (!dates.size) throw new NoDataError();
+  const days = [...dates]
+    .sort(([a], [b]) => Buffer.compare(Buffer.from(b), Buffer.from(a)))
+    .map(([date, values]) => {
+      if (values.some((value) => !value))
+        throw new TypeError('incomplete daily prices');
+      return {
+        date,
+        open: values[0]!,
+        high: values[1]!,
+        low: values[2]!,
+        close: values[3]!,
+        volume: values[4]!,
+      };
+    });
+  return { symbol, days };
 }

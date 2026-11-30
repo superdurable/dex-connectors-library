@@ -22,6 +22,7 @@ import {
   type Connection,
 } from '@superdurable/connector-alphavantage';
 import { AlphaVantageSearchSymbolsTypeScript } from './search-symbols.js';
+import { AlphaVantageGetTimeSeriesDailyTypeScript } from './get-time-series-daily.js';
 import { AlphaVantageGetCurrencyExchangeRateTypeScript } from './get-currency-exchange-rate.js';
 import { AlphaVantageGetMarketStatusTypeScript } from './get-market-status.js';
 import { AlphaVantageGetTopGainersLosersTypeScript } from './get-top-gainers-losers.js';
@@ -130,6 +131,11 @@ await verify(
   scenarios,
   'searchSymbols',
   (connection) => new AlphaVantageSearchSymbolsTypeScript(connection),
+);
+await verify(
+  scenarios,
+  'getTimeSeriesDaily',
+  (connection) => new AlphaVantageGetTimeSeriesDailyTypeScript(connection),
 );
 await verify(
   scenarios,

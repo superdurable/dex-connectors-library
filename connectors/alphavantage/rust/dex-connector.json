@@ -1,0 +1,319 @@
+{
+  "connectorId": "alphavantage",
+  "releaseTag": "connectors/alphavantage/go/v0.3.0",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-alphavantage",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_search_symbols_step",
+      "kind": "query",
+      "operationId": "searchSymbols",
+      "inputType": "SymbolSearchInput",
+      "description": "Find stock, ETF, and fund symbols matching keywords.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SymbolSearchInput supplies company or ticker keywords to search.",
+        "properties": {
+          "keywords": {
+            "description": "Keywords is a nonblank company name or partial ticker.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keywords"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_currency_exchange_rate_step",
+      "kind": "query",
+      "operationId": "getCurrencyExchangeRate",
+      "inputType": "CurrencyPairInput",
+      "description": "Read the latest exchange rate for a fiat or crypto currency pair.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CurrencyPairInput identifies a fiat or crypto currency pair.",
+        "properties": {
+          "fromCurrency": {
+            "description": "FromCurrency is the three-letter source currency code.",
+            "type": "string"
+          },
+          "toCurrency": {
+            "description": "ToCurrency is the three-letter destination currency code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromCurrency",
+          "toCurrency"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_market_status_step",
+      "kind": "query",
+      "operationId": "getMarketStatus",
+      "inputType": "MarketStatusInput",
+      "description": "Read the open or closed state of major global trading venues.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "MarketStatusInput optionally filters global trading venues by region.",
+        "properties": {
+          "region": {
+            "description": "Region is an exact provider region name; blank returns all venues.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_top_gainers_losers_step",
+      "kind": "query",
+      "operationId": "getTopGainersLosers",
+      "inputType": "MarketMoversInput",
+      "description": "Read US top gainers, top losers, and most actively traded tickers.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "MarketMoversInput optionally limits each returned ticker list.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the number of tickers per list, 1 to 20; zero returns all provider entries.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_global_quote_step",
+      "kind": "query",
+      "operationId": "getGlobalQuote",
+      "inputType": "StockInput",
+      "description": "Read the latest available price and trading day for one stock symbol.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "StockInput selects one equity symbol such as IBM.",
+        "properties": {
+          "symbol": {
+            "description": "Symbol is the provider equity ticker; dots and hyphens support global symbols.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_time_series_daily_step",
+      "kind": "query",
+      "operationId": "getTimeSeriesDaily",
+      "inputType": "StockInput",
+      "description": "Read daily open, high, low, close, and volume values for one stock symbol.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "StockInput selects one equity symbol such as IBM.",
+        "properties": {
+          "symbol": {
+            "description": "Symbol is the provider equity ticker; dots and hyphens support global symbols.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

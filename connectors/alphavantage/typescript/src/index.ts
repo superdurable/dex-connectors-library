@@ -4,6 +4,8 @@
 import {
   NoDataError,
   decodeCurrency,
+  decodeDaily,
+  decodeQuote,
   decodeMatches,
   decodeMarkets,
   decodeMovers,
@@ -63,7 +65,6 @@ import type {
   MarketMoversOutput,
   Config,
   Credentials,
-  DailyPrice,
   DailySeriesOutput,
   GlobalQuoteOutput,
   StockInput,
@@ -226,7 +227,7 @@ export class Client implements Operations {
     functionName: string,
     branches: Branches,
     emptyValue: Output,
-    decode: (body: unknown, symbol: string) => Output,
+    decode: (body: unknown, symbol: string, raw: string) => Output,
   ): Promise<QueryAttempt<Output>> {
     if (typeof input?.symbol !== 'string' || !symbolPattern.test(input.symbol))
       return branch(
@@ -248,7 +249,7 @@ export class Client implements Operations {
       parameters,
       branches,
       emptyValue,
-      (document) => decode(document, input.symbol),
+      (document, raw) => decode(document, input.symbol, raw),
     );
   }
 
@@ -490,7 +491,7 @@ export class GetGlobalQuoteOperation implements Query<
       'GLOBAL_QUOTE',
       quoteBranches,
       emptyQuote,
-      decodeGlobalQuote,
+      (_document, _symbol, raw) => decodeQuote(raw),
     );
   }
 }
@@ -518,54 +519,9 @@ export class GetTimeSeriesDailyOperation implements Query<
       'TIME_SERIES_DAILY',
       dailyBranches,
       emptyDailySeries,
-      decodeDailySeries,
+      (_document, symbol, raw) => decodeDaily(raw, symbol),
     );
   }
-}
-
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value))
-    throw new TypeError('expected JSON object');
-  return value as Record<string, unknown>;
-}
-
-function wireString(value: unknown): string {
-  return typeof value === 'string' ? value : '';
-}
-
-function decodeGlobalQuote(body: unknown): GlobalQuoteOutput {
-  const quote = record(record(body ?? {})['Global Quote'] ?? {});
-  const output = {
-    symbol: wireString(quote['01. symbol']),
-    price: wireString(quote['05. price']),
-    latestTradingDay: wireString(quote['07. latest trading day']),
-  };
-  if (!output.symbol && !output.price && !output.latestTradingDay)
-    throw new NoDataError();
-  if (!output.symbol || !output.price || !output.latestTradingDay)
-    throw new TypeError('quote fields missing');
-  return output;
-}
-
-function decodeDailySeries(body: unknown, symbol: string): DailySeriesOutput {
-  const series = record(record(body ?? {})['Time Series (Daily)'] ?? {});
-  if (Object.keys(series).length === 0) throw new NoDataError();
-  const days: DailyPrice[] = Object.entries(series).map(([date, value]) => {
-    const point = record(value);
-    const day = {
-      date,
-      open: wireString(point['1. open']),
-      high: wireString(point['2. high']),
-      low: wireString(point['3. low']),
-      close: wireString(point['4. close']),
-      volume: wireString(point['5. volume']),
-    };
-    if (!day.open || !day.high || !day.low || !day.close || !day.volume)
-      throw new TypeError('daily point incomplete');
-    return day;
-  });
-  days.sort((left, right) => right.date.localeCompare(left.date));
-  return { symbol, days };
 }
 
 /** Open a named Dex Web connection and resolve its secret for each request. */

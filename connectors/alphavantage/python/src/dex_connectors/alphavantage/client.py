@@ -86,6 +86,8 @@ from .market_data import NoDataError as _NoDataError
 from .market_data import (
     WireObject,
     decode_currency,
+    decode_daily,
+    decode_global_quote,
     decode_markets,
     decode_matches,
     decode_movers,
@@ -94,7 +96,6 @@ from .market_data import (
 from .models import (
     CurrencyExchangeRateOutput,
     CurrencyPairInput,
-    DailyPrice,
     DailySeriesOutput,
     GlobalQuoteOutput,
     MarketMoversInput,
@@ -104,6 +105,9 @@ from .models import (
     StockInput,
     SymbolSearchInput,
     SymbolSearchOutput,
+)
+from .models import (
+    DailyPrice as DailyPrice,
 )
 
 _DEFAULT_BASE_URL = "https://www.alphavantage.co"
@@ -301,7 +305,7 @@ class GetGlobalQuoteOperation:
             )
         query = {"function": "GLOBAL_QUOTE", "symbol": input.symbol}
         return await self.client.invoke_json_query(
-            call, operation, "/query", query, GlobalQuoteOutput(), _decode_global_quote
+            call, operation, "/query", query, GlobalQuoteOutput(), decode_global_quote
         )
 
 
@@ -332,7 +336,7 @@ class GetTimeSeriesDailyOperation:
             "/query",
             query,
             DailySeriesOutput(),
-            lambda document: _decode_daily(document, symbol),
+            lambda document: decode_daily(document, symbol),
         )
 
 
@@ -521,50 +525,6 @@ def _provider_signal(document: Any) -> tuple[bool, str] | None:
     if "Error Message" in document:
         return False, "Alpha Vantage rejected the request"
     return None
-
-
-def _decode_global_quote(document: Any) -> GlobalQuoteOutput:
-    quote = _object(document).get("Global Quote")
-    quote = _object({} if quote is None else quote)
-    output = GlobalQuoteOutput(
-        _string(quote, "01. symbol"), _string(quote, "05. price"), _string(quote, "07. latest trading day")
-    )
-    if not output.symbol and not output.price and not output.latest_trading_day:
-        raise _NoDataError
-    if not output.symbol or not output.price or not output.latest_trading_day:
-        raise ValueError
-    return output
-
-
-def _decode_daily(document: Any, symbol: str) -> DailySeriesOutput:
-    series = _object(document).get("Time Series (Daily)")
-    series = _object({} if series is None else series)
-    if not series:
-        raise _NoDataError
-    days = []
-    for date, value in series.items():
-        day = _object(value)
-        fields = [_string(day, name) for name in ("1. open", "2. high", "3. low", "4. close", "5. volume")]
-        if not all(fields):
-            raise ValueError
-        days.append(DailyPrice(date, *fields))
-    days.sort(key=lambda price: price.date, reverse=True)
-    return DailySeriesOutput(symbol, tuple(days))
-
-
-def _object(value: Any) -> dict[str, Any]:
-    if not isinstance(value, dict):
-        raise ValueError
-    return value
-
-
-def _string(document: dict[str, Any], name: str) -> str:
-    value = document.get(name)
-    if value is None:
-        return ""
-    if not isinstance(value, str):
-        raise ValueError
-    return value
 
 
 Config.__doc__ = "Alpha Vantage HTTP settings; zero or blank values use manifest defaults."

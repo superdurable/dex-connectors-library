@@ -45,10 +45,11 @@ checks.
 
 ## Market data examples
 
-All four Flows use the `alphavantage` connection. The example Worker registers them alongside the quote Flow.
+These five Flows use the `alphavantage` connection. The example Worker registers them alongside the quote Flow.
 
 | Operation | Runnable Flow | Flow input |
 | --- | --- | --- |
+| `getTimeSeriesDaily` | [AlphaVantageGetTimeSeriesDailyPython](examples/demo/get_time_series_daily.py) | `{"symbol":"IBM"}` |
 | `searchSymbols` | [AlphaVantageSearchSymbolsPython](examples/demo/search_symbols.py) | `{"keywords":"IBM"}` |
 | `getCurrencyExchangeRate` | [AlphaVantageGetCurrencyExchangeRatePython](examples/demo/get_currency_exchange_rate.py) | `{"fromCurrency":"USD","toCurrency":"JPY"}` |
 | `getMarketStatus` | [AlphaVantageGetMarketStatusPython](examples/demo/get_market_status.py) | `{"region":"United States"}` |
