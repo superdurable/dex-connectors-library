@@ -8,6 +8,104 @@
   },
   "factories": [
     {
+      "name": "new_send_email_draft_step",
+      "kind": "mutation",
+      "operationId": "sendEmailDraft",
+      "inputType": "SendEmailDraftInput",
+      "description": "Move an existing draft email to the outbox for sending.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendEmailDraftInput identifies an existing email draft to send.",
+        "properties": {
+          "emailId": {
+            "description": "EmailID is the Close acti_ identifier of a draft email.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_send_sms_draft_step",
+      "kind": "mutation",
+      "operationId": "sendSMSDraft",
+      "inputType": "SendSMSDraftInput",
+      "description": "Move an existing draft SMS to the outbox for sending.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendSMSDraftInput identifies an existing SMS draft to send.",
+        "properties": {
+          "smsId": {
+            "description": "SMSID is the Close acti_ identifier of a draft SMS.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "smsId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_meetings_step",
       "kind": "query",
       "operationId": "listMeetings",
@@ -109,6 +207,117 @@
         "properties": {
           "meetingId": {
             "description": "MeetingID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meetingId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_meeting_step",
+      "kind": "mutation",
+      "operationId": "updateMeeting",
+      "inputType": "UpdateMeetingInput",
+      "description": "Replace the note or outcome on a meeting activity.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateMeetingInput replaces selected fields on a meeting activity.",
+        "properties": {
+          "meetingId": {
+            "description": "MeetingID identifies the activity.",
+            "type": "string"
+          },
+          "outcomeId": {
+            "description": "OutcomeID replaces the Close meeting outcome when present.",
+            "type": "string"
+          },
+          "userNoteHTML": {
+            "description": "UserNoteHTML replaces the rich text note when present; empty clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meetingId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_meeting_step",
+      "kind": "mutation",
+      "operationId": "deleteMeeting",
+      "inputType": "DeleteMeetingInput",
+      "description": "Delete a meeting activity.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteMeetingInput identifies a meeting activity to remove.",
+        "properties": {
+          "meetingId": {
+            "description": "MeetingID identifies the activity.",
             "type": "string"
           }
         },
@@ -230,6 +439,183 @@
       }
     },
     {
+      "name": "new_create_sms_step",
+      "kind": "mutation",
+      "operationId": "createSMS",
+      "inputType": "CreateSMSInput",
+      "description": "Create a draft or send an SMS through Close.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSMSInput creates a draft or sends an outbound SMS from Close.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "localPhone": {
+            "description": "LocalPhone is a Close internal E.164 sender number.",
+            "type": "string"
+          },
+          "remotePhone": {
+            "description": "RemotePhone is the recipient E.164 number.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is draft or outbox; outbox sends the SMS.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is nonempty SMS content.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId",
+          "localPhone",
+          "remotePhone",
+          "status",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_sms_draft_step",
+      "kind": "mutation",
+      "operationId": "updateSMSDraft",
+      "inputType": "UpdateSMSDraftInput",
+      "description": "Replace draft SMS text without sending it.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSMSDraftInput replaces text on an existing draft without sending it.",
+        "properties": {
+          "smsId": {
+            "description": "SMSID identifies the draft.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text replaces the message content.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "smsId",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_sms_step",
+      "kind": "mutation",
+      "operationId": "deleteSMS",
+      "inputType": "DeleteSMSInput",
+      "description": "Delete an SMS activity.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSMSInput identifies an SMS activity to remove.",
+        "properties": {
+          "smsId": {
+            "description": "SMSID identifies the activity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "smsId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_emails_step",
       "kind": "query",
       "operationId": "listEmails",
@@ -331,6 +717,196 @@
         "properties": {
           "emailId": {
             "description": "EmailID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_email_step",
+      "kind": "mutation",
+      "operationId": "createEmail",
+      "inputType": "CreateEmailInput",
+      "description": "Create a draft or send an email through Close.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateEmailInput creates a draft or sends an email from Close.",
+        "properties": {
+          "bodyText": {
+            "description": "BodyText is nonempty plaintext content, at most 1048576 characters.",
+            "type": "string"
+          },
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "sender": {
+            "description": "Sender is required for outbox and must be an email address.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is draft or outbox; outbox sends the email.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the nonempty subject, at most 1000 characters.",
+            "type": "string"
+          },
+          "to": {
+            "description": "To contains one or more recipient email addresses.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "bodyText",
+          "leadId",
+          "status",
+          "subject",
+          "to"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_email_draft_step",
+      "kind": "mutation",
+      "operationId": "updateEmailDraft",
+      "inputType": "UpdateEmailDraftInput",
+      "description": "Replace draft email content without sending it.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateEmailDraftInput replaces content on an existing draft without sending it.",
+        "properties": {
+          "bodyText": {
+            "description": "BodyText replaces the plaintext content when present.",
+            "type": "string"
+          },
+          "emailId": {
+            "description": "EmailID identifies the draft.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject replaces the subject when present.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_email_step",
+      "kind": "mutation",
+      "operationId": "deleteEmail",
+      "inputType": "DeleteEmailInput",
+      "description": "Delete an email activity.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteEmailInput identifies an email activity to remove.",
+        "properties": {
+          "emailId": {
+            "description": "EmailID identifies the activity.",
             "type": "string"
           }
         },
@@ -452,6 +1028,184 @@
       }
     },
     {
+      "name": "new_log_call_step",
+      "kind": "mutation",
+      "operationId": "logCall",
+      "inputType": "LogCallInput",
+      "description": "Log a completed external call on a lead.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "logged",
+          "field": "logged",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "LogCallInput supplies an external call to record on a lead.",
+        "properties": {
+          "direction": {
+            "description": "Direction is inbound or outbound.",
+            "type": "string"
+          },
+          "durationSeconds": {
+            "description": "DurationSeconds is the duration in seconds, from zero through 604800.",
+            "type": "integer"
+          },
+          "leadId": {
+            "description": "LeadID identifies the existing lead.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Note is optional plaintext context for the logged call.",
+            "type": "string"
+          },
+          "phone": {
+            "description": "Phone is an optional E.164 number, such as +16505551234.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "direction",
+          "durationSeconds",
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_call_step",
+      "kind": "mutation",
+      "operationId": "updateCall",
+      "inputType": "UpdateCallInput",
+      "description": "Replace a call note or outcome ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCallInput replaces selected call fields.",
+        "properties": {
+          "callId": {
+            "description": "CallID identifies the call activity to change.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Note replaces the plaintext note when present.",
+            "type": "string"
+          },
+          "outcomeId": {
+            "description": "OutcomeID replaces the Close call outcome when present.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "callId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_call_step",
+      "kind": "mutation",
+      "operationId": "deleteCall",
+      "inputType": "DeleteCallInput",
+      "description": "Delete a call activity by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCallInput identifies a call activity to remove.",
+        "properties": {
+          "callId": {
+            "description": "CallID identifies the call activity to remove.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "callId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_notes_step",
       "kind": "query",
       "operationId": "listNotes",
@@ -553,6 +1307,183 @@
         "properties": {
           "noteId": {
             "description": "NoteID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_note_step",
+      "kind": "mutation",
+      "operationId": "createNote",
+      "inputType": "CreateNoteInput",
+      "description": "Create a plaintext note activity on a lead.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateNoteInput supplies a plaintext note on an existing lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Note is the nonempty plaintext body.",
+            "type": "string"
+          },
+          "pinned": {
+            "description": "Pinned creates a pinned note when true.",
+            "type": "boolean"
+          },
+          "title": {
+            "description": "Title is an optional display title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId",
+          "note"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_note_step",
+      "kind": "mutation",
+      "operationId": "updateNote",
+      "inputType": "UpdateNoteInput",
+      "description": "Replace the note text, title, or pinned state.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateNoteInput replaces selected note fields.",
+        "properties": {
+          "note": {
+            "description": "Note replaces the plaintext body when present.",
+            "type": "string"
+          },
+          "noteId": {
+            "description": "NoteID identifies the note to change.",
+            "type": "string"
+          },
+          "pinned": {
+            "description": "Pinned replaces the pinned state when present.",
+            "type": "boolean"
+          },
+          "title": {
+            "description": "Title replaces the title when present; empty clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_note_step",
+      "kind": "mutation",
+      "operationId": "deleteNote",
+      "inputType": "DeleteNoteInput",
+      "description": "Delete a note activity by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteNoteInput identifies a note to remove.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID identifies the note to remove.",
             "type": "string"
           }
         },
@@ -674,6 +1605,187 @@
       }
     },
     {
+      "name": "new_create_task_step",
+      "kind": "mutation",
+      "operationId": "createTask",
+      "inputType": "CreateTaskInput",
+      "description": "Create a lead task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTaskInput supplies fields for a new lead task.",
+        "properties": {
+          "assignedTo": {
+            "description": "AssignedTo optionally identifies a Close user; blank uses the connection user.",
+            "type": "string"
+          },
+          "date": {
+            "description": "Date optionally sets an ISO 8601 due date as YYYY-MM-DD; blank uses Close's default.",
+            "type": "string"
+          },
+          "leadId": {
+            "description": "LeadID identifies the existing lead.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is a nonempty task description.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_task_step",
+      "kind": "mutation",
+      "operationId": "updateTask",
+      "inputType": "UpdateTaskInput",
+      "description": "Replace selected task fields, including completion.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTaskInput replaces selected task fields.",
+        "properties": {
+          "assignedTo": {
+            "description": "AssignedTo replaces the assignee with a Close user ID when present.",
+            "type": "string"
+          },
+          "date": {
+            "description": "Date replaces the due date when present as YYYY-MM-DD.",
+            "type": "string"
+          },
+          "isComplete": {
+            "description": "IsComplete replaces the completion state when present.",
+            "type": "boolean"
+          },
+          "taskId": {
+            "description": "TaskID identifies the task to change.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text replaces the task description when present.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_task_step",
+      "kind": "mutation",
+      "operationId": "deleteTask",
+      "inputType": "DeleteTaskInput",
+      "description": "Delete a task by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTaskInput identifies one task to remove.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID identifies the task to remove.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_opportunities_step",
       "kind": "query",
       "operationId": "listOpportunities",
@@ -785,6 +1897,289 @@
       }
     },
     {
+      "name": "new_create_opportunity_step",
+      "kind": "mutation",
+      "operationId": "createOpportunity",
+      "inputType": "CreateOpportunityInput",
+      "description": "Create an opportunity on an existing lead.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateOpportunityInput supplies fields for a new opportunity.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies an existing lead.",
+            "type": "string"
+          },
+          "statusId": {
+            "description": "StatusID optionally selects an opportunity stage; blank uses Close's first status.",
+            "type": "string"
+          },
+          "valueCents": {
+            "description": "ValueCents is optional monetary value in cents; a present zero sets a zero-value deal.",
+            "type": "integer"
+          },
+          "valuePeriod": {
+            "description": "ValuePeriod is one_time, monthly, or annual; blank uses one_time.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_opportunity_step",
+      "kind": "mutation",
+      "operationId": "updateOpportunity",
+      "inputType": "UpdateOpportunityInput",
+      "description": "Replace selected opportunity fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOpportunityInput replaces selected fields of one opportunity.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID identifies the opportunity to change.",
+            "type": "string"
+          },
+          "statusId": {
+            "description": "StatusID replaces the opportunity stage when present.",
+            "type": "string"
+          },
+          "valueCents": {
+            "description": "ValueCents replaces the monetary value when present, including zero.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_opportunity_step",
+      "kind": "mutation",
+      "operationId": "deleteOpportunity",
+      "inputType": "DeleteOpportunityInput",
+      "description": "Delete an opportunity by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteOpportunityInput identifies one opportunity to remove.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID identifies the opportunity to remove.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_lead_step",
+      "kind": "mutation",
+      "operationId": "createLead",
+      "inputType": "CreateLeadInput",
+      "description": "Create a lead with a name and optional description.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateLeadInput supplies the fields for a new Close lead.",
+        "properties": {
+          "description": {
+            "description": "Description is optional free text.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the lead's nonempty display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_contact_step",
+      "kind": "mutation",
+      "operationId": "createContact",
+      "inputType": "CreateContactInput",
+      "description": "Create a contact under an existing lead.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactInput supplies a name and existing parent lead for a new contact.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the existing parent lead.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the contact's nonempty display name.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is an optional job title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_leads_step",
       "kind": "query",
       "operationId": "listLeads",
@@ -831,6 +2226,117 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_lead_step",
+      "kind": "mutation",
+      "operationId": "updateLead",
+      "inputType": "UpdateLeadInput",
+      "description": "Replace selected lead name or description fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateLeadInput replaces selected fields on one lead; omitted pointers preserve existing values.",
+        "properties": {
+          "description": {
+            "description": "Description replaces the lead's description when present; empty clears it.",
+            "type": "string"
+          },
+          "leadId": {
+            "description": "LeadID identifies the Close lead to change.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the lead's name when present.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_lead_step",
+      "kind": "mutation",
+      "operationId": "deleteLead",
+      "inputType": "DeleteLeadInput",
+      "description": "Delete a lead and its child records.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteLeadInput identifies one lead to remove.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the Close lead and its child records.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
         "type": "object"
       }
     },
@@ -933,6 +2439,117 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetContactInput identifies one Close contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the Close cont_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_contact_step",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Replace selected contact name or title fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput replaces selected contact fields.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID identifies the contact to change.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the contact name when present.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title replaces the contact title when present; empty clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_step",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Delete one contact from its lead.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput identifies one contact to remove.",
         "properties": {
           "contactId": {
             "description": "ContactID is the Close cont_ identifier.",

@@ -12,7 +12,7 @@ spec:
   languages:
     python:
       version: v0.2.0
-      operations: [listLeads, getLead, listContacts, getContact, listOpportunities, getOpportunity, listTasks, getTask, listNotes, getNote, listCalls, getCall, listEmails, getEmail, listSMS, getSMS, listMeetings, getMeeting]
+      operations: [listLeads, getLead, listContacts, getContact, listOpportunities, getOpportunity, listTasks, getTask, listNotes, getNote, listCalls, getCall, listEmails, getEmail, listSMS, getSMS, listMeetings, getMeeting, deleteLead, updateLead, deleteContact, updateContact, deleteOpportunity, updateOpportunity, deleteTask, updateTask, deleteNote, updateNote, deleteCall, updateCall, deleteEmail, updateEmailDraft, deleteSMS, updateSMSDraft, deleteMeeting, updateMeeting, sendEmailDraft, sendSMSDraft, createSMS, createEmail, logCall, createNote, createTask, createOpportunity, createLead, createContact]
       triggers: []
     typescript:
       version: v0.2.0

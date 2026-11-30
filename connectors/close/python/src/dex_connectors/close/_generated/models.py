@@ -543,3 +543,468 @@ class GetMeetingInput:
 
 
 setattr(GetMeetingInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeleteLeadInput identifies one lead to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteLeadInput:
+    # LeadID identifies the Close lead and its child records.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+
+
+setattr(DeleteLeadInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeletedLead confirms that a lead is absent after deletion.
+@dataclass(frozen=True, slots=True)
+class DeletedLead:
+    # LeadID identifies the absent lead.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+
+
+setattr(DeletedLead, '__module__', 'dex_connectors.close.models')
+
+
+# UpdateLeadInput replaces selected fields on one lead; omitted pointers preserve existing values.
+@dataclass(frozen=True, slots=True)
+class UpdateLeadInput:
+    # LeadID identifies the Close lead to change.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+    # Name replaces the lead's name when present.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Description replaces the lead's description when present; empty clears it.
+    description: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateLeadInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeleteContactInput identifies one contact to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteContactInput:
+    # ContactID is the Close cont_ identifier.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+
+
+setattr(DeleteContactInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeletedContact confirms that a contact is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedContact:
+    # ContactID identifies the absent contact.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+
+
+setattr(DeletedContact, '__module__', 'dex_connectors.close.models')
+
+
+# UpdateContactInput replaces selected contact fields.
+@dataclass(frozen=True, slots=True)
+class UpdateContactInput:
+    # ContactID identifies the contact to change.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Name replaces the contact name when present.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Title replaces the contact title when present; empty clears it.
+    title: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateContactInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeleteOpportunityInput identifies one opportunity to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteOpportunityInput:
+    # OpportunityID identifies the opportunity to remove.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+
+
+setattr(DeleteOpportunityInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeletedOpportunity confirms that an opportunity is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedOpportunity:
+    # OpportunityID identifies the absent opportunity.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+
+
+setattr(DeletedOpportunity, '__module__', 'dex_connectors.close.models')
+
+
+# UpdateOpportunityInput replaces selected fields of one opportunity.
+@dataclass(frozen=True, slots=True)
+class UpdateOpportunityInput:
+    # OpportunityID identifies the opportunity to change.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # ValueCents replaces the monetary value when present, including zero.
+    value_cents: int | None = _dataclass_field(default=None, metadata={'dex_json_name': 'valueCents', 'dex_json_omit_default': True})
+    # StatusID replaces the opportunity stage when present.
+    status_id: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'statusId', 'dex_json_omit_default': True})
+
+
+setattr(UpdateOpportunityInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeleteTaskInput identifies one task to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteTaskInput:
+    # TaskID identifies the task to remove.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+
+
+setattr(DeleteTaskInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeletedTask confirms that a task is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedTask:
+    # TaskID identifies the absent task.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+
+
+setattr(DeletedTask, '__module__', 'dex_connectors.close.models')
+
+
+# UpdateTaskInput replaces selected task fields.
+@dataclass(frozen=True, slots=True)
+class UpdateTaskInput:
+    # TaskID identifies the task to change.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+    # Text replaces the task description when present.
+    text: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # IsComplete replaces the completion state when present.
+    is_complete: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isComplete', 'dex_json_omit_default': True})
+    # Date replaces the due date when present as YYYY-MM-DD.
+    date: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # AssignedTo replaces the assignee with a Close user ID when present.
+    assigned_to: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'assignedTo', 'dex_json_omit_default': True})
+
+
+setattr(UpdateTaskInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeleteNoteInput identifies a note to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteNoteInput:
+    # NoteID identifies the note to remove.
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+
+
+setattr(DeleteNoteInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeletedNote confirms that a note is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedNote:
+    # NoteID identifies the absent note.
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+
+
+setattr(DeletedNote, '__module__', 'dex_connectors.close.models')
+
+
+# UpdateNoteInput replaces selected note fields.
+@dataclass(frozen=True, slots=True)
+class UpdateNoteInput:
+    # NoteID identifies the note to change.
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+    # Note replaces the plaintext body when present.
+    note: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Title replaces the title when present; empty clears it.
+    title: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Pinned replaces the pinned state when present.
+    pinned: bool | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateNoteInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeleteCallInput identifies a call activity to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteCallInput:
+    # CallID identifies the call activity to remove.
+    call_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'callId'})
+
+
+setattr(DeleteCallInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeletedCall confirms that a call activity is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedCall:
+    # CallID identifies the absent call.
+    call_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'callId'})
+
+
+setattr(DeletedCall, '__module__', 'dex_connectors.close.models')
+
+
+# UpdateCallInput replaces selected call fields.
+@dataclass(frozen=True, slots=True)
+class UpdateCallInput:
+    # CallID identifies the call activity to change.
+    call_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'callId'})
+    # Note replaces the plaintext note when present.
+    note: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # OutcomeID replaces the Close call outcome when present.
+    outcome_id: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'outcomeId', 'dex_json_omit_default': True})
+
+
+setattr(UpdateCallInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeleteEmailInput identifies an email activity to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteEmailInput:
+    # EmailID identifies the activity.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+
+
+setattr(DeleteEmailInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeletedEmail confirms that an email activity is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedEmail:
+    # EmailID identifies the absent email.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+
+
+setattr(DeletedEmail, '__module__', 'dex_connectors.close.models')
+
+
+# UpdateEmailDraftInput replaces content on an existing draft without sending it.
+@dataclass(frozen=True, slots=True)
+class UpdateEmailDraftInput:
+    # EmailID identifies the draft.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+    # Subject replaces the subject when present.
+    subject: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # BodyText replaces the plaintext content when present.
+    body_text: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'bodyText', 'dex_json_omit_default': True})
+
+
+setattr(UpdateEmailDraftInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeleteSMSInput identifies an SMS activity to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteSMSInput:
+    # SMSID identifies the activity.
+    sms_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'smsId'})
+
+
+setattr(DeleteSMSInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeletedSMS confirms that an SMS activity is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedSMS:
+    # SMSID identifies the absent SMS.
+    sms_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'smsId'})
+
+
+setattr(DeletedSMS, '__module__', 'dex_connectors.close.models')
+
+
+# UpdateSMSDraftInput replaces text on an existing draft without sending it.
+@dataclass(frozen=True, slots=True)
+class UpdateSMSDraftInput:
+    # SMSID identifies the draft.
+    sms_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'smsId'})
+    # Text replaces the message content.
+    text: str = ''
+
+
+setattr(UpdateSMSDraftInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeleteMeetingInput identifies a meeting activity to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteMeetingInput:
+    # MeetingID identifies the activity.
+    meeting_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'meetingId'})
+
+
+setattr(DeleteMeetingInput, '__module__', 'dex_connectors.close.models')
+
+
+# DeletedMeeting confirms that a meeting activity is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedMeeting:
+    # MeetingID identifies the absent meeting.
+    meeting_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'meetingId'})
+
+
+setattr(DeletedMeeting, '__module__', 'dex_connectors.close.models')
+
+
+# UpdateMeetingInput replaces selected fields on a meeting activity.
+@dataclass(frozen=True, slots=True)
+class UpdateMeetingInput:
+    # MeetingID identifies the activity.
+    meeting_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'meetingId'})
+    # UserNoteHTML replaces the rich text note when present; empty clears it.
+    user_note_html: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'userNoteHTML', 'dex_json_omit_default': True})
+    # OutcomeID replaces the Close meeting outcome when present.
+    outcome_id: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'outcomeId', 'dex_json_omit_default': True})
+
+
+setattr(UpdateMeetingInput, '__module__', 'dex_connectors.close.models')
+
+
+# SendEmailDraftInput identifies an existing email draft to send.
+@dataclass(frozen=True, slots=True)
+class SendEmailDraftInput:
+    # EmailID is the Close acti_ identifier of a draft email.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+
+
+setattr(SendEmailDraftInput, '__module__', 'dex_connectors.close.models')
+
+
+# SendSMSDraftInput identifies an existing SMS draft to send.
+@dataclass(frozen=True, slots=True)
+class SendSMSDraftInput:
+    # SMSID is the Close acti_ identifier of a draft SMS.
+    sms_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'smsId'})
+
+
+setattr(SendSMSDraftInput, '__module__', 'dex_connectors.close.models')
+
+
+# CreateSMSInput creates a draft or sends an outbound SMS from Close.
+@dataclass(frozen=True, slots=True)
+class CreateSMSInput:
+    # LeadID identifies the parent lead.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+    # Status is draft or outbox; outbox sends the SMS.
+    status: str = ''
+    # LocalPhone is a Close internal E.164 sender number.
+    local_phone: str = _dataclass_field(default='', metadata={'dex_json_name': 'localPhone'})
+    # RemotePhone is the recipient E.164 number.
+    remote_phone: str = _dataclass_field(default='', metadata={'dex_json_name': 'remotePhone'})
+    # Text is nonempty SMS content.
+    text: str = ''
+
+
+setattr(CreateSMSInput, '__module__', 'dex_connectors.close.models')
+
+
+# CreateEmailInput creates a draft or sends an email from Close.
+@dataclass(frozen=True, slots=True)
+class CreateEmailInput:
+    # LeadID identifies the parent lead.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+    # Status is draft or outbox; outbox sends the email.
+    status: str = ''
+    # Sender is required for outbox and must be an email address.
+    sender: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # To contains one or more recipient email addresses.
+    to: tuple[str, ...] = ()
+    # Subject is the nonempty subject, at most 1000 characters.
+    subject: str = ''
+    # BodyText is nonempty plaintext content, at most 1048576 characters.
+    body_text: str = _dataclass_field(default='', metadata={'dex_json_name': 'bodyText'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'to', _replace_nil_slices(self.to, 1))
+
+
+CreateEmailInput.__annotations__['to'] = tuple[str, ...] | None
+CreateEmailInput.__dataclass_fields__['to'].type = tuple[str, ...] | None
+setattr(CreateEmailInput, '__module__', 'dex_connectors.close.models')
+
+
+# LogCallInput supplies an external call to record on a lead.
+@dataclass(frozen=True, slots=True)
+class LogCallInput:
+    # LeadID identifies the existing lead.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+    # Direction is inbound or outbound.
+    direction: str = ''
+    # DurationSeconds is the duration in seconds, from zero through 604800.
+    duration_seconds: int = _dataclass_field(default=0, metadata={'dex_json_name': 'durationSeconds'})
+    # Phone is an optional E.164 number, such as +16505551234.
+    phone: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Note is optional plaintext context for the logged call.
+    note: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(LogCallInput, '__module__', 'dex_connectors.close.models')
+
+
+# CreateNoteInput supplies a plaintext note on an existing lead.
+@dataclass(frozen=True, slots=True)
+class CreateNoteInput:
+    # LeadID identifies the parent lead.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+    # Note is the nonempty plaintext body.
+    note: str = ''
+    # Title is an optional display title.
+    title: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Pinned creates a pinned note when true.
+    pinned: bool = _dataclass_field(default=False, metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateNoteInput, '__module__', 'dex_connectors.close.models')
+
+
+# CreateTaskInput supplies fields for a new lead task.
+@dataclass(frozen=True, slots=True)
+class CreateTaskInput:
+    # LeadID identifies the existing lead.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+    # Text is a nonempty task description.
+    text: str = ''
+    # AssignedTo optionally identifies a Close user; blank uses the connection user.
+    assigned_to: str = _dataclass_field(default='', metadata={'dex_json_name': 'assignedTo', 'dex_json_omit_default': True})
+    # Date optionally sets an ISO 8601 due date as YYYY-MM-DD; blank uses Close's default.
+    date: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateTaskInput, '__module__', 'dex_connectors.close.models')
+
+
+# CreateOpportunityInput supplies fields for a new opportunity.
+@dataclass(frozen=True, slots=True)
+class CreateOpportunityInput:
+    # LeadID identifies an existing lead.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+    # ValueCents is optional monetary value in cents; a present zero sets a zero-value deal.
+    value_cents: int | None = _dataclass_field(default=None, metadata={'dex_json_name': 'valueCents', 'dex_json_omit_default': True})
+    # StatusID optionally selects an opportunity stage; blank uses Close's first status.
+    status_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'statusId', 'dex_json_omit_default': True})
+    # ValuePeriod is one_time, monthly, or annual; blank uses one_time.
+    value_period: str = _dataclass_field(default='', metadata={'dex_json_name': 'valuePeriod', 'dex_json_omit_default': True})
+
+
+setattr(CreateOpportunityInput, '__module__', 'dex_connectors.close.models')
+
+
+# CreateLeadInput supplies the fields for a new Close lead.
+@dataclass(frozen=True, slots=True)
+class CreateLeadInput:
+    # Name is the lead's nonempty display name.
+    name: str = ''
+    # Description is optional free text.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateLeadInput, '__module__', 'dex_connectors.close.models')
+
+
+# CreateContactInput supplies a name and existing parent lead for a new contact.
+@dataclass(frozen=True, slots=True)
+class CreateContactInput:
+    # LeadID identifies the existing parent lead.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+    # Name is the contact's nonempty display name.
+    name: str = ''
+    # Title is an optional job title.
+    title: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateContactInput, '__module__', 'dex_connectors.close.models')

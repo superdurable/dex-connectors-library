@@ -35,6 +35,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, close.Credentials(sdk.SecretString("test-secret-key"))),
         client,
     ),
+    with_context=True,
 )
 
 

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Close provider reads and Go-compatible branch classification."""
+"""Close provider client and operation bindings."""
 
 import base64
 import json
@@ -17,6 +17,7 @@ from dex_connectors.sdk import (
     CredentialProvider,
     Failure,
     FailureKind,
+    Mutation,
     Query,
     QueryAttempt,
     QueryDefinition,
@@ -40,7 +41,7 @@ from dex_connectors.sdk.retry_policy import (
     default_connector_step_execute_retry_policy as default_connector_step_execute_retry_policy,
 )
 
-from . import _records
+from . import _creation_fields, _records, _replacement_fields, _writes
 from ._generated import definitions
 from ._generated.config import (
     Config as Config,
@@ -81,11 +82,37 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     PROVIDER_REJECTED as PROVIDER_REJECTED,
 )
+from ._limited_writes import LimitedWrite
 from .models import (
     CallActivity,
     CallPage,
     Contact,
     ContactPage,
+    CreateContactInput,
+    CreateEmailInput,
+    CreateLeadInput,
+    CreateNoteInput,
+    CreateOpportunityInput,
+    CreateSMSInput,
+    CreateTaskInput,
+    DeleteCallInput,
+    DeleteContactInput,
+    DeletedCall,
+    DeletedContact,
+    DeletedEmail,
+    DeletedLead,
+    DeletedMeeting,
+    DeletedNote,
+    DeletedOpportunity,
+    DeletedSMS,
+    DeletedTask,
+    DeleteEmailInput,
+    DeleteLeadInput,
+    DeleteMeetingInput,
+    DeleteNoteInput,
+    DeleteOpportunityInput,
+    DeleteSMSInput,
+    DeleteTaskInput,
     EmailActivity,
     EmailPage,
     GetCallInput,
@@ -108,16 +135,28 @@ from .models import (
     ListOpportunitiesInput,
     ListSMSInput,
     ListTasksInput,
+    LogCallInput,
     MeetingActivity,
     MeetingPage,
     Note,
     NotePage,
     Opportunity,
     OpportunityPage,
+    SendEmailDraftInput,
+    SendSMSDraftInput,
     SMSActivity,
     SMSPage,
     Task,
     TaskPage,
+    UpdateCallInput,
+    UpdateContactInput,
+    UpdateEmailDraftInput,
+    UpdateLeadInput,
+    UpdateMeetingInput,
+    UpdateNoteInput,
+    UpdateOpportunityInput,
+    UpdateSMSDraftInput,
+    UpdateTaskInput,
 )
 
 _DEFAULT_BASE_URL = "https://api.close.com/api/v1"
@@ -377,9 +416,433 @@ class Client:
             NOT_FOUND,
         )
 
+    def delete_lead(self) -> Mutation[DeleteLeadInput, DeletedLead]:
+        """Bind the deleteLead Mutation with its manifest retry policy."""
+        return _writes.deletion(
+            self,
+            definitions.DELETE_LEAD_DEFINITION,
+            DeleteLeadInput,
+            DeletedLead,
+            lambda input: input.lead_id,
+            "/lead/",
+            "lead_",
+            "leadId must be a Close lead ID",
+            DeletedLead,
+        )
+
+    def update_lead(self) -> Mutation[UpdateLeadInput, Lead]:
+        """Bind the updateLead Mutation with its manifest retry policy."""
+        return _writes.update(
+            self,
+            definitions.UPDATE_LEAD_DEFINITION,
+            UpdateLeadInput,
+            Lead,
+            lambda input: input.lead_id,
+            "/lead/",
+            "lead_",
+            "leadId and at least one valid replacement field are required",
+            _replacement_fields.lead,
+            _decode_complete_lead,
+        )
+
+    def delete_contact(self) -> Mutation[DeleteContactInput, DeletedContact]:
+        """Bind the deleteContact Mutation with its manifest retry policy."""
+        return _writes.deletion(
+            self,
+            definitions.DELETE_CONTACT_DEFINITION,
+            DeleteContactInput,
+            DeletedContact,
+            lambda input: input.contact_id,
+            "/contact/",
+            "cont_",
+            "contactId must be a Close contact ID",
+            DeletedContact,
+        )
+
+    def update_contact(self) -> Mutation[UpdateContactInput, Contact]:
+        """Bind the updateContact Mutation with its manifest retry policy."""
+        return _writes.update(
+            self,
+            definitions.UPDATE_CONTACT_DEFINITION,
+            UpdateContactInput,
+            Contact,
+            lambda input: input.contact_id,
+            "/contact/",
+            "cont_",
+            "contactId and at least one valid replacement field are required",
+            _replacement_fields.contact,
+            _records.decode_contact,
+        )
+
+    def delete_opportunity(self) -> Mutation[DeleteOpportunityInput, DeletedOpportunity]:
+        """Bind the deleteOpportunity Mutation with its manifest retry policy."""
+        return _writes.deletion(
+            self,
+            definitions.DELETE_OPPORTUNITY_DEFINITION,
+            DeleteOpportunityInput,
+            DeletedOpportunity,
+            lambda input: input.opportunity_id,
+            "/opportunity/",
+            "oppo_",
+            "opportunityId is invalid",
+            DeletedOpportunity,
+        )
+
+    def update_opportunity(self) -> Mutation[UpdateOpportunityInput, Opportunity]:
+        """Bind the updateOpportunity Mutation with its manifest retry policy."""
+        return _writes.update(
+            self,
+            definitions.UPDATE_OPPORTUNITY_DEFINITION,
+            UpdateOpportunityInput,
+            Opportunity,
+            lambda input: input.opportunity_id,
+            "/opportunity/",
+            "oppo_",
+            "opportunityId and at least one valid field are required",
+            _replacement_fields.opportunity,
+            _records.decode_opportunity,
+        )
+
+    def delete_task(self) -> Mutation[DeleteTaskInput, DeletedTask]:
+        """Bind the deleteTask Mutation with its manifest retry policy."""
+        return _writes.deletion(
+            self,
+            definitions.DELETE_TASK_DEFINITION,
+            DeleteTaskInput,
+            DeletedTask,
+            lambda input: input.task_id,
+            "/task/",
+            "task_",
+            "taskId is invalid",
+            DeletedTask,
+        )
+
+    def update_task(self) -> Mutation[UpdateTaskInput, Task]:
+        """Bind the updateTask Mutation with its manifest retry policy."""
+        return _writes.update(
+            self,
+            definitions.UPDATE_TASK_DEFINITION,
+            UpdateTaskInput,
+            Task,
+            lambda input: input.task_id,
+            "/task/",
+            "task_",
+            "taskId and at least one valid field are required",
+            _replacement_fields.task,
+            _records.decode_task,
+        )
+
+    def delete_note(self) -> Mutation[DeleteNoteInput, DeletedNote]:
+        """Bind the deleteNote Mutation with its manifest retry policy."""
+        return _writes.deletion(
+            self,
+            definitions.DELETE_NOTE_DEFINITION,
+            DeleteNoteInput,
+            DeletedNote,
+            lambda input: input.note_id,
+            "/activity/note/",
+            "acti_",
+            "noteId is invalid",
+            DeletedNote,
+        )
+
+    def update_note(self) -> Mutation[UpdateNoteInput, Note]:
+        """Bind the updateNote Mutation with its manifest retry policy."""
+        return _writes.update(
+            self,
+            definitions.UPDATE_NOTE_DEFINITION,
+            UpdateNoteInput,
+            Note,
+            lambda input: input.note_id,
+            "/activity/note/",
+            "acti_",
+            "noteId and at least one valid field are required",
+            _replacement_fields.note,
+            _records.decode_note,
+        )
+
+    def delete_call(self) -> Mutation[DeleteCallInput, DeletedCall]:
+        """Bind the deleteCall Mutation with its manifest retry policy."""
+        return _writes.deletion(
+            self,
+            definitions.DELETE_CALL_DEFINITION,
+            DeleteCallInput,
+            DeletedCall,
+            lambda input: input.call_id,
+            "/activity/call/",
+            "acti_",
+            "callId is invalid",
+            DeletedCall,
+        )
+
+    def update_call(self) -> Mutation[UpdateCallInput, CallActivity]:
+        """Bind the updateCall Mutation with its manifest retry policy."""
+        return _writes.update(
+            self,
+            definitions.UPDATE_CALL_DEFINITION,
+            UpdateCallInput,
+            CallActivity,
+            lambda input: input.call_id,
+            "/activity/call/",
+            "acti_",
+            "callId and at least one valid field are required",
+            _replacement_fields.call,
+            _records.decode_call,
+        )
+
+    def delete_email(self) -> Mutation[DeleteEmailInput, DeletedEmail]:
+        """Bind the deleteEmail Mutation with its manifest retry policy."""
+        return _writes.deletion(
+            self,
+            definitions.DELETE_EMAIL_DEFINITION,
+            DeleteEmailInput,
+            DeletedEmail,
+            lambda input: input.email_id,
+            "/activity/email/",
+            "acti_",
+            "emailId is invalid",
+            DeletedEmail,
+        )
+
+    def update_email_draft(self) -> Mutation[UpdateEmailDraftInput, EmailActivity]:
+        """Bind the updateEmailDraft Mutation with its manifest retry policy."""
+        return _writes.update(
+            self,
+            definitions.UPDATE_EMAIL_DRAFT_DEFINITION,
+            UpdateEmailDraftInput,
+            EmailActivity,
+            lambda input: input.email_id,
+            "/activity/email/",
+            "acti_",
+            "emailId and at least one valid content field are required",
+            _replacement_fields.email,
+            _records.decode_email,
+        )
+
+    def delete_sms(self) -> Mutation[DeleteSMSInput, DeletedSMS]:
+        """Bind the deleteSMS Mutation with its manifest retry policy."""
+        return _writes.deletion(
+            self,
+            definitions.DELETE_SMS_DEFINITION,
+            DeleteSMSInput,
+            DeletedSMS,
+            lambda input: input.sms_id,
+            "/activity/sms/",
+            "acti_",
+            "smsId is invalid",
+            DeletedSMS,
+        )
+
+    def update_sms_draft(self) -> Mutation[UpdateSMSDraftInput, SMSActivity]:
+        """Bind the updateSMSDraft Mutation with its manifest retry policy."""
+        return _writes.update(
+            self,
+            definitions.UPDATE_SMS_DRAFT_DEFINITION,
+            UpdateSMSDraftInput,
+            SMSActivity,
+            lambda input: input.sms_id,
+            "/activity/sms/",
+            "acti_",
+            "smsId or text is invalid",
+            _replacement_fields.sms,
+            _records.decode_sms,
+        )
+
+    def delete_meeting(self) -> Mutation[DeleteMeetingInput, DeletedMeeting]:
+        """Bind the deleteMeeting Mutation with its manifest retry policy."""
+        return _writes.deletion(
+            self,
+            definitions.DELETE_MEETING_DEFINITION,
+            DeleteMeetingInput,
+            DeletedMeeting,
+            lambda input: input.meeting_id,
+            "/activity/meeting/",
+            "acti_",
+            "meetingId is invalid",
+            DeletedMeeting,
+        )
+
+    def update_meeting(self) -> Mutation[UpdateMeetingInput, MeetingActivity]:
+        """Bind the updateMeeting Mutation with its manifest retry policy."""
+        return _writes.update(
+            self,
+            definitions.UPDATE_MEETING_DEFINITION,
+            UpdateMeetingInput,
+            MeetingActivity,
+            lambda input: input.meeting_id,
+            "/activity/meeting/",
+            "acti_",
+            "meetingId and at least one valid field are required",
+            _replacement_fields.meeting,
+            _records.decode_meeting,
+        )
+
+    def create_lead(self) -> Mutation[CreateLeadInput, Lead]:
+        """Bind createLead with bounded sends and read-back on recovery."""
+        return LimitedWrite(
+            self,
+            definitions.CREATE_LEAD_DEFINITION,
+            CreateLeadInput,
+            Lead,
+            "/lead/",
+            "lead_",
+            "name or description is invalid",
+            "created",
+            _creation_fields.lead,
+            _decode_complete_lead,
+        )
+
+    def create_contact(self) -> Mutation[CreateContactInput, Contact]:
+        """Bind createContact with bounded sends and read-back on recovery."""
+        return LimitedWrite(
+            self,
+            definitions.CREATE_CONTACT_DEFINITION,
+            CreateContactInput,
+            Contact,
+            "/contact/",
+            "cont_",
+            "leadId, name, or title is invalid",
+            "created",
+            _creation_fields.contact,
+            _records.decode_contact,
+        )
+
+    def create_opportunity(self) -> Mutation[CreateOpportunityInput, Opportunity]:
+        """Bind createOpportunity with bounded sends and read-back on recovery."""
+        return LimitedWrite(
+            self,
+            definitions.CREATE_OPPORTUNITY_DEFINITION,
+            CreateOpportunityInput,
+            Opportunity,
+            "/opportunity/",
+            "oppo_",
+            "leadId, valueCents, statusId, or valuePeriod is invalid",
+            "created",
+            _creation_fields.opportunity,
+            _records.decode_opportunity,
+        )
+
+    def create_task(self) -> Mutation[CreateTaskInput, Task]:
+        """Bind createTask with bounded sends and read-back on recovery."""
+        return LimitedWrite(
+            self,
+            definitions.CREATE_TASK_DEFINITION,
+            CreateTaskInput,
+            Task,
+            "/task/",
+            "task_",
+            "leadId, text, assignedTo, or date is invalid",
+            "created",
+            _creation_fields.task,
+            _records.decode_task,
+        )
+
+    def create_note(self) -> Mutation[CreateNoteInput, Note]:
+        """Bind createNote with bounded sends and read-back on recovery."""
+        return LimitedWrite(
+            self,
+            definitions.CREATE_NOTE_DEFINITION,
+            CreateNoteInput,
+            Note,
+            "/activity/note/",
+            "acti_",
+            "leadId, note, or title is invalid",
+            "created",
+            _creation_fields.note,
+            _records.decode_note,
+        )
+
+    def log_call(self) -> Mutation[LogCallInput, CallActivity]:
+        """Bind logCall with bounded sends and read-back on recovery."""
+        return LimitedWrite(
+            self,
+            definitions.LOG_CALL_DEFINITION,
+            LogCallInput,
+            CallActivity,
+            "/activity/call/",
+            "acti_",
+            "leadId, direction, durationSeconds, phone, or note is invalid",
+            "logged",
+            _creation_fields.call,
+            _records.decode_call,
+        )
+
+    def create_email(self) -> Mutation[CreateEmailInput, EmailActivity]:
+        """Bind createEmail with bounded sends and read-back on recovery."""
+        return LimitedWrite(
+            self,
+            definitions.CREATE_EMAIL_DEFINITION,
+            CreateEmailInput,
+            EmailActivity,
+            "/activity/email/",
+            "acti_",
+            "leadId, status, sender, recipients, subject, or bodyText is invalid",
+            "created",
+            _creation_fields.email,
+            _records.decode_email,
+        )
+
+    def send_email_draft(self) -> Mutation[SendEmailDraftInput, EmailActivity]:
+        """Bind sendEmailDraft with bounded sends and read-back on recovery."""
+        return LimitedWrite(
+            self,
+            definitions.SEND_EMAIL_DRAFT_DEFINITION,
+            SendEmailDraftInput,
+            EmailActivity,
+            "/activity/email/",
+            "acti_",
+            "emailId is invalid",
+            "sent",
+            lambda input: {"status": "outbox"},
+            _records.decode_email,
+            lambda input: input.email_id,
+            lambda value: value.status in ("outbox", "sent"),
+        )
+
+    def create_sms(self) -> Mutation[CreateSMSInput, SMSActivity]:
+        """Bind createSMS with bounded sends and read-back on recovery."""
+        return LimitedWrite(
+            self,
+            definitions.CREATE_SMS_DEFINITION,
+            CreateSMSInput,
+            SMSActivity,
+            "/activity/sms/",
+            "acti_",
+            "leadId, status, phone numbers, or text is invalid",
+            "created",
+            _creation_fields.sms,
+            _records.decode_sms,
+        )
+
+    def send_sms_draft(self) -> Mutation[SendSMSDraftInput, SMSActivity]:
+        """Bind sendSMSDraft with bounded sends and read-back on recovery."""
+        return LimitedWrite(
+            self,
+            definitions.SEND_SMS_DRAFT_DEFINITION,
+            SendSMSDraftInput,
+            SMSActivity,
+            "/activity/sms/",
+            "acti_",
+            "smsId is invalid",
+            "sent",
+            lambda input: {"status": "outbox"},
+            _records.decode_sms,
+            lambda input: input.sms_id,
+            lambda value: value.status in ("outbox", "sent"),
+        )
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
+
+    @staticmethod
+    def _basic_headers(key: str) -> dict[str, str]:
+        if not key or not is_header_safe_credential(key):
+            raise ValueError("connection credentials are invalid")
+        return {
+            "Accept": "application/json",
+            "Authorization": "Basic " + base64.b64encode((key + ":").encode()).decode(),
+        }
 
     async def invoke_get(
         self,
@@ -398,15 +861,12 @@ class Client:
             return _failed(
                 operation, DEFECT, empty, FailureKind.AUTHENTICATION, "connection credentials are unavailable"
             )
-        key = credentials.api_key.reveal()
-        if not key or not is_header_safe_credential(key):
+        try:
+            headers = self._basic_headers(credentials.api_key.reveal())
+        except ValueError:
             return _failed(
                 operation, DEFECT, empty, FailureKind.AUTHENTICATION, "connection credentials are invalid"
             )
-        headers = {
-            "Accept": "application/json",
-            "Authorization": "Basic " + base64.b64encode((key + ":").encode()).decode(),
-        }
         try:
             request = self.http_client.build_request("GET", self.base_url + path, headers=headers)
         except (httpx.HTTPError, ValueError):

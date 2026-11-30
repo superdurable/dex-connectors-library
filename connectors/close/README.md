@@ -11,7 +11,7 @@ Moved from `github.com/superdurable/dex-connectors-library/connectors/close`.
 In Dex Web Connections, create a `close` connection named `close`. Open [Settings > Developer > API Keys](https://app.close.com/settings/api/), create the token, and paste it into the secret `api_key` field. Leave `baseUrl`, `timeout`, and `maxResponseBytes` blank for their displayed defaults.
 
 The Python package is [`dex-connector-close`](python/README.md), imported as
-`dex_connectors.close`. It supports list and detail Queries for leads, contacts, opportunities, tasks, notes, calls, emails, SMS, and meetings.
+`dex_connectors.close`. It implements all 18 Queries and 28 Mutations for leads, contacts, opportunities, tasks, notes, calls, emails, SMS, and meetings.
 
 The TypeScript package is [`@superdurable/connector-close`](typescript/README.md)
 and provides 14 list and detail Queries and nine resource-specific delete Mutations.
@@ -22,50 +22,50 @@ and provides 14 list and detail Queries and nine resource-specific delete Mutati
 | --- | --- |
 | `listLeads` | [Close listLeads](https://developer.close.com/api/resources/leads/list) |
 | `getLead` | [Close getLead](https://developer.close.com/api/resources/leads/get) |
-| `createLead` (Go) | [Close create lead](https://developer.close.com/api/resources/leads/create) |
-| `updateLead` (Go) | [Close update lead](https://developer.close.com/api/resources/leads/update) |
-| `deleteLead` (Go, TypeScript) | [Close delete lead](https://developer.close.com/api/resources/leads/delete) |
+| `createLead` (Go, Python) | [Close create lead](https://developer.close.com/api/resources/leads/create) |
+| `updateLead` (Go, Python) | [Close update lead](https://developer.close.com/api/resources/leads/update) |
+| `deleteLead` (Go, Python, TypeScript) | [Close delete lead](https://developer.close.com/api/resources/leads/delete) |
 | `listContacts` (Go, Python, TypeScript) | [Close list contacts](https://developer.close.com/api/resources/contacts/list) |
 | `getContact` (Go, Python, TypeScript) | [Close get contact](https://developer.close.com/api/resources/contacts/get) |
-| `createContact` (Go) | [Close create contact](https://developer.close.com/api/resources/contacts/create) |
-| `updateContact` (Go) | [Close update contact](https://developer.close.com/api/resources/contacts/update) |
-| `deleteContact` (Go, TypeScript) | [Close delete contact](https://developer.close.com/api/resources/contacts/delete) |
+| `createContact` (Go, Python) | [Close create contact](https://developer.close.com/api/resources/contacts/create) |
+| `updateContact` (Go, Python) | [Close update contact](https://developer.close.com/api/resources/contacts/update) |
+| `deleteContact` (Go, Python, TypeScript) | [Close delete contact](https://developer.close.com/api/resources/contacts/delete) |
 | `listOpportunities` (Go, Python) | [Close list opportunities](https://developer.close.com/api/resources/opportunities/list) |
 | `getOpportunity` (Go, Python) | [Close get opportunity](https://developer.close.com/api/resources/opportunities/get) |
-| `createOpportunity` (Go) | [Close create opportunity](https://developer.close.com/api/resources/opportunities/create) |
-| `updateOpportunity` (Go) | [Close update opportunity](https://developer.close.com/api/resources/opportunities/update) |
-| `deleteOpportunity` (Go, TypeScript) | [Close delete opportunity](https://developer.close.com/api/resources/opportunities/delete) |
+| `createOpportunity` (Go, Python) | [Close create opportunity](https://developer.close.com/api/resources/opportunities/create) |
+| `updateOpportunity` (Go, Python) | [Close update opportunity](https://developer.close.com/api/resources/opportunities/update) |
+| `deleteOpportunity` (Go, Python, TypeScript) | [Close delete opportunity](https://developer.close.com/api/resources/opportunities/delete) |
 | `listTasks` (Go, Python, TypeScript) | [Close list tasks](https://developer.close.com/api/resources/tasks/list) |
 | `getTask` (Go, Python, TypeScript) | [Close get task](https://developer.close.com/api/resources/tasks/get) |
-| `createTask` (Go) | [Close create task](https://developer.close.com/api/resources/tasks/create) |
-| `updateTask` (Go) | [Close update task](https://developer.close.com/api/resources/tasks/update) |
-| `deleteTask` (Go, TypeScript) | [Close delete task](https://developer.close.com/api/resources/tasks/delete) |
+| `createTask` (Go, Python) | [Close create task](https://developer.close.com/api/resources/tasks/create) |
+| `updateTask` (Go, Python) | [Close update task](https://developer.close.com/api/resources/tasks/update) |
+| `deleteTask` (Go, Python, TypeScript) | [Close delete task](https://developer.close.com/api/resources/tasks/delete) |
 | `listNotes` (Go, Python, TypeScript) | [Close list notes](https://developer.close.com/api/resources/activities/notes/list) |
 | `getNote` (Go, Python, TypeScript) | [Close get note](https://developer.close.com/api/resources/activities/notes/get) |
-| `createNote` (Go) | [Close create note](https://developer.close.com/api/resources/activities/notes/create) |
-| `updateNote` (Go) | [Close update note](https://developer.close.com/api/resources/activities/notes/update) |
-| `deleteNote` (Go, TypeScript) | [Close delete note](https://developer.close.com/api/resources/activities/notes/delete) |
+| `createNote` (Go, Python) | [Close create note](https://developer.close.com/api/resources/activities/notes/create) |
+| `updateNote` (Go, Python) | [Close update note](https://developer.close.com/api/resources/activities/notes/update) |
+| `deleteNote` (Go, Python, TypeScript) | [Close delete note](https://developer.close.com/api/resources/activities/notes/delete) |
 | `listCalls` (Go, Python) | [Close list calls](https://developer.close.com/api/resources/activities/calls/list) |
 | `getCall` (Go, Python) | [Close get call](https://developer.close.com/api/resources/activities/calls/get) |
-| `logCall` (Go) | [Close log external call](https://developer.close.com/api/resources/activities/calls/create) |
-| `updateCall` (Go) | [Close update call](https://developer.close.com/api/resources/activities/calls/update) |
-| `deleteCall` (Go, TypeScript) | [Close delete call](https://developer.close.com/api/resources/activities/calls/delete) |
+| `logCall` (Go, Python) | [Close log external call](https://developer.close.com/api/resources/activities/calls/create) |
+| `updateCall` (Go, Python) | [Close update call](https://developer.close.com/api/resources/activities/calls/update) |
+| `deleteCall` (Go, Python, TypeScript) | [Close delete call](https://developer.close.com/api/resources/activities/calls/delete) |
 | `listEmails` (Go, Python, TypeScript) | [Close list emails](https://developer.close.com/api/resources/activities/emails/list) |
 | `getEmail` (Go, Python, TypeScript) | [Close get email](https://developer.close.com/api/resources/activities/emails/get) |
-| `createEmail` (Go) | [Close create or send email](https://developer.close.com/api/resources/activities/emails/create) |
-| `updateEmailDraft` (Go) | [Close update draft email](https://developer.close.com/api/resources/activities/emails/update) |
-| `deleteEmail` (Go, TypeScript) | [Close delete email](https://developer.close.com/api/resources/activities/emails/delete) |
-| `sendEmailDraft` (Go) | [Close update draft email to outbox](https://developer.close.com/api/resources/activities/emails/update) |
+| `createEmail` (Go, Python) | [Close create or send email](https://developer.close.com/api/resources/activities/emails/create) |
+| `updateEmailDraft` (Go, Python) | [Close update draft email](https://developer.close.com/api/resources/activities/emails/update) |
+| `deleteEmail` (Go, Python, TypeScript) | [Close delete email](https://developer.close.com/api/resources/activities/emails/delete) |
+| `sendEmailDraft` (Go, Python) | [Close update draft email to outbox](https://developer.close.com/api/resources/activities/emails/update) |
 | `listSMS` (Go, Python, TypeScript) | [Close list SMS](https://developer.close.com/api/resources/activities/sms/list) |
 | `getSMS` (Go, Python, TypeScript) | [Close get SMS](https://developer.close.com/api/resources/activities/sms/get) |
-| `createSMS` (Go) | [Close create or send SMS](https://developer.close.com/api/resources/activities/sms/create) |
-| `updateSMSDraft` (Go) | [Close update draft SMS](https://developer.close.com/api/resources/activities/sms/update) |
-| `deleteSMS` (Go, TypeScript) | [Close delete SMS](https://developer.close.com/api/resources/activities/sms/delete) |
-| `sendSMSDraft` (Go) | [Close update draft SMS to outbox](https://developer.close.com/api/resources/activities/sms/update) |
+| `createSMS` (Go, Python) | [Close create or send SMS](https://developer.close.com/api/resources/activities/sms/create) |
+| `updateSMSDraft` (Go, Python) | [Close update draft SMS](https://developer.close.com/api/resources/activities/sms/update) |
+| `deleteSMS` (Go, Python, TypeScript) | [Close delete SMS](https://developer.close.com/api/resources/activities/sms/delete) |
+| `sendSMSDraft` (Go, Python) | [Close update draft SMS to outbox](https://developer.close.com/api/resources/activities/sms/update) |
 | `listMeetings` (Go, Python, TypeScript) | [Close list meetings](https://developer.close.com/api/resources/activities/meetings/list) |
 | `getMeeting` (Go, Python, TypeScript) | [Close get meeting](https://developer.close.com/api/resources/activities/meetings/get) |
-| `updateMeeting` (Go) | [Close update meeting](https://developer.close.com/api/resources/activities/meetings/update) |
-| `deleteMeeting` (Go, TypeScript) | [Close delete meeting](https://developer.close.com/api/resources/activities/meetings/delete) |
+| `updateMeeting` (Go, Python) | [Close update meeting](https://developer.close.com/api/resources/activities/meetings/update) |
+| `deleteMeeting` (Go, Python, TypeScript) | [Close delete meeting](https://developer.close.com/api/resources/activities/meetings/delete) |
 
 Close's published meeting API documents list, get, update, and delete operations, with no create endpoint. Meeting creation remains with the provider's calendar sync or UI.
 
