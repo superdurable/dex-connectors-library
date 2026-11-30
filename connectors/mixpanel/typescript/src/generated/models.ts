@@ -151,7 +151,7 @@ export interface TrackEventInput {
   /** DistinctID identifies the associated user and must remain stable across retries. */
   "distinctID": string;
   /** Time is the event's Unix timestamp in seconds and must remain stable across retries. */
-  "time": number;
+  "time": SignedInteger;
   /** Properties contains optional non-secret string properties. */
   "properties"?: { [key: string]: string } | undefined;
 }
@@ -176,7 +176,7 @@ export interface ExportedEvent {
   /** DistinctID identifies the user. */
   "distinctID": string;
   /** Time is the Unix event timestamp in seconds. */
-  "time": number;
+  "time": SignedInteger;
   /** InsertID is the provider's deduplication ID. */
   "insertID": string;
 }
@@ -219,7 +219,7 @@ export interface SavedCohorts {
 export const TrackEventInputSchema = z.strictObject({
   "event": z.string(),
   "distinctID": z.string(),
-  "time": z.number().int(),
+  "time": signedIntegerSchema,
   "properties": z.record(z.string(), z.string()).optional(),
 }) satisfies z.ZodType<TrackEventInput>;
 
@@ -239,7 +239,7 @@ export const ExportEventsInputSchema = z.strictObject({
 export const ExportedEventSchema = z.strictObject({
   "event": z.string(),
   "distinctID": z.string(),
-  "time": z.number().int(),
+  "time": signedIntegerSchema,
   "insertID": z.string(),
 }) satisfies z.ZodType<ExportedEvent>;
 

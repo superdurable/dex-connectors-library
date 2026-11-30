@@ -11,6 +11,7 @@ import dex
 from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.mixpanel import new_project_connection
+from examples.export_events.flow import ExportEventsFlow
 from examples.profile_query.flow import ProfileQueryFlow
 from examples.saved_cohorts.flow import SavedCohortsFlow
 
@@ -25,7 +26,12 @@ async def run_worker() -> None:
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
         registry = dex.Registry(
-            [EventTrackFlow(connection), ProfileQueryFlow(connection), SavedCohortsFlow(connection)],
+            [
+                EventTrackFlow(connection),
+                ExportEventsFlow(connection),
+                ProfileQueryFlow(connection),
+                SavedCohortsFlow(connection),
+            ],
             allow_async_handlers=True,
         )
         cache_directory = os.environ.get(

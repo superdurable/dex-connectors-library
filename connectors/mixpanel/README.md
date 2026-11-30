@@ -15,10 +15,12 @@ Mixpanel event import and bounded raw export for Dex. The connector uses the pub
 
 `trackEvent` fixes event name, `distinct_id`, and Unix-second `time` in the operation input. It derives a UUID-shaped, 36-byte `$insert_id` from Dex's stable call ID. All four deduplication fields therefore remain identical on retries. Mixpanel applies query-time deduplication to that tuple. Raw exports can still contain duplicate ingested rows; the export operation intentionally returns raw events and does not claim deduplication. It strips arbitrary event properties from Flow output, retaining only event name, distinct ID, time, and insert ID.
 
-The Python package is [`dex-connector-mixpanel`](python/README.md), imported as
-`dex_connectors.mixpanel`. Its Worker serves event import, [profile query](python/examples/profile_query/flow.py), and [saved cohort list](python/examples/saved_cohorts/flow.py) Flows.
+The [Java package](java/README.md) and [Rust crate](rust/README.md) each implement all four operations, including the stable `$insert_id` for imports and signed 64-bit event times and cohort IDs.
 
-The TypeScript package is [`@superdurable/connector-mixpanel`](typescript/README.md). Its [example Worker](typescript/examples/event-track/) also serves [profile queries](typescript/examples/profile-query/flow.ts) and [saved cohort lists](typescript/examples/saved-cohorts/flow.ts).
+The Python package is [`dex-connector-mixpanel`](python/README.md), imported as
+`dex_connectors.mixpanel`. Its Worker serves event import, [raw event export](python/examples/export_events/flow.py), [profile query](python/examples/profile_query/flow.py), and [saved cohort list](python/examples/saved_cohorts/flow.py) Flows.
+
+The TypeScript package is [`@superdurable/connector-mixpanel`](typescript/README.md). Its [example Worker](typescript/examples/event-track/) also serves [raw event exports](typescript/examples/event-export/flow.ts), [profile queries](typescript/examples/profile-query/flow.ts) and [saved cohort lists](typescript/examples/saved-cohorts/flow.ts).
 
 ## Authorization
 

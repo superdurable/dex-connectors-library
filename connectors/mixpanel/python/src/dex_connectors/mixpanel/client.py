@@ -245,7 +245,7 @@ class TrackEventOperation:
             or not isinstance(input.distinct_id, str)
             or not input.distinct_id.strip()
             or type(input.time) is not int
-            or input.time <= 0
+            or not 0 < input.time < (1 << 63)
             or len(str(call.idempotency_key or "")) != 36
         ):
             return _mutation_branch(
@@ -266,9 +266,15 @@ class TrackEventOperation:
                 )
             properties[key] = value
         try:
-            payload = json.dumps(
-                [{"event": input.event, "properties": properties}], separators=(",", ":")
-            ).encode()
+            payload = (
+                json.dumps(
+                    [{"event": input.event, "properties": properties}],
+                    separators=(",", ":"),
+                    ensure_ascii=False,
+                )
+                .translate({ord(char): f"\\u{ord(char):04x}" for char in "<>&\u2028\u2029"})
+                .encode()
+            )
         except (TypeError, ValueError):
             payload = b""
         if not payload or len(payload) >= _MAX_IMPORT_PAYLOAD_BYTES:
@@ -349,7 +355,13 @@ class ExportEventsOperation:
             if not line.strip():
                 continue
             try:
-                event = _decode_exported_event(json.loads(line))
+                event = _decode_exported_event(
+                    json.loads(
+                        line.decode("utf-8", "replace"),
+                        object_hook=_lowercase_fields,
+                        parse_constant=_reject_json_constant,
+                    )
+                )
             except (ValueError, TypeError, UnicodeDecodeError):
                 return _query_branch(
                     INVALID_RESPONSE, FailureKind.PROTOCOL, "Mixpanel returned invalid JSONL"
@@ -379,12 +391,18 @@ def _is_valid_export_input(input: ExportEventsInput) -> bool:
 
 def _is_import_confirmation(body: bytes) -> bool:
     try:
-        answer = json.loads(body)
+        answer = json.loads(
+            body.decode("utf-8", "replace"),
+            object_hook=_lowercase_fields,
+            parse_constant=_reject_json_constant,
+        )
     except (ValueError, UnicodeDecodeError):
         return False
     return (
         isinstance(answer, dict)
+        and type(answer.get("code")) is int
         and answer.get("code") == 200
+        and type(answer.get("num_records_imported")) is int
         and answer.get("num_records_imported") == 1
         and answer.get("status") == "OK"
     )
@@ -394,12 +412,16 @@ def _decode_exported_event(document: Any) -> ExportedEvent:
     if not isinstance(document, dict):
         raise ValueError
     event = document.get("event")
-    properties = document.get("properties") or {}
+    properties = document.get("properties")
+    if properties is None:
+        properties = {}
     if not isinstance(event, str) or not event or not isinstance(properties, dict):
         raise ValueError
-    distinct_id = properties.get("distinct_id") or ""
-    time = properties.get("time") or 0
-    insert_id = properties.get("$insert_id") or ""
+    distinct_id = properties.get("distinct_id")
+    insert_id = properties.get("$insert_id")
+    distinct_id = "" if distinct_id is None else distinct_id
+    insert_id = "" if insert_id is None else insert_id
+    time = _wire_integer(properties.get("time"))
     if not isinstance(distinct_id, str) or not isinstance(insert_id, str) or type(time) is not int:
         raise ValueError
     return ExportedEvent(event, distinct_id, time, insert_id)
@@ -619,10 +641,10 @@ def _saved_cohort(row: object) -> SavedCohort:
     name = row.get("name")
     if name is not None and not isinstance(name, str):
         raise ValueError
-    return SavedCohort(_cohort_integer(row.get("id")), name or "", _cohort_integer(row.get("count")))
+    return SavedCohort(_wire_integer(row.get("id")), name or "", _wire_integer(row.get("count")))
 
 
-def _cohort_integer(value: object) -> int:
+def _wire_integer(value: object) -> int:
     if value is None:
         return 0
     if type(value) is not int or not -(1 << 63) <= value < (1 << 63):

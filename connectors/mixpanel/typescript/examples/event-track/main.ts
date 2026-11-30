@@ -6,6 +6,7 @@ import { newProjectConnection } from '@superdurable/connector-mixpanel';
 import { ConnectionName, EventTrackFlow } from './flow/workflow.js';
 import { runEventTrackWorker } from './worker-runtime.js';
 
+import { ExportEventsFlow } from '../event-export/flow.js';
 import { ProfileQueryFlow } from '../profile-query/flow.js';
 import { SavedCohortsFlow } from '../saved-cohorts/flow.js';
 
@@ -16,7 +17,7 @@ process.once('SIGTERM', handleSignal);
 try {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  await runEventTrackWorker(new EventTrackFlow(connection), stop.signal, new ProfileQueryFlow(connection), new SavedCohortsFlow(connection));
+  await runEventTrackWorker(new EventTrackFlow(connection), stop.signal, new ExportEventsFlow(connection), new ProfileQueryFlow(connection), new SavedCohortsFlow(connection));
 } catch {
   console.error('Mixpanel event Worker could not start or stopped with an error.');
   process.exitCode = 1;

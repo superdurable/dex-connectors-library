@@ -12,7 +12,6 @@ from dex_connectors.mixpanel import Connection, EventImportResult, TrackEventInp
 
 FLOW_TYPE = "MixpanelEventTrack"
 CONNECTION_NAME = "mixpanel"
-_TRACK_STEP_TYPE = "ImportMixpanelEvent"
 _OUTCOME = dex.Attribute("mixpanel-event-track-outcome", EventImportResult)
 
 
@@ -21,14 +20,14 @@ class EventTrackRequest:
     """Event name, distinct ID, and Unix time in seconds; zero time fixes the Flow start time."""
 
     event: str
-    distinct_id: str = field(metadata={"dex_json_name": "distinctID"})
+    distinctID: str
     time: int = field(default=0, metadata={"dex_json_omit_default": True})
 
 
 def prepare_event_track_request(request: EventTrackRequest, now: datetime) -> EventTrackRequest:
     """Trim event identity and fix a missing timestamp so retries reuse it."""
-    prepared = replace(request, event=request.event.strip(), distinct_id=request.distinct_id.strip())
-    if not prepared.event or not prepared.distinct_id:
+    prepared = replace(request, event=request.event.strip(), distinctID=request.distinctID.strip())
+    if not prepared.event or not prepared.distinctID:
         raise ValueError("event and distinctID are required")
     if prepared.time == 0:
         prepared = replace(prepared, time=int(now.timestamp()))
@@ -37,7 +36,7 @@ def prepare_event_track_request(request: EventTrackRequest, now: datetime) -> Ev
 
 def map_to_track_event_input(request: EventTrackRequest) -> TrackEventInput:
     """Import the prepared event with its stable deduplication fields."""
-    return TrackEventInput(event=request.event, distinct_id=request.distinct_id, time=request.time)
+    return TrackEventInput(event=request.event, distinct_id=request.distinctID, time=request.time)
 
 
 # dex:group group-id:event-track group-label:"Event track"
@@ -51,7 +50,7 @@ class _Start(dex.Step[EventTrackRequest]):
             prepared = prepare_event_track_request(input, context.flow_started_at)
         except ValueError as error:
             return dex.force_fail(str(error))
-        return dex.go_to(dex.StepRef(_TRACK_STEP_TYPE), prepared)
+        return dex.go_to(dex.StepRef("ImportMixpanelEvent"), prepared)
 
 
 # dex:group group-id:event-track group-label:"Event track"
@@ -74,7 +73,7 @@ class EventTrackFlow(dex.Flow[EventTrackRequest]):
         self._start = _Start()
         self._imported = _Imported()
         self._track = new_track_event_step(
-            step_type=_TRACK_STEP_TYPE,
+            step_type="ImportMixpanelEvent",
             step_input_type=EventTrackRequest,
             annotations={
                 "groupId": "event-track",
@@ -89,7 +88,7 @@ class EventTrackFlow(dex.Flow[EventTrackRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity used in Dex Web."""
-        return FLOW_TYPE
+        return "MixpanelEventTrack"
 
     def get_steps(self) -> dex.StepList[EventTrackRequest]:
         """Register the start, event import, and confirmation Steps."""

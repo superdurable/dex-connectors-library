@@ -9,12 +9,17 @@ Create a `MixpanelClient` with a positive numeric `projectId` and a credential p
 The [runnable event-track example](examples/event-track/) uses the static `mixpanel` connection. The [root connector README](../README.md) explains authorization and provider behavior. Tests replay [Go-recorded conformance scenarios](../../../conformance/connectors/mixpanel/scenarios.json). Live provider authorization, import, and export remain unverified.
 
 
-The same Worker registers [MixpanelProfileQuery](examples/profile-query/flow.ts) and [MixpanelSavedCohorts](examples/saved-cohorts/flow.ts). Start either from Dex Web with a distinct ID or a cohort limit from 1 to 1000. Both read the configured `queryBaseUrl`. The profile query preserves the original text of numeric identities. The cohort query returns IDs, names, and counts in provider order. IDs and counts within JavaScript’s safe integer range are numbers. Larger values use exact JSON number tokens with a `rawJSON` decimal string. Decode cohort Flow results using `exactIntegerJSONCodec<SavedCohorts>()`.
+The same Worker registers [MixpanelEventExport](examples/event-export/flow.ts), [MixpanelProfileQuery](examples/profile-query/flow.ts) and [MixpanelSavedCohorts](examples/saved-cohorts/flow.ts). In Dex Web, start the export with inclusive calendar dates and a limit. Start a profile query with a distinct ID or a cohort query with a limit from 1 to 1000. Profile and cohort queries use `queryBaseUrl`. The profile query preserves the original text of numeric identities. The cohort query returns IDs, names, and counts in provider order. IDs and counts within JavaScript’s safe integer range are numbers. Larger values use exact JSON number tokens with a `rawJSON` decimal string. Decode cohort Flow results using `exactIntegerJSONCodec<SavedCohorts>()`.
 
 Run `npm run check` for provider parity and type checks. With `DEX_FLOW_SERVICE_ADDRESS` pointing to a running Dex server, `npm run test:integration` verifies retry and persistence against a local HTTP provider. For the FDG 2.0 diagrams, run these commands in the TypeScript package directory.
 
 ```sh
-for example in profile-query saved-cohorts; do
+for example in event-export profile-query saved-cohorts; do
   dexcli visualize "examples/$example/flow.ts" --language typescript --typescript-compiler "$PWD/node_modules/typescript" --schema-version 2.0 --lint app --open=false --json --out "/tmp/mixpanel-$example"
 done
 ```
+
+
+### Migrating timestamps from version 0.1
+
+`TrackEventInput.time` and `ExportedEvent.time` now use `SignedInteger`. Ordinary Unix timestamps are still numbers. For an integer outside JavaScript’s safe range, parse the original input with `parseExactIntegerJSON` or read the wire payload with `exactIntegerJSONCodec`. Consumers performing arithmetic can convert the decimal `rawJSON` string to `bigint` when the returned value is an object. The [event import Flow](examples/event-track/flow/workflow.ts) uses this codec for its Step input and persisted Attribute. The [export Flow](examples/event-export/flow.ts) uses it to receive the result.

@@ -1213,7 +1213,7 @@
       "operation": "exportEvents"
     },
     {
-      "callId": "queryProfiles-success",
+      "callId": "99dbf573-1769-57f0-80e8-a3d953947784",
       "exchanges": [
         {
           "body": "{\"status\":\"ok\",\"results\":[{\"$distinct_id\":\"member-1\",\"$properties\":{\"$email\":\"private@example.test\"}}]}",
@@ -1265,7 +1265,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-provider-rejected",
+      "callId": "c7fab553-8409-5ab7-9208-1d1af733b6da",
       "exchanges": [
         {
           "body": "{}",
@@ -1315,7 +1315,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-invalid-response",
+      "callId": "48e4348e-9207-5cc3-99dc-689e2c25fc47",
       "exchanges": [
         {
           "body": "not-json",
@@ -1365,7 +1365,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-rate-limit",
+      "callId": "099d0871-ae4e-5a35-b6ee-87c981729e5e",
       "exchanges": [
         {
           "body": "{}",
@@ -1412,7 +1412,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-server-error",
+      "callId": "c5450992-4535-50c9-8154-059d54a85396",
       "exchanges": [
         {
           "body": "{}",
@@ -1459,7 +1459,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-transport-before-send",
+      "callId": "98a49997-4244-5d91-9891-f104bfc57b54",
       "exchanges": [
         {
           "form": {
@@ -1504,7 +1504,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-transport-after-send",
+      "callId": "63af69cc-a334-5111-9e0e-b8a6dcac499b",
       "exchanges": [
         {
           "form": {
@@ -1549,7 +1549,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-defect",
+      "callId": "8b778545-d948-5125-b2c6-86fc0418dff7",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -1569,7 +1569,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "listSavedCohorts-success",
+      "callId": "728447de-910e-56fe-96a3-e075c03267d7",
       "exchanges": [
         {
           "body": "[{\"id\":1000,\"name\":\"Signup\",\"count\":150}]",
@@ -1617,7 +1617,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-provider-rejected",
+      "callId": "3b9b5c74-0f03-5bf4-aa29-96bc57ac1f0a",
       "exchanges": [
         {
           "body": "{}",
@@ -1659,7 +1659,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-invalid-response",
+      "callId": "dc2f4cc1-5383-5462-bfd6-dff3d0f189d7",
       "exchanges": [
         {
           "body": "not-json",
@@ -1701,7 +1701,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-rate-limit",
+      "callId": "0490f624-88a4-5636-bd1f-f79d7ae83bad",
       "exchanges": [
         {
           "body": "{}",
@@ -1740,7 +1740,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-server-error",
+      "callId": "838ddfa0-2afb-5b1e-8873-6c0ff0833a97",
       "exchanges": [
         {
           "body": "{}",
@@ -1779,7 +1779,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-transport-before-send",
+      "callId": "4448c8e5-1044-530c-93f2-cd8ef3b1e923",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1816,7 +1816,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-transport-after-send",
+      "callId": "a38289ed-3725-575a-917c-1356bde182f0",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1853,7 +1853,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-defect",
+      "callId": "6de8d130-6071-5242-92f7-c2220ea1aab5",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -1873,7 +1873,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "queryProfiles-empty",
+      "callId": "1a75f0fe-aa7d-55e5-b311-faadd2006259",
       "exchanges": [
         {
           "body": "{\"status\":\"ok\",\"results\":[]}",
@@ -1923,7 +1923,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-numeric-id",
+      "callId": "15f774c7-a016-5b0f-9e34-ae2f202e8f01",
       "exchanges": [
         {
           "body": "{\"status\":\"ok\",\"results\":[{\"$distinct_id\":1.2300e+20}]}",
@@ -1975,7 +1975,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-int64-id",
+      "callId": "9454706a-b909-557c-b4fb-d786b3e0b9ee",
       "exchanges": [
         {
           "body": "{\"STATUS\":\"ok\",\"RESULTS\":[{\"$DISTINCT_ID\":9223372036854775807}]}",
@@ -2027,7 +2027,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-missing-id",
+      "callId": "8e279c11-ae41-5698-931e-aa426d0e5e2d",
       "exchanges": [
         {
           "body": "{\"status\":\"ok\",\"results\":[{}]}",
@@ -2077,7 +2077,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-boolean-id",
+      "callId": "ef2541a8-97bb-5397-bfb1-276221546fff",
       "exchanges": [
         {
           "body": "{\"status\":\"ok\",\"results\":[{\"$distinct_id\":false}]}",
@@ -2127,7 +2127,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-null-row",
+      "callId": "142e8cf8-eacc-50de-8feb-d36d406dd2cf",
       "exchanges": [
         {
           "body": "{\"status\":\"ok\",\"results\":[null]}",
@@ -2177,7 +2177,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-wrong-row",
+      "callId": "b7cc7848-4531-5dbd-af0d-2f03f57f193b",
       "exchanges": [
         {
           "body": "{\"status\":\"ok\",\"results\":[4]}",
@@ -2227,7 +2227,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-multiple",
+      "callId": "cc5e1dcb-f7c0-54a6-b564-30b75ad9a4b6",
       "exchanges": [
         {
           "body": "{\"status\":\"ok\",\"results\":[{},{}]}",
@@ -2277,7 +2277,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-failed-status",
+      "callId": "73e286bd-6816-5533-9a71-6807e8d59832",
       "exchanges": [
         {
           "body": "{\"status\":\"error\",\"results\":[]}",
@@ -2327,7 +2327,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-numeric-string",
+      "callId": "2897cfc9-94b5-5959-9e26-63b88d6f81b2",
       "exchanges": [
         {
           "body": "{\"status\":\"ok\",\"results\":[{\"$distinct_id\":\"0010\"}]}",
@@ -2379,7 +2379,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "queryProfiles-encoded-identity",
+      "callId": "24a45cfa-637f-53fa-a4b0-fb29234831fd",
       "exchanges": [
         {
           "body": "{\"status\":\"ok\",\"results\":[]}",
@@ -2429,7 +2429,7 @@
       "operation": "queryProfiles"
     },
     {
-      "callId": "listSavedCohorts-empty",
+      "callId": "c013d071-e268-558a-8ebb-d1477d2ec4d2",
       "exchanges": [
         {
           "body": "[]",
@@ -2471,7 +2471,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-null-array",
+      "callId": "6d5bae29-9ec3-5bd4-8299-feaf4eb4847a",
       "exchanges": [
         {
           "body": "null",
@@ -2513,7 +2513,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-null-count",
+      "callId": "890812df-38e2-5cb4-8ae0-662ee5eb6cad",
       "exchanges": [
         {
           "body": "[{\"id\":1,\"name\":\"a\",\"count\":null}]",
@@ -2561,7 +2561,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-int64-id",
+      "callId": "1d1105d3-fc48-56de-9ebd-c5500d4571d8",
       "exchanges": [
         {
           "body": "[{\"ID\":9223372036854775807,\"NAME\":\"top\",\"COUNT\":9223372036854775807}]",
@@ -2609,7 +2609,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-overflow",
+      "callId": "8a8b1079-6fe0-5a15-9196-cc232d4a22dd",
       "exchanges": [
         {
           "body": "[{\"id\":9223372036854775808,\"name\":\"top\"}]",
@@ -2651,7 +2651,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-fractional",
+      "callId": "2a496be4-f3b4-579c-a07d-983f40af29e6",
       "exchanges": [
         {
           "body": "[{\"id\":1.0,\"name\":\"top\"}]",
@@ -2693,7 +2693,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-negative-count",
+      "callId": "78b38539-df57-5d13-a944-a80e6f04c9f4",
       "exchanges": [
         {
           "body": "[{\"id\":1,\"name\":\"top\",\"count\":-1}]",
@@ -2735,7 +2735,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-wrong-name",
+      "callId": "3f8134fc-331f-58c3-a85f-f4ab25de0911",
       "exchanges": [
         {
           "body": "[{\"id\":1,\"name\":42}]",
@@ -2777,7 +2777,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-null-row",
+      "callId": "9608bbca-3347-5ffe-9772-5377bf21a850",
       "exchanges": [
         {
           "body": "[null]",
@@ -2819,7 +2819,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-projection",
+      "callId": "376c0795-55c6-53af-a347-f73bd3d08788",
       "exchanges": [
         {
           "body": "[{\"id\":1,\"name\":\"top\",\"description\":\"private\",\"account\":{}}]",
@@ -2867,7 +2867,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-truncate",
+      "callId": "4a364d7d-c5b3-5d3f-b330-aa3e1b14990a",
       "exchanges": [
         {
           "body": "[{\"id\":5,\"name\":\"first\"},{\"id\":2,\"name\":\"next\"}]",
@@ -2915,7 +2915,7 @@
       "operation": "listSavedCohorts"
     },
     {
-      "callId": "listSavedCohorts-invalid-past-limit",
+      "callId": "12d004d2-2789-5d69-9c65-a84dfb56cd50",
       "exchanges": [
         {
           "body": "[{\"id\":1,\"name\":\"valid\"},{\"id\":0,\"name\":\"invalid\"}]",
@@ -2955,6 +2955,1300 @@
       },
       "name": "listSavedCohorts-invalid-past-limit",
       "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-http-201",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 301
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-http-301",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "imported": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-http-400",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "imported": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-http-404",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 411
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "imported": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-http-411",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 413
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "imported": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-http-413",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 414
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "imported": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-http-414",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 415
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "imported": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-http-415",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 418
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-http-418",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "imported": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-http-422",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"status\":\"OK\",\"num_records_imported\":1}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-extra-document",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"status\":\"OK\",\"num_records_imported\":1.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-wrong-count",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":200,\"STATUS\":\"OK\",\"NUM_RECORDS_IMPORTED\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 1793232000
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "imported",
+        "failureKind": "",
+        "output": {
+          "imported": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 1793232000
+      },
+      "name": "trackEvent-folded-case",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "5ecde15b-017b-5681-83c4-dcbd11fe5e99",
+      "exchanges": [
+        {
+          "body": "\n  \t\n",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.0/export",
+          "query": {
+            "from_date": [
+              "2026-10-28"
+            ],
+            "limit": [
+              "1"
+            ],
+            "project_id": [
+              "12345"
+            ],
+            "to_date": [
+              "2026-10-28"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/plain"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "exported",
+        "failureKind": "",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromDate": "2026-10-28",
+        "limit": 1,
+        "toDate": "2026-10-28"
+      },
+      "name": "exportEvents-empty-lines",
+      "operation": "exportEvents"
+    },
+    {
+      "callId": "5ecde15b-017b-5681-83c4-dcbd11fe5e99",
+      "exchanges": [
+        {
+          "body": "{\"event\":\"event\",\"properties\":{\"time\":1.0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.0/export",
+          "query": {
+            "from_date": [
+              "2026-10-28"
+            ],
+            "limit": [
+              "1"
+            ],
+            "project_id": [
+              "12345"
+            ],
+            "to_date": [
+              "2026-10-28"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/plain"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromDate": "2026-10-28",
+        "limit": 1,
+        "toDate": "2026-10-28"
+      },
+      "name": "exportEvents-fractional-time",
+      "operation": "exportEvents"
+    },
+    {
+      "callId": "5ecde15b-017b-5681-83c4-dcbd11fe5e99",
+      "exchanges": [
+        {
+          "body": "{\"EVENT\":\"login\",\"PROPERTIES\":{\"TIME\":9223372036854775807,\"DISTINCT_ID\":\"one\",\"$INSERT_ID\":\"id\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.0/export",
+          "query": {
+            "from_date": [
+              "2026-10-28"
+            ],
+            "limit": [
+              "1"
+            ],
+            "project_id": [
+              "12345"
+            ],
+            "to_date": [
+              "2026-10-28"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/plain"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "exported",
+        "failureKind": "",
+        "output": {
+          "events": [
+            {
+              "distinctID": "one",
+              "event": "login",
+              "insertID": "id",
+              "time": 9223372036854775807
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromDate": "2026-10-28",
+        "limit": 1,
+        "toDate": "2026-10-28"
+      },
+      "name": "exportEvents-max-time",
+      "operation": "exportEvents"
+    },
+    {
+      "callId": "5ecde15b-017b-5681-83c4-dcbd11fe5e99",
+      "exchanges": [
+        {
+          "body": "{\"event\":\"event\",\"properties\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.0/export",
+          "query": {
+            "from_date": [
+              "2026-10-28"
+            ],
+            "limit": [
+              "1"
+            ],
+            "project_id": [
+              "12345"
+            ],
+            "to_date": [
+              "2026-10-28"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/plain"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "exported",
+        "failureKind": "",
+        "output": {
+          "events": [
+            {
+              "distinctID": "",
+              "event": "event",
+              "insertID": "",
+              "time": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromDate": "2026-10-28",
+        "limit": 1,
+        "toDate": "2026-10-28"
+      },
+      "name": "exportEvents-null-properties",
+      "operation": "exportEvents"
+    },
+    {
+      "callId": "5ecde15b-017b-5681-83c4-dcbd11fe5e99",
+      "exchanges": [
+        {
+          "body": "{\"event\":\"event\",\"properties\":{\"distinct_id\":4}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.0/export",
+          "query": {
+            "from_date": [
+              "2026-10-28"
+            ],
+            "limit": [
+              "1"
+            ],
+            "project_id": [
+              "12345"
+            ],
+            "to_date": [
+              "2026-10-28"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/plain"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromDate": "2026-10-28",
+        "limit": 1,
+        "toDate": "2026-10-28"
+      },
+      "name": "exportEvents-numeric-distinct-id",
+      "operation": "exportEvents"
+    },
+    {
+      "callId": "5ecde15b-017b-5681-83c4-dcbd11fe5e99",
+      "exchanges": [
+        {
+          "body": "{\"event\":\"event\",\"properties\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.0/export",
+          "query": {
+            "from_date": [
+              "2026-10-28"
+            ],
+            "limit": [
+              "1"
+            ],
+            "project_id": [
+              "12345"
+            ],
+            "to_date": [
+              "2026-10-28"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/plain"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromDate": "2026-10-28",
+        "limit": 1,
+        "toDate": "2026-10-28"
+      },
+      "name": "exportEvents-wrong-properties",
+      "operation": "exportEvents"
+    },
+    {
+      "callId": "5ecde15b-017b-5681-83c4-dcbd11fe5e99",
+      "exchanges": [
+        {
+          "body": "{\"event\":\"first\"}\n{\"event\":\"second\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.0/export",
+          "query": {
+            "from_date": [
+              "2026-10-28"
+            ],
+            "limit": [
+              "1"
+            ],
+            "project_id": [
+              "12345"
+            ],
+            "to_date": [
+              "2026-10-28"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/plain"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fromDate": "2026-10-28",
+        "limit": 1,
+        "toDate": "2026-10-28"
+      },
+      "name": "exportEvents-extra-line",
+      "operation": "exportEvents"
+    },
+    {
+      "callId": "b97abf85-49b4-550d-99ba-ad88769f0b7e",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"num_records_imported\":1,\"status\":\"OK\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/import",
+          "query": {
+            "project_id": [
+              "12345"
+            ],
+            "strict": [
+              "1"
+            ]
+          },
+          "requestBody": [
+            {
+              "event": "Signed Up",
+              "properties": {
+                "$insert_id": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+                "distinct_id": "member-1",
+                "ip": 0,
+                "source": "landing",
+                "time": 9223372036854775807
+              }
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "imported",
+        "failureKind": "",
+        "output": {
+          "imported": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf368e3d-bc8a-306a-4d7c-d5f35cd3b8f3",
+      "input": {
+        "distinctID": "member-1",
+        "event": "Signed Up",
+        "properties": {
+          "source": "landing"
+        },
+        "time": 9223372036854775807
+      },
+      "name": "trackEvent-int64-timestamp",
+      "operation": "trackEvent"
     }
   ],
   "schemaVersion": 1

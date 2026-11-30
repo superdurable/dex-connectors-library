@@ -45,10 +45,10 @@ fixes a missing timestamp to the Flow start time. Run the Worker with
 `uv run python -m examples.event_track.worker` after `dexcli dev` has loaded
 a project containing the `mixpanel` connection.
 
-The same Worker serves [profile queries](examples/profile_query/flow.py) and [saved cohort lists](examples/saved_cohorts/flow.py). In Dex Web, start `MixpanelProfileQuery` with `distinctID` or `MixpanelSavedCohorts` with `limit`. To inspect the graphs from the Python package directory, run the following commands.
+The same Worker serves [raw event exports](examples/export_events/flow.py), [profile queries](examples/profile_query/flow.py) and [saved cohort lists](examples/saved_cohorts/flow.py). In Dex Web, start `MixpanelProfileQuery` with `distinctID` or `MixpanelSavedCohorts` with `limit`. To inspect the graphs from the Python package directory, run the following commands.
 
 ```sh
-for example in profile_query saved_cohorts; do
+for example in export_events profile_query saved_cohorts; do
   dexcli visualize "examples/$example/flow.py" --language python --python .venv/bin/python --lint app --schema-version 2.0 --json --open=false --out "/tmp/mixpanel-$example"
 done
 ```
@@ -59,4 +59,4 @@ done
 answers. Run `uv run pytest tests` for provider parity and manifest contract
 checks.
 
-With a local Dex server running, set `DEX_FLOW_SERVICE_ADDRESS` to its address and run `uv run pytest examples/profile_query/integration_test.py`. This exercises both query Steps, a provider 503 for each, and the persisted results using a local HTTP server.
+With a local Dex server running, set `DEX_FLOW_SERVICE_ADDRESS` to its address and run `uv run pytest examples/profile_query/integration_test.py`. This exercises all three read operations, retry after a provider 503, and persisted signed 64-bit timestamps using a local HTTP server.

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { parseJSONNumberTokens, decodeSignedInteger, type SignedInteger } from './generated/models.js';
+import { providerObject } from './response.js';
 import { createHash } from 'node:crypto';
 import { newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry, zeroReceipt, type Call, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
 import type { MixpanelClient, MixpanelExchange } from './client.js';
@@ -23,16 +25,15 @@ export class TrackEventOperation implements Mutation<TrackEventInput, EventImpor
   /** Validate, import, and classify one event. */
   async invoke(call: Call, input: TrackEventInput): Promise<MutationAttempt<EventImportResult>> {
     const operation = 'trackEvent';
-    if (!input.event?.trim() || !input.distinctID?.trim() || !Number.isSafeInteger(input.time) || input.time <= 0 || call.idempotencyKey?.length !== 36) {
+    if (!input.event?.trim() || !input.distinctID?.trim() || !isPositiveEventTime(input.time) || call.idempotencyKey?.length !== 36) {
       return mutationFailure('defect', 'VALIDATION', 'event, distinctID, time, and stable call identity are required');
     }
-    const properties: Record<string, string | number> = { time: input.time, distinct_id: input.distinctID, '$insert_id': call.idempotencyKey, ip: 0 };
-    for (const [key, value] of Object.entries(input.properties ?? {})) {
+    const properties: Record<string, string | SignedInteger> = { ...input.properties, time: input.time, distinct_id: input.distinctID, '$insert_id': call.idempotencyKey, ip: 0 };
+    for (const key of Object.keys(input.properties ?? {})) {
       if (!key.trim() || reservedProperties.has(key)) return mutationFailure('defect', 'VALIDATION', 'event properties include a reserved or blank name');
-      properties[key] = value;
     }
     let payload: Uint8Array;
-    try { payload = Buffer.from(JSON.stringify([{ event: input.event, properties }]), 'utf8'); }
+    try { payload = Buffer.from(JSON.stringify([{ event: input.event, properties }]).replace(/[<>&\u2028\u2029]/g, character => '\\u' + character.charCodeAt(0).toString(16).padStart(4, '0')), 'utf8'); }
     catch { return mutationFailure('defect', 'VALIDATION', 'event payload is invalid or too large'); }
     if (payload.length >= 1 << 20) return mutationFailure('defect', 'VALIDATION', 'event payload is invalid or too large');
     const query = new URLSearchParams({ project_id: String(this.client.projectId), strict: '1' });
@@ -44,13 +45,21 @@ export class TrackEventOperation implements Mutation<TrackEventInput, EventImpor
       return mutationFailure('providerRejected', rejectionKind(reply.status), `Mixpanel rejected event import with HTTP ${reply.status}`);
     }
     try {
-      const response: unknown = JSON.parse(Buffer.from(reply.body).toString('utf8'));
-      if (typeof response === 'object' && response !== null && 'code' in response && response.code === 200 && 'num_records_imported' in response && response.num_records_imported === 1 && 'status' in response && response.status === 'OK') {
+      const response = providerObject(parseJSONNumberTokens(Buffer.from(reply.body).toString('utf8')));
+      if (response.status === 'OK' && decodeSignedInteger(response.code) === 200 && decodeSignedInteger(response.num_records_imported) === 1) {
         return newMutationBranch('imported', { imported: true }, zeroReceipt());
       }
     } catch { /* A malformed confirmation retries below. */ }
     return newMutationRetry(failure(operation, 'PROTOCOL', 'Mixpanel returned an unusable import confirmation'));
   }
+}
+
+/** Whether a timestamp can be transmitted as a positive signed 64-bit JSON integer. */
+export function isPositiveEventTime(value: unknown): boolean {
+  try {
+    const time = decodeSignedInteger(value);
+    return typeof time === 'number' ? time > 0 : !time.rawJSON.startsWith('-');
+  } catch { return false; }
 }
 
 const definiteRefusalStatuses: ReadonlySet<number> = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
@@ -73,11 +82,12 @@ export class ExportEventsOperation implements Query<ExportEventsInput, ExportedE
     try {
       for (const line of Buffer.from(reply.body).toString('utf8').split('\n')) {
         if (!line.trim()) continue;
-        const value: unknown = JSON.parse(line);
-        if (!value || typeof value !== 'object' || !('event' in value) || typeof value.event !== 'string' || !value.event) throw new TypeError('invalid event');
-        const rawProperties = 'properties' in value ? value.properties : undefined;
-        const properties = rawProperties && typeof rawProperties === 'object' ? rawProperties as Record<string, unknown> : {};
-        events.push({ event: value.event, distinctID: typeof properties.distinct_id === 'string' ? properties.distinct_id : '', time: typeof properties.time === 'number' ? properties.time : 0, insertID: typeof properties.$insert_id === 'string' ? properties.$insert_id : '' });
+        const row = providerObject(parseJSONNumberTokens(line));
+        const properties = providerObject(row.properties ?? {});
+        const distinctID = properties.distinct_id ?? '';
+        const insertID = properties.$insert_id ?? '';
+        if (typeof row.event !== 'string' || !row.event || typeof distinctID !== 'string' || typeof insertID !== 'string') throw new TypeError('invalid event');
+        events.push({event: row.event, distinctID, time: decodeSignedInteger(properties.time ?? 0), insertID});
         if (events.length > input.limit) return queryFailure('invalidResponse', 'PROTOCOL', 'Mixpanel returned more events than requested');
       }
     } catch { return queryFailure('invalidResponse', 'PROTOCOL', 'Mixpanel returned invalid JSONL'); }

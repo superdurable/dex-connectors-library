@@ -10,13 +10,15 @@ metadata:
 spec:
   provider: mixpanel
   languages:
+    rust: {version: v0.1.0, operations: [trackEvent, exportEvents, queryProfiles, listSavedCohorts], triggers: []}
+    java: {version: v0.1.0, operations: [trackEvent, exportEvents, queryProfiles, listSavedCohorts], triggers: []}
     python:
       version: v0.2.0
       operations: [trackEvent, exportEvents, queryProfiles, listSavedCohorts]
       triggers: []
     typescript:
       version: v0.2.0
-      exactIntegerModels: [SavedCohort]
+      exactIntegerModels: [TrackEventInput, ExportedEvent, SavedCohort]
       package: '@superdurable/connector-mixpanel'
       operations: [trackEvent, exportEvents, queryProfiles, listSavedCohorts]
       triggers: []

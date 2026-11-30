@@ -9,7 +9,8 @@ import {
   type QueryProfilesInput, type SavedCohort, type SavedCohorts, type SignedInteger,
 } from './generated/models.js';
 
-const nativeJSON = JSON as JSON & { isRawJSON(value: unknown): value is Readonly<{rawJSON: string}> };
+import { isRawNumber, providerObject } from './response.js';
+
 
 /** Read up to one Mixpanel profile identity without persisting its properties. */
 export class QueryProfilesOperation implements Query<QueryProfilesInput, QueriedProfiles> {
@@ -36,7 +37,7 @@ export class QueryProfilesOperation implements Query<QueryProfilesInput, Queried
       if (envelope.status !== 'ok' || !Array.isArray(rows) || rows.length > 1) throw new TypeError();
       if (!rows.length) return newQueryBranch('queried', empty, zeroReceipt());
       const identity = providerObject(rows[0] ?? {})['$distinct_id'];
-      const distinctID = nativeJSON.isRawJSON(identity) ? identity.rawJSON : identity;
+      const distinctID = isRawNumber(identity) ? identity.rawJSON : identity;
       if (typeof distinctID !== 'string' || !distinctID) {
         return failedQuery(operation, 'invalidResponse', empty, 'PROTOCOL', 'Mixpanel returned an invalid profile identity');
       }
@@ -77,11 +78,6 @@ export class ListSavedCohortsOperation implements Query<ListSavedCohortsInput, S
     }
     return newQueryBranch('listed', { cohorts: cohorts.slice(0, input.limit) }, zeroReceipt());
   }
-}
-
-function providerObject(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value) || nativeJSON.isRawJSON(value)) throw new TypeError();
-  return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
 }
 
 function savedCohort(raw: unknown): SavedCohort {

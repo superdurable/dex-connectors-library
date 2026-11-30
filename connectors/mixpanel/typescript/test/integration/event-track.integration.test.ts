@@ -10,21 +10,23 @@ import { join } from 'node:path';
 import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
-import { MixpanelClient, newConnection, type EventImportResult } from '../../src/index.js';
+import { MixpanelClient, exactIntegerJSONCodec, parseExactIntegerJSON, newConnection, type EventImportResult } from '../../src/index.js';
 import { ConnectionName, EventTrackFlow } from '../../examples/event-track/flow/workflow.js';
 
 it('imports through real Dex and fails an unwired provider rejection', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev server');
   const insertIds: string[] = [];
+  const timestamps: string[] = [];
   const server = createServer((request, response) => {
     if (request.method !== 'POST' || request.url !== '/import?project_id=12345&strict=1') { response.writeHead(404).end(); return; }
     if (request.headers.authorization !== `Basic ${Buffer.from('service-user:service-secret').toString('base64')}`) { response.writeHead(401).end(); return; }
     const chunks: Buffer[] = [];
     request.on('data', (chunk: Buffer) => chunks.push(chunk));
     request.on('end', () => {
-      const event = (JSON.parse(Buffer.concat(chunks).toString('utf8')) as Array<{ event: string; properties: Record<string, unknown> }>)[0];
+      const event = (parseExactIntegerJSON(Buffer.concat(chunks).toString('utf8')) as Array<{ event: string; properties: Record<string, unknown> }>)[0];
       if (!event) { response.writeHead(400).end(); return; }
+      timestamps.push(JSON.stringify(event.properties.time));
       insertIds.push(String(event.properties.$insert_id));
       if (event.event === 'Rejected') { response.writeHead(401).end(); return; }
       response.writeHead(200, { 'Content-Type': 'application/json' });
@@ -47,7 +49,7 @@ it('imports through real Dex and fails an unwired provider rejection', async () 
   try {
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000 });
-    const input = { event: 'Signed Up', distinctID: 'member-1', time: 1793232000, properties: { source: 'landing' } };
+    const input = { event: 'Signed Up', distinctID: 'member-1', time: exactIntegerJSONCodec<import('../../src/index.js').SignedInteger>().decode({kind:'json',data:'9223372036854775807'}), properties: { source: 'landing' } };
     const successId = `mixpanel-event-${randomUUID()}`;
     await client.startFlow(flow, successId, input);
     const success = await client.waitForFlow(successId, 60_000);
@@ -59,6 +61,7 @@ it('imports through real Dex and fails an unwired provider rejection', async () 
     expect(rejected.status).toBe('failed');
     expect(rejected.errorMessage).toContain('providerRejected');
     expect(insertIds).toHaveLength(2);
+    expect(timestamps).toEqual(['9223372036854775807', '9223372036854775807']);
     expect(insertIds.every(id => id.length === 36)).toBe(true);
   } finally {
     await client.close(); await worker.close(); cache.close();
