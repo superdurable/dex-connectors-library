@@ -11,3 +11,7 @@ Install `github.com/superdurable/dex-connectors-library/connectors/pingcap/go@v0
 ## Python
 
 The `dex-connector-pingcap` Python package implements `listProjects` with the same Digest request and provider decisions as Go. See [its runnable Flow](python/examples/project_list/). Live provider authorization has not been verified.
+
+## Java and Rust
+
+The [Java](java/README.md) and [Rust](rust/README.md) packages implement the same `listProjects` Query. Each includes a runnable Flow and replays the Go Digest exchanges.

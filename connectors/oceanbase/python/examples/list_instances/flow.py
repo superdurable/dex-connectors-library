@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Read one Oceanbase response through a durable Dex Query Step."""
 
+from dataclasses import dataclass, field
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,18 +18,26 @@ CONNECTION_NAME = "oceanbase"
 _RESULT = dex.Attribute("oceanbase-query-result", ListInstancesOutput)
 
 
-def map_to_operation_input(input: ListInstancesInput) -> ListInstancesInput:
-    """Pass the typed request into the provider Query."""
-    return input
+@dataclass(frozen=True, slots=True)
+class ListInstancesRequest:
+    """Select the catalog page to return to this Flow."""
+
+    page_number: int = field(default=0, metadata={"dex_json_name":"pageNumber"})
+    page_size: int = field(default=0, metadata={"dex_json_name":"pageSize"})
+
+
+def map_to_operation_input(request: ListInstancesRequest) -> ListInstancesInput:
+    """Pass the requested page and page size to the provider Query."""
+    return ListInstancesInput(page_number=request.page_number, page_size=request.page_size)
 
 
 # dex:group group-id:query group-label:"Provider query"
 # dex:explanation text:"Start the Oceanbase provider Query."
-class _StartQuery(dex.Step[ListInstancesInput]):
+class _StartQuery(dex.Step[ListInstancesRequest]):
     def get_step_type(self) -> str:
         return "StartListInstancesQuery"
 
-    def execute(self, context: dex.Context, input: ListInstancesInput) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: ListInstancesRequest) -> dex.StepDecision:
         return dex.go_to(dex.StepRef("ListInstancesQuery"), input)
 
 
@@ -42,7 +52,7 @@ class _CompleteQuery(dex.Step[QueryResult[ListInstancesOutput]]):
         return dex.graceful_complete(input.value)
 
 
-class OceanbaseListInstancesFlow(dex.Flow[ListInstancesInput]):
+class OceanbaseListInstancesFlow(dex.Flow[ListInstancesRequest]):
     """Run the Oceanbase Query with the static named connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -52,7 +62,7 @@ class OceanbaseListInstancesFlow(dex.Flow[ListInstancesInput]):
         self._complete = _CompleteQuery()
         self._query = new_list_instances_step(
             step_type="ListInstancesQuery",
-            step_input_type=ListInstancesInput,
+            step_input_type=ListInstancesRequest,
             annotations={
                 "groupId": "provider",
                 "groupLabel": "Oceanbase",
@@ -68,7 +78,7 @@ class OceanbaseListInstancesFlow(dex.Flow[ListInstancesInput]):
         """Return the stable Flow identity for Worker registration."""
         return "OceanbaseListInstances"
 
-    def get_steps(self) -> dex.StepList[ListInstancesInput]:
+    def get_steps(self) -> dex.StepList[ListInstancesRequest]:
         """Register the start, Query, and completion Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._query, self._complete)
 

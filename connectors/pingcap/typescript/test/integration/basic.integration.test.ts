@@ -10,14 +10,14 @@ import { join } from 'node:path';
 import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
-import { PingcapClient } from '../../src/client.js';
-import { newConnection, ListProjectsInputSchema, type Credentials } from '../../src/index.js';
+import { PingcapClient } from '@superdurable/connector-pingcap';
+import { newConnection, ListProjectsInputSchema, type Credentials } from '@superdurable/connector-pingcap';
 import { ConnectionName, PingcapInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries provider 503 and persists the result through real Dex', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
-  const scenarios = JSON.parse(await readFile(new URL('../../../../../conformance/connectors/pingcap/scenarios.json', import.meta.url), 'utf8')) as { scenarios: Array<{ name: string; input: object; exchanges: Array<{ status?: number; headers?: Record<string, string>; body?: string }>; expected: { output: unknown } }> };
+  const scenarios = JSON.parse(await readFile(process.env.CONNECTOR_CONFORMANCE_FIXTURE ?? new URL('../../../../../conformance/connectors/pingcap/scenarios.json', import.meta.url), 'utf8')) as { scenarios: Array<{ name: string; input: object; exchanges: Array<{ status?: number; headers?: Record<string, string>; body?: string }>; expected: { output: unknown } }> };
   const fixture = scenarios.scenarios.find(scenario => scenario.name === 'listProjects-listed');
   if (!fixture) throw new Error('missing Go-recorded happy-path fixture');
   let attempts = 0;

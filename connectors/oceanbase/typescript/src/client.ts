@@ -121,23 +121,43 @@ function uuidFromBytes(value: Uint8Array): string {
   const hex = Buffer.from(bytes).toString('hex');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
-function parseDigestChallenge(headerValue: string): DigestChallenge | null {
-  if (headerValue.length > 8192 || !/^Digest /i.test(headerValue)) return null;
-  const values: Record<string, string> = {};
-  let remaining = headerValue.slice(7).trim();
-  while (remaining) {
-    const match = /^([A-Za-z][A-Za-z0-9_-]*)\s*=\s*(?:"((?:\\.|[^"\\])*)"|([^,\s]+))\s*(?:,\s*|$)/.exec(remaining);
-    if (!match) return null;
-    const key = match[1]!.toLowerCase();
-    const value = (match[2] ?? match[3] ?? '').replace(/\\(.)/g, '$1');
-    if (values[key] !== undefined || !value || value.length > 2048 || [...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return null;
-    values[key] = value;
-    remaining = remaining.slice(match[0].length);
-    if (match[0].endsWith(',') && !remaining) return null;
+function parseDigestChallenge(header: string): DigestChallenge | null {
+  if (Buffer.byteLength(header) > 8192 || !/^Digest /i.test(header)) return null;
+  const fields = new Map<string, string>();
+  let rest = header.slice(7).trim();
+  while (rest.length) {
+    const separator = rest.indexOf('=');
+    if (separator < 1) return null;
+    const name = rest.slice(0, separator).trim().toLowerCase();
+    if (!name || fields.has(name)) return null;
+    rest = rest.slice(separator + 1).trim();
+    let value: string;
+    if (rest.startsWith('"')) {
+      const quoted = /^"((?:\\[\s\S]|[^"\\])*)"/.exec(rest);
+      if (!quoted) return null;
+      value = quoted[1]!.replace(/\\([\s\S])/g, '$1');
+      rest = rest.slice(quoted[0].length).trim();
+    } else {
+      const comma = rest.indexOf(',');
+      const end = comma < 0 ? rest.length : comma;
+      value = rest.slice(0, end).trim();
+      rest = rest.slice(end);
+    }
+    if (!value || Buffer.byteLength(value) > 2048 || [...value].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return null;
+    fields.set(name, value);
+    if (rest) {
+      if (!rest.startsWith(',')) return null;
+      rest = rest.slice(1).trim();
+      if (!rest) return null;
+    }
   }
-  const algorithm = values.algorithm ?? 'MD5';
-  if (!values.realm || !values.nonce || values.stale?.toLowerCase() === 'true' || !['MD5', 'MD5-SESS', 'SHA-256', 'SHA-256-SESS'].includes(algorithm.toUpperCase()) || !values.qop?.split(',').some(value => value.trim() === 'auth')) return null;
-  return { realm: values.realm, nonce: values.nonce, opaque: values.opaque ?? '', algorithm };
+  const realm = fields.get('realm');
+  const nonce = fields.get('nonce');
+  const algorithm = fields.get('algorithm') ?? 'MD5';
+  if (!realm || !nonce || fields.get('stale')?.toLowerCase() === 'true') return null;
+  if (!['MD5', 'MD5-SESS', 'SHA-256', 'SHA-256-SESS'].includes(algorithm.toUpperCase())) return null;
+  if (!fields.get('qop')?.split(',').some(qop => qop.trim() === 'auth')) return null;
+  return { realm, nonce, opaque: fields.get('opaque') ?? '', algorithm };
 }
 function digestAuthorization(challenge: DigestChallenge, username: string, password: string, uri: string, cnonce: string): string {
   const hashAlgorithm = challenge.algorithm.toUpperCase().startsWith('SHA-256') ? 'sha256' : 'md5';

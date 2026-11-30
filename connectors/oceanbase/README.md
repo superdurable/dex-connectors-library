@@ -11,3 +11,7 @@ The [TypeScript package](typescript/) (v0.1.0) implements the same listInstances
 ## Python
 
 The [Python package](python/) provides the same Digest-authenticated instance Query and a runnable Dex Worker example.
+
+## Java and Rust
+
+The [Java](java/README.md) and [Rust](rust/README.md) packages implement the same `listInstances` Query. Each includes a runnable Flow and replays the Go Digest exchanges.
