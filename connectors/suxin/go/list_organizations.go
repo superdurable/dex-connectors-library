@@ -175,7 +175,7 @@ func organizationProviderFailure(rawCode json.RawMessage, stage string) sdkgo.Qu
 	if code == "4010" {
 		kind = sdkgo.FailureAuthentication
 	}
-	return organizationBranch(ListOrganizationsBranchProviderRejected, kind, "Suxin rejected "+stage+" with code "+code)
+	return organizationBranch(ListOrganizationsBranchProviderRejected, kind, "Suxin rejected "+stage+" request")
 }
 func decodeOne(body []byte, target any) bool {
 	decoder := json.NewDecoder(strings.NewReader(string(body)))

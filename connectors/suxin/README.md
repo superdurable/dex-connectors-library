@@ -10,4 +10,6 @@ Obtain the `appId` and `apiKey` issued for your Suxin Open API application, as s
 
 Run the [organization directory example](go/examples/organization-directory/README.md). Its synthetic mock sample is not live Suxin data. Live authorization, organization permissions, and actual provider response compatibility have not been verified with real credentials.
 
-The [TypeScript package and runnable Flow](typescript/) replay the Go provider scenarios for `listOrganizations`.
+The [TypeScript](typescript/) and [Python](python/) packages include runnable Flows and replay the Go provider scenarios for `listOrganizations`.
+
+The [Java](java/) and [Rust](rust/) packages include runnable organization-list Workers and replay the Go-recorded provider scenarios.

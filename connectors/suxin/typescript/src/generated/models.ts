@@ -8,7 +8,7 @@ import type { CredentialProvider } from '@superdurable/connectors-sdk';
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
-  /** Suxin HTTPS Open API origin documented at https://suxin365.com/. Leave blank for the displayed production default; override only for a provider-issued HTTPS origin. */
+  /** Suxin HTTPS Open API origin documented at https://suxin365.com/. Leave blank for the displayed production default; only the documented production origin is accepted. */
   baseUrl?: string;
   /** Maximum duration for each token or organization request, such as 5s or 1m. Leave blank for the displayed default; increase only for a slow provider response. Runtime value in milliseconds. */
   timeoutMs?: number;

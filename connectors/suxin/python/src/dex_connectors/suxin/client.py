@@ -19,6 +19,7 @@ from dex_connectors.sdk import (
 from dex_connectors.sdk.providerhttp import (
     BodyTooLargeError,
     ProviderTransportError,
+    is_header_safe_credential,
     new_provider_http_client,
     parse_retry_after,
     read_bounded_body,
@@ -43,6 +44,14 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Li
     return QueryAttempt.retry(Failure(kind, "suxin", "listOrganizations", message), delay)
 
 
+def _valid_credential(value: object) -> bool:
+    return isinstance(value, str) and len(value) <= 2048 and is_header_safe_credential(value)
+
+
+def _valid_identifier(value: object) -> bool:
+    return isinstance(value, str) and 0 < len(value) <= 256 and value.isascii() and value.isdecimal()
+
+
 class Client:
     """Resolve credentials per listOrganizations request and own a redirect-safe HTTP client."""
 
@@ -56,6 +65,9 @@ class Client:
             raise ValueError("suxin configuration and credentials are required")
         if config.timeout_seconds <= 0 or not 0 < config.max_response_bytes <= 16 << 20:
             raise ValueError("suxin timeout or response limit is invalid")
+        origin = config.base_url or "https://pc.suxin365.com"
+        if validate_base_url(origin) != "https://pc.suxin365.com":
+            raise ValueError("Suxin requires its documented production origin")
         self.config = config
         self.credentials = credentials
         self.max_response_bytes = config.max_response_bytes
@@ -91,9 +103,9 @@ class ListOrganizationsOperation:
         try:
             credentials = await self.client.credentials.resolve(call)
             app_id, key = credentials.app_id.reveal(), credentials.api_key.reveal()
-            if not app_id or not key:
+            if not _valid_credential(app_id) or not _valid_credential(key):
                 raise ValueError("missing credentials")
-            base_url = validate_base_url(self.client.config.base_url)
+            base_url = "https://pc.suxin365.com"
             request = self.client.http_client.build_request(
                 "POST",
                 base_url + "/api/v1/auth/token",
@@ -114,10 +126,8 @@ class ListOrganizationsOperation:
         data = authorization.get("data")
         if (
             not isinstance(data, dict)
-            or not isinstance(data.get("accessToken"), str)
-            or not data["accessToken"]
-            or not isinstance(data.get("userId"), str)
-            or not data["userId"]
+            or not _valid_credential(data.get("accessToken"))
+            or not _valid_identifier(data.get("userId"))
         ):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid authorization data")
         request = self.client.http_client.build_request(
@@ -140,10 +150,9 @@ class ListOrganizationsOperation:
         for item in items:
             if (
                 not isinstance(item, dict)
-                or not isinstance(item.get("orgId"), str)
-                or not item["orgId"]
+                or not _valid_identifier(item.get("orgId"))
                 or not isinstance(item.get("name"), str)
-                or not item["name"]
+                or not 0 < len(item["name"].encode("utf-8", errors="replace")) <= 512
                 or item.get("entityType") not in ("COMPANY", "SELF_EMPLOYED")
                 or item.get("certifyStatus") not in ("VERIFIED", "UNVERIFIED")
             ):

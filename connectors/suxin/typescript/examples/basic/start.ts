@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListOrganizationsInputSchema, newProjectConnection } from '../../src/index.js';
+import { ListOrganizationsInputSchema, newProjectConnection } from '@superdurable/connector-suxin';
 import { ConnectionName, SuxinInspectionFlow } from './flow.js';
 
 const input = ListOrganizationsInputSchema.parse(JSON.parse(process.argv[2] || '{}') as unknown);
