@@ -10,8 +10,7 @@ import { join } from 'node:path';
 import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
-import { CloseClient } from '../../src/client.js';
-import { newConnection } from '../../src/index.js';
+import { CloseClient, newConnection } from '@superdurable/connector-close';
 import { ConnectionName, CloseLookupFlow, type CloseLookupOutcome } from '../../examples/close-lookup/flow/workflow.js';
 
 it('lists and fetches a Close lead through real Dex, then fails an unwired rejection', async () => {

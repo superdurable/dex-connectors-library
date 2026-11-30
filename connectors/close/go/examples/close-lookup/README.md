@@ -33,3 +33,5 @@ dexcli dev -open=false -dex-port 9230 -web-port 9231 \
 Configure the static `close` connection in Dex Web, then in a second terminal run `GOWORK=off go run ./examples/close-lookup` from `connectors/close` with the project environment described in [`sdkgo/projectconfig`](../../../../../sdkgo/projectconfig/README.md). Start `CloseLookup` through Dex Web's Start Flow form.
 
 The deterministic mapping unit test runs with `GOWORK=off go test ./examples/close-lookup/...`. The mock-backed real Dex integration test exercises the contact creation Step and subsequent reads, including calls, emails, SMS, and meetings, without a provider credential. Live provider creation remains unverified.
+
+The draft submission integration test exercises the actual HTTP client and Dex Worker. After two unconfirmed email writes, a failed connection uses no further send allowance. The Worker reads the draft again, confirms the final email write and submits the SMS. Run it with `GOWORK=off go test -tags=integration ./flow -run TestDraftSendRetainsBudgetAfterFailedDial` against a running Dex development service.

@@ -43,7 +43,7 @@ function decodeLeadPage(body: Uint8Array): LeadPage {
   return { leads, hasMore: document.has_more === true };
 }
 
-function decodeLead(body: Uint8Array): Lead {
+export function decodeLead(body: Uint8Array): Lead {
   const lead = decodeLeadValue(JSON.parse(Buffer.from(body).toString('utf8')) as unknown);
   if (!lead.id || !lead.name) throw new TypeError('Close lead is incomplete');
   return lead;

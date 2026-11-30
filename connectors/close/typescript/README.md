@@ -1,7 +1,6 @@
 # Close TypeScript connector
 
-`@superdurable/connector-close` provides 14 read Queries and nine delete Mutations
-for Dex. It resolves the secret API key from the named connection
+`@superdurable/connector-close` provides 14 read Queries and 24 Mutations for Dex. It resolves the secret API key from the named connection
 on each call. The key never enters a Flow input, receipt, or result.
 
 ## Install and connect
@@ -12,7 +11,7 @@ npm install @superdurable/connector-close @superdurable/connectors-sdk @superdur
 
 Create a Dex Web `close` connection named `close`. From
 [Close Settings > Developer > API Keys](https://app.close.com/settings/api/),
-create a token for a user who may read or delete the selected resource and paste it into the secret `api_key` field.
+create a token for a user with the permissions needed for the selected operation and paste it into the secret `api_key` field.
 Leave `baseUrl`, `timeout`, and `maxResponseBytes` blank for their manifest
 defaults. See the [runnable lookup example](examples/close-lookup/README.md)
 for Worker and starter files.
@@ -60,3 +59,11 @@ The example Worker and starter also require `DEX_FLOW_SERVICE_ADDRESS`.
 Recorded Go conformance scenarios verify
 the provider request, response branches, retries, and exact SDK output.
 Live Close authorization and provider responses have not been exercised.
+
+## Update, create and send
+
+The [record update Flow](examples/close-lookup/flow/resource-update.ts) uses the operation-specific update Steps for leads, contacts, tasks, notes, email drafts, SMS drafts and meetings. A PUT includes only the supplied fields. A valid empty string clears an optional text field, and an explicit `false` clears a flag. A confirmed replacement returns the updated record.
+
+The [creation Flow](examples/close-lookup/flow/create-record.ts) creates leads, contacts, tasks, notes, email drafts and SMS drafts. The [draft submission Flow](examples/close-lookup/flow/send-draft.ts) submits an existing email or SMS draft by ID. When writing an application with `createEmail` or `createSMS`, `status: "outbox"` requests delivery.
+
+Close does not deduplicate these writes. The Connector records each possible dispatch in the Dex checkpoint. The default cap is three possible sends per call. A proven connection failure before dispatch preserves the remaining budget. After a possible draft send, the Connector reads the activity first. An `outbox` or `sent` status confirms submission. For creation, a checkpointed provider ID enables a lookup before another POST. An unconfirmed outcome at the cap selects `uncertain`.

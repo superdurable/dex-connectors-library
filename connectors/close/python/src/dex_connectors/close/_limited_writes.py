@@ -147,7 +147,15 @@ class LimitedWrite(Generic[Input, Output]):
             response = await fence.dispatch(partial(self._send, request))
         except (InsufficientAttemptTimeError, CheckpointError):
             return self._retry(FailureKind.AVAILABILITY, "write was not dispatched")
-        except (ProviderTransportError, TimeoutError, httpx.HTTPError, ValueError):
+        except ProviderTransportError as error:
+            if error.provably_not_sent:
+                try:
+                    await fence.record_can_resend()
+                except Exception:
+                    return self._retry(FailureKind.AVAILABILITY, "retry checkpoint unavailable")
+                return self._retry(FailureKind.TRANSPORT, "write was not dispatched")
+            return self._unknown(can_resend, FailureKind.TRANSPORT, "write outcome is unknown")
+        except (TimeoutError, httpx.HTTPError, ValueError):
             return self._unknown(can_resend, FailureKind.TRANSPORT, "write outcome is unknown")
         try:
             return await self._classify(response, fence, prior, can_resend)

@@ -13,6 +13,9 @@ import { EmailInspectionFlow } from './flow/email-inspection.js';
 import { SMSInspectionFlow } from './flow/sms-inspection.js';
 import { MeetingInspectionFlow } from './flow/meeting-inspection.js';
 
+import { CreateRecordFlow } from './flow/create-record.js';
+import { SendDraftFlow } from './flow/send-draft.js';
+import { ResourceUpdateFlow } from './flow/resource-update.js';
 import { ResourceDeletionFlow } from './flow/resource-deletion.js';
 
 const stop = new AbortController();
@@ -32,6 +35,9 @@ try {
     new SMSInspectionFlow(connection),
     new MeetingInspectionFlow(connection),
     new ResourceDeletionFlow(connection),
+    new ResourceUpdateFlow(connection),
+    new CreateRecordFlow(connection),
+    new SendDraftFlow(connection),
   ]);
 } catch {
   console.error('Close lookup Worker could not start or stopped with an error.');

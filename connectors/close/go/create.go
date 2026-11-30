@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptrace"
 	"strconv"
 	"strings"
 	"time"
@@ -130,8 +131,9 @@ func invokeCloseCreate[T interface {
 	}
 	canResendUnknown := decision.MaximumPriorSends+1 < call.MaxSends()
 	var response *http.Response
+	observation := &dispatchObservation{}
 	err = fence.Dispatch(func(requestContext context.Context) error {
-		request, requestErr := http.NewRequestWithContext(requestContext, http.MethodPost, client.baseURL+path, bytes.NewReader(body))
+		request, requestErr := http.NewRequestWithContext(httptrace.WithClientTrace(requestContext, observation.clientTrace()), http.MethodPost, client.baseURL+path, bytes.NewReader(body))
 		if requestErr != nil {
 			return requestErr
 		}
@@ -146,6 +148,12 @@ func invokeCloseCreate[T interface {
 	})
 	if errors.Is(err, singledispatch.ErrCheckpoint) || errors.Is(err, singledispatch.ErrInsufficientTime) {
 		return closeMutationRetry[T](operation, sdkgo.FailureAvailability, "creation was not dispatched", 0)
+	}
+	if err != nil && observation.isProvablyUndispatched() {
+		if checkpointErr := fence.RecordCanResend(); checkpointErr != nil {
+			return closeMutationRetry[T](operation, sdkgo.FailureAvailability, "retry checkpoint unavailable", 0)
+		}
+		return closeMutationRetry[T](operation, sdkgo.FailureTransport, "write was not dispatched", 0)
 	}
 	if err != nil {
 		return retryOrUncertainCloseCreate[T](operation, sdkgo.FailureTransport, "creation outcome is unknown", canResendUnknown)

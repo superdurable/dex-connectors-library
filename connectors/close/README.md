@@ -69,9 +69,9 @@ and provides 14 list and detail Queries and nine resource-specific delete Mutati
 
 Close's published meeting API documents list, get, update, and delete operations, with no create endpoint. Meeting creation remains with the provider's calendar sync or UI.
 
-Each operation returns a bounded, typed response. A 404 on a single-resource read or update selects `notFound`; a 404 on delete confirms that the record is absent. Definitive 4xx select `providerRejected`; 429 and 503 Retry. Absolute updates and deletes are repeat safe. Malformed and oversized read or update JSON selects `invalidResponse`; an unusable create response selects `uncertain`. Invalid local input or missing credentials selects `defect` before a request. Provider error bodies are not copied into failures.
+Each operation returns a bounded, typed response. A 404 on a single-resource read or update selects `notFound`; a 404 on delete confirms that the record is absent. Definitive 4xx select `providerRejected`; 429 and 503 Retry. Absolute updates and deletes are repeat safe. Malformed or oversized read responses select `invalidResponse`. An unusable update response leaves the write unconfirmed and retries under the Step policy. An unusable create response retries while a possible send remains, then selects `uncertain`. Invalid local input or missing credentials selects `defect` before a request. Provider error bodies are not copied into failures.
 
-Lead, contact, opportunity, task, note, external call, email, and SMS creation use the `limited` repeat tier and a default cap of three possible sends. Setting `createEmail.status` or `createSMS.status` to `outbox` sends the message through Close; `draft` saves it for review. `sendEmailDraft` and `sendSMSDraft` move an existing draft to outbox with the same bounded retry cap. After an uncertain attempt they read the known activity ID; `outbox` or `sent` confirms success. Draft content updates cannot change status or send. If a response contains a created ID, a later attempt reads that resource before resending. When the outcome stays unknown at the cap, the operation selects `uncertain`; an application must reconcile possible duplicates. Close does not document server-side deduplication for these POST requests. Other activity and webhook subscription operations remain outside this release.
+Lead, contact, opportunity, task, note, external call, email, and SMS creation use the `limited` repeat tier and a default cap of three possible sends. A proven connection failure before dispatch preserves the remaining send allowance. Setting `createEmail.status` or `createSMS.status` to `outbox` sends the message through Close; `draft` saves it for review. `sendEmailDraft` and `sendSMSDraft` move an existing draft to outbox with the same bounded retry cap. After an uncertain attempt they read the known activity ID; `outbox` or `sent` confirms success. Draft content updates cannot change status or send. If a response contains a created ID, a later attempt reads that resource before resending. When the outcome stays unknown at the cap, the operation selects `uncertain`; an application must reconcile possible duplicates. Close does not document server-side deduplication for these POST requests. Other activity and webhook subscription operations remain outside this release.
 
 ## Mocks
 
@@ -81,9 +81,7 @@ The generated `closemock` package includes one default Meridian answer per opera
 
 The runnable [example](go/examples/close-lookup/README.md) registers a Worker and two Flows using the static `close` connection. The lookup Flow reads leads, creates a sample contact on the selected lead, and lists its contacts, opportunities, tasks, notes, calls, emails, SMS, and meetings. The send Flow moves a chosen email and SMS draft to outbox. CI runs their mock-backed real-Dex integration tests; local unit tests verify deterministic mapping.
 
-The [TypeScript lookup example](typescript/examples/close-lookup/README.md) lists
-leads, fetches the first lead, and verifies both provider reads through a real
-Dex Worker and Client against a local Close HTTP fixture.
+The [TypeScript Worker](typescript/examples/close-lookup/README.md) registers lookup, deletion, update, creation and draft-submission Flows. TypeScript supports 38 of the connector’s 46 operations. Its [package guide](typescript/README.md) lists the available record types and describes read-back for bounded writes.
 
 ## Live verification
 

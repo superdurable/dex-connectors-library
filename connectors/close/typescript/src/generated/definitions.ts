@@ -9,6 +9,68 @@ export const ConnectorID = "close";
 /** Provider identity for named connections. */
 export const ProviderID = "close";
 
+/** Branch IDs for sendEmailDraft. */
+export const SendEmailDraftBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Close accepted the email into outbox or sent it. */
+export const SendEmailDraftBranchSent = SendEmailDraftBranch.Sent;
+/** Close conclusively rejected sending. */
+export const SendEmailDraftBranchProviderRejected = SendEmailDraftBranch.ProviderRejected;
+/** The email may have been sent but confirmation is unavailable. */
+export const SendEmailDraftBranchUncertain = SendEmailDraftBranch.Uncertain;
+/** The draft ID or credentials are invalid. */
+export const SendEmailDraftBranchDefect = SendEmailDraftBranch.Defect;
+/** Manifest definition for sendEmailDraft. */
+export const SendEmailDraftDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendEmailDraft" },
+  branches: [
+    { id: "sent", description: "Close accepted the email into outbox or sent it." },
+    { id: "providerRejected", description: "Close conclusively rejected sending.", optional: true },
+    { id: "uncertain", description: "The email may have been sent but confirmation is unavailable.", optional: true },
+    { id: "defect", description: "The draft ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendEmailDraft. */
+export const SendEmailDraftMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendSMSDraft. */
+export const SendSMSDraftBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Close accepted the SMS into outbox or sent it. */
+export const SendSMSDraftBranchSent = SendSMSDraftBranch.Sent;
+/** Close conclusively rejected sending. */
+export const SendSMSDraftBranchProviderRejected = SendSMSDraftBranch.ProviderRejected;
+/** The SMS may have been sent but confirmation is unavailable. */
+export const SendSMSDraftBranchUncertain = SendSMSDraftBranch.Uncertain;
+/** The draft ID or credentials are invalid. */
+export const SendSMSDraftBranchDefect = SendSMSDraftBranch.Defect;
+/** Manifest definition for sendSMSDraft. */
+export const SendSMSDraftDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendSMSDraft" },
+  branches: [
+    { id: "sent", description: "Close accepted the SMS into outbox or sent it." },
+    { id: "providerRejected", description: "Close conclusively rejected sending.", optional: true },
+    { id: "uncertain", description: "The SMS may have been sent but confirmation is unavailable.", optional: true },
+    { id: "defect", description: "The draft ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendSMSDraft. */
+export const SendSMSDraftMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listMeetings. */
 export const ListMeetingsBranch = {
   Listed: "listed",
@@ -71,6 +133,40 @@ export const GetMeetingDefinition: QueryDefinition = {
 /** Manifest metadata for getMeeting. */
 export const GetMeetingMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateMeeting. */
+export const UpdateMeetingBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the updateMeeting result. */
+export const UpdateMeetingBranchUpdated = UpdateMeetingBranch.Updated;
+/** The meeting activity does not exist. */
+export const UpdateMeetingBranchNotFound = UpdateMeetingBranch.NotFound;
+/** Close conclusively rejected the request. */
+export const UpdateMeetingBranchProviderRejected = UpdateMeetingBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const UpdateMeetingBranchInvalidResponse = UpdateMeetingBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateMeetingBranchDefect = UpdateMeetingBranch.Defect;
+/** Manifest definition for updateMeeting. */
+export const UpdateMeetingDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateMeeting" },
+  branches: [
+    { id: "updated", description: "Close returned the updateMeeting result." },
+    { id: "notFound", description: "The meeting activity does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateMeeting. */
+export const UpdateMeetingMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteMeeting. */
 export const DeleteMeetingBranch = {
   Deleted: "deleted",
@@ -96,6 +192,7 @@ export const DeleteMeetingDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteMeeting. */
 export const DeleteMeetingMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -162,6 +259,71 @@ export const GetSMSDefinition: QueryDefinition = {
 /** Manifest metadata for getSMS. */
 export const GetSMSMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createSMS. */
+export const CreateSMSBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Close returned the createSMS result. */
+export const CreateSMSBranchCreated = CreateSMSBranch.Created;
+/** Close conclusively rejected the request. */
+export const CreateSMSBranchProviderRejected = CreateSMSBranch.ProviderRejected;
+/** The SMS may have been created or sent but its identity could not be confirmed. */
+export const CreateSMSBranchUncertain = CreateSMSBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateSMSBranchDefect = CreateSMSBranch.Defect;
+/** Manifest definition for createSMS. */
+export const CreateSMSDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSMS" },
+  branches: [
+    { id: "created", description: "Close returned the createSMS result." },
+    { id: "providerRejected", description: "Close conclusively rejected the request.", optional: true },
+    { id: "uncertain", description: "The SMS may have been created or sent but its identity could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSMS. */
+export const CreateSMSMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSMSDraft. */
+export const UpdateSMSDraftBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the updateSMSDraft result. */
+export const UpdateSMSDraftBranchUpdated = UpdateSMSDraftBranch.Updated;
+/** The SMS activity does not exist. */
+export const UpdateSMSDraftBranchNotFound = UpdateSMSDraftBranch.NotFound;
+/** Close conclusively rejected the request. */
+export const UpdateSMSDraftBranchProviderRejected = UpdateSMSDraftBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const UpdateSMSDraftBranchInvalidResponse = UpdateSMSDraftBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateSMSDraftBranchDefect = UpdateSMSDraftBranch.Defect;
+/** Manifest definition for updateSMSDraft. */
+export const UpdateSMSDraftDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSMSDraft" },
+  branches: [
+    { id: "updated", description: "Close returned the updateSMSDraft result." },
+    { id: "notFound", description: "The SMS activity does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSMSDraft. */
+export const UpdateSMSDraftMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteSMS. */
 export const DeleteSMSBranch = {
   Deleted: "deleted",
@@ -187,6 +349,7 @@ export const DeleteSMSDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteSMS. */
 export const DeleteSMSMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -253,6 +416,71 @@ export const GetEmailDefinition: QueryDefinition = {
 /** Manifest metadata for getEmail. */
 export const GetEmailMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createEmail. */
+export const CreateEmailBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Close returned the createEmail result. */
+export const CreateEmailBranchCreated = CreateEmailBranch.Created;
+/** Close conclusively rejected the request. */
+export const CreateEmailBranchProviderRejected = CreateEmailBranch.ProviderRejected;
+/** The email may have been created or sent but its identity could not be confirmed. */
+export const CreateEmailBranchUncertain = CreateEmailBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateEmailBranchDefect = CreateEmailBranch.Defect;
+/** Manifest definition for createEmail. */
+export const CreateEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createEmail" },
+  branches: [
+    { id: "created", description: "Close returned the createEmail result." },
+    { id: "providerRejected", description: "Close conclusively rejected the request.", optional: true },
+    { id: "uncertain", description: "The email may have been created or sent but its identity could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createEmail. */
+export const CreateEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateEmailDraft. */
+export const UpdateEmailDraftBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the updateEmailDraft result. */
+export const UpdateEmailDraftBranchUpdated = UpdateEmailDraftBranch.Updated;
+/** The email activity does not exist. */
+export const UpdateEmailDraftBranchNotFound = UpdateEmailDraftBranch.NotFound;
+/** Close conclusively rejected the request. */
+export const UpdateEmailDraftBranchProviderRejected = UpdateEmailDraftBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const UpdateEmailDraftBranchInvalidResponse = UpdateEmailDraftBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateEmailDraftBranchDefect = UpdateEmailDraftBranch.Defect;
+/** Manifest definition for updateEmailDraft. */
+export const UpdateEmailDraftDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateEmailDraft" },
+  branches: [
+    { id: "updated", description: "Close returned the updateEmailDraft result." },
+    { id: "notFound", description: "The email activity does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateEmailDraft. */
+export const UpdateEmailDraftMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteEmail. */
 export const DeleteEmailBranch = {
   Deleted: "deleted",
@@ -278,6 +506,7 @@ export const DeleteEmailDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteEmail. */
 export const DeleteEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -307,6 +536,7 @@ export const DeleteCallDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteCall. */
 export const DeleteCallMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -373,6 +603,71 @@ export const GetNoteDefinition: QueryDefinition = {
 /** Manifest metadata for getNote. */
 export const GetNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createNote. */
+export const CreateNoteBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Close returned the created note. */
+export const CreateNoteBranchCreated = CreateNoteBranch.Created;
+/** Close conclusively rejected the creation. */
+export const CreateNoteBranchProviderRejected = CreateNoteBranch.ProviderRejected;
+/** The note may have been created but its identity could not be confirmed. */
+export const CreateNoteBranchUncertain = CreateNoteBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateNoteBranchDefect = CreateNoteBranch.Defect;
+/** Manifest definition for createNote. */
+export const CreateNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createNote" },
+  branches: [
+    { id: "created", description: "Close returned the created note." },
+    { id: "providerRejected", description: "Close conclusively rejected the creation.", optional: true },
+    { id: "uncertain", description: "The note may have been created but its identity could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createNote. */
+export const CreateNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateNote. */
+export const UpdateNoteBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the updated note. */
+export const UpdateNoteBranchUpdated = UpdateNoteBranch.Updated;
+/** The note does not exist. */
+export const UpdateNoteBranchNotFound = UpdateNoteBranch.NotFound;
+/** Close conclusively rejected the update. */
+export const UpdateNoteBranchProviderRejected = UpdateNoteBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const UpdateNoteBranchInvalidResponse = UpdateNoteBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateNoteBranchDefect = UpdateNoteBranch.Defect;
+/** Manifest definition for updateNote. */
+export const UpdateNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateNote" },
+  branches: [
+    { id: "updated", description: "Close returned the updated note." },
+    { id: "notFound", description: "The note does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateNote. */
+export const UpdateNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteNote. */
 export const DeleteNoteBranch = {
   Deleted: "deleted",
@@ -398,6 +693,7 @@ export const DeleteNoteDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteNote. */
 export const DeleteNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -464,6 +760,71 @@ export const GetTaskDefinition: QueryDefinition = {
 /** Manifest metadata for getTask. */
 export const GetTaskMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createTask. */
+export const CreateTaskBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Close returned the created task. */
+export const CreateTaskBranchCreated = CreateTaskBranch.Created;
+/** Close conclusively rejected the creation. */
+export const CreateTaskBranchProviderRejected = CreateTaskBranch.ProviderRejected;
+/** The task may have been created but its identity could not be confirmed. */
+export const CreateTaskBranchUncertain = CreateTaskBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateTaskBranchDefect = CreateTaskBranch.Defect;
+/** Manifest definition for createTask. */
+export const CreateTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTask" },
+  branches: [
+    { id: "created", description: "Close returned the created task." },
+    { id: "providerRejected", description: "Close conclusively rejected the creation.", optional: true },
+    { id: "uncertain", description: "The task may have been created but its identity could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTask. */
+export const CreateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateTask. */
+export const UpdateTaskBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the updated task. */
+export const UpdateTaskBranchUpdated = UpdateTaskBranch.Updated;
+/** The task does not exist. */
+export const UpdateTaskBranchNotFound = UpdateTaskBranch.NotFound;
+/** Close conclusively rejected the update. */
+export const UpdateTaskBranchProviderRejected = UpdateTaskBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const UpdateTaskBranchInvalidResponse = UpdateTaskBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateTaskBranchDefect = UpdateTaskBranch.Defect;
+/** Manifest definition for updateTask. */
+export const UpdateTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTask" },
+  branches: [
+    { id: "updated", description: "Close returned the updated task." },
+    { id: "notFound", description: "The task does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTask. */
+export const UpdateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteTask. */
 export const DeleteTaskBranch = {
   Deleted: "deleted",
@@ -489,6 +850,7 @@ export const DeleteTaskDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteTask. */
 export const DeleteTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -518,9 +880,72 @@ export const DeleteOpportunityDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteOpportunity. */
 export const DeleteOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createLead. */
+export const CreateLeadBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Close returned the created lead. */
+export const CreateLeadBranchCreated = CreateLeadBranch.Created;
+/** Close conclusively rejected the creation. */
+export const CreateLeadBranchProviderRejected = CreateLeadBranch.ProviderRejected;
+/** The lead may have been created but its identity could not be confirmed. */
+export const CreateLeadBranchUncertain = CreateLeadBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateLeadBranchDefect = CreateLeadBranch.Defect;
+/** Manifest definition for createLead. */
+export const CreateLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createLead" },
+  branches: [
+    { id: "created", description: "Close returned the created lead." },
+    { id: "providerRejected", description: "Close conclusively rejected the creation.", optional: true },
+    { id: "uncertain", description: "The lead may have been created but its identity could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createLead. */
+export const CreateLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createContact. */
+export const CreateContactBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Close returned the created contact. */
+export const CreateContactBranchCreated = CreateContactBranch.Created;
+/** Close conclusively rejected the creation. */
+export const CreateContactBranchProviderRejected = CreateContactBranch.ProviderRejected;
+/** The contact may have been created but its identity could not be confirmed. */
+export const CreateContactBranchUncertain = CreateContactBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateContactBranchDefect = CreateContactBranch.Defect;
+/** Manifest definition for createContact. */
+export const CreateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContact" },
+  branches: [
+    { id: "created", description: "Close returned the created contact." },
+    { id: "providerRejected", description: "Close conclusively rejected the creation.", optional: true },
+    { id: "uncertain", description: "The contact may have been created but its identity could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContact. */
+export const CreateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listLeads. */
 export const ListLeadsBranch = {
@@ -551,6 +976,40 @@ export const ListLeadsDefinition: QueryDefinition = {
 /** Manifest metadata for listLeads. */
 export const ListLeadsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateLead. */
+export const UpdateLeadBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the updated lead. */
+export const UpdateLeadBranchUpdated = UpdateLeadBranch.Updated;
+/** The lead does not exist. */
+export const UpdateLeadBranchNotFound = UpdateLeadBranch.NotFound;
+/** Close conclusively rejected the update. */
+export const UpdateLeadBranchProviderRejected = UpdateLeadBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const UpdateLeadBranchInvalidResponse = UpdateLeadBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateLeadBranchDefect = UpdateLeadBranch.Defect;
+/** Manifest definition for updateLead. */
+export const UpdateLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateLead" },
+  branches: [
+    { id: "updated", description: "Close returned the updated lead." },
+    { id: "notFound", description: "The lead does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateLead. */
+export const UpdateLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteLead. */
 export const DeleteLeadBranch = {
   Deleted: "deleted",
@@ -576,6 +1035,7 @@ export const DeleteLeadDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteLead. */
 export const DeleteLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -642,6 +1102,40 @@ export const GetContactDefinition: QueryDefinition = {
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateContact. */
+export const UpdateContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the updated contact. */
+export const UpdateContactBranchUpdated = UpdateContactBranch.Updated;
+/** The contact does not exist. */
+export const UpdateContactBranchNotFound = UpdateContactBranch.NotFound;
+/** Close conclusively rejected the update. */
+export const UpdateContactBranchProviderRejected = UpdateContactBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const UpdateContactBranchInvalidResponse = UpdateContactBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateContactBranchDefect = UpdateContactBranch.Defect;
+/** Manifest definition for updateContact. */
+export const UpdateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContact" },
+  branches: [
+    { id: "updated", description: "Close returned the updated contact." },
+    { id: "notFound", description: "The contact does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContact. */
+export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteContact. */
 export const DeleteContactBranch = {
   Deleted: "deleted",
@@ -667,6 +1161,7 @@ export const DeleteContactDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteContact. */
 export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

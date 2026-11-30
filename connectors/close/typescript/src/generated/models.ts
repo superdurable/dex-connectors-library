@@ -64,6 +64,48 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** SendEmailDraftInput identifies an existing email draft to send. */
+export interface SendEmailDraftInput {
+  /** EmailID is the Close acti_ identifier of a draft email. */
+  "emailId": string;
+}
+/** EmailActivity contains the public fields needed to work with a Close email. */
+export interface EmailActivity {
+  /** ID is the provider-assigned activity identifier. */
+  "id": string;
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Status is draft, outbox, scheduled, sent, inbox, or error. */
+  "status": string;
+  /** Subject is the email subject. */
+  "subject": string;
+  /** BodyText is the plaintext message body. */
+  "bodyText": string;
+  /** Sender is the sending email address. */
+  "sender": string;
+  /** To contains recipient addresses. */
+  "to": Array<string> | null;
+}
+/** SendSMSDraftInput identifies an existing SMS draft to send. */
+export interface SendSMSDraftInput {
+  /** SMSID is the Close acti_ identifier of a draft SMS. */
+  "smsId": string;
+}
+/** SMSActivity contains a Close SMS activity. */
+export interface SMSActivity {
+  /** ID is the provider-assigned activity identifier. */
+  "id": string;
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Status is the Close delivery state. */
+  "status": string;
+  /** Text is the message content. */
+  "text": string;
+  /** LocalPhone is the sender E.164 number. */
+  "localPhone": string;
+  /** RemotePhone is the recipient E.164 number. */
+  "remotePhone": string;
+}
 /** ListMeetingsInput selects a page of meetings on one lead. */
 export interface ListMeetingsInput {
   /** LeadID identifies the parent lead. */
@@ -102,6 +144,15 @@ export interface GetMeetingInput {
   /** MeetingID is the Close acti_ identifier. */
   "meetingId": string;
 }
+/** UpdateMeetingInput replaces selected fields on a meeting activity. */
+export interface UpdateMeetingInput {
+  /** MeetingID identifies the activity. */
+  "meetingId": string;
+  /** UserNoteHTML replaces the rich text note when present; empty clears it. */
+  "userNoteHTML"?: string | undefined;
+  /** OutcomeID replaces the Close meeting outcome when present. */
+  "outcomeId"?: string | undefined;
+}
 /** DeleteMeetingInput identifies a meeting activity to remove. */
 export interface DeleteMeetingInput {
   /** MeetingID identifies the activity. */
@@ -121,21 +172,6 @@ export interface ListSMSInput {
   /** Limit caps messages; zero uses 100. */
   "limit"?: number | undefined;
 }
-/** SMSActivity contains a Close SMS activity. */
-export interface SMSActivity {
-  /** ID is the provider-assigned activity identifier. */
-  "id": string;
-  /** LeadID identifies the parent lead. */
-  "leadId": string;
-  /** Status is the Close delivery state. */
-  "status": string;
-  /** Text is the message content. */
-  "text": string;
-  /** LocalPhone is the sender E.164 number. */
-  "localPhone": string;
-  /** RemotePhone is the recipient E.164 number. */
-  "remotePhone": string;
-}
 /** SMSPage contains a bounded page of SMS activities. */
 export interface SMSPage {
   /** Messages contains the returned activities. */
@@ -147,6 +183,26 @@ export interface SMSPage {
 export interface GetSMSInput {
   /** SMSID is the Close acti_ identifier. */
   "smsId": string;
+}
+/** CreateSMSInput creates a draft or sends an outbound SMS from Close. */
+export interface CreateSMSInput {
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Status is draft or outbox; outbox sends the SMS. */
+  "status": string;
+  /** LocalPhone is a Close internal E.164 sender number. */
+  "localPhone": string;
+  /** RemotePhone is the recipient E.164 number. */
+  "remotePhone": string;
+  /** Text is nonempty SMS content. */
+  "text": string;
+}
+/** UpdateSMSDraftInput replaces text on an existing draft without sending it. */
+export interface UpdateSMSDraftInput {
+  /** SMSID identifies the draft. */
+  "smsId": string;
+  /** Text replaces the message content. */
+  "text": string;
 }
 /** DeleteSMSInput identifies an SMS activity to remove. */
 export interface DeleteSMSInput {
@@ -167,23 +223,6 @@ export interface ListEmailsInput {
   /** Limit caps emails; zero uses 100. */
   "limit"?: number | undefined;
 }
-/** EmailActivity contains the public fields needed to work with a Close email. */
-export interface EmailActivity {
-  /** ID is the provider-assigned activity identifier. */
-  "id": string;
-  /** LeadID identifies the parent lead. */
-  "leadId": string;
-  /** Status is draft, outbox, scheduled, sent, inbox, or error. */
-  "status": string;
-  /** Subject is the email subject. */
-  "subject": string;
-  /** BodyText is the plaintext message body. */
-  "bodyText": string;
-  /** Sender is the sending email address. */
-  "sender": string;
-  /** To contains recipient addresses. */
-  "to": Array<string> | null;
-}
 /** EmailPage contains a bounded page of email activities. */
 export interface EmailPage {
   /** Emails contains the returned activities. */
@@ -195,6 +234,30 @@ export interface EmailPage {
 export interface GetEmailInput {
   /** EmailID is the Close acti_ identifier. */
   "emailId": string;
+}
+/** CreateEmailInput creates a draft or sends an email from Close. */
+export interface CreateEmailInput {
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Status is draft or outbox; outbox sends the email. */
+  "status": string;
+  /** Sender is required for outbox and must be an email address. */
+  "sender"?: string | undefined;
+  /** To contains one or more recipient email addresses. */
+  "to": Array<string> | null;
+  /** Subject is the nonempty subject, at most 1000 characters. */
+  "subject": string;
+  /** BodyText is nonempty plaintext content, at most 1048576 characters. */
+  "bodyText": string;
+}
+/** UpdateEmailDraftInput replaces content on an existing draft without sending it. */
+export interface UpdateEmailDraftInput {
+  /** EmailID identifies the draft. */
+  "emailId": string;
+  /** Subject replaces the subject when present. */
+  "subject"?: string | undefined;
+  /** BodyText replaces the plaintext content when present. */
+  "bodyText"?: string | undefined;
 }
 /** DeleteEmailInput identifies an email activity to remove. */
 export interface DeleteEmailInput {
@@ -250,6 +313,28 @@ export interface GetNoteInput {
   /** NoteID is the Close acti_ identifier. */
   "noteId": string;
 }
+/** CreateNoteInput supplies a plaintext note on an existing lead. */
+export interface CreateNoteInput {
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Note is the nonempty plaintext body. */
+  "note": string;
+  /** Title is an optional display title. */
+  "title"?: string | undefined;
+  /** Pinned creates a pinned note when true. */
+  "pinned"?: boolean | undefined;
+}
+/** UpdateNoteInput replaces selected note fields. */
+export interface UpdateNoteInput {
+  /** NoteID identifies the note to change. */
+  "noteId": string;
+  /** Note replaces the plaintext body when present. */
+  "note"?: string | undefined;
+  /** Title replaces the title when present; empty clears it. */
+  "title"?: string | undefined;
+  /** Pinned replaces the pinned state when present. */
+  "pinned"?: boolean | undefined;
+}
 /** DeleteNoteInput identifies a note to remove. */
 export interface DeleteNoteInput {
   /** NoteID identifies the note to remove. */
@@ -292,6 +377,30 @@ export interface GetTaskInput {
   /** TaskID is the Close task_ identifier. */
   "taskId": string;
 }
+/** CreateTaskInput supplies fields for a new lead task. */
+export interface CreateTaskInput {
+  /** LeadID identifies the existing lead. */
+  "leadId": string;
+  /** Text is a nonempty task description. */
+  "text": string;
+  /** AssignedTo optionally identifies a Close user; blank uses the connection user. */
+  "assignedTo"?: string | undefined;
+  /** Date optionally sets an ISO 8601 due date as YYYY-MM-DD; blank uses Close's default. */
+  "date"?: string | undefined;
+}
+/** UpdateTaskInput replaces selected task fields. */
+export interface UpdateTaskInput {
+  /** TaskID identifies the task to change. */
+  "taskId": string;
+  /** Text replaces the task description when present. */
+  "text"?: string | undefined;
+  /** IsComplete replaces the completion state when present. */
+  "isComplete"?: boolean | undefined;
+  /** Date replaces the due date when present as YYYY-MM-DD. */
+  "date"?: string | undefined;
+  /** AssignedTo replaces the assignee with a Close user ID when present. */
+  "assignedTo"?: string | undefined;
+}
 /** DeleteTaskInput identifies one task to remove. */
 export interface DeleteTaskInput {
   /** TaskID identifies the task to remove. */
@@ -312,12 +421,12 @@ export interface DeletedOpportunity {
   /** OpportunityID identifies the absent opportunity. */
   "opportunityId": string;
 }
-/** ListLeadsInput selects one Close lead page. */
-export interface ListLeadsInput {
-  /** Skip is the zero-based offset into the lead list. */
-  "skip"?: number | undefined;
-  /** Limit caps leads returned; zero uses 100. */
-  "limit"?: number | undefined;
+/** CreateLeadInput supplies the fields for a new Close lead. */
+export interface CreateLeadInput {
+  /** Name is the lead's nonempty display name. */
+  "name": string;
+  /** Description is optional free text. */
+  "description"?: string | undefined;
 }
 /** Lead identifies a Close lead and its display name. */
 export interface Lead {
@@ -326,12 +435,46 @@ export interface Lead {
   /** Name is the resource display name. */
   "name": string;
 }
+/** CreateContactInput supplies a name and existing parent lead for a new contact. */
+export interface CreateContactInput {
+  /** LeadID identifies the existing parent lead. */
+  "leadId": string;
+  /** Name is the contact's nonempty display name. */
+  "name": string;
+  /** Title is an optional job title. */
+  "title"?: string | undefined;
+}
+/** Contact identifies a person and the lead that owns them. */
+export interface Contact {
+  /** ID is Close's contact identifier. */
+  "id": string;
+  /** Name is the contact's name or display name. */
+  "name": string;
+  /** LeadID is the parent lead identifier. */
+  "leadId": string;
+}
+/** ListLeadsInput selects one Close lead page. */
+export interface ListLeadsInput {
+  /** Skip is the zero-based offset into the lead list. */
+  "skip"?: number | undefined;
+  /** Limit caps leads returned; zero uses 100. */
+  "limit"?: number | undefined;
+}
 /** LeadPage contains one page and a continuation flag. */
 export interface LeadPage {
   /** Leads contains the returned Close lead records. */
   "leads": Array<Lead> | null;
   /** HasMore reports whether another lead page exists. */
   "hasMore": boolean;
+}
+/** UpdateLeadInput replaces selected fields on one lead; omitted pointers preserve existing values. */
+export interface UpdateLeadInput {
+  /** LeadID identifies the Close lead to change. */
+  "leadId": string;
+  /** Name replaces the lead's name when present. */
+  "name"?: string | undefined;
+  /** Description replaces the lead's description when present; empty clears it. */
+  "description"?: string | undefined;
 }
 /** DeleteLeadInput identifies one lead to remove. */
 export interface DeleteLeadInput {
@@ -352,15 +495,6 @@ export interface ListContactsInput {
   /** Limit caps returned contacts; zero uses 100. */
   "limit"?: number | undefined;
 }
-/** Contact identifies a person and the lead that owns them. */
-export interface Contact {
-  /** ID is Close's contact identifier. */
-  "id": string;
-  /** Name is the contact's name or display name. */
-  "name": string;
-  /** LeadID is the parent lead identifier. */
-  "leadId": string;
-}
 /** ContactPage contains a bounded contact page. */
 export interface ContactPage {
   /** Contacts holds the returned contacts. */
@@ -372,6 +506,15 @@ export interface ContactPage {
 export interface GetContactInput {
   /** ContactID is the Close cont_ identifier. */
   "contactId": string;
+}
+/** UpdateContactInput replaces selected contact fields. */
+export interface UpdateContactInput {
+  /** ContactID identifies the contact to change. */
+  "contactId": string;
+  /** Name replaces the contact name when present. */
+  "name"?: string | undefined;
+  /** Title replaces the contact title when present; empty clears it. */
+  "title"?: string | undefined;
 }
 /** DeleteContactInput identifies one contact to remove. */
 export interface DeleteContactInput {
@@ -388,6 +531,37 @@ export interface GetLeadInput {
   /** LeadID is the Close lead_ identifier. */
   "leadId": string;
 }
+
+/** Runtime validator for SendEmailDraftInput. */
+export const SendEmailDraftInputSchema = z.strictObject({
+  "emailId": z.string(),
+}) satisfies z.ZodType<SendEmailDraftInput>;
+
+/** Runtime validator for EmailActivity. */
+export const EmailActivitySchema = z.strictObject({
+  "id": z.string(),
+  "leadId": z.string(),
+  "status": z.string(),
+  "subject": z.string(),
+  "bodyText": z.string(),
+  "sender": z.string(),
+  "to": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<EmailActivity>;
+
+/** Runtime validator for SendSMSDraftInput. */
+export const SendSMSDraftInputSchema = z.strictObject({
+  "smsId": z.string(),
+}) satisfies z.ZodType<SendSMSDraftInput>;
+
+/** Runtime validator for SMSActivity. */
+export const SMSActivitySchema = z.strictObject({
+  "id": z.string(),
+  "leadId": z.string(),
+  "status": z.string(),
+  "text": z.string(),
+  "localPhone": z.string(),
+  "remotePhone": z.string(),
+}) satisfies z.ZodType<SMSActivity>;
 
 /** Runtime validator for ListMeetingsInput. */
 export const ListMeetingsInputSchema = z.strictObject({
@@ -418,6 +592,13 @@ export const GetMeetingInputSchema = z.strictObject({
   "meetingId": z.string(),
 }) satisfies z.ZodType<GetMeetingInput>;
 
+/** Runtime validator for UpdateMeetingInput. */
+export const UpdateMeetingInputSchema = z.strictObject({
+  "meetingId": z.string(),
+  "userNoteHTML": z.string().optional(),
+  "outcomeId": z.string().optional(),
+}) satisfies z.ZodType<UpdateMeetingInput>;
+
 /** Runtime validator for DeleteMeetingInput. */
 export const DeleteMeetingInputSchema = z.strictObject({
   "meetingId": z.string(),
@@ -435,16 +616,6 @@ export const ListSMSInputSchema = z.strictObject({
   "limit": z.number().int().optional(),
 }) satisfies z.ZodType<ListSMSInput>;
 
-/** Runtime validator for SMSActivity. */
-export const SMSActivitySchema = z.strictObject({
-  "id": z.string(),
-  "leadId": z.string(),
-  "status": z.string(),
-  "text": z.string(),
-  "localPhone": z.string(),
-  "remotePhone": z.string(),
-}) satisfies z.ZodType<SMSActivity>;
-
 /** Runtime validator for SMSPage. */
 export const SMSPageSchema = z.strictObject({
   "messages": z.array(SMSActivitySchema).nullable(),
@@ -455,6 +626,21 @@ export const SMSPageSchema = z.strictObject({
 export const GetSMSInputSchema = z.strictObject({
   "smsId": z.string(),
 }) satisfies z.ZodType<GetSMSInput>;
+
+/** Runtime validator for CreateSMSInput. */
+export const CreateSMSInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "status": z.string(),
+  "localPhone": z.string(),
+  "remotePhone": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<CreateSMSInput>;
+
+/** Runtime validator for UpdateSMSDraftInput. */
+export const UpdateSMSDraftInputSchema = z.strictObject({
+  "smsId": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<UpdateSMSDraftInput>;
 
 /** Runtime validator for DeleteSMSInput. */
 export const DeleteSMSInputSchema = z.strictObject({
@@ -473,17 +659,6 @@ export const ListEmailsInputSchema = z.strictObject({
   "limit": z.number().int().optional(),
 }) satisfies z.ZodType<ListEmailsInput>;
 
-/** Runtime validator for EmailActivity. */
-export const EmailActivitySchema = z.strictObject({
-  "id": z.string(),
-  "leadId": z.string(),
-  "status": z.string(),
-  "subject": z.string(),
-  "bodyText": z.string(),
-  "sender": z.string(),
-  "to": z.array(z.string()).nullable(),
-}) satisfies z.ZodType<EmailActivity>;
-
 /** Runtime validator for EmailPage. */
 export const EmailPageSchema = z.strictObject({
   "emails": z.array(EmailActivitySchema).nullable(),
@@ -494,6 +669,23 @@ export const EmailPageSchema = z.strictObject({
 export const GetEmailInputSchema = z.strictObject({
   "emailId": z.string(),
 }) satisfies z.ZodType<GetEmailInput>;
+
+/** Runtime validator for CreateEmailInput. */
+export const CreateEmailInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "status": z.string(),
+  "sender": z.string().optional(),
+  "to": z.array(z.string()).nullable(),
+  "subject": z.string(),
+  "bodyText": z.string(),
+}) satisfies z.ZodType<CreateEmailInput>;
+
+/** Runtime validator for UpdateEmailDraftInput. */
+export const UpdateEmailDraftInputSchema = z.strictObject({
+  "emailId": z.string(),
+  "subject": z.string().optional(),
+  "bodyText": z.string().optional(),
+}) satisfies z.ZodType<UpdateEmailDraftInput>;
 
 /** Runtime validator for DeleteEmailInput. */
 export const DeleteEmailInputSchema = z.strictObject({
@@ -542,6 +734,22 @@ export const GetNoteInputSchema = z.strictObject({
   "noteId": z.string(),
 }) satisfies z.ZodType<GetNoteInput>;
 
+/** Runtime validator for CreateNoteInput. */
+export const CreateNoteInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "note": z.string(),
+  "title": z.string().optional(),
+  "pinned": z.boolean().optional(),
+}) satisfies z.ZodType<CreateNoteInput>;
+
+/** Runtime validator for UpdateNoteInput. */
+export const UpdateNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+  "note": z.string().optional(),
+  "title": z.string().optional(),
+  "pinned": z.boolean().optional(),
+}) satisfies z.ZodType<UpdateNoteInput>;
+
 /** Runtime validator for DeleteNoteInput. */
 export const DeleteNoteInputSchema = z.strictObject({
   "noteId": z.string(),
@@ -578,6 +786,23 @@ export const GetTaskInputSchema = z.strictObject({
   "taskId": z.string(),
 }) satisfies z.ZodType<GetTaskInput>;
 
+/** Runtime validator for CreateTaskInput. */
+export const CreateTaskInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "text": z.string(),
+  "assignedTo": z.string().optional(),
+  "date": z.string().optional(),
+}) satisfies z.ZodType<CreateTaskInput>;
+
+/** Runtime validator for UpdateTaskInput. */
+export const UpdateTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "text": z.string().optional(),
+  "isComplete": z.boolean().optional(),
+  "date": z.string().optional(),
+  "assignedTo": z.string().optional(),
+}) satisfies z.ZodType<UpdateTaskInput>;
+
 /** Runtime validator for DeleteTaskInput. */
 export const DeleteTaskInputSchema = z.strictObject({
   "taskId": z.string(),
@@ -598,11 +823,11 @@ export const DeletedOpportunitySchema = z.strictObject({
   "opportunityId": z.string(),
 }) satisfies z.ZodType<DeletedOpportunity>;
 
-/** Runtime validator for ListLeadsInput. */
-export const ListLeadsInputSchema = z.strictObject({
-  "skip": z.number().int().optional(),
-  "limit": z.number().int().optional(),
-}) satisfies z.ZodType<ListLeadsInput>;
+/** Runtime validator for CreateLeadInput. */
+export const CreateLeadInputSchema = z.strictObject({
+  "name": z.string(),
+  "description": z.string().optional(),
+}) satisfies z.ZodType<CreateLeadInput>;
 
 /** Runtime validator for Lead. */
 export const LeadSchema = z.strictObject({
@@ -610,11 +835,38 @@ export const LeadSchema = z.strictObject({
   "name": z.string(),
 }) satisfies z.ZodType<Lead>;
 
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "name": z.string(),
+  "title": z.string().optional(),
+}) satisfies z.ZodType<CreateContactInput>;
+
+/** Runtime validator for Contact. */
+export const ContactSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "leadId": z.string(),
+}) satisfies z.ZodType<Contact>;
+
+/** Runtime validator for ListLeadsInput. */
+export const ListLeadsInputSchema = z.strictObject({
+  "skip": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListLeadsInput>;
+
 /** Runtime validator for LeadPage. */
 export const LeadPageSchema = z.strictObject({
   "leads": z.array(LeadSchema).nullable(),
   "hasMore": z.boolean(),
 }) satisfies z.ZodType<LeadPage>;
+
+/** Runtime validator for UpdateLeadInput. */
+export const UpdateLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "name": z.string().optional(),
+  "description": z.string().optional(),
+}) satisfies z.ZodType<UpdateLeadInput>;
 
 /** Runtime validator for DeleteLeadInput. */
 export const DeleteLeadInputSchema = z.strictObject({
@@ -633,13 +885,6 @@ export const ListContactsInputSchema = z.strictObject({
   "limit": z.number().int().optional(),
 }) satisfies z.ZodType<ListContactsInput>;
 
-/** Runtime validator for Contact. */
-export const ContactSchema = z.strictObject({
-  "id": z.string(),
-  "name": z.string(),
-  "leadId": z.string(),
-}) satisfies z.ZodType<Contact>;
-
 /** Runtime validator for ContactPage. */
 export const ContactPageSchema = z.strictObject({
   "contacts": z.array(ContactSchema).nullable(),
@@ -650,6 +895,13 @@ export const ContactPageSchema = z.strictObject({
 export const GetContactInputSchema = z.strictObject({
   "contactId": z.string(),
 }) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "name": z.string().optional(),
+  "title": z.string().optional(),
+}) satisfies z.ZodType<UpdateContactInput>;
 
 /** Runtime validator for DeleteContactInput. */
 export const DeleteContactInputSchema = z.strictObject({

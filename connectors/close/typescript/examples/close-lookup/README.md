@@ -51,3 +51,15 @@ dexcli dev -open=false -flow-rendering-dir "$consumer/graphs"
 Open **Connectors → close** and save the connection. Start the Worker from the TypeScript package directory with the `DEX_CONNECTOR_CONFIG_FILE` path shown in Dex Web and the `DEX_FLOW_SERVICE_ADDRESS` printed by the dev server.
 
 Live Close provider access has not been verified.
+
+## Write examples
+
+The Worker registers three additional Flows against the same `close` connection. Start them from Dex Web with an account permitted to perform the selected write.
+
+| Flow | Input and effect |
+| --- | --- |
+| [CloseResourceUpdateTypeScript](flow/resource-update.ts) | Supply `resource`, `resourceId` and `replacement`. The Flow updates the name of a lead or contact, task text, note content, an email draft subject, SMS draft text or a meeting note. |
+| [CloseCreateRecordTypeScript](flow/create-record.ts) | Select `lead`, `contact`, `task`, `note`, `email` or `sms` with `resource` and supply `text`. Child records use `leadId`. For an email draft, supply a recipient email address. For an SMS draft, supply the local and recipient numbers in E.164 format as `sender` and `recipient`. |
+| [CloseSendDraftTypeScript](flow/send-draft.ts) | Supply `channel` as `email` or `sms` and the existing `draftId`. Starting this Flow requests delivery. |
+
+The integration suite runs every route against a local HTTP fixture and an actual Dex Worker. It checks the request bodies, read-back after a possible send, and recovery when a connection failure occurs at the send cap.

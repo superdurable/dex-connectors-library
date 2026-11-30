@@ -6,7 +6,7 @@ metadata:
   description: Create, read, and maintain Close CRM records and activities, including sending email and SMS drafts, with a connection-owned API key.
   company: Close
   categories: [crm-sales]
-  version: v0.3.0
+  version: v0.3.1
 spec:
   provider: close
   languages:
@@ -17,7 +17,7 @@ spec:
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-close'
-      operations: [listLeads, getLead, listContacts, getContact, listTasks, getTask, listNotes, getNote, listEmails, getEmail, listSMS, getSMS, listMeetings, getMeeting, deleteLead, deleteContact, deleteOpportunity, deleteTask, deleteNote, deleteCall, deleteEmail, deleteSMS, deleteMeeting]
+      operations: [listLeads, getLead, listContacts, getContact, listTasks, getTask, listNotes, getNote, listEmails, getEmail, listSMS, getSMS, listMeetings, getMeeting, deleteLead, deleteContact, deleteOpportunity, deleteTask, deleteNote, deleteCall, deleteEmail, deleteSMS, deleteMeeting, updateLead, updateContact, updateTask, updateNote, updateEmailDraft, updateSMSDraft, updateMeeting, createLead, createContact, createTask, createNote, createEmail, createSMS, sendEmailDraft, sendSMSDraft]
       triggers: []
   codegen:
     go:

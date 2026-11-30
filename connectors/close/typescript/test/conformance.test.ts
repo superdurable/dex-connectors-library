@@ -24,13 +24,13 @@ import {
 import { CloseClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
 
-async function replayDeletion<Input, Output>(
+async function replayRecordWrite<Input, Output>(
   call: Call,
   scenario: Scenario,
   mutation: Mutation<Input, Output>,
   input: Input,
 ) {
-  if (!scenario.idempotencyKey) throw new Error('deletion scenario requires its production key');
+  if (!scenario.idempotencyKey) throw new Error('write scenario requires its production key');
   return invokeProductionMutation(
     mutation,
     scenario.idempotencyKey,
@@ -69,28 +69,63 @@ const operations = {
   getMeeting: (client: CloseClient, call: Call, input: unknown) =>
     client.getMeeting().invoke(call, models.GetMeetingInputSchema.parse(input)),
   deleteLead: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
-    replayDeletion(call, scenario, client.deleteLead(), models.DeleteLeadInputSchema.parse(input)),
+    replayRecordWrite(call, scenario, client.deleteLead(), models.DeleteLeadInputSchema.parse(input)),
   deleteContact: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
-    replayDeletion(call, scenario, client.deleteContact(), models.DeleteContactInputSchema.parse(input)),
+    replayRecordWrite(call, scenario, client.deleteContact(), models.DeleteContactInputSchema.parse(input)),
   deleteOpportunity: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
-    replayDeletion(
+    replayRecordWrite(
       call,
       scenario,
       client.deleteOpportunity(),
       models.DeleteOpportunityInputSchema.parse(input),
     ),
   deleteTask: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
-    replayDeletion(call, scenario, client.deleteTask(), models.DeleteTaskInputSchema.parse(input)),
+    replayRecordWrite(call, scenario, client.deleteTask(), models.DeleteTaskInputSchema.parse(input)),
   deleteNote: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
-    replayDeletion(call, scenario, client.deleteNote(), models.DeleteNoteInputSchema.parse(input)),
+    replayRecordWrite(call, scenario, client.deleteNote(), models.DeleteNoteInputSchema.parse(input)),
   deleteCall: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
-    replayDeletion(call, scenario, client.deleteCall(), models.DeleteCallInputSchema.parse(input)),
+    replayRecordWrite(call, scenario, client.deleteCall(), models.DeleteCallInputSchema.parse(input)),
   deleteEmail: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
-    replayDeletion(call, scenario, client.deleteEmail(), models.DeleteEmailInputSchema.parse(input)),
+    replayRecordWrite(call, scenario, client.deleteEmail(), models.DeleteEmailInputSchema.parse(input)),
   deleteSMS: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
-    replayDeletion(call, scenario, client.deleteSMS(), models.DeleteSMSInputSchema.parse(input)),
+    replayRecordWrite(call, scenario, client.deleteSMS(), models.DeleteSMSInputSchema.parse(input)),
   deleteMeeting: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
-    replayDeletion(call, scenario, client.deleteMeeting(), models.DeleteMeetingInputSchema.parse(input)),
+    replayRecordWrite(call, scenario, client.deleteMeeting(), models.DeleteMeetingInputSchema.parse(input)),
+  updateLead: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.updateLead(), models.UpdateLeadInputSchema.parse(input)),
+  updateContact: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.updateContact(), models.UpdateContactInputSchema.parse(input)),
+  updateTask: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.updateTask(), models.UpdateTaskInputSchema.parse(input)),
+  updateNote: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.updateNote(), models.UpdateNoteInputSchema.parse(input)),
+  updateEmailDraft: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(
+      call,
+      scenario,
+      client.updateEmailDraft(),
+      models.UpdateEmailDraftInputSchema.parse(input),
+    ),
+  updateSMSDraft: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.updateSMSDraft(), models.UpdateSMSDraftInputSchema.parse(input)),
+  updateMeeting: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.updateMeeting(), models.UpdateMeetingInputSchema.parse(input)),
+  createLead: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.createLead(), models.CreateLeadInputSchema.parse(input)),
+  createContact: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.createContact(), models.CreateContactInputSchema.parse(input)),
+  createTask: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.createTask(), models.CreateTaskInputSchema.parse(input)),
+  createNote: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.createNote(), models.CreateNoteInputSchema.parse(input)),
+  createEmail: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.createEmail(), models.CreateEmailInputSchema.parse(input)),
+  sendEmailDraft: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.sendEmailDraft(), models.SendEmailDraftInputSchema.parse(input)),
+  createSMS: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.createSMS(), models.CreateSMSInputSchema.parse(input)),
+  sendSMSDraft: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.sendSMSDraft(), models.SendSMSDraftInputSchema.parse(input)),
 };
 
 function isSupported(operation: string): operation is keyof typeof operations {
@@ -113,9 +148,32 @@ it('replays Go recordings for every published factory', () => {
 
 it.each(scenarios)('matches Go conformance: $name', (scenario) => replay(scenario, invokeClose));
 
-async function invokeClose(scenario: Scenario, recorder: ExchangeRecorder, context: HeartbeatContext) {
-  const sender = (request: ProviderRequest) =>
-    answerRecordedRequest(recorder, request, (before) => new ProviderTransportError(before));
+it.each([
+  'createLead-rateLimit',
+  'sendSMSDraft-serverUnavailable',
+  'updateTask-rateLimit',
+  'deleteContact-rateLimit',
+])('retains the recorded HTTP decision when the body is interrupted in %s', async (name) => {
+  const scenario = scenarios.find((item) => item.name === name);
+  if (!scenario) throw new Error('missing write scenario');
+  await replay(scenario, (item, recorder, context) => invokeClose(item, recorder, context, true));
+});
+
+async function invokeClose(
+  scenario: Scenario,
+  recorder: ExchangeRecorder,
+  context: HeartbeatContext,
+  interruptBody = false,
+) {
+  const sender = async (request: ProviderRequest) => {
+    const reply = await answerRecordedRequest(
+      recorder,
+      request,
+      (before) => new ProviderTransportError(before),
+    );
+    if (interruptBody) throw new ProviderTransportError(false, reply.status, reply.headers);
+    return reply;
+  };
   const client = new CloseClient(
     { baseUrl: 'http://127.0.0.1:21201/api/v1' },
     {

@@ -3,15 +3,17 @@
 
 import {
   SecretString,
+  newMutationBranch,
+  newQueryBranch,
+  newQueryRetry,
   type Call,
   type CredentialProvider,
   type Failure,
-  type Query,
-  type QueryAttempt,
   type Mutation,
   type MutationDefinition,
+  type Query,
+  type QueryAttempt,
 } from '@superdurable/connectors-sdk';
-import { newQueryBranch, newQueryRetry } from '@superdurable/connectors-sdk';
 import {
   BodyTooLargeError,
   isHeaderSafeCredential,
@@ -21,94 +23,99 @@ import {
   type ProviderRequest,
   type ProviderResponse,
 } from '@superdurable/connectors-sdk/providerhttp';
-import type { Config, Credentials, Lead, LeadPage } from './generated/models.js';
 import { GetLeadOperation, ListLeadsOperation } from './operations.js';
 
-import {
-  ListContactsDefinition,
-  GetContactDefinition,
-  ListTasksDefinition,
-  GetTaskDefinition,
-  ListNotesDefinition,
-  GetNoteDefinition,
-  ListEmailsDefinition,
-  GetEmailDefinition,
-  ListSMSDefinition,
-  GetSMSDefinition,
-  ListMeetingsDefinition,
-  GetMeetingDefinition,
-} from './generated/definitions.js';
-import type {
-  ListContactsInput,
-  ContactPage,
-  GetContactInput,
-  Contact,
-  ListTasksInput,
-  TaskPage,
-  GetTaskInput,
-  Task,
-  ListNotesInput,
-  NotePage,
-  GetNoteInput,
-  Note,
-  ListEmailsInput,
-  EmailPage,
-  GetEmailInput,
-  EmailActivity,
-  ListSMSInput,
-  SMSPage,
-  GetSMSInput,
-  SMSActivity,
-  ListMeetingsInput,
-  MeetingPage,
-  GetMeetingInput,
-  MeetingActivity,
-} from './generated/models.js';
-import {
-  pageQuery,
-  detailQuery,
-  decodeContact,
-  decodeTask,
-  decodeNote,
-  decodeEmail,
-  decodeSMS,
-  decodeMeeting,
-} from './records.js';
+import { writeRecord } from './record-write.js';
 
-import {
-  DeleteLeadDefinition,
-  DeleteContactDefinition,
-  DeleteOpportunityDefinition,
-  DeleteTaskDefinition,
-  DeleteNoteDefinition,
-  DeleteCallDefinition,
-  DeleteEmailDefinition,
-  DeleteSMSDefinition,
-  DeleteMeetingDefinition,
-} from './generated/definitions.js';
+import * as definitions from './generated/definitions.js';
 import type {
-  DeleteLeadInput,
-  DeletedLead,
-  DeleteContactInput,
-  DeletedContact,
-  DeleteOpportunityInput,
-  DeletedOpportunity,
-  DeleteTaskInput,
-  DeletedTask,
-  DeleteNoteInput,
-  DeletedNote,
+  Config,
+  Contact,
+  ContactPage,
+  CreateContactInput,
+  CreateEmailInput,
+  CreateLeadInput,
+  CreateNoteInput,
+  CreateSMSInput,
+  CreateTaskInput,
+  Credentials,
   DeleteCallInput,
-  DeletedCall,
+  DeleteContactInput,
   DeleteEmailInput,
-  DeletedEmail,
-  DeleteSMSInput,
-  DeletedSMS,
+  DeleteLeadInput,
   DeleteMeetingInput,
+  DeleteNoteInput,
+  DeleteOpportunityInput,
+  DeleteSMSInput,
+  DeleteTaskInput,
+  DeletedCall,
+  DeletedContact,
+  DeletedEmail,
+  DeletedLead,
   DeletedMeeting,
+  DeletedNote,
+  DeletedOpportunity,
+  DeletedSMS,
+  DeletedTask,
+  EmailActivity,
+  EmailPage,
+  GetContactInput,
+  GetEmailInput,
+  GetMeetingInput,
+  GetNoteInput,
+  GetSMSInput,
+  GetTaskInput,
+  Lead,
+  LeadPage,
+  ListContactsInput,
+  ListEmailsInput,
+  ListMeetingsInput,
+  ListNotesInput,
+  ListSMSInput,
+  ListTasksInput,
+  MeetingActivity,
+  MeetingPage,
+  Note,
+  NotePage,
+  SMSActivity,
+  SMSPage,
+  SendEmailDraftInput,
+  SendSMSDraftInput,
+  Task,
+  TaskPage,
+  UpdateContactInput,
+  UpdateEmailDraftInput,
+  UpdateLeadInput,
+  UpdateMeetingInput,
+  UpdateNoteInput,
+  UpdateSMSDraftInput,
+  UpdateTaskInput,
 } from './generated/models.js';
-import { deleteRecord } from './deletion.js';
-import { hasRecordID } from './records.js';
-import { newMutationBranch } from '@superdurable/connectors-sdk';
+import {
+  decodeContact,
+  decodeEmail,
+  decodeMeeting,
+  decodeNote,
+  decodeSMS,
+  decodeTask,
+  detailQuery,
+  hasRecordID,
+  pageQuery,
+} from './records.js';
+import * as replacements from './replacements.js';
+import {
+  leadTarget,
+  contactTarget,
+  taskTarget,
+  noteTarget,
+  emailTarget,
+  smsTarget,
+  meetingTarget,
+  type RecordTarget,
+} from './write-targets.js';
+
+import { LimitedRecordWrite } from './limited-write.js';
+import * as creations from './creation-fields.js';
 
 const defaultBaseURL = 'https://api.close.com/api/v1';
 const defaultTimeoutMs = 30_000;
@@ -156,17 +163,23 @@ export class CloseClient {
 
   /** Bind the listContacts Query. */
   listContacts(): Query<ListContactsInput, ContactPage> {
-    return pageQuery(this, ListContactsDefinition, '/contact/', decodeContact, (rows, hasMore) => ({
-      contacts: rows,
-      hasMore,
-    }));
+    return pageQuery(
+      this,
+      definitions.ListContactsDefinition,
+      '/contact/',
+      decodeContact,
+      (rows, hasMore) => ({
+        contacts: rows,
+        hasMore,
+      }),
+    );
   }
 
   /** Bind the getContact Query. */
   getContact(): Query<GetContactInput, Contact> {
     return detailQuery(
       this,
-      GetContactDefinition,
+      definitions.GetContactDefinition,
       '/contact/',
       'cont_',
       (input) => input.contactId,
@@ -178,7 +191,7 @@ export class CloseClient {
 
   /** Bind the listTasks Query. */
   listTasks(): Query<ListTasksInput, TaskPage> {
-    return pageQuery(this, ListTasksDefinition, '/task/', decodeTask, (rows, hasMore) => ({
+    return pageQuery(this, definitions.ListTasksDefinition, '/task/', decodeTask, (rows, hasMore) => ({
       tasks: rows,
       hasMore,
     }));
@@ -188,7 +201,7 @@ export class CloseClient {
   getTask(): Query<GetTaskInput, Task> {
     return detailQuery(
       this,
-      GetTaskDefinition,
+      definitions.GetTaskDefinition,
       '/task/',
       'task_',
       (input) => input.taskId,
@@ -200,17 +213,23 @@ export class CloseClient {
 
   /** Bind the listNotes Query. */
   listNotes(): Query<ListNotesInput, NotePage> {
-    return pageQuery(this, ListNotesDefinition, '/activity/note/', decodeNote, (rows, hasMore) => ({
-      notes: rows,
-      hasMore,
-    }));
+    return pageQuery(
+      this,
+      definitions.ListNotesDefinition,
+      '/activity/note/',
+      decodeNote,
+      (rows, hasMore) => ({
+        notes: rows,
+        hasMore,
+      }),
+    );
   }
 
   /** Bind the getNote Query. */
   getNote(): Query<GetNoteInput, Note> {
     return detailQuery(
       this,
-      GetNoteDefinition,
+      definitions.GetNoteDefinition,
       '/activity/note/',
       'acti_',
       (input) => input.noteId,
@@ -222,17 +241,23 @@ export class CloseClient {
 
   /** Bind the listEmails Query. */
   listEmails(): Query<ListEmailsInput, EmailPage> {
-    return pageQuery(this, ListEmailsDefinition, '/activity/email/', decodeEmail, (rows, hasMore) => ({
-      emails: rows,
-      hasMore,
-    }));
+    return pageQuery(
+      this,
+      definitions.ListEmailsDefinition,
+      '/activity/email/',
+      decodeEmail,
+      (rows, hasMore) => ({
+        emails: rows,
+        hasMore,
+      }),
+    );
   }
 
   /** Bind the getEmail Query. */
   getEmail(): Query<GetEmailInput, EmailActivity> {
     return detailQuery(
       this,
-      GetEmailDefinition,
+      definitions.GetEmailDefinition,
       '/activity/email/',
       'acti_',
       (input) => input.emailId,
@@ -244,7 +269,7 @@ export class CloseClient {
 
   /** Bind the listSMS Query. */
   listSMS(): Query<ListSMSInput, SMSPage> {
-    return pageQuery(this, ListSMSDefinition, '/activity/sms/', decodeSMS, (rows, hasMore) => ({
+    return pageQuery(this, definitions.ListSMSDefinition, '/activity/sms/', decodeSMS, (rows, hasMore) => ({
       messages: rows,
       hasMore,
     }));
@@ -254,7 +279,7 @@ export class CloseClient {
   getSMS(): Query<GetSMSInput, SMSActivity> {
     return detailQuery(
       this,
-      GetSMSDefinition,
+      definitions.GetSMSDefinition,
       '/activity/sms/',
       'acti_',
       (input) => input.smsId,
@@ -266,17 +291,23 @@ export class CloseClient {
 
   /** Bind the listMeetings Query. */
   listMeetings(): Query<ListMeetingsInput, MeetingPage> {
-    return pageQuery(this, ListMeetingsDefinition, '/activity/meeting/', decodeMeeting, (rows, hasMore) => ({
-      meetings: rows,
-      hasMore,
-    }));
+    return pageQuery(
+      this,
+      definitions.ListMeetingsDefinition,
+      '/activity/meeting/',
+      decodeMeeting,
+      (rows, hasMore) => ({
+        meetings: rows,
+        hasMore,
+      }),
+    );
   }
 
   /** Bind the getMeeting Query. */
   getMeeting(): Query<GetMeetingInput, MeetingActivity> {
     return detailQuery(
       this,
-      GetMeetingDefinition,
+      definitions.GetMeetingDefinition,
       '/activity/meeting/',
       'acti_',
       (input) => input.meetingId,
@@ -289,7 +320,7 @@ export class CloseClient {
   /** Bind deletion of a Close lead by ID. */
   deleteLead(): Mutation<DeleteLeadInput, DeletedLead> {
     return this.deleteOperation(
-      DeleteLeadDefinition,
+      definitions.DeleteLeadDefinition,
       '/lead/',
       'lead_',
       (input) => input.leadId,
@@ -301,7 +332,7 @@ export class CloseClient {
   /** Bind deletion of a Close contact by ID. */
   deleteContact(): Mutation<DeleteContactInput, DeletedContact> {
     return this.deleteOperation(
-      DeleteContactDefinition,
+      definitions.DeleteContactDefinition,
       '/contact/',
       'cont_',
       (input) => input.contactId,
@@ -313,7 +344,7 @@ export class CloseClient {
   /** Bind deletion of a Close opportunity by ID. */
   deleteOpportunity(): Mutation<DeleteOpportunityInput, DeletedOpportunity> {
     return this.deleteOperation(
-      DeleteOpportunityDefinition,
+      definitions.DeleteOpportunityDefinition,
       '/opportunity/',
       'oppo_',
       (input) => input.opportunityId,
@@ -325,7 +356,7 @@ export class CloseClient {
   /** Bind deletion of a Close task by ID. */
   deleteTask(): Mutation<DeleteTaskInput, DeletedTask> {
     return this.deleteOperation(
-      DeleteTaskDefinition,
+      definitions.DeleteTaskDefinition,
       '/task/',
       'task_',
       (input) => input.taskId,
@@ -337,7 +368,7 @@ export class CloseClient {
   /** Bind deletion of a Close note by ID. */
   deleteNote(): Mutation<DeleteNoteInput, DeletedNote> {
     return this.deleteOperation(
-      DeleteNoteDefinition,
+      definitions.DeleteNoteDefinition,
       '/activity/note/',
       'acti_',
       (input) => input.noteId,
@@ -349,7 +380,7 @@ export class CloseClient {
   /** Bind deletion of a Close call by ID. */
   deleteCall(): Mutation<DeleteCallInput, DeletedCall> {
     return this.deleteOperation(
-      DeleteCallDefinition,
+      definitions.DeleteCallDefinition,
       '/activity/call/',
       'acti_',
       (input) => input.callId,
@@ -361,7 +392,7 @@ export class CloseClient {
   /** Bind deletion of a Close email by ID. */
   deleteEmail(): Mutation<DeleteEmailInput, DeletedEmail> {
     return this.deleteOperation(
-      DeleteEmailDefinition,
+      definitions.DeleteEmailDefinition,
       '/activity/email/',
       'acti_',
       (input) => input.emailId,
@@ -373,7 +404,7 @@ export class CloseClient {
   /** Bind deletion of a Close sms by ID. */
   deleteSMS(): Mutation<DeleteSMSInput, DeletedSMS> {
     return this.deleteOperation(
-      DeleteSMSDefinition,
+      definitions.DeleteSMSDefinition,
       '/activity/sms/',
       'acti_',
       (input) => input.smsId,
@@ -385,13 +416,224 @@ export class CloseClient {
   /** Bind deletion of a Close meeting by ID. */
   deleteMeeting(): Mutation<DeleteMeetingInput, DeletedMeeting> {
     return this.deleteOperation(
-      DeleteMeetingDefinition,
+      definitions.DeleteMeetingDefinition,
       '/activity/meeting/',
       'acti_',
       (input) => input.meetingId,
       (id) => ({ meetingId: id }),
       'meetingId is invalid',
     );
+  }
+
+  /** Replace the supplied fields of one Close lead. */
+  updateLead(): Mutation<UpdateLeadInput, Lead> {
+    return this.updateOperation(
+      definitions.UpdateLeadDefinition,
+      leadTarget,
+      (input) => input.leadId,
+      replacements.lead,
+    );
+  }
+
+  /** Replace the supplied fields of one Close contact. */
+  updateContact(): Mutation<UpdateContactInput, Contact> {
+    return this.updateOperation(
+      definitions.UpdateContactDefinition,
+      contactTarget,
+      (input) => input.contactId,
+      replacements.contact,
+    );
+  }
+
+  /** Replace the supplied fields of one Close task. */
+  updateTask(): Mutation<UpdateTaskInput, Task> {
+    return this.updateOperation(
+      definitions.UpdateTaskDefinition,
+      taskTarget,
+      (input) => input.taskId,
+      replacements.task,
+    );
+  }
+
+  /** Replace the supplied fields of one Close note. */
+  updateNote(): Mutation<UpdateNoteInput, Note> {
+    return this.updateOperation(
+      definitions.UpdateNoteDefinition,
+      noteTarget,
+      (input) => input.noteId,
+      replacements.note,
+    );
+  }
+
+  /** Replace the supplied fields of one Close email draft. */
+  updateEmailDraft(): Mutation<UpdateEmailDraftInput, EmailActivity> {
+    return this.updateOperation(
+      definitions.UpdateEmailDraftDefinition,
+      emailTarget,
+      (input) => input.emailId,
+      replacements.emailDraft,
+    );
+  }
+
+  /** Replace the supplied fields of one Close sms draft. */
+  updateSMSDraft(): Mutation<UpdateSMSDraftInput, SMSActivity> {
+    return this.updateOperation(
+      definitions.UpdateSMSDraftDefinition,
+      smsTarget,
+      (input) => input.smsId,
+      replacements.smsDraft,
+    );
+  }
+
+  /** Replace the supplied fields of one Close meeting. */
+  updateMeeting(): Mutation<UpdateMeetingInput, MeetingActivity> {
+    return this.updateOperation(
+      definitions.UpdateMeetingDefinition,
+      meetingTarget,
+      (input) => input.meetingId,
+      replacements.meeting,
+    );
+  }
+
+  /** Create a Close lead with bounded retries. */
+  createLead(): Mutation<CreateLeadInput, Lead> {
+    return new LimitedRecordWrite<CreateLeadInput, Lead>(
+      definitions.CreateLeadDefinition,
+      { ...leadTarget, kind: 'create', encode: creations.createLead },
+      this.requestFor.bind(this),
+      this.send,
+      this.maxResponseBytes,
+    );
+  }
+
+  /** Create a Close contact with bounded retries. */
+  createContact(): Mutation<CreateContactInput, Contact> {
+    return new LimitedRecordWrite<CreateContactInput, Contact>(
+      definitions.CreateContactDefinition,
+      { ...contactTarget, kind: 'create', encode: creations.createContact },
+      this.requestFor.bind(this),
+      this.send,
+      this.maxResponseBytes,
+    );
+  }
+
+  /** Create a Close task with bounded retries. */
+  createTask(): Mutation<CreateTaskInput, Task> {
+    return new LimitedRecordWrite<CreateTaskInput, Task>(
+      definitions.CreateTaskDefinition,
+      { ...taskTarget, kind: 'create', encode: creations.createTask },
+      this.requestFor.bind(this),
+      this.send,
+      this.maxResponseBytes,
+    );
+  }
+
+  /** Create a Close note with bounded retries. */
+  createNote(): Mutation<CreateNoteInput, Note> {
+    return new LimitedRecordWrite<CreateNoteInput, Note>(
+      definitions.CreateNoteDefinition,
+      { ...noteTarget, kind: 'create', encode: creations.createNote },
+      this.requestFor.bind(this),
+      this.send,
+      this.maxResponseBytes,
+    );
+  }
+
+  /** Create a Close email with bounded retries. */
+  createEmail(): Mutation<CreateEmailInput, EmailActivity> {
+    return new LimitedRecordWrite<CreateEmailInput, EmailActivity>(
+      definitions.CreateEmailDefinition,
+      { ...emailTarget, kind: 'create', encode: creations.createEmail },
+      this.requestFor.bind(this),
+      this.send,
+      this.maxResponseBytes,
+    );
+  }
+
+  /** Submit an existing email draft, checking its status before a resend. */
+  sendEmailDraft(): Mutation<SendEmailDraftInput, EmailActivity> {
+    return new LimitedRecordWrite<SendEmailDraftInput, EmailActivity>(
+      definitions.SendEmailDraftDefinition,
+      {
+        ...emailTarget,
+        kind: 'sendDraft',
+        identify: (input) => input.emailId,
+        sent: (value) => value.status === 'outbox' || value.status === 'sent',
+      },
+      this.requestFor.bind(this),
+      this.send,
+      this.maxResponseBytes,
+    );
+  }
+
+  /** Create a Close SMS with bounded retries. */
+  createSMS(): Mutation<CreateSMSInput, SMSActivity> {
+    return new LimitedRecordWrite<CreateSMSInput, SMSActivity>(
+      definitions.CreateSMSDefinition,
+      { ...smsTarget, kind: 'create', encode: creations.createSMS },
+      this.requestFor.bind(this),
+      this.send,
+      this.maxResponseBytes,
+    );
+  }
+
+  /** Submit an existing SMS draft, checking its status before a resend. */
+  sendSMSDraft(): Mutation<SendSMSDraftInput, SMSActivity> {
+    return new LimitedRecordWrite<SendSMSDraftInput, SMSActivity>(
+      definitions.SendSMSDraftDefinition,
+      {
+        ...smsTarget,
+        kind: 'sendDraft',
+        identify: (input) => input.smsId,
+        sent: (value) => value.status === 'outbox' || value.status === 'sent',
+      },
+      this.requestFor.bind(this),
+      this.send,
+      this.maxResponseBytes,
+    );
+  }
+
+  private updateOperation<Input, Output>(
+    definition: MutationDefinition,
+    target: RecordTarget<Output>,
+    identify: (input: Input) => string,
+    encode: (input: Input) => Uint8Array,
+  ): Mutation<Input, Output> {
+    const operation = definition.operation.operationId;
+    return {
+      definition: () => definition,
+      idempotencyKey: (callId) => callId,
+      invoke: async (call, input) => {
+        let id: string;
+        let body: Uint8Array;
+        try {
+          id = identify(input);
+          if (!hasRecordID(id, target.prefix)) throw new TypeError('invalid resource ID');
+          body = encode(input);
+        } catch {
+          return newMutationBranch(
+            'defect',
+            target.empty(),
+            {},
+            {
+              kind: 'VALIDATION',
+              provider: 'close',
+              operation,
+              message: 'A valid resource ID and replacement fields are required',
+            },
+          );
+        }
+        return writeRecord(
+          call,
+          operation,
+          () => this.requestFor(call, 'PUT', target.collection + id + '/', body),
+          this.send,
+          this.maxResponseBytes,
+          { updated: target.decode },
+          target.empty(),
+        );
+      },
+    };
   }
 
   private deleteOperation<Input, Output>(
@@ -420,13 +662,13 @@ export class CloseClient {
               message: invalidID,
             },
           );
-        return deleteRecord(
+        return writeRecord(
           call,
           operation,
           () => this.requestFor(call, 'DELETE', collection + id + '/'),
           this.send,
           this.maxResponseBytes,
-          result(id),
+          { deleted: result(id) },
           result(''),
         );
       },
@@ -489,7 +731,12 @@ export class CloseClient {
     }
   }
 
-  private async requestFor(call: Call, method: string, path: string): Promise<ProviderRequest> {
+  private async requestFor(
+    call: Call,
+    method: string,
+    path: string,
+    body?: Uint8Array,
+  ): Promise<ProviderRequest> {
     const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
     if (!(resolved.apiKey instanceof SecretString)) throw new TypeError('Close API key is invalid');
     const apiKey = resolved.apiKey.reveal();
@@ -498,9 +745,11 @@ export class CloseClient {
       url: this.baseURL + path,
       method,
       headers: {
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         Accept: 'application/json',
         Authorization: `Basic ${Buffer.from(`${apiKey}:`).toString('base64')}`,
       },
+      ...(body === undefined ? {} : { body }),
       maxResponseBytes: Math.max(this.maxResponseBytes, 65_536),
       timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL === defaultBaseURL ? 'publicHTTPS' : 'privateNetworkHTTP',

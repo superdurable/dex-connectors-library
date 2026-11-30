@@ -2,13 +2,40 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListMeetingsInput, MeetingActivity, MeetingPage, GetMeetingInput, DeleteMeetingInput, DeletedMeeting, ListSMSInput, SMSActivity, SMSPage, GetSMSInput, DeleteSMSInput, DeletedSMS, ListEmailsInput, EmailActivity, EmailPage, GetEmailInput, DeleteEmailInput, DeletedEmail, DeleteCallInput, DeletedCall, ListNotesInput, Note, NotePage, GetNoteInput, DeleteNoteInput, DeletedNote, ListTasksInput, Task, TaskPage, GetTaskInput, DeleteTaskInput, DeletedTask, DeleteOpportunityInput, DeletedOpportunity, ListLeadsInput, Lead, LeadPage, DeleteLeadInput, DeletedLead, ListContactsInput, Contact, ContactPage, GetContactInput, DeleteContactInput, DeletedContact, GetLeadInput } from './models.js';
-import { ListMeetingsInputSchema, MeetingActivitySchema, MeetingPageSchema, GetMeetingInputSchema, DeleteMeetingInputSchema, DeletedMeetingSchema, ListSMSInputSchema, SMSActivitySchema, SMSPageSchema, GetSMSInputSchema, DeleteSMSInputSchema, DeletedSMSSchema, ListEmailsInputSchema, EmailActivitySchema, EmailPageSchema, GetEmailInputSchema, DeleteEmailInputSchema, DeletedEmailSchema, DeleteCallInputSchema, DeletedCallSchema, ListNotesInputSchema, NoteSchema, NotePageSchema, GetNoteInputSchema, DeleteNoteInputSchema, DeletedNoteSchema, ListTasksInputSchema, TaskSchema, TaskPageSchema, GetTaskInputSchema, DeleteTaskInputSchema, DeletedTaskSchema, DeleteOpportunityInputSchema, DeletedOpportunitySchema, ListLeadsInputSchema, LeadSchema, LeadPageSchema, DeleteLeadInputSchema, DeletedLeadSchema, ListContactsInputSchema, ContactSchema, ContactPageSchema, GetContactInputSchema, DeleteContactInputSchema, DeletedContactSchema, GetLeadInputSchema } from './models.js';
-import { ProviderID, ConnectorID, ListMeetingsDefinition, GetMeetingDefinition, DeleteMeetingDefinition, ListSMSDefinition, GetSMSDefinition, DeleteSMSDefinition, ListEmailsDefinition, GetEmailDefinition, DeleteEmailDefinition, DeleteCallDefinition, ListNotesDefinition, GetNoteDefinition, DeleteNoteDefinition, ListTasksDefinition, GetTaskDefinition, DeleteTaskDefinition, DeleteOpportunityDefinition, ListLeadsDefinition, DeleteLeadDefinition, ListContactsDefinition, GetContactDefinition, DeleteContactDefinition, GetLeadDefinition } from './definitions.js';
+import type { SendEmailDraftInput, EmailActivity, SendSMSDraftInput, SMSActivity, ListMeetingsInput, MeetingActivity, MeetingPage, GetMeetingInput, UpdateMeetingInput, DeleteMeetingInput, DeletedMeeting, ListSMSInput, SMSPage, GetSMSInput, CreateSMSInput, UpdateSMSDraftInput, DeleteSMSInput, DeletedSMS, ListEmailsInput, EmailPage, GetEmailInput, CreateEmailInput, UpdateEmailDraftInput, DeleteEmailInput, DeletedEmail, DeleteCallInput, DeletedCall, ListNotesInput, Note, NotePage, GetNoteInput, CreateNoteInput, UpdateNoteInput, DeleteNoteInput, DeletedNote, ListTasksInput, Task, TaskPage, GetTaskInput, CreateTaskInput, UpdateTaskInput, DeleteTaskInput, DeletedTask, DeleteOpportunityInput, DeletedOpportunity, CreateLeadInput, Lead, CreateContactInput, Contact, ListLeadsInput, LeadPage, UpdateLeadInput, DeleteLeadInput, DeletedLead, ListContactsInput, ContactPage, GetContactInput, UpdateContactInput, DeleteContactInput, DeletedContact, GetLeadInput } from './models.js';
+import { SendEmailDraftInputSchema, EmailActivitySchema, SendSMSDraftInputSchema, SMSActivitySchema, ListMeetingsInputSchema, MeetingActivitySchema, MeetingPageSchema, GetMeetingInputSchema, UpdateMeetingInputSchema, DeleteMeetingInputSchema, DeletedMeetingSchema, ListSMSInputSchema, SMSPageSchema, GetSMSInputSchema, CreateSMSInputSchema, UpdateSMSDraftInputSchema, DeleteSMSInputSchema, DeletedSMSSchema, ListEmailsInputSchema, EmailPageSchema, GetEmailInputSchema, CreateEmailInputSchema, UpdateEmailDraftInputSchema, DeleteEmailInputSchema, DeletedEmailSchema, DeleteCallInputSchema, DeletedCallSchema, ListNotesInputSchema, NoteSchema, NotePageSchema, GetNoteInputSchema, CreateNoteInputSchema, UpdateNoteInputSchema, DeleteNoteInputSchema, DeletedNoteSchema, ListTasksInputSchema, TaskSchema, TaskPageSchema, GetTaskInputSchema, CreateTaskInputSchema, UpdateTaskInputSchema, DeleteTaskInputSchema, DeletedTaskSchema, DeleteOpportunityInputSchema, DeletedOpportunitySchema, CreateLeadInputSchema, LeadSchema, CreateContactInputSchema, ContactSchema, ListLeadsInputSchema, LeadPageSchema, UpdateLeadInputSchema, DeleteLeadInputSchema, DeletedLeadSchema, ListContactsInputSchema, ContactPageSchema, GetContactInputSchema, UpdateContactInputSchema, DeleteContactInputSchema, DeletedContactSchema, GetLeadInputSchema } from './models.js';
+import { ProviderID, ConnectorID, SendEmailDraftDefinition, SendSMSDraftDefinition, ListMeetingsDefinition, GetMeetingDefinition, UpdateMeetingDefinition, DeleteMeetingDefinition, ListSMSDefinition, GetSMSDefinition, CreateSMSDefinition, UpdateSMSDraftDefinition, DeleteSMSDefinition, ListEmailsDefinition, GetEmailDefinition, CreateEmailDefinition, UpdateEmailDraftDefinition, DeleteEmailDefinition, DeleteCallDefinition, ListNotesDefinition, GetNoteDefinition, CreateNoteDefinition, UpdateNoteDefinition, DeleteNoteDefinition, ListTasksDefinition, GetTaskDefinition, CreateTaskDefinition, UpdateTaskDefinition, DeleteTaskDefinition, DeleteOpportunityDefinition, CreateLeadDefinition, CreateContactDefinition, ListLeadsDefinition, UpdateLeadDefinition, DeleteLeadDefinition, ListContactsDefinition, GetContactDefinition, UpdateContactDefinition, DeleteContactDefinition, GetLeadDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for SendEmailDraftInput in scripted cases. */
+export const emptySendEmailDraftInput: SendEmailDraftInput = SendEmailDraftInputSchema.parse({
+  "emailId": '',
+});
+/** Go zero value for EmailActivity in scripted cases. */
+export const emptyEmailActivity: EmailActivity = EmailActivitySchema.parse({
+  "id": '',
+  "leadId": '',
+  "status": '',
+  "subject": '',
+  "bodyText": '',
+  "sender": '',
+  "to": [],
+});
+/** Go zero value for SendSMSDraftInput in scripted cases. */
+export const emptySendSMSDraftInput: SendSMSDraftInput = SendSMSDraftInputSchema.parse({
+  "smsId": '',
+});
+/** Go zero value for SMSActivity in scripted cases. */
+export const emptySMSActivity: SMSActivity = SMSActivitySchema.parse({
+  "id": '',
+  "leadId": '',
+  "status": '',
+  "text": '',
+  "localPhone": '',
+  "remotePhone": '',
+});
 /** Go zero value for ListMeetingsInput in scripted cases. */
 export const emptyListMeetingsInput: ListMeetingsInput = ListMeetingsInputSchema.parse({
   "leadId": '',
@@ -32,6 +59,10 @@ export const emptyMeetingPage: MeetingPage = MeetingPageSchema.parse({
 export const emptyGetMeetingInput: GetMeetingInput = GetMeetingInputSchema.parse({
   "meetingId": '',
 });
+/** Go zero value for UpdateMeetingInput in scripted cases. */
+export const emptyUpdateMeetingInput: UpdateMeetingInput = UpdateMeetingInputSchema.parse({
+  "meetingId": '',
+});
 /** Go zero value for DeleteMeetingInput in scripted cases. */
 export const emptyDeleteMeetingInput: DeleteMeetingInput = DeleteMeetingInputSchema.parse({
   "meetingId": '',
@@ -44,15 +75,6 @@ export const emptyDeletedMeeting: DeletedMeeting = DeletedMeetingSchema.parse({
 export const emptyListSMSInput: ListSMSInput = ListSMSInputSchema.parse({
   "leadId": '',
 });
-/** Go zero value for SMSActivity in scripted cases. */
-export const emptySMSActivity: SMSActivity = SMSActivitySchema.parse({
-  "id": '',
-  "leadId": '',
-  "status": '',
-  "text": '',
-  "localPhone": '',
-  "remotePhone": '',
-});
 /** Go zero value for SMSPage in scripted cases. */
 export const emptySMSPage: SMSPage = SMSPageSchema.parse({
   "messages": [],
@@ -61,6 +83,19 @@ export const emptySMSPage: SMSPage = SMSPageSchema.parse({
 /** Go zero value for GetSMSInput in scripted cases. */
 export const emptyGetSMSInput: GetSMSInput = GetSMSInputSchema.parse({
   "smsId": '',
+});
+/** Go zero value for CreateSMSInput in scripted cases. */
+export const emptyCreateSMSInput: CreateSMSInput = CreateSMSInputSchema.parse({
+  "leadId": '',
+  "status": '',
+  "localPhone": '',
+  "remotePhone": '',
+  "text": '',
+});
+/** Go zero value for UpdateSMSDraftInput in scripted cases. */
+export const emptyUpdateSMSDraftInput: UpdateSMSDraftInput = UpdateSMSDraftInputSchema.parse({
+  "smsId": '',
+  "text": '',
 });
 /** Go zero value for DeleteSMSInput in scripted cases. */
 export const emptyDeleteSMSInput: DeleteSMSInput = DeleteSMSInputSchema.parse({
@@ -74,16 +109,6 @@ export const emptyDeletedSMS: DeletedSMS = DeletedSMSSchema.parse({
 export const emptyListEmailsInput: ListEmailsInput = ListEmailsInputSchema.parse({
   "leadId": '',
 });
-/** Go zero value for EmailActivity in scripted cases. */
-export const emptyEmailActivity: EmailActivity = EmailActivitySchema.parse({
-  "id": '',
-  "leadId": '',
-  "status": '',
-  "subject": '',
-  "bodyText": '',
-  "sender": '',
-  "to": [],
-});
 /** Go zero value for EmailPage in scripted cases. */
 export const emptyEmailPage: EmailPage = EmailPageSchema.parse({
   "emails": [],
@@ -91,6 +116,18 @@ export const emptyEmailPage: EmailPage = EmailPageSchema.parse({
 });
 /** Go zero value for GetEmailInput in scripted cases. */
 export const emptyGetEmailInput: GetEmailInput = GetEmailInputSchema.parse({
+  "emailId": '',
+});
+/** Go zero value for CreateEmailInput in scripted cases. */
+export const emptyCreateEmailInput: CreateEmailInput = CreateEmailInputSchema.parse({
+  "leadId": '',
+  "status": '',
+  "to": [],
+  "subject": '',
+  "bodyText": '',
+});
+/** Go zero value for UpdateEmailDraftInput in scripted cases. */
+export const emptyUpdateEmailDraftInput: UpdateEmailDraftInput = UpdateEmailDraftInputSchema.parse({
   "emailId": '',
 });
 /** Go zero value for DeleteEmailInput in scripted cases. */
@@ -130,6 +167,15 @@ export const emptyNotePage: NotePage = NotePageSchema.parse({
 export const emptyGetNoteInput: GetNoteInput = GetNoteInputSchema.parse({
   "noteId": '',
 });
+/** Go zero value for CreateNoteInput in scripted cases. */
+export const emptyCreateNoteInput: CreateNoteInput = CreateNoteInputSchema.parse({
+  "leadId": '',
+  "note": '',
+});
+/** Go zero value for UpdateNoteInput in scripted cases. */
+export const emptyUpdateNoteInput: UpdateNoteInput = UpdateNoteInputSchema.parse({
+  "noteId": '',
+});
 /** Go zero value for DeleteNoteInput in scripted cases. */
 export const emptyDeleteNoteInput: DeleteNoteInput = DeleteNoteInputSchema.parse({
   "noteId": '',
@@ -158,6 +204,15 @@ export const emptyTaskPage: TaskPage = TaskPageSchema.parse({
 export const emptyGetTaskInput: GetTaskInput = GetTaskInputSchema.parse({
   "taskId": '',
 });
+/** Go zero value for CreateTaskInput in scripted cases. */
+export const emptyCreateTaskInput: CreateTaskInput = CreateTaskInputSchema.parse({
+  "leadId": '',
+  "text": '',
+});
+/** Go zero value for UpdateTaskInput in scripted cases. */
+export const emptyUpdateTaskInput: UpdateTaskInput = UpdateTaskInputSchema.parse({
+  "taskId": '',
+});
 /** Go zero value for DeleteTaskInput in scripted cases. */
 export const emptyDeleteTaskInput: DeleteTaskInput = DeleteTaskInputSchema.parse({
   "taskId": '',
@@ -174,18 +229,37 @@ export const emptyDeleteOpportunityInput: DeleteOpportunityInput = DeleteOpportu
 export const emptyDeletedOpportunity: DeletedOpportunity = DeletedOpportunitySchema.parse({
   "opportunityId": '',
 });
-/** Go zero value for ListLeadsInput in scripted cases. */
-export const emptyListLeadsInput: ListLeadsInput = ListLeadsInputSchema.parse({
+/** Go zero value for CreateLeadInput in scripted cases. */
+export const emptyCreateLeadInput: CreateLeadInput = CreateLeadInputSchema.parse({
+  "name": '',
 });
 /** Go zero value for Lead in scripted cases. */
 export const emptyLead: Lead = LeadSchema.parse({
   "id": '',
   "name": '',
 });
+/** Go zero value for CreateContactInput in scripted cases. */
+export const emptyCreateContactInput: CreateContactInput = CreateContactInputSchema.parse({
+  "leadId": '',
+  "name": '',
+});
+/** Go zero value for Contact in scripted cases. */
+export const emptyContact: Contact = ContactSchema.parse({
+  "id": '',
+  "name": '',
+  "leadId": '',
+});
+/** Go zero value for ListLeadsInput in scripted cases. */
+export const emptyListLeadsInput: ListLeadsInput = ListLeadsInputSchema.parse({
+});
 /** Go zero value for LeadPage in scripted cases. */
 export const emptyLeadPage: LeadPage = LeadPageSchema.parse({
   "leads": [],
   "hasMore": false,
+});
+/** Go zero value for UpdateLeadInput in scripted cases. */
+export const emptyUpdateLeadInput: UpdateLeadInput = UpdateLeadInputSchema.parse({
+  "leadId": '',
 });
 /** Go zero value for DeleteLeadInput in scripted cases. */
 export const emptyDeleteLeadInput: DeleteLeadInput = DeleteLeadInputSchema.parse({
@@ -199,12 +273,6 @@ export const emptyDeletedLead: DeletedLead = DeletedLeadSchema.parse({
 export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
   "leadId": '',
 });
-/** Go zero value for Contact in scripted cases. */
-export const emptyContact: Contact = ContactSchema.parse({
-  "id": '',
-  "name": '',
-  "leadId": '',
-});
 /** Go zero value for ContactPage in scripted cases. */
 export const emptyContactPage: ContactPage = ContactPageSchema.parse({
   "contacts": [],
@@ -212,6 +280,10 @@ export const emptyContactPage: ContactPage = ContactPageSchema.parse({
 });
 /** Go zero value for GetContactInput in scripted cases. */
 export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for UpdateContactInput in scripted cases. */
+export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
   "contactId": '',
 });
 /** Go zero value for DeleteContactInput in scripted cases. */
@@ -226,6 +298,42 @@ export const emptyDeletedContact: DeletedContact = DeletedContactSchema.parse({
 export const emptyGetLeadInput: GetLeadInput = GetLeadInputSchema.parse({
   "leadId": '',
 });
+
+/** Script the sent branch. */
+export function sendEmailDraftSent(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendEmailDraftProviderRejected(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendEmailDraftDefect(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendEmailDraft. */
+export function sendEmailDraftRetry(failure: Failure, retryAfterMs = 0): Case<EmailActivity> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendEmailDraft attempt. */
+export function sendEmailDraftUncertain(value: EmailActivity, failure: Failure): Case<EmailActivity> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendEmailDraft. */
+export function sendEmailDraftSentDefault(): Case<EmailActivity> {
+  const value = EmailActivitySchema.parse({"bodyText":"","id":"acti_email_meridian1","leadId":"lead_meridian1","sender":"","status":"outbox","subject":"Follow-up","to":null});
+  return branchCase("sent", value);
+}
+/** Default sendEmailDraft scenario. */
+export function sendEmailDraftDefault(): Case<EmailActivity> { return sendEmailDraftSentDefault(); }
+
+/** Script the sent branch. */
+export function sendSMSDraftSent(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendSMSDraftProviderRejected(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendSMSDraftDefect(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendSMSDraft. */
+export function sendSMSDraftRetry(failure: Failure, retryAfterMs = 0): Case<SMSActivity> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendSMSDraft attempt. */
+export function sendSMSDraftUncertain(value: SMSActivity, failure: Failure): Case<SMSActivity> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendSMSDraft. */
+export function sendSMSDraftSentDefault(): Case<SMSActivity> {
+  const value = SMSActivitySchema.parse({"id":"acti_sms_meridian1","leadId":"lead_meridian1","localPhone":"","remotePhone":"","status":"outbox","text":"Hello"});
+  return branchCase("sent", value);
+}
+/** Default sendSMSDraft scenario. */
+export function sendSMSDraftDefault(): Case<SMSActivity> { return sendSMSDraftSentDefault(); }
 
 /** Script the listed branch. */
 export function listMeetingsListed(value: MeetingPage, failure?: Failure): Case<MeetingPage> { return branchCase("listed", value, failure); }
@@ -264,6 +372,26 @@ export function getMeetingFoundDefault(): Case<MeetingActivity> {
 }
 /** Default getMeeting scenario. */
 export function getMeetingDefault(): Case<MeetingActivity> { return getMeetingFoundDefault(); }
+
+/** Script the updated branch. */
+export function updateMeetingUpdated(value: MeetingActivity, failure?: Failure): Case<MeetingActivity> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateMeetingNotFound(value: MeetingActivity, failure?: Failure): Case<MeetingActivity> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateMeetingProviderRejected(value: MeetingActivity, failure?: Failure): Case<MeetingActivity> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateMeetingInvalidResponse(value: MeetingActivity, failure?: Failure): Case<MeetingActivity> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateMeetingDefect(value: MeetingActivity, failure?: Failure): Case<MeetingActivity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateMeeting. */
+export function updateMeetingRetry(failure: Failure, retryAfterMs = 0): Case<MeetingActivity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateMeeting. */
+export function updateMeetingUpdatedDefault(): Case<MeetingActivity> {
+  const value = MeetingActivitySchema.parse({"endsAt":"","id":"acti_meeting_meridian1","leadId":"lead_meridian1","startsAt":"","status":"completed","title":"Review","userNoteHTML":"\u003cp\u003eFollow-up\u003c/p\u003e"});
+  return branchCase("updated", value);
+}
+/** Default updateMeeting scenario. */
+export function updateMeetingDefault(): Case<MeetingActivity> { return updateMeetingUpdatedDefault(); }
 
 /** Script the deleted branch. */
 export function deleteMeetingDeleted(value: DeletedMeeting, failure?: Failure): Case<DeletedMeeting> { return branchCase("deleted", value, failure); }
@@ -321,6 +449,44 @@ export function getSMSFoundDefault(): Case<SMSActivity> {
 /** Default getSMS scenario. */
 export function getSMSDefault(): Case<SMSActivity> { return getSMSFoundDefault(); }
 
+/** Script the created branch. */
+export function createSMSCreated(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createSMSProviderRejected(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createSMSDefect(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSMS. */
+export function createSMSRetry(failure: Failure, retryAfterMs = 0): Case<SMSActivity> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createSMS attempt. */
+export function createSMSUncertain(value: SMSActivity, failure: Failure): Case<SMSActivity> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createSMS. */
+export function createSMSCreatedDefault(): Case<SMSActivity> {
+  const value = SMSActivitySchema.parse({"id":"acti_sms_meridian1","leadId":"lead_meridian1","localPhone":"","remotePhone":"","status":"draft","text":"Hello"});
+  return branchCase("created", value);
+}
+/** Default createSMS scenario. */
+export function createSMSDefault(): Case<SMSActivity> { return createSMSCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateSMSDraftUpdated(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSMSDraftNotFound(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSMSDraftProviderRejected(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateSMSDraftInvalidResponse(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateSMSDraftDefect(value: SMSActivity, failure?: Failure): Case<SMSActivity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSMSDraft. */
+export function updateSMSDraftRetry(failure: Failure, retryAfterMs = 0): Case<SMSActivity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSMSDraft. */
+export function updateSMSDraftUpdatedDefault(): Case<SMSActivity> {
+  const value = SMSActivitySchema.parse({"id":"acti_sms_meridian1","leadId":"lead_meridian1","localPhone":"","remotePhone":"","status":"draft","text":"Updated"});
+  return branchCase("updated", value);
+}
+/** Default updateSMSDraft scenario. */
+export function updateSMSDraftDefault(): Case<SMSActivity> { return updateSMSDraftUpdatedDefault(); }
+
 /** Script the deleted branch. */
 export function deleteSMSDeleted(value: DeletedSMS, failure?: Failure): Case<DeletedSMS> { return branchCase("deleted", value, failure); }
 /** Script the providerRejected branch. */
@@ -376,6 +542,44 @@ export function getEmailFoundDefault(): Case<EmailActivity> {
 }
 /** Default getEmail scenario. */
 export function getEmailDefault(): Case<EmailActivity> { return getEmailFoundDefault(); }
+
+/** Script the created branch. */
+export function createEmailCreated(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createEmailProviderRejected(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createEmailDefect(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createEmail. */
+export function createEmailRetry(failure: Failure, retryAfterMs = 0): Case<EmailActivity> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createEmail attempt. */
+export function createEmailUncertain(value: EmailActivity, failure: Failure): Case<EmailActivity> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createEmail. */
+export function createEmailCreatedDefault(): Case<EmailActivity> {
+  const value = EmailActivitySchema.parse({"bodyText":"","id":"acti_email_meridian1","leadId":"lead_meridian1","sender":"","status":"draft","subject":"Follow-up","to":null});
+  return branchCase("created", value);
+}
+/** Default createEmail scenario. */
+export function createEmailDefault(): Case<EmailActivity> { return createEmailCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateEmailDraftUpdated(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateEmailDraftNotFound(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateEmailDraftProviderRejected(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateEmailDraftInvalidResponse(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateEmailDraftDefect(value: EmailActivity, failure?: Failure): Case<EmailActivity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateEmailDraft. */
+export function updateEmailDraftRetry(failure: Failure, retryAfterMs = 0): Case<EmailActivity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateEmailDraft. */
+export function updateEmailDraftUpdatedDefault(): Case<EmailActivity> {
+  const value = EmailActivitySchema.parse({"bodyText":"","id":"acti_email_meridian1","leadId":"lead_meridian1","sender":"","status":"draft","subject":"Updated","to":null});
+  return branchCase("updated", value);
+}
+/** Default updateEmailDraft scenario. */
+export function updateEmailDraftDefault(): Case<EmailActivity> { return updateEmailDraftUpdatedDefault(); }
 
 /** Script the deleted branch. */
 export function deleteEmailDeleted(value: DeletedEmail, failure?: Failure): Case<DeletedEmail> { return branchCase("deleted", value, failure); }
@@ -451,6 +655,44 @@ export function getNoteFoundDefault(): Case<Note> {
 /** Default getNote scenario. */
 export function getNoteDefault(): Case<Note> { return getNoteFoundDefault(); }
 
+/** Script the created branch. */
+export function createNoteCreated(value: Note, failure?: Failure): Case<Note> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createNoteProviderRejected(value: Note, failure?: Failure): Case<Note> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createNoteDefect(value: Note, failure?: Failure): Case<Note> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createNote. */
+export function createNoteRetry(failure: Failure, retryAfterMs = 0): Case<Note> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createNote attempt. */
+export function createNoteUncertain(value: Note, failure: Failure): Case<Note> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createNote. */
+export function createNoteCreatedDefault(): Case<Note> {
+  const value = NoteSchema.parse({"id":"acti_meridian1","leadId":"lead_meridian1","note":"Proposal reviewed","pinned":false,"title":""});
+  return branchCase("created", value);
+}
+/** Default createNote scenario. */
+export function createNoteDefault(): Case<Note> { return createNoteCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateNoteUpdated(value: Note, failure?: Failure): Case<Note> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateNoteNotFound(value: Note, failure?: Failure): Case<Note> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateNoteProviderRejected(value: Note, failure?: Failure): Case<Note> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateNoteInvalidResponse(value: Note, failure?: Failure): Case<Note> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateNoteDefect(value: Note, failure?: Failure): Case<Note> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateNote. */
+export function updateNoteRetry(failure: Failure, retryAfterMs = 0): Case<Note> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateNote. */
+export function updateNoteUpdatedDefault(): Case<Note> {
+  const value = NoteSchema.parse({"id":"acti_meridian1","leadId":"lead_meridian1","note":"Proposal reviewed","pinned":true,"title":""});
+  return branchCase("updated", value);
+}
+/** Default updateNote scenario. */
+export function updateNoteDefault(): Case<Note> { return updateNoteUpdatedDefault(); }
+
 /** Script the deleted branch. */
 export function deleteNoteDeleted(value: DeletedNote, failure?: Failure): Case<DeletedNote> { return branchCase("deleted", value, failure); }
 /** Script the providerRejected branch. */
@@ -507,6 +749,44 @@ export function getTaskFoundDefault(): Case<Task> {
 /** Default getTask scenario. */
 export function getTaskDefault(): Case<Task> { return getTaskFoundDefault(); }
 
+/** Script the created branch. */
+export function createTaskCreated(value: Task, failure?: Failure): Case<Task> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTaskProviderRejected(value: Task, failure?: Failure): Case<Task> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createTaskDefect(value: Task, failure?: Failure): Case<Task> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTask. */
+export function createTaskRetry(failure: Failure, retryAfterMs = 0): Case<Task> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createTask attempt. */
+export function createTaskUncertain(value: Task, failure: Failure): Case<Task> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createTask. */
+export function createTaskCreatedDefault(): Case<Task> {
+  const value = TaskSchema.parse({"id":"task_meridian1","isComplete":false,"leadId":"lead_meridian1","text":"Review proposal"});
+  return branchCase("created", value);
+}
+/** Default createTask scenario. */
+export function createTaskDefault(): Case<Task> { return createTaskCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateTaskUpdated(value: Task, failure?: Failure): Case<Task> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTaskNotFound(value: Task, failure?: Failure): Case<Task> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTaskProviderRejected(value: Task, failure?: Failure): Case<Task> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTaskInvalidResponse(value: Task, failure?: Failure): Case<Task> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTaskDefect(value: Task, failure?: Failure): Case<Task> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTask. */
+export function updateTaskRetry(failure: Failure, retryAfterMs = 0): Case<Task> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateTask. */
+export function updateTaskUpdatedDefault(): Case<Task> {
+  const value = TaskSchema.parse({"id":"task_meridian1","isComplete":true,"leadId":"lead_meridian1","text":"Review proposal"});
+  return branchCase("updated", value);
+}
+/** Default updateTask scenario. */
+export function updateTaskDefault(): Case<Task> { return updateTaskUpdatedDefault(); }
+
 /** Script the deleted branch. */
 export function deleteTaskDeleted(value: DeletedTask, failure?: Failure): Case<DeletedTask> { return branchCase("deleted", value, failure); }
 /** Script the providerRejected branch. */
@@ -543,6 +823,42 @@ export function deleteOpportunityDeletedDefault(): Case<DeletedOpportunity> {
 /** Default deleteOpportunity scenario. */
 export function deleteOpportunityDefault(): Case<DeletedOpportunity> { return deleteOpportunityDeletedDefault(); }
 
+/** Script the created branch. */
+export function createLeadCreated(value: Lead, failure?: Failure): Case<Lead> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createLeadProviderRejected(value: Lead, failure?: Failure): Case<Lead> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createLeadDefect(value: Lead, failure?: Failure): Case<Lead> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createLead. */
+export function createLeadRetry(failure: Failure, retryAfterMs = 0): Case<Lead> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createLead attempt. */
+export function createLeadUncertain(value: Lead, failure: Failure): Case<Lead> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createLead. */
+export function createLeadCreatedDefault(): Case<Lead> {
+  const value = LeadSchema.parse({"id":"lead_meridian1","name":"Meridian Labs"});
+  return branchCase("created", value);
+}
+/** Default createLead scenario. */
+export function createLeadDefault(): Case<Lead> { return createLeadCreatedDefault(); }
+
+/** Script the created branch. */
+export function createContactCreated(value: Contact, failure?: Failure): Case<Contact> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createContactProviderRejected(value: Contact, failure?: Failure): Case<Contact> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createContactDefect(value: Contact, failure?: Failure): Case<Contact> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createContact. */
+export function createContactRetry(failure: Failure, retryAfterMs = 0): Case<Contact> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createContact attempt. */
+export function createContactUncertain(value: Contact, failure: Failure): Case<Contact> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createContact. */
+export function createContactCreatedDefault(): Case<Contact> {
+  const value = ContactSchema.parse({"id":"cont_meridian1","leadId":"lead_meridian1","name":"Ada"});
+  return branchCase("created", value);
+}
+/** Default createContact scenario. */
+export function createContactDefault(): Case<Contact> { return createContactCreatedDefault(); }
+
 /** Script the listed branch. */
 export function listLeadsListed(value: LeadPage, failure?: Failure): Case<LeadPage> { return branchCase("listed", value, failure); }
 /** Script the providerRejected branch. */
@@ -565,6 +881,26 @@ export function listLeadsInvalidKey(): Case<LeadPage> {
   const value = emptyLeadPage;
   return branchCase("providerRejected", value, { kind: "AUTHENTICATION", provider: ConnectorID, operation: "listLeads", message: "Close rejected the token." });
 }
+
+/** Script the updated branch. */
+export function updateLeadUpdated(value: Lead, failure?: Failure): Case<Lead> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateLeadNotFound(value: Lead, failure?: Failure): Case<Lead> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateLeadProviderRejected(value: Lead, failure?: Failure): Case<Lead> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateLeadInvalidResponse(value: Lead, failure?: Failure): Case<Lead> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateLeadDefect(value: Lead, failure?: Failure): Case<Lead> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateLead. */
+export function updateLeadRetry(failure: Failure, retryAfterMs = 0): Case<Lead> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateLead. */
+export function updateLeadUpdatedDefault(): Case<Lead> {
+  const value = LeadSchema.parse({"id":"lead_meridian1","name":"Meridian Research"});
+  return branchCase("updated", value);
+}
+/** Default updateLead scenario. */
+export function updateLeadDefault(): Case<Lead> { return updateLeadUpdatedDefault(); }
 
 /** Script the deleted branch. */
 export function deleteLeadDeleted(value: DeletedLead, failure?: Failure): Case<DeletedLead> { return branchCase("deleted", value, failure); }
@@ -622,6 +958,26 @@ export function getContactFoundDefault(): Case<Contact> {
 /** Default getContact scenario. */
 export function getContactDefault(): Case<Contact> { return getContactFoundDefault(); }
 
+/** Script the updated branch. */
+export function updateContactUpdated(value: Contact, failure?: Failure): Case<Contact> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNotFound(value: Contact, failure?: Failure): Case<Contact> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactProviderRejected(value: Contact, failure?: Failure): Case<Contact> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateContactInvalidResponse(value: Contact, failure?: Failure): Case<Contact> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateContactDefect(value: Contact, failure?: Failure): Case<Contact> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContact. */
+export function updateContactRetry(failure: Failure, retryAfterMs = 0): Case<Contact> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateContact. */
+export function updateContactUpdatedDefault(): Case<Contact> {
+  const value = ContactSchema.parse({"id":"cont_meridian1","leadId":"lead_meridian1","name":"Ada"});
+  return branchCase("updated", value);
+}
+/** Default updateContact scenario. */
+export function updateContactDefault(): Case<Contact> { return updateContactUpdatedDefault(); }
+
 /** Script the deleted branch. */
 export function deleteContactDeleted(value: DeletedContact, failure?: Failure): Case<DeletedContact> { return branchCase("deleted", value, failure); }
 /** Script the providerRejected branch. */
@@ -667,104 +1023,164 @@ export function getLeadInvalidKey(): Case<Lead> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #sendEmailDraft: MockMutation<SendEmailDraftInput, EmailActivity>;
+  readonly #sendSMSDraft: MockMutation<SendSMSDraftInput, SMSActivity>;
   readonly #listMeetings: MockQuery<ListMeetingsInput, MeetingPage>;
   readonly #getMeeting: MockQuery<GetMeetingInput, MeetingActivity>;
+  readonly #updateMeeting: MockMutation<UpdateMeetingInput, MeetingActivity>;
   readonly #deleteMeeting: MockMutation<DeleteMeetingInput, DeletedMeeting>;
   readonly #listSMS: MockQuery<ListSMSInput, SMSPage>;
   readonly #getSMS: MockQuery<GetSMSInput, SMSActivity>;
+  readonly #createSMS: MockMutation<CreateSMSInput, SMSActivity>;
+  readonly #updateSMSDraft: MockMutation<UpdateSMSDraftInput, SMSActivity>;
   readonly #deleteSMS: MockMutation<DeleteSMSInput, DeletedSMS>;
   readonly #listEmails: MockQuery<ListEmailsInput, EmailPage>;
   readonly #getEmail: MockQuery<GetEmailInput, EmailActivity>;
+  readonly #createEmail: MockMutation<CreateEmailInput, EmailActivity>;
+  readonly #updateEmailDraft: MockMutation<UpdateEmailDraftInput, EmailActivity>;
   readonly #deleteEmail: MockMutation<DeleteEmailInput, DeletedEmail>;
   readonly #deleteCall: MockMutation<DeleteCallInput, DeletedCall>;
   readonly #listNotes: MockQuery<ListNotesInput, NotePage>;
   readonly #getNote: MockQuery<GetNoteInput, Note>;
+  readonly #createNote: MockMutation<CreateNoteInput, Note>;
+  readonly #updateNote: MockMutation<UpdateNoteInput, Note>;
   readonly #deleteNote: MockMutation<DeleteNoteInput, DeletedNote>;
   readonly #listTasks: MockQuery<ListTasksInput, TaskPage>;
   readonly #getTask: MockQuery<GetTaskInput, Task>;
+  readonly #createTask: MockMutation<CreateTaskInput, Task>;
+  readonly #updateTask: MockMutation<UpdateTaskInput, Task>;
   readonly #deleteTask: MockMutation<DeleteTaskInput, DeletedTask>;
   readonly #deleteOpportunity: MockMutation<DeleteOpportunityInput, DeletedOpportunity>;
+  readonly #createLead: MockMutation<CreateLeadInput, Lead>;
+  readonly #createContact: MockMutation<CreateContactInput, Contact>;
   readonly #listLeads: MockQuery<ListLeadsInput, LeadPage>;
+  readonly #updateLead: MockMutation<UpdateLeadInput, Lead>;
   readonly #deleteLead: MockMutation<DeleteLeadInput, DeletedLead>;
   readonly #listContacts: MockQuery<ListContactsInput, ContactPage>;
   readonly #getContact: MockQuery<GetContactInput, Contact>;
+  readonly #updateContact: MockMutation<UpdateContactInput, Contact>;
   readonly #deleteContact: MockMutation<DeleteContactInput, DeletedContact>;
   readonly #getLead: MockQuery<GetLeadInput, Lead>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#sendEmailDraft = newMutation<SendEmailDraftInput, EmailActivity>(SendEmailDraftDefinition).default(sendEmailDraftDefault());
+    this.#sendSMSDraft = newMutation<SendSMSDraftInput, SMSActivity>(SendSMSDraftDefinition).default(sendSMSDraftDefault());
     this.#listMeetings = newQuery<ListMeetingsInput, MeetingPage>(ListMeetingsDefinition).default(listMeetingsDefault());
     this.#getMeeting = newQuery<GetMeetingInput, MeetingActivity>(GetMeetingDefinition).default(getMeetingDefault());
+    this.#updateMeeting = newMutation<UpdateMeetingInput, MeetingActivity>(UpdateMeetingDefinition).default(updateMeetingDefault());
     this.#deleteMeeting = newMutation<DeleteMeetingInput, DeletedMeeting>(DeleteMeetingDefinition).default(deleteMeetingDefault());
     this.#listSMS = newQuery<ListSMSInput, SMSPage>(ListSMSDefinition).default(listSMSDefault());
     this.#getSMS = newQuery<GetSMSInput, SMSActivity>(GetSMSDefinition).default(getSMSDefault());
+    this.#createSMS = newMutation<CreateSMSInput, SMSActivity>(CreateSMSDefinition).default(createSMSDefault());
+    this.#updateSMSDraft = newMutation<UpdateSMSDraftInput, SMSActivity>(UpdateSMSDraftDefinition).default(updateSMSDraftDefault());
     this.#deleteSMS = newMutation<DeleteSMSInput, DeletedSMS>(DeleteSMSDefinition).default(deleteSMSDefault());
     this.#listEmails = newQuery<ListEmailsInput, EmailPage>(ListEmailsDefinition).default(listEmailsDefault());
     this.#getEmail = newQuery<GetEmailInput, EmailActivity>(GetEmailDefinition).default(getEmailDefault());
+    this.#createEmail = newMutation<CreateEmailInput, EmailActivity>(CreateEmailDefinition).default(createEmailDefault());
+    this.#updateEmailDraft = newMutation<UpdateEmailDraftInput, EmailActivity>(UpdateEmailDraftDefinition).default(updateEmailDraftDefault());
     this.#deleteEmail = newMutation<DeleteEmailInput, DeletedEmail>(DeleteEmailDefinition).default(deleteEmailDefault());
     this.#deleteCall = newMutation<DeleteCallInput, DeletedCall>(DeleteCallDefinition).default(deleteCallDefault());
     this.#listNotes = newQuery<ListNotesInput, NotePage>(ListNotesDefinition).default(listNotesDefault());
     this.#getNote = newQuery<GetNoteInput, Note>(GetNoteDefinition).default(getNoteDefault());
+    this.#createNote = newMutation<CreateNoteInput, Note>(CreateNoteDefinition).default(createNoteDefault());
+    this.#updateNote = newMutation<UpdateNoteInput, Note>(UpdateNoteDefinition).default(updateNoteDefault());
     this.#deleteNote = newMutation<DeleteNoteInput, DeletedNote>(DeleteNoteDefinition).default(deleteNoteDefault());
     this.#listTasks = newQuery<ListTasksInput, TaskPage>(ListTasksDefinition).default(listTasksDefault());
     this.#getTask = newQuery<GetTaskInput, Task>(GetTaskDefinition).default(getTaskDefault());
+    this.#createTask = newMutation<CreateTaskInput, Task>(CreateTaskDefinition).default(createTaskDefault());
+    this.#updateTask = newMutation<UpdateTaskInput, Task>(UpdateTaskDefinition).default(updateTaskDefault());
     this.#deleteTask = newMutation<DeleteTaskInput, DeletedTask>(DeleteTaskDefinition).default(deleteTaskDefault());
     this.#deleteOpportunity = newMutation<DeleteOpportunityInput, DeletedOpportunity>(DeleteOpportunityDefinition).default(deleteOpportunityDefault());
+    this.#createLead = newMutation<CreateLeadInput, Lead>(CreateLeadDefinition).default(createLeadDefault());
+    this.#createContact = newMutation<CreateContactInput, Contact>(CreateContactDefinition).default(createContactDefault());
     this.#listLeads = newQuery<ListLeadsInput, LeadPage>(ListLeadsDefinition).default(listLeadsDefault());
+    this.#updateLead = newMutation<UpdateLeadInput, Lead>(UpdateLeadDefinition).default(updateLeadDefault());
     this.#deleteLead = newMutation<DeleteLeadInput, DeletedLead>(DeleteLeadDefinition).default(deleteLeadDefault());
     this.#listContacts = newQuery<ListContactsInput, ContactPage>(ListContactsDefinition).default(listContactsDefault());
     this.#getContact = newQuery<GetContactInput, Contact>(GetContactDefinition).default(getContactDefault());
+    this.#updateContact = newMutation<UpdateContactInput, Contact>(UpdateContactDefinition).default(updateContactDefault());
     this.#deleteContact = newMutation<DeleteContactInput, DeletedContact>(DeleteContactDefinition).default(deleteContactDefault());
     this.#getLead = newQuery<GetLeadInput, Lead>(GetLeadDefinition).default(getLeadDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  sendEmailDraft(): MockMutation<SendEmailDraftInput, EmailActivity> { return this.#sendEmailDraft; }
+  sendSMSDraft(): MockMutation<SendSMSDraftInput, SMSActivity> { return this.#sendSMSDraft; }
   listMeetings(): MockQuery<ListMeetingsInput, MeetingPage> { return this.#listMeetings; }
   getMeeting(): MockQuery<GetMeetingInput, MeetingActivity> { return this.#getMeeting; }
+  updateMeeting(): MockMutation<UpdateMeetingInput, MeetingActivity> { return this.#updateMeeting; }
   deleteMeeting(): MockMutation<DeleteMeetingInput, DeletedMeeting> { return this.#deleteMeeting; }
   listSMS(): MockQuery<ListSMSInput, SMSPage> { return this.#listSMS; }
   getSMS(): MockQuery<GetSMSInput, SMSActivity> { return this.#getSMS; }
+  createSMS(): MockMutation<CreateSMSInput, SMSActivity> { return this.#createSMS; }
+  updateSMSDraft(): MockMutation<UpdateSMSDraftInput, SMSActivity> { return this.#updateSMSDraft; }
   deleteSMS(): MockMutation<DeleteSMSInput, DeletedSMS> { return this.#deleteSMS; }
   listEmails(): MockQuery<ListEmailsInput, EmailPage> { return this.#listEmails; }
   getEmail(): MockQuery<GetEmailInput, EmailActivity> { return this.#getEmail; }
+  createEmail(): MockMutation<CreateEmailInput, EmailActivity> { return this.#createEmail; }
+  updateEmailDraft(): MockMutation<UpdateEmailDraftInput, EmailActivity> { return this.#updateEmailDraft; }
   deleteEmail(): MockMutation<DeleteEmailInput, DeletedEmail> { return this.#deleteEmail; }
   deleteCall(): MockMutation<DeleteCallInput, DeletedCall> { return this.#deleteCall; }
   listNotes(): MockQuery<ListNotesInput, NotePage> { return this.#listNotes; }
   getNote(): MockQuery<GetNoteInput, Note> { return this.#getNote; }
+  createNote(): MockMutation<CreateNoteInput, Note> { return this.#createNote; }
+  updateNote(): MockMutation<UpdateNoteInput, Note> { return this.#updateNote; }
   deleteNote(): MockMutation<DeleteNoteInput, DeletedNote> { return this.#deleteNote; }
   listTasks(): MockQuery<ListTasksInput, TaskPage> { return this.#listTasks; }
   getTask(): MockQuery<GetTaskInput, Task> { return this.#getTask; }
+  createTask(): MockMutation<CreateTaskInput, Task> { return this.#createTask; }
+  updateTask(): MockMutation<UpdateTaskInput, Task> { return this.#updateTask; }
   deleteTask(): MockMutation<DeleteTaskInput, DeletedTask> { return this.#deleteTask; }
   deleteOpportunity(): MockMutation<DeleteOpportunityInput, DeletedOpportunity> { return this.#deleteOpportunity; }
+  createLead(): MockMutation<CreateLeadInput, Lead> { return this.#createLead; }
+  createContact(): MockMutation<CreateContactInput, Contact> { return this.#createContact; }
   listLeads(): MockQuery<ListLeadsInput, LeadPage> { return this.#listLeads; }
+  updateLead(): MockMutation<UpdateLeadInput, Lead> { return this.#updateLead; }
   deleteLead(): MockMutation<DeleteLeadInput, DeletedLead> { return this.#deleteLead; }
   listContacts(): MockQuery<ListContactsInput, ContactPage> { return this.#listContacts; }
   getContact(): MockQuery<GetContactInput, Contact> { return this.#getContact; }
+  updateContact(): MockMutation<UpdateContactInput, Contact> { return this.#updateContact; }
   deleteContact(): MockMutation<DeleteContactInput, DeletedContact> { return this.#deleteContact; }
   getLead(): MockQuery<GetLeadInput, Lead> { return this.#getLead; }
   assertNoFailures(): void {
+    this.#sendEmailDraft.assertNoFailures();
+    this.#sendSMSDraft.assertNoFailures();
     this.#listMeetings.assertNoFailures();
     this.#getMeeting.assertNoFailures();
+    this.#updateMeeting.assertNoFailures();
     this.#deleteMeeting.assertNoFailures();
     this.#listSMS.assertNoFailures();
     this.#getSMS.assertNoFailures();
+    this.#createSMS.assertNoFailures();
+    this.#updateSMSDraft.assertNoFailures();
     this.#deleteSMS.assertNoFailures();
     this.#listEmails.assertNoFailures();
     this.#getEmail.assertNoFailures();
+    this.#createEmail.assertNoFailures();
+    this.#updateEmailDraft.assertNoFailures();
     this.#deleteEmail.assertNoFailures();
     this.#deleteCall.assertNoFailures();
     this.#listNotes.assertNoFailures();
     this.#getNote.assertNoFailures();
+    this.#createNote.assertNoFailures();
+    this.#updateNote.assertNoFailures();
     this.#deleteNote.assertNoFailures();
     this.#listTasks.assertNoFailures();
     this.#getTask.assertNoFailures();
+    this.#createTask.assertNoFailures();
+    this.#updateTask.assertNoFailures();
     this.#deleteTask.assertNoFailures();
     this.#deleteOpportunity.assertNoFailures();
+    this.#createLead.assertNoFailures();
+    this.#createContact.assertNoFailures();
     this.#listLeads.assertNoFailures();
+    this.#updateLead.assertNoFailures();
     this.#deleteLead.assertNoFailures();
     this.#listContacts.assertNoFailures();
     this.#getContact.assertNoFailures();
+    this.#updateContact.assertNoFailures();
     this.#deleteContact.assertNoFailures();
     this.#getLead.assertNoFailures();
   }

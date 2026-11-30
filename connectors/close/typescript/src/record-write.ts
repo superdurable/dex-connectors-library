@@ -10,6 +10,8 @@ import {
 } from '@superdurable/connectors-sdk';
 import {
   BodyTooLargeError,
+  ProviderStalledError,
+  ProviderTransportError,
   parseRetryAfter,
   type ProviderRequest,
   type ProviderResponse,
@@ -17,14 +19,27 @@ import {
 import { parseTree, type ParseError } from 'jsonc-parser';
 import type { CloseRequestSender } from './client.js';
 
-/** Dispatch one DELETE. A previous unconfirmed attempt keeps a later refusal retryable. */
-export async function deleteRecord<Output>(
+/** HTTP status evidence remains available when the transport fails while reading the body. */
+export function isResponseReadError(
+  error: unknown,
+): error is BodyTooLargeError | ProviderTransportError | ProviderStalledError {
+  return (
+    error instanceof BodyTooLargeError ||
+    error instanceof ProviderTransportError ||
+    error instanceof ProviderStalledError
+  );
+}
+
+type Confirmation<Output> = { deleted: Output } | { updated: (body: Uint8Array) => Output };
+
+/** Classify an absolute replacement or deletion, retaining uncertainty from a previous attempt. */
+export async function writeRecord<Output>(
   call: Call,
   operation: string,
   buildRequest: () => Promise<ProviderRequest>,
   send: CloseRequestSender,
   limit: number,
-  absent: Output,
+  confirmation: Confirmation<Output>,
   empty: Output,
 ): Promise<MutationAttempt<Output>> {
   const failure = (kind: Failure['kind'], message: string): Failure => ({
@@ -47,15 +62,15 @@ export async function deleteRecord<Output>(
     );
   }
   let response: ProviderResponse;
-  let oversized = false;
+  let readFailure: Failure['kind'] | undefined;
   try {
     response = await send(request);
   } catch (error) {
-    if (!(error instanceof BodyTooLargeError) || error.status === undefined) {
+    if (!isResponseReadError(error) || error.status === undefined) {
       return newMutationRetry(failure('TRANSPORT', 'provider request failed'));
     }
     response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-    oversized = true;
+    readFailure = error instanceof BodyTooLargeError ? 'RESPONSE_TOO_LARGE' : 'TRANSPORT';
   }
   const { status, body } = response;
   const header = response.headers['retry-after'];
@@ -64,12 +79,20 @@ export async function deleteRecord<Output>(
   if (status === 408 || status === 409 || status >= 500) {
     return newMutationRetry(failure('AVAILABILITY', 'provider temporarily unavailable'), after);
   }
-  const tooLarge = oversized || body.length > limit;
+  if (body.length > limit) readFailure = 'RESPONSE_TOO_LARGE';
   if (status !== 200) {
-    if (tooLarge || priorAttempt || !isDefiniteRefusal(status, body)) {
+    if (readFailure || priorAttempt || !isDefiniteRefusal(status, body)) {
       return newMutationRetry(failure('TRANSPORT', 'provider write outcome is unknown'));
     }
-    if (status === 404) return newMutationBranch('deleted', absent, {});
+    if (status === 404) {
+      if ('deleted' in confirmation) return newMutationBranch('deleted', confirmation.deleted, {});
+      return newMutationBranch(
+        'notFound',
+        empty,
+        {},
+        failure('NOT_FOUND', 'provider resource was not found'),
+      );
+    }
     const kind = status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION';
     return newMutationBranch(
       'providerRejected',
@@ -78,8 +101,7 @@ export async function deleteRecord<Output>(
       failure(kind, `provider rejected HTTP ${status}`),
     );
   }
-  if (tooLarge)
-    return newMutationRetry(failure('RESPONSE_TOO_LARGE', 'provider response exceeded configured limit'));
+  if (readFailure) return newMutationRetry(failure(readFailure, 'Provider response was incomplete'));
   const envelope = rawEnvelope(body);
   if (!envelope) return newMutationRetry(failure('PROTOCOL', 'provider returned unusable JSON'));
   if (
@@ -88,12 +110,17 @@ export async function deleteRecord<Output>(
   ) {
     return newMutationRetry(failure('PROTOCOL', 'provider write response is contradictory'));
   }
-  return newMutationBranch('deleted', absent, {});
+  if ('deleted' in confirmation) return newMutationBranch('deleted', confirmation.deleted, {});
+  try {
+    return newMutationBranch('updated', confirmation.updated(body), {});
+  } catch {
+    return newMutationRetry(failure('PROTOCOL', 'provider returned unusable JSON'));
+  }
 }
 
 const refusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
 
-function isDefiniteRefusal(status: number, body: Uint8Array): boolean {
+export function isDefiniteRefusal(status: number, body: Uint8Array): boolean {
   if (!refusalStatuses.has(status)) return false;
   const envelope = rawEnvelope(body);
   if (!envelope || envelope.get('success') === 'true') return false;
