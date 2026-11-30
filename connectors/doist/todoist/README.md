@@ -316,4 +316,4 @@ The [Rust package](rust/README.md) provides typed Steps and runnable Workers for
 
 ## Java package
 
-The [Java package](java/README.md) provides typed Steps and runnable Flows for task lookup, pagination, and deletion.
+The [Java package](java/README.md) provides typed Steps and runnable Flows for all seven task operations, including bounded creation retries and read-back, field replacement, and recurring-task closure.

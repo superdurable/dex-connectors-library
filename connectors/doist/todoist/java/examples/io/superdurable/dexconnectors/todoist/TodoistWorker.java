@@ -26,6 +26,10 @@ public final class TodoistWorker {
             Arrays.<Flow<?>>asList(
                 new GetTaskFlow(client.getTask()),
                 new ListTasksFlow(client.listTasks()),
+                new CloseTaskFlow(client.closeTask()),
+                new ReopenTaskFlow(client.reopenTask()),
+                new UpdateTaskContentFlow(client.updateTaskContent()),
+                new CreateTaskFlow(client.createTask()),
                 new DeleteTaskFlow(client.deleteTask())));
     try (BlobCache cache =
             BlobCache.open(

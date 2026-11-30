@@ -48,19 +48,9 @@ final class DeleteTaskOperation implements Mutation<DeleteTaskInput, DeleteTaskO
             status == 429 ? FailureKind.RATE_LIMIT : FailureKind.AVAILABILITY,
             ProviderHttp.parseRetryAfter(
                 response.getHeaders().first("Retry-After"), Instant.now()));
-      switch (status) {
-        case 400:
-        case 401:
-        case 403:
-        case 411:
-        case 413:
-        case 414:
-        case 415:
-        case 422:
-          return reject("providerRejected", TaskPages.httpFailure(status));
-        default:
-          return retry(TaskPages.httpFailure(status), Duration.ZERO);
-      }
+      return TaskPages.isRefusalStatus(status)
+          ? reject("providerRejected", TaskPages.httpFailure(status))
+          : retry(TaskPages.httpFailure(status), Duration.ZERO);
     } catch (TodoistClient.CredentialFailure invalid) {
       return reject("defect", FailureKind.AUTHENTICATION);
     } catch (TodoistClient.CredentialUnavailable | TodoistClient.AttemptExpired unavailable) {

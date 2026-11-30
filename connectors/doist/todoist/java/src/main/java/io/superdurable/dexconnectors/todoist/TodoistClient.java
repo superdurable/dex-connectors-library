@@ -148,6 +148,26 @@ public final class TodoistClient {
     return new DeleteTaskOperation(this);
   }
 
+  /** Close the selected task by immutable ID. */
+  public Mutation<CloseTaskInput, ClosedTask> closeTask() {
+    return new CloseTaskOperation(this);
+  }
+
+  /** Reopen the selected task by immutable ID. */
+  public Mutation<ReopenTaskInput, ReopenedTask> reopenTask() {
+    return new ReopenTaskOperation(this);
+  }
+
+  /** Replace specified task fields and confirm an ambiguous success by reading the task. */
+  public Mutation<UpdateTaskContentInput, Task> updateTaskContent() {
+    return new UpdateTaskContentOperation(this);
+  }
+
+  /** Create a task with bounded resend and read-back by its accepted ID. */
+  public Mutation<CreateTaskInput, Task> createTask() {
+    return new CreateTaskOperation(this);
+  }
+
   static <T> T definition(String name, Class<T> type) {
     try {
       return JSON.treeToValue(DEFINITIONS.required(name), type);
@@ -177,15 +197,36 @@ public final class TodoistClient {
 
   ProviderHttpResponse send(String method, String path, String token, long deadline)
       throws IOException {
+    return send(method, path, token, deadline, null, null);
+  }
+
+  ProviderHttpResponse send(
+      String method, String path, String token, long deadline, String contentType, byte[] body)
+      throws IOException {
+    return send(method, path, token, deadline, contentType, body, null);
+  }
+
+  ProviderHttpResponse send(
+      String method,
+      String path,
+      String token,
+      long deadline,
+      String contentType,
+      byte[] body,
+      String requestId)
+      throws IOException {
     Duration remaining = Duration.ofNanos(deadline - System.nanoTime());
     if (remaining.compareTo(Duration.ofSeconds(3)) < 0) throw new AttemptExpired();
     Duration timeout = remaining.compareTo(requestTimeout) < 0 ? remaining : requestTimeout;
-    return transport.send(
+    ProviderHttpRequest.Builder request =
         ProviderHttpRequest.newBuilder(method, origin + path)
             .timeout(timeout)
             .header("Accept", "application/json")
-            .header("Authorization", "Bearer " + token)
-            .build());
+            .header("Authorization", "Bearer " + token);
+    if (requestId != null) request.header("X-Request-Id", requestId);
+    if (contentType != null) request.header("Content-Type", contentType);
+    if (body != null) request.body(body);
+    return transport.send(request.build());
   }
 
   static final class CredentialFailure extends IOException {}

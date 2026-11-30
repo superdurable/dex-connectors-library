@@ -73,6 +73,23 @@ final class TaskPages {
     return new TaskPage(tasks, cursor);
   }
 
+  static boolean isRefusalStatus(int status) {
+    switch (status) {
+      case 400:
+      case 401:
+      case 403:
+      case 404:
+      case 411:
+      case 413:
+      case 414:
+      case 415:
+      case 422:
+        return true;
+      default:
+        return false;
+    }
+  }
+
   static FailureKind httpFailure(int status) {
     switch (status) {
       case 400:

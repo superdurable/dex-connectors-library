@@ -14,7 +14,15 @@ class ConnectorConformanceTest extends QueryScenarios {
         "../../../../conformance/connectors/doist/todoist/scenarios.json",
         "https://api.todoist.com",
         "todoist",
-        new java.util.HashSet<>(java.util.Arrays.asList("getTask", "listTasks", "deleteTask")),
+        new java.util.HashSet<>(
+            java.util.Arrays.asList(
+                "getTask",
+                "listTasks",
+                "deleteTask",
+                "closeTask",
+                "reopenTask",
+                "updateTaskContent",
+                "createTask")),
         "todoist-test-token-never-persist",
         "",
         "");
@@ -22,7 +30,13 @@ class ConnectorConformanceTest extends QueryScenarios {
 
   @Override
   protected boolean includesOperation(String op) {
-    return "getTask".equals(op) || "listTasks".equals(op) || "deleteTask".equals(op);
+    return "getTask".equals(op)
+        || "listTasks".equals(op)
+        || "deleteTask".equals(op)
+        || "updateTaskContent".equals(op)
+        || "createTask".equals(op)
+        || "closeTask".equals(op)
+        || "reopenTask".equals(op);
   }
 
   @Override
@@ -34,21 +48,63 @@ class ConnectorConformanceTest extends QueryScenarios {
       java.util.function.IntSupplier attempted,
       java.util.function.IntSupplier sent)
       throws Exception {
-    if (!"deleteTask".equals(scenario.required("operation").asText())) return false;
+    String operation = scenario.required("operation").asText();
     TodoistClient client =
         new TodoistClient(
             "https://api.todoist.com/api/v1",
             c -> new TodoistCredentials(credentials.resolve(c)),
             transport,
             1 << 20);
-    io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
-        client.deleteTask(),
-        call,
-        TodoistClient.JSON.treeToValue(scenario.required("input"), DeleteTaskInput.class),
-        scenario,
-        attempted,
-        sent);
-    return true;
+    switch (operation) {
+      case "deleteTask":
+        io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+            client.deleteTask(),
+            call,
+            TodoistClient.JSON.treeToValue(scenario.required("input"), DeleteTaskInput.class),
+            scenario,
+            attempted,
+            sent);
+        return true;
+      case "closeTask":
+        io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+            client.closeTask(),
+            call,
+            TodoistClient.JSON.treeToValue(scenario.required("input"), CloseTaskInput.class),
+            scenario,
+            attempted,
+            sent);
+        return true;
+      case "updateTaskContent":
+        io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+            client.updateTaskContent(),
+            call,
+            TodoistClient.JSON.treeToValue(
+                scenario.required("input"), UpdateTaskContentInput.class),
+            scenario,
+            attempted,
+            sent);
+        return true;
+      case "createTask":
+        io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+            client.createTask(),
+            call,
+            TodoistClient.JSON.treeToValue(scenario.required("input"), CreateTaskInput.class),
+            scenario,
+            attempted,
+            sent);
+        return true;
+      case "reopenTask":
+        io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+            client.reopenTask(),
+            call,
+            TodoistClient.JSON.treeToValue(scenario.required("input"), ReopenTaskInput.class),
+            scenario,
+            attempted,
+            sent);
+        return true;
+      default:
+        return false;
+    }
   }
 
   @Override
