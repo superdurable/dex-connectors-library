@@ -228,6 +228,37 @@ export const GetEcommerceCustomerDefinition: QueryDefinition = {
 /** Manifest metadata for getEcommerceCustomer. */
 export const GetEcommerceCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createEcommerceCustomer. */
+export const CreateEcommerceCustomerBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the ecommerce customer operation. */
+export const CreateEcommerceCustomerBranchCreated = CreateEcommerceCustomerBranch.Created;
+/** Bounded customer creation could not be confirmed. */
+export const CreateEcommerceCustomerBranchUncertain = CreateEcommerceCustomerBranch.Uncertain;
+/** ActiveCampaign conclusively rejected the request. */
+export const CreateEcommerceCustomerBranchProviderRejected = CreateEcommerceCustomerBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const CreateEcommerceCustomerBranchDefect = CreateEcommerceCustomerBranch.Defect;
+/** Manifest definition for createEcommerceCustomer. */
+export const CreateEcommerceCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createEcommerceCustomer" },
+  branches: [
+    { id: "created", description: "ActiveCampaign completed the ecommerce customer operation." },
+    { id: "uncertain", description: "Bounded customer creation could not be confirmed.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createEcommerceCustomer. */
+export const CreateEcommerceCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateEcommerceCustomer. */
 export const UpdateEcommerceCustomerBranch = {
   Updated: "updated",
@@ -353,6 +384,37 @@ export const GetConnectionDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getConnection. */
 export const GetConnectionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createConnection. */
+export const CreateConnectionBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the ecommerce connection operation. */
+export const CreateConnectionBranchCreated = CreateConnectionBranch.Created;
+/** Bounded connection creation could not be confirmed. */
+export const CreateConnectionBranchUncertain = CreateConnectionBranch.Uncertain;
+/** ActiveCampaign conclusively rejected the request. */
+export const CreateConnectionBranchProviderRejected = CreateConnectionBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const CreateConnectionBranchDefect = CreateConnectionBranch.Defect;
+/** Manifest definition for createConnection. */
+export const CreateConnectionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createConnection" },
+  branches: [
+    { id: "created", description: "ActiveCampaign completed the ecommerce connection operation." },
+    { id: "uncertain", description: "Bounded connection creation could not be confirmed.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createConnection. */
+export const CreateConnectionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for updateConnection. */
 export const UpdateConnectionBranch = {
@@ -480,6 +542,37 @@ export const GetAccountContactDefinition: QueryDefinition = {
 /** Manifest metadata for getAccountContact. */
 export const GetAccountContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createAccountContact. */
+export const CreateAccountContactBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the contact-account link operation. */
+export const CreateAccountContactBranchCreated = CreateAccountContactBranch.Created;
+/** Bounded link creation could not be confirmed. */
+export const CreateAccountContactBranchUncertain = CreateAccountContactBranch.Uncertain;
+/** ActiveCampaign conclusively rejected the request. */
+export const CreateAccountContactBranchProviderRejected = CreateAccountContactBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const CreateAccountContactBranchDefect = CreateAccountContactBranch.Defect;
+/** Manifest definition for createAccountContact. */
+export const CreateAccountContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAccountContact" },
+  branches: [
+    { id: "created", description: "ActiveCampaign completed the contact-account link operation." },
+    { id: "uncertain", description: "Bounded link creation could not be confirmed.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createAccountContact. */
+export const CreateAccountContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateAccountContact. */
 export const UpdateAccountContactBranch = {
   Updated: "updated",
@@ -605,6 +698,37 @@ export const GetAccountDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getAccount. */
 export const GetAccountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createAccount. */
+export const CreateAccountBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the account operation. */
+export const CreateAccountBranchCreated = CreateAccountBranch.Created;
+/** Bounded account creation could not be confirmed. */
+export const CreateAccountBranchUncertain = CreateAccountBranch.Uncertain;
+/** ActiveCampaign conclusively rejected the request. */
+export const CreateAccountBranchProviderRejected = CreateAccountBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const CreateAccountBranchDefect = CreateAccountBranch.Defect;
+/** Manifest definition for createAccount. */
+export const CreateAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAccount" },
+  branches: [
+    { id: "created", description: "ActiveCampaign completed the account operation." },
+    { id: "uncertain", description: "Bounded account creation could not be confirmed.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createAccount. */
+export const CreateAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for updateAccount. */
 export const UpdateAccountBranch = {
@@ -920,6 +1044,41 @@ export const GetDealNoteDefinition: QueryDefinition = {
 /** Manifest metadata for getDealNote. */
 export const GetDealNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createDealNote. */
+export const CreateDealNoteBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the note operation. */
+export const CreateDealNoteBranchCreated = CreateDealNoteBranch.Created;
+/** A bounded note create could not be confirmed. */
+export const CreateDealNoteBranchUncertain = CreateDealNoteBranch.Uncertain;
+/** ActiveCampaign conclusively rejected the request. */
+export const CreateDealNoteBranchProviderRejected = CreateDealNoteBranch.ProviderRejected;
+/** Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy. */
+export const CreateDealNoteBranchInvalidResponse = CreateDealNoteBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateDealNoteBranchDefect = CreateDealNoteBranch.Defect;
+/** Manifest definition for createDealNote. */
+export const CreateDealNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDealNote" },
+  branches: [
+    { id: "created", description: "ActiveCampaign completed the note operation." },
+    { id: "uncertain", description: "A bounded note create could not be confirmed.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDealNote. */
+export const CreateDealNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateDealNote. */
 export const UpdateDealNoteBranch = {
   Updated: "updated",
@@ -1015,6 +1174,41 @@ export const GetDealDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getDeal. */
 export const GetDealMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createDeal. */
+export const CreateDealBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the deal operation. */
+export const CreateDealBranchCreated = CreateDealBranch.Created;
+/** A bounded deal create could not be confirmed. */
+export const CreateDealBranchUncertain = CreateDealBranch.Uncertain;
+/** ActiveCampaign conclusively rejected the request. */
+export const CreateDealBranchProviderRejected = CreateDealBranch.ProviderRejected;
+/** Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy. */
+export const CreateDealBranchInvalidResponse = CreateDealBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateDealBranchDefect = CreateDealBranch.Defect;
+/** Manifest definition for createDeal. */
+export const CreateDealDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDeal" },
+  branches: [
+    { id: "created", description: "ActiveCampaign completed the deal operation." },
+    { id: "uncertain", description: "A bounded deal create could not be confirmed.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDeal. */
+export const CreateDealMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for updateDeal. */
 export const UpdateDealBranch = {
@@ -1141,6 +1335,41 @@ export const GetTagDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getTag. */
 export const GetTagMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTag. */
+export const CreateTagBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the tag operation. */
+export const CreateTagBranchCreated = CreateTagBranch.Created;
+/** A prior tag create may have succeeded but cannot be confirmed. */
+export const CreateTagBranchUncertain = CreateTagBranch.Uncertain;
+/** ActiveCampaign conclusively rejected the request. */
+export const CreateTagBranchProviderRejected = CreateTagBranch.ProviderRejected;
+/** Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy. */
+export const CreateTagBranchInvalidResponse = CreateTagBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateTagBranchDefect = CreateTagBranch.Defect;
+/** Manifest definition for createTag. */
+export const CreateTagDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTag" },
+  branches: [
+    { id: "created", description: "ActiveCampaign completed the tag operation." },
+    { id: "uncertain", description: "A prior tag create may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTag. */
+export const CreateTagMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for updateTag. */
 export const UpdateTagBranch = {

@@ -18,6 +18,8 @@ import { ConnectionName, ContactInspectionFlow } from '../../examples/contact-in
 import { ContactAudienceFlow } from '../../examples/contact-inspection/contact-audience.js';
 import { AccountContactInspectionFlow } from '../../examples/contact-inspection/account-contact-inspection.js';
 import { CommerceConnectionInspectionFlow } from '../../examples/contact-inspection/commerce-connection-inspection.js';
+import { parseExactIntegerJSON } from '@superdurable/connector-activecampaign';
+import { ResourceCreationFlow, type CreationRequest } from '../../examples/contact-inspection/resource-creation.js';
 import { ContactMembershipFlow } from '../../examples/contact-inspection/contact-membership.js';
 import { ResourceUpdateFlow } from '../../examples/contact-inspection/resource-update.js';
 import { ResourceDeletionFlow } from '../../examples/contact-inspection/resource-deletion.js';
@@ -98,7 +100,7 @@ interface RecordedRead {
 const recordingFile =
   process.env.CONNECTOR_CONFORMANCE_FIXTURE ??
   new URL('../../../../../conformance/connectors/activecampaign/scenarios.json', import.meta.url);
-const recordings = (JSON.parse(readFileSync(recordingFile, 'utf8')) as { scenarios: RecordedRead[] })
+const recordings = (parseExactIntegerJSON(readFileSync(recordingFile, 'utf8')) as { scenarios: RecordedRead[] })
   .scenarios;
 
 it.each([
@@ -418,7 +420,7 @@ it.each([
   60_000,
 );
 
-interface RecordedMembershipChange {
+interface RecordedMutation {
   name: string;
   operation: string;
   input: { contactId: string; tagId?: string; listId?: string };
@@ -433,6 +435,15 @@ interface RecordedMembershipChange {
   }[];
 }
 it.each([
+  'createAccount-server-retry-confirmed',
+  'createAccountContact-server-retry-confirmed',
+  'createConnection-server-retry-confirmed',
+  'createDeal-server-retry-confirmed',
+  'createDealNote-server-retry-confirmed',
+  'createEcommerceCustomer-server-retry-confirmed',
+  'createTag-server-retry-confirmed',
+  'createDeal-maximum-value',
+  'createAccount-response-lost-then-confirmed',
   'applyTagToContact-success',
   'removeTagFromContact-success',
   'subscribeContactToList-already-at-target',
@@ -440,14 +451,14 @@ it.each([
   'subscribeContactToList-recover-after-500',
   'unsubscribeContactFromList-recover-after-503',
 ])(
-  'runs %s across the Dex Worker and returns the membership receipt',
+  'runs %s across the Dex Worker and returns the mutation receipt',
   async (scenarioName) => {
     const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
     if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running Dex service');
     const scenario = recordings.find((entry) => entry.name === scenarioName) as
-      | RecordedMembershipChange
+      | RecordedMutation
       | undefined;
-    if (!scenario) throw new Error('missing membership recording');
+    if (!scenario) throw new Error('missing mutation recording');
     const selection = {
       action: scenario.operation,
       contactId: scenario.input.contactId,
@@ -464,7 +475,7 @@ it.each([
         request.method,
         url.pathname,
         Object.fromEntries(url.searchParams),
-        body ? JSON.parse(body) : undefined,
+        body ? parseExactIntegerJSON(body) : undefined,
         request.headers['idempotency-key'],
         request.headers['api-token'] === 'synthetic-api-key',
       ]);
@@ -483,15 +494,21 @@ it.each([
       },
     );
     const connection = newConnection(provider, { provider: 'activecampaign', name: ConnectionName });
-    const flow = new ContactMembershipFlow(connection);
-    const registry = new Registry([flow]);
+    const creationFlow = new ResourceCreationFlow(connection);
+    const membershipFlow = new ContactMembershipFlow(connection);
+    const registry = new Registry([creationFlow, membershipFlow]);
     const worker = new Worker(registry, cache, { serverAddress: dexAddress });
     const client = new Client(registry, cache, { serverAddress: dexAddress });
     try {
       await worker.start();
       await worker.waitPullRegistered({ timeoutMs: 30_000 });
       const flowId = 'activecampaign-write-' + randomUUID();
-      await client.startFlow(flow, flowId, selection);
+      if (scenario.operation.startsWith('create')) {
+        const request: CreationRequest = { [scenario.operation]: scenario.input };
+        await client.startFlow(creationFlow, flowId, request);
+      } else {
+        await client.startFlow(membershipFlow, flowId, selection);
+      }
       const outcome = await client.waitForFlow(flowId, 40000);
       expect(outcome.status, outcome.errorMessage).toBe('completed');
       const receipt =

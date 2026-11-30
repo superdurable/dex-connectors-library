@@ -61,7 +61,15 @@ APPLY_TAG_TO_CONTACT_OPERATION_ID = "applyTagToContact"
 REMOVE_TAG_FROM_CONTACT_OPERATION_ID = "removeTagFromContact"
 SUBSCRIBE_CONTACT_TO_LIST_OPERATION_ID = "subscribeContactToList"
 UNSUBSCRIBE_CONTACT_FROM_LIST_OPERATION_ID = "unsubscribeContactFromList"
+CREATE_ACCOUNT_OPERATION_ID = "createAccount"
+CREATE_ACCOUNT_CONTACT_OPERATION_ID = "createAccountContact"
+CREATE_CONNECTION_OPERATION_ID = "createConnection"
+CREATE_DEAL_OPERATION_ID = "createDeal"
+CREATE_DEAL_NOTE_OPERATION_ID = "createDealNote"
+CREATE_ECOMMERCE_CUSTOMER_OPERATION_ID = "createEcommerceCustomer"
+CREATE_TAG_OPERATION_ID = "createTag"
 APPLIED = "applied"
+CREATED = "created"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -768,6 +776,128 @@ UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION = MutationDefinition(
         BranchDefinition(UNSUBSCRIBED, "ActiveCampaign completed the list-membership operation.", False),
         BranchDefinition(UNCERTAIN, "A bounded subscription change could not be confirmed.", True),
         BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_ACCOUNT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_ACCOUNT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "ActiveCampaign completed the account operation.", False),
+        BranchDefinition(UNCERTAIN, "Bounded account creation could not be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_ACCOUNT_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_ACCOUNT_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "ActiveCampaign completed the contact-account link operation.", False),
+        BranchDefinition(UNCERTAIN, "Bounded link creation could not be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_CONNECTION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_CONNECTION_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "ActiveCampaign completed the ecommerce connection operation.", False),
+        BranchDefinition(UNCERTAIN, "Bounded connection creation could not be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_DEAL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_DEAL_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "ActiveCampaign completed the deal operation.", False),
+        BranchDefinition(UNCERTAIN, "A bounded deal create could not be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_DEAL_NOTE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_DEAL_NOTE_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "ActiveCampaign completed the note operation.", False),
+        BranchDefinition(UNCERTAIN, "A bounded note create could not be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_ECOMMERCE_CUSTOMER_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_ECOMMERCE_CUSTOMER_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "ActiveCampaign completed the ecommerce customer operation.", False),
+        BranchDefinition(UNCERTAIN, "Bounded customer creation could not be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_TAG_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TAG_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "ActiveCampaign completed the tag operation.", False),
+        BranchDefinition(UNCERTAIN, "A prior tag create may have succeeded but cannot be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
     ),
     StepDefaults(

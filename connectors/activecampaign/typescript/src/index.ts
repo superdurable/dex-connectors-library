@@ -25,6 +25,13 @@ export {
   UpdateDealNoteOperation,
   UpdateEcommerceCustomerOperation,
   UpdateTagOperation,
+  CreateAccountOperation,
+  CreateAccountContactOperation,
+  CreateConnectionOperation,
+  CreateDealOperation,
+  CreateDealNoteOperation,
+  CreateEcommerceCustomerOperation,
+  CreateTagOperation,
   ApplyTagToContactOperation,
   RemoveTagFromContactOperation,
   SubscribeContactToListOperation,
@@ -115,6 +122,13 @@ export function newConnectionWithOperations(
     operations.updateDealNote &&
     operations.updateEcommerceCustomer &&
     operations.updateTag &&
+    operations.createAccount &&
+    operations.createAccountContact &&
+    operations.createConnection &&
+    operations.createDeal &&
+    operations.createDealNote &&
+    operations.createEcommerceCustomer &&
+    operations.createTag &&
     operations.applyTagToContact &&
     operations.removeTagFromContact &&
     operations.subscribeContactToList &&
@@ -305,6 +319,41 @@ export function newConnectionWithOperations(
       if (!operations.updateTag)
         throw new TypeError('updateTag is not bound to this ActiveCampaign connection');
       return operations.updateTag();
+    },
+    createAccount: () => {
+      if (!operations.createAccount)
+        throw new TypeError('createAccount is not bound to this ActiveCampaign connection');
+      return operations.createAccount();
+    },
+    createAccountContact: () => {
+      if (!operations.createAccountContact)
+        throw new TypeError('createAccountContact is not bound to this ActiveCampaign connection');
+      return operations.createAccountContact();
+    },
+    createConnection: () => {
+      if (!operations.createConnection)
+        throw new TypeError('createConnection is not bound to this ActiveCampaign connection');
+      return operations.createConnection();
+    },
+    createDeal: () => {
+      if (!operations.createDeal)
+        throw new TypeError('createDeal is not bound to this ActiveCampaign connection');
+      return operations.createDeal();
+    },
+    createDealNote: () => {
+      if (!operations.createDealNote)
+        throw new TypeError('createDealNote is not bound to this ActiveCampaign connection');
+      return operations.createDealNote();
+    },
+    createEcommerceCustomer: () => {
+      if (!operations.createEcommerceCustomer)
+        throw new TypeError('createEcommerceCustomer is not bound to this ActiveCampaign connection');
+      return operations.createEcommerceCustomer();
+    },
+    createTag: () => {
+      if (!operations.createTag)
+        throw new TypeError('createTag is not bound to this ActiveCampaign connection');
+      return operations.createTag();
     },
 
     applyTagToContact: () => {

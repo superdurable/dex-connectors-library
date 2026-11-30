@@ -28,6 +28,7 @@ cd examples/contact-inspection
 dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/activecampaign-ts-fdg --open=false
 dexcli visualize resource-update.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/activecampaign-update-ts-fdg --open=false
 dexcli visualize contact-membership.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/activecampaign-membership-ts-fdg --open=false
+dexcli visualize resource-creation.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/activecampaign-creation-ts-fdg --open=false
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
@@ -91,3 +92,5 @@ The Worker registers [ActiveCampaignResourceUpdateTypeScript](resource-update.ts
 The Flow returns a Dex receipt with the provider object ID and call identity. The connector sends the same fields when a Step retries.
 
 The [contact membership Flow](contact-membership.ts) accepts `action`, `contactId`, and `targetId`. Use `applyTagToContact` or `removeTagFromContact` with a tag ID, and `subscribeContactToList` or `unsubscribeContactFromList` with a list ID. The Flow returns the mutation receipt. An existing matching subscription completes after the membership read. An absent membership also satisfies unsubscribe.
+
+The [resource creation Flow](resource-creation.ts) takes one typed input for an account, account-contact association, connection, deal, deal note, ecommerce customer, or tag. It returns the confirmed provider ID in the receipt. After a lost response, the connector reads back any recorded ID and bounds possible duplicate sends with the Step’s send cap.

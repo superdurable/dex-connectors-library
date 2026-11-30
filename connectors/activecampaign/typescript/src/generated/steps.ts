@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembershipsPage, SetContactListMembershipInput, ContactListMembership, ListContactTagsInput, ContactTagAssociations, ApplyTagToContactInput, ContactTagAssociation, RemoveTagFromContactInput, ContactTagRemoval, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, UpdateDealNoteInput, ListDealsInput, DealsPage, GetDealInput, DealMetadata, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagsPage, GetTagInput, TagMetadata, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata, SyncContactInput, UpdateContactInput } from './models.js';
+import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, CreateEcommerceCustomerInput, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, CreateConnectionInput, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, CreateAccountContactInput, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, CreateAccountInput, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembershipsPage, SetContactListMembershipInput, ContactListMembership, ListContactTagsInput, ContactTagAssociations, ApplyTagToContactInput, ContactTagAssociation, RemoveTagFromContactInput, ContactTagRemoval, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, CreateDealNoteInput, UpdateDealNoteInput, ListDealsInput, DealsPage, GetDealInput, DealMetadata, CreateDealInput, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagsPage, GetTagInput, TagMetadata, CreateTagInput, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata, SyncContactInput, UpdateContactInput } from './models.js';
 
 /** Configuration for the listEcommerceOrders connector Step. */
 export interface ListEcommerceOrdersStepConfig<StepInput, OperationInput = ListEcommerceOrdersInput, OperationOutput = EcommerceOrdersPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -215,6 +215,34 @@ export function newGetEcommerceCustomerStep<StepInput, OperationInput = GetEcomm
   ] });
 }
 
+/** Configuration for the createEcommerceCustomer connector Step. */
+export interface CreateEcommerceCustomerStepConfig<StepInput, OperationInput = CreateEcommerceCustomerInput, OperationOutput = EcommerceCustomerMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createEcommerceCustomer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the ecommerce customer operation. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded customer creation could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createEcommerceCustomer Step from a named connection. */
+export function newCreateEcommerceCustomerStep<StepInput, OperationInput = CreateEcommerceCustomerInput, OperationOutput = EcommerceCustomerMetadata>(configuration: CreateEcommerceCustomerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createEcommerceCustomer(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateEcommerceCustomer connector Step. */
 export interface UpdateEcommerceCustomerStepConfig<StepInput, OperationInput = UpdateEcommerceCustomerInput, OperationOutput = EcommerceCustomerMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -335,6 +363,34 @@ export function newGetConnectionStep<StepInput, OperationInput = GetConnectionIn
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createConnection connector Step. */
+export interface CreateConnectionStepConfig<StepInput, OperationInput = CreateConnectionInput, OperationOutput = ConnectionMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createConnection(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the ecommerce connection operation. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded connection creation could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createConnection Step from a named connection. */
+export function newCreateConnectionStep<StepInput, OperationInput = CreateConnectionInput, OperationOutput = ConnectionMetadata>(configuration: CreateConnectionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createConnection(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -463,6 +519,34 @@ export function newGetAccountContactStep<StepInput, OperationInput = GetAccountC
   ] });
 }
 
+/** Configuration for the createAccountContact connector Step. */
+export interface CreateAccountContactStepConfig<StepInput, OperationInput = CreateAccountContactInput, OperationOutput = AccountContactAssociation> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createAccountContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the contact-account link operation. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded link creation could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createAccountContact Step from a named connection. */
+export function newCreateAccountContactStep<StepInput, OperationInput = CreateAccountContactInput, OperationOutput = AccountContactAssociation>(configuration: CreateAccountContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createAccountContact(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateAccountContact connector Step. */
 export interface UpdateAccountContactStepConfig<StepInput, OperationInput = UpdateAccountContactInput, OperationOutput = AccountContactAssociation> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -583,6 +667,34 @@ export function newGetAccountStep<StepInput, OperationInput = GetAccountInput, O
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createAccount connector Step. */
+export interface CreateAccountStepConfig<StepInput, OperationInput = CreateAccountInput, OperationOutput = AccountMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createAccount(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the account operation. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded account creation could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createAccount Step from a named connection. */
+export function newCreateAccountStep<StepInput, OperationInput = CreateAccountInput, OperationOutput = AccountMetadata>(configuration: CreateAccountStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createAccount(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -891,6 +1003,37 @@ export function newGetDealNoteStep<StepInput, OperationInput = GetDealNoteInput,
   ] });
 }
 
+/** Configuration for the createDealNote connector Step. */
+export interface CreateDealNoteStepConfig<StepInput, OperationInput = CreateDealNoteInput, OperationOutput = DealNoteMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDealNote(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the note operation. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** A bounded note create could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDealNote Step from a named connection. */
+export function newCreateDealNoteStep<StepInput, OperationInput = CreateDealNoteInput, OperationOutput = DealNoteMetadata>(configuration: CreateDealNoteStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDealNote(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateDealNote connector Step. */
 export interface UpdateDealNoteStepConfig<StepInput, OperationInput = UpdateDealNoteInput, OperationOutput = DealNoteMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -978,6 +1121,37 @@ export function newGetDealStep<StepInput, OperationInput = GetDealInput, Operati
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDeal(), connection: connection.reference, branches: [
     goToBranch("found", found),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createDeal connector Step. */
+export interface CreateDealStepConfig<StepInput, OperationInput = CreateDealInput, OperationOutput = DealMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDeal(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the deal operation. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** A bounded deal create could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDeal Step from a named connection. */
+export function newCreateDealStep<StepInput, OperationInput = CreateDealInput, OperationOutput = DealMetadata>(configuration: CreateDealStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDeal(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
@@ -1102,6 +1276,37 @@ export function newGetTagStep<StepInput, OperationInput = GetTagInput, Operation
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTag(), connection: connection.reference, branches: [
     goToBranch("found", found),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createTag connector Step. */
+export interface CreateTagStepConfig<StepInput, OperationInput = CreateTagInput, OperationOutput = TagMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTag(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the tag operation. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** A prior tag create may have succeeded but cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createTag Step from a named connection. */
+export function newCreateTagStep<StepInput, OperationInput = CreateTagInput, OperationOutput = TagMetadata>(configuration: CreateTagStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTag(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

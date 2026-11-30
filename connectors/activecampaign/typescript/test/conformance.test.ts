@@ -97,8 +97,26 @@ import {
 } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
 import { ApplyTagToContactInputSchema, RemoveTagFromContactInputSchema, SetContactListMembershipInputSchema, type ApplyTagToContactInput, type ContactTagRemoval, type RemoveTagFromContactInput, type SetContactListMembershipInput } from "../src/generated/models.js";
+import {
+  CreateAccountInputSchema,
+  type CreateAccountInput,
+  CreateAccountContactInputSchema,
+  type CreateAccountContactInput,
+  CreateConnectionInputSchema,
+  type CreateConnectionInput,
+  CreateDealInputSchema,
+  type CreateDealInput,
+  CreateDealNoteInputSchema,
+  type CreateDealNoteInput,
+  CreateEcommerceCustomerInputSchema,
+  type CreateEcommerceCustomerInput,
+  CreateTagInputSchema,
+  type CreateTagInput,
+} from '../src/generated/models.js';
+
 const scenarios = loadScenarios(
   new URL('../../../../conformance/connectors/activecampaign/scenarios.json', import.meta.url),
+  { exactIntegerInputs: (operation) => ['createDeal', 'updateDeal'].includes(operation) },
 ).filter((scenario) =>
   [
     'listContacts',
@@ -126,6 +144,13 @@ const scenarios = loadScenarios(
     'updateDealNote',
     'updateEcommerceCustomer',
     'updateTag',
+    'createAccount',
+    'createAccountContact',
+    'createConnection',
+    'createDeal',
+    'createDealNote',
+    'createEcommerceCustomer',
+    'createTag',
     'applyTagToContact',
     'removeTagFromContact',
     'subscribeContactToList',
@@ -380,6 +405,80 @@ async function invokeActiveCampaign(
       client.updateTag(),
       scenario.idempotencyKey!,
       (recording) => runMutation(recording as Mutation<UpdateTagInput, TagMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'createAccount') {
+    const input = CreateAccountInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.createAccount(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<CreateAccountInput, AccountMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'createAccountContact') {
+    const input = CreateAccountContactInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.createAccountContact(),
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(
+          recording as Mutation<CreateAccountContactInput, AccountContactAssociation>,
+          call,
+          input,
+        ),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'createConnection') {
+    const input = CreateConnectionInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.createConnection(),
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(recording as Mutation<CreateConnectionInput, ConnectionMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'createDeal') {
+    const input = CreateDealInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.createDeal(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<CreateDealInput, DealMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'createDealNote') {
+    const input = CreateDealNoteInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.createDealNote(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<CreateDealNoteInput, DealNoteMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'createEcommerceCustomer') {
+    const input = CreateEcommerceCustomerInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.createEcommerceCustomer(),
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(
+          recording as Mutation<CreateEcommerceCustomerInput, EcommerceCustomerMetadata>,
+          call,
+          input,
+        ),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'createTag') {
+    const input = CreateTagInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.createTag(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<CreateTagInput, TagMetadata>, call, input),
       (error) => error instanceof RetryError,
     );
   }

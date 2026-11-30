@@ -3,6 +3,13 @@
 """Operation-specific ActiveCampaign Step factories."""
 
 from ._generated.steps import new_apply_tag_to_contact_step as new_apply_tag_to_contact_step
+from ._generated.steps import new_create_account_contact_step as new_create_account_contact_step
+from ._generated.steps import new_create_account_step as new_create_account_step
+from ._generated.steps import new_create_connection_step as new_create_connection_step
+from ._generated.steps import new_create_deal_note_step as new_create_deal_note_step
+from ._generated.steps import new_create_deal_step as new_create_deal_step
+from ._generated.steps import new_create_ecommerce_customer_step as new_create_ecommerce_customer_step
+from ._generated.steps import new_create_tag_step as new_create_tag_step
 from ._generated.steps import new_delete_account_contact_step as new_delete_account_contact_step
 from ._generated.steps import new_delete_account_step as new_delete_account_step
 from ._generated.steps import new_delete_connection_step as new_delete_connection_step

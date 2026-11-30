@@ -55,6 +55,7 @@ from .ecommerce_order_product_inspection import (
 )
 from .flow import CONNECTION_NAME, ContactInspectionFlow
 from .list_inspection import ListInspection, ListInspectionFlow, ListPageSelection
+from .resource_creation import CreationRequest, ResourceCreationFlow
 from .resource_deletion import DeletionSelection, ResourceDeletionFlow
 from .resource_update import ResourceUpdateFlow, UpdateSelection
 from .tag_inspection import TagInspection, TagInspectionFlow, TagPageSelection
@@ -408,6 +409,15 @@ async def test_replacement_receipt_after_retry(
 @pytest.mark.parametrize(
     "scenario_name",
     [
+        "createAccount-server-retry-confirmed",
+        "createAccountContact-server-retry-confirmed",
+        "createConnection-server-retry-confirmed",
+        "createDeal-server-retry-confirmed",
+        "createDealNote-server-retry-confirmed",
+        "createEcommerceCustomer-server-retry-confirmed",
+        "createTag-server-retry-confirmed",
+        "createDeal-maximum-value",
+        "createAccount-response-lost-then-confirmed",
         "applyTagToContact-success",
         "removeTagFromContact-success",
         "subscribeContactToList-already-at-target",
@@ -416,7 +426,7 @@ async def test_replacement_receipt_after_retry(
         "unsubscribeContactFromList-recover-after-503",
     ],
 )
-async def test_contact_membership_receipt(tmp_path: Path, scenario_name: str) -> None:
+async def test_mutation_receipt(tmp_path: Path, scenario_name: str) -> None:
     """Compare requests across real Dex attempts and inspect the final receipt."""
     fixture = Path(
         os.environ.get(
@@ -427,10 +437,7 @@ async def test_contact_membership_receipt(tmp_path: Path, scenario_name: str) ->
     recordings = {s["name"]: s for s in json.loads(fixture.read_text())["scenarios"]}
     scenario = recordings[scenario_name]
     source = scenario["input"]
-    selection = MembershipSelection(
-        scenario["operation"], source["contactId"], source.get("listId") or source["tagId"]
-    )
-    calls = []
+    calls: list[tuple[str, str, dict[str, str], object]] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
         exchange = scenario["exchanges"][len(calls)]
@@ -455,7 +462,19 @@ async def test_contact_membership_receipt(tmp_path: Path, scenario_name: str) ->
             http_client,
         )
         connection = new_connection(provider, reference)
-        flow = ContactMembershipFlow(connection)
+        flow: ResourceCreationFlow | ContactMembershipFlow
+        if scenario["operation"].startswith("create"):
+            flow = ResourceCreationFlow(connection)
+            selection = (
+                dex.CodecRegistry()
+                .resolve(CreationRequest)
+                .decode(dex.Value(dex.WireKind.JSON, json.dumps({scenario["operation"]: source})))
+            )
+        else:
+            flow = ContactMembershipFlow(connection)
+            selection = MembershipSelection(
+                scenario["operation"], source["contactId"], source.get("listId") or source["tagId"]
+            )
         registry = dex.Registry([flow], allow_async_handlers=True)
         cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
         worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
@@ -468,14 +487,13 @@ async def test_contact_membership_receipt(tmp_path: Path, scenario_name: str) ->
                 outcome = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert outcome.status == dex.FlowStatus.COMPLETED, outcome.error_message
                 receipt = outcome.single_output(Receipt)
-                assert receipt.call_id and receipt.call_id == receipt.idempotency_key
+                assert receipt.call_id and str(receipt.call_id) == str(receipt.idempotency_key)
                 assert receipt.provider == "activecampaign"
                 output = scenario["expected"]["output"]
-                assert receipt.provider_object_id == (
-                    output.get(
-                        "id", output.get("associationId", selection.contact_id + ":" + selection.target_id)
-                    )
-                )
+                expected_id = output["id"] if "id" in output else output.get("associationId")
+                if expected_id is None:
+                    expected_id = source["contactId"] + ":" + (source.get("listId") or source["tagId"])
+                assert receipt.provider_object_id == expected_id
                 assert calls == [
                     (
                         e["method"],

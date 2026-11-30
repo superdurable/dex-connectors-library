@@ -47,6 +47,13 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import (
     APPLY_TAG_TO_CONTACT_DEFINITION,
+    CREATE_ACCOUNT_CONTACT_DEFINITION,
+    CREATE_ACCOUNT_DEFINITION,
+    CREATE_CONNECTION_DEFINITION,
+    CREATE_DEAL_DEFINITION,
+    CREATE_DEAL_NOTE_DEFINITION,
+    CREATE_ECOMMERCE_CUSTOMER_DEFINITION,
+    CREATE_TAG_DEFINITION,
     DELETE_ACCOUNT_CONTACT_DEFINITION,
     DELETE_ACCOUNT_DEFINITION,
     DELETE_CONNECTION_DEFINITION,
@@ -109,6 +116,13 @@ from .models import (
     ContactTagAssociation,
     ContactTagAssociations,
     ContactTagRemoval,
+    CreateAccountContactInput,
+    CreateAccountInput,
+    CreateConnectionInput,
+    CreateDealInput,
+    CreateDealNoteInput,
+    CreateEcommerceCustomerInput,
+    CreateTagInput,
     DealDeletion,
     DealMetadata,
     DealNoteMetadata,
@@ -438,6 +452,34 @@ class Client:
     def update_tag(self) -> "UpdateTagOperation":
         """Bind the updateTag Mutation."""
         return UpdateTagOperation(self)
+
+    def create_account(self) -> "CreateAccountOperation":
+        """Bind the createAccount Mutation."""
+        return CreateAccountOperation(self)
+
+    def create_account_contact(self) -> "CreateAccountContactOperation":
+        """Bind the createAccountContact Mutation."""
+        return CreateAccountContactOperation(self)
+
+    def create_connection(self) -> "CreateConnectionOperation":
+        """Bind the createConnection Mutation."""
+        return CreateConnectionOperation(self)
+
+    def create_deal(self) -> "CreateDealOperation":
+        """Bind the createDeal Mutation."""
+        return CreateDealOperation(self)
+
+    def create_deal_note(self) -> "CreateDealNoteOperation":
+        """Bind the createDealNote Mutation."""
+        return CreateDealNoteOperation(self)
+
+    def create_ecommerce_customer(self) -> "CreateEcommerceCustomerOperation":
+        """Bind the createEcommerceCustomer Mutation."""
+        return CreateEcommerceCustomerOperation(self)
+
+    def create_tag(self) -> "CreateTagOperation":
+        """Bind the createTag Mutation."""
+        return CreateTagOperation(self)
 
     def apply_tag_to_contact(self) -> "ApplyTagToContactOperation":
         """Bind the applyTagToContact Mutation."""
@@ -2858,4 +2900,420 @@ class UnsubscribeContactFromListOperation:
         """Unsubscribe a contact after checking its current list membership."""
         return await _set_membership(
             self.client, call, input, self.definition(), "unsubscribeContactFromList", "unsubscribed", 2
+        )
+
+
+@dataclass(frozen=True)
+class _CreateDispatch:
+    client: Client
+    call: Call
+    operation: str
+    path: str
+    payload: dict[str, object]
+
+    async def send(self, deadline: datetime) -> _ContactResponse:
+        return await self.client._contact_request(self.call, self.operation, "POST", self.path, self.payload)
+
+
+async def _create_resource(
+    client: Client,
+    call: Call,
+    definition: MutationDefinition,
+    *,
+    valid: bool,
+    path: str,
+    field: str,
+    fields: dict[str, object],
+    empty: WrittenResource,
+    project: Callable[[dict[str, Any]], WrittenResource],
+    matches: Callable[[WrittenResource], bool],
+    read_path: str | None = None,
+) -> MutationAttempt[WrittenResource]:
+    operation = definition.operation.operation_id
+    is_tag = operation == "createTag"
+
+    def reason(kind: FailureKind) -> Failure:
+        return Failure(kind, "activecampaign", operation, "ActiveCampaign create could not be confirmed")
+
+    if not valid:
+        return MutationAttempt.branch_result("defect", empty, Receipt(), reason(FailureKind.VALIDATION))
+    try:
+        fence = Fence(call, definition.step_defaults.execute_method_timeout, max_sends=call.max_sends)
+    except ValueError:
+        return MutationAttempt.branch_result("defect", empty, Receipt(), reason(FailureKind.LOCAL_DEFECT))
+    try:
+        if call.context is not None and call.context.has_last_heartbeat_value():
+            call.context.get_last_heartbeat_value(dict[str, Any])
+    except Exception:
+        return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+    decision = await fence.decide()
+    if decision.kind == DecisionKind.FAIL_CLOSED:
+        return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+    prior = decision.prior_send_upper_bound
+    identifier = decision.marker.provider_id if decision.marker else ""
+    integers = frozenset({"value", "status"}) if operation == "createDeal" else frozenset()
+
+    def decode(response: _ContactResponse) -> WrittenResource:
+        envelope = _record(_decode_document(response.body, integers))
+        return project(_record(envelope.get(field.lower())))
+
+    if identifier:
+        read = await client._contact_request(call, operation, "GET", (read_path or path) + "/" + identifier)
+        if read.status == 200 and not read.error:
+            try:
+                value = decode(read)
+                if matches(value) and (not is_tag or value.id == identifier):
+                    return MutationAttempt.branch_result(
+                        "created", value, _membership_receipt(call, value.id)
+                    )
+            except (ValueError, RecursionError):
+                pass  # The returned record does not confirm the earlier creation.
+        if is_tag:
+            if decision.kind != DecisionKind.READ_BACK_REQUIRED:
+                return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+        elif read.error or read.status == 429 or read.status >= 500:
+            return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+        elif read.status != 404:
+            return MutationAttempt.uncertain(
+                empty, reason(FailureKind.TRANSPORT), _membership_receipt(call, "")
+            )
+    if decision.kind == DecisionKind.READ_BACK_REQUIRED:
+        return MutationAttempt.uncertain(empty, reason(FailureKind.TRANSPORT), _membership_receipt(call, ""))
+    dispatch = _CreateDispatch(client, call, operation, path, {field: fields})
+    try:
+        response = await fence.dispatch(dispatch.send)
+    except (InsufficientAttemptTimeError, CheckpointError):
+        return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+    except WriteWindowTimeoutError as error:
+        response = _ContactResponse(status=error.observed_status or 0, error=FailureKind.TRANSPORT)
+    status = response.status
+    credential_lost = not status and response.error == FailureKind.AUTHENTICATION
+    if (
+        status in (429, 503)
+        or (not prior and not identifier and credential_lost)
+        or (not prior and not response.error and _is_definite_refusal(status, response.body))
+    ):
+        try:
+            await fence.record_can_resend()
+        except CheckpointError:
+            return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+        if credential_lost:
+            return MutationAttempt.branch_result(
+                "defect", empty, Receipt(), reason(FailureKind.AUTHENTICATION)
+            )
+        if status in (429, 503):
+            return MutationAttempt.retry(
+                reason(FailureKind.RATE_LIMIT if status == 429 or is_tag else FailureKind.AVAILABILITY),
+                response.delay,
+            )
+        return MutationAttempt.branch_result(
+            "providerRejected", empty, Receipt(), reason(FailureKind.PROVIDER_REJECTION)
+        )
+    unknown = FailureKind.TRANSPORT
+    if credential_lost:
+        unknown = FailureKind.AUTHENTICATION
+    elif not is_tag and (status == 408 or status >= 500):
+        unknown = FailureKind.AVAILABILITY
+    elif status in (200, 201):
+        if response.error:
+            unknown = FailureKind.PROTOCOL if is_tag else FailureKind.TRANSPORT
+        else:
+            try:
+                value = decode(response)
+                if operation == "createTag":
+                    confirmed = not (prior and status == 200)
+                elif operation == "createDeal":
+                    confirmed = True
+                elif operation == "createDealNote":
+                    confirmed = (
+                        read_path is not None
+                        and isinstance(value, DealNoteMetadata)
+                        and path == f"/deals/{value.deal_id}/notes"
+                    )
+                else:
+                    confirmed = matches(value)
+                if not confirmed:
+                    raise ValueError("confirmation contradicts the create")
+            except (ValueError, RecursionError):
+                unknown = FailureKind.PROTOCOL
+            else:
+                try:
+                    await fence.record_provider_id(value.id)
+                except CheckpointError:
+                    if is_tag:
+                        return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+                return MutationAttempt.branch_result("created", value, _membership_receipt(call, value.id))
+    if prior + 1 >= call.max_sends:
+        return MutationAttempt.uncertain(
+            empty, reason(unknown), _membership_receipt(call, identifier if credential_lost else "")
+        )
+    return MutationAttempt.retry(reason(unknown))
+
+
+class CreateAccountOperation:
+    """Create a provider record with a bounded number of possible sends."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the createAccount contract."""
+        return CREATE_ACCOUNT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateAccountInput) -> IdempotencyKey:
+        """Correlate retries locally with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CreateAccountInput) -> MutationAttempt[AccountMetadata]:
+        """Dispatch the creation and recover a recorded provider identity on retry."""
+        return await _create_resource(
+            self.client,
+            call,
+            self.definition(),
+            valid=_valid_update_label(input.name) and _valid_account_url(input.account_url),
+            path="/accounts",
+            field="account",
+            fields={"name": input.name, "accountUrl": input.account_url},
+            empty=AccountMetadata(),
+            project=_account,
+            matches=lambda v: v.name == input.name and v.account_url == input.account_url,
+        )
+
+
+class CreateAccountContactOperation:
+    """Create a provider record with a bounded number of possible sends."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the createAccountContact contract."""
+        return CREATE_ACCOUNT_CONTACT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateAccountContactInput) -> IdempotencyKey:
+        """Correlate retries locally with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: CreateAccountContactInput
+    ) -> MutationAttempt[AccountContactAssociation]:
+        """Dispatch the creation and recover a recorded provider identity on retry."""
+        return await _create_resource(
+            self.client,
+            call,
+            self.definition(),
+            valid=_is_numeric_id(input.account_id)
+            and _is_numeric_id(input.contact_id)
+            and len(input.job_title.encode()) <= 250
+            and not any(c in input.job_title for c in "\r\n"),
+            path="/accountContacts",
+            field="accountContact",
+            fields={"account": input.account_id, "contact": input.contact_id, "jobTitle": input.job_title},
+            empty=AccountContactAssociation(),
+            project=_account_contact,
+            matches=lambda v: (
+                v.account_id == input.account_id
+                and v.contact_id == input.contact_id
+                and v.job_title == input.job_title
+            ),
+        )
+
+
+class CreateConnectionOperation:
+    """Create a provider record with a bounded number of possible sends."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the createConnection contract."""
+        return CREATE_CONNECTION_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateConnectionInput) -> IdempotencyKey:
+        """Correlate retries locally with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CreateConnectionInput) -> MutationAttempt[ConnectionMetadata]:
+        """Dispatch the creation and recover a recorded provider identity on retry."""
+        return await _create_resource(
+            self.client,
+            call,
+            self.definition(),
+            valid=all(_valid_update_label(x) for x in (input.service, input.external_id, input.name))
+            and (not input.list_id or _is_numeric_id(input.list_id)),
+            path="/connections",
+            field="connection",
+            fields={
+                "service": input.service,
+                "externalid": input.external_id,
+                "name": input.name,
+                **({"listId": input.list_id} if input.list_id else {}),
+            },
+            empty=ConnectionMetadata(),
+            project=_commerce_connection,
+            matches=lambda v: (
+                v.service == input.service
+                and v.external_id == input.external_id
+                and v.name == input.name
+                and (not input.list_id or v.list_id == input.list_id)
+            ),
+        )
+
+
+class CreateDealOperation:
+    """Create a provider record with a bounded number of possible sends."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the createDeal contract."""
+        return CREATE_DEAL_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateDealInput) -> IdempotencyKey:
+        """Correlate retries locally with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CreateDealInput) -> MutationAttempt[DealMetadata]:
+        """Dispatch the creation and recover a recorded provider identity on retry."""
+        return await _create_resource(
+            self.client,
+            call,
+            self.definition(),
+            valid=bool(input.title.strip())
+            and len(input.title.encode()) <= 250
+            and all(_is_numeric_id(x) for x in (input.contact_id, input.pipeline_id, input.stage_id))
+            and type(input.value_minor) is int
+            and 0 <= input.value_minor < 2**63
+            and re.fullmatch(r"[A-Z]{3}", input.currency) is not None,
+            path="/deals",
+            field="deal",
+            fields={
+                "title": input.title,
+                "contact": input.contact_id,
+                "group": input.pipeline_id,
+                "stage": input.stage_id,
+                "value": input.value_minor,
+                "currency": input.currency.lower(),
+                "status": 0,
+            },
+            empty=DealMetadata(),
+            project=_deal,
+            matches=lambda v: (
+                v.title == input.title
+                and v.contact_id == input.contact_id
+                and v.stage_id == input.stage_id
+                and v.value_minor == input.value_minor
+                and v.currency.lower() == input.currency.lower()
+                and v.status == 0
+            ),
+        )
+
+
+class CreateDealNoteOperation:
+    """Create a provider record with a bounded number of possible sends."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the createDealNote contract."""
+        return CREATE_DEAL_NOTE_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateDealNoteInput) -> IdempotencyKey:
+        """Correlate retries locally with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CreateDealNoteInput) -> MutationAttempt[DealNoteMetadata]:
+        """Dispatch the creation and recover a recorded provider identity on retry."""
+        return await _create_resource(
+            self.client,
+            call,
+            self.definition(),
+            valid=_is_numeric_id(input.deal_id)
+            and bool(input.text.strip())
+            and len(input.text.encode()) <= 100000,
+            path=f"/deals/{input.deal_id}/notes",
+            field="note",
+            fields={"note": input.text},
+            empty=DealNoteMetadata(),
+            project=_deal_note,
+            matches=lambda v: v.deal_id == input.deal_id and v.text == input.text,
+            read_path="/notes",
+        )
+
+
+class CreateEcommerceCustomerOperation:
+    """Create a provider record with a bounded number of possible sends."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the createEcommerceCustomer contract."""
+        return CREATE_ECOMMERCE_CUSTOMER_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateEcommerceCustomerInput) -> IdempotencyKey:
+        """Correlate retries locally with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: CreateEcommerceCustomerInput
+    ) -> MutationAttempt[EcommerceCustomerMetadata]:
+        """Dispatch the creation and recover a recorded provider identity on retry."""
+        return await _create_resource(
+            self.client,
+            call,
+            self.definition(),
+            valid=_is_numeric_id(input.connection_id)
+            and _valid_update_label(input.external_id)
+            and _valid_customer_email(input.email),
+            path="/ecomCustomers",
+            field="ecomCustomer",
+            fields={
+                "connectionid": input.connection_id,
+                "externalid": input.external_id,
+                "email": input.email,
+            },
+            empty=EcommerceCustomerMetadata(),
+            project=_customer,
+            matches=lambda v: (
+                v.connection_id == input.connection_id
+                and v.external_id == input.external_id
+                and v.email == input.email
+            ),
+        )
+
+
+class CreateTagOperation:
+    """Create a provider record with a bounded number of possible sends."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the createTag contract."""
+        return CREATE_TAG_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateTagInput) -> IdempotencyKey:
+        """Correlate retries locally with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CreateTagInput) -> MutationAttempt[TagMetadata]:
+        """Dispatch the creation and recover a recorded provider identity on retry."""
+        return await _create_resource(
+            self.client,
+            call,
+            self.definition(),
+            valid=0 < len(input.name) <= 250
+            and all(
+                ord(ch) <= 0xFFFF and not 0xD800 <= ord(ch) <= 0xDFFF and ch not in ",\r\n<>\ufffd"
+                for ch in input.name
+            ),
+            path="/tags",
+            field="tag",
+            fields={"tag": input.name, "tagType": "contact", "description": input.description},
+            empty=TagMetadata(),
+            project=_tag,
+            matches=lambda v: v.name == input.name and v.description == input.description,
         )

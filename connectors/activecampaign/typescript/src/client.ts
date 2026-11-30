@@ -13,6 +13,26 @@ const countString = /^\+?[0-9]+$/;
 const emptyContacts = (): ContactsPage => ({ contacts: [], offset: 0, limit: 0, total: 0 });
 const emptyContact = (): ContactMetadata => ({ id: '', email: '', firstName: '', lastName: '' });
 
+import {decodeSignedInteger, type SignedInteger} from './generated/models.js';
+import {
+  CreateAccountDefinition,
+  CreateAccountContactDefinition,
+  CreateConnectionDefinition,
+  CreateDealDefinition,
+  CreateDealNoteDefinition,
+  CreateEcommerceCustomerDefinition,
+  CreateTagDefinition,
+} from './generated/definitions.js';
+import {
+  type CreateAccountInput,
+  type CreateAccountContactInput,
+  type CreateConnectionInput,
+  type CreateDealInput,
+  type CreateDealNoteInput,
+  type CreateEcommerceCustomerInput,
+  type CreateTagInput,
+} from './generated/models.js';
+
 /** Optional transport dependency for provider tests and local Dex examples. */
 export interface ActiveCampaignClientOptions {
   /** One bounded provider request sender. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
@@ -513,6 +533,135 @@ export class ActiveCampaignClient {
     }
   }
 
+  /** Create a record with the operation's bounded-send policy and provider-ID read-back. */
+  async createResource<O extends { id: string }>(
+    call: Call,
+    definition: MutationDefinition,
+    spec: CreateRequest<O>,
+  ): Promise<MutationAttempt<O>> {
+    const operation = definition.operation.operationId,
+      isTag = operation === 'createTag';
+    const { empty, field, path } = spec;
+    const reason = (kind: Failure['kind']) =>
+      failure(operation, kind, 'ActiveCampaign create could not be confirmed');
+    if (!spec.valid) return newMutationBranch('defect', empty, {}, reason('VALIDATION'));
+    const cap = call.maxSendsOverride ?? definition.maxSends ?? 3;
+    let fence: Fence;
+    try {
+      fence = new Fence(call, definition.stepDefaults.executeMethodTimeoutMs ?? 0, { maxSends: cap });
+    } catch {
+      return newMutationBranch('defect', empty, {}, reason('LOCAL_DEFECT'));
+    }
+    try {
+      if (call.context.hasLastHeartbeatValue()) {
+        const checkpoint = call.context.getLastHeartbeatValue();
+        if (checkpoint === null || typeof checkpoint !== 'object' || Array.isArray(checkpoint))
+          return newMutationRetry(reason('AVAILABILITY'));
+      }
+    } catch {
+      return newMutationRetry(reason('AVAILABILITY'));
+    }
+    const decision = fence.decide();
+    if (decision.kind === 'failClosed') return newMutationRetry(reason('AVAILABILITY'));
+    const prior = decision.priorSendUpperBound ?? 0,
+      identifier = decision.marker?.providerId ?? '';
+    const decode = (body: Uint8Array) =>
+      spec.project(
+        record(
+          record(operation === 'createDeal' ? parseDeals(body) : parseJSON(body))[field.toLowerCase()],
+        ),
+      );
+    const uncertain = () => newMutationUncertain(empty, reason('TRANSPORT'), membershipReceipt(call, ''));
+    if (identifier) {
+      const read = await this.contactRequest(
+        call,
+        operation,
+        (spec.readPath ?? path) + '/' + identifier,
+        'GET',
+      );
+      const complete =
+        'response' in read &&
+        !read.interrupted &&
+        !read.tooLarge &&
+        read.response.body.length <= this.maxResponseBytes;
+      if (complete && read.response.status === 200) {
+        try {
+          const value = decode(read.response.body);
+          if (spec.matches(value) && (!isTag || value.id === identifier))
+            return newMutationBranch('created', value, membershipReceipt(call, value.id));
+        } catch {
+          /* The returned record does not confirm the earlier creation. */
+        }
+      }
+      if (isTag) {
+        if (decision.kind !== 'readBackRequired') return newMutationRetry(reason('AVAILABILITY'));
+      } else if (!complete || read.response.status === 429 || read.response.status >= 500)
+        return newMutationRetry(reason('AVAILABILITY'));
+      else if (read.response.status !== 404) return uncertain();
+    }
+    if (decision.kind === 'readBackRequired') return uncertain();
+    let result;
+    try {
+      result = await fence.dispatch((signal) =>
+        this.contactRequest(call, operation, path, 'POST', { [field]: spec.fields }, signal),
+      );
+    } catch (error) {
+      if (error instanceof CheckpointError || error instanceof InsufficientTimeError)
+        return newMutationRetry(reason('AVAILABILITY'));
+      return prior + 1 >= cap ? uncertain() : newMutationRetry(reason('TRANSPORT'));
+    }
+    const response = 'response' in result ? result.response : undefined;
+    const status = response?.status ?? 0,
+      credentialLost = 'failure' in result && result.failure?.kind === 'AUTHENTICATION';
+    const incomplete =
+      'response' in result &&
+      (result.tooLarge || result.interrupted || result.response.body.length > this.maxResponseBytes);
+    if (
+      status === 429 ||
+      status === 503 ||
+      (!prior && !identifier && credentialLost) ||
+      (!prior && response && !incomplete && isDefiniteRefusal(status, response.body))
+    ) {
+      try {
+        await fence.recordCanResend();
+      } catch {
+        return newMutationRetry(reason('AVAILABILITY'));
+      }
+      if (credentialLost) return newMutationBranch('defect', empty, {}, reason('AUTHENTICATION'));
+      if (status === 429 || status === 503)
+        return newMutationRetry(
+          reason(isTag || status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY'),
+          parseRetryAfter(headerValue(response?.headers['retry-after'])),
+        );
+      return newMutationBranch('providerRejected', empty, {}, reason('PROVIDER_REJECTION'));
+    }
+    let kind: Failure['kind'] = 'TRANSPORT';
+    if (credentialLost) kind = 'AUTHENTICATION';
+    else if (!isTag && (status === 408 || status >= 500)) kind = 'AVAILABILITY';
+    else if (response && (status === 200 || status === 201)) {
+      if (incomplete) kind = isTag ? 'PROTOCOL' : 'TRANSPORT';
+      else {
+        try {
+          const value = decode(response.body);
+          const confirmed = spec.confirms ? spec.confirms(value) : spec.matches(value);
+          if (!confirmed || (isTag && prior && status === 200))
+            throw new TypeError('confirmation does not match');
+          try {
+            await fence.recordProviderId(value.id);
+          } catch {
+            if (isTag) return newMutationRetry(reason('AVAILABILITY'));
+          }
+          return newMutationBranch('created', value, membershipReceipt(call, value.id));
+        } catch {
+          kind = 'PROTOCOL';
+        }
+      }
+    }
+    return prior + 1 >= cap
+      ? newMutationUncertain(empty, reason(kind), membershipReceipt(call, credentialLost ? identifier : ''))
+      : newMutationRetry(reason(kind));
+  }
+
   /** Read the membership and bound possible writes using the Dex dispatch fence. */
   async changeMembership(
     call: Call,
@@ -655,6 +804,35 @@ export class ActiveCampaignClient {
     return prior + 1 >= cap
       ? newMutationUncertain(empty, reason(unknown), membershipReceipt(call, identifier))
       : newMutationRetry(reason(unknown));
+  }
+
+  /** Bind the createAccount mutation. */
+  createAccount(): CreateAccountOperation {
+    return new CreateAccountOperation(this);
+  }
+  /** Bind the createAccountContact mutation. */
+  createAccountContact(): CreateAccountContactOperation {
+    return new CreateAccountContactOperation(this);
+  }
+  /** Bind the createConnection mutation. */
+  createConnection(): CreateConnectionOperation {
+    return new CreateConnectionOperation(this);
+  }
+  /** Bind the createDeal mutation. */
+  createDeal(): CreateDealOperation {
+    return new CreateDealOperation(this);
+  }
+  /** Bind the createDealNote mutation. */
+  createDealNote(): CreateDealNoteOperation {
+    return new CreateDealNoteOperation(this);
+  }
+  /** Bind the createEcommerceCustomer mutation. */
+  createEcommerceCustomer(): CreateEcommerceCustomerOperation {
+    return new CreateEcommerceCustomerOperation(this);
+  }
+  /** Bind the createTag mutation. */
+  createTag(): CreateTagOperation {
+    return new CreateTagOperation(this);
   }
 
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
@@ -1307,7 +1485,10 @@ function integerDocument(...rawFields: string[]): (body: Uint8Array) => unknown 
       (key: string, value: unknown, context?: { source?: string }) => {
         if (!fields.has(key.toLowerCase())) return value;
         // The provider's Go contract parses these integers directly from their JSON tokens.
-        if (typeof value === 'number' && !/^-?[0-9]+$/.test(context?.source ?? '')) return NaN;
+        if (typeof value === 'number') {
+          if (!/^-?[0-9]+$/.test(context?.source ?? '')) return NaN;
+          if (key.toLowerCase() === 'value' && !Number.isSafeInteger(value)) return context!.source;
+        }
         if (typeof value === 'string' && context?.source?.includes('\\')) return NaN;
         return value;
       },
@@ -1337,6 +1518,26 @@ function productTotal(envelope: Record<string, unknown>, size: number): number {
   return envelope.meta == null ? size : count(text(record(envelope.meta), 'total'));
 }
 
+function dealAmount(value: unknown): SignedInteger {
+  if (typeof value === 'string') {
+    if (!/^[+-]?[0-9]+$/.test(value)) throw new TypeError('invalid deal amount');
+    const integer = BigInt(value);
+    if (integer < -(1n << 63n) || integer >= 1n << 63n) throw new RangeError('deal amount exceeds int64');
+    const raw = JSON as typeof JSON & { rawJSON(text: string): { rawJSON: string } };
+    return decodeSignedInteger(raw.rawJSON(integer.toString()));
+  }
+  return decodeSignedInteger(value);
+}
+
+function nonnegativeDealAmount(value: unknown): boolean {
+  try {
+    const exact = decodeSignedInteger(value);
+    return typeof exact === 'number' ? exact >= 0 : !exact.rawJSON.startsWith('-');
+  } catch {
+    return false;
+  }
+}
+
 function deal(row: Record<string, unknown>): DealMetadata {
   return {
     id: identifier(row),
@@ -1344,7 +1545,7 @@ function deal(row: Record<string, unknown>): DealMetadata {
     contactId: text(row, 'contact'),
     stageId: text(row, 'stage'),
     currency: text(row, 'currency').toUpperCase(),
-    valueMinor: providerInteger(row.value === undefined ? 0 : row.value),
+    valueMinor: dealAmount(row.value === undefined ? 0 : row.value),
     status: providerInteger(row.status === undefined ? 0 : row.status, 0, 2),
   };
 }
@@ -2156,7 +2357,7 @@ export class UpdateDealOperation implements Mutation<UpdateDealInput, DealMetada
         input.status === undefined) ||
       (input.title !== undefined && !(input.title.trim() && Buffer.byteLength(input.title) <= 250)) ||
       (input.stageId !== undefined && !isNumericId(input.stageId)) ||
-      (input.valueMinor !== undefined && !isNonnegativeInteger(input.valueMinor)) ||
+      (input.valueMinor !== undefined && !nonnegativeDealAmount(input.valueMinor)) ||
       (input.currency !== undefined &&
         !(/^[A-Z]{3}$/u.test(input.currency) && input.currency.length === 3)) ||
       (input.status !== undefined && !(isNonnegativeInteger(input.status) && input.status <= 2))
@@ -2432,5 +2633,262 @@ export class UnsubscribeContactFromListOperation
     input: SetContactListMembershipInput,
   ): Promise<MutationAttempt<ContactListMembership>> {
     return this.client.changeMembership(call, this.definition(), input, 'unsubscribed', 2);
+  }
+}
+
+interface CreateRequest<O> {
+  valid: boolean;
+  field: string;
+  path: string;
+  readPath?: string;
+  fields: Record<string, unknown>;
+  empty: O;
+  project: (row: Record<string, unknown>) => O;
+  matches: (value: O) => boolean;
+  confirms?: (value: O) => boolean;
+}
+
+/** Create a provider record with a bounded number of possible sends. */
+export class CreateAccountOperation implements Mutation<CreateAccountInput, AccountMetadata> {
+  /** Bind the account-scoped provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated create contract. */
+  definition(): MutationDefinition {
+    return CreateAccountDefinition;
+  }
+  /** Correlate possible sends locally with the stable Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Dispatch the creation or recover the previously observed provider record. */
+  async invoke(call: Call, input: CreateAccountInput): Promise<MutationAttempt<AccountMetadata>> {
+    return this.client.createResource<AccountMetadata>(call, this.definition(), {
+      valid: validUpdateLabel(input.name) && validAccountUrl(input.accountUrl ?? ''),
+      path: '/accounts',
+      field: 'account',
+      fields: { name: input.name, accountUrl: input.accountUrl ?? '' },
+      empty: { id: '', name: '', accountUrl: '' },
+      project: account,
+      matches: (v) => v.name === input.name && v.accountUrl === (input.accountUrl ?? ''),
+    });
+  }
+}
+
+/** Create a provider record with a bounded number of possible sends. */
+export class CreateAccountContactOperation
+  implements Mutation<CreateAccountContactInput, AccountContactAssociation>
+{
+  /** Bind the account-scoped provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated create contract. */
+  definition(): MutationDefinition {
+    return CreateAccountContactDefinition;
+  }
+  /** Correlate possible sends locally with the stable Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Dispatch the creation or recover the previously observed provider record. */
+  async invoke(
+    call: Call,
+    input: CreateAccountContactInput,
+  ): Promise<MutationAttempt<AccountContactAssociation>> {
+    return this.client.createResource<AccountContactAssociation>(call, this.definition(), {
+      valid:
+        isNumericId(input.accountId) &&
+        isNumericId(input.contactId) &&
+        Buffer.byteLength(input.jobTitle ?? '') <= 250 &&
+        !/[\r\n]/.test(input.jobTitle ?? ''),
+      path: '/accountContacts',
+      field: 'accountContact',
+      fields: { account: input.accountId, contact: input.contactId, jobTitle: input.jobTitle ?? '' },
+      empty: { id: '', accountId: '', contactId: '', jobTitle: '' },
+      project: accountContact,
+      matches: (v) =>
+        v.accountId === input.accountId &&
+        v.contactId === input.contactId &&
+        v.jobTitle === (input.jobTitle ?? ''),
+    });
+  }
+}
+
+/** Create a provider record with a bounded number of possible sends. */
+export class CreateConnectionOperation implements Mutation<CreateConnectionInput, ConnectionMetadata> {
+  /** Bind the account-scoped provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated create contract. */
+  definition(): MutationDefinition {
+    return CreateConnectionDefinition;
+  }
+  /** Correlate possible sends locally with the stable Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Dispatch the creation or recover the previously observed provider record. */
+  async invoke(call: Call, input: CreateConnectionInput): Promise<MutationAttempt<ConnectionMetadata>> {
+    return this.client.createResource<ConnectionMetadata>(call, this.definition(), {
+      valid:
+        validUpdateLabel(input.service) &&
+        validUpdateLabel(input.externalId) &&
+        validUpdateLabel(input.name) &&
+        (!input.listId || isNumericId(input.listId)),
+      path: '/connections',
+      field: 'connection',
+      fields: {
+        service: input.service,
+        externalid: input.externalId,
+        name: input.name,
+        ...(input.listId && { listId: input.listId }),
+      },
+      empty: { id: '', service: '', externalId: '', name: '', listId: '' },
+      project: commerceConnection,
+      matches: (v) =>
+        v.service === input.service &&
+        v.externalId === input.externalId &&
+        v.name === input.name &&
+        (!input.listId || v.listId === input.listId),
+    });
+  }
+}
+
+/** Create a provider record with a bounded number of possible sends. */
+export class CreateDealOperation implements Mutation<CreateDealInput, DealMetadata> {
+  /** Bind the account-scoped provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated create contract. */
+  definition(): MutationDefinition {
+    return CreateDealDefinition;
+  }
+  /** Correlate possible sends locally with the stable Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Dispatch the creation or recover the previously observed provider record. */
+  async invoke(call: Call, input: CreateDealInput): Promise<MutationAttempt<DealMetadata>> {
+    return this.client.createResource<DealMetadata>(call, this.definition(), {
+      valid:
+        !!input.title.trim() &&
+        Buffer.byteLength(input.title) <= 250 &&
+        [input.contactId, input.pipelineId, input.stageId].every(isNumericId) &&
+        nonnegativeDealAmount(input.valueMinor) &&
+        /^[A-Z]{3}$/.test(input.currency) &&
+        input.currency.length === 3,
+      path: '/deals',
+      field: 'deal',
+      fields: {
+        title: input.title,
+        contact: input.contactId,
+        group: input.pipelineId,
+        stage: input.stageId,
+        value: input.valueMinor,
+        currency: input.currency.toLowerCase(),
+        status: 0,
+      },
+      empty: { id: '', title: '', contactId: '', stageId: '', valueMinor: 0, currency: '', status: 0 },
+      project: deal,
+      matches: (v) =>
+        v.title === input.title &&
+        v.contactId === input.contactId &&
+        v.stageId === input.stageId &&
+        JSON.stringify(v.valueMinor) === JSON.stringify(input.valueMinor) &&
+        v.currency.toLowerCase() === input.currency.toLowerCase() &&
+        v.status === 0,
+      confirms: () => true,
+    });
+  }
+}
+
+/** Create a provider record with a bounded number of possible sends. */
+export class CreateDealNoteOperation implements Mutation<CreateDealNoteInput, DealNoteMetadata> {
+  /** Bind the account-scoped provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated create contract. */
+  definition(): MutationDefinition {
+    return CreateDealNoteDefinition;
+  }
+  /** Correlate possible sends locally with the stable Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Dispatch the creation or recover the previously observed provider record. */
+  async invoke(call: Call, input: CreateDealNoteInput): Promise<MutationAttempt<DealNoteMetadata>> {
+    return this.client.createResource<DealNoteMetadata>(call, this.definition(), {
+      valid: isNumericId(input.dealId) && !!input.text.trim() && Buffer.byteLength(input.text) <= 100000,
+      path: `/deals/${input.dealId}/notes`,
+      field: 'note',
+      fields: { note: input.text },
+      empty: { id: '', dealId: '', text: '' },
+      project: dealNote,
+      matches: (v) => v.dealId === input.dealId && v.text === input.text,
+      readPath: '/notes',
+      confirms: (v) => v.dealId === input.dealId,
+    });
+  }
+}
+
+/** Create a provider record with a bounded number of possible sends. */
+export class CreateEcommerceCustomerOperation
+  implements Mutation<CreateEcommerceCustomerInput, EcommerceCustomerMetadata>
+{
+  /** Bind the account-scoped provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated create contract. */
+  definition(): MutationDefinition {
+    return CreateEcommerceCustomerDefinition;
+  }
+  /** Correlate possible sends locally with the stable Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Dispatch the creation or recover the previously observed provider record. */
+  async invoke(
+    call: Call,
+    input: CreateEcommerceCustomerInput,
+  ): Promise<MutationAttempt<EcommerceCustomerMetadata>> {
+    return this.client.createResource<EcommerceCustomerMetadata>(call, this.definition(), {
+      valid:
+        isNumericId(input.connectionId) &&
+        validUpdateLabel(input.externalId) &&
+        validCustomerEmail(input.email),
+      path: '/ecomCustomers',
+      field: 'ecomCustomer',
+      fields: { connectionid: input.connectionId, externalid: input.externalId, email: input.email },
+      empty: { id: '', connectionId: '', externalId: '', email: '' },
+      project: customer,
+      matches: (v) =>
+        v.connectionId === input.connectionId &&
+        v.externalId === input.externalId &&
+        v.email === input.email,
+    });
+  }
+}
+
+/** Create a provider record with a bounded number of possible sends. */
+export class CreateTagOperation implements Mutation<CreateTagInput, TagMetadata> {
+  /** Bind the account-scoped provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated create contract. */
+  definition(): MutationDefinition {
+    return CreateTagDefinition;
+  }
+  /** Correlate possible sends locally with the stable Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Dispatch the creation or recover the previously observed provider record. */
+  async invoke(call: Call, input: CreateTagInput): Promise<MutationAttempt<TagMetadata>> {
+    return this.client.createResource<TagMetadata>(call, this.definition(), {
+      valid:
+        input.name.length > 0 &&
+        [...input.name].length <= 250 &&
+        !/[,\r\n<>\ufffd\ud800-\udfff]/.test(input.name),
+      path: '/tags',
+      field: 'tag',
+      fields: { tag: input.name, tagType: 'contact', description: input.description ?? '' },
+      empty: { id: '', name: '', description: '', tagType: '' },
+      project: tag,
+      matches: (v) => v.name === input.name && v.description === (input.description ?? ''),
+      confirms: () => true,
+    });
   }
 }

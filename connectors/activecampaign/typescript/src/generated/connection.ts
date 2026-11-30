@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembershipsPage, SetContactListMembershipInput, ContactListMembership, ListContactTagsInput, ContactTagAssociations, ApplyTagToContactInput, ContactTagAssociation, RemoveTagFromContactInput, ContactTagRemoval, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, UpdateDealNoteInput, ListDealsInput, DealsPage, GetDealInput, DealMetadata, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagsPage, GetTagInput, TagMetadata, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata, SyncContactInput, UpdateContactInput } from './models.js';
+import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, CreateEcommerceCustomerInput, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, CreateConnectionInput, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, CreateAccountContactInput, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, CreateAccountInput, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembershipsPage, SetContactListMembershipInput, ContactListMembership, ListContactTagsInput, ContactTagAssociations, ApplyTagToContactInput, ContactTagAssociation, RemoveTagFromContactInput, ContactTagRemoval, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, CreateDealNoteInput, UpdateDealNoteInput, ListDealsInput, DealsPage, GetDealInput, DealMetadata, CreateDealInput, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagsPage, GetTagInput, TagMetadata, CreateTagInput, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata, SyncContactInput, UpdateContactInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -23,6 +23,8 @@ export interface Operations {
   listEcommerceCustomers(): Query<ListEcommerceCustomersInput, EcommerceCustomersPage>;
   /** Invoke getEcommerceCustomer through this connection. */
   getEcommerceCustomer(): Query<GetEcommerceCustomerInput, EcommerceCustomerMetadata>;
+  /** Invoke createEcommerceCustomer through this connection. */
+  createEcommerceCustomer(): Mutation<CreateEcommerceCustomerInput, EcommerceCustomerMetadata>;
   /** Invoke updateEcommerceCustomer through this connection. */
   updateEcommerceCustomer(): Mutation<UpdateEcommerceCustomerInput, EcommerceCustomerMetadata>;
   /** Invoke deleteEcommerceCustomer through this connection. */
@@ -31,6 +33,8 @@ export interface Operations {
   listConnections(): Query<ListConnectionsInput, ConnectionsPage>;
   /** Invoke getConnection through this connection. */
   getConnection(): Query<GetConnectionInput, ConnectionMetadata>;
+  /** Invoke createConnection through this connection. */
+  createConnection(): Mutation<CreateConnectionInput, ConnectionMetadata>;
   /** Invoke updateConnection through this connection. */
   updateConnection(): Mutation<UpdateConnectionInput, ConnectionMetadata>;
   /** Invoke deleteConnection through this connection. */
@@ -39,6 +43,8 @@ export interface Operations {
   listAccountContacts(): Query<ListAccountContactsInput, AccountContactsPage>;
   /** Invoke getAccountContact through this connection. */
   getAccountContact(): Query<GetAccountContactInput, AccountContactAssociation>;
+  /** Invoke createAccountContact through this connection. */
+  createAccountContact(): Mutation<CreateAccountContactInput, AccountContactAssociation>;
   /** Invoke updateAccountContact through this connection. */
   updateAccountContact(): Mutation<UpdateAccountContactInput, AccountContactAssociation>;
   /** Invoke deleteAccountContact through this connection. */
@@ -47,6 +53,8 @@ export interface Operations {
   listAccounts(): Query<ListAccountsInput, AccountsPage>;
   /** Invoke getAccount through this connection. */
   getAccount(): Query<GetAccountInput, AccountMetadata>;
+  /** Invoke createAccount through this connection. */
+  createAccount(): Mutation<CreateAccountInput, AccountMetadata>;
   /** Invoke updateAccount through this connection. */
   updateAccount(): Mutation<UpdateAccountInput, AccountMetadata>;
   /** Invoke deleteAccount through this connection. */
@@ -67,12 +75,16 @@ export interface Operations {
   listDealNotes(): Query<ListDealNotesInput, DealNotesPage>;
   /** Invoke getDealNote through this connection. */
   getDealNote(): Query<GetDealNoteInput, DealNoteMetadata>;
+  /** Invoke createDealNote through this connection. */
+  createDealNote(): Mutation<CreateDealNoteInput, DealNoteMetadata>;
   /** Invoke updateDealNote through this connection. */
   updateDealNote(): Mutation<UpdateDealNoteInput, DealNoteMetadata>;
   /** Invoke listDeals through this connection. */
   listDeals(): Query<ListDealsInput, DealsPage>;
   /** Invoke getDeal through this connection. */
   getDeal(): Query<GetDealInput, DealMetadata>;
+  /** Invoke createDeal through this connection. */
+  createDeal(): Mutation<CreateDealInput, DealMetadata>;
   /** Invoke updateDeal through this connection. */
   updateDeal(): Mutation<UpdateDealInput, DealMetadata>;
   /** Invoke deleteDeal through this connection. */
@@ -81,6 +93,8 @@ export interface Operations {
   listTags(): Query<ListTagsInput, TagsPage>;
   /** Invoke getTag through this connection. */
   getTag(): Query<GetTagInput, TagMetadata>;
+  /** Invoke createTag through this connection. */
+  createTag(): Mutation<CreateTagInput, TagMetadata>;
   /** Invoke updateTag through this connection. */
   updateTag(): Mutation<UpdateTagInput, TagMetadata>;
   /** Invoke deleteTag through this connection. */

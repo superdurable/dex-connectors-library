@@ -10,6 +10,13 @@ from ._generated.connection import Connection as _ProjectBinding
 from ._generated.connection import new_project_connection as _load_project_connection
 from ._generated.definitions import (
     APPLY_TAG_TO_CONTACT_DEFINITION,
+    CREATE_ACCOUNT_CONTACT_DEFINITION,
+    CREATE_ACCOUNT_DEFINITION,
+    CREATE_CONNECTION_DEFINITION,
+    CREATE_DEAL_DEFINITION,
+    CREATE_DEAL_NOTE_DEFINITION,
+    CREATE_ECOMMERCE_CUSTOMER_DEFINITION,
+    CREATE_TAG_DEFINITION,
     DELETE_ACCOUNT_CONTACT_DEFINITION,
     DELETE_ACCOUNT_DEFINITION,
     DELETE_CONNECTION_DEFINITION,
@@ -73,6 +80,13 @@ from .models import (
     ContactTagAssociation,
     ContactTagAssociations,
     ContactTagRemoval,
+    CreateAccountContactInput,
+    CreateAccountInput,
+    CreateConnectionInput,
+    CreateDealInput,
+    CreateDealNoteInput,
+    CreateEcommerceCustomerInput,
+    CreateTagInput,
     DealDeletion,
     DealMetadata,
     DealNoteMetadata,
@@ -160,6 +174,13 @@ class Connection:
         "_update_deal_note",
         "_update_ecommerce_customer",
         "_update_tag",
+        "_create_account",
+        "_create_account_contact",
+        "_create_connection",
+        "_create_deal",
+        "_create_deal_note",
+        "_create_ecommerce_customer",
+        "_create_tag",
         "_apply_tag_to_contact",
         "_remove_tag_from_contact",
         "_subscribe_contact_to_list",
@@ -212,6 +233,14 @@ class Connection:
         update_ecommerce_customer: Mutation[UpdateEcommerceCustomerInput, EcommerceCustomerMetadata]
         | None = None,
         update_tag: Mutation[UpdateTagInput, TagMetadata] | None = None,
+        create_account: Mutation[CreateAccountInput, AccountMetadata] | None = None,
+        create_account_contact: Mutation[CreateAccountContactInput, AccountContactAssociation] | None = None,
+        create_connection: Mutation[CreateConnectionInput, ConnectionMetadata] | None = None,
+        create_deal: Mutation[CreateDealInput, DealMetadata] | None = None,
+        create_deal_note: Mutation[CreateDealNoteInput, DealNoteMetadata] | None = None,
+        create_ecommerce_customer: Mutation[CreateEcommerceCustomerInput, EcommerceCustomerMetadata]
+        | None = None,
+        create_tag: Mutation[CreateTagInput, TagMetadata] | None = None,
         apply_tag_to_contact: Mutation[ApplyTagToContactInput, ContactTagAssociation] | None = None,
         remove_tag_from_contact: Mutation[RemoveTagFromContactInput, ContactTagRemoval] | None = None,
         subscribe_contact_to_list: Mutation[SetContactListMembershipInput, ContactListMembership]
@@ -270,6 +299,13 @@ class Connection:
             (update_deal_note, UPDATE_DEAL_NOTE_DEFINITION),
             (update_ecommerce_customer, UPDATE_ECOMMERCE_CUSTOMER_DEFINITION),
             (update_tag, UPDATE_TAG_DEFINITION),
+            (create_account, CREATE_ACCOUNT_DEFINITION),
+            (create_account_contact, CREATE_ACCOUNT_CONTACT_DEFINITION),
+            (create_connection, CREATE_CONNECTION_DEFINITION),
+            (create_deal, CREATE_DEAL_DEFINITION),
+            (create_deal_note, CREATE_DEAL_NOTE_DEFINITION),
+            (create_ecommerce_customer, CREATE_ECOMMERCE_CUSTOMER_DEFINITION),
+            (create_tag, CREATE_TAG_DEFINITION),
             (apply_tag_to_contact, APPLY_TAG_TO_CONTACT_DEFINITION),
             (remove_tag_from_contact, REMOVE_TAG_FROM_CONTACT_DEFINITION),
             (subscribe_contact_to_list, SUBSCRIBE_CONTACT_TO_LIST_DEFINITION),
@@ -319,6 +355,13 @@ class Connection:
         self._update_deal_note = update_deal_note
         self._update_ecommerce_customer = update_ecommerce_customer
         self._update_tag = update_tag
+        self._create_account = create_account
+        self._create_account_contact = create_account_contact
+        self._create_connection = create_connection
+        self._create_deal = create_deal
+        self._create_deal_note = create_deal_note
+        self._create_ecommerce_customer = create_ecommerce_customer
+        self._create_tag = create_tag
         self._apply_tag_to_contact = apply_tag_to_contact
         self._remove_tag_from_contact = remove_tag_from_contact
         self._subscribe_contact_to_list = subscribe_contact_to_list
@@ -589,6 +632,48 @@ class Connection:
             raise ValueError("updateTag is not bound to this ActiveCampaign connection")
         return self._update_tag
 
+    def create_account(self) -> Mutation[CreateAccountInput, AccountMetadata]:
+        """Return the createAccount Mutation bound to this connection."""
+        if self._create_account is None:
+            raise ValueError("createAccount is not bound to this ActiveCampaign connection")
+        return self._create_account
+
+    def create_account_contact(self) -> Mutation[CreateAccountContactInput, AccountContactAssociation]:
+        """Return the createAccountContact Mutation bound to this connection."""
+        if self._create_account_contact is None:
+            raise ValueError("createAccountContact is not bound to this ActiveCampaign connection")
+        return self._create_account_contact
+
+    def create_connection(self) -> Mutation[CreateConnectionInput, ConnectionMetadata]:
+        """Return the createConnection Mutation bound to this connection."""
+        if self._create_connection is None:
+            raise ValueError("createConnection is not bound to this ActiveCampaign connection")
+        return self._create_connection
+
+    def create_deal(self) -> Mutation[CreateDealInput, DealMetadata]:
+        """Return the createDeal Mutation bound to this connection."""
+        if self._create_deal is None:
+            raise ValueError("createDeal is not bound to this ActiveCampaign connection")
+        return self._create_deal
+
+    def create_deal_note(self) -> Mutation[CreateDealNoteInput, DealNoteMetadata]:
+        """Return the createDealNote Mutation bound to this connection."""
+        if self._create_deal_note is None:
+            raise ValueError("createDealNote is not bound to this ActiveCampaign connection")
+        return self._create_deal_note
+
+    def create_ecommerce_customer(self) -> Mutation[CreateEcommerceCustomerInput, EcommerceCustomerMetadata]:
+        """Return the createEcommerceCustomer Mutation bound to this connection."""
+        if self._create_ecommerce_customer is None:
+            raise ValueError("createEcommerceCustomer is not bound to this ActiveCampaign connection")
+        return self._create_ecommerce_customer
+
+    def create_tag(self) -> Mutation[CreateTagInput, TagMetadata]:
+        """Return the createTag Mutation bound to this connection."""
+        if self._create_tag is None:
+            raise ValueError("createTag is not bound to this ActiveCampaign connection")
+        return self._create_tag
+
     def apply_tag_to_contact(self) -> Mutation[ApplyTagToContactInput, ContactTagAssociation]:
         """Return the applyTagToContact Mutation bound to this connection."""
         if self._apply_tag_to_contact is None:
@@ -651,6 +736,13 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         update_deal_note=client.update_deal_note(),
         update_ecommerce_customer=client.update_ecommerce_customer(),
         update_tag=client.update_tag(),
+        create_account=client.create_account(),
+        create_account_contact=client.create_account_contact(),
+        create_connection=client.create_connection(),
+        create_deal=client.create_deal(),
+        create_deal_note=client.create_deal_note(),
+        create_ecommerce_customer=client.create_ecommerce_customer(),
+        create_tag=client.create_tag(),
         apply_tag_to_contact=client.apply_tag_to_contact(),
         remove_tag_from_contact=client.remove_tag_from_contact(),
         subscribe_contact_to_list=client.subscribe_contact_to_list(),
@@ -702,6 +794,14 @@ def new_connection_with_operations(
     update_ecommerce_customer: Mutation[UpdateEcommerceCustomerInput, EcommerceCustomerMetadata]
     | None = None,
     update_tag: Mutation[UpdateTagInput, TagMetadata] | None = None,
+    create_account: Mutation[CreateAccountInput, AccountMetadata] | None = None,
+    create_account_contact: Mutation[CreateAccountContactInput, AccountContactAssociation] | None = None,
+    create_connection: Mutation[CreateConnectionInput, ConnectionMetadata] | None = None,
+    create_deal: Mutation[CreateDealInput, DealMetadata] | None = None,
+    create_deal_note: Mutation[CreateDealNoteInput, DealNoteMetadata] | None = None,
+    create_ecommerce_customer: Mutation[CreateEcommerceCustomerInput, EcommerceCustomerMetadata]
+    | None = None,
+    create_tag: Mutation[CreateTagInput, TagMetadata] | None = None,
     apply_tag_to_contact: Mutation[ApplyTagToContactInput, ContactTagAssociation] | None = None,
     remove_tag_from_contact: Mutation[RemoveTagFromContactInput, ContactTagRemoval] | None = None,
     subscribe_contact_to_list: Mutation[SetContactListMembershipInput, ContactListMembership] | None = None,
@@ -756,6 +856,13 @@ def new_connection_with_operations(
         update_deal_note=update_deal_note,
         update_ecommerce_customer=update_ecommerce_customer,
         update_tag=update_tag,
+        create_account=create_account,
+        create_account_contact=create_account_contact,
+        create_connection=create_connection,
+        create_deal=create_deal,
+        create_deal_note=create_deal_note,
+        create_ecommerce_customer=create_ecommerce_customer,
+        create_tag=create_tag,
         apply_tag_to_contact=apply_tag_to_contact,
         remove_tag_from_contact=remove_tag_from_contact,
         subscribe_contact_to_list=subscribe_contact_to_list,
@@ -811,6 +918,13 @@ def new_project_connection(
         update_deal_note=binding.update_deal_note(),
         update_ecommerce_customer=binding.update_ecommerce_customer(),
         update_tag=binding.update_tag(),
+        create_account=binding.create_account(),
+        create_account_contact=binding.create_account_contact(),
+        create_connection=binding.create_connection(),
+        create_deal=binding.create_deal(),
+        create_deal_note=binding.create_deal_note(),
+        create_ecommerce_customer=binding.create_ecommerce_customer(),
+        create_tag=binding.create_tag(),
         apply_tag_to_contact=binding.apply_tag_to_contact(),
         remove_tag_from_contact=binding.remove_tag_from_contact(),
         subscribe_contact_to_list=binding.subscribe_contact_to_list(),

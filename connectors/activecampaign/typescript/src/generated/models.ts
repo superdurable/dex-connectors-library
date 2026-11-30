@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -187,6 +253,15 @@ export interface GetEcommerceCustomerInput {
   /** CustomerID is the numeric Deep Data customer ID. */
   "customerId": string;
 }
+/** CreateEcommerceCustomerInput creates one Deep Data store customer. */
+export interface CreateEcommerceCustomerInput {
+  /** ConnectionID is the numeric ecommerce connection ID. */
+  "connectionId": string;
+  /** ExternalID is the customer's ID in the external store. */
+  "externalId": string;
+  /** Email is the customer's email address. */
+  "email": string;
+}
 /** UpdateEcommerceCustomerInput replaces a store customer's identity fields. */
 export interface UpdateEcommerceCustomerInput {
   /** CustomerID is the numeric provider customer ID. */
@@ -243,6 +318,17 @@ export interface ConnectionsPage {
 export interface GetConnectionInput {
   /** ConnectionID is the numeric provider connection ID. */
   "connectionId": string;
+}
+/** CreateConnectionInput creates one Deep Data ecommerce integration. */
+export interface CreateConnectionInput {
+  /** Service is the external commerce service name. */
+  "service": string;
+  /** ExternalID is the store identifier within that service. */
+  "externalId": string;
+  /** Name is the connection's display name. */
+  "name": string;
+  /** ListID is the optional numeric contact list ID. */
+  "listId"?: string | undefined;
 }
 /** UpdateConnectionInput replaces selected ecommerce connection fields. */
 export interface UpdateConnectionInput {
@@ -307,6 +393,15 @@ export interface GetAccountContactInput {
   /** AssociationID is the numeric account-contact link ID. */
   "associationId": string;
 }
+/** CreateAccountContactInput links one contact to one CRM account. */
+export interface CreateAccountContactInput {
+  /** AccountID is the numeric target account ID. */
+  "accountId": string;
+  /** ContactID is the numeric contact ID; ActiveCampaign allows one account per contact. */
+  "contactId": string;
+  /** JobTitle is the contact's optional role at that account. */
+  "jobTitle"?: string | undefined;
+}
 /** UpdateAccountContactInput replaces a link's job title or account assignment. */
 export interface UpdateAccountContactInput {
   /** AssociationID is the numeric link ID. */
@@ -359,6 +454,13 @@ export interface AccountsPage {
 export interface GetAccountInput {
   /** AccountID is the numeric CRM account ID. */
   "accountId": string;
+}
+/** CreateAccountInput creates a CRM account by its name and optional website. */
+export interface CreateAccountInput {
+  /** Name is the account's 1–250-character display name. */
+  "name": string;
+  /** AccountURL is the optional public company website. */
+  "accountUrl"?: string | undefined;
 }
 /** UpdateAccountInput replaces selected account fields by numeric ID. */
 export interface UpdateAccountInput {
@@ -499,6 +601,13 @@ export interface GetDealNoteInput {
   /** NoteID is the provider note ID. */
   "noteId": string;
 }
+/** CreateDealNoteInput adds text to one deal. */
+export interface CreateDealNoteInput {
+  /** DealID is the numeric provider deal ID. */
+  "dealId": string;
+  /** Text is the non-empty note body. */
+  "text": string;
+}
 /** UpdateDealNoteInput replaces an existing deal note's text. */
 export interface UpdateDealNoteInput {
   /** DealID is the numeric provider deal ID. */
@@ -526,11 +635,11 @@ export interface DealMetadata {
   /** StageID is the deal stage's numeric ID, when visible. */
   "stageId": string;
   /** ValueMinor is the deal value in the currency's minor unit, when visible. */
-  "valueMinor": number;
+  "valueMinor": SignedInteger;
   /** Currency is the ISO currency code, when visible. */
   "currency": string;
   /** Status is 0 for open, 1 for won, and 2 for lost. */
-  "status": number;
+  "status": SignedInteger;
 }
 /** DealsPage is one offset-based page of deal metadata. */
 export interface DealsPage {
@@ -548,6 +657,21 @@ export interface GetDealInput {
   /** DealID is the provider ID from a Deals page or API. */
   "dealId": string;
 }
+/** CreateDealInput creates a deal for one primary contact in a pipeline stage. */
+export interface CreateDealInput {
+  /** Title is the deal title. */
+  "title": string;
+  /** ContactID is the numeric primary contact ID. */
+  "contactId": string;
+  /** PipelineID is the numeric deal pipeline ID. */
+  "pipelineId": string;
+  /** StageID is the numeric stage ID in the pipeline. */
+  "stageId": string;
+  /** ValueMinor is the deal value in the currency's minor unit. */
+  "valueMinor": SignedInteger;
+  /** Currency is a three-letter ISO currency code. */
+  "currency": string;
+}
 /** UpdateDealInput replaces selected absolute fields on one deal. */
 export interface UpdateDealInput {
   /** DealID is the numeric provider deal ID. */
@@ -557,11 +681,11 @@ export interface UpdateDealInput {
   /** StageID moves the deal to this numeric stage when supplied. */
   "stageId"?: string | undefined;
   /** ValueMinor replaces the deal value in minor currency units when supplied. */
-  "valueMinor"?: number | undefined;
+  "valueMinor"?: SignedInteger | undefined;
   /** Currency replaces the three-letter ISO currency code when supplied. */
   "currency"?: string | undefined;
   /** Status replaces the status: 0 open, 1 won, or 2 lost. */
-  "status"?: number | undefined;
+  "status"?: SignedInteger | undefined;
 }
 /** DeleteDealInput selects one deal for removal. */
 export interface DeleteDealInput {
@@ -608,6 +732,13 @@ export interface TagsPage {
 export interface GetTagInput {
   /** TagID is the numeric ID from the Tags page or API. */
   "tagId": string;
+}
+/** CreateTagInput creates a contact tag definition identified by its name. */
+export interface CreateTagInput {
+  /** Name is a 1–250-character contact tag name without commas, line breaks, markup, or emoji. */
+  "name": string;
+  /** Description is optional text shown with the tag. */
+  "description"?: string | undefined;
 }
 /** UpdateTagInput replaces a contact tag's name and description by ID. */
 export interface UpdateTagInput {
@@ -813,6 +944,13 @@ export const GetEcommerceCustomerInputSchema = z.strictObject({
   "customerId": z.string(),
 }) satisfies z.ZodType<GetEcommerceCustomerInput>;
 
+/** Runtime validator for CreateEcommerceCustomerInput. */
+export const CreateEcommerceCustomerInputSchema = z.strictObject({
+  "connectionId": z.string(),
+  "externalId": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<CreateEcommerceCustomerInput>;
+
 /** Runtime validator for UpdateEcommerceCustomerInput. */
 export const UpdateEcommerceCustomerInputSchema = z.strictObject({
   "customerId": z.string(),
@@ -858,6 +996,14 @@ export const ConnectionsPageSchema = z.strictObject({
 export const GetConnectionInputSchema = z.strictObject({
   "connectionId": z.string(),
 }) satisfies z.ZodType<GetConnectionInput>;
+
+/** Runtime validator for CreateConnectionInput. */
+export const CreateConnectionInputSchema = z.strictObject({
+  "service": z.string(),
+  "externalId": z.string(),
+  "name": z.string(),
+  "listId": z.string().optional(),
+}) satisfies z.ZodType<CreateConnectionInput>;
 
 /** Runtime validator for UpdateConnectionInput. */
 export const UpdateConnectionInputSchema = z.strictObject({
@@ -908,6 +1054,13 @@ export const GetAccountContactInputSchema = z.strictObject({
   "associationId": z.string(),
 }) satisfies z.ZodType<GetAccountContactInput>;
 
+/** Runtime validator for CreateAccountContactInput. */
+export const CreateAccountContactInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "contactId": z.string(),
+  "jobTitle": z.string().optional(),
+}) satisfies z.ZodType<CreateAccountContactInput>;
+
 /** Runtime validator for UpdateAccountContactInput. */
 export const UpdateAccountContactInputSchema = z.strictObject({
   "associationId": z.string(),
@@ -951,6 +1104,12 @@ export const AccountsPageSchema = z.strictObject({
 export const GetAccountInputSchema = z.strictObject({
   "accountId": z.string(),
 }) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for CreateAccountInput. */
+export const CreateAccountInputSchema = z.strictObject({
+  "name": z.string(),
+  "accountUrl": z.string().optional(),
+}) satisfies z.ZodType<CreateAccountInput>;
 
 /** Runtime validator for UpdateAccountInput. */
 export const UpdateAccountInputSchema = z.strictObject({
@@ -1064,6 +1223,12 @@ export const GetDealNoteInputSchema = z.strictObject({
   "noteId": z.string(),
 }) satisfies z.ZodType<GetDealNoteInput>;
 
+/** Runtime validator for CreateDealNoteInput. */
+export const CreateDealNoteInputSchema = z.strictObject({
+  "dealId": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<CreateDealNoteInput>;
+
 /** Runtime validator for UpdateDealNoteInput. */
 export const UpdateDealNoteInputSchema = z.strictObject({
   "dealId": z.string(),
@@ -1083,9 +1248,9 @@ export const DealMetadataSchema = z.strictObject({
   "title": z.string(),
   "contactId": z.string(),
   "stageId": z.string(),
-  "valueMinor": z.number().int(),
+  "valueMinor": signedIntegerSchema,
   "currency": z.string(),
-  "status": z.number().int(),
+  "status": signedIntegerSchema,
 }) satisfies z.ZodType<DealMetadata>;
 
 /** Runtime validator for DealsPage. */
@@ -1101,14 +1266,24 @@ export const GetDealInputSchema = z.strictObject({
   "dealId": z.string(),
 }) satisfies z.ZodType<GetDealInput>;
 
+/** Runtime validator for CreateDealInput. */
+export const CreateDealInputSchema = z.strictObject({
+  "title": z.string(),
+  "contactId": z.string(),
+  "pipelineId": z.string(),
+  "stageId": z.string(),
+  "valueMinor": signedIntegerSchema,
+  "currency": z.string(),
+}) satisfies z.ZodType<CreateDealInput>;
+
 /** Runtime validator for UpdateDealInput. */
 export const UpdateDealInputSchema = z.strictObject({
   "dealId": z.string(),
   "title": z.string().optional(),
   "stageId": z.string().optional(),
-  "valueMinor": z.number().int().optional(),
+  "valueMinor": signedIntegerSchema.optional(),
   "currency": z.string().optional(),
-  "status": z.number().int().optional(),
+  "status": signedIntegerSchema.optional(),
 }) satisfies z.ZodType<UpdateDealInput>;
 
 /** Runtime validator for DeleteDealInput. */
@@ -1148,6 +1323,12 @@ export const TagsPageSchema = z.strictObject({
 export const GetTagInputSchema = z.strictObject({
   "tagId": z.string(),
 }) satisfies z.ZodType<GetTagInput>;
+
+/** Runtime validator for CreateTagInput. */
+export const CreateTagInputSchema = z.strictObject({
+  "name": z.string(),
+  "description": z.string().optional(),
+}) satisfies z.ZodType<CreateTagInput>;
 
 /** Runtime validator for UpdateTagInput. */
 export const UpdateTagInputSchema = z.strictObject({

@@ -406,6 +406,65 @@
       }
     },
     {
+      "name": "newCreateEcommerceCustomerStep",
+      "kind": "mutation",
+      "operationId": "createEcommerceCustomer",
+      "inputType": "CreateEcommerceCustomerInput",
+      "description": "Create one ecommerce customer with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateEcommerceCustomerInput creates one Deep Data store customer.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID is the numeric ecommerce connection ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the customer's email address.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID is the customer's ID in the external store.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId",
+          "email",
+          "externalId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateEcommerceCustomerStep",
       "kind": "mutation",
       "operationId": "updateEcommerceCustomer",
@@ -624,6 +683,69 @@
         },
         "required": [
           "connectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateConnectionStep",
+      "kind": "mutation",
+      "operationId": "createConnection",
+      "inputType": "CreateConnectionInput",
+      "description": "Create one ecommerce connection with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateConnectionInput creates one Deep Data ecommerce integration.",
+        "properties": {
+          "externalId": {
+            "description": "ExternalID is the store identifier within that service.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is the optional numeric contact list ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the connection's display name.",
+            "type": "string"
+          },
+          "service": {
+            "description": "Service is the external commerce service name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalId",
+          "name",
+          "service"
         ],
         "type": "object"
       }
@@ -860,6 +982,64 @@
       }
     },
     {
+      "name": "newCreateAccountContactStep",
+      "kind": "mutation",
+      "operationId": "createAccountContact",
+      "inputType": "CreateAccountContactInput",
+      "description": "Link one contact to one CRM account with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAccountContactInput links one contact to one CRM account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric target account ID.",
+            "type": "string"
+          },
+          "contactId": {
+            "description": "ContactID is the numeric contact ID; ActiveCampaign allows one account per contact.",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "JobTitle is the contact's optional role at that account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateAccountContactStep",
       "kind": "mutation",
       "operationId": "updateAccountContact",
@@ -1070,6 +1250,59 @@
         },
         "required": [
           "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateAccountStep",
+      "kind": "mutation",
+      "operationId": "createAccount",
+      "inputType": "CreateAccountInput",
+      "description": "Create a CRM account with bounded sends and provider-ID read-back when available.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAccountInput creates a CRM account by its name and optional website.",
+        "properties": {
+          "accountUrl": {
+            "description": "AccountURL is the optional public company website.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the account's 1–250-character display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       }
@@ -1629,6 +1862,65 @@
       }
     },
     {
+      "name": "newCreateDealNoteStep",
+      "kind": "mutation",
+      "operationId": "createDealNote",
+      "inputType": "CreateDealNoteInput",
+      "description": "Create a deal note with bounded sends and provider-ID read-back when available.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDealNoteInput adds text to one deal.",
+        "properties": {
+          "dealId": {
+            "description": "DealID is the numeric provider deal ID.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the non-empty note body.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dealId",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateDealNoteStep",
       "kind": "mutation",
       "operationId": "updateDealNote",
@@ -1792,6 +2084,85 @@
         },
         "required": [
           "dealId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateDealStep",
+      "kind": "mutation",
+      "operationId": "createDeal",
+      "inputType": "CreateDealInput",
+      "description": "Create a deal for a contact with bounded sends and provider-ID read-back when available.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDealInput creates a deal for one primary contact in a pipeline stage.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric primary contact ID.",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency is a three-letter ISO currency code.",
+            "type": "string"
+          },
+          "pipelineId": {
+            "description": "PipelineID is the numeric deal pipeline ID.",
+            "type": "string"
+          },
+          "stageId": {
+            "description": "StageID is the numeric stage ID in the pipeline.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the deal title.",
+            "type": "string"
+          },
+          "valueMinor": {
+            "description": "ValueMinor is the deal value in the currency's minor unit.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contactId",
+          "currency",
+          "pipelineId",
+          "stageId",
+          "title",
+          "valueMinor"
         ],
         "type": "object"
       }
@@ -2019,6 +2390,64 @@
         },
         "required": [
           "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateTagStep",
+      "kind": "mutation",
+      "operationId": "createTag",
+      "inputType": "CreateTagInput",
+      "description": "Create a contact tag definition by name with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTagInput creates a contact tag definition identified by its name.",
+        "properties": {
+          "description": {
+            "description": "Description is optional text shown with the tag.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is a 1–250-character contact tag name without commas, line breaks, markup, or emoji.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       }

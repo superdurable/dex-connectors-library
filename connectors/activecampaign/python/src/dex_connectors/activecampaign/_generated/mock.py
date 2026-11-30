@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AccountContactAssociation, AccountContactDeletion, AccountContactsPage, AccountDeletion, AccountMetadata, AccountsPage, ApplyTagToContactInput, ConnectionDeletion, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactMetadata, ContactTagAssociation, ContactTagAssociations, ContactTagRemoval, ContactsPage, DealDeletion, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, RemoveTagFromContactInput, SetContactListMembershipInput, SyncContactInput, TagDeletion, TagMetadata, TagsPage, UpdateAccountContactInput, UpdateAccountInput, UpdateConnectionInput, UpdateContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput
-from .definitions import CONNECTOR_ID, APPLIED, APPLY_TAG_TO_CONTACT_DEFINITION, DEFECT, DELETED, DELETE_ACCOUNT_CONTACT_DEFINITION, DELETE_ACCOUNT_DEFINITION, DELETE_CONNECTION_DEFINITION, DELETE_DEAL_DEFINITION, DELETE_ECOMMERCE_CUSTOMER_DEFINITION, DELETE_TAG_DEFINITION, FOUND, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_ECOMMERCE_CUSTOMER_DEFINITION, GET_ECOMMERCE_ORDER_DEFINITION, GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_ECOMMERCE_CUSTOMERS_DEFINITION, LIST_ECOMMERCE_ORDERS_DEFINITION, LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION, LIST_LISTS_DEFINITION, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION, LIST_TAGS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, REMOVED, REMOVE_TAG_FROM_CONTACT_DEFINITION, SUBSCRIBED, SUBSCRIBE_CONTACT_TO_LIST_DEFINITION, SYNCED, SYNC_CONTACT_DEFINITION, UNCERTAIN, UNSUBSCRIBED, UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION, UPDATED, UPDATE_ACCOUNT_CONTACT_DEFINITION, UPDATE_ACCOUNT_DEFINITION, UPDATE_CONNECTION_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_DEAL_DEFINITION, UPDATE_DEAL_NOTE_DEFINITION, UPDATE_ECOMMERCE_CUSTOMER_DEFINITION, UPDATE_TAG_DEFINITION
+from ..models import AccountContactAssociation, AccountContactDeletion, AccountContactsPage, AccountDeletion, AccountMetadata, AccountsPage, ApplyTagToContactInput, ConnectionDeletion, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactMetadata, ContactTagAssociation, ContactTagAssociations, ContactTagRemoval, ContactsPage, CreateAccountContactInput, CreateAccountInput, CreateConnectionInput, CreateDealInput, CreateDealNoteInput, CreateEcommerceCustomerInput, CreateTagInput, DealDeletion, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, RemoveTagFromContactInput, SetContactListMembershipInput, SyncContactInput, TagDeletion, TagMetadata, TagsPage, UpdateAccountContactInput, UpdateAccountInput, UpdateConnectionInput, UpdateContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput
+from .definitions import CONNECTOR_ID, APPLIED, APPLY_TAG_TO_CONTACT_DEFINITION, CREATED, CREATE_ACCOUNT_CONTACT_DEFINITION, CREATE_ACCOUNT_DEFINITION, CREATE_CONNECTION_DEFINITION, CREATE_DEAL_DEFINITION, CREATE_DEAL_NOTE_DEFINITION, CREATE_ECOMMERCE_CUSTOMER_DEFINITION, CREATE_TAG_DEFINITION, DEFECT, DELETED, DELETE_ACCOUNT_CONTACT_DEFINITION, DELETE_ACCOUNT_DEFINITION, DELETE_CONNECTION_DEFINITION, DELETE_DEAL_DEFINITION, DELETE_ECOMMERCE_CUSTOMER_DEFINITION, DELETE_TAG_DEFINITION, FOUND, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_ECOMMERCE_CUSTOMER_DEFINITION, GET_ECOMMERCE_ORDER_DEFINITION, GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_ECOMMERCE_CUSTOMERS_DEFINITION, LIST_ECOMMERCE_ORDERS_DEFINITION, LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION, LIST_LISTS_DEFINITION, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION, LIST_TAGS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, REMOVED, REMOVE_TAG_FROM_CONTACT_DEFINITION, SUBSCRIBED, SUBSCRIBE_CONTACT_TO_LIST_DEFINITION, SYNCED, SYNC_CONTACT_DEFINITION, UNCERTAIN, UNSUBSCRIBED, UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION, UPDATED, UPDATE_ACCOUNT_CONTACT_DEFINITION, UPDATE_ACCOUNT_DEFINITION, UPDATE_CONNECTION_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_DEAL_DEFINITION, UPDATE_DEAL_NOTE_DEFINITION, UPDATE_ECOMMERCE_CUSTOMER_DEFINITION, UPDATE_TAG_DEFINITION
 
 def list_contacts_listed(value: ContactsPage, failure: Failure | None = None) -> Case[ContactsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -1441,6 +1441,231 @@ def unsubscribe_contact_from_list_unsubscribed_default() -> Case[ContactListMemb
 
 setattr(unsubscribe_contact_from_list_unsubscribed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
 
+def create_account_created(value: AccountMetadata, failure: Failure | None = None) -> Case[AccountMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_account_created, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_uncertain(value: AccountMetadata, failure: Failure) -> Case[AccountMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_account_uncertain, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_provider_rejected(value: AccountMetadata, failure: Failure | None = None) -> Case[AccountMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_account_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_defect(value: AccountMetadata, failure: Failure | None = None) -> Case[AccountMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_account_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_retry(failure: Failure, after_seconds: float = 0) -> Case[AccountMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_account_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_created_default() -> Case[AccountMetadata]:
+    return Case.branch_result(CREATED, AccountMetadata(id='1', name='Example Account', account_url='https://example.com'))
+
+setattr(create_account_created_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_contact_created(value: AccountContactAssociation, failure: Failure | None = None) -> Case[AccountContactAssociation]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_account_contact_created, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_contact_uncertain(value: AccountContactAssociation, failure: Failure) -> Case[AccountContactAssociation]:
+    return Case.uncertain(value, failure)
+
+setattr(create_account_contact_uncertain, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_contact_provider_rejected(value: AccountContactAssociation, failure: Failure | None = None) -> Case[AccountContactAssociation]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_account_contact_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_contact_defect(value: AccountContactAssociation, failure: Failure | None = None) -> Case[AccountContactAssociation]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_account_contact_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_contact_retry(failure: Failure, after_seconds: float = 0) -> Case[AccountContactAssociation]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_account_contact_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_account_contact_created_default() -> Case[AccountContactAssociation]:
+    return Case.branch_result(CREATED, AccountContactAssociation(id='17', account_id='2', contact_id='3', job_title='Manager'))
+
+setattr(create_account_contact_created_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_connection_created(value: ConnectionMetadata, failure: Failure | None = None) -> Case[ConnectionMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_connection_created, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_connection_uncertain(value: ConnectionMetadata, failure: Failure) -> Case[ConnectionMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_connection_uncertain, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_connection_provider_rejected(value: ConnectionMetadata, failure: Failure | None = None) -> Case[ConnectionMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_connection_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_connection_defect(value: ConnectionMetadata, failure: Failure | None = None) -> Case[ConnectionMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_connection_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_connection_retry(failure: Failure, after_seconds: float = 0) -> Case[ConnectionMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_connection_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_connection_created_default() -> Case[ConnectionMetadata]:
+    return Case.branch_result(CREATED, ConnectionMetadata(id='1', service='fooCommerce', external_id='store-1', name='Store'))
+
+setattr(create_connection_created_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_created(value: DealMetadata, failure: Failure | None = None) -> Case[DealMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_deal_created, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_uncertain(value: DealMetadata, failure: Failure) -> Case[DealMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_deal_uncertain, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_provider_rejected(value: DealMetadata, failure: Failure | None = None) -> Case[DealMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_deal_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_invalid_response(value: DealMetadata, failure: Failure | None = None) -> Case[DealMetadata]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(create_deal_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_defect(value: DealMetadata, failure: Failure | None = None) -> Case[DealMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_deal_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_retry(failure: Failure, after_seconds: float = 0) -> Case[DealMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_deal_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_created_default() -> Case[DealMetadata]:
+    return Case.branch_result(CREATED, DealMetadata(id='46', title='Renewal', contact_id='68', stage_id='2', value_minor=45600, currency='USD', status=0))
+
+setattr(create_deal_created_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_note_created(value: DealNoteMetadata, failure: Failure | None = None) -> Case[DealNoteMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_deal_note_created, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_note_uncertain(value: DealNoteMetadata, failure: Failure) -> Case[DealNoteMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_deal_note_uncertain, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_note_provider_rejected(value: DealNoteMetadata, failure: Failure | None = None) -> Case[DealNoteMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_deal_note_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_note_invalid_response(value: DealNoteMetadata, failure: Failure | None = None) -> Case[DealNoteMetadata]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(create_deal_note_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_note_defect(value: DealNoteMetadata, failure: Failure | None = None) -> Case[DealNoteMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_deal_note_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_note_retry(failure: Failure, after_seconds: float = 0) -> Case[DealNoteMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_deal_note_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_deal_note_created_default() -> Case[DealNoteMetadata]:
+    return Case.branch_result(CREATED, DealNoteMetadata(id='91', deal_id='46', text='Follow up'))
+
+setattr(create_deal_note_created_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_ecommerce_customer_created(value: EcommerceCustomerMetadata, failure: Failure | None = None) -> Case[EcommerceCustomerMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_ecommerce_customer_created, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_ecommerce_customer_uncertain(value: EcommerceCustomerMetadata, failure: Failure) -> Case[EcommerceCustomerMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_ecommerce_customer_uncertain, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_ecommerce_customer_provider_rejected(value: EcommerceCustomerMetadata, failure: Failure | None = None) -> Case[EcommerceCustomerMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_ecommerce_customer_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_ecommerce_customer_defect(value: EcommerceCustomerMetadata, failure: Failure | None = None) -> Case[EcommerceCustomerMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_ecommerce_customer_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_ecommerce_customer_retry(failure: Failure, after_seconds: float = 0) -> Case[EcommerceCustomerMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_ecommerce_customer_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_ecommerce_customer_created_default() -> Case[EcommerceCustomerMetadata]:
+    return Case.branch_result(CREATED, EcommerceCustomerMetadata(id='15', connection_id='3', external_id='store-customer-1', email='person@example.com'))
+
+setattr(create_ecommerce_customer_created_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_tag_created(value: TagMetadata, failure: Failure | None = None) -> Case[TagMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_tag_created, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_tag_uncertain(value: TagMetadata, failure: Failure) -> Case[TagMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_tag_uncertain, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_tag_provider_rejected(value: TagMetadata, failure: Failure | None = None) -> Case[TagMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_tag_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_tag_invalid_response(value: TagMetadata, failure: Failure | None = None) -> Case[TagMetadata]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(create_tag_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_tag_defect(value: TagMetadata, failure: Failure | None = None) -> Case[TagMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_tag_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_tag_retry(failure: Failure, after_seconds: float = 0) -> Case[TagMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_tag_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def create_tag_created_default() -> Case[TagMetadata]:
+    return Case.branch_result(CREATED, TagMetadata(id='16', name='Newsletter', description='Monthly', tag_type='contact'))
+
+setattr(create_tag_created_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
 
 class Mock:
 
@@ -1533,6 +1758,20 @@ class Mock:
         self.subscribe_contact_to_list_script.default(subscribe_contact_to_list_subscribed_default())
         self.unsubscribe_contact_from_list_script: Mutation[SetContactListMembershipInput, ContactListMembership] = Mutation(UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION)
         self.unsubscribe_contact_from_list_script.default(unsubscribe_contact_from_list_unsubscribed_default())
+        self.create_account_script: Mutation[CreateAccountInput, AccountMetadata] = Mutation(CREATE_ACCOUNT_DEFINITION)
+        self.create_account_script.default(create_account_created_default())
+        self.create_account_contact_script: Mutation[CreateAccountContactInput, AccountContactAssociation] = Mutation(CREATE_ACCOUNT_CONTACT_DEFINITION)
+        self.create_account_contact_script.default(create_account_contact_created_default())
+        self.create_connection_script: Mutation[CreateConnectionInput, ConnectionMetadata] = Mutation(CREATE_CONNECTION_DEFINITION)
+        self.create_connection_script.default(create_connection_created_default())
+        self.create_deal_script: Mutation[CreateDealInput, DealMetadata] = Mutation(CREATE_DEAL_DEFINITION)
+        self.create_deal_script.default(create_deal_created_default())
+        self.create_deal_note_script: Mutation[CreateDealNoteInput, DealNoteMetadata] = Mutation(CREATE_DEAL_NOTE_DEFINITION)
+        self.create_deal_note_script.default(create_deal_note_created_default())
+        self.create_ecommerce_customer_script: Mutation[CreateEcommerceCustomerInput, EcommerceCustomerMetadata] = Mutation(CREATE_ECOMMERCE_CUSTOMER_DEFINITION)
+        self.create_ecommerce_customer_script.default(create_ecommerce_customer_created_default())
+        self.create_tag_script: Mutation[CreateTagInput, TagMetadata] = Mutation(CREATE_TAG_DEFINITION)
+        self.create_tag_script.default(create_tag_created_default())
         self._connection = new_connection_with_operations(
             list_contacts=self.list_contacts_script,
             get_contact=self.get_contact_script,
@@ -1578,6 +1817,13 @@ class Mock:
             remove_tag_from_contact=self.remove_tag_from_contact_script,
             subscribe_contact_to_list=self.subscribe_contact_to_list_script,
             unsubscribe_contact_from_list=self.unsubscribe_contact_from_list_script,
+            create_account=self.create_account_script,
+            create_account_contact=self.create_account_contact_script,
+            create_connection=self.create_connection_script,
+            create_deal=self.create_deal_script,
+            create_deal_note=self.create_deal_note_script,
+            create_ecommerce_customer=self.create_ecommerce_customer_script,
+            create_tag=self.create_tag_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -1874,4 +2120,49 @@ __all__ = [
     "unsubscribe_contact_from_list_defect",
     "unsubscribe_contact_from_list_retry",
     "unsubscribe_contact_from_list_unsubscribed_default",
+    "create_account_created",
+    "create_account_uncertain",
+    "create_account_provider_rejected",
+    "create_account_defect",
+    "create_account_retry",
+    "create_account_created_default",
+    "create_account_contact_created",
+    "create_account_contact_uncertain",
+    "create_account_contact_provider_rejected",
+    "create_account_contact_defect",
+    "create_account_contact_retry",
+    "create_account_contact_created_default",
+    "create_connection_created",
+    "create_connection_uncertain",
+    "create_connection_provider_rejected",
+    "create_connection_defect",
+    "create_connection_retry",
+    "create_connection_created_default",
+    "create_deal_created",
+    "create_deal_uncertain",
+    "create_deal_provider_rejected",
+    "create_deal_invalid_response",
+    "create_deal_defect",
+    "create_deal_retry",
+    "create_deal_created_default",
+    "create_deal_note_created",
+    "create_deal_note_uncertain",
+    "create_deal_note_provider_rejected",
+    "create_deal_note_invalid_response",
+    "create_deal_note_defect",
+    "create_deal_note_retry",
+    "create_deal_note_created_default",
+    "create_ecommerce_customer_created",
+    "create_ecommerce_customer_uncertain",
+    "create_ecommerce_customer_provider_rejected",
+    "create_ecommerce_customer_defect",
+    "create_ecommerce_customer_retry",
+    "create_ecommerce_customer_created_default",
+    "create_tag_created",
+    "create_tag_uncertain",
+    "create_tag_provider_rejected",
+    "create_tag_invalid_response",
+    "create_tag_defect",
+    "create_tag_retry",
+    "create_tag_created_default",
 ]

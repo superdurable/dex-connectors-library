@@ -1110,3 +1110,103 @@ class SetContactListMembershipInput:
 
 
 setattr(SetContactListMembershipInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# CreateAccountInput creates a CRM account by its name and optional website.
+@dataclass(frozen=True, slots=True)
+class CreateAccountInput:
+    # Name is the account's 1–250-character display name.
+    name: str = ''
+    # AccountURL is the optional public company website.
+    account_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountUrl', 'dex_json_omit_default': True})
+
+
+setattr(CreateAccountInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# CreateAccountContactInput links one contact to one CRM account.
+@dataclass(frozen=True, slots=True)
+class CreateAccountContactInput:
+    # AccountID is the numeric target account ID.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # ContactID is the numeric contact ID; ActiveCampaign allows one account per contact.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # JobTitle is the contact's optional role at that account.
+    job_title: str = _dataclass_field(default='', metadata={'dex_json_name': 'jobTitle', 'dex_json_omit_default': True})
+
+
+setattr(CreateAccountContactInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# CreateConnectionInput creates one Deep Data ecommerce integration.
+@dataclass(frozen=True, slots=True)
+class CreateConnectionInput:
+    # Service is the external commerce service name.
+    service: str = ''
+    # ExternalID is the store identifier within that service.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId'})
+    # Name is the connection's display name.
+    name: str = ''
+    # ListID is the optional numeric contact list ID.
+    list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'listId', 'dex_json_omit_default': True})
+
+
+setattr(CreateConnectionInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# CreateDealInput creates a deal for one primary contact in a pipeline stage.
+@dataclass(frozen=True, slots=True)
+class CreateDealInput:
+    # Title is the deal title.
+    title: str = ''
+    # ContactID is the numeric primary contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # PipelineID is the numeric deal pipeline ID.
+    pipeline_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'pipelineId'})
+    # StageID is the numeric stage ID in the pipeline.
+    stage_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'stageId'})
+    # ValueMinor is the deal value in the currency's minor unit.
+    value_minor: int = _dataclass_field(default=0, metadata={'dex_json_name': 'valueMinor'})
+    # Currency is a three-letter ISO currency code.
+    currency: str = ''
+
+
+setattr(CreateDealInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# CreateDealNoteInput adds text to one deal.
+@dataclass(frozen=True, slots=True)
+class CreateDealNoteInput:
+    # DealID is the numeric provider deal ID.
+    deal_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'dealId'})
+    # Text is the non-empty note body.
+    text: str = ''
+
+
+setattr(CreateDealNoteInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# CreateEcommerceCustomerInput creates one Deep Data store customer.
+@dataclass(frozen=True, slots=True)
+class CreateEcommerceCustomerInput:
+    # ConnectionID is the numeric ecommerce connection ID.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId'})
+    # ExternalID is the customer's ID in the external store.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId'})
+    # Email is the customer's email address.
+    email: str = ''
+
+
+setattr(CreateEcommerceCustomerInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# CreateTagInput creates a contact tag definition identified by its name.
+@dataclass(frozen=True, slots=True)
+class CreateTagInput:
+    # Name is a 1–250-character contact tag name without commas, line breaks, markup, or emoji.
+    name: str = ''
+    # Description is optional text shown with the tag.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateTagInput, '__module__', 'dex_connectors.activecampaign.models')

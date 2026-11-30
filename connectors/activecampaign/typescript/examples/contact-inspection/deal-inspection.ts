@@ -6,7 +6,6 @@ import {
   StepRef,
   goTo,
   gracefulComplete,
-  jsonCodec,
   type Context,
   type Flow,
   type PersistenceSchema,
@@ -15,6 +14,7 @@ import {
 } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
 import {
+  exactIntegerJSONCodec,
   newListDealsStep,
   newGetDealStep,
   type Connection,
@@ -33,7 +33,7 @@ const ConnectionName = 'activecampaign';
 // dex:group group-id:activecampaign group-label:"ActiveCampaign"
 // dex:explanation text:"Read the first result when the page contains records."
 class SelectDeal implements Step<QueryResult<DealsPage>> {
-  readonly inputCodec = jsonCodec<QueryResult<DealsPage>>();
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<DealsPage>>();
   getStepType(): string {
     return 'SelectDeal';
   }
@@ -47,7 +47,7 @@ class SelectDeal implements Step<QueryResult<DealsPage>> {
 // dex:group group-id:activecampaign group-label:"ActiveCampaign"
 // dex:explanation text:"Complete with the metadata returned by the detail query."
 class ReturnDeal implements Step<QueryResult<DealMetadata>> {
-  readonly inputCodec = jsonCodec<QueryResult<DealMetadata>>();
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<DealMetadata>>();
   getStepType(): string {
     return 'ReturnDeal';
   }

@@ -1916,7 +1916,7 @@ func CreateDealNoteProviderRejected(value activecampaign.DealNoteMetadata, failu
 	return connectormock.Branch(activecampaign.CreateDealNoteBranchProviderRejected, value, failure)
 }
 
-// CreateDealNoteInvalidResponse selects the invalidResponse branch: ActiveCampaign returned malformed or oversized JSON.
+// CreateDealNoteInvalidResponse selects the invalidResponse branch: Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.
 func CreateDealNoteInvalidResponse(value activecampaign.DealNoteMetadata, failure *sdkgo.Failure) connectormock.Case[activecampaign.DealNoteMetadata] {
 	return connectormock.Branch(activecampaign.CreateDealNoteBranchInvalidResponse, value, failure)
 }
@@ -2071,7 +2071,7 @@ func CreateDealProviderRejected(value activecampaign.DealMetadata, failure *sdkg
 	return connectormock.Branch(activecampaign.CreateDealBranchProviderRejected, value, failure)
 }
 
-// CreateDealInvalidResponse selects the invalidResponse branch: ActiveCampaign returned malformed or oversized JSON.
+// CreateDealInvalidResponse selects the invalidResponse branch: Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.
 func CreateDealInvalidResponse(value activecampaign.DealMetadata, failure *sdkgo.Failure) connectormock.Case[activecampaign.DealMetadata] {
 	return connectormock.Branch(activecampaign.CreateDealBranchInvalidResponse, value, failure)
 }
@@ -2262,7 +2262,7 @@ func CreateTagProviderRejected(value activecampaign.TagMetadata, failure *sdkgo.
 	return connectormock.Branch(activecampaign.CreateTagBranchProviderRejected, value, failure)
 }
 
-// CreateTagInvalidResponse selects the invalidResponse branch: ActiveCampaign returned malformed or oversized JSON.
+// CreateTagInvalidResponse selects the invalidResponse branch: Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.
 func CreateTagInvalidResponse(value activecampaign.TagMetadata, failure *sdkgo.Failure) connectormock.Case[activecampaign.TagMetadata] {
 	return connectormock.Branch(activecampaign.CreateTagBranchInvalidResponse, value, failure)
 }

@@ -19,6 +19,13 @@ from ._generated.models import ContactsPage as ContactsPage
 from ._generated.models import ContactTagAssociation as ContactTagAssociation
 from ._generated.models import ContactTagAssociations as ContactTagAssociations
 from ._generated.models import ContactTagRemoval as ContactTagRemoval
+from ._generated.models import CreateAccountContactInput as CreateAccountContactInput
+from ._generated.models import CreateAccountInput as CreateAccountInput
+from ._generated.models import CreateConnectionInput as CreateConnectionInput
+from ._generated.models import CreateDealInput as CreateDealInput
+from ._generated.models import CreateDealNoteInput as CreateDealNoteInput
+from ._generated.models import CreateEcommerceCustomerInput as CreateEcommerceCustomerInput
+from ._generated.models import CreateTagInput as CreateTagInput
 from ._generated.models import DealDeletion as DealDeletion
 from ._generated.models import DealMetadata as DealMetadata
 from ._generated.models import DealNoteMetadata as DealNoteMetadata

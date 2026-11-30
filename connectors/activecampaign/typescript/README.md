@@ -10,6 +10,8 @@ Sign in to [ActiveCampaign](https://www.activecampaign.com/login), open Settings
 
 Live ActiveCampaign authorization and responses have not been verified locally. Package release is independent of the Go and Python releases.
 
-Monetary values are signed integer minor units. Counts, quantities and monetary values must fit JavaScript’s safe integer range. The connector selects `invalidResponse` when it cannot represent the provider value exactly.
+Monetary values are signed integer minor units. Order totals, product prices, counts and quantities must fit JavaScript’s safe integer range. Deal amounts support the full signed 64-bit range. Use the exported `exactIntegerJSONCodec` at Flow boundaries to preserve larger integer tokens. The connector selects `invalidResponse` when it cannot represent the provider value exactly.
 
 The [contact membership Flow](examples/contact-inspection/contact-membership.ts) accepts `action`, `contactId`, and `targetId`. Use `applyTagToContact` or `removeTagFromContact` with a tag ID, and `subscribeContactToList` or `unsubscribeContactFromList` with a list ID. The Flow returns the mutation receipt. An existing matching subscription completes after the membership read. An absent membership also satisfies unsubscribe.
+
+The [resource creation Flow](examples/contact-inspection/resource-creation.ts) takes one typed input for an account, account-contact association, connection, deal, deal note, ecommerce customer, or tag. It returns the confirmed provider ID in the receipt. After a lost response, the connector reads back any recorded ID and bounds possible duplicate sends with the Step’s send cap.
