@@ -13,7 +13,7 @@ import java.io.*;
 import java.time.*;
 import java.util.*;
 
-/** Shared binding for Close CRM record queries, updates and deletions. */
+/** Shared binding for Close CRM record queries, creations, draft sends, updates and deletions. */
 public final class CloseClient {
     static final ObjectMapper JSON =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
@@ -437,7 +437,7 @@ public final class CloseClient {
                 "lead_",
                 "leadId and at least one valid replacement field are required",
                 input -> input.leadId,
-                ReplacementFields::forLead,
+                RecordFields::forLead,
                 RecordResponses::leadDetail,
                 new Lead(null, null));
     }
@@ -451,7 +451,7 @@ public final class CloseClient {
                 "cont_",
                 "contactId and at least one valid replacement field are required",
                 input -> input.contactId,
-                ReplacementFields::forContact,
+                RecordFields::forContact,
                 RecordResponses::contact,
                 new Contact(null, null, null));
     }
@@ -465,7 +465,7 @@ public final class CloseClient {
                 "oppo_",
                 "opportunityId and at least one valid field are required",
                 input -> input.opportunityId,
-                ReplacementFields::forOpportunity,
+                RecordFields::forOpportunity,
                 RecordResponses::opportunity,
                 new Opportunity(null, null, null, null));
     }
@@ -479,7 +479,7 @@ public final class CloseClient {
                 "task_",
                 "taskId and at least one valid field are required",
                 input -> input.taskId,
-                ReplacementFields::forTask,
+                RecordFields::forTask,
                 RecordResponses::task,
                 new Task(null, null, null, false));
     }
@@ -493,7 +493,7 @@ public final class CloseClient {
                 "acti_",
                 "noteId and at least one valid field are required",
                 input -> input.noteId,
-                ReplacementFields::forNote,
+                RecordFields::forNote,
                 RecordResponses::note,
                 new Note(null, null, null, null, false));
     }
@@ -507,7 +507,7 @@ public final class CloseClient {
                 "acti_",
                 "callId and at least one valid field are required",
                 input -> input.callId,
-                ReplacementFields::forCall,
+                RecordFields::forCall,
                 RecordResponses::callActivity,
                 new CallActivity(null, null, null, null, null, null));
     }
@@ -521,7 +521,7 @@ public final class CloseClient {
                 "acti_",
                 "emailId and at least one valid content field are required",
                 input -> input.emailId,
-                ReplacementFields::forEmail,
+                RecordFields::forEmail,
                 RecordResponses::emailActivity,
                 new EmailActivity(null, null, null, null, null, null, null));
     }
@@ -535,7 +535,7 @@ public final class CloseClient {
                 "acti_",
                 "smsId or text is invalid",
                 input -> input.smsId,
-                ReplacementFields::forSMS,
+                RecordFields::forSMS,
                 RecordResponses::sMSActivity,
                 new SMSActivity(null, null, null, null, null, null));
     }
@@ -549,9 +549,145 @@ public final class CloseClient {
                 "acti_",
                 "meetingId and at least one valid field are required",
                 input -> input.meetingId,
-                ReplacementFields::forMeeting,
+                RecordFields::forMeeting,
                 RecordResponses::meetingActivity,
                 new MeetingActivity(null, null, null, null, null, null, null));
+    }
+
+    /** Create a Close lead. */
+    public Mutation<CreateLeadInput, Lead> createLead() {
+        return LimitedRecordWrite.create(
+                this,
+                "createLead",
+                "/lead/",
+                "lead_",
+                "created",
+                CreationFields::createLead,
+                RecordResponses::leadDetail,
+                value -> value.id,
+                new Lead(null, null));
+    }
+
+    /** Create a Close contact. */
+    public Mutation<CreateContactInput, Contact> createContact() {
+        return LimitedRecordWrite.create(
+                this,
+                "createContact",
+                "/contact/",
+                "cont_",
+                "created",
+                CreationFields::createContact,
+                RecordResponses::contact,
+                value -> value.id,
+                new Contact(null, null, null));
+    }
+
+    /** Create a Close opportunity. */
+    public Mutation<CreateOpportunityInput, Opportunity> createOpportunity() {
+        return LimitedRecordWrite.create(
+                this,
+                "createOpportunity",
+                "/opportunity/",
+                "oppo_",
+                "created",
+                CreationFields::createOpportunity,
+                RecordResponses::opportunity,
+                value -> value.id,
+                new Opportunity(null, null, null, null));
+    }
+
+    /** Create a Close task. */
+    public Mutation<CreateTaskInput, Task> createTask() {
+        return LimitedRecordWrite.create(
+                this,
+                "createTask",
+                "/task/",
+                "task_",
+                "created",
+                CreationFields::createTask,
+                RecordResponses::task,
+                value -> value.id,
+                new Task(null, null, null, false));
+    }
+
+    /** Create a Close note. */
+    public Mutation<CreateNoteInput, Note> createNote() {
+        return LimitedRecordWrite.create(
+                this,
+                "createNote",
+                "/activity/note/",
+                "acti_",
+                "created",
+                CreationFields::createNote,
+                RecordResponses::note,
+                value -> value.id,
+                new Note(null, null, null, null, false));
+    }
+
+    /** Log a Close call. */
+    public Mutation<LogCallInput, CallActivity> logCall() {
+        return LimitedRecordWrite.create(
+                this,
+                "logCall",
+                "/activity/call/",
+                "acti_",
+                "logged",
+                CreationFields::logCall,
+                RecordResponses::callActivity,
+                value -> value.id,
+                new CallActivity(null, null, null, null, null, null));
+    }
+
+    /** Create a Close email. */
+    public Mutation<CreateEmailInput, EmailActivity> createEmail() {
+        return LimitedRecordWrite.create(
+                this,
+                "createEmail",
+                "/activity/email/",
+                "acti_",
+                "created",
+                CreationFields::createEmail,
+                RecordResponses::emailActivity,
+                value -> value.id,
+                new EmailActivity(null, null, null, null, null, null, null));
+    }
+
+    /** Send the selected Close Email draft. */
+    public Mutation<SendEmailDraftInput, EmailActivity> sendEmailDraft() {
+        return LimitedRecordWrite.sendDraft(
+                this,
+                "sendEmailDraft",
+                "/activity/email/",
+                input -> input.emailId,
+                RecordResponses::emailActivity,
+                value -> value.status,
+                new EmailActivity(null, null, null, null, null, null, null));
+    }
+
+    /** Create a Close sms. */
+    public Mutation<CreateSMSInput, SMSActivity> createSMS() {
+        return LimitedRecordWrite.create(
+                this,
+                "createSMS",
+                "/activity/sms/",
+                "acti_",
+                "created",
+                CreationFields::createSMS,
+                RecordResponses::sMSActivity,
+                value -> value.id,
+                new SMSActivity(null, null, null, null, null, null));
+    }
+
+    /** Send the selected Close SMS draft. */
+    public Mutation<SendSMSDraftInput, SMSActivity> sendSMSDraft() {
+        return LimitedRecordWrite.sendDraft(
+                this,
+                "sendSMSDraft",
+                "/activity/sms/",
+                input -> input.smsId,
+                RecordResponses::sMSActivity,
+                value -> value.status,
+                new SMSActivity(null, null, null, null, null, null));
     }
 
     static <T> T definition(String name, Class<T> type) {
@@ -564,6 +700,10 @@ public final class CloseClient {
 
     ProviderHttpResponse send(Call call, String method, String path, byte[] body)
             throws IOException, InterruptedException {
+        return send(resolveKey(call), method, path, body);
+    }
+
+    SecretString resolveKey(Call call) throws CredentialFailure, InterruptedException {
         SecretString key;
         try {
             key = credentials.resolve(call);
@@ -572,6 +712,11 @@ public final class CloseClient {
         }
         if (key == null || !ProviderHttp.isHeaderSafeCredential(key.reveal()))
             throw new CredentialFailure();
+        return key;
+    }
+
+    ProviderHttpResponse send(SecretString key, String method, String path, byte[] body)
+            throws IOException {
         ProviderHttpRequest.Builder request =
                 ProviderHttpRequest.newBuilder(method, baseUrl + path)
                         .header("Accept", "application/json")

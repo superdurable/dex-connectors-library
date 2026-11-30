@@ -629,6 +629,166 @@ class RecordFlowTest {
         }
     }
 
+    @Test
+    void retryCreateLead() throws Exception {
+        try (Fixture api = new Fixture("createLead")) {
+            Lead result =
+                    read(
+                            new CreateLeadFlow(api.client.createLead()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), CreateLeadInput.class),
+                            Lead.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryCreateContact() throws Exception {
+        try (Fixture api = new Fixture("createContact")) {
+            Contact result =
+                    read(
+                            new CreateContactFlow(api.client.createContact()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), CreateContactInput.class),
+                            Contact.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryCreateOpportunity() throws Exception {
+        try (Fixture api = new Fixture("createOpportunity")) {
+            Opportunity result =
+                    read(
+                            new CreateOpportunityFlow(api.client.createOpportunity()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), CreateOpportunityInput.class),
+                            Opportunity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryCreateTask() throws Exception {
+        try (Fixture api = new Fixture("createTask")) {
+            Task result =
+                    read(
+                            new CreateTaskFlow(api.client.createTask()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), CreateTaskInput.class),
+                            Task.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryCreateNote() throws Exception {
+        try (Fixture api = new Fixture("createNote")) {
+            Note result =
+                    read(
+                            new CreateNoteFlow(api.client.createNote()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), CreateNoteInput.class),
+                            Note.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryLogCall() throws Exception {
+        try (Fixture api = new Fixture("logCall")) {
+            CallActivity result =
+                    read(
+                            new LogCallFlow(api.client.logCall()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), LogCallInput.class),
+                            CallActivity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryCreateEmail() throws Exception {
+        try (Fixture api = new Fixture("createEmail")) {
+            EmailActivity result =
+                    read(
+                            new CreateEmailFlow(api.client.createEmail()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), CreateEmailInput.class),
+                            EmailActivity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retrySendEmailDraft() throws Exception {
+        try (Fixture api = new Fixture("sendEmailDraft")) {
+            EmailActivity result =
+                    read(
+                            new SendEmailDraftFlow(api.client.sendEmailDraft()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), SendEmailDraftInput.class),
+                            EmailActivity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retryCreateSMS() throws Exception {
+        try (Fixture api = new Fixture("createSMS")) {
+            SMSActivity result =
+                    read(
+                            new CreateSMSFlow(api.client.createSMS()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), CreateSMSInput.class),
+                            SMSActivity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retrySendSMSDraft() throws Exception {
+        try (Fixture api = new Fixture("sendSMSDraft")) {
+            SMSActivity result =
+                    read(
+                            new SendSMSDraftFlow(api.client.sendSMSDraft()),
+                            CloseClient.JSON.treeToValue(
+                                    api.scenario.required("input"), SendSMSDraftInput.class),
+                            SMSActivity.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    CloseClient.JSON.readTree(CloseClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
     private <I, O> O read(Flow<I> flow, I input, Class<O> output) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
@@ -688,9 +848,15 @@ class RecordFlowTest {
                                     s -> {
                                         if (!operation.equals(s.path("operation").asText()))
                                             return false;
+                                        if (operation.startsWith("send"))
+                                            return (operation + "-read-after-unknown-sent")
+                                                    .equals(s.path("name").asText());
+                                        if (operation.startsWith("create")
+                                                || operation.equals("logCall"))
+                                            return (operation + "-resend-after-unknown")
+                                                    .equals(s.path("name").asText());
                                         if (operation.startsWith("update"))
-                                            return (operation
-                                                            + "-confirm-partial-update")
+                                            return (operation + "-confirm-partial-update")
                                                     .equals(s.path("name").asText());
                                         if (operation.startsWith("delete"))
                                             return (operation + "-confirm-after-unknown-and-404")

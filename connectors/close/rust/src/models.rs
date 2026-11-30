@@ -812,3 +812,168 @@ pub struct UpdateTaskInput {
     #[serde(rename = "assignedTo", skip_serializing_if = "Option::is_none")]
     pub assigned_to: Option<String>,
 }
+
+/// CreateLeadInput supplies the fields for a new Close lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CreateLeadInput {
+    /// Name is the lead's nonempty display name.
+    #[serde(rename = "name")]
+    pub name: String,
+    /// Description is optional free text.
+    #[serde(rename = "description", skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
+/// CreateContactInput supplies a name and existing parent lead for a new contact.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CreateContactInput {
+    /// LeadID identifies the existing parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Name is the contact's nonempty display name.
+    #[serde(rename = "name")]
+    pub name: String,
+    /// Title is an optional job title.
+    #[serde(rename = "title", skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+}
+
+/// CreateOpportunityInput supplies fields for a new opportunity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CreateOpportunityInput {
+    /// LeadID identifies an existing lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// ValueCents is optional monetary value in cents; a present zero sets a zero-value deal.
+    #[serde(rename = "valueCents", skip_serializing_if = "Option::is_none")]
+    pub value_cents: Option<i64>,
+    /// StatusID optionally selects an opportunity stage; blank uses Close's first status.
+    #[serde(rename = "statusId", skip_serializing_if = "Option::is_none")]
+    pub status_id: Option<String>,
+    /// ValuePeriod is one_time, monthly, or annual; blank uses one_time.
+    #[serde(rename = "valuePeriod", skip_serializing_if = "Option::is_none")]
+    pub value_period: Option<String>,
+}
+
+/// CreateTaskInput supplies fields for a new lead task.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CreateTaskInput {
+    /// LeadID identifies the existing lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Text is a nonempty task description.
+    #[serde(rename = "text")]
+    pub text: String,
+    /// AssignedTo optionally identifies a Close user; blank uses the connection user.
+    #[serde(rename = "assignedTo", skip_serializing_if = "Option::is_none")]
+    pub assigned_to: Option<String>,
+    /// Date optionally sets an ISO 8601 due date as YYYY-MM-DD; blank uses Close's default.
+    #[serde(rename = "date", skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
+}
+
+/// CreateNoteInput supplies a plaintext note on an existing lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CreateNoteInput {
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Note is the nonempty plaintext body.
+    #[serde(rename = "note")]
+    pub note: String,
+    /// Title is an optional display title.
+    #[serde(rename = "title", skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// Pinned creates a pinned note when true.
+    #[serde(rename = "pinned", skip_serializing_if = "Option::is_none")]
+    pub pinned: Option<bool>,
+}
+
+/// LogCallInput supplies an external call to record on a lead.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LogCallInput {
+    /// LeadID identifies the existing lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Direction is inbound or outbound.
+    #[serde(rename = "direction")]
+    pub direction: String,
+    /// DurationSeconds is the duration in seconds, from zero through 604800.
+    #[serde(rename = "durationSeconds")]
+    pub duration_seconds: i64,
+    /// Phone is an optional E.164 number, such as +16505551234.
+    #[serde(rename = "phone", skip_serializing_if = "Option::is_none")]
+    pub phone: Option<String>,
+    /// Note is optional plaintext context for the logged call.
+    #[serde(rename = "note", skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+/// CreateEmailInput creates a draft or sends an email from Close.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CreateEmailInput {
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Status is draft or outbox; outbox sends the email.
+    #[serde(rename = "status")]
+    pub status: String,
+    /// Sender is required for outbox and must be an email address.
+    #[serde(rename = "sender", skip_serializing_if = "Option::is_none")]
+    pub sender: Option<String>,
+    /// To contains one or more recipient email addresses.
+    #[serde(rename = "to")]
+    pub to: Vec<String>,
+    /// Subject is the nonempty subject, at most 1000 characters.
+    #[serde(rename = "subject")]
+    pub subject: String,
+    /// BodyText is nonempty plaintext content, at most 1048576 characters.
+    #[serde(rename = "bodyText")]
+    pub body_text: String,
+}
+
+/// SendEmailDraftInput identifies an existing email draft to send.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SendEmailDraftInput {
+    /// EmailID is the Close acti_ identifier of a draft email.
+    #[serde(rename = "emailId")]
+    pub email_id: String,
+}
+
+/// CreateSMSInput creates a draft or sends an outbound SMS from Close.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CreateSMSInput {
+    /// LeadID identifies the parent lead.
+    #[serde(rename = "leadId")]
+    pub lead_id: String,
+    /// Status is draft or outbox; outbox sends the SMS.
+    #[serde(rename = "status")]
+    pub status: String,
+    /// LocalPhone is a Close internal E.164 sender number.
+    #[serde(rename = "localPhone")]
+    pub local_phone: String,
+    /// RemotePhone is the recipient E.164 number.
+    #[serde(rename = "remotePhone")]
+    pub remote_phone: String,
+    /// Text is nonempty SMS content.
+    #[serde(rename = "text")]
+    pub text: String,
+}
+
+/// SendSMSDraftInput identifies an existing SMS draft to send.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SendSMSDraftInput {
+    /// SMSID is the Close acti_ identifier of a draft SMS.
+    #[serde(rename = "smsId")]
+    pub sms_id: String,
+}

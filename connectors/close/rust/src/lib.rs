@@ -1,11 +1,14 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Close CRM record queries, updates and deletions for Dex Flows.
+//! Close CRM record queries, creations, draft sends, updates and deletions for Dex Flows.
 
 #[rustfmt::skip]
 mod generated_definitions;
 
+mod creation_fields;
+mod limited_writes;
+pub use limited_writes::*;
 mod replacements;
 mod writes;
 pub use writes::*;
@@ -245,6 +248,13 @@ impl Client {
         path: &str,
         body: Option<Vec<u8>>,
     ) -> Result<ProviderHttpResponse, FailureKind> {
+        let key = self.resolve_key(call)?;
+        let request = self.request(method, path, &key, body);
+        self.http
+            .send_traced(&request)
+            .map_err(|_| FailureKind::Transport)
+    }
+    fn resolve_key(&self, call: &Call<'_>) -> Result<SecretString, FailureKind> {
         let key = self
             .credentials
             .resolve(call)
@@ -252,20 +262,26 @@ impl Client {
         if !providerhttp::is_header_safe_credential(key.reveal()) {
             return Err(FailureKind::Authentication);
         }
+        Ok(key)
+    }
+    fn request(
+        &self,
+        method: &str,
+        path: &str,
+        key: &SecretString,
+        body: Option<Vec<u8>>,
+    ) -> ProviderHttpRequest {
         let request = ProviderHttpRequest::new(method, format!("{}{path}", self.endpoint))
             .header("Accept", "application/json")
             .header(
                 "Authorization",
                 format!("Basic {}", STANDARD.encode(format!("{}:", key.reveal()))),
             );
-        let request = match body {
+        match body {
             Some(body) => request
                 .header("Content-Type", "application/json")
                 .body(body),
             None => request,
-        };
-        self.http
-            .send_traced(&request)
-            .map_err(|_| FailureKind::Transport)
+        }
     }
 }

@@ -1305,4 +1305,366 @@ public final class CloseSteps {
                 mapInput,
                 UpdateMeetingResult::new);
     }
+
+    /** Concrete Dex Step input for a CreateLead result. */
+    public static final class CreateLeadResult extends MutationResult<Lead> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public CreateLeadResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Lead value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the CreateLead mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateLeadInput, Lead, CreateLeadResult>
+                    newCreateLeadStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateLeadInput, Lead> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateLeadInput> mapInput) {
+        if (!"close".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Close connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateLeadResult::new);
+    }
+
+    /** Concrete Dex Step input for a CreateContact result. */
+    public static final class CreateContactResult extends MutationResult<Contact> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public CreateContactResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Contact value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the CreateContact mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateContactInput, Contact, CreateContactResult>
+                    newCreateContactStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateContactInput, Contact> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateContactInput> mapInput) {
+        if (!"close".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Close connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateContactResult::new);
+    }
+
+    /** Concrete Dex Step input for a CreateOpportunity result. */
+    public static final class CreateOpportunityResult extends MutationResult<Opportunity> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public CreateOpportunityResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Opportunity value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Bind the CreateOpportunity mutation to a named connection and configure its branch targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, CreateOpportunityInput, Opportunity, CreateOpportunityResult>
+                    newCreateOpportunityStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateOpportunityInput, Opportunity> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateOpportunityInput> mapInput) {
+        if (!"close".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Close connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateOpportunityResult::new);
+    }
+
+    /** Concrete Dex Step input for a CreateTask result. */
+    public static final class CreateTaskResult extends MutationResult<Task> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public CreateTaskResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Task value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the CreateTask mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateTaskInput, Task, CreateTaskResult>
+                    newCreateTaskStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateTaskInput, Task> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateTaskInput> mapInput) {
+        if (!"close".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Close connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateTaskResult::new);
+    }
+
+    /** Concrete Dex Step input for a CreateNote result. */
+    public static final class CreateNoteResult extends MutationResult<Note> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public CreateNoteResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Note value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the CreateNote mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateNoteInput, Note, CreateNoteResult>
+                    newCreateNoteStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateNoteInput, Note> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateNoteInput> mapInput) {
+        if (!"close".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Close connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateNoteResult::new);
+    }
+
+    /** Concrete Dex Step input for a LogCall result. */
+    public static final class LogCallResult extends MutationResult<CallActivity> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public LogCallResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") CallActivity value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the LogCall mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, LogCallInput, CallActivity, LogCallResult> newLogCallStep(
+                    String stepType,
+                    Class<I> inputType,
+                    StepAnnotations annotations,
+                    Mutation<LogCallInput, CallActivity> operation,
+                    ConnectionRef connection,
+                    Function<I, LogCallInput> mapInput) {
+        if (!"close".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Close connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                LogCallResult::new);
+    }
+
+    /** Concrete Dex Step input for a CreateEmail result. */
+    public static final class CreateEmailResult extends MutationResult<EmailActivity> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public CreateEmailResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") EmailActivity value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the CreateEmail mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateEmailInput, EmailActivity, CreateEmailResult>
+                    newCreateEmailStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateEmailInput, EmailActivity> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateEmailInput> mapInput) {
+        if (!"close".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Close connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateEmailResult::new);
+    }
+
+    /** Concrete Dex Step input for a SendEmailDraft result. */
+    public static final class SendEmailDraftResult extends MutationResult<EmailActivity> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public SendEmailDraftResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") EmailActivity value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the SendEmailDraft mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, SendEmailDraftInput, EmailActivity, SendEmailDraftResult>
+                    newSendEmailDraftStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<SendEmailDraftInput, EmailActivity> operation,
+                            ConnectionRef connection,
+                            Function<I, SendEmailDraftInput> mapInput) {
+        if (!"close".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Close connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                SendEmailDraftResult::new);
+    }
+
+    /** Concrete Dex Step input for a CreateSMS result. */
+    public static final class CreateSMSResult extends MutationResult<SMSActivity> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public CreateSMSResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") SMSActivity value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the CreateSMS mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateSMSInput, SMSActivity, CreateSMSResult>
+                    newCreateSMSStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateSMSInput, SMSActivity> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateSMSInput> mapInput) {
+        if (!"close".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Close connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateSMSResult::new);
+    }
+
+    /** Concrete Dex Step input for a SendSMSDraft result. */
+    public static final class SendSMSDraftResult extends MutationResult<SMSActivity> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public SendSMSDraftResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") SMSActivity value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the SendSMSDraft mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, SendSMSDraftInput, SMSActivity, SendSMSDraftResult>
+                    newSendSMSDraftStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<SendSMSDraftInput, SMSActivity> operation,
+                            ConnectionRef connection,
+                            Function<I, SendSMSDraftInput> mapInput) {
+        if (!"close".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Close connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                SendSMSDraftResult::new);
+    }
 }

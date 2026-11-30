@@ -1,4 +1,298 @@
 {
+  "createContact": {
+    "branches": [
+      {
+        "description": "Close returned the created contact.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Close conclusively rejected the creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The contact may have been created but its identity could not be confirmed.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "createContact"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createEmail": {
+    "branches": [
+      {
+        "description": "Close returned the createEmail result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Close conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The email may have been created or sent but its identity could not be confirmed.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "createEmail"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createLead": {
+    "branches": [
+      {
+        "description": "Close returned the created lead.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Close conclusively rejected the creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The lead may have been created but its identity could not be confirmed.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "createLead"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createNote": {
+    "branches": [
+      {
+        "description": "Close returned the created note.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Close conclusively rejected the creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The note may have been created but its identity could not be confirmed.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "createNote"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createOpportunity": {
+    "branches": [
+      {
+        "description": "Close returned the created opportunity.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Close conclusively rejected the creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The opportunity may have been created but its identity could not be confirmed.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "createOpportunity"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createSMS": {
+    "branches": [
+      {
+        "description": "Close returned the createSMS result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Close conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The SMS may have been created or sent but its identity could not be confirmed.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "createSMS"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createTask": {
+    "branches": [
+      {
+        "description": "Close returned the created task.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Close conclusively rejected the creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The task may have been created but its identity could not be confirmed.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "createTask"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "deleteCall": {
     "branches": [
       {
@@ -1131,6 +1425,132 @@
     },
     "stepDefaults": {
       "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "logCall": {
+    "branches": [
+      {
+        "description": "Close returned the logged call.",
+        "id": "logged",
+        "optional": false
+      },
+      {
+        "description": "Close conclusively rejected the call log.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The call may have been logged but its identity could not be confirmed.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "logCall"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "sendEmailDraft": {
+    "branches": [
+      {
+        "description": "Close accepted the email into outbox or sent it.",
+        "id": "sent",
+        "optional": false
+      },
+      {
+        "description": "Close conclusively rejected sending.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The email may have been sent but confirmation is unavailable.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "The draft ID or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "sendEmailDraft"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "sendSMSDraft": {
+    "branches": [
+      {
+        "description": "Close accepted the SMS into outbox or sent it.",
+        "id": "sent",
+        "optional": false
+      },
+      {
+        "description": "Close conclusively rejected sending.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The SMS may have been sent but confirmation is unavailable.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "The draft ID or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "close",
+      "operationId": "sendSMSDraft"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
       "executeMethodTimeout": 45000000000,
       "executeRetry": {
         "BackoffCoefficient": 2,

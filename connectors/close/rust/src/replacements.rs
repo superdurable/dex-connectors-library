@@ -119,7 +119,7 @@ pub(super) fn meeting(input: &UpdateMeetingInput) -> Option<Vec<u8>> {
     encode(fields)
 }
 
-fn text(
+pub(super) fn text(
     fields: &mut Map<String, Value>,
     key: &str,
     value: Option<&str>,
@@ -134,7 +134,7 @@ fn text(
     }
     Some(())
 }
-fn identifier(
+pub(super) fn identifier(
     fields: &mut Map<String, Value>,
     key: &str,
     value: Option<&str>,
@@ -148,7 +148,7 @@ fn identifier(
     }
     Some(())
 }
-fn valid_date(date: &str) -> bool {
+pub(super) fn valid_date(date: &str) -> bool {
     if date.is_empty() {
         return true;
     }
@@ -177,7 +177,7 @@ fn valid_date(date: &str) -> bool {
         .parse::<u32>()
         .is_ok_and(|day| (1..=maximum).contains(&day))
 }
-fn encode(fields: Map<String, Value>) -> Option<Vec<u8>> {
+pub(super) fn encode(fields: Map<String, Value>) -> Option<Vec<u8>> {
     if fields.is_empty() {
         return None;
     }

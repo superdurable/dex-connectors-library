@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.function.Function;
 
 final class RecordReplacement<I, O> extends RecordWrite<I, O> {
-    private final Function<I, ReplacementFields> fields;
+    private final Function<I, RecordFields> fields;
     private final Function<JsonNode, O> decode;
 
     RecordReplacement(
@@ -20,7 +20,7 @@ final class RecordReplacement<I, O> extends RecordWrite<I, O> {
             String prefix,
             String validationMessage,
             Function<I, String> identifier,
-            Function<I, ReplacementFields> fields,
+            Function<I, RecordFields> fields,
             Function<JsonNode, O> decode,
             O empty) {
         super(

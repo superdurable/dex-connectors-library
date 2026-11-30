@@ -29,7 +29,11 @@ impl RecordApi {
             .unwrap()
             .iter()
             .find(|s| {
-                if operation.starts_with("update") {
+                if operation.starts_with("send") {
+                    s["name"] == format!("{operation}-read-after-unknown-sent")
+                } else if operation.starts_with("create") || operation == "logCall" {
+                    s["name"] == format!("{operation}-resend-after-unknown")
+                } else if operation.starts_with("update") {
                     s["name"] == format!("{operation}-confirm-partial-update")
                 } else if operation.starts_with("delete") {
                     s["name"] == format!("{operation}-confirm-after-unknown-and-404")

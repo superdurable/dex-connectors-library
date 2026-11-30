@@ -3,6 +3,54 @@
 use dex_connectors_sdk as sdk;
 use std::time::Duration;
 
+pub struct SendEmailDraft;
+
+impl SendEmailDraft {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"sendEmailDraft"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Close accepted the email into outbox or sent it.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected sending.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The email may have been sent but confirmation is unavailable.", true),
+                sdk::BranchDefinition::new(r"defect", r"The draft ID or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct SendSMSDraft;
+
+impl SendSMSDraft {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"sendSMSDraft"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Close accepted the SMS into outbox or sent it.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected sending.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The SMS may have been sent but confirmation is unavailable.", true),
+                sdk::BranchDefinition::new(r"defect", r"The draft ID or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct ListMeetings;
 
 impl ListMeetings {
@@ -142,6 +190,30 @@ impl GetSMS {
     }
 }
 
+pub struct CreateSMS;
+
+impl CreateSMS {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"createSMS"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Close returned the createSMS result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the request.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The SMS may have been created or sent but its identity could not be confirmed.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdateSMSDraft;
 
 impl UpdateSMSDraft {
@@ -232,6 +304,30 @@ impl GetEmail {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct CreateEmail;
+
+impl CreateEmail {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"createEmail"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Close returned the createEmail result.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the request.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The email may have been created or sent but its identity could not be confirmed.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }
@@ -330,6 +426,30 @@ impl GetCall {
     }
 }
 
+pub struct LogCall;
+
+impl LogCall {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"logCall"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"logged", r"Close returned the logged call.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the call log.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The call may have been logged but its identity could not be confirmed.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdateCall;
 
 impl UpdateCall {
@@ -420,6 +540,30 @@ impl GetNote {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct CreateNote;
+
+impl CreateNote {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"createNote"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Close returned the created note.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the creation.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The note may have been created but its identity could not be confirmed.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }
@@ -518,6 +662,30 @@ impl GetTask {
     }
 }
 
+pub struct CreateTask;
+
+impl CreateTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"createTask"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Close returned the created task.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the creation.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The task may have been created but its identity could not be confirmed.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdateTask;
 
 impl UpdateTask {
@@ -612,6 +780,30 @@ impl GetOpportunity {
     }
 }
 
+pub struct CreateOpportunity;
+
+impl CreateOpportunity {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"createOpportunity"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Close returned the created opportunity.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the creation.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The opportunity may have been created but its identity could not be confirmed.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdateOpportunity;
 
 impl UpdateOpportunity {
@@ -657,6 +849,54 @@ impl DeleteOpportunity {
             },
             repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
             max_sends: 0,
+        }
+    }
+}
+
+pub struct CreateLead;
+
+impl CreateLead {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"createLead"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Close returned the created lead.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the creation.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The lead may have been created but its identity could not be confirmed.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct CreateContact;
+
+impl CreateContact {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"close", r"createContact"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Close returned the created contact.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Close conclusively rejected the creation.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The contact may have been created but its identity could not be confirmed.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }

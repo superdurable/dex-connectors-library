@@ -104,11 +104,9 @@ impl<I, O: sdk::dex_sdk::Value + Clone> Mutation for RecordWrite<I, O> {
         let body = providerhttp::read_bounded_body(&mut response, self.client.max_response_bytes);
         if status != 200 {
             if !repeated
-                && matches!(status, 400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422)
                 && body
                     .ok()
-                    .and_then(|bytes| write_fields(&bytes))
-                    .is_some_and(|fields| confirms_refusal(&fields))
+                    .is_some_and(|bytes| definite_refusal(status, &bytes))
             {
                 if status == 404 {
                     return match self.action {
@@ -192,6 +190,10 @@ impl<I, O: sdk::dex_sdk::Value + Clone> Mutation for RecordWrite<I, O> {
             },
         }
     }
+}
+pub(super) fn definite_refusal(status: u16, body: &[u8]) -> bool {
+    matches!(status, 400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422)
+        && write_fields(body).is_some_and(|fields| confirms_refusal(&fields))
 }
 type WriteFields = BTreeMap<String, Box<RawValue>>;
 fn write_fields(bytes: &[u8]) -> Option<WriteFields> {

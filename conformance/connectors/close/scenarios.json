@@ -26233,6 +26233,1105 @@
       ],
       "name": "updateMeeting-confirm-partial-update",
       "operation": "updateMeeting"
+    },
+    {
+      "attempts": 2,
+      "callId": "c0d5dedc-2354-50e0-be16-6b4173faaa07",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/lead/",
+          "requestBody": {
+            "name": "Meridian Labs"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":\"lead_meridian1\",\"name\":\"Meridian Labs\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/lead/",
+          "requestBody": {
+            "name": "Meridian Labs"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "c0d5dedc-2354-50e0-be16-6b4173faaa07",
+          "providerId": "lead_meridian1",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "lead_meridian1",
+          "name": "Meridian Labs"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c0d5dedc-2354-50e0-be16-6b4173faaa07",
+      "input": {
+        "name": "Meridian Labs"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "c0d5dedc-2354-50e0-be16-6b4173faaa07",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createLead-resend-after-unknown",
+      "operation": "createLead"
+    },
+    {
+      "attempts": 2,
+      "callId": "ffea0b6c-5733-5e9a-a8cd-8bfe1dea4b86",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/contact/",
+          "requestBody": {
+            "lead_id": "lead_meridian1",
+            "name": "Ada"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":\"cont_meridian1\",\"name\":\"Ada\",\"lead_id\":\"lead_meridian1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/contact/",
+          "requestBody": {
+            "lead_id": "lead_meridian1",
+            "name": "Ada"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "ffea0b6c-5733-5e9a-a8cd-8bfe1dea4b86",
+          "providerId": "cont_meridian1",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "cont_meridian1",
+          "leadId": "lead_meridian1",
+          "name": "Ada"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ffea0b6c-5733-5e9a-a8cd-8bfe1dea4b86",
+      "input": {
+        "leadId": "lead_meridian1",
+        "name": "Ada"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "ffea0b6c-5733-5e9a-a8cd-8bfe1dea4b86",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createContact-resend-after-unknown",
+      "operation": "createContact"
+    },
+    {
+      "attempts": 2,
+      "callId": "b04b250b-c3fe-5d1d-90a0-4b66d9543af4",
+      "exchanges": [
+        {
+          "body": "SENTINEL",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/opportunity/",
+          "requestBody": {
+            "lead_id": "lead_meridian1",
+            "value": 0
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":\"oppo_meridian1\",\"lead_id\":\"lead_meridian1\",\"value\":50000,\"status_id\":\"stat_active1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/opportunity/",
+          "requestBody": {
+            "lead_id": "lead_meridian1",
+            "value": 0
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "b04b250b-c3fe-5d1d-90a0-4b66d9543af4",
+          "providerId": "oppo_meridian1",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "oppo_meridian1",
+          "leadId": "lead_meridian1",
+          "statusId": "stat_active1",
+          "valueCents": 50000
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b04b250b-c3fe-5d1d-90a0-4b66d9543af4",
+      "input": {
+        "leadId": "lead_meridian1",
+        "valueCents": 0
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "b04b250b-c3fe-5d1d-90a0-4b66d9543af4",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createOpportunity-resend-after-unknown",
+      "operation": "createOpportunity"
+    },
+    {
+      "attempts": 2,
+      "callId": "7184a128-637f-55a9-9aaf-258395c50909",
+      "exchanges": [
+        {
+          "body": "SENTINEL",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/task/",
+          "requestBody": {
+            "_type": "lead",
+            "lead_id": "lead_meridian1",
+            "text": "Review proposal"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":\"task_meridian1\",\"lead_id\":\"lead_meridian1\",\"text\":\"Review proposal\",\"is_complete\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/task/",
+          "requestBody": {
+            "_type": "lead",
+            "lead_id": "lead_meridian1",
+            "text": "Review proposal"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "7184a128-637f-55a9-9aaf-258395c50909",
+          "providerId": "task_meridian1",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "task_meridian1",
+          "isComplete": false,
+          "leadId": "lead_meridian1",
+          "text": "Review proposal"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7184a128-637f-55a9-9aaf-258395c50909",
+      "input": {
+        "leadId": "lead_meridian1",
+        "text": "Review proposal"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "7184a128-637f-55a9-9aaf-258395c50909",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createTask-resend-after-unknown",
+      "operation": "createTask"
+    },
+    {
+      "attempts": 2,
+      "callId": "4dd73add-19aa-5a9a-a192-5613749e8e99",
+      "exchanges": [
+        {
+          "body": "SENTINEL",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/note/",
+          "requestBody": {
+            "lead_id": "lead_meridian1",
+            "note": "Proposal reviewed"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":\"acti_meridian1\",\"lead_id\":\"lead_meridian1\",\"note\":\"Proposal reviewed\",\"title\":\"Follow-up\",\"pinned\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/note/",
+          "requestBody": {
+            "lead_id": "lead_meridian1",
+            "note": "Proposal reviewed"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "4dd73add-19aa-5a9a-a192-5613749e8e99",
+          "providerId": "acti_meridian1",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "acti_meridian1",
+          "leadId": "lead_meridian1",
+          "note": "Proposal reviewed",
+          "pinned": true,
+          "title": "Follow-up"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4dd73add-19aa-5a9a-a192-5613749e8e99",
+      "input": {
+        "leadId": "lead_meridian1",
+        "note": "Proposal reviewed",
+        "pinned": false
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "4dd73add-19aa-5a9a-a192-5613749e8e99",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createNote-resend-after-unknown",
+      "operation": "createNote"
+    },
+    {
+      "attempts": 2,
+      "callId": "0189d827-a990-503e-b565-a086d65f340d",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/call/",
+          "requestBody": {
+            "direction": "outbound",
+            "duration": 0,
+            "lead_id": "lead_meridian1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":\"acti_call_meridian1\",\"lead_id\":\"lead_meridian1\",\"direction\":\"outbound\",\"status\":\"completed\",\"duration\":120,\"note\":\"Follow-up\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/call/",
+          "requestBody": {
+            "direction": "outbound",
+            "duration": 0,
+            "lead_id": "lead_meridian1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "logged",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "0189d827-a990-503e-b565-a086d65f340d",
+          "providerId": "acti_call_meridian1",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "direction": "outbound",
+          "durationSeconds": 120,
+          "id": "acti_call_meridian1",
+          "leadId": "lead_meridian1",
+          "note": "Follow-up",
+          "status": "completed"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0189d827-a990-503e-b565-a086d65f340d",
+      "input": {
+        "direction": "outbound",
+        "durationSeconds": 0,
+        "leadId": "lead_meridian1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "0189d827-a990-503e-b565-a086d65f340d",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "logCall-resend-after-unknown",
+      "operation": "logCall"
+    },
+    {
+      "attempts": 2,
+      "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/email/",
+          "requestBody": {
+            "body_text": "Hello",
+            "lead_id": "lead_meridian1",
+            "status": "draft",
+            "subject": "Follow-up",
+            "to": [
+              "bob@example.com"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":\"acti_email_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"subject\":\"Follow-up\",\"body_text\":\"Hello\",\"sender\":\"ada@example.com\",\"to\":[\"bob@example.com\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/email/",
+          "requestBody": {
+            "body_text": "Hello",
+            "lead_id": "lead_meridian1",
+            "status": "draft",
+            "subject": "Follow-up",
+            "to": [
+              "bob@example.com"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+          "providerId": "acti_email_meridian1",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "bodyText": "Hello",
+          "id": "acti_email_meridian1",
+          "leadId": "lead_meridian1",
+          "sender": "ada@example.com",
+          "status": "draft",
+          "subject": "Follow-up",
+          "to": [
+            "bob@example.com"
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "input": {
+        "bodyText": "Hello",
+        "leadId": "lead_meridian1",
+        "status": "draft",
+        "subject": "Follow-up",
+        "to": [
+          "bob@example.com"
+        ]
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createEmail-resend-after-unknown",
+      "operation": "createEmail"
+    },
+    {
+      "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"acti_email_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"subject\":\"Follow-up\",\"body_text\":\"Hello\",\"sender\":\"ada@example.com\",\"to\":[\"bob@example.com\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/email/",
+          "requestBody": {
+            "body_text": "Hello",
+            "lead_id": "lead_meridian1",
+            "sender": "ada@example.com",
+            "status": "draft",
+            "subject": "Follow-up",
+            "to": [
+              "a@[::1]"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+          "providerId": "acti_email_meridian1",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "bodyText": "Hello",
+          "id": "acti_email_meridian1",
+          "leadId": "lead_meridian1",
+          "sender": "ada@example.com",
+          "status": "draft",
+          "subject": "Follow-up",
+          "to": [
+            "bob@example.com"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "input": {
+        "bodyText": "Hello",
+        "leadId": "lead_meridian1",
+        "sender": "ada@example.com",
+        "status": "draft",
+        "subject": "Follow-up",
+        "to": [
+          "a@[::1]"
+        ]
+      },
+      "name": "createEmail-ipv6-literal",
+      "operation": "createEmail"
+    },
+    {
+      "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"acti_email_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"subject\":\"Follow-up\",\"body_text\":\"Hello\",\"sender\":\"ada@example.com\",\"to\":[\"bob@example.com\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/email/",
+          "requestBody": {
+            "body_text": "Hello",
+            "lead_id": "lead_meridian1",
+            "sender": "ada@example.com",
+            "status": "draft",
+            "subject": "Follow-up",
+            "to": [
+              "a@[127.0.0.1]"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+          "providerId": "acti_email_meridian1",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "bodyText": "Hello",
+          "id": "acti_email_meridian1",
+          "leadId": "lead_meridian1",
+          "sender": "ada@example.com",
+          "status": "draft",
+          "subject": "Follow-up",
+          "to": [
+            "bob@example.com"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "input": {
+        "bodyText": "Hello",
+        "leadId": "lead_meridian1",
+        "sender": "ada@example.com",
+        "status": "draft",
+        "subject": "Follow-up",
+        "to": [
+          "a@[127.0.0.1]"
+        ]
+      },
+      "name": "createEmail-dotted-ipv4",
+      "operation": "createEmail"
+    },
+    {
+      "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"acti_email_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"subject\":\"Follow-up\",\"body_text\":\"Hello\",\"sender\":\"ada@example.com\",\"to\":[\"bob@example.com\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/email/",
+          "requestBody": {
+            "body_text": "Hello",
+            "lead_id": "lead_meridian1",
+            "sender": "ada@example.com",
+            "status": "draft",
+            "subject": "Follow-up",
+            "to": [
+              "用戶@例子.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+          "providerId": "acti_email_meridian1",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "bodyText": "Hello",
+          "id": "acti_email_meridian1",
+          "leadId": "lead_meridian1",
+          "sender": "ada@example.com",
+          "status": "draft",
+          "subject": "Follow-up",
+          "to": [
+            "bob@example.com"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "input": {
+        "bodyText": "Hello",
+        "leadId": "lead_meridian1",
+        "sender": "ada@example.com",
+        "status": "draft",
+        "subject": "Follow-up",
+        "to": [
+          "用戶@例子.test"
+        ]
+      },
+      "name": "createEmail-unicode-recipient",
+      "operation": "createEmail"
+    },
+    {
+      "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "bodyText": "",
+          "id": "",
+          "leadId": "",
+          "sender": "",
+          "status": "",
+          "subject": "",
+          "to": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "input": {
+        "bodyText": "Hello",
+        "leadId": "lead_meridian1",
+        "sender": "ada@example.com",
+        "status": "draft",
+        "subject": "Follow-up",
+        "to": [
+          "Example \u003ca@host\u003e"
+        ]
+      },
+      "name": "createEmail-address-display-name",
+      "operation": "createEmail"
+    },
+    {
+      "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "bodyText": "",
+          "id": "",
+          "leadId": "",
+          "sender": "",
+          "status": "",
+          "subject": "",
+          "to": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "input": {
+        "bodyText": "Hello",
+        "leadId": "lead_meridian1",
+        "sender": "ada@example.com",
+        "status": "draft",
+        "subject": "Follow-up",
+        "to": [
+          "a@[127.0.0.01]"
+        ]
+      },
+      "name": "createEmail-invalid-literal",
+      "operation": "createEmail"
+    },
+    {
+      "callId": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "bodyText": "",
+          "id": "",
+          "leadId": "",
+          "sender": "",
+          "status": "",
+          "subject": "",
+          "to": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7ced5415-db9a-586f-aa00-4ebac8c35782",
+      "input": {
+        "bodyText": "Hello",
+        "leadId": "lead_meridian1",
+        "sender": "ada@example.com",
+        "status": "draft",
+        "subject": "Follow-up",
+        "to": [
+          "a@host..com"
+        ]
+      },
+      "name": "createEmail-empty-domain-atom",
+      "operation": "createEmail"
+    },
+    {
+      "attempts": 2,
+      "callId": "c1f50585-3870-55f9-8976-1ac555c246c6",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/sms/",
+          "requestBody": {
+            "lead_id": "lead_meridian1",
+            "local_phone": "+16505551234",
+            "remote_phone": "+18185550123",
+            "status": "draft",
+            "text": "Hello"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":\"acti_sms_meridian1\",\"lead_id\":\"lead_meridian1\",\"status\":\"draft\",\"text\":\"Hello\",\"local_phone\":\"+16505551234\",\"remote_phone\":\"+18185550123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/activity/sms/",
+          "requestBody": {
+            "lead_id": "lead_meridian1",
+            "local_phone": "+16505551234",
+            "remote_phone": "+18185550123",
+            "status": "draft",
+            "text": "Hello"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1zZWNyZXQta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "c1f50585-3870-55f9-8976-1ac555c246c6",
+          "providerId": "acti_sms_meridian1",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "acti_sms_meridian1",
+          "leadId": "lead_meridian1",
+          "localPhone": "+16505551234",
+          "remotePhone": "+18185550123",
+          "status": "draft",
+          "text": "Hello"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c1f50585-3870-55f9-8976-1ac555c246c6",
+      "input": {
+        "leadId": "lead_meridian1",
+        "localPhone": "+16505551234",
+        "remotePhone": "+18185550123",
+        "status": "draft",
+        "text": "Hello"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "c1f50585-3870-55f9-8976-1ac555c246c6",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createSMS-resend-after-unknown",
+      "operation": "createSMS"
     }
   ],
   "schemaVersion": 1

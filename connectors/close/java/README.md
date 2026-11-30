@@ -1,6 +1,6 @@
 # Close Java connector
 
-The client reads, updates and deletes leads, contacts, opportunities, tasks and activities from Close. Configure the secret API key on the [named Close connection](../README.md#connection). Each Step resolves the current key at execution time.
+The client reads, creates, updates and deletes leads, contacts, opportunities, tasks and activities from Close. Configure the secret API key on the [named Close connection](../README.md#connection). Each Step resolves the current key at execution time.
 
 | Resource | List example | Detail example | Update example | Delete example | Maximum page size |
 | --- | --- | --- | --- | --- | ---: |
@@ -13,6 +13,19 @@ The client reads, updates and deletes leads, contacts, opportunities, tasks and 
 | Email | [`listEmails`](examples/io/superdurable/dexconnectors/close/ListEmailsFlow.java) | [`getEmail`](examples/io/superdurable/dexconnectors/close/GetEmailFlow.java) | [`updateEmailDraft`](examples/io/superdurable/dexconnectors/close/UpdateEmailDraftFlow.java) | [`deleteEmail`](examples/io/superdurable/dexconnectors/close/DeleteEmailFlow.java) | 100 |
 | SMS | [`listSMS`](examples/io/superdurable/dexconnectors/close/ListSMSFlow.java) | [`getSMS`](examples/io/superdurable/dexconnectors/close/GetSMSFlow.java) | [`updateSMSDraft`](examples/io/superdurable/dexconnectors/close/UpdateSMSDraftFlow.java) | [`deleteSMS`](examples/io/superdurable/dexconnectors/close/DeleteSMSFlow.java) | 100 |
 | Meeting | [`listMeetings`](examples/io/superdurable/dexconnectors/close/ListMeetingsFlow.java) | [`getMeeting`](examples/io/superdurable/dexconnectors/close/GetMeetingFlow.java) | [`updateMeeting`](examples/io/superdurable/dexconnectors/close/UpdateMeetingFlow.java) | [`deleteMeeting`](examples/io/superdurable/dexconnectors/close/DeleteMeetingFlow.java) | 100 |
+
+| Resource | Creation or logging example | Draft submission example |
+| --- | --- | --- |
+| Lead | [`createLead`](examples/io/superdurable/dexconnectors/close/CreateLeadFlow.java) | — |
+| Contact | [`createContact`](examples/io/superdurable/dexconnectors/close/CreateContactFlow.java) | — |
+| Opportunity | [`createOpportunity`](examples/io/superdurable/dexconnectors/close/CreateOpportunityFlow.java) | — |
+| Task | [`createTask`](examples/io/superdurable/dexconnectors/close/CreateTaskFlow.java) | — |
+| Note | [`createNote`](examples/io/superdurable/dexconnectors/close/CreateNoteFlow.java) | — |
+| Call | [`logCall`](examples/io/superdurable/dexconnectors/close/LogCallFlow.java) | — |
+| Email | [`createEmail`](examples/io/superdurable/dexconnectors/close/CreateEmailFlow.java) | [`sendEmailDraft`](examples/io/superdurable/dexconnectors/close/SendEmailDraftFlow.java) |
+| SMS | [`createSMS`](examples/io/superdurable/dexconnectors/close/CreateSMSFlow.java) | [`sendSMSDraft`](examples/io/superdurable/dexconnectors/close/SendSMSDraftFlow.java) |
+
+Create operations return the confirmed record on `created`. Logging a call returns `logged`. The Step checkpoints a returned provider ID and reads it back on retry. A draft submission reads the activity after an unknown outcome and selects `sent` when Close reports `outbox` or `sent`. Close does not deduplicate these requests. The default budget permits three possible writes. If the budget is exhausted without confirmation, the `uncertain` branch lets the application reconcile the result.
 
 List leads with an empty object. For a related list, provide `leadId`. All lists accept a nonnegative `skip` and `limit`. A zero or omitted limit requests 100 records. The result preserves provider order and reports `hasMore`. Pass the ID of a returned record to its detail query. A missing detail selects the optional `notFound` branch.
 
@@ -35,4 +48,4 @@ For example, start `JavaCloseListContacts` in Dex Web with a unique Flow ID and 
 dexcli visualize examples/io/superdurable/dexconnectors/close/ListContactsFlow.java --language java --schema-version 2.0 --lint app --json --open=false --out /tmp/close-java-contacts
 ```
 
-The graph analyzer reports an unresolved SDK connector Step. It also reports an unreachable completion Step for some Flows. For updates, Dex Web can also report an unresolved form schema for the imported input model. Use the JSON input editor and the field names on the linked input class. The integration tests run all 36 example Flows on Dex using a local Close HTTP fixture. They check each request and typed result. The update and deletion Flows receive 503, 404, and 200 in sequence and finish on the third request. Live authorization and CRM data have not been verified.
+The graph analyzer reports an unresolved SDK connector Step. It also reports an unreachable completion Step for some Flows. For mutations that import their input model, Dex Web can also report an unresolved form schema for the imported input model. Use the JSON input editor and the field names on the linked input class. The integration tests run all 46 example Flows on Dex using a local Close HTTP fixture. They check each request and typed result. The update and deletion Flows receive 503, 404, and 200 in sequence and finish on the third request. The creation examples retry a 500 response. Both send examples recover from a 500 by reading back the activity. Live authorization and CRM data have not been verified.

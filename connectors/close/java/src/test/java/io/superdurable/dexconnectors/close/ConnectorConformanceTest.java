@@ -141,6 +141,96 @@ class ConnectorConformanceTest extends QueryScenarios {
                         attempted,
                         sent);
                 return true;
+            case "createLead":
+                MutationScenarios.replay(
+                        client.createLead(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, CreateLeadInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createContact":
+                MutationScenarios.replay(
+                        client.createContact(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, CreateContactInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createOpportunity":
+                MutationScenarios.replay(
+                        client.createOpportunity(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, CreateOpportunityInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createTask":
+                MutationScenarios.replay(
+                        client.createTask(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, CreateTaskInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createNote":
+                MutationScenarios.replay(
+                        client.createNote(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, CreateNoteInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "logCall":
+                MutationScenarios.replay(
+                        client.logCall(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, LogCallInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createEmail":
+                MutationScenarios.replay(
+                        client.createEmail(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, CreateEmailInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "sendEmailDraft":
+                MutationScenarios.replay(
+                        client.sendEmailDraft(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, SendEmailDraftInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createSMS":
+                MutationScenarios.replay(
+                        client.createSMS(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, CreateSMSInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "sendSMSDraft":
+                MutationScenarios.replay(
+                        client.sendSMSDraft(),
+                        call,
+                        CloseClient.JSON.treeToValue(input, SendSMSDraftInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
             case "deleteLead":
                 MutationScenarios.replay(
                         client.deleteLead(),

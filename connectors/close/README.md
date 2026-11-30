@@ -24,46 +24,46 @@ The [Java package](java/README.md) and [Rust crate](rust/README.md) implement al
 | --- | --- |
 | `listLeads` (Go, Python, TypeScript, Java, Rust) | [Close listLeads](https://developer.close.com/api/resources/leads/list) |
 | `getLead` (Go, Python, TypeScript, Java, Rust) | [Close getLead](https://developer.close.com/api/resources/leads/get) |
-| `createLead` (Go, Python, TypeScript) | [Close create lead](https://developer.close.com/api/resources/leads/create) |
+| `createLead` (Go, Python, TypeScript, Java, Rust) | [Close create lead](https://developer.close.com/api/resources/leads/create) |
 | `updateLead` (Go, Python, TypeScript, Java, Rust) | [Close update lead](https://developer.close.com/api/resources/leads/update) |
 | `deleteLead` (Go, Python, TypeScript, Java, Rust) | [Close delete lead](https://developer.close.com/api/resources/leads/delete) |
 | `listContacts` (Go, Python, TypeScript, Java, Rust) | [Close list contacts](https://developer.close.com/api/resources/contacts/list) |
 | `getContact` (Go, Python, TypeScript, Java, Rust) | [Close get contact](https://developer.close.com/api/resources/contacts/get) |
-| `createContact` (Go, Python, TypeScript) | [Close create contact](https://developer.close.com/api/resources/contacts/create) |
+| `createContact` (Go, Python, TypeScript, Java, Rust) | [Close create contact](https://developer.close.com/api/resources/contacts/create) |
 | `updateContact` (Go, Python, TypeScript, Java, Rust) | [Close update contact](https://developer.close.com/api/resources/contacts/update) |
 | `deleteContact` (Go, Python, TypeScript, Java, Rust) | [Close delete contact](https://developer.close.com/api/resources/contacts/delete) |
 | `listOpportunities` (Go, Python, TypeScript, Java, Rust) | [Close list opportunities](https://developer.close.com/api/resources/opportunities/list) |
 | `getOpportunity` (Go, Python, TypeScript, Java, Rust) | [Close get opportunity](https://developer.close.com/api/resources/opportunities/get) |
-| `createOpportunity` (Go, Python, TypeScript) | [Close create opportunity](https://developer.close.com/api/resources/opportunities/create) |
+| `createOpportunity` (Go, Python, TypeScript, Java, Rust) | [Close create opportunity](https://developer.close.com/api/resources/opportunities/create) |
 | `updateOpportunity` (Go, Python, TypeScript, Java, Rust) | [Close update opportunity](https://developer.close.com/api/resources/opportunities/update) |
 | `deleteOpportunity` (Go, Python, TypeScript, Java, Rust) | [Close delete opportunity](https://developer.close.com/api/resources/opportunities/delete) |
 | `listTasks` (Go, Python, TypeScript, Java, Rust) | [Close list tasks](https://developer.close.com/api/resources/tasks/list) |
 | `getTask` (Go, Python, TypeScript, Java, Rust) | [Close get task](https://developer.close.com/api/resources/tasks/get) |
-| `createTask` (Go, Python, TypeScript) | [Close create task](https://developer.close.com/api/resources/tasks/create) |
+| `createTask` (Go, Python, TypeScript, Java, Rust) | [Close create task](https://developer.close.com/api/resources/tasks/create) |
 | `updateTask` (Go, Python, TypeScript, Java, Rust) | [Close update task](https://developer.close.com/api/resources/tasks/update) |
 | `deleteTask` (Go, Python, TypeScript, Java, Rust) | [Close delete task](https://developer.close.com/api/resources/tasks/delete) |
 | `listNotes` (Go, Python, TypeScript, Java, Rust) | [Close list notes](https://developer.close.com/api/resources/activities/notes/list) |
 | `getNote` (Go, Python, TypeScript, Java, Rust) | [Close get note](https://developer.close.com/api/resources/activities/notes/get) |
-| `createNote` (Go, Python, TypeScript) | [Close create note](https://developer.close.com/api/resources/activities/notes/create) |
+| `createNote` (Go, Python, TypeScript, Java, Rust) | [Close create note](https://developer.close.com/api/resources/activities/notes/create) |
 | `updateNote` (Go, Python, TypeScript, Java, Rust) | [Close update note](https://developer.close.com/api/resources/activities/notes/update) |
 | `deleteNote` (Go, Python, TypeScript, Java, Rust) | [Close delete note](https://developer.close.com/api/resources/activities/notes/delete) |
 | `listCalls` (Go, Python, TypeScript, Java, Rust) | [Close list calls](https://developer.close.com/api/resources/activities/calls/list) |
 | `getCall` (Go, Python, TypeScript, Java, Rust) | [Close get call](https://developer.close.com/api/resources/activities/calls/get) |
-| `logCall` (Go, Python, TypeScript) | [Close log external call](https://developer.close.com/api/resources/activities/calls/create) |
+| `logCall` (Go, Python, TypeScript, Java, Rust) | [Close log external call](https://developer.close.com/api/resources/activities/calls/create) |
 | `updateCall` (Go, Python, TypeScript, Java, Rust) | [Close update call](https://developer.close.com/api/resources/activities/calls/update) |
 | `deleteCall` (Go, Python, TypeScript, Java, Rust) | [Close delete call](https://developer.close.com/api/resources/activities/calls/delete) |
 | `listEmails` (Go, Python, TypeScript, Java, Rust) | [Close list emails](https://developer.close.com/api/resources/activities/emails/list) |
 | `getEmail` (Go, Python, TypeScript, Java, Rust) | [Close get email](https://developer.close.com/api/resources/activities/emails/get) |
-| `createEmail` (Go, Python, TypeScript) | [Close create or send email](https://developer.close.com/api/resources/activities/emails/create) |
+| `createEmail` (Go, Python, TypeScript, Java, Rust) | [Close create or send email](https://developer.close.com/api/resources/activities/emails/create) |
 | `updateEmailDraft` (Go, Python, TypeScript, Java, Rust) | [Close update draft email](https://developer.close.com/api/resources/activities/emails/update) |
 | `deleteEmail` (Go, Python, TypeScript, Java, Rust) | [Close delete email](https://developer.close.com/api/resources/activities/emails/delete) |
-| `sendEmailDraft` (Go, Python, TypeScript) | [Close update draft email to outbox](https://developer.close.com/api/resources/activities/emails/update) |
+| `sendEmailDraft` (Go, Python, TypeScript, Java, Rust) | [Close update draft email to outbox](https://developer.close.com/api/resources/activities/emails/update) |
 | `listSMS` (Go, Python, TypeScript, Java, Rust) | [Close list SMS](https://developer.close.com/api/resources/activities/sms/list) |
 | `getSMS` (Go, Python, TypeScript, Java, Rust) | [Close get SMS](https://developer.close.com/api/resources/activities/sms/get) |
-| `createSMS` (Go, Python, TypeScript) | [Close create or send SMS](https://developer.close.com/api/resources/activities/sms/create) |
+| `createSMS` (Go, Python, TypeScript, Java, Rust) | [Close create or send SMS](https://developer.close.com/api/resources/activities/sms/create) |
 | `updateSMSDraft` (Go, Python, TypeScript, Java, Rust) | [Close update draft SMS](https://developer.close.com/api/resources/activities/sms/update) |
 | `deleteSMS` (Go, Python, TypeScript, Java, Rust) | [Close delete SMS](https://developer.close.com/api/resources/activities/sms/delete) |
-| `sendSMSDraft` (Go, Python, TypeScript) | [Close update draft SMS to outbox](https://developer.close.com/api/resources/activities/sms/update) |
+| `sendSMSDraft` (Go, Python, TypeScript, Java, Rust) | [Close update draft SMS to outbox](https://developer.close.com/api/resources/activities/sms/update) |
 | `listMeetings` (Go, Python, TypeScript, Java, Rust) | [Close list meetings](https://developer.close.com/api/resources/activities/meetings/list) |
 | `getMeeting` (Go, Python, TypeScript, Java, Rust) | [Close get meeting](https://developer.close.com/api/resources/activities/meetings/get) |
 | `updateMeeting` (Go, Python, TypeScript, Java, Rust) | [Close update meeting](https://developer.close.com/api/resources/activities/meetings/update) |
@@ -83,7 +83,9 @@ The generated `closemock` package includes one default Meridian answer per opera
 
 The runnable [example](go/examples/close-lookup/README.md) registers a Worker and two Flows using the static `close` connection. The lookup Flow reads leads, creates a sample contact on the selected lead, and lists its contacts, opportunities, tasks, notes, calls, emails, SMS, and meetings. The send Flow moves a chosen email and SMS draft to outbox. CI runs their mock-backed real-Dex integration tests; local unit tests verify deterministic mapping.
 
-The [TypeScript Worker](typescript/examples/close-lookup/README.md) registers lookup, deletion, update, creation and draft-submission Flows. TypeScript supports 38 of the connector’s 46 operations. Its [package guide](typescript/README.md) lists the available record types and describes read-back for bounded writes.
+The [Java](java/README.md) and [Rust](rust/README.md) packages each include a runnable Flow for all 46 operations.
+
+The [TypeScript Worker](typescript/examples/close-lookup/README.md) registers lookup, deletion, update, creation and draft-submission Flows. TypeScript supports all 46 operations. Its [package guide](typescript/README.md) lists the available record types and describes read-back for bounded writes.
 
 ## Live verification
 
