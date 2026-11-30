@@ -4,6 +4,7 @@
 package zego
 
 import (
+	"errors"
 	"net/http"
 	"testing"
 
@@ -18,11 +19,21 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	t.Helper()
 	credentials := Credentials{AppID: "12345", ServerSecret: sdkgo.NewSecretString("test-secret")}
 
+	readNonce := newConformanceSyntheticRandomReader(scenario.RandomSeed).Read
+	switch scenario.Name {
+	case "getRoomUserCount-missing-secret":
+		credentials.ServerSecret = sdkgo.NewSecretString("")
+	case "getRoomUserCount-invalid-app-id":
+		credentials.AppID = "012345"
+	case "getRoomUserCount-nonce-failure":
+		readNonce = func([]byte) (int, error) { return 0, errors.New("synthetic entropy failure") }
+	}
+
 	configuration := Config{}
 	if scenario.Name == "getRoomUserCount-oversized" {
 		configuration.MaxResponseBytes = 16
 	}
-	client, err := New(configuration, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport), nonceSourceOption{read: newConformanceSyntheticRandomReader(scenario.RandomSeed).Read}, clockOption{now: conformanceFixedClock(t, scenario)})
+	client, err := New(configuration, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport), nonceSourceOption{read: readNonce}, clockOption{now: conformanceFixedClock(t, scenario)})
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getRoomUserCount": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetRoomUserCount(), testConnection),

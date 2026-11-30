@@ -23,17 +23,25 @@ def make_client(http_client: object, recorder: object) -> connector.Client:
     """Use the Go recording's fixed clock and nonce for exact MD5 replay."""
     scenario = recorder.scenario  # type: ignore[attr-defined]
     random_source = conformance.SyntheticRandomSource(scenario["randomSeed"])
+
+    def nonce_bytes(size: int) -> bytes:
+        if scenario["name"].endswith("-nonce-failure"):
+            raise OSError("synthetic entropy failure")
+        return bytes(random_source.read(size))
+
+    app_id = "012345" if scenario["name"].endswith("-invalid-app-id") else "12345"
+    secret = "" if scenario["name"].endswith("-missing-secret") else "test-secret"
     return connector.Client(
         connector.Config(
             max_response_bytes=16 if scenario["name"] == "getRoomUserCount-oversized" else 1048576
         ),
         conformance.static_credentials(
             CONNECTION,
-            connector.Credentials("12345", sdk.SecretString("test-secret")),
+            connector.Credentials(app_id, sdk.SecretString(secret)),
         ),
         http_client,  # type: ignore[arg-type]
         clock=lambda: datetime.fromisoformat(scenario["fixedClock"].replace("Z", "+00:00")),
-        nonce_source=random_source.read,
+        nonce_source=nonce_bytes,
     )
 
 

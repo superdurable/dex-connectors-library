@@ -10,12 +10,15 @@ metadata:
 spec:
   provider: zego
   languages:
+    java: {version: v0.1.0, operations: [getRoomUserCount], triggers: []}
+    rust: {version: v0.1.0, operations: [getRoomUserCount], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.2.0
+      exactIntegerModels: [GetRoomUserCountOutput]
       package: "@superdurable/connector-zego"
       operations: [getRoomUserCount]
       triggers: []
-    python: {version: v0.1.0, operations: [getRoomUserCount], triggers: []}
+    python: {version: v0.1.1, operations: [getRoomUserCount], triggers: []}
   codegen:
     go:
       package: zego

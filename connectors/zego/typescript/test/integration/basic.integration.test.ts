@@ -11,19 +11,17 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { ZEGOClient } from '../../src/client.js';
-import { newConnection } from '../../src/index.js';
+import { exactIntegerJSONCodec, newConnection } from '../../src/index.js';
 import { ConnectionName, ZEGOInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries one 503 and persists the provider result through real Dex', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
   let requests = 0;
-  const bodies = [{ Code: 0, Count: 2 }];
   const server = createServer((request, response) => {
     requests++;
     if (requests === 1) { response.writeHead(503).end(); return; }
-    const selected = bodies[0];
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(selected));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"Code":0,"Count":9223372036854775807}');
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -50,7 +48,7 @@ it('retries one 503 and persists the provider result through real Dex', async ()
     await client.startFlow(flow, flowId, { roomId: 'room-1' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ count: 2 });
+    expect(JSON.stringify(result.singleOutput(exactIntegerJSONCodec()))).toBe('{"count":9223372036854775807}');
     expect(requests).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();
