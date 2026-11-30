@@ -3578,6 +3578,393 @@
       },
       "name": "updateRecords-duplicate-confirmation",
       "operation": "updateRecords"
+    },
+    {
+      "callId": "aeff8a4d-5caa-5cf5-bf62-d8fc38044c10",
+      "exchanges": [
+        {
+          "body": "{\"records\":[{\"id\":\"recPolicyStandard\",\"createdTime\":\"2026-09-01T09:00:00Z\",\"fields\":{\"Approval Limit USD\":250,\"Policy Key\":\"refund-standard\",\"Year\":2026}},{\"id\":\"recReviewCreated1\",\"createdTime\":\"2026-09-01T09:00:00Z\",\"fields\":{\"Approval Limit USD\":250,\"Policy Key\":\"refund-standard\",\"Year\":2027,\"Notes\":null}}],\"createdRecords\":[\"recPolicyStandard\"],\"updatedRecords\":[\"recReviewCreated1\"],\"details\":{\"message\":\"partialSuccess\",\"reasons\":[\"attachmentsFailedUploading\",\"unrecognized\",\"attachmentsFailedUploading\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/v0/appRefundBase0001/tblPolicies000001",
+          "requestBody": {
+            "performUpsert": {
+              "fieldsToMergeOn": [
+                "Policy Key",
+                "Year"
+              ]
+            },
+            "records": [
+              {
+                "fields": {
+                  "Approval Limit USD": 250,
+                  "Policy Key": "refund-standard",
+                  "Year": 2026
+                }
+              },
+              {
+                "fields": {
+                  "Approval Limit USD": 250,
+                  "Notes": null,
+                  "Policy Key": "refund-standard",
+                  "Year": 2027
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "upserted",
+        "failureKind": "",
+        "output": {
+          "createdRecordIds": [
+            "recPolicyStandard"
+          ],
+          "partialSuccessReasons": [
+            "attachmentsFailedUploading"
+          ],
+          "records": [
+            {
+              "createdTime": "2026-09-01T09:00:00Z",
+              "fields": {
+                "Approval Limit USD": 250,
+                "Policy Key": "refund-standard",
+                "Year": 2026
+              },
+              "id": "recPolicyStandard"
+            },
+            {
+              "createdTime": "2026-09-01T09:00:00Z",
+              "fields": {
+                "Approval Limit USD": 250,
+                "Notes": null,
+                "Policy Key": "refund-standard",
+                "Year": 2027
+              },
+              "id": "recReviewCreated1"
+            }
+          ],
+          "updatedRecordIds": [
+            "recReviewCreated1"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aeff8a4d-5caa-5cf5-bf62-d8fc38044c10",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fieldsToMergeOn": [
+          "Policy Key",
+          "Year"
+        ],
+        "records": [
+          {
+            "fields": {
+              "Approval Limit USD": 250,
+              "Policy Key": "refund-standard",
+              "Year": 2026
+            }
+          },
+          {
+            "fields": {
+              "Approval Limit USD": 250,
+              "Notes": null,
+              "Policy Key": "refund-standard",
+              "Year": 2027
+            }
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": false
+      },
+      "name": "upsertRecords-mixed-composite-keys",
+      "operation": "upsertRecords"
+    },
+    {
+      "callId": "aeff8a4d-5caa-5cf5-bf62-d8fc38044c10",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "createdRecordIds": [],
+          "records": [],
+          "updatedRecordIds": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aeff8a4d-5caa-5cf5-bf62-d8fc38044c10",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fieldsToMergeOn": [
+          "Policy Key",
+          "Year"
+        ],
+        "records": [
+          {
+            "fields": {
+              "Approval Limit USD": 250,
+              "Policy Key": "refund-standard",
+              "Year": 2026
+            }
+          },
+          {
+            "fields": {
+              "Approval Limit USD": 250,
+              "Notes": null,
+              "Policy Key": "refund-standard",
+              "Year": 2026
+            }
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": false
+      },
+      "name": "upsertRecords-duplicate-composite-key",
+      "operation": "upsertRecords"
+    },
+    {
+      "callId": "aeff8a4d-5caa-5cf5-bf62-d8fc38044c10",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "createdRecordIds": [],
+          "records": [],
+          "updatedRecordIds": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aeff8a4d-5caa-5cf5-bf62-d8fc38044c10",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fieldsToMergeOn": [
+          "Policy Key",
+          "Year"
+        ],
+        "records": [
+          {
+            "fields": {
+              "Approval Limit USD": 250,
+              "Policy Key": "refund-standard",
+              "Year": 2026
+            }
+          },
+          {
+            "fields": {
+              "Approval Limit USD": 250,
+              "Notes": null,
+              "Policy Key": "refund-standard",
+              "Year": null
+            }
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": false
+      },
+      "name": "upsertRecords-null-merge-field",
+      "operation": "upsertRecords"
+    },
+    {
+      "callId": "aeff8a4d-5caa-5cf5-bf62-d8fc38044c10",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"NOT_FOUND\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/v0/appRefundBase0001/tblPolicies000001",
+          "requestBody": {
+            "performUpsert": {
+              "fieldsToMergeOn": [
+                "Policy Key",
+                "Year"
+              ]
+            },
+            "records": [
+              {
+                "fields": {
+                  "Approval Limit USD": 250,
+                  "Policy Key": "refund-standard",
+                  "Year": 2026
+                }
+              },
+              {
+                "fields": {
+                  "Approval Limit USD": 250,
+                  "Notes": null,
+                  "Policy Key": "refund-standard",
+                  "Year": 2027
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "createdRecordIds": [],
+          "records": [],
+          "updatedRecordIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aeff8a4d-5caa-5cf5-bf62-d8fc38044c10",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fieldsToMergeOn": [
+          "Policy Key",
+          "Year"
+        ],
+        "records": [
+          {
+            "fields": {
+              "Approval Limit USD": 250,
+              "Policy Key": "refund-standard",
+              "Year": 2026
+            }
+          },
+          {
+            "fields": {
+              "Approval Limit USD": 250,
+              "Notes": null,
+              "Policy Key": "refund-standard",
+              "Year": 2027
+            }
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": false
+      },
+      "name": "upsertRecords-missing-table",
+      "operation": "upsertRecords"
+    },
+    {
+      "callId": "aeff8a4d-5caa-5cf5-bf62-d8fc38044c10",
+      "exchanges": [
+        {
+          "body": "{\"records\":[{\"id\":\"recPolicyStandard\",\"createdTime\":\"2026-09-01T09:00:00Z\",\"fields\":{\"Approval Limit USD\":250,\"Policy Key\":\"refund-standard\",\"Year\":2026}},{\"id\":\"recReviewCreated1\",\"createdTime\":\"2026-09-01T09:00:00Z\",\"fields\":{\"Approval Limit USD\":250,\"Policy Key\":\"refund-standard\",\"Year\":2027,\"Notes\":null}}],\"createdRecords\":[\"recPolicyStandard\"],\"updatedRecords\":[\"recReviewCreated1\",\"recPolicyStandard\"],\"details\":{\"message\":\"partialSuccess\",\"reasons\":[\"attachmentsFailedUploading\",\"unrecognized\",\"attachmentsFailedUploading\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/v0/appRefundBase0001/tblPolicies000001",
+          "requestBody": {
+            "performUpsert": {
+              "fieldsToMergeOn": [
+                "Policy Key",
+                "Year"
+              ]
+            },
+            "records": [
+              {
+                "fields": {
+                  "Approval Limit USD": 250,
+                  "Policy Key": "refund-standard",
+                  "Year": 2026
+                }
+              },
+              {
+                "fields": {
+                  "Approval Limit USD": 250,
+                  "Notes": null,
+                  "Policy Key": "refund-standard",
+                  "Year": 2027
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aeff8a4d-5caa-5cf5-bf62-d8fc38044c10",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fieldsToMergeOn": [
+          "Policy Key",
+          "Year"
+        ],
+        "records": [
+          {
+            "fields": {
+              "Approval Limit USD": 250,
+              "Policy Key": "refund-standard",
+              "Year": 2026
+            }
+          },
+          {
+            "fields": {
+              "Approval Limit USD": 250,
+              "Notes": null,
+              "Policy Key": "refund-standard",
+              "Year": 2027
+            }
+          }
+        ],
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": false
+      },
+      "name": "upsertRecords-overlapping-outcomes",
+      "operation": "upsertRecords"
     }
   ],
   "schemaVersion": 1

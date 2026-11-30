@@ -69,6 +69,20 @@ class RecordFlowTest {
   }
 
   @Test
+  void retriesUpsertRecords() throws Exception {
+    try (Fixture api = new Fixture("upsertRecords-transport-after-send-converges")) {
+      UpsertRecordsInput input =
+          AirtableClient.JSON.treeToValue(api.scenario.required("input"), UpsertRecordsInput.class);
+      UpsertedRecords output =
+          read(new UpsertRecordsFlow(api.client.upsertRecords()), input, UpsertedRecords.class);
+      assertEquals(
+          api.scenario.required("expected").required("output"),
+          AirtableClient.JSON.readTree(AirtableClient.JSON.writeValueAsBytes(output)));
+      assertEquals(2, api.sent.get());
+    }
+  }
+
+  @Test
   void retriesUpdateRecords() throws Exception {
     try (Fixture api = new Fixture("updateRecords-transport-after-send-converges")) {
       UpdateRecordsInput input =

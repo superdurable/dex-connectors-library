@@ -27,7 +27,8 @@ public final class AirtableWorker {
                 new GetRecordFlow(client.getRecord()),
                 new ListRecordsFlow(client.listRecords()),
                 new DeleteRecordFlow(client.deleteRecord()),
-                new UpdateRecordsFlow(client.updateRecords())));
+                new UpdateRecordsFlow(client.updateRecords()),
+                new UpsertRecordsFlow(client.upsertRecords())));
 
     try (BlobCache cache =
             BlobCache.open(

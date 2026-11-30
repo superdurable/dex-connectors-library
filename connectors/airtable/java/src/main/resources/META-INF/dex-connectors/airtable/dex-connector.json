@@ -282,6 +282,106 @@
       }
     },
     {
+      "name": "newUpsertRecordsStep",
+      "kind": "mutation",
+      "operationId": "upsertRecords",
+      "inputType": "UpsertRecordsInput",
+      "description": "Create or update up to 10 records matched by one to three merge fields, such as a case ID, so a repeated write updates the record it created.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "upserted",
+          "field": "upserted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "RecordUpsert": {
+            "additionalProperties": false,
+            "description": "RecordUpsert is one record written by UpsertRecords.",
+            "properties": {
+              "fields": {
+                "additionalProperties": {},
+                "description": "Fields maps field names or IDs to cell values. It must hold a non-null value for every merge field, under the same name or ID the merge list uses.",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "fields"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpsertRecordsInput creates or updates up to 10 records in one table. Airtable matches each record to an existing record whose merge fields equal the record's values for them: no match creates a record, one match updates it, leaving fields the write does not name unchanged, and several matches reject the whole request. A repeated write of the same input therefore updates the records the first write created instead of adding duplicates.",
+        "properties": {
+          "baseId": {
+            "description": "BaseID is the base ID, such as appXXXXXXXXXXXXXX.",
+            "type": "string"
+          },
+          "fieldsToMergeOn": {
+            "description": "FieldsToMergeOn names one to three fields whose values identify a record, such as a case ID. Airtable lists number, text, long text, single select, multiple select, and date fields as merge fields, never a computed field such as a formula, lookup, or rollup.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "records": {
+            "description": "Records are the one to ten records to write; no two may share merge values.",
+            "items": {
+              "$ref": "#/$defs/RecordUpsert"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "tableIdOrName": {
+            "description": "TableIDOrName is the table ID, such as tblXXXXXXXXXXXXXX, or the table name.",
+            "type": "string"
+          },
+          "typecast": {
+            "description": "Typecast lets Airtable convert text to the field's type, such as adding a new select option; false rejects a value of the wrong type.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "baseId",
+          "fieldsToMergeOn",
+          "records",
+          "tableIdOrName"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateRecordsStep",
       "kind": "mutation",
       "operationId": "updateRecords",

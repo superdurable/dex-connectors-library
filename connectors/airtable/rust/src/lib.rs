@@ -5,7 +5,9 @@
 #[rustfmt::skip]
 mod generated_definitions;
 mod update_records;
+mod upsert_records;
 pub use update_records::*;
+pub use upsert_records::*;
 mod delete_record;
 pub use delete_record::*;
 mod get_record;
@@ -167,6 +169,10 @@ impl Client {
             http,
             next_request: Default::default(),
         })
+    }
+    /// Merge records using stable field values.
+    pub fn upsert_records(self: &Arc<Self>) -> UpsertRecordsOperation {
+        UpsertRecordsOperation(self.clone())
     }
     /// Update named fields on one to ten records of one table.
     pub fn update_records(self: &Arc<Self>) -> UpdateRecordsOperation {

@@ -182,5 +182,47 @@
       },
       "heartbeatTimeout": 0
     }
+  },
+  "upsertRecords": {
+    "branches": [
+      {
+        "description": "Airtable created each record without a match and updated each record that matched.",
+        "id": "upserted",
+        "optional": false
+      },
+      {
+        "description": "Airtable conclusively rejected the upsert, such as several existing records matching one merge key, an invalid cell value, a computed merge field, a missing scope, or a rejected token.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Kept for compatibility and no longer selected: an invalid or oversized upsert response now retries, because repeating the upsert is safe.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "airtable",
+      "operationId": "upsertRecords"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
   }
 }

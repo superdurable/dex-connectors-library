@@ -15,7 +15,8 @@ class ConnectorConformanceTest extends QueryScenarios {
         "https://api.airtable.com",
         "airtable",
         new java.util.HashSet<>(
-            java.util.Arrays.asList("listRecords", "getRecord", "deleteRecord", "updateRecords")),
+            java.util.Arrays.asList(
+                "listRecords", "getRecord", "deleteRecord", "upsertRecords", "updateRecords")),
         "patTESTtoken.0123456789abcdef",
         "",
         "");
@@ -26,6 +27,7 @@ class ConnectorConformanceTest extends QueryScenarios {
     return "listRecords".equals(operation)
         || "getRecord".equals(operation)
         || "deleteRecord".equals(operation)
+        || "upsertRecords".equals(operation)
         || "updateRecords".equals(operation);
   }
 
@@ -46,7 +48,15 @@ class ConnectorConformanceTest extends QueryScenarios {
             c -> new AirtableCredentials(credentials.resolve(c)),
             transport,
             1 << 20);
-    if ("updateRecords".equals(op)) {
+    if ("upsertRecords".equals(op)) {
+      io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+          client.upsertRecords(),
+          call,
+          AirtableClient.JSON.treeToValue(scenario.required("input"), UpsertRecordsInput.class),
+          scenario,
+          attempted,
+          sent);
+    } else if ("updateRecords".equals(op)) {
       io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
           client.updateRecords(),
           call,

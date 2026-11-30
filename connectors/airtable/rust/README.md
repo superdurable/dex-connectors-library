@@ -23,3 +23,7 @@ The [batch update Flow](examples/update_records.rs) uses the `airtable` connecti
 ## List one page
 
 Start the [listing Worker](examples/list_records.rs) with `cargo run --locked --example list_records`, then start `RustAirtableListRecords` with `baseId` and `tableIdOrName` using the same read connection. Set `fields`, `filters`, `sort`, or `viewIdOrName` to narrow the selection. Each call returns up to 100 records. Pass the returned `offset` to the next call to continue with the same selection. An empty offset marks the final page.
+
+## Create or update records by merge fields
+
+Start the [upsert Worker](examples/upsert_records.rs) with `cargo run --locked --example upsert_records`. Start `RustAirtableUpsertRecords` with the write connection, a base and table, one to three `fieldsToMergeOn`, and up to ten records. Each record must supply a distinct combination of non-null merge values. Repeating the same request matches records created by an earlier attempt. The result distinguishes the records created and updated by the attempt that returned the confirmation.

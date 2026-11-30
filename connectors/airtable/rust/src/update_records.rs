@@ -157,6 +157,12 @@ fn decode_updates(body: &[u8], ids: &BTreeSet<&str>) -> Option<UpdatedRecords> {
     if records.len() != ids.len() || returned_ids != *ids {
         return None;
     }
+    Some(UpdatedRecords {
+        records,
+        partial_success_reasons: attachment_warnings(&wire)?,
+    })
+}
+pub(crate) fn attachment_warnings(wire: &ProviderFields) -> Option<Vec<String>> {
     let mut reasons = Vec::new();
     if let Some(raw) = wire.0.get("details")
         && let Some(details) = serde_json::from_str::<Option<ProviderFields>>(raw.get()).ok()?
@@ -187,10 +193,7 @@ fn decode_updates(body: &[u8], ids: &BTreeSet<&str>) -> Option<UpdatedRecords> {
             }
         }
     }
-    Some(UpdatedRecords {
-        records,
-        partial_success_reasons: reasons,
-    })
+    Some(reasons)
 }
 /// Bind the updateRecords Mutation to its connection and typed branch targets.
 pub fn new_update_records_step<I>(

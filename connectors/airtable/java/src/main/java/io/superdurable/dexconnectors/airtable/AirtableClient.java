@@ -138,6 +138,11 @@ public final class AirtableClient {
     return new UpdateRecordsOperation(this);
   }
 
+  /** Merge records by one to three identifying fields. */
+  public Mutation<UpsertRecordsInput, UpsertedRecords> upsertRecords() {
+    return new UpsertRecordsOperation(this);
+  }
+
   /** Delete one record using its stable ID. */
   public Mutation<DeleteRecordInput, DeletedRecord> deleteRecord() {
     return new DeleteRecordOperation(this);

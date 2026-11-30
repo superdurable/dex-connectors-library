@@ -109,7 +109,7 @@ final class UpdateRecordsOperation implements Mutation<UpdateRecordsInput, Updat
     return new UpdatedRecords(updated, attachmentWarnings(wire.get("details")));
   }
 
-  private static List<String> attachmentWarnings(JsonNode node) {
+  static List<String> attachmentWarnings(JsonNode node) {
     if (node == null || node.isNull()) return Collections.emptyList();
     Map<String, JsonNode> details = GetRecordQuery.providerFields(node);
     JsonNode message = details.get("message"), reasons = details.get("reasons");

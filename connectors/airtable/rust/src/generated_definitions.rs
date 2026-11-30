@@ -74,6 +74,30 @@ impl GetRecord {
     }
 }
 
+pub struct UpsertRecords;
+
+impl UpsertRecords {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"airtable", r"upsertRecords"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"upserted", r"Airtable created each record without a match and updated each record that matched.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Airtable conclusively rejected the upsert, such as several existing records matching one merge key, an invalid cell value, a computed merge field, a missing scope, or a rejected token.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Kept for compatibility and no longer selected: an invalid or oversized upsert response now retries, because repeating the upsert is safe.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct UpdateRecords;
 
 impl UpdateRecords {
