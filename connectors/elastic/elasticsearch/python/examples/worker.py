@@ -15,17 +15,35 @@ from dex_connectors.elastic_elasticsearch import new_project_connection
 from .document_delete.flow import DocumentDeleteFlow
 from .document_index.flow import DocumentIndexFlow
 from .document_search.flow import DocumentSearchFlow
+from .create_index.flow import CreateIndexFlow
+from .delete_index.flow import DeleteIndexFlow
+from .get_index.flow import GetIndexFlow
+from .list_indices.flow import ListIndicesFlow
+from .get_document.flow import GetDocumentFlow
+from .create_document.flow import CreateDocumentFlow
+from .update_document.flow import UpdateDocumentFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and register three Elasticsearch Flows."""
+    """Load the named Dex Web connection and register ten Elasticsearch Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, "elasticsearch")
         registry = dex.Registry(
-            [DocumentIndexFlow(connection), DocumentDeleteFlow(connection), DocumentSearchFlow(connection)],
+            [
+                DocumentIndexFlow(connection),
+                DocumentDeleteFlow(connection),
+                DocumentSearchFlow(connection),
+                CreateIndexFlow(connection),
+                DeleteIndexFlow(connection),
+                GetIndexFlow(connection),
+                ListIndicesFlow(connection),
+                GetDocumentFlow(connection),
+                CreateDocumentFlow(connection),
+                UpdateDocumentFlow(connection),
+            ],
             allow_async_handlers=True,
         )
         cache_directory = os.environ.get(

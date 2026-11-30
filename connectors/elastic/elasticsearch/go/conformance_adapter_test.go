@@ -18,8 +18,12 @@ const conformanceFixturePathPrefix = ""
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
+	username := "dex_reader"
+	if scenario.Name == "listIndices-missing-username" {
+		username = ""
+	}
 	client, err := New(Config{ClusterURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		testConnection: {Username: "dex_reader", Password: sdkgo.NewSecretString("fake-password")},
+		testConnection: {Username: username, Password: sdkgo.NewSecretString("fake-password")},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	context := singledispatchtest.NewContext("elasticsearch-provider-test", "query")

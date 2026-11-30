@@ -10,7 +10,7 @@ Set `clusterUrl` to the HTTPS Direct endpoint at https://cloud.elastic.co/ > dep
 
 `getDocument` selects `found`, `notFound`, `providerRejected`, `invalidResponse`, or `defect`; rate limits, server errors, and transport failures retry. The [read and search example](go/examples/document-search/README.md) exercises the Go-only read operation.
 
-The [Python](python/README.md) and [TypeScript](typescript/README.md) packages replay their three declared operations from the [Go-recorded provider scenarios](../../../conformance/connectors/elastic/elasticsearch/scenarios.json). Live Elastic authorization remains unverified.
+The [Python](python/README.md) and [TypeScript](typescript/README.md) packages implement all ten operations, including bounded generated-ID creation and index management. Both replay the [Go-recorded provider scenarios](../../../conformance/connectors/elastic/elasticsearch/scenarios.json). Live Elastic authorization remains unverified.
 
 `updateDocument` uses the [Elasticsearch Update API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-update) with a `doc` object of absolute field values. It merges into an existing document without scripts or increments; `updated` includes a provider `noop`, and a missing document selects `notFound`. Repeating the same field values is safe. Grant the role `write` or `index` on the target index. The [document update example](go/examples/document-index/README.md) uses this Go-only operation.
 

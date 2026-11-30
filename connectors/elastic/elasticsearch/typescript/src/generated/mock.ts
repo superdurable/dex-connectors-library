@@ -2,13 +2,44 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { IndexDocumentInput, IndexedDocument, DeleteDocumentInput, DeletedDocument, SearchDocumentsInput, SearchHit, SearchPage } from './models.js';
-import { IndexDocumentInputSchema, IndexedDocumentSchema, DeleteDocumentInputSchema, DeletedDocumentSchema, SearchDocumentsInputSchema, SearchHitSchema, SearchPageSchema } from './models.js';
-import { ProviderID, IndexDocumentDefinition, DeleteDocumentDefinition, SearchDocumentsDefinition } from './definitions.js';
+import type { IndexNameInput, IndexResult, IndexDetails, ListIndicesInput, IndexList, GetDocumentInput, RetrievedDocument, IndexDocumentInput, IndexedDocument, CreateDocumentInput, UpdateDocumentInput, DeleteDocumentInput, DeletedDocument, SearchDocumentsInput, SearchHit, SearchPage } from './models.js';
+import { IndexNameInputSchema, IndexResultSchema, IndexDetailsSchema, ListIndicesInputSchema, IndexListSchema, GetDocumentInputSchema, RetrievedDocumentSchema, IndexDocumentInputSchema, IndexedDocumentSchema, CreateDocumentInputSchema, UpdateDocumentInputSchema, DeleteDocumentInputSchema, DeletedDocumentSchema, SearchDocumentsInputSchema, SearchHitSchema, SearchPageSchema } from './models.js';
+import { ProviderID, CreateIndexDefinition, DeleteIndexDefinition, GetIndexDefinition, ListIndicesDefinition, GetDocumentDefinition, IndexDocumentDefinition, CreateDocumentDefinition, UpdateDocumentDefinition, DeleteDocumentDefinition, SearchDocumentsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for IndexNameInput in scripted cases. */
+export const emptyIndexNameInput: IndexNameInput = IndexNameInputSchema.parse({
+  "index": '',
+});
+/** Go zero value for IndexResult in scripted cases. */
+export const emptyIndexResult: IndexResult = IndexResultSchema.parse({
+  "index": '',
+});
+/** Go zero value for IndexDetails in scripted cases. */
+export const emptyIndexDetails: IndexDetails = IndexDetailsSchema.parse({
+  "index": '',
+  "metadata": null,
+});
+/** Go zero value for ListIndicesInput in scripted cases. */
+export const emptyListIndicesInput: ListIndicesInput = ListIndicesInputSchema.parse({
+});
+/** Go zero value for IndexList in scripted cases. */
+export const emptyIndexList: IndexList = IndexListSchema.parse({
+  "indices": [],
+});
+/** Go zero value for GetDocumentInput in scripted cases. */
+export const emptyGetDocumentInput: GetDocumentInput = GetDocumentInputSchema.parse({
+  "index": '',
+  "documentId": '',
+});
+/** Go zero value for RetrievedDocument in scripted cases. */
+export const emptyRetrievedDocument: RetrievedDocument = RetrievedDocumentSchema.parse({
+  "index": '',
+  "id": '',
+  "source": null,
+});
 /** Go zero value for IndexDocumentInput in scripted cases. */
 export const emptyIndexDocumentInput: IndexDocumentInput = IndexDocumentInputSchema.parse({
   "index": '',
@@ -19,6 +50,17 @@ export const emptyIndexDocumentInput: IndexDocumentInput = IndexDocumentInputSch
 export const emptyIndexedDocument: IndexedDocument = IndexedDocumentSchema.parse({
   "index": '',
   "id": '',
+});
+/** Go zero value for CreateDocumentInput in scripted cases. */
+export const emptyCreateDocumentInput: CreateDocumentInput = CreateDocumentInputSchema.parse({
+  "index": '',
+  "source": null,
+});
+/** Go zero value for UpdateDocumentInput in scripted cases. */
+export const emptyUpdateDocumentInput: UpdateDocumentInput = UpdateDocumentInputSchema.parse({
+  "index": '',
+  "documentId": '',
+  "fields": null,
 });
 /** Go zero value for DeleteDocumentInput in scripted cases. */
 export const emptyDeleteDocumentInput: DeleteDocumentInput = DeleteDocumentInputSchema.parse({
@@ -49,6 +91,96 @@ export const emptySearchPage: SearchPage = SearchPageSchema.parse({
   "hits": [],
 });
 
+/** Script the present branch. */
+export function createIndexPresent(value: IndexResult, failure?: Failure): Case<IndexResult> { return branchCase("present", value, failure); }
+/** Script the providerRejected branch. */
+export function createIndexProviderRejected(value: IndexResult, failure?: Failure): Case<IndexResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createIndexDefect(value: IndexResult, failure?: Failure): Case<IndexResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createIndex. */
+export function createIndexRetry(failure: Failure, retryAfterMs = 0): Case<IndexResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdProducts for createIndex. */
+export function createIndexCreatedProducts(): Case<IndexResult> {
+  const value = IndexResultSchema.parse({"index":"products"});
+  return branchCase("present", value);
+}
+/** Default createIndex scenario. */
+export function createIndexDefault(): Case<IndexResult> { return createIndexCreatedProducts(); }
+
+/** Script the absent branch. */
+export function deleteIndexAbsent(value: IndexResult, failure?: Failure): Case<IndexResult> { return branchCase("absent", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteIndexProviderRejected(value: IndexResult, failure?: Failure): Case<IndexResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteIndexDefect(value: IndexResult, failure?: Failure): Case<IndexResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteIndex. */
+export function deleteIndexRetry(failure: Failure, retryAfterMs = 0): Case<IndexResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedProducts for deleteIndex. */
+export function deleteIndexDeletedProducts(): Case<IndexResult> {
+  const value = IndexResultSchema.parse({"index":"products"});
+  return branchCase("absent", value);
+}
+/** Default deleteIndex scenario. */
+export function deleteIndexDefault(): Case<IndexResult> { return deleteIndexDeletedProducts(); }
+
+/** Script the found branch. */
+export function getIndexFound(value: IndexDetails, failure?: Failure): Case<IndexDetails> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getIndexNotFound(value: IndexDetails, failure?: Failure): Case<IndexDetails> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getIndexProviderRejected(value: IndexDetails, failure?: Failure): Case<IndexDetails> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getIndexInvalidResponse(value: IndexDetails, failure?: Failure): Case<IndexDetails> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getIndexDefect(value: IndexDetails, failure?: Failure): Case<IndexDetails> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getIndex. */
+export function getIndexRetry(failure: Failure, retryAfterMs = 0): Case<IndexDetails> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario productsIndex for getIndex. */
+export function getIndexProductsIndex(): Case<IndexDetails> {
+  const value = IndexDetailsSchema.parse({"index":"products","metadata":{"aliases":{},"mappings":{},"settings":{}}});
+  return branchCase("found", value);
+}
+/** Default getIndex scenario. */
+export function getIndexDefault(): Case<IndexDetails> { return getIndexProductsIndex(); }
+
+/** Script the found branch. */
+export function listIndicesFound(value: IndexList, failure?: Failure): Case<IndexList> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function listIndicesProviderRejected(value: IndexList, failure?: Failure): Case<IndexList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listIndicesInvalidResponse(value: IndexList, failure?: Failure): Case<IndexList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listIndicesDefect(value: IndexList, failure?: Failure): Case<IndexList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listIndices. */
+export function listIndicesRetry(failure: Failure, retryAfterMs = 0): Case<IndexList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario productIndices for listIndices. */
+export function listIndicesProductIndices(): Case<IndexList> {
+  const value = IndexListSchema.parse({"indices":[{"index":"products","metadata":{"aliases":{},"mappings":{},"settings":{}}}]});
+  return branchCase("found", value);
+}
+/** Default listIndices scenario. */
+export function listIndicesDefault(): Case<IndexList> { return listIndicesProductIndices(); }
+
+/** Script the found branch. */
+export function getDocumentFound(value: RetrievedDocument, failure?: Failure): Case<RetrievedDocument> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDocumentNotFound(value: RetrievedDocument, failure?: Failure): Case<RetrievedDocument> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDocumentProviderRejected(value: RetrievedDocument, failure?: Failure): Case<RetrievedDocument> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDocumentInvalidResponse(value: RetrievedDocument, failure?: Failure): Case<RetrievedDocument> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDocumentDefect(value: RetrievedDocument, failure?: Failure): Case<RetrievedDocument> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDocument. */
+export function getDocumentRetry(failure: Failure, retryAfterMs = 0): Case<RetrievedDocument> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario retrievedProduct for getDocument. */
+export function getDocumentRetrievedProduct(): Case<RetrievedDocument> {
+  const value = RetrievedDocumentSchema.parse({"id":"sku-42","index":"products","source":{"category":"release","title":"Meridian"}});
+  return branchCase("found", value);
+}
+/** Default getDocument scenario. */
+export function getDocumentDefault(): Case<RetrievedDocument> { return getDocumentRetrievedProduct(); }
+
 /** Script the indexed branch. */
 export function indexDocumentIndexed(value: IndexedDocument, failure?: Failure): Case<IndexedDocument> { return branchCase("indexed", value, failure); }
 /** Script the providerRejected branch. */
@@ -64,6 +196,42 @@ export function indexDocumentIndexedProduct(): Case<IndexedDocument> {
 }
 /** Default indexDocument scenario. */
 export function indexDocumentDefault(): Case<IndexedDocument> { return indexDocumentIndexedProduct(); }
+
+/** Script the created branch. */
+export function createDocumentCreated(value: IndexedDocument, failure?: Failure): Case<IndexedDocument> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createDocumentProviderRejected(value: IndexedDocument, failure?: Failure): Case<IndexedDocument> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createDocumentDefect(value: IndexedDocument, failure?: Failure): Case<IndexedDocument> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDocument. */
+export function createDocumentRetry(failure: Failure, retryAfterMs = 0): Case<IndexedDocument> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDocument attempt. */
+export function createDocumentUncertain(value: IndexedDocument, failure: Failure): Case<IndexedDocument> { return uncertainCase(value, failure); }
+/** Manifest scenario createdProduct for createDocument. */
+export function createDocumentCreatedProduct(): Case<IndexedDocument> {
+  const value = IndexedDocumentSchema.parse({"id":"generated-42","index":"products"});
+  return branchCase("created", value);
+}
+/** Default createDocument scenario. */
+export function createDocumentDefault(): Case<IndexedDocument> { return createDocumentCreatedProduct(); }
+
+/** Script the updated branch. */
+export function updateDocumentUpdated(value: IndexedDocument, failure?: Failure): Case<IndexedDocument> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateDocumentNotFound(value: IndexedDocument, failure?: Failure): Case<IndexedDocument> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateDocumentProviderRejected(value: IndexedDocument, failure?: Failure): Case<IndexedDocument> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateDocumentDefect(value: IndexedDocument, failure?: Failure): Case<IndexedDocument> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateDocument. */
+export function updateDocumentRetry(failure: Failure, retryAfterMs = 0): Case<IndexedDocument> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedProduct for updateDocument. */
+export function updateDocumentUpdatedProduct(): Case<IndexedDocument> {
+  const value = IndexedDocumentSchema.parse({"id":"sku-42","index":"products"});
+  return branchCase("updated", value);
+}
+/** Default updateDocument scenario. */
+export function updateDocumentDefault(): Case<IndexedDocument> { return updateDocumentUpdatedProduct(); }
 
 /** Script the absent branch. */
 export function deleteDocumentAbsent(value: DeletedDocument, failure?: Failure): Case<DeletedDocument> { return branchCase("absent", value, failure); }
@@ -105,24 +273,52 @@ export function searchDocumentsDefault(): Case<SearchPage> { return searchDocume
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createIndex: MockMutation<IndexNameInput, IndexResult>;
+  readonly #deleteIndex: MockMutation<IndexNameInput, IndexResult>;
+  readonly #getIndex: MockQuery<IndexNameInput, IndexDetails>;
+  readonly #listIndices: MockQuery<ListIndicesInput, IndexList>;
+  readonly #getDocument: MockQuery<GetDocumentInput, RetrievedDocument>;
   readonly #indexDocument: MockMutation<IndexDocumentInput, IndexedDocument>;
+  readonly #createDocument: MockMutation<CreateDocumentInput, IndexedDocument>;
+  readonly #updateDocument: MockMutation<UpdateDocumentInput, IndexedDocument>;
   readonly #deleteDocument: MockMutation<DeleteDocumentInput, DeletedDocument>;
   readonly #searchDocuments: MockQuery<SearchDocumentsInput, SearchPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createIndex = newMutation<IndexNameInput, IndexResult>(CreateIndexDefinition).default(createIndexDefault());
+    this.#deleteIndex = newMutation<IndexNameInput, IndexResult>(DeleteIndexDefinition).default(deleteIndexDefault());
+    this.#getIndex = newQuery<IndexNameInput, IndexDetails>(GetIndexDefinition).default(getIndexDefault());
+    this.#listIndices = newQuery<ListIndicesInput, IndexList>(ListIndicesDefinition).default(listIndicesDefault());
+    this.#getDocument = newQuery<GetDocumentInput, RetrievedDocument>(GetDocumentDefinition).default(getDocumentDefault());
     this.#indexDocument = newMutation<IndexDocumentInput, IndexedDocument>(IndexDocumentDefinition).default(indexDocumentDefault());
+    this.#createDocument = newMutation<CreateDocumentInput, IndexedDocument>(CreateDocumentDefinition).default(createDocumentDefault());
+    this.#updateDocument = newMutation<UpdateDocumentInput, IndexedDocument>(UpdateDocumentDefinition).default(updateDocumentDefault());
     this.#deleteDocument = newMutation<DeleteDocumentInput, DeletedDocument>(DeleteDocumentDefinition).default(deleteDocumentDefault());
     this.#searchDocuments = newQuery<SearchDocumentsInput, SearchPage>(SearchDocumentsDefinition).default(searchDocumentsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createIndex(): MockMutation<IndexNameInput, IndexResult> { return this.#createIndex; }
+  deleteIndex(): MockMutation<IndexNameInput, IndexResult> { return this.#deleteIndex; }
+  getIndex(): MockQuery<IndexNameInput, IndexDetails> { return this.#getIndex; }
+  listIndices(): MockQuery<ListIndicesInput, IndexList> { return this.#listIndices; }
+  getDocument(): MockQuery<GetDocumentInput, RetrievedDocument> { return this.#getDocument; }
   indexDocument(): MockMutation<IndexDocumentInput, IndexedDocument> { return this.#indexDocument; }
+  createDocument(): MockMutation<CreateDocumentInput, IndexedDocument> { return this.#createDocument; }
+  updateDocument(): MockMutation<UpdateDocumentInput, IndexedDocument> { return this.#updateDocument; }
   deleteDocument(): MockMutation<DeleteDocumentInput, DeletedDocument> { return this.#deleteDocument; }
   searchDocuments(): MockQuery<SearchDocumentsInput, SearchPage> { return this.#searchDocuments; }
   assertNoFailures(): void {
+    this.#createIndex.assertNoFailures();
+    this.#deleteIndex.assertNoFailures();
+    this.#getIndex.assertNoFailures();
+    this.#listIndices.assertNoFailures();
+    this.#getDocument.assertNoFailures();
     this.#indexDocument.assertNoFailures();
+    this.#createDocument.assertNoFailures();
+    this.#updateDocument.assertNoFailures();
     this.#deleteDocument.assertNoFailures();
     this.#searchDocuments.assertNoFailures();
   }

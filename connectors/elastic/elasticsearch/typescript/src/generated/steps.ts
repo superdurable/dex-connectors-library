@@ -5,7 +5,153 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { IndexDocumentInput, IndexedDocument, DeleteDocumentInput, DeletedDocument, SearchDocumentsInput, SearchPage } from './models.js';
+import type { IndexNameInput, IndexResult, IndexDetails, ListIndicesInput, IndexList, GetDocumentInput, RetrievedDocument, IndexDocumentInput, IndexedDocument, CreateDocumentInput, UpdateDocumentInput, DeleteDocumentInput, DeletedDocument, SearchDocumentsInput, SearchPage } from './models.js';
+
+/** Configuration for the createIndex connector Step. */
+export interface CreateIndexStepConfig<StepInput, OperationInput = IndexNameInput, OperationOutput = IndexResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createIndex(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The named index exists. */
+  present: StepTarget<MutationResult<OperationOutput>>;
+  /** Elasticsearch conclusively denied index creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The index name or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createIndex Step from a named connection. */
+export function newCreateIndexStep<StepInput, OperationInput = IndexNameInput, OperationOutput = IndexResult>(configuration: CreateIndexStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, present, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createIndex(), connection: connection.reference, branches: [
+    goToBranch("present", present),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteIndex connector Step. */
+export interface DeleteIndexStepConfig<StepInput, OperationInput = IndexNameInput, OperationOutput = IndexResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteIndex(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The named index is absent. */
+  absent: StepTarget<MutationResult<OperationOutput>>;
+  /** Elasticsearch conclusively denied index deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The index name or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteIndex Step from a named connection. */
+export function newDeleteIndexStep<StepInput, OperationInput = IndexNameInput, OperationOutput = IndexResult>(configuration: DeleteIndexStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, absent, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteIndex(), connection: connection.reference, branches: [
+    goToBranch("absent", absent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getIndex connector Step. */
+export interface GetIndexStepConfig<StepInput, OperationInput = IndexNameInput, OperationOutput = IndexDetails> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getIndex(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Elasticsearch returned index metadata. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The named index does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Elasticsearch conclusively denied the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Elasticsearch returned malformed or oversized index metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The index name or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getIndex Step from a named connection. */
+export function newGetIndexStep<StepInput, OperationInput = IndexNameInput, OperationOutput = IndexDetails>(configuration: GetIndexStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getIndex(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listIndices connector Step. */
+export interface ListIndicesStepConfig<StepInput, OperationInput = ListIndicesInput, OperationOutput = IndexList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listIndices(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Elasticsearch returned accessible indices. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Elasticsearch conclusively denied index listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Elasticsearch returned malformed or oversized index metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listIndices Step from a named connection. */
+export function newListIndicesStep<StepInput, OperationInput = ListIndicesInput, OperationOutput = IndexList>(configuration: ListIndicesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listIndices(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getDocument connector Step. */
+export interface GetDocumentStepConfig<StepInput, OperationInput = GetDocumentInput, OperationOutput = RetrievedDocument> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDocument(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Elasticsearch returned the document source. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The document or index does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Elasticsearch conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Elasticsearch returned malformed or oversized document data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDocument Step from a named connection. */
+export function newGetDocumentStep<StepInput, OperationInput = GetDocumentInput, OperationOutput = RetrievedDocument>(configuration: GetDocumentStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDocument(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the indexDocument connector Step. */
 export interface IndexDocumentStepConfig<StepInput, OperationInput = IndexDocumentInput, OperationOutput = IndexedDocument> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -19,14 +165,76 @@ export interface IndexDocumentStepConfig<StepInput, OperationInput = IndexDocume
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local document input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the indexDocument Step from a named connection. */
 export function newIndexDocumentStep<StepInput, OperationInput = IndexDocumentInput, OperationOutput = IndexedDocument>(configuration: IndexDocumentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, indexed, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, indexed, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.indexDocument(), connection: connection.reference, branches: [
     goToBranch("indexed", indexed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createDocument connector Step. */
+export interface CreateDocumentStepConfig<StepInput, OperationInput = CreateDocumentInput, OperationOutput = IndexedDocument> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDocument(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Elasticsearch confirmed the generated document ID. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Elasticsearch conclusively rejected document creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A document may have been created but its generated ID is unavailable. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local document input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDocument Step from a named connection. */
+export function newCreateDocumentStep<StepInput, OperationInput = CreateDocumentInput, OperationOutput = IndexedDocument>(configuration: CreateDocumentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDocument(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateDocument connector Step. */
+export interface UpdateDocumentStepConfig<StepInput, OperationInput = UpdateDocumentInput, OperationOutput = IndexedDocument> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateDocument(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Elasticsearch merged the document fields. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The document or index does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Elasticsearch conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The index, document ID, fields, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateDocument Step from a named connection. */
+export function newUpdateDocumentStep<StepInput, OperationInput = UpdateDocumentInput, OperationOutput = IndexedDocument>(configuration: UpdateDocumentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateDocument(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
@@ -46,11 +254,14 @@ export interface DeleteDocumentStepConfig<StepInput, OperationInput = DeleteDocu
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local document ID or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteDocument Step from a named connection. */
 export function newDeleteDocumentStep<StepInput, OperationInput = DeleteDocumentInput, OperationOutput = DeletedDocument>(configuration: DeleteDocumentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, absent, indexNotFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, absent, indexNotFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteDocument(), connection: connection.reference, branches: [
     goToBranch("absent", absent),

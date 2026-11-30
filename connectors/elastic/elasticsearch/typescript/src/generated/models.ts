@@ -72,6 +72,47 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** IndexNameInput identifies one concrete index; wildcards and aliases are excluded. */
+export interface IndexNameInput {
+  /** Index is the exact lowercase index name. */
+  "index": string;
+}
+/** IndexResult identifies the index created or removed. */
+export interface IndexResult {
+  /** Index is the exact index name. */
+  "index": string;
+}
+/** IndexDetails holds one index's provider metadata. */
+export interface IndexDetails {
+  /** Index is the exact provider index name. */
+  "index": string;
+  /** Metadata contains settings, mappings, and aliases; applications must treat it as untrusted. */
+  "metadata": unknown | null;
+}
+/** ListIndicesInput requests metadata for accessible non-hidden indices. */
+export interface ListIndicesInput {
+}
+/** IndexList contains the accessible index metadata. */
+export interface IndexList {
+  /** Indices is sorted by index name. */
+  "indices": Array<IndexDetails> | null;
+}
+/** GetDocumentInput identifies one document to read. */
+export interface GetDocumentInput {
+  /** Index is one concrete lowercase Elasticsearch index name. */
+  "index": string;
+  /** DocumentID is the stable provider document ID. */
+  "documentId": string;
+}
+/** RetrievedDocument contains the complete untrusted source of one document. */
+export interface RetrievedDocument {
+  /** Index is the provider index name. */
+  "index": string;
+  /** ID is the provider document ID. */
+  "id": string;
+  /** Source is the document JSON, which may contain sensitive user data. */
+  "source": unknown | null;
+}
 /** IndexDocumentInput fully replaces one document under a stable caller-selected ID. */
 export interface IndexDocumentInput {
   /** Index is one concrete lowercase Elasticsearch index name. */
@@ -87,6 +128,22 @@ export interface IndexedDocument {
   "index": string;
   /** ID is the stable document ID. */
   "id": string;
+}
+/** CreateDocumentInput supplies a complete source for a provider-generated ID. */
+export interface CreateDocumentInput {
+  /** Index is one concrete lowercase index name. */
+  "index": string;
+  /** Source is a complete JSON object without credentials or secrets. */
+  "source": unknown | null;
+}
+/** UpdateDocumentInput merges absolute field values into an existing document. */
+export interface UpdateDocumentInput {
+  /** Index is one concrete lowercase index name. */
+  "index": string;
+  /** DocumentID is the stable ID of the document to update. */
+  "documentId": string;
+  /** Fields is a nonempty JSON object of absolute values to merge. */
+  "fields": unknown | null;
 }
 /** DeleteDocumentInput identifies one document to remove. */
 export interface DeleteDocumentInput {
@@ -136,6 +193,44 @@ export interface SearchPage {
   "hits": Array<SearchHit> | null;
 }
 
+/** Runtime validator for IndexNameInput. */
+export const IndexNameInputSchema = z.strictObject({
+  "index": z.string(),
+}) satisfies z.ZodType<IndexNameInput>;
+
+/** Runtime validator for IndexResult. */
+export const IndexResultSchema = z.strictObject({
+  "index": z.string(),
+}) satisfies z.ZodType<IndexResult>;
+
+/** Runtime validator for IndexDetails. */
+export const IndexDetailsSchema = z.strictObject({
+  "index": z.string(),
+  "metadata": z.unknown().nullable(),
+}) satisfies z.ZodType<IndexDetails>;
+
+/** Runtime validator for ListIndicesInput. */
+export const ListIndicesInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListIndicesInput>;
+
+/** Runtime validator for IndexList. */
+export const IndexListSchema = z.strictObject({
+  "indices": z.array(IndexDetailsSchema).nullable(),
+}) satisfies z.ZodType<IndexList>;
+
+/** Runtime validator for GetDocumentInput. */
+export const GetDocumentInputSchema = z.strictObject({
+  "index": z.string(),
+  "documentId": z.string(),
+}) satisfies z.ZodType<GetDocumentInput>;
+
+/** Runtime validator for RetrievedDocument. */
+export const RetrievedDocumentSchema = z.strictObject({
+  "index": z.string(),
+  "id": z.string(),
+  "source": z.unknown().nullable(),
+}) satisfies z.ZodType<RetrievedDocument>;
+
 /** Runtime validator for IndexDocumentInput. */
 export const IndexDocumentInputSchema = z.strictObject({
   "index": z.string(),
@@ -148,6 +243,19 @@ export const IndexedDocumentSchema = z.strictObject({
   "index": z.string(),
   "id": z.string(),
 }) satisfies z.ZodType<IndexedDocument>;
+
+/** Runtime validator for CreateDocumentInput. */
+export const CreateDocumentInputSchema = z.strictObject({
+  "index": z.string(),
+  "source": z.unknown().nullable(),
+}) satisfies z.ZodType<CreateDocumentInput>;
+
+/** Runtime validator for UpdateDocumentInput. */
+export const UpdateDocumentInputSchema = z.strictObject({
+  "index": z.string(),
+  "documentId": z.string(),
+  "fields": z.unknown().nullable(),
+}) satisfies z.ZodType<UpdateDocumentInput>;
 
 /** Runtime validator for DeleteDocumentInput. */
 export const DeleteDocumentInputSchema = z.strictObject({

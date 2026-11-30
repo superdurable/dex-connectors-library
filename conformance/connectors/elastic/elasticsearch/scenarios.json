@@ -3605,6 +3605,855 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "callId": "378ab862-b3f2-53f7-ab2e-6aa3197ddd37",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"security_exception\",\"reason\":\"index access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/products",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "index": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "378ab862-b3f2-53f7-ab2e-6aa3197ddd37",
+      "input": {
+        "index": "products"
+      },
+      "name": "createIndex-definite-refusal",
+      "operation": "createIndex"
+    },
+    {
+      "callId": "08a5bb28-92c7-5519-b633-0c7ab4dc5b6e",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"security_exception\",\"reason\":\"index access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/products",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "index": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "08a5bb28-92c7-5519-b633-0c7ab4dc5b6e",
+      "input": {
+        "index": "products"
+      },
+      "name": "deleteIndex-definite-refusal",
+      "operation": "deleteIndex"
+    },
+    {
+      "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"security_exception\",\"reason\":\"index access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/products/_doc",
+          "requestBody": {
+            "title": "Meridian"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+          "state": "canResend"
+        },
+        "output": {
+          "id": "",
+          "index": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+      "input": {
+        "index": "products",
+        "source": {
+          "title": "Meridian"
+        }
+      },
+      "name": "createDocument-definite-refusal",
+      "operation": "createDocument"
+    },
+    {
+      "callId": "264af16f-e7fb-5970-8161-f8864da8a838",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"security_exception\",\"reason\":\"index access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/products/_update/sku-42",
+          "requestBody": {
+            "doc": {
+              "title": "Meridian 2"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "id": "",
+          "index": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "264af16f-e7fb-5970-8161-f8864da8a838",
+      "input": {
+        "documentId": "sku-42",
+        "fields": {
+          "title": "Meridian 2"
+        },
+        "index": "products"
+      },
+      "name": "updateDocument-definite-refusal",
+      "operation": "updateDocument"
+    },
+    {
+      "callId": "d06cf1ca-9dd1-52c1-ae88-84c6074b1ad5",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"security_exception\",\"reason\":\"index access denied\"},\"_index\":\"products\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/products/_doc/sku-42",
+          "requestBody": {
+            "category": "release",
+            "title": "Meridian"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d06cf1ca-9dd1-52c1-ae88-84c6074b1ad5",
+      "input": {
+        "documentId": "sku-42",
+        "index": "products",
+        "source": {
+          "category": "release",
+          "title": "Meridian"
+        }
+      },
+      "name": "indexDocument-ambiguous-write-receipt",
+      "operation": "indexDocument"
+    },
+    {
+      "callId": "7fdea409-526e-5179-83a3-010dfd811be7",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"security_exception\",\"reason\":\"index access denied\"},\"_index\":\"products\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/products/_doc/sku-42",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7fdea409-526e-5179-83a3-010dfd811be7",
+      "input": {
+        "documentId": "sku-42",
+        "index": "products"
+      },
+      "name": "deleteDocument-ambiguous-write-receipt",
+      "operation": "deleteDocument"
+    },
+    {
+      "callId": "378ab862-b3f2-53f7-ab2e-6aa3197ddd37",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"security_exception\",\"reason\":\"index access denied\"},\"_index\":\"products\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/products",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "378ab862-b3f2-53f7-ab2e-6aa3197ddd37",
+      "input": {
+        "index": "products"
+      },
+      "name": "createIndex-ambiguous-write-receipt",
+      "operation": "createIndex"
+    },
+    {
+      "callId": "08a5bb28-92c7-5519-b633-0c7ab4dc5b6e",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"security_exception\",\"reason\":\"index access denied\"},\"_index\":\"products\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/products",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "08a5bb28-92c7-5519-b633-0c7ab4dc5b6e",
+      "input": {
+        "index": "products"
+      },
+      "name": "deleteIndex-ambiguous-write-receipt",
+      "operation": "deleteIndex"
+    },
+    {
+      "callId": "264af16f-e7fb-5970-8161-f8864da8a838",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"security_exception\",\"reason\":\"index access denied\"},\"_index\":\"products\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/products/_update/sku-42",
+          "requestBody": {
+            "doc": {
+              "title": "Meridian 2"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "264af16f-e7fb-5970-8161-f8864da8a838",
+      "input": {
+        "documentId": "sku-42",
+        "fields": {
+          "title": "Meridian 2"
+        },
+        "index": "products"
+      },
+      "name": "updateDocument-ambiguous-write-receipt",
+      "operation": "updateDocument"
+    },
+    {
+      "callId": "264af16f-e7fb-5970-8161-f8864da8a838",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"document_missing_exception\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/products/_update/sku-42",
+          "requestBody": {
+            "doc": {
+              "title": "Meridian 2"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "index": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "264af16f-e7fb-5970-8161-f8864da8a838",
+      "input": {
+        "documentId": "sku-42",
+        "fields": {
+          "title": "Meridian 2"
+        },
+        "index": "products"
+      },
+      "name": "updateDocument-missing-document-refusal",
+      "operation": "updateDocument"
+    },
+    {
+      "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"security_exception\",\"reason\":\"index access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/products/_doc",
+          "requestBody": {
+            "title": "Meridian"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+      "input": {
+        "index": "products",
+        "source": {
+          "title": "Meridian"
+        }
+      },
+      "name": "createDocument-refusal-after-possible-send",
+      "operation": "createDocument",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/products/_doc",
+          "requestBody": {
+            "title": "Meridian"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 425
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "",
+          "index": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+      "input": {
+        "index": "products",
+        "source": {
+          "title": "Meridian"
+        }
+      },
+      "name": "createDocument-unknown-at-cap",
+      "operation": "createDocument",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "value": {
+          "attempt": 2,
+          "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+          "sendCount": 2,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+      "exchanges": [
+        {
+          "body": "{\"found\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/products/_doc/generated-42",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"_index\":\"products\",\"_id\":\"new-43\",\"result\":\"created\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/products/_doc",
+          "requestBody": {
+            "title": "Meridian"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+          "providerId": "new-43",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "new-43",
+          "index": "products"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+      "input": {
+        "index": "products",
+        "source": {
+          "title": "Meridian"
+        }
+      },
+      "name": "createDocument-read-back-missing-then-resend",
+      "operation": "createDocument",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+          "providerId": "generated-42",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+      "exchanges": [
+        {
+          "body": "{\"_index\":\"other\",\"_id\":\"generated-42\",\"found\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/products/_doc/generated-42",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+      "input": {
+        "index": "products",
+        "source": {
+          "title": "Meridian"
+        }
+      },
+      "name": "createDocument-read-back-inconclusive",
+      "operation": "createDocument",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "947dd91c-c1ba-573b-8502-1d9bf9b5bfb4",
+          "providerId": "generated-42",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "264af16f-e7fb-5970-8161-f8864da8a838",
+      "exchanges": [
+        {
+          "body": "{\"_index\":\"products\",\"_id\":\"a$b\u0026c+:=@/d\",\"result\":\"noop\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/products/_update/a$b\u0026c+:=@/d",
+          "requestBody": {
+            "doc": {
+              "title": "Meridian 2"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "a$b\u0026c+:=@/d",
+          "index": "products"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "264af16f-e7fb-5970-8161-f8864da8a838",
+      "input": {
+        "documentId": "a$b\u0026c+:=@/d",
+        "fields": {
+          "title": "Meridian 2"
+        },
+        "index": "products"
+      },
+      "name": "updateDocument-escaped-document-id",
+      "operation": "updateDocument"
+    },
+    {
+      "callId": "6a9bdb02-f41c-5fdc-a78b-8a5fe18d56a3",
+      "exchanges": [
+        {
+          "body": "{\"zulu\":{\"aliases\":{},\"mappings\":{},\"settings\":{}},\"acme\":{\"aliases\":{},\"mappings\":{},\"settings\":{}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/*",
+          "query": {
+            "allow_no_indices": [
+              "true"
+            ],
+            "expand_wildcards": [
+              "open,closed"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "indices": [
+            {
+              "index": "acme",
+              "metadata": {
+                "aliases": {},
+                "mappings": {},
+                "settings": {}
+              }
+            },
+            {
+              "index": "zulu",
+              "metadata": {
+                "aliases": {},
+                "mappings": {},
+                "settings": {}
+              }
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndices-sorted-metadata",
+      "operation": "listIndices"
+    },
+    {
+      "callId": "6a9bdb02-f41c-5fdc-a78b-8a5fe18d56a3",
+      "exchanges": [
+        {
+          "body": "{\"other\":{\"aliases\":{},\"mappings\":{},\"settings\":{}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/products",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZGV4X3JlYWRlcjpmYWtlLXBhc3N3b3Jk"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "index": "",
+          "metadata": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "index": "products"
+      },
+      "name": "getIndex-mismatched-name",
+      "operation": "getIndex"
+    },
+    {
+      "callId": "6a9bdb02-f41c-5fdc-a78b-8a5fe18d56a3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "indices": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndices-missing-username",
+      "operation": "listIndices"
     }
   ],
   "schemaVersion": 1

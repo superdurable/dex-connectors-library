@@ -4,9 +4,251 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-elasticsearch",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_create_index_step",
+      "kind": "mutation",
+      "operationId": "createIndex",
+      "inputType": "IndexNameInput",
+      "description": "Ensure a concrete index exists using Elasticsearch defaults; an already existing index is success.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "present",
+          "field": "present",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "IndexNameInput identifies one concrete index; wildcards and aliases are excluded.",
+        "properties": {
+          "index": {
+            "description": "Index is the exact lowercase index name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_index_step",
+      "kind": "mutation",
+      "operationId": "deleteIndex",
+      "inputType": "IndexNameInput",
+      "description": "Ensure a concrete index and all its documents are absent.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "absent",
+          "field": "absent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "IndexNameInput identifies one concrete index; wildcards and aliases are excluded.",
+        "properties": {
+          "index": {
+            "description": "Index is the exact lowercase index name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_index_step",
+      "kind": "query",
+      "operationId": "getIndex",
+      "inputType": "IndexNameInput",
+      "description": "Read settings, mappings, and aliases for one concrete index.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "IndexNameInput identifies one concrete index; wildcards and aliases are excluded.",
+        "properties": {
+          "index": {
+            "description": "Index is the exact lowercase index name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_indices_step",
+      "kind": "query",
+      "operationId": "listIndices",
+      "inputType": "ListIndicesInput",
+      "description": "List accessible concrete indices and their metadata using the index API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListIndicesInput requests metadata for accessible non-hidden indices.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_document_step",
+      "kind": "query",
+      "operationId": "getDocument",
+      "inputType": "GetDocumentInput",
+      "description": "Read one document by its stable ID and return its complete source.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDocumentInput identifies one document to read.",
+        "properties": {
+          "documentId": {
+            "description": "DocumentID is the stable provider document ID.",
+            "type": "string"
+          },
+          "index": {
+            "description": "Index is one concrete lowercase Elasticsearch index name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentId",
+          "index"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_index_document_step",
       "kind": "mutation",
@@ -56,6 +298,117 @@
           "documentId",
           "index",
           "source"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_document_step",
+      "kind": "mutation",
+      "operationId": "createDocument",
+      "inputType": "CreateDocumentInput",
+      "description": "Create a document with an Elasticsearch-generated ID; repeat at most three possible sends after an unknown result.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDocumentInput supplies a complete source for a provider-generated ID.",
+        "properties": {
+          "index": {
+            "description": "Index is one concrete lowercase index name.",
+            "type": "string"
+          },
+          "source": {
+            "description": "Source is a complete JSON object without credentials or secrets."
+          }
+        },
+        "required": [
+          "index",
+          "source"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_document_step",
+      "kind": "mutation",
+      "operationId": "updateDocument",
+      "inputType": "UpdateDocumentInput",
+      "description": "Merge absolute JSON field values into an existing document; scripts and increments are not accepted.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateDocumentInput merges absolute field values into an existing document.",
+        "properties": {
+          "documentId": {
+            "description": "DocumentID is the stable ID of the document to update.",
+            "type": "string"
+          },
+          "fields": {
+            "description": "Fields is a nonempty JSON object of absolute values to merge."
+          },
+          "index": {
+            "description": "Index is one concrete lowercase index name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentId",
+          "fields",
+          "index"
         ],
         "type": "object"
       }

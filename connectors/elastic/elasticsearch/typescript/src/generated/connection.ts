@@ -4,13 +4,27 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { IndexDocumentInput, IndexedDocument, DeleteDocumentInput, DeletedDocument, SearchDocumentsInput, SearchPage } from './models.js';
+import type { IndexNameInput, IndexResult, IndexDetails, ListIndicesInput, IndexList, GetDocumentInput, RetrievedDocument, IndexDocumentInput, IndexedDocument, CreateDocumentInput, UpdateDocumentInput, DeleteDocumentInput, DeletedDocument, SearchDocumentsInput, SearchPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createIndex through this connection. */
+  createIndex(): Mutation<IndexNameInput, IndexResult>;
+  /** Invoke deleteIndex through this connection. */
+  deleteIndex(): Mutation<IndexNameInput, IndexResult>;
+  /** Invoke getIndex through this connection. */
+  getIndex(): Query<IndexNameInput, IndexDetails>;
+  /** Invoke listIndices through this connection. */
+  listIndices(): Query<ListIndicesInput, IndexList>;
+  /** Invoke getDocument through this connection. */
+  getDocument(): Query<GetDocumentInput, RetrievedDocument>;
   /** Invoke indexDocument through this connection. */
   indexDocument(): Mutation<IndexDocumentInput, IndexedDocument>;
+  /** Invoke createDocument through this connection. */
+  createDocument(): Mutation<CreateDocumentInput, IndexedDocument>;
+  /** Invoke updateDocument through this connection. */
+  updateDocument(): Mutation<UpdateDocumentInput, IndexedDocument>;
   /** Invoke deleteDocument through this connection. */
   deleteDocument(): Mutation<DeleteDocumentInput, DeletedDocument>;
   /** Invoke searchDocuments through this connection. */

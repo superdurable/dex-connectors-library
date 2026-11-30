@@ -4,7 +4,6 @@
 
 import base64
 import json
-import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -31,6 +30,7 @@ from dex_connectors.sdk.providerhttp import (
     BodyTooLargeError,
     ProviderTransportError,
     new_provider_http_client,
+    is_header_safe_credential,
     parse_retry_after,
     read_bounded_body,
     send_traced,
@@ -51,6 +51,15 @@ from ._generated.definitions import (
     PROVIDER_REJECTED,
     SEARCH_DOCUMENTS_DEFINITION,
 )
+from ._operations import (
+    CreateIndexOperation,
+    DeleteIndexOperation,
+    GetIndexOperation,
+    ListIndicesOperation,
+    GetDocumentOperation,
+    CreateDocumentOperation,
+    UpdateDocumentOperation,
+)
 from .models import (
     DeletedDocument,
     DeleteDocumentInput,
@@ -61,7 +70,7 @@ from .models import (
     SearchPage,
 )
 
-_INDEX = re.compile(r"^[a-z0-9.][a-z0-9._-]*$")
+from ._wire import _valid_index, _valid_document_id, _parse_json, _rejection_kind, _is_definite_refusal
 
 
 class Config(_GeneratedConfig):
@@ -115,6 +124,34 @@ class Client:
         """Bind the bounded document search Query."""
         return SearchDocumentsOperation(self)
 
+    def create_index(self) -> CreateIndexOperation:
+        """Bind the createIndex operation to this cluster."""
+        return CreateIndexOperation(self)
+
+    def delete_index(self) -> DeleteIndexOperation:
+        """Bind the deleteIndex operation to this cluster."""
+        return DeleteIndexOperation(self)
+
+    def get_index(self) -> GetIndexOperation:
+        """Bind the getIndex operation to this cluster."""
+        return GetIndexOperation(self)
+
+    def list_indices(self) -> ListIndicesOperation:
+        """Bind the listIndices operation to this cluster."""
+        return ListIndicesOperation(self)
+
+    def get_document(self) -> GetDocumentOperation:
+        """Bind the getDocument operation to this cluster."""
+        return GetDocumentOperation(self)
+
+    def create_document(self) -> CreateDocumentOperation:
+        """Bind the createDocument operation to this cluster."""
+        return CreateDocumentOperation(self)
+
+    def update_document(self) -> UpdateDocumentOperation:
+        """Bind the updateDocument operation to this cluster."""
+        return UpdateDocumentOperation(self)
+
     async def aclose(self) -> None:
         """Close the provider HTTP client after Worker shutdown."""
         await self.http_client.aclose()
@@ -135,9 +172,25 @@ class Client:
             return ""
         if not username or any(character in username for character in ":\r\n\x00"):
             return ""
-        if not password or any(character in password for character in "\r\n\x00"):
+        if not is_header_safe_credential(password):
             return ""
-        return "Basic " + base64.b64encode(f"{username}:{password}".encode()).decode("ascii")
+        try:
+            pair = f"{username}:{password}".encode("utf-8")
+        except UnicodeEncodeError:
+            return ""
+        return "Basic " + base64.b64encode(pair).decode("ascii")
+
+    async def _exchange_path(
+        self, call: Call, method: str, path: str, body: bytes | None = None, *, document_read: bool = False,
+    ) -> Exchange:
+        authorization = await self._resolve_authorization(call)
+        if not authorization:
+            return Exchange(error="credential_store" if authorization is None and document_read else "credentials")
+        headers = {"Accept": "application/json", "Authorization": authorization}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        request = self.http_client.build_request(method, self.cluster_url + path, headers=headers, content=body)
+        return await self.request(request)
 
     async def request(self, request: httpx.Request) -> Exchange:
         """Read one bounded response and classify transport interruption."""
@@ -208,7 +261,7 @@ class IndexDocumentOperation:
             return MutationAttempt.branch_result(
                 INDEXED, IndexedDocument(input.index, input.document_id), Receipt()
             )
-        if not _is_definite_refusal_status(exchange.status):
+        if not _is_definite_refusal(exchange):
             return _index_retry(FailureKind.AVAILABILITY)
         return _index_failure(PROVIDER_REJECTED, _rejection_kind(exchange.status))
 
@@ -265,7 +318,7 @@ class DeleteDocumentOperation:
                 DeletedDocument(input.index, input.document_id, body["result"] == "deleted"),
                 Receipt(),
             )
-        if not _is_definite_refusal_status(exchange.status):
+        if not _is_definite_refusal(exchange):
             return _delete_retry(FailureKind.AVAILABILITY)
         return _delete_failure(PROVIDER_REJECTED, _rejection_kind(exchange.status))
 
@@ -341,33 +394,8 @@ def _decode_hit(hit: Any) -> SearchHit:
     return SearchHit(hit["_index"], hit["_id"], hit.get("_score"), hit["_source"])
 
 
-def _valid_index(index: str) -> bool:
-    return bool(index and len(index) <= 255 and _INDEX.fullmatch(index) and index not in (".", ".."))
-
-
-def _valid_document_id(document_id: str) -> bool:
-    return bool(document_id and len(document_id.encode()) <= 512 and not any(
-        character in document_id for character in "\r\n\x00"
-    ))
-
-
 def _document_url(cluster_url: str, index: str, document_id: str) -> str:
-    return cluster_url + "/" + index + "/_doc/" + quote(document_id, safe="")
-
-
-def _parse_json(body: bytes) -> Any:
-    try:
-        return json.loads(body)
-    except (ValueError, UnicodeDecodeError):
-        return None
-
-
-def _rejection_kind(status: int) -> FailureKind:
-    if status == 401:
-        return FailureKind.AUTHENTICATION
-    if status == 403:
-        return FailureKind.AUTHORIZATION
-    return FailureKind.PROVIDER_REJECTION
+    return cluster_url + "/" + index + "/_doc/" + quote(document_id, safe="$&+:=@")
 
 
 def _document_retry(exchange: Exchange, operation: str) -> MutationAttempt[Any] | None:
@@ -396,11 +424,6 @@ def _is_terminal_credential_error(error: Exception) -> bool:
             CredentialBrokerRejectedError,
         ),
     )
-
-
-def _is_definite_refusal_status(status: int) -> bool:
-    """Report a status that proves Elasticsearch refused a write; any other status is unknown."""
-    return status in (400, 401, 403, 404, 411, 413, 414, 415, 422)
 
 
 def _failure(operation: str, kind: FailureKind) -> Failure:
