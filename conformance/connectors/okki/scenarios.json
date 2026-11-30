@@ -258,6 +258,789 @@
       "input": {},
       "name": "listCustomerFields-transport",
       "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[{\"id\":-0,\"field_type\":7,\"name\":\"Stage\"},{\"id\":9223372036854775807123,\"field_type\":7,\"name\":\"Stage\"},{\"id\":1.20e+03,\"field_type\":7,\"name\":\"Stage\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "fields": [
+            {
+              "fieldType": 7,
+              "id": "-0",
+              "name": "Stage"
+            },
+            {
+              "fieldType": 7,
+              "id": "9223372036854775807123",
+              "name": "Stage"
+            },
+            {
+              "fieldType": 7,
+              "id": "1.20e+03",
+              "name": "Stage"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-numeric-spelling",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[{\"id\":null,\"name\":\"Stage\",\"field_type\":7},{\"id\":\"\",\"name\":\"Stage\",\"field_type\":7},{\"id\":\"kept\",\"name\":\"Stage\",\"field_type\":7}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "fields": [
+            {
+              "fieldType": 7,
+              "id": "kept",
+              "name": "Stage"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-skip-empty-ids",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-excessive-field-rows",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[{\"id\":\"stage\",\"name\":\"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\",\"field_type\":7}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-field-name-byte-limit",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[{\"id\":\"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\",\"name\":\"Stage\",\"field_type\":7}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-field-id-byte-limit",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[{\"name\":\"Stage\",\"field_type\":7}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-missing-id",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[{\"name\":\"Stage\",\"id\":\"a\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-missing-type",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[]}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-trailing-document",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":503}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-provider-unavailable",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"500\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-malformed-code",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":503,\"data\":[{\"id\":\"a\",\"name\":\"Stage\",\"field_type\":\"unknown\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-invalid-field-before-status",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":200,\"DATA\":[{\"ID\":\"a\",\"NAME\":\"客户\",\"FIELD_TYPE\":4}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "fields": [
+            {
+              "fieldType": 4,
+              "id": "a",
+              "name": "客户"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-uppercase-keys",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-static-unauthorized",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-http-timeout",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-unavailable",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[{\"id\":\"a\",\"name\":\"Stage\",\"field_type\":7}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-oversized",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[{\"id\":\"a\",\"name\":\"Stage\",\"field_type\":7}]}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "fields": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-oversized-denial",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[{\"id\":\"a\",\"name\":\"Stage\",\"field_type\":7}]}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-oversized-rate-limited",
+      "operation": "listCustomerFields"
+    },
+    {
+      "callId": "b8cde854-b991-5bf9-b980-584733165d1f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":[{\"id\":\"a\",\"name\":\"Stage\",\"field_type\":7}]}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/company/fields",
+          "query": {
+            "type": [
+              "company"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "jwt123"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomerFields-oversized-unavailable",
+      "operation": "listCustomerFields"
     }
   ],
   "schemaVersion": 1

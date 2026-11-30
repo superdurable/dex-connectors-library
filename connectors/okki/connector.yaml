@@ -10,9 +10,11 @@ metadata:
 spec:
   provider: okki
   languages:
-    python: {version: v0.1.0, operations: [listCustomerFields], triggers: []}
+    java: {version: v0.1.0, operations: [listCustomerFields], triggers: []}
+    rust: {version: v0.1.0, operations: [listCustomerFields], triggers: []}
+    python: {version: v0.1.1, operations: [listCustomerFields], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       package: "@superdurable/connector-okki"
       operations: [listCustomerFields]
       triggers: []

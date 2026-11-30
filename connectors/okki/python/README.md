@@ -9,3 +9,5 @@ The [runnable listCustomerFields Flow](examples/list_customer_fields/) has a Wor
 ```bash
 dexcli visualize --open=false --language python --schema-version 2.0 --lint app --json --out /tmp/okki-python-fdg --python .venv/bin/python examples/list_customer_fields/flow.py
 ```
+
+Numeric provider field IDs retain their original JSON spelling as text, including long integers and exponent notation. Field ID and label length limits are measured in UTF-8 bytes.

@@ -1,0 +1,42 @@
+{
+  "listCustomerFields": {
+    "branches": [
+      {
+        "description": "OKKI returned the customer field definitions.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "OKKI conclusively rejected the query or authorization.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "OKKI returned malformed or oversized field JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local connection credentials are missing or invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "okki",
+      "operationId": "listCustomerFields"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

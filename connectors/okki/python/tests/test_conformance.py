@@ -29,7 +29,11 @@ def create_client(http_client: object, recorder: conformance.ExchangeRecorder) -
     ):
         credential = connector.Credentials("test-client-id", sdk.SecretString(""), sdk.SecretString("jwt123"))
     return connector.Client(
-        connector.Config(), conformance.static_credentials(CONNECTION, credential), http_client
+        connector.Config(max_response_bytes=16)
+        if recorder.scenario["name"].startswith("listCustomerFields-oversized")
+        else connector.Config(),
+        conformance.static_credentials(CONNECTION, credential),
+        http_client,
     )
 
 
