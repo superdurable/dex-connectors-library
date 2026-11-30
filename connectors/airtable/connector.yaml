@@ -12,11 +12,11 @@ spec:
   languages:
     python:
       version: v0.2.1
-      operations: [listRecords, getRecord, upsertRecords, updateRecords]
+      operations: [listRecords, getRecord, upsertRecords, updateRecords, deleteRecord]
       triggers: [recordChanged]
     typescript:
       version: v0.2.1
-      operations: [listRecords, getRecord, upsertRecords, updateRecords]
+      operations: [listRecords, getRecord, upsertRecords, updateRecords, deleteRecord]
       triggers: [recordChanged]
   codegen:
     go:

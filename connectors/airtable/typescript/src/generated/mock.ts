@@ -4,11 +4,21 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { FieldEqualityFilter, RecordSort, ListRecordsInput, Record, RecordPage, GetRecordInput, RecordUpsert, UpsertRecordsInput, UpsertedRecords, RecordUpdate, UpdateRecordsInput, UpdatedRecords } from './models.js';
-import { FieldEqualityFilterSchema, RecordSortSchema, ListRecordsInputSchema, RecordSchema, RecordPageSchema, GetRecordInputSchema, RecordUpsertSchema, UpsertRecordsInputSchema, UpsertedRecordsSchema, RecordUpdateSchema, UpdateRecordsInputSchema, UpdatedRecordsSchema } from './models.js';
-import { ProviderID, ConnectorID, ListRecordsDefinition, GetRecordDefinition, UpsertRecordsDefinition, UpdateRecordsDefinition } from './definitions.js';
+import type { DeleteRecordInput, DeletedRecord, FieldEqualityFilter, RecordSort, ListRecordsInput, Record, RecordPage, GetRecordInput, RecordUpsert, UpsertRecordsInput, UpsertedRecords, RecordUpdate, UpdateRecordsInput, UpdatedRecords } from './models.js';
+import { DeleteRecordInputSchema, DeletedRecordSchema, FieldEqualityFilterSchema, RecordSortSchema, ListRecordsInputSchema, RecordSchema, RecordPageSchema, GetRecordInputSchema, RecordUpsertSchema, UpsertRecordsInputSchema, UpsertedRecordsSchema, RecordUpdateSchema, UpdateRecordsInputSchema, UpdatedRecordsSchema } from './models.js';
+import { ProviderID, ConnectorID, DeleteRecordDefinition, ListRecordsDefinition, GetRecordDefinition, UpsertRecordsDefinition, UpdateRecordsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for DeleteRecordInput in scripted cases. */
+export const emptyDeleteRecordInput: DeleteRecordInput = DeleteRecordInputSchema.parse({
+  "baseId": '',
+  "tableIdOrName": '',
+  "recordId": '',
+});
+/** Go zero value for DeletedRecord in scripted cases. */
+export const emptyDeletedRecord: DeletedRecord = DeletedRecordSchema.parse({
+  "recordId": '',
+});
 /** Go zero value for FieldEqualityFilter in scripted cases. */
 export const emptyFieldEqualityFilter: FieldEqualityFilter = FieldEqualityFilterSchema.parse({
   "field": '',
@@ -70,6 +80,31 @@ export const emptyUpdateRecordsInput: UpdateRecordsInput = UpdateRecordsInputSch
 export const emptyUpdatedRecords: UpdatedRecords = UpdatedRecordsSchema.parse({
   "records": [],
 });
+
+/** Script the deleted branch. */
+export function deleteRecordDeleted(value: DeletedRecord, failure?: Failure): Case<DeletedRecord> { return branchCase("deleted", value, failure); }
+/** Script the alreadyAbsent branch. */
+export function deleteRecordAlreadyAbsent(value: DeletedRecord, failure?: Failure): Case<DeletedRecord> { return branchCase("alreadyAbsent", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteRecordProviderRejected(value: DeletedRecord, failure?: Failure): Case<DeletedRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteRecordInvalidResponse(value: DeletedRecord, failure?: Failure): Case<DeletedRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteRecordDefect(value: DeletedRecord, failure?: Failure): Case<DeletedRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteRecord. */
+export function deleteRecordRetry(failure: Failure, retryAfterMs = 0): Case<DeletedRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedReviewRecord for deleteRecord. */
+export function deleteRecordDeletedReviewRecord(): Case<DeletedRecord> {
+  const value = DeletedRecordSchema.parse({"recordId":"recReviewCreated1"});
+  return branchCase("deleted", value);
+}
+/** Default deleteRecord scenario. */
+export function deleteRecordDefault(): Case<DeletedRecord> { return deleteRecordDeletedReviewRecord(); }
+/** Manifest scenario missingReviewRecord for deleteRecord. */
+export function deleteRecordMissingReviewRecord(): Case<DeletedRecord> {
+  const value = emptyDeletedRecord;
+  return branchCase("alreadyAbsent", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "deleteRecord", message: "Airtable found no such record." });
+}
 
 /** Script the listed branch. */
 export function listRecordsListed(value: RecordPage, failure?: Failure): Case<RecordPage> { return branchCase("listed", value, failure); }
@@ -186,6 +221,7 @@ export function updateRecordsPolicyStampDenied(): Case<UpdatedRecords> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #deleteRecord: MockMutation<DeleteRecordInput, DeletedRecord>;
   readonly #listRecords: MockQuery<ListRecordsInput, RecordPage>;
   readonly #getRecord: MockQuery<GetRecordInput, Record>;
   readonly #upsertRecords: MockMutation<UpsertRecordsInput, UpsertedRecords>;
@@ -193,6 +229,7 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#deleteRecord = newMutation<DeleteRecordInput, DeletedRecord>(DeleteRecordDefinition).default(deleteRecordDefault());
     this.#listRecords = newQuery<ListRecordsInput, RecordPage>(ListRecordsDefinition).default(listRecordsDefault());
     this.#getRecord = newQuery<GetRecordInput, Record>(GetRecordDefinition).default(getRecordDefault());
     this.#upsertRecords = newMutation<UpsertRecordsInput, UpsertedRecords>(UpsertRecordsDefinition).default(upsertRecordsDefault());
@@ -201,11 +238,13 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  deleteRecord(): MockMutation<DeleteRecordInput, DeletedRecord> { return this.#deleteRecord; }
   listRecords(): MockQuery<ListRecordsInput, RecordPage> { return this.#listRecords; }
   getRecord(): MockQuery<GetRecordInput, Record> { return this.#getRecord; }
   upsertRecords(): MockMutation<UpsertRecordsInput, UpsertedRecords> { return this.#upsertRecords; }
   updateRecords(): MockMutation<UpdateRecordsInput, UpdatedRecords> { return this.#updateRecords; }
   assertNoFailures(): void {
+    this.#deleteRecord.assertNoFailures();
     this.#listRecords.assertNoFailures();
     this.#getRecord.assertNoFailures();
     this.#upsertRecords.assertNoFailures();

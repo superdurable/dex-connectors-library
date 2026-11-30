@@ -5,7 +5,7 @@ import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProvide
 import { ReauthorizationRequiredError, SecretString, type Call, type CredentialProvider, type Failure, type ReceiptDraft, type TriggerLogger } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
-import { GetRecordOperation, ListRecordsOperation, UpdateRecordsOperation, UpsertRecordsOperation } from './operations.js';
+import { DeleteRecordOperation, GetRecordOperation, ListRecordsOperation, UpdateRecordsOperation, UpsertRecordsOperation } from './operations.js';
 
 const defaultEndpoint = 'https://api.airtable.com';
 const defaultMaxResponseBytes = 4_194_304;
@@ -44,6 +44,8 @@ export interface ExchangeFailure {
   receipt: ReceiptDraft;
   /** HTTP status of the provider answer, or undefined when no status arrived. */
   status?: number;
+  /** Whether Airtable supplied a recognized error type. */
+  hasProviderError?: boolean;
 }
 
 /** Successful bounded response or classified failure. */
@@ -87,6 +89,8 @@ export class AirtableClient {
   getRecord(): GetRecordOperation { return new GetRecordOperation(this); }
   /** Bind the upsert mutation. */
   upsertRecords(): UpsertRecordsOperation { return new UpsertRecordsOperation(this); }
+  /** Bind the repeat-safe deletion mutation. */
+  deleteRecord(): DeleteRecordOperation { return new DeleteRecordOperation(this); }
   /** Bind the update mutation. */
   updateRecords(): UpdateRecordsOperation { return new UpdateRecordsOperation(this); }
 
@@ -136,7 +140,7 @@ export class AirtableClient {
       return { outcome: this.failure('retry', operation, 'TRANSPORT', 'Airtable did not return a complete response', receipt) };
     }
     if (response.status >= 200 && response.status < 300) return { response };
-    return { outcome: { ...this.classifyResponse(operation, baseId, response, receipt), status: response.status } };
+    return { outcome: { ...this.classifyResponse(operation, baseId, response, receipt), status: response.status, hasProviderError: Boolean(readErrorType(response.body)) } };
   }
 
   private reserveRequestSlot(baseId: string): number {

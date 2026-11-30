@@ -2,7 +2,7 @@
 
 Install with `pip install dex-connector-airtable==0.2.1`. The package requires
 `dex-connectors-sdk>=0.12.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest Queries `listRecords` and `getRecord` and Mutations `upsertRecords` and
+manifest Queries `listRecords` and `getRecord` and Mutations `upsertRecords`, `deleteRecord`, and
 `updateRecords` with the same branches, defaults, and failure classification as
 the Go module, and the `recordChanged` poll Trigger at parity with Go.
 
@@ -14,6 +14,7 @@ the Go module, and the `recordChanged` poll Trigger at parity with Go.
 | `getRecord` | `new_get_record_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
 | `upsertRecords` | `new_upsert_records_step` | `upserted` | `providerRejected`, `invalidResponse`, `defect` |
 | `updateRecords` | `new_update_records_step` | `updated` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `deleteRecord` | `new_delete_record_step` | `deleted` | `alreadyAbsent`, `providerRejected`, `invalidResponse`, `defect` |
 
 `listRecords` uses Airtable's POST listRecords form. Typed `FieldEqualityFilter`
 values are escaped and ANDed with an optional raw formula (see
@@ -101,3 +102,7 @@ local table stand-in and compares every cursor token and event ID with digests
 the Go fetcher produced for the same scenarios. The example integration tests
 run against a real local Dex Worker and Client with provider fakes. Live
 Airtable authorization and provider behavior have not been verified.
+
+## Delete one record
+
+The [record deletion example](examples/delete_record/) uses the static `airtable-record-cleanup` connection. Select a disposable record in a base where the token has `data.records:write`. A confirmed deletion returns its record ID. A provider-confirmed absence on the first attempt selects `alreadyAbsent`.

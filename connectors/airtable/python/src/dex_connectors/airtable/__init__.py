@@ -3,8 +3,11 @@
 """Airtable record operations for Dex connector Steps and the recordChanged poll Trigger."""
 
 from ._generated.definitions import (
+    ALREADY_ABSENT,
     CONNECTOR_ID,
     DEFECT,
+    DELETE_RECORD_DEFINITION,
+    DELETED,
     FOUND,
     GET_RECORD_DEFINITION,
     INVALID_RESPONSE,
@@ -39,6 +42,7 @@ from .client import (
     Client,
     Config,
     Credentials,
+    DeleteRecordOperation,
     GetRecordOperation,
     ListRecordsOperation,
     UpdateRecordsOperation,
@@ -47,6 +51,8 @@ from .client import (
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import (
+    DeletedRecord,
+    DeleteRecordInput,
     FieldEqualityFilter,
     GetRecordInput,
     ListRecordsInput,
@@ -63,6 +69,7 @@ from .models import (
     UpsertRecordsInput,
 )
 from .steps import (
+    new_delete_record_step,
     new_get_record_step,
     new_list_records_step,
     new_update_records_step,
@@ -88,7 +95,10 @@ __all__ = [
     "Connection",
     "Credentials",
     "FieldEqualityFilter",
+    "DeletedRecord",
+    "DeleteRecordInput",
     "GetRecordInput",
+    "DeleteRecordOperation",
     "GetRecordOperation",
     "ListRecordsInput",
     "ListRecordsOperation",
@@ -114,6 +124,7 @@ __all__ = [
     "define_record_changed_trigger_binding",
     "new_connection",
     "new_connection_with_operations",
+    "new_delete_record_step",
     "new_get_record_step",
     "new_list_records_step",
     "new_project_connection",
@@ -124,6 +135,9 @@ __all__ = [
     "new_upsert_records_step",
     "validate_record_changed_trigger_configuration",
     "CONNECTOR_ID",
+    "ALREADY_ABSENT",
+    "DELETED",
+    "DELETE_RECORD_DEFINITION",
     "DEFECT",
     "FOUND",
     "GET_RECORD_DEFINITION",

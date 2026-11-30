@@ -17,7 +17,7 @@ from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  
 SCENARIOS = [
     scenario
     for scenario in load_scenarios(ROOT / "conformance/connectors/airtable/scenarios.json")
-    if scenario["operation"] in {"listRecords", "getRecord", "upsertRecords", "updateRecords"}
+    if scenario["operation"] in {"listRecords", "getRecord", "upsertRecords", "updateRecords", "deleteRecord"}
 ]
 CONNECTION = sdk.ConnectionRef("airtable", "airtable")
 ADAPTER = PythonOperationAdapter(

@@ -57,8 +57,11 @@ from dex_connectors.sdk.providerhttp import (
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import (
+    ALREADY_ABSENT,
     CONNECTOR_ID,
     DEFECT,
+    DELETE_RECORD_DEFINITION,
+    DELETED,
     FOUND,
     GET_RECORD_DEFINITION,
     GET_RECORD_OPERATION_ID,
@@ -77,6 +80,8 @@ from ._generated.definitions import (
     UPSERTED,
 )
 from .models import (
+    DeletedRecord,
+    DeleteRecordInput,
     FieldEqualityFilter,
     GetRecordInput,
     ListRecordsInput,
@@ -148,6 +153,7 @@ class _Outcome:
     retry_after_seconds: float = 0
     receipt: Receipt = Receipt()
     status: int = 0
+    has_provider_error: bool = False
 
     def branch(self, not_found: str, offset_expired: str, invalid_response: str) -> str:
         if self.disposition is _Disposition.NOT_FOUND:
@@ -260,6 +266,10 @@ class Client:
         """Bind the upsertRecords Mutation to this client."""
         return UpsertRecordsOperation(self)
 
+    def delete_record(self) -> "DeleteRecordOperation":
+        """Bind a repeat-safe record deletion to this client."""
+        return DeleteRecordOperation(self)
+
     def update_records(self) -> "UpdateRecordsOperation":
         """Bind the updateRecords Mutation to this client."""
         return UpdateRecordsOperation(self)
@@ -362,7 +372,12 @@ class Client:
                 self.pacer.hold_after_rate_limit(base_id)
             outcome = _classify_error_response(operation, status, response.headers, response_body)
             return _Outcome(
-                outcome.disposition, outcome.failure, outcome.retry_after_seconds, receipt, status
+                outcome.disposition,
+                outcome.failure,
+                outcome.retry_after_seconds,
+                receipt,
+                status,
+                bool(_read_error_type(response_body)),
             )
         finally:
             await response.aclose()
@@ -559,6 +574,68 @@ class UpdateRecordsOperation:
             # The update may have applied; repeating absolute values leaves the same records.
             return MutationAttempt.retry(_failure(operation, FailureKind.PROTOCOL, str(error)))
         return MutationAttempt.branch_result(UPDATED, updated, receipt)
+
+
+class DeleteRecordOperation:
+    """Delete a single Airtable record by its stable ID."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Airtable client is required")
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest definition for record deletion."""
+        return DELETE_RECORD_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteRecordInput) -> IdempotencyKey:
+        """Correlate retries with the Dex call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteRecordInput) -> MutationAttempt[DeletedRecord]:
+        """Delete the selected record and validate Airtable's confirmation."""
+        operation = "deleteRecord"
+        try:
+            _validate_base_and_table(input.base_id, input.table_id_or_name)
+            if not _matches(_RECORD_ID, input.record_id):
+                raise _ValidationError("recordId must be an Airtable record ID")
+        except _ValidationError as error:
+            return _mutation_failure(operation, DeletedRecord(), str(error))
+        path = _record_path(input.base_id, input.table_id_or_name) + "/" + _escape(input.record_id)
+        response = await self.client.exchange(
+            call, operation, "DELETE", path, input.base_id, None, input.record_id
+        )
+        deleted = DeletedRecord(record_id=input.record_id)
+        if isinstance(response, _Outcome):
+            repeated = call.context is not None and call.context.attempt > 1
+            if (
+                response.disposition is _Disposition.NOT_FOUND
+                and response.has_provider_error
+                and not repeated
+            ):
+                return MutationAttempt.branch_result(
+                    ALREADY_ABSENT, deleted, response.receipt, response.failure
+                )
+            if (response.status and (repeated or not response.has_provider_error)) or (
+                repeated and response.disposition is _Disposition.DEFECT
+            ):
+                return MutationAttempt.retry(response.failure, response.retry_after_seconds)
+            return response.as_mutation(DeletedRecord())
+        try:
+            confirmation = _decode_json(response)
+        except _DecodeError:
+            confirmation = None
+        if (
+            not isinstance(confirmation, dict)
+            or confirmation.get("id") != input.record_id
+            or confirmation.get("deleted") is not True
+        ):
+            return MutationAttempt.retry(
+                _failure(
+                    operation, FailureKind.PROTOCOL, "Airtable returned an invalid deletion confirmation"
+                )
+            )
+        return MutationAttempt.branch_result(DELETED, deleted, self.client.receipt(call, input.record_id))
 
 
 class _ValidationError(ValueError):

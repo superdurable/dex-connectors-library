@@ -3,7 +3,7 @@
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/airtable/go@v0.25.0`.
 
 The [TypeScript package](typescript/) is `@superdurable/connector-airtable`
-v0.2.1. It implements the four record operations and the `recordChanged`
+v0.2.1. The development branch also includes [TypeScript](typescript/examples/delete-record/) and [Python](python/examples/delete_record/) record deletion examples. The published TypeScript version implements four record operations and the `recordChanged`
 Trigger, and provides generated operation-specific Step factories and mocks.
 Its [runnable list example](typescript/examples/list-records/) uses a static
 `airtable-policies` Dex connection, and its

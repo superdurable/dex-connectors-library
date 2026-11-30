@@ -7,5 +7,5 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { AirtableClient, type AirtableClientOptions, type AirtableRequestSender } from './client.js';
-export { GetRecordOperation, ListRecordsOperation, UpdateRecordsOperation, UpsertRecordsOperation } from './operations.js';
+export { DeleteRecordOperation, GetRecordOperation, ListRecordsOperation, UpdateRecordsOperation, UpsertRecordsOperation } from './operations.js';
 export * from './trigger.js';

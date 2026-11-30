@@ -23,7 +23,10 @@ LIST_RECORDS_OPERATION_ID = "listRecords"
 GET_RECORD_OPERATION_ID = "getRecord"
 UPSERT_RECORDS_OPERATION_ID = "upsertRecords"
 UPDATE_RECORDS_OPERATION_ID = "updateRecords"
+DELETE_RECORD_OPERATION_ID = "deleteRecord"
+ALREADY_ABSENT = "alreadyAbsent"
 DEFECT = "defect"
+DELETED = "deleted"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
@@ -89,6 +92,23 @@ UPDATE_RECORDS_DEFINITION = MutationDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Airtable conclusively rejected the update, such as an invalid cell value, a computed field, a missing scope, or a rejected token.", True),
         BranchDefinition(INVALID_RESPONSE, "Kept for compatibility and no longer selected: an invalid or oversized update response now retries, because repeating absolute values is safe.", True),
         BranchDefinition(DEFECT, "Local input, connection configuration, or connector definition is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+DELETE_RECORD_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_RECORD_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Airtable deleted the record.", False),
+        BranchDefinition(ALREADY_ABSENT, "The record was already absent.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Airtable conclusively rejected the delete request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Airtable returned an invalid delete response.", True),
+        BranchDefinition(DEFECT, "Local input or connector configuration is invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

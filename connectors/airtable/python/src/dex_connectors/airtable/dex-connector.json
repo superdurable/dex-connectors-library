@@ -8,6 +8,70 @@
   },
   "factories": [
     {
+      "name": "new_delete_record_step",
+      "kind": "mutation",
+      "operationId": "deleteRecord",
+      "inputType": "DeleteRecordInput",
+      "description": "Delete one record by ID; an already absent record meets the requested final state.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "alreadyAbsent",
+          "field": "already_absent",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteRecordInput identifies the record whose absence is requested.",
+        "properties": {
+          "baseId": {
+            "description": "BaseID is the Airtable base ID.",
+            "type": "string"
+          },
+          "recordId": {
+            "description": "RecordID is the Airtable record ID.",
+            "type": "string"
+          },
+          "tableIdOrName": {
+            "description": "TableIDOrName identifies the table, preferably by stable ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseId",
+          "recordId",
+          "tableIdOrName"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_records_step",
       "kind": "query",
       "operationId": "listRecords",

@@ -3,8 +3,8 @@
 
 import { newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry, type Call, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
 import type { AirtableClient, ExchangeFailure } from './client.js';
-import { GetRecordDefinition, ListRecordsDefinition, UpdateRecordsDefinition, UpsertRecordsDefinition } from './generated/definitions.js';
-import type { FieldEqualityFilter, GetRecordInput, ListRecordsInput, Record as AirtableRecord, RecordPage, UpdatedRecords, UpdateRecordsInput, UpsertedRecords, UpsertRecordsInput } from './generated/models.js';
+import { DeleteRecordDefinition, GetRecordDefinition, ListRecordsDefinition, UpdateRecordsDefinition, UpsertRecordsDefinition } from './generated/definitions.js';
+import type { DeletedRecord, DeleteRecordInput, FieldEqualityFilter, GetRecordInput, ListRecordsInput, Record as AirtableRecord, RecordPage, UpdatedRecords, UpdateRecordsInput, UpsertedRecords, UpsertRecordsInput } from './generated/models.js';
 
 const baseIdPattern = /^app[0-9A-Za-z]{14}$/;
 const recordIdPattern = /^rec[0-9A-Za-z]{14}$/;
@@ -53,6 +53,43 @@ export class GetRecordOperation implements Query<GetRecordInput, AirtableRecord>
       if (record.id !== input.recordId) throw new Error('record ID mismatch');
       return newQueryBranch('found', record, this.client.receipt(call, input.recordId));
     } catch { return queryFailure('getRecord', 'invalidResponse', 'PROTOCOL', zeroRecord, this.client.receipt(call, input.recordId)); }
+  }
+}
+
+/** Delete a single Airtable record by its stable ID. */
+export class DeleteRecordOperation implements Mutation<DeleteRecordInput, DeletedRecord> {
+  /** Bind the authenticated client. */
+  constructor(private readonly client: AirtableClient) {}
+  /** Return the manifest definition. */
+  definition() { return DeleteRecordDefinition; }
+  /** Correlate repeated requests with the Dex call ID. */
+  idempotencyKey(callId: string): string { return callId; }
+  /** Delete the record and validate the returned confirmation. */
+  async invoke(call: Call, input: DeleteRecordInput): Promise<MutationAttempt<DeletedRecord>> {
+    const operation = 'deleteRecord';
+    const empty = { recordId: '' };
+    try {
+      validateBaseAndTable(input.baseId, input.tableIdOrName);
+      if (!recordIdPattern.test(input.recordId)) throw new Error('recordId must be an Airtable record ID');
+    } catch (error) { return mutationDefect(operation, empty, error); }
+    const path = `${recordPath(input)}/${encodeURIComponent(input.recordId)}`;
+    const result = await this.client.exchange(call, operation, input.baseId, input.recordId, 'DELETE', path);
+    const deleted = { recordId: input.recordId };
+    if ('outcome' in result) {
+      const outcome = result.outcome;
+      const repeated = call.context.attempt > 1;
+      if (outcome.disposition === 'notFound' && outcome.hasProviderError && !repeated) {
+        return newMutationBranch('alreadyAbsent', deleted, outcome.receipt, outcome.failure);
+      }
+      if ((outcome.status !== undefined && (repeated || !outcome.hasProviderError)) ||
+          (repeated && outcome.disposition === 'defect')) return newMutationRetry(outcome.failure, outcome.retryAfterMs);
+      return mutationOutcome(outcome, empty, 'providerRejected');
+    }
+    try {
+      const confirmation = decodeObject(result.response.body);
+      if (confirmation.id !== input.recordId || confirmation.deleted !== true) throw new Error('Airtable returned an invalid deletion confirmation');
+    } catch (error) { return unusableAnswerRetry(operation, error); }
+    return newMutationBranch('deleted', deleted, this.client.receipt(call, input.recordId));
   }
 }
 

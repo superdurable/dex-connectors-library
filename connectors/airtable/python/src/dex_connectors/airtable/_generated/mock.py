@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import FieldEqualityFilter, GetRecordInput, ListRecordsInput, Record, RecordChangedEvent, RecordChangedTriggerConfiguration, RecordPage, RecordSort, RecordUpdate, RecordUpsert, UpdateRecordsInput, UpdatedRecords, UpsertRecordsInput, UpsertedRecords
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_RECORD_DEFINITION, INVALID_RESPONSE, LISTED, LIST_RECORDS_DEFINITION, NOT_FOUND, OFFSET_EXPIRED, PROVIDER_REJECTED, UPDATED, UPDATE_RECORDS_DEFINITION, UPSERTED, UPSERT_RECORDS_DEFINITION
+from ..models import DeleteRecordInput, DeletedRecord, FieldEqualityFilter, GetRecordInput, ListRecordsInput, Record, RecordChangedEvent, RecordChangedTriggerConfiguration, RecordPage, RecordSort, RecordUpdate, RecordUpsert, UpdateRecordsInput, UpdatedRecords, UpsertRecordsInput, UpsertedRecords
+from .definitions import CONNECTOR_ID, ALREADY_ABSENT, DEFECT, DELETED, DELETE_RECORD_DEFINITION, FOUND, GET_RECORD_DEFINITION, INVALID_RESPONSE, LISTED, LIST_RECORDS_DEFINITION, NOT_FOUND, OFFSET_EXPIRED, PROVIDER_REJECTED, UPDATED, UPDATE_RECORDS_DEFINITION, UPSERTED, UPSERT_RECORDS_DEFINITION
 
 def list_records_listed(value: RecordPage, failure: Failure | None = None) -> Case[RecordPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -181,6 +181,46 @@ def update_records_policy_stamp_denied() -> Case[UpdatedRecords]:
 
 setattr(update_records_policy_stamp_denied, '__module__', "dex_connectors.airtable.airtablemock")
 
+def delete_record_deleted(value: DeletedRecord, failure: Failure | None = None) -> Case[DeletedRecord]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_record_deleted, '__module__', "dex_connectors.airtable.airtablemock")
+
+def delete_record_already_absent(value: DeletedRecord, failure: Failure | None = None) -> Case[DeletedRecord]:
+    return Case.branch_result(ALREADY_ABSENT, value, failure)
+
+setattr(delete_record_already_absent, '__module__', "dex_connectors.airtable.airtablemock")
+
+def delete_record_provider_rejected(value: DeletedRecord, failure: Failure | None = None) -> Case[DeletedRecord]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_record_provider_rejected, '__module__', "dex_connectors.airtable.airtablemock")
+
+def delete_record_invalid_response(value: DeletedRecord, failure: Failure | None = None) -> Case[DeletedRecord]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(delete_record_invalid_response, '__module__', "dex_connectors.airtable.airtablemock")
+
+def delete_record_defect(value: DeletedRecord, failure: Failure | None = None) -> Case[DeletedRecord]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_record_defect, '__module__', "dex_connectors.airtable.airtablemock")
+
+def delete_record_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedRecord]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_record_retry, '__module__', "dex_connectors.airtable.airtablemock")
+
+def delete_record_deleted_review_record() -> Case[DeletedRecord]:
+    return Case.branch_result(DELETED, DeletedRecord(record_id='recReviewCreated1'))
+
+setattr(delete_record_deleted_review_record, '__module__', "dex_connectors.airtable.airtablemock")
+
+def delete_record_missing_review_record() -> Case[DeletedRecord]:
+    return Case.branch_result(ALREADY_ABSENT, DeletedRecord(), Failure(FailureKind.NOT_FOUND, CONNECTOR_ID, "deleteRecord", "Airtable found no such record."))
+
+setattr(delete_record_missing_review_record, '__module__', "dex_connectors.airtable.airtablemock")
+
 
 class Mock:
 
@@ -193,11 +233,14 @@ class Mock:
         self.upsert_records_script.default(upsert_records_logged_approved_refund())
         self.update_records_script: Mutation[UpdateRecordsInput, UpdatedRecords] = Mutation(UPDATE_RECORDS_DEFINITION)
         self.update_records_script.default(update_records_stamped_standard_policy())
+        self.delete_record_script: Mutation[DeleteRecordInput, DeletedRecord] = Mutation(DELETE_RECORD_DEFINITION)
+        self.delete_record_script.default(delete_record_deleted_review_record())
         self._connection = new_connection_with_operations(
             list_records=self.list_records_script,
             get_record=self.get_record_script,
             upsert_records=self.upsert_records_script,
             update_records=self.update_records_script,
+            delete_record=self.delete_record_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -242,4 +285,12 @@ __all__ = [
     "update_records_stamped_standard_policy",
     "update_records_missing_policy_stamp",
     "update_records_policy_stamp_denied",
+    "delete_record_deleted",
+    "delete_record_already_absent",
+    "delete_record_provider_rejected",
+    "delete_record_invalid_response",
+    "delete_record_defect",
+    "delete_record_retry",
+    "delete_record_deleted_review_record",
+    "delete_record_missing_review_record",
 ]

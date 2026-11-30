@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Public Airtable operation and Trigger models generated from the Go connector."""
 
+from ._generated.models import DeletedRecord as DeletedRecord
+from ._generated.models import DeleteRecordInput as DeleteRecordInput
 from ._generated.models import (
     FieldEqualityFilter as FieldEqualityFilter,
 )

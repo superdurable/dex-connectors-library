@@ -4,11 +4,13 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListRecordsInput, RecordPage, GetRecordInput, Record, UpsertRecordsInput, UpsertedRecords, UpdateRecordsInput, UpdatedRecords } from './models.js';
+import type { DeleteRecordInput, DeletedRecord, ListRecordsInput, RecordPage, GetRecordInput, Record, UpsertRecordsInput, UpsertedRecords, UpdateRecordsInput, UpdatedRecords } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke deleteRecord through this connection. */
+  deleteRecord(): Mutation<DeleteRecordInput, DeletedRecord>;
   /** Invoke listRecords through this connection. */
   listRecords(): Query<ListRecordsInput, RecordPage>;
   /** Invoke getRecord through this connection. */

@@ -101,6 +101,20 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** DeleteRecordInput identifies the record whose absence is requested. */
+export interface DeleteRecordInput {
+  /** BaseID is the Airtable base ID. */
+  "baseId": string;
+  /** TableIDOrName identifies the table, preferably by stable ID. */
+  "tableIdOrName": string;
+  /** RecordID is the Airtable record ID. */
+  "recordId": string;
+}
+/** DeletedRecord confirms which record was removed. */
+export interface DeletedRecord {
+  /** RecordID is the requested record ID. */
+  "recordId": string;
+}
 /** FieldEqualityFilter matches records whose field equals one typed value.
    * Exactly one of Text, Number, and Checkbox is set; prefer the constructors
    * TextFieldEquals, NumberFieldEquals, and CheckboxFieldEquals.
@@ -263,6 +277,18 @@ export interface UpdatedRecords {
    * attachment, such as attachmentsFailedUploading; empty when nothing failed. */
   "partialSuccessReasons"?: Array<string> | undefined;
 }
+
+/** Runtime validator for DeleteRecordInput. */
+export const DeleteRecordInputSchema = z.strictObject({
+  "baseId": z.string(),
+  "tableIdOrName": z.string(),
+  "recordId": z.string(),
+}) satisfies z.ZodType<DeleteRecordInput>;
+
+/** Runtime validator for DeletedRecord. */
+export const DeletedRecordSchema = z.strictObject({
+  "recordId": z.string(),
+}) satisfies z.ZodType<DeletedRecord>;
 
 /** Runtime validator for FieldEqualityFilter. */
 export const FieldEqualityFilterSchema = z.strictObject({
