@@ -15,3 +15,5 @@ Python v0.1.0: [package and runnable example](python/README.md).
 ## TypeScript
 
 `@superdurable/connector-variflight` provides `getFlightStatus` and a runnable Dex Flow in `typescript/examples/basic/`. Its conformance suite replays the Go-recorded signed requests.
+
+The [Java package](java/README.md) and [Rust package](rust/README.md) each provide a typed flight status Step and a runnable Worker.
