@@ -54,11 +54,17 @@ public abstract class QueryScenarios {
         assertTrue(scenarios.size() > 0);
         List<DynamicTest> tests = new java.util.ArrayList<>();
         for (JsonNode scenario : scenarios) {
-            if (isMutationScenario(scenario.required("operation").asText())) continue;
+            String operation = scenario.required("operation").asText();
+            if (!includesOperation(operation) || isMutationScenario(operation)) continue;
             tests.add(DynamicTest.dynamicTest(scenario.get("name").asText(), () -> replay(scenario)));
         }
         assertFalse(tests.isEmpty(), "fixture contains no query scenarios");
         return tests;
+    }
+
+    /** Select operations implemented by this package when replaying a broader Go fixture. */
+    protected boolean includesOperation(String operation) {
+        return true;
     }
 
     /** Mixed-operation fixtures replay Mutations with a Mutation runner. */

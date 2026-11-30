@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: basecamp
   languages:
+    java: {version: v0.1.0, operations: [listAccounts], triggers: []}
+    rust: {version: v0.1.0, operations: [listAccounts], triggers: []}
     python:
       version: v0.3.0
       operations: [listAccounts, listProjects, getProject, listScheduleEntries, getScheduleEntry, listMessages, getMessage, listPeople, listProjectPeople, getPerson, listTodoLists, getTodoList, listTodos, getTodo, archiveProject, unarchiveProject, trashProject, pinMessage, unpinMessage, trashMessage, completeTodo, uncompleteTodo, trashTodo, trashTodoList, trashScheduleEntry, repositionTodo, repositionTodoList, updateProject, updateTodoList, updateMessage, publishMessage, grantProjectAccess, revokeProjectAccess, updateTodo, updateScheduleEntry, createProject, createTodoList, createTodo, createMessage, createScheduleEntry, enrollPerson]

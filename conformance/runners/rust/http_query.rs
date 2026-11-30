@@ -120,12 +120,32 @@ impl ProviderHttpTransport for RecordedProvider {
 
 type Clock = Arc<dyn Fn() -> std::time::SystemTime + Send + Sync>;
 type Credentials = Arc<StaticCredentialProvider<crate::connector::Credentials>>;
+#[allow(dead_code)]
 pub(super) fn replay_with<Q: Query<Input = QueryInput>>(
     build: impl Fn(&str, Credentials, ProviderHttpClient, usize, Clock) -> Q,
 ) {
+    replay_matching(build, false);
+}
+
+#[allow(dead_code)]
+pub(super) fn replay_operation<Q: Query<Input = QueryInput>>(
+    build: impl Fn(&str, Credentials, ProviderHttpClient, usize, Clock) -> Q,
+) {
+    replay_matching(build, true);
+}
+
+fn replay_matching<Q: Query<Input = QueryInput>>(
+    build: impl Fn(&str, Credentials, ProviderHttpClient, usize, Clock) -> Q,
+    only_selected_operation: bool,
+) {
     let fixture = std::env::var("CONNECTOR_CONFORMANCE_FIXTURE").unwrap_or_else(|_| FIXTURE.into());
     let document: Value = serde_json::from_slice(&std::fs::read(fixture).unwrap()).unwrap();
-    let scenarios = document["scenarios"].as_array().unwrap();
+    let scenarios: Vec<_> = document["scenarios"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|scenario| !only_selected_operation || scenario["operation"] == OPERATION_ID)
+        .collect();
     assert!(!scenarios.is_empty());
     for scenario in scenarios {
         let name = scenario["name"].as_str().unwrap();
