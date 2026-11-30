@@ -18793,6 +18793,6855 @@
       },
       "name": "repositionTodoList-maximum-position",
       "operation": "repositionTodoList"
+    },
+    {
+      "attempts": 2,
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":456,\"name\":\"New Name\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "456",
+          "name": "New Name"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateProject-retry-confirmed",
+      "operation": "updateProject"
+    },
+    {
+      "attempts": 2,
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateProject-prior-write-unknown",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-ack-too-large",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-credential-missing",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "{\"id\": 456, \"name\": \"New Name\", \"success\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-contradiction",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "{\"id\": 456, \"name\": \"New Name\", \"error\": \"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-empty-error-string",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "{\"id\": 456, \"name\": \"New Name\", \"errors\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "456",
+          "name": "New Name"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-empty-errors",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-unexpected-status",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "unstructured",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-malformed-ack",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "01"
+      },
+      "name": "updateProject-bad-id",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "{\"id\": 1, \"name\": \"New Name\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-wrong-id",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "{\"id\": 456, \"name\": \"previous\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-stale-record",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "{\"id\":456,\"name\":\"New Name\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "456",
+          "name": "New Name"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-empty-detail",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "projectId": "456"
+      },
+      "name": "updateProject-wide-title",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "",
+        "projectId": "456"
+      },
+      "name": "updateProject-empty-title",
+      "operation": "updateProject"
+    },
+    {
+      "attempts": 2,
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":789,\"title\":\"Renamed List\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "789",
+          "name": "Renamed List"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateTodoList-retry-confirmed",
+      "operation": "updateTodoList"
+    },
+    {
+      "attempts": 2,
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateTodoList-prior-write-unknown",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-ack-too-large",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-credential-missing",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"Renamed List\", \"success\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-contradiction",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"Renamed List\", \"error\": \"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-empty-error-string",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"Renamed List\", \"errors\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "789",
+          "name": "Renamed List"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-empty-errors",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-unexpected-status",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "unstructured",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-malformed-ack",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "01"
+      },
+      "name": "updateTodoList-bad-id",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "{\"id\": 1, \"title\": \"Renamed List\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-wrong-id",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"previous\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-stale-record",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"title\":\"Renamed List\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todolists/789.json",
+          "requestBody": {
+            "name": "Renamed List"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "789",
+          "name": "Renamed List"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "",
+        "name": "Renamed List",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-empty-detail",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-wide-title",
+      "operation": "updateTodoList"
+    },
+    {
+      "callId": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b2e3a950-28bc-5b12-97b0-4f868387d73b",
+      "input": {
+        "accountId": "123",
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "name": "",
+        "todoListId": "789"
+      },
+      "name": "updateTodoList-empty-title",
+      "operation": "updateTodoList"
+    },
+    {
+      "attempts": 2,
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":789,\"title\":\"Updated Message\",\"status\":\"active\",\"content\":\"\u003cdiv\u003eUpdated\u003c/div\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+          "id": "789",
+          "status": "active",
+          "subject": "Updated Message"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateMessage-retry-confirmed",
+      "operation": "updateMessage"
+    },
+    {
+      "attempts": 2,
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateMessage-prior-write-unknown",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-ack-too-large",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "status": "",
+          "subject": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-credential-missing",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"Updated Message\", \"status\": \"active\", \"content\": \"\u003cdiv\u003eUpdated\u003c/div\u003e\", \"success\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-contradiction",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"Updated Message\", \"status\": \"active\", \"content\": \"\u003cdiv\u003eUpdated\u003c/div\u003e\", \"error\": \"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-empty-error-string",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"Updated Message\", \"status\": \"active\", \"content\": \"\u003cdiv\u003eUpdated\u003c/div\u003e\", \"errors\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+          "id": "789",
+          "status": "active",
+          "subject": "Updated Message"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-empty-errors",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-unexpected-status",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "unstructured",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-malformed-ack",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "status": "",
+          "subject": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "01",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-bad-id",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "{\"id\": 1, \"title\": \"Updated Message\", \"status\": \"active\", \"content\": \"\u003cdiv\u003eUpdated\u003c/div\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-wrong-id",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"previous\", \"status\": \"active\", \"content\": \"\u003cdiv\u003eUpdated\u003c/div\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-stale-record",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"title\":\"Updated Message\",\"status\":\"active\",\"content\":\"\u003cdiv\u003eUpdated\u003c/div\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "content": "",
+            "subject": "Updated Message"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+          "id": "789",
+          "status": "active",
+          "subject": "Updated Message"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "",
+        "messageId": "789",
+        "subject": "Updated Message"
+      },
+      "name": "updateMessage-empty-detail",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "status": "",
+          "subject": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "name": "updateMessage-wide-title",
+      "operation": "updateMessage"
+    },
+    {
+      "callId": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "status": "",
+          "subject": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ded4807c-af4d-5b83-945d-6811e4ef1e43",
+      "input": {
+        "accountId": "123",
+        "content": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "messageId": "789",
+        "subject": ""
+      },
+      "name": "updateMessage-empty-title",
+      "operation": "updateMessage"
+    },
+    {
+      "attempts": 2,
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":789,\"title\":\"Example Message\",\"status\":\"active\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "published",
+        "failureKind": "",
+        "output": {
+          "id": "789",
+          "status": "active",
+          "subject": "Example Message"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "publishMessage-retry-confirmed",
+      "operation": "publishMessage"
+    },
+    {
+      "attempts": 2,
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "publishMessage-prior-write-unknown",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "publishMessage-ack-too-large",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "status": "",
+          "subject": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "publishMessage-credential-missing",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"Example Message\", \"status\": \"active\", \"success\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "publishMessage-contradiction",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"Example Message\", \"status\": \"active\", \"error\": \"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "publishMessage-empty-error-string",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"Example Message\", \"status\": \"active\", \"errors\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "published",
+        "failureKind": "",
+        "output": {
+          "id": "789",
+          "status": "active",
+          "subject": "Example Message"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "publishMessage-empty-errors",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "publishMessage-unexpected-status",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [
+        {
+          "body": "unstructured",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "publishMessage-malformed-ack",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "status": "",
+          "subject": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "01"
+      },
+      "name": "publishMessage-bad-id",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [
+        {
+          "body": "{\"id\": 1, \"title\": \"Example Message\", \"status\": \"active\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "publishMessage-wrong-id",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"title\": \"Example Message\", \"status\": \"previous\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/messages/789.json",
+          "requestBody": {
+            "status": "active"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7afff7a-3376-5ff5-a03d-4cac292d37c4",
+      "input": {
+        "accountId": "123",
+        "messageId": "789"
+      },
+      "name": "publishMessage-stale-record",
+      "operation": "publishMessage"
+    },
+    {
+      "attempts": 2,
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"granted\":[{\"id\":789,\"name\":\"Example Person\"}],\"revoked\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "granted",
+        "failureKind": "",
+        "output": {
+          "access": "granted",
+          "personId": "789",
+          "projectId": "456"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "grantProjectAccess-retry-confirmed",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "attempts": 2,
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "grantProjectAccess-prior-write-unknown",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "grantProjectAccess-ack-too-large",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "access": "",
+          "personId": "",
+          "projectId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "grantProjectAccess-credential-missing",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [
+        {
+          "body": "{\"granted\": [{\"id\": 789, \"name\": \"Example Person\"}], \"revoked\": [], \"success\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "grantProjectAccess-contradiction",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [
+        {
+          "body": "{\"granted\": [{\"id\": 789, \"name\": \"Example Person\"}], \"revoked\": [], \"error\": \"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "grantProjectAccess-empty-error-string",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [
+        {
+          "body": "{\"granted\": [{\"id\": 789, \"name\": \"Example Person\"}], \"revoked\": [], \"errors\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "granted",
+        "failureKind": "",
+        "output": {
+          "access": "granted",
+          "personId": "789",
+          "projectId": "456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "grantProjectAccess-empty-errors",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "grantProjectAccess-unexpected-status",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [
+        {
+          "body": "unstructured",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "granted",
+        "failureKind": "",
+        "output": {
+          "access": "granted",
+          "personId": "789",
+          "projectId": "456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "grantProjectAccess-malformed-ack",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "access": "",
+          "personId": "",
+          "projectId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "01"
+      },
+      "name": "grantProjectAccess-bad-id",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [
+        {
+          "body": "{\"granted\":[{\"id\":789,\"name\":\"Example Person\"}],\"revoked\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              9999999999999999
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "granted",
+        "failureKind": "",
+        "output": {
+          "access": "granted",
+          "personId": "9999999999999999",
+          "projectId": "456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "9999999999999999",
+        "projectId": "456"
+      },
+      "name": "grantProjectAccess-large-person",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "access": "",
+          "personId": "",
+          "projectId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "0",
+        "projectId": "456"
+      },
+      "name": "grantProjectAccess-bad-person",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "callId": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "grant": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "granted",
+        "failureKind": "",
+        "output": {
+          "access": "granted",
+          "personId": "789",
+          "projectId": "456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e03c266-df93-58f4-a165-eb01943c0196",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "grantProjectAccess-empty-ack",
+      "operation": "grantProjectAccess"
+    },
+    {
+      "attempts": 2,
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"granted\":[{\"id\":789,\"name\":\"Example Person\"}],\"revoked\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "revoked",
+        "failureKind": "",
+        "output": {
+          "access": "revoked",
+          "personId": "789",
+          "projectId": "456"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "revokeProjectAccess-retry-confirmed",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "attempts": 2,
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "revokeProjectAccess-prior-write-unknown",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "revokeProjectAccess-ack-too-large",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "access": "",
+          "personId": "",
+          "projectId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "revokeProjectAccess-credential-missing",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [
+        {
+          "body": "{\"granted\": [{\"id\": 789, \"name\": \"Example Person\"}], \"revoked\": [], \"success\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "revokeProjectAccess-contradiction",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [
+        {
+          "body": "{\"granted\": [{\"id\": 789, \"name\": \"Example Person\"}], \"revoked\": [], \"error\": \"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "revokeProjectAccess-empty-error-string",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [
+        {
+          "body": "{\"granted\": [{\"id\": 789, \"name\": \"Example Person\"}], \"revoked\": [], \"errors\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "revoked",
+        "failureKind": "",
+        "output": {
+          "access": "revoked",
+          "personId": "789",
+          "projectId": "456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "revokeProjectAccess-empty-errors",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "revokeProjectAccess-unexpected-status",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [
+        {
+          "body": "unstructured",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "revoked",
+        "failureKind": "",
+        "output": {
+          "access": "revoked",
+          "personId": "789",
+          "projectId": "456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "revokeProjectAccess-malformed-ack",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "access": "",
+          "personId": "",
+          "projectId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "01"
+      },
+      "name": "revokeProjectAccess-bad-id",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [
+        {
+          "body": "{\"granted\":[{\"id\":789,\"name\":\"Example Person\"}],\"revoked\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              9999999999999999
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "revoked",
+        "failureKind": "",
+        "output": {
+          "access": "revoked",
+          "personId": "9999999999999999",
+          "projectId": "456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "9999999999999999",
+        "projectId": "456"
+      },
+      "name": "revokeProjectAccess-large-person",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "access": "",
+          "personId": "",
+          "projectId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "0",
+        "projectId": "456"
+      },
+      "name": "revokeProjectAccess-bad-person",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "callId": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456/people/users.json",
+          "requestBody": {
+            "revoke": [
+              789
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "revoked",
+        "failureKind": "",
+        "output": {
+          "access": "revoked",
+          "personId": "789",
+          "projectId": "456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa35b5ee-291b-5191-affd-7f1396b14e22",
+      "input": {
+        "accountId": "123",
+        "personId": "789",
+        "projectId": "456"
+      },
+      "name": "revokeProjectAccess-empty-ack",
+      "operation": "revokeProjectAccess"
+    },
+    {
+      "attempts": 2,
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":321,\"content\":\"Updated task\",\"completed\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "completed": false,
+          "content": "Updated task",
+          "id": "321"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateTodo-retry-confirmed",
+      "operation": "updateTodo"
+    },
+    {
+      "attempts": 2,
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateTodo-prior-write-unknown",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-ack-too-large",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "completed": false,
+          "content": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-credential-missing",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\": 321, \"content\": \"Updated task\", \"completed\": false, \"success\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-contradiction",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\": 321, \"content\": \"Updated task\", \"completed\": false, \"error\": \"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-empty-error-string",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\": 321, \"content\": \"Updated task\", \"completed\": false, \"errors\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "completed": false,
+          "content": "Updated task",
+          "id": "321"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-empty-errors",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-unexpected-status",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "unstructured",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-malformed-ack",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "completed": false,
+          "content": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "01"
+      },
+      "name": "updateTodo-bad-id",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\": 1, \"content\": \"Updated task\", \"completed\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-wrong-id",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\": 321, \"content\": \"previous\", \"completed\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-stale-record",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\":321,\"content\":\"Updated task\",\"completed\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "completed": false,
+          "content": "Updated task",
+          "id": "321"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-empty-detail",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "completed": false,
+          "content": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-wide-title",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "completed": false,
+          "content": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-empty-title",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\":321,\"content\":\"Updated task\",\"completed\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [],
+            "completion_subscriber_ids": [],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "completed": false,
+          "content": "Updated task",
+          "id": "321"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [],
+        "completionSubscriberIds": [],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-clear-lists",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\":321,\"content\":\"Updated task\",\"completed\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              9999999999999999
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "completed": false,
+          "content": "Updated task",
+          "id": "321"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "9999999999999999"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-large-person",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "completed": false,
+          "content": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": null,
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-null-assignees",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "completed": false,
+          "content": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": null,
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-null-subscribers",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "completed": false,
+          "content": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "07"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-invalid-subscriber",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\":321,\"content\":\"Updated task\",\"completed\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "starts_on": "0000-02-29"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "completed": false,
+          "content": "Updated task",
+          "id": "321"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "",
+        "startsOn": "0000-02-29",
+        "todoId": "321"
+      },
+      "name": "updateTodo-leap-date",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "completed": false,
+          "content": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2023-02-29",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-invalid-date",
+      "operation": "updateTodo"
+    },
+    {
+      "attempts": 2,
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":789,\"summary\":\"Updated Meeting\",\"starts_at\":\"2026-11-20\",\"ends_at\":\"2026-11-21\",\"all_day\":true,\"status\":\"active\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "allDay": true,
+          "endsAt": "2026-11-21",
+          "id": "789",
+          "startsAt": "2026-11-20",
+          "status": "active",
+          "summary": "Updated Meeting"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateScheduleEntry-retry-confirmed",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "attempts": 2,
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateScheduleEntry-prior-write-unknown",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-ack-too-large",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "endsAt": "",
+          "id": "",
+          "startsAt": "",
+          "summary": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-credential-missing",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"summary\": \"Updated Meeting\", \"starts_at\": \"2026-11-20\", \"ends_at\": \"2026-11-21\", \"all_day\": true, \"status\": \"active\", \"success\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-contradiction",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"summary\": \"Updated Meeting\", \"starts_at\": \"2026-11-20\", \"ends_at\": \"2026-11-21\", \"all_day\": true, \"status\": \"active\", \"error\": \"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-empty-error-string",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"summary\": \"Updated Meeting\", \"starts_at\": \"2026-11-20\", \"ends_at\": \"2026-11-21\", \"all_day\": true, \"status\": \"active\", \"errors\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "allDay": true,
+          "endsAt": "2026-11-21",
+          "id": "789",
+          "startsAt": "2026-11-20",
+          "status": "active",
+          "summary": "Updated Meeting"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-empty-errors",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-unexpected-status",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "unstructured",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-malformed-ack",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "endsAt": "",
+          "id": "",
+          "startsAt": "",
+          "summary": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "01",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-bad-id",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "{\"id\": 1, \"summary\": \"Updated Meeting\", \"starts_at\": \"2026-11-20\", \"ends_at\": \"2026-11-21\", \"all_day\": true, \"status\": \"active\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-wrong-id",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "{\"id\": 789, \"summary\": \"previous\", \"starts_at\": \"2026-11-20\", \"ends_at\": \"2026-11-21\", \"all_day\": true, \"status\": \"active\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-stale-record",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"summary\":\"Updated Meeting\",\"starts_at\":\"2026-11-20\",\"ends_at\":\"2026-11-21\",\"all_day\":true,\"status\":\"active\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "allDay": true,
+          "endsAt": "2026-11-21",
+          "id": "789",
+          "startsAt": "2026-11-20",
+          "status": "active",
+          "summary": "Updated Meeting"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-empty-detail",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "endsAt": "",
+          "id": "",
+          "startsAt": "",
+          "summary": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "name": "updateScheduleEntry-wide-title",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "endsAt": "",
+          "id": "",
+          "startsAt": "",
+          "summary": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": ""
+      },
+      "name": "updateScheduleEntry-empty-title",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"summary\":\"Updated Meeting\",\"starts_at\":\"2026-11-20\",\"ends_at\":\"2026-11-21\",\"all_day\":true,\"status\":\"active\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "allDay": true,
+          "endsAt": "2026-11-21",
+          "id": "789",
+          "startsAt": "2026-11-20",
+          "status": "active",
+          "summary": "Updated Meeting"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-clear-lists",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"summary\":\"Updated Meeting\",\"starts_at\":\"2026-11-20\",\"ends_at\":\"2026-11-21\",\"all_day\":true,\"status\":\"active\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "allDay": true,
+          "endsAt": "2026-11-21",
+          "id": "789",
+          "startsAt": "2026-11-20",
+          "status": "active",
+          "summary": "Updated Meeting"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-preserve-people",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"summary\":\"Updated Meeting\",\"starts_at\":\"2026-11-20\",\"ends_at\":\"2026-11-21\",\"all_day\":true,\"status\":\"active\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": true,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-21",
+            "participant_ids": [
+              9999999999999999
+            ],
+            "starts_at": "2026-11-20",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "allDay": true,
+          "endsAt": "2026-11-21",
+          "id": "789",
+          "startsAt": "2026-11-20",
+          "status": "active",
+          "summary": "Updated Meeting"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "9999999999999999"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-large-person",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "endsAt": "",
+          "id": "",
+          "startsAt": "",
+          "summary": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "0"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-invalid-participant",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "endsAt": "",
+          "id": "",
+          "startsAt": "",
+          "summary": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-12-01",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-reversed",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "endsAt": "",
+          "id": "",
+          "startsAt": "",
+          "summary": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": true,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-21",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20",
+        "status": "trashed",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-invalid-status",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [
+        {
+          "body": "{\"id\":789,\"summary\":\"Updated Meeting\",\"starts_at\":\"2026-11-20\",\"ends_at\":\"2026-11-21\",\"all_day\":true,\"status\":\"active\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/schedule_entries/789.json",
+          "requestBody": {
+            "all_day": false,
+            "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+            "ends_at": "2026-11-20T21:11:30.123456789Z",
+            "participant_ids": [
+              987
+            ],
+            "starts_at": "2026-11-20T23:11:30,123456789+02:00",
+            "status": "active",
+            "summary": "Updated Meeting"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "allDay": true,
+          "endsAt": "2026-11-21",
+          "id": "789",
+          "startsAt": "2026-11-20",
+          "status": "active",
+          "summary": "Updated Meeting"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": false,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-20T21:11:30.123456789Z",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20T23:11:30,123456789+02:00",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-timed",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "endsAt": "",
+          "id": "",
+          "startsAt": "",
+          "summary": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "31b3a077-f4b8-5221-9be7-501d58225a02",
+      "input": {
+        "accountId": "123",
+        "allDay": false,
+        "description": "\u003cdiv\u003eUpdated\u003c/div\u003e",
+        "endsAt": "2026-11-20T21:11:30.123456788Z",
+        "entryId": "789",
+        "participantIds": [
+          "987"
+        ],
+        "startsAt": "2026-11-20T21:11:30.123456789Z",
+        "status": "active",
+        "summary": "Updated Meeting"
+      },
+      "name": "updateScheduleEntry-negative-nanosecond",
+      "operation": "updateScheduleEntry"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "{\"id\":456,\"name\":\"New Name\",\"dock\":[{\"id\":17,\"name\":\"todoset\"},{\"id\":9999999999999999,\"name\":\"message_board\"},{\"id\":19,\"name\":\"schedule\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "456",
+          "messageBoardId": "9999999999999999",
+          "name": "New Name",
+          "scheduleId": "19",
+          "todoSetId": "17"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-full-record",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "exchanges": [
+        {
+          "body": "{\"id\":456,\"name\":\"New Name\",\"dock\":[{\"id\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/projects/456.json",
+          "requestBody": {
+            "description": "New notes",
+            "name": "New Name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf9acc0d-a13a-531f-a762-94bde7cbe0f9",
+      "input": {
+        "accountId": "123",
+        "description": "New notes",
+        "name": "New Name",
+        "projectId": "456"
+      },
+      "name": "updateProject-invalid-nested-id",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\":321,\"content\":\"Updated task\",\"completed\":false,\"description\":\"Full description\",\"due_on\":\"2026-11-25\",\"starts_on\":\"2026-11-01\",\"assignees\":[{\"id\":9999999999999999}],\"completion_subscribers\":[{\"id\":11}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "assigneeIds": [
+            "9999999999999999"
+          ],
+          "completed": false,
+          "completionSubscriberIds": [
+            "11"
+          ],
+          "content": "Updated task",
+          "description": "Full description",
+          "dueOn": "2026-11-25",
+          "id": "321",
+          "startsOn": "2026-11-01"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-full-record",
+      "operation": "updateTodo"
+    },
+    {
+      "callId": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "exchanges": [
+        {
+          "body": "{\"id\":321,\"content\":\"Updated task\",\"completed\":false,\"assignees\":[{\"id\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/123/todos/321.json",
+          "requestBody": {
+            "assignee_ids": [
+              789
+            ],
+            "completion_subscriber_ids": [
+              987
+            ],
+            "content": "Updated task",
+            "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+            "due_on": "2026-11-20",
+            "starts_on": "2026-11-18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-basecamp-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (support@superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2af0ae9-72a6-5de1-b965-61feab76763a",
+      "input": {
+        "accountId": "123",
+        "assigneeIds": [
+          "789"
+        ],
+        "completionSubscriberIds": [
+          "987"
+        ],
+        "content": "Updated task",
+        "description": "\u003cdiv\u003eNotes\u003c/div\u003e",
+        "dueOn": "2026-11-20",
+        "startsOn": "2026-11-18",
+        "todoId": "321"
+      },
+      "name": "updateTodo-invalid-nested-id",
+      "operation": "updateTodo"
     }
   ],
   "schemaVersion": 1

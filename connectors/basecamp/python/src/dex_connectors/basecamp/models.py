@@ -27,6 +27,8 @@ from ._generated.models import PeoplePage as PeoplePage
 from ._generated.models import Person as Person
 from ._generated.models import Project as Project
 from ._generated.models import ProjectActionResult as ProjectActionResult
+from ._generated.models import ProjectPersonAccessInput as ProjectPersonAccessInput
+from ._generated.models import ProjectPersonAccessResult as ProjectPersonAccessResult
 from ._generated.models import ProjectsPage as ProjectsPage
 from ._generated.models import RepositionTodoInput as RepositionTodoInput
 from ._generated.models import RepositionTodoListInput as RepositionTodoListInput
@@ -39,3 +41,8 @@ from ._generated.models import TodoList as TodoList
 from ._generated.models import TodoListActionResult as TodoListActionResult
 from ._generated.models import TodoListsPage as TodoListsPage
 from ._generated.models import TodosPage as TodosPage
+from ._generated.models import UpdateMessageInput as UpdateMessageInput
+from ._generated.models import UpdateProjectInput as UpdateProjectInput
+from ._generated.models import UpdateScheduleEntryInput as UpdateScheduleEntryInput
+from ._generated.models import UpdateTodoInput as UpdateTodoInput
+from ._generated.models import UpdateTodoListInput as UpdateTodoListInput

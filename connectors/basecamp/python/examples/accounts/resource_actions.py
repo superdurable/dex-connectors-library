@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Apply a selected status or position through a named Basecamp account connection."""
+"""Apply a selected change through a named Basecamp account connection."""
 
 import re
 from dataclasses import dataclass, field
@@ -23,6 +23,11 @@ class ResourceActionRequest:
     resource_id: str = field(metadata={"dex_json_name": "resourceId"})
     position: str = ""
     parent_id: str = field(default="", metadata={"dex_json_name": "parentId"})
+    person_id: str = field(default="", metadata={"dex_json_name": "personId"})
+    name: str = ""
+    description: str = ""
+    subject: str = ""
+    content: str = ""
 
 
 # dex:group group-id:basecamp group-label:"Basecamp"
@@ -37,6 +42,42 @@ class _SelectAction(dex.Step[ResourceActionRequest]):
         ):
             return dex.force_fail("Supply a positive decimal position")
         match input.operation:
+            case "updateProject":
+                return dex.go_to(
+                    dex.StepRef("UpdateProject"),
+                    basecamp.UpdateProjectInput(
+                        input.account_id, input.resource_id, input.name, input.description
+                    ),
+                )
+            case "updateTodoList":
+                return dex.go_to(
+                    dex.StepRef("UpdateTodoList"),
+                    basecamp.UpdateTodoListInput(
+                        input.account_id, input.resource_id, input.name, input.description
+                    ),
+                )
+            case "updateMessage":
+                return dex.go_to(
+                    dex.StepRef("UpdateMessage"),
+                    basecamp.UpdateMessageInput(
+                        input.account_id, input.resource_id, input.subject, input.content
+                    ),
+                )
+            case "publishMessage":
+                return dex.go_to(
+                    dex.StepRef("PublishMessage"),
+                    basecamp.GetMessageInput(input.account_id, input.resource_id),
+                )
+            case "grantProjectAccess":
+                return dex.go_to(
+                    dex.StepRef("GrantProjectAccess"),
+                    basecamp.ProjectPersonAccessInput(input.account_id, input.resource_id, input.person_id),
+                )
+            case "revokeProjectAccess":
+                return dex.go_to(
+                    dex.StepRef("RevokeProjectAccess"),
+                    basecamp.ProjectPersonAccessInput(input.account_id, input.resource_id, input.person_id),
+                )
             case "archiveProject":
                 return dex.go_to(
                     dex.StepRef("ArchiveProject"),
@@ -104,7 +145,7 @@ class _SelectAction(dex.Step[ResourceActionRequest]):
 
 
 # dex:group group-id:basecamp group-label:"Basecamp"
-# dex:explanation text:"Return the resource identifier and its acknowledged status."
+# dex:explanation text:"Return the resource or membership confirmed by Basecamp."
 class _ReturnAction(dex.Step[MutationResult[Any]]):
     def get_step_type(self) -> str:
         return "ReturnBasecampAction"
@@ -119,6 +160,84 @@ class ResourceActionFlow(dex.Flow[ResourceActionRequest]):
     def __init__(self, connection: basecamp.Connection) -> None:
         self.start = _SelectAction()
         self.complete = _ReturnAction()
+        self.update_project = basecamp.new_update_project_step(
+            step_type="UpdateProject",
+            step_input_type=basecamp.UpdateProjectInput,
+            annotations={
+                "groupId": "basecamp",
+                "groupLabel": "Basecamp",
+                "explanation": "Update project in the selected account.",
+            },
+            connection=connection,
+            connection_name=CONNECTION_NAME,
+            map_to_operation_input=lambda request: request,
+            updated=self.complete,
+        )
+        self.update_todo_list = basecamp.new_update_todo_list_step(
+            step_type="UpdateTodoList",
+            step_input_type=basecamp.UpdateTodoListInput,
+            annotations={
+                "groupId": "basecamp",
+                "groupLabel": "Basecamp",
+                "explanation": "Update todo list in the selected account.",
+            },
+            connection=connection,
+            connection_name=CONNECTION_NAME,
+            map_to_operation_input=lambda request: request,
+            updated=self.complete,
+        )
+        self.update_message = basecamp.new_update_message_step(
+            step_type="UpdateMessage",
+            step_input_type=basecamp.UpdateMessageInput,
+            annotations={
+                "groupId": "basecamp",
+                "groupLabel": "Basecamp",
+                "explanation": "Update message in the selected account.",
+            },
+            connection=connection,
+            connection_name=CONNECTION_NAME,
+            map_to_operation_input=lambda request: request,
+            updated=self.complete,
+        )
+        self.publish_message = basecamp.new_publish_message_step(
+            step_type="PublishMessage",
+            step_input_type=basecamp.GetMessageInput,
+            annotations={
+                "groupId": "basecamp",
+                "groupLabel": "Basecamp",
+                "explanation": "Publish message in the selected account.",
+            },
+            connection=connection,
+            connection_name=CONNECTION_NAME,
+            map_to_operation_input=lambda request: request,
+            published=self.complete,
+        )
+        self.grant_project_access = basecamp.new_grant_project_access_step(
+            step_type="GrantProjectAccess",
+            step_input_type=basecamp.ProjectPersonAccessInput,
+            annotations={
+                "groupId": "basecamp",
+                "groupLabel": "Basecamp",
+                "explanation": "Grant project access in the selected account.",
+            },
+            connection=connection,
+            connection_name=CONNECTION_NAME,
+            map_to_operation_input=lambda request: request,
+            granted=self.complete,
+        )
+        self.revoke_project_access = basecamp.new_revoke_project_access_step(
+            step_type="RevokeProjectAccess",
+            step_input_type=basecamp.ProjectPersonAccessInput,
+            annotations={
+                "groupId": "basecamp",
+                "groupLabel": "Basecamp",
+                "explanation": "Revoke project access in the selected account.",
+            },
+            connection=connection,
+            connection_name=CONNECTION_NAME,
+            map_to_operation_input=lambda request: request,
+            revoked=self.complete,
+        )
         self.archive_project = basecamp.new_archive_project_step(
             step_type="ArchiveProject",
             step_input_type=basecamp.GetProjectInput,
@@ -294,6 +413,12 @@ class ResourceActionFlow(dex.Flow[ResourceActionRequest]):
 
     def get_steps(self) -> dex.StepList[ResourceActionRequest]:
         return dex.StepList.start_step(self.start).other_steps(
+            self.update_project,
+            self.update_todo_list,
+            self.update_message,
+            self.publish_message,
+            self.grant_project_access,
+            self.revoke_project_access,
             self.archive_project,
             self.unarchive_project,
             self.trash_project,

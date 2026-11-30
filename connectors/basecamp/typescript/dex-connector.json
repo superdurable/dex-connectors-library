@@ -8,6 +8,75 @@
   },
   "factories": [
     {
+      "name": "newUpdateProjectStep",
+      "kind": "mutation",
+      "operationId": "updateProject",
+      "inputType": "UpdateProjectInput",
+      "description": "Replace a project's name and description.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProjectInput replaces the selected project's name and description.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description replaces the existing description; blank clears it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the non-blank replacement name.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID comes from listProjects.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "description",
+          "name",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newArchiveProjectStep",
       "kind": "mutation",
       "operationId": "archiveProject",
@@ -391,6 +460,102 @@
       }
     },
     {
+      "name": "newUpdateScheduleEntryStep",
+      "kind": "mutation",
+      "operationId": "updateScheduleEntry",
+      "inputType": "UpdateScheduleEntryInput",
+      "description": "Replace a schedule entry's title, interval, and description.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateScheduleEntryInput replaces the selected entry's core fields.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "allDay": {
+            "description": "AllDay treats StartsAt and EndsAt as calendar dates.",
+            "type": "boolean"
+          },
+          "description": {
+            "description": "Description is replacement rich text; blank clears it.",
+            "type": "string"
+          },
+          "endsAt": {
+            "description": "EndsAt is RFC3339, or YYYY-MM-DD when AllDay is true.",
+            "type": "string"
+          },
+          "entryId": {
+            "description": "EntryID comes from listScheduleEntries.",
+            "type": "string"
+          },
+          "participantIds": {
+            "description": "ParticipantIDs replaces the participant list when provided; nil preserves it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "startsAt": {
+            "description": "StartsAt is RFC3339, or YYYY-MM-DD when AllDay is true.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status preserves active or drafted publication state.",
+            "type": "string"
+          },
+          "summary": {
+            "description": "Summary is the non-blank replacement title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "allDay",
+          "description",
+          "endsAt",
+          "entryId",
+          "startsAt",
+          "status",
+          "summary"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newTrashScheduleEntryStep",
       "kind": "mutation",
       "operationId": "trashScheduleEntry",
@@ -514,6 +679,134 @@
         {
           "id": "found",
           "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetMessageInput identifies one message.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "MessageID comes from listMessages or a Basecamp URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateMessageStep",
+      "kind": "mutation",
+      "operationId": "updateMessage",
+      "inputType": "UpdateMessageInput",
+      "description": "Replace a message's subject and content.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateMessageInput replaces a message's subject and content.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "content": {
+            "description": "Content is replacement rich text; blank clears it.",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "MessageID comes from listMessages.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the non-blank replacement title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "content",
+          "messageId",
+          "subject"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newPublishMessageStep",
+      "kind": "mutation",
+      "operationId": "publishMessage",
+      "inputType": "GetMessageInput",
+      "description": "Publish a draft message once.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "published",
+          "field": "published",
           "optional": false
         },
         {
@@ -882,6 +1175,124 @@
       }
     },
     {
+      "name": "newGrantProjectAccessStep",
+      "kind": "mutation",
+      "operationId": "grantProjectAccess",
+      "inputType": "ProjectPersonAccessInput",
+      "description": "Grant an existing person access to a project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "granted",
+          "field": "granted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ProjectPersonAccessInput identifies an existing person and project.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "personId": {
+            "description": "PersonID comes from listPeople.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID comes from listProjects.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "personId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRevokeProjectAccessStep",
+      "kind": "mutation",
+      "operationId": "revokeProjectAccess",
+      "inputType": "ProjectPersonAccessInput",
+      "description": "Revoke a person's project access.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "revoked",
+          "field": "revoked",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ProjectPersonAccessInput identifies an existing person and project.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "personId": {
+            "description": "PersonID comes from listPeople.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID comes from listProjects.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "personId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListTodoListsStep",
       "kind": "query",
       "operationId": "listTodoLists",
@@ -989,6 +1400,75 @@
         },
         "required": [
           "accountId",
+          "todoListId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateTodoListStep",
+      "kind": "mutation",
+      "operationId": "updateTodoList",
+      "inputType": "UpdateTodoListInput",
+      "description": "Replace a to-do list's name and description.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTodoListInput replaces the title and description.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is replacement rich text; blank clears it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the non-blank replacement title.",
+            "type": "string"
+          },
+          "todoListId": {
+            "description": "TodoListID comes from listTodoLists.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "description",
+          "name",
           "todoListId"
         ],
         "type": "object"
@@ -1103,6 +1583,107 @@
         "required": [
           "accountId",
           "todoListId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateTodoStep",
+      "kind": "mutation",
+      "operationId": "updateTodo",
+      "inputType": "UpdateTodoInput",
+      "description": "Replace all editable to-do fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTodoInput supplies the complete editable to-do state. Passing empty lists clears assignments and subscribers.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID comes from listAccounts.",
+            "type": "string"
+          },
+          "assigneeIds": {
+            "default": null,
+            "description": "AssigneeIDs is the complete person ID list; an empty list clears it.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "completionSubscriberIds": {
+            "default": null,
+            "description": "CompletionSubscriberIDs is the complete notification list; empty clears it.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "content": {
+            "description": "Content is the replacement title.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is replacement rich text; blank clears it.",
+            "type": "string"
+          },
+          "dueOn": {
+            "description": "DueOn is an optional YYYY-MM-DD date; blank clears it.",
+            "type": "string"
+          },
+          "startsOn": {
+            "description": "StartsOn is an optional YYYY-MM-DD date; blank clears it.",
+            "type": "string"
+          },
+          "todoId": {
+            "description": "TodoID comes from getTodo or listTodos.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "content",
+          "description",
+          "dueOn",
+          "startsOn",
+          "todoId"
         ],
         "type": "object"
       }

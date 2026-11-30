@@ -62,6 +62,16 @@ class Connection:
         list_schedule_entries: Query[models.ListScheduleEntriesInput, models.ScheduleEntriesPage]
         | None = None,
         get_schedule_entry: Query[models.GetScheduleEntryInput, models.ScheduleEntry] | None = None,
+        update_todo: Mutation[models.UpdateTodoInput, models.Todo] | None = None,
+        update_schedule_entry: Mutation[models.UpdateScheduleEntryInput, models.ScheduleEntry] | None = None,
+        update_project: Mutation[models.UpdateProjectInput, models.Project] | None = None,
+        update_todo_list: Mutation[models.UpdateTodoListInput, models.TodoList] | None = None,
+        update_message: Mutation[models.UpdateMessageInput, models.Message] | None = None,
+        publish_message: Mutation[models.GetMessageInput, models.Message] | None = None,
+        grant_project_access: Mutation[models.ProjectPersonAccessInput, models.ProjectPersonAccessResult]
+        | None = None,
+        revoke_project_access: Mutation[models.ProjectPersonAccessInput, models.ProjectPersonAccessResult]
+        | None = None,
         archive_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
         unarchive_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
         trash_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
@@ -103,6 +113,20 @@ class Connection:
             list_schedule_entries, definitions.LIST_SCHEDULE_ENTRIES_DEFINITION
         )
         self._get_schedule_entry = _check_query(get_schedule_entry, definitions.GET_SCHEDULE_ENTRY_DEFINITION)
+        self._update_todo = _check_mutation(update_todo, definitions.UPDATE_TODO_DEFINITION)
+        self._update_schedule_entry = _check_mutation(
+            update_schedule_entry, definitions.UPDATE_SCHEDULE_ENTRY_DEFINITION
+        )
+        self._update_project = _check_mutation(update_project, definitions.UPDATE_PROJECT_DEFINITION)
+        self._update_todo_list = _check_mutation(update_todo_list, definitions.UPDATE_TODO_LIST_DEFINITION)
+        self._update_message = _check_mutation(update_message, definitions.UPDATE_MESSAGE_DEFINITION)
+        self._publish_message = _check_mutation(publish_message, definitions.PUBLISH_MESSAGE_DEFINITION)
+        self._grant_project_access = _check_mutation(
+            grant_project_access, definitions.GRANT_PROJECT_ACCESS_DEFINITION
+        )
+        self._revoke_project_access = _check_mutation(
+            revoke_project_access, definitions.REVOKE_PROJECT_ACCESS_DEFINITION
+        )
         self._archive_project = _check_mutation(archive_project, definitions.ARCHIVE_PROJECT_DEFINITION)
         self._unarchive_project = _check_mutation(unarchive_project, definitions.UNARCHIVE_PROJECT_DEFINITION)
         self._trash_project = _check_mutation(trash_project, definitions.TRASH_PROJECT_DEFINITION)
@@ -257,6 +281,58 @@ class Connection:
             raise ValueError("Basecamp repositionTodoList is not bound to this connection")
         return self._reposition_todo_list
 
+    def update_project(self) -> Mutation[models.UpdateProjectInput, models.Project]:
+        """Return the bound updateProject Mutation, raising ValueError when omitted."""
+        if self._update_project is None:
+            raise ValueError("Basecamp updateProject is not bound to this connection")
+        return self._update_project
+
+    def update_todo_list(self) -> Mutation[models.UpdateTodoListInput, models.TodoList]:
+        """Return the bound updateTodoList Mutation, raising ValueError when omitted."""
+        if self._update_todo_list is None:
+            raise ValueError("Basecamp updateTodoList is not bound to this connection")
+        return self._update_todo_list
+
+    def update_message(self) -> Mutation[models.UpdateMessageInput, models.Message]:
+        """Return the bound updateMessage Mutation, raising ValueError when omitted."""
+        if self._update_message is None:
+            raise ValueError("Basecamp updateMessage is not bound to this connection")
+        return self._update_message
+
+    def publish_message(self) -> Mutation[models.GetMessageInput, models.Message]:
+        """Return the bound publishMessage Mutation, raising ValueError when omitted."""
+        if self._publish_message is None:
+            raise ValueError("Basecamp publishMessage is not bound to this connection")
+        return self._publish_message
+
+    def grant_project_access(
+        self,
+    ) -> Mutation[models.ProjectPersonAccessInput, models.ProjectPersonAccessResult]:
+        """Return the bound grantProjectAccess Mutation, raising ValueError when omitted."""
+        if self._grant_project_access is None:
+            raise ValueError("Basecamp grantProjectAccess is not bound to this connection")
+        return self._grant_project_access
+
+    def revoke_project_access(
+        self,
+    ) -> Mutation[models.ProjectPersonAccessInput, models.ProjectPersonAccessResult]:
+        """Return the bound revokeProjectAccess Mutation, raising ValueError when omitted."""
+        if self._revoke_project_access is None:
+            raise ValueError("Basecamp revokeProjectAccess is not bound to this connection")
+        return self._revoke_project_access
+
+    def update_todo(self) -> Mutation[models.UpdateTodoInput, models.Todo]:
+        """Return the bound updateTodo Mutation, raising ValueError when omitted."""
+        if self._update_todo is None:
+            raise ValueError("Basecamp updateTodo is not bound to this connection")
+        return self._update_todo
+
+    def update_schedule_entry(self) -> Mutation[models.UpdateScheduleEntryInput, models.ScheduleEntry]:
+        """Return the bound updateScheduleEntry Mutation, raising ValueError when omitted."""
+        if self._update_schedule_entry is None:
+            raise ValueError("Basecamp updateScheduleEntry is not bound to this connection")
+        return self._update_schedule_entry
+
     async def aclose(self) -> None:
         """Close the owned provider client after the Worker stops."""
         if self._client is not None:
@@ -290,6 +366,14 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         get_message=client.get_message(),
         list_schedule_entries=client.list_schedule_entries(),
         get_schedule_entry=client.get_schedule_entry(),
+        update_todo=client.update_todo(),
+        update_schedule_entry=client.update_schedule_entry(),
+        update_project=client.update_project(),
+        update_todo_list=client.update_todo_list(),
+        update_message=client.update_message(),
+        publish_message=client.publish_message(),
+        grant_project_access=client.grant_project_access(),
+        revoke_project_access=client.revoke_project_access(),
         archive_project=client.archive_project(),
         unarchive_project=client.unarchive_project(),
         trash_project=client.trash_project(),
@@ -323,6 +407,16 @@ def new_connection_with_operations(
     get_message: Query[models.GetMessageInput, models.Message] | None = None,
     list_schedule_entries: Query[models.ListScheduleEntriesInput, models.ScheduleEntriesPage] | None = None,
     get_schedule_entry: Query[models.GetScheduleEntryInput, models.ScheduleEntry] | None = None,
+    update_todo: Mutation[models.UpdateTodoInput, models.Todo] | None = None,
+    update_schedule_entry: Mutation[models.UpdateScheduleEntryInput, models.ScheduleEntry] | None = None,
+    update_project: Mutation[models.UpdateProjectInput, models.Project] | None = None,
+    update_todo_list: Mutation[models.UpdateTodoListInput, models.TodoList] | None = None,
+    update_message: Mutation[models.UpdateMessageInput, models.Message] | None = None,
+    publish_message: Mutation[models.GetMessageInput, models.Message] | None = None,
+    grant_project_access: Mutation[models.ProjectPersonAccessInput, models.ProjectPersonAccessResult]
+    | None = None,
+    revoke_project_access: Mutation[models.ProjectPersonAccessInput, models.ProjectPersonAccessResult]
+    | None = None,
     archive_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
     unarchive_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
     trash_project: Mutation[models.GetProjectInput, models.ProjectActionResult] | None = None,
@@ -355,6 +449,14 @@ def new_connection_with_operations(
         get_message=get_message,
         list_schedule_entries=list_schedule_entries,
         get_schedule_entry=get_schedule_entry,
+        update_todo=update_todo,
+        update_schedule_entry=update_schedule_entry,
+        update_project=update_project,
+        update_todo_list=update_todo_list,
+        update_message=update_message,
+        publish_message=publish_message,
+        grant_project_access=grant_project_access,
+        revoke_project_access=revoke_project_access,
         archive_project=archive_project,
         unarchive_project=unarchive_project,
         trash_project=trash_project,

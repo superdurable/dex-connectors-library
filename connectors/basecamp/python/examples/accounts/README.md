@@ -39,16 +39,35 @@ The account Worker also serves [the resource action Flow](resource_actions.py). 
 
 | Resource | Supported operations |
 | --- | --- |
-| Project | `archiveProject`, `unarchiveProject`, `trashProject` |
-| Message | `pinMessage`, `unpinMessage`, `trashMessage` |
+| Project | `updateProject`, `grantProjectAccess`, `revokeProjectAccess`, `archiveProject`, `unarchiveProject`, `trashProject` |
+| Message | `updateMessage`, `publishMessage`, `pinMessage`, `unpinMessage`, `trashMessage` |
 | To-do | `completeTodo`, `uncompleteTodo`, `trashTodo`, `repositionTodo` |
-| To-do list | `repositionTodoList`, `trashTodoList` |
+| To-do list | `updateTodoList`, `repositionTodoList`, `trashTodoList` |
 | Schedule entry | `trashScheduleEntry` |
 
-For either reposition operation, supply the absolute one-based `position` as a decimal string in the Flow start input. For `repositionTodo`, an optional `parentId` moves the item to another to-do list or set. An empty value keeps its parent. A successful Flow returns the resource ID and its new status. Once a request may have reached Basecamp, a subsequent rejection retries because it cannot establish the earlier outcome.
+For either reposition operation, supply the absolute one-based `position` as a decimal string in the Flow start input. For `repositionTodo`, an optional `parentId` moves the item to another to-do list or set. An empty value keeps its parent. Status and position changes return the resource ID and its acknowledged status. Once a request may have reached Basecamp, a subsequent rejection retries because it cannot establish the earlier outcome.
+
+For project and to-do list updates, supply the replacement `name` and `description`. For message updates, supply `subject` and `content`. Updates and publication return the resource confirmed by Basecamp. To change project access, pass the project ID as `resourceId` and the existing person’s decimal ID from `listPeople` as `personId`. The Flow returns both IDs and the acknowledged access change.
 
 Generate the action graph from the language package directory.
 
 ```sh
 dexcli visualize examples/accounts/resource_actions.py --language python --python .venv/bin/python --schema-version 2.0 --lint app --json --open=false --out /tmp/basecamp-actions-python
+```
+
+
+## Replace a to-do or schedule entry
+
+The same Worker serves `BasecampUpdateTodoPython` and `BasecampUpdateScheduleEntryPython`. Each accepts the connector's typed operation input and returns the updated resource. Obtain `accountId`, the resource ID, and person IDs from the corresponding list Queries.
+
+For a to-do, supply its content and both full person lists. An empty `assigneeIds` or `completionSubscriberIds` list clears that list. For a schedule entry, omit `participantIds` to preserve participants or supply an empty list to remove them all. Use calendar dates for all-day entries and RFC 3339 timestamps otherwise. The end may equal the start.
+
+- [UpdateTodo Flow](update_todo.py)
+- [UpdateScheduleEntry Flow](update_schedule_entry.py)
+
+Generate both update graphs from the language package directory.
+
+```sh
+dexcli visualize examples/accounts/update_todo.py --language python --python .venv/bin/python --schema-version 2.0 --lint app --json --open=false --out /tmp/basecamp-update-todo-python
+dexcli visualize examples/accounts/update_schedule_entry.py --language python --python .venv/bin/python --schema-version 2.0 --lint app --json --open=false --out /tmp/basecamp-update-schedule-entry-python
 ```

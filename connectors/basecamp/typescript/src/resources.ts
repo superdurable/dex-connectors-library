@@ -3,6 +3,13 @@
 
 import type { Project, Person, TodoList, Todo, ScheduleEntry, Message } from './generated/models.js';
 
+/** Validate a positive Basecamp resource ID of up to sixteen ASCII digits. */
+export function resourceID(value: string): string {
+  if (typeof value !== 'string' || !value.length || value.length > 16 || value[0] === '0' || /[^0-9]/.test(value))
+    throw new TypeError('invalid resource identifier');
+  return value;
+}
+
 type RecordFields = Record<string, unknown>;
 function identifier(row: RecordFields, expected = ''): string {
   const id = row.id;
@@ -53,7 +60,8 @@ export function todo(row: RecordFields, expected: string): Todo {
     ...(assigneeIds.length && {assigneeIds}), ...(completionSubscriberIds.length && {completionSubscriberIds}) };
 }
 
-function instant(value: string, allDay: boolean): bigint {
+/** Parse a Basecamp calendar date or timestamp for chronological comparisons. */
+export function calendarInstant(value: string, allDay: boolean): bigint {
   const date = /^(\d{4})-(\d{2})-(\d{2})$/;
   const timestamp = /^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d+))?(Z|[+-]\d{2}:\d{2})$/;
   const match = (allDay ? date : timestamp).exec(value);
@@ -74,7 +82,7 @@ function instant(value: string, allDay: boolean): bigint {
 export function scheduleEntry(row: RecordFields, expected: string): ScheduleEntry {
   const summary = required(row, 'summary'), description = text(row, 'description'), status = text(row, 'status');
   const startsAt = text(row, 'starts_at'), endsAt = text(row, 'ends_at'), allDay = row.all_day === true;
-  if (Buffer.byteLength(summary) > 512 || Buffer.byteLength(description) > 100000 || instant(startsAt, allDay) > instant(endsAt, allDay))
+  if (Buffer.byteLength(summary) > 512 || Buffer.byteLength(description) > 100000 || calendarInstant(startsAt, allDay) > calendarInstant(endsAt, allDay))
     throw new TypeError('invalid calendar entry');
   return { id: identifier(row, expected), summary, startsAt, endsAt, ...(allDay && {allDay}), ...(status && {status}), ...(description && {description}) };
 }

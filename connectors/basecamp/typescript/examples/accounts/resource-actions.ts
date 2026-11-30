@@ -25,6 +25,11 @@ export interface ResourceActionRequest {
   resourceId: string;
   position?: string;
   parentId?: string;
+  personId?: string;
+  name?: string;
+  description?: string;
+  subject?: string;
+  content?: string;
 }
 
 // dex:group group-id:basecamp group-label:"Basecamp"
@@ -44,6 +49,41 @@ class SelectAction implements Step<ResourceActionRequest> {
     )
       return forceFail('Supply a positive signed 64-bit decimal position');
     switch (operation) {
+      case 'updateProject':
+        return goTo(new StepRef('UpdateProject'), {
+          accountId,
+          projectId: resourceId,
+          name: input.name ?? '',
+          description: input.description ?? '',
+        });
+      case 'updateTodoList':
+        return goTo(new StepRef('UpdateTodoList'), {
+          accountId,
+          todoListId: resourceId,
+          name: input.name ?? '',
+          description: input.description ?? '',
+        });
+      case 'updateMessage':
+        return goTo(new StepRef('UpdateMessage'), {
+          accountId,
+          messageId: resourceId,
+          subject: input.subject ?? '',
+          content: input.content ?? '',
+        });
+      case 'publishMessage':
+        return goTo(new StepRef('PublishMessage'), { accountId, messageId: resourceId });
+      case 'grantProjectAccess':
+        return goTo(new StepRef('GrantProjectAccess'), {
+          accountId,
+          projectId: resourceId,
+          personId: input.personId ?? '',
+        });
+      case 'revokeProjectAccess':
+        return goTo(new StepRef('RevokeProjectAccess'), {
+          accountId,
+          projectId: resourceId,
+          personId: input.personId ?? '',
+        });
       case 'archiveProject':
         return goTo(new StepRef('ArchiveProject'), { accountId, projectId: resourceId });
       case 'unarchiveProject':
@@ -86,7 +126,7 @@ class SelectAction implements Step<ResourceActionRequest> {
 }
 
 // dex:group group-id:basecamp group-label:"Basecamp"
-// dex:explanation text:"Return the resource identifier and its acknowledged status."
+// dex:explanation text:"Return the resource or membership confirmed by Basecamp."
 class ReturnAction implements Step<MutationResult<unknown>> {
   getStepType(): string {
     return 'ReturnBasecampAction';
@@ -106,6 +146,84 @@ export class ResourceActionFlow implements Flow<ResourceActionRequest> {
     const connection = this.connection,
       complete = new StepRef('ReturnBasecampAction');
     return StepList.startStep(new SelectAction()).otherSteps(
+      basecamp.newUpdateProjectStep<basecamp.UpdateProjectInput>({
+        stepType: 'UpdateProject',
+        inputCodec: jsonCodec<basecamp.UpdateProjectInput>(),
+        annotations: {
+          groupId: 'basecamp',
+          groupLabel: 'Basecamp',
+          explanation: 'Update project in the selected account.',
+        },
+        connection,
+        connectionName: ConnectionName,
+        mapToOperationInput: (input) => input,
+        updated: complete,
+      }),
+      basecamp.newUpdateTodoListStep<basecamp.UpdateTodoListInput>({
+        stepType: 'UpdateTodoList',
+        inputCodec: jsonCodec<basecamp.UpdateTodoListInput>(),
+        annotations: {
+          groupId: 'basecamp',
+          groupLabel: 'Basecamp',
+          explanation: 'Update todo list in the selected account.',
+        },
+        connection,
+        connectionName: ConnectionName,
+        mapToOperationInput: (input) => input,
+        updated: complete,
+      }),
+      basecamp.newUpdateMessageStep<basecamp.UpdateMessageInput>({
+        stepType: 'UpdateMessage',
+        inputCodec: jsonCodec<basecamp.UpdateMessageInput>(),
+        annotations: {
+          groupId: 'basecamp',
+          groupLabel: 'Basecamp',
+          explanation: 'Update message in the selected account.',
+        },
+        connection,
+        connectionName: ConnectionName,
+        mapToOperationInput: (input) => input,
+        updated: complete,
+      }),
+      basecamp.newPublishMessageStep<basecamp.GetMessageInput>({
+        stepType: 'PublishMessage',
+        inputCodec: jsonCodec<basecamp.GetMessageInput>(),
+        annotations: {
+          groupId: 'basecamp',
+          groupLabel: 'Basecamp',
+          explanation: 'Publish message in the selected account.',
+        },
+        connection,
+        connectionName: ConnectionName,
+        mapToOperationInput: (input) => input,
+        published: complete,
+      }),
+      basecamp.newGrantProjectAccessStep<basecamp.ProjectPersonAccessInput>({
+        stepType: 'GrantProjectAccess',
+        inputCodec: jsonCodec<basecamp.ProjectPersonAccessInput>(),
+        annotations: {
+          groupId: 'basecamp',
+          groupLabel: 'Basecamp',
+          explanation: 'Grant project access in the selected account.',
+        },
+        connection,
+        connectionName: ConnectionName,
+        mapToOperationInput: (input) => input,
+        granted: complete,
+      }),
+      basecamp.newRevokeProjectAccessStep<basecamp.ProjectPersonAccessInput>({
+        stepType: 'RevokeProjectAccess',
+        inputCodec: jsonCodec<basecamp.ProjectPersonAccessInput>(),
+        annotations: {
+          groupId: 'basecamp',
+          groupLabel: 'Basecamp',
+          explanation: 'Revoke project access in the selected account.',
+        },
+        connection,
+        connectionName: ConnectionName,
+        mapToOperationInput: (input) => input,
+        revoked: complete,
+      }),
       basecamp.newArchiveProjectStep<basecamp.GetProjectInput>({
         stepType: 'ArchiveProject',
         inputCodec: jsonCodec<basecamp.GetProjectInput>(),

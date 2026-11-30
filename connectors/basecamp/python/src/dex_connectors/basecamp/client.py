@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
@@ -224,6 +225,58 @@ class Client:
 
         return resource_actions.reposition_todo_list(self)
 
+    def update_project(self) -> Mutation[models.UpdateProjectInput, models.Project]:
+        """Bind the updateProject account Mutation."""
+        from . import resource_changes
+
+        return resource_changes.update_project(self)
+
+    def update_todo_list(self) -> Mutation[models.UpdateTodoListInput, models.TodoList]:
+        """Bind the updateTodoList account Mutation."""
+        from . import resource_changes
+
+        return resource_changes.update_todo_list(self)
+
+    def update_message(self) -> Mutation[models.UpdateMessageInput, models.Message]:
+        """Bind the updateMessage account Mutation."""
+        from . import resource_changes
+
+        return resource_changes.update_message(self)
+
+    def publish_message(self) -> Mutation[models.GetMessageInput, models.Message]:
+        """Bind the publishMessage account Mutation."""
+        from . import resource_changes
+
+        return resource_changes.publish_message(self)
+
+    def grant_project_access(
+        self,
+    ) -> Mutation[models.ProjectPersonAccessInput, models.ProjectPersonAccessResult]:
+        """Bind the grantProjectAccess account Mutation."""
+        from . import resource_changes
+
+        return resource_changes.grant_project_access(self)
+
+    def revoke_project_access(
+        self,
+    ) -> Mutation[models.ProjectPersonAccessInput, models.ProjectPersonAccessResult]:
+        """Bind the revokeProjectAccess account Mutation."""
+        from . import resource_changes
+
+        return resource_changes.revoke_project_access(self)
+
+    def update_todo(self) -> Mutation[models.UpdateTodoInput, models.Todo]:
+        """Bind the updateTodo account Mutation."""
+        from . import resource_changes
+
+        return resource_changes.update_todo(self)
+
+    def update_schedule_entry(self) -> Mutation[models.UpdateScheduleEntryInput, models.ScheduleEntry]:
+        """Bind the updateScheduleEntry account Mutation."""
+        from . import resource_changes
+
+        return resource_changes.update_schedule_entry(self)
+
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""
         await self.http_client.aclose()
@@ -241,7 +294,7 @@ class Client:
         return await self._send_request(call, "GET", self.api_base_url + path)
 
     async def change_account_resource(
-        self, call: Call, method: str, path: str, body: dict[str, int] | None
+        self, call: Call, method: str, path: str, body: Mapping[str, object] | None
     ) -> Exchange:
         """Send one account mutation with credentials resolved for this attempt."""
         if not path.startswith("/"):
@@ -249,7 +302,7 @@ class Client:
         return await self._send_request(call, method, self.api_base_url + path, body)
 
     async def _send_request(
-        self, call: Call, method: str, url: str, payload: dict[str, int] | None = None
+        self, call: Call, method: str, url: str, payload: Mapping[str, object] | None = None
     ) -> Exchange:
         try:
             credentials = await self.credentials.resolve(call)

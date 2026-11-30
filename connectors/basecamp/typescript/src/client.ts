@@ -6,6 +6,7 @@ import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oa
 import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './generated/models.js';
+import * as changes from './resource-changes.js';
 import * as actions from './resource-actions.js';
 import * as resources from './resource-queries.js';
 import { ListAccountsOperation } from './operations.js';
@@ -106,6 +107,24 @@ export class BasecampClient {
   repositionTodo() { return actions.repositionTodo(this); }
   /** Bind the repositionTodoList account Mutation. */
   repositionTodoList() { return actions.repositionTodoList(this); }
+
+  /** Bind the updateProject account Mutation. */
+  updateProject() { return changes.updateProject(this); }
+  /** Bind the updateTodoList account Mutation. */
+  updateTodoList() { return changes.updateTodoList(this); }
+  /** Bind the updateMessage account Mutation. */
+  updateMessage() { return changes.updateMessage(this); }
+  /** Bind the publishMessage account Mutation. */
+  publishMessage() { return changes.publishMessage(this); }
+  /** Bind the grantProjectAccess account Mutation. */
+  grantProjectAccess() { return changes.grantProjectAccess(this); }
+  /** Bind the revokeProjectAccess account Mutation. */
+  revokeProjectAccess() { return changes.revokeProjectAccess(this); }
+
+  /** Bind the updateTodo account Mutation. */
+  updateTodo() { return changes.updateTodo(this); }
+  /** Bind the updateScheduleEntry account Mutation. */
+  updateScheduleEntry() { return changes.updateScheduleEntry(this); }
 
   /** Send one bounded GET with a bearer token held outside Flow state. */
   async get(call: Call, path: string): Promise<BasecampExchange> {

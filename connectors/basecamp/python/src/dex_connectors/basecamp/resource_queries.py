@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Bind Basecamp account resource reads to the generated Query contracts."""
 
-import re
 from collections.abc import Callable
 from typing import Generic, TypeVar
 
@@ -11,6 +10,7 @@ from dex_connectors.sdk import Call, Failure, FailureKind, QueryAttempt, QueryDe
 from . import _resources, models
 from ._generated import definitions
 from ._resource_json import resource_records
+from ._resources import resource_id as _id
 from .client import Client
 
 _Input = TypeVar("_Input")
@@ -86,19 +86,12 @@ class _ResourceQuery(Generic[_Input, _Output]):
         return QueryAttempt.branch_result("found" if expected else "listed", value, Receipt())
 
 
-def resource_id(value: str) -> str:
-    """Validate a positive Basecamp resource ID of up to sixteen ASCII digits."""
-    if not isinstance(value, str) or not re.fullmatch(r"[1-9][0-9]{0,15}", value):
-        raise ValueError("invalid resource identifier")
-    return value
-
-
 def list_projects(client: Client) -> _ResourceQuery[models.ListProjectsInput, models.ProjectsPage]:
     """Bind the listProjects account resource Query."""
     return _ResourceQuery(
         client,
         definitions.LIST_PROJECTS_DEFINITION,
-        lambda input: (f"/{resource_id(input.account_id)}/projects.json", ""),
+        lambda input: (f"/{_id(input.account_id)}/projects.json", ""),
         "accountId is invalid",
         models.ProjectsPage,
         lambda body, expected: models.ProjectsPage(
@@ -112,7 +105,7 @@ def get_project(client: Client) -> _ResourceQuery[models.GetProjectInput, models
     return _ResourceQuery(
         client,
         definitions.GET_PROJECT_DEFINITION,
-        lambda input: (f"/{resource_id(input.account_id)}/projects/{resource_id(input.project_id)}.json", input.project_id),
+        lambda input: (f"/{_id(input.account_id)}/projects/{_id(input.project_id)}.json", input.project_id),
         "accountId or projectId is invalid",
         models.Project,
         lambda body, expected: _resources.project(
@@ -126,7 +119,7 @@ def list_todos(client: Client) -> _ResourceQuery[models.ListTodosInput, models.T
     return _ResourceQuery(
         client,
         definitions.LIST_TODOS_DEFINITION,
-        lambda input: (f"/{resource_id(input.account_id)}/todolists/{resource_id(input.todo_list_id)}/todos.json", ""),
+        lambda input: (f"/{_id(input.account_id)}/todolists/{_id(input.todo_list_id)}/todos.json", ""),
         "accountId or todoListId is invalid",
         models.TodosPage,
         lambda body, expected: models.TodosPage(
@@ -140,7 +133,7 @@ def get_todo(client: Client) -> _ResourceQuery[models.GetTodoInput, models.Todo]
     return _ResourceQuery(
         client,
         definitions.GET_TODO_DEFINITION,
-        lambda input: (f"/{resource_id(input.account_id)}/todos/{resource_id(input.todo_id)}.json", input.todo_id),
+        lambda input: (f"/{_id(input.account_id)}/todos/{_id(input.todo_id)}.json", input.todo_id),
         "accountId or todoId is invalid",
         models.Todo,
         lambda body, expected: _resources.todo(resource_records(body, "todoDetails", False)[0], expected),
@@ -152,7 +145,7 @@ def list_people(client: Client) -> _ResourceQuery[models.ListPeopleInput, models
     return _ResourceQuery(
         client,
         definitions.LIST_PEOPLE_DEFINITION,
-        lambda input: (f"/{resource_id(input.account_id)}/people.json", ""),
+        lambda input: (f"/{_id(input.account_id)}/people.json", ""),
         "account ID is invalid",
         models.PeoplePage,
         lambda body, expected: models.PeoplePage(
@@ -166,7 +159,7 @@ def list_project_people(client: Client) -> _ResourceQuery[models.ListProjectPeop
     return _ResourceQuery(
         client,
         definitions.LIST_PROJECT_PEOPLE_DEFINITION,
-        lambda input: (f"/{resource_id(input.account_id)}/projects/{resource_id(input.project_id)}/people.json", ""),
+        lambda input: (f"/{_id(input.account_id)}/projects/{_id(input.project_id)}/people.json", ""),
         "project IDs are invalid",
         models.PeoplePage,
         lambda body, expected: models.PeoplePage(
@@ -180,7 +173,7 @@ def get_person(client: Client) -> _ResourceQuery[models.GetPersonInput, models.P
     return _ResourceQuery(
         client,
         definitions.GET_PERSON_DEFINITION,
-        lambda input: (f"/{resource_id(input.account_id)}/people/{resource_id(input.person_id)}.json", input.person_id),
+        lambda input: (f"/{_id(input.account_id)}/people/{_id(input.person_id)}.json", input.person_id),
         "person IDs are invalid",
         models.Person,
         lambda body, expected: _resources.person(resource_records(body, "person", False)[0], expected),
@@ -192,7 +185,7 @@ def list_todo_lists(client: Client) -> _ResourceQuery[models.ListTodoListsInput,
     return _ResourceQuery(
         client,
         definitions.LIST_TODO_LISTS_DEFINITION,
-        lambda input: (f"/{resource_id(input.account_id)}/todosets/{resource_id(input.todo_set_id)}/todolists.json", ""),
+        lambda input: (f"/{_id(input.account_id)}/todosets/{_id(input.todo_set_id)}/todolists.json", ""),
         "to-do set IDs are invalid",
         models.TodoListsPage,
         lambda body, expected: models.TodoListsPage(
@@ -207,7 +200,7 @@ def get_todo_list(client: Client) -> _ResourceQuery[models.GetTodoListInput, mod
         client,
         definitions.GET_TODO_LIST_DEFINITION,
         lambda input: (
-            f"/{resource_id(input.account_id)}/todolists/{resource_id(input.todo_list_id)}.json",
+            f"/{_id(input.account_id)}/todolists/{_id(input.todo_list_id)}.json",
             input.todo_list_id,
         ),
         "to-do list IDs are invalid",
@@ -222,7 +215,7 @@ def list_messages(client: Client) -> _ResourceQuery[models.ListMessagesInput, mo
         client,
         definitions.LIST_MESSAGES_DEFINITION,
         lambda input: (
-            f"/{resource_id(input.account_id)}/message_boards/{resource_id(input.message_board_id)}/messages.json",
+            f"/{_id(input.account_id)}/message_boards/{_id(input.message_board_id)}/messages.json",
             "",
         ),
         "message board IDs are invalid",
@@ -238,7 +231,7 @@ def get_message(client: Client) -> _ResourceQuery[models.GetMessageInput, models
     return _ResourceQuery(
         client,
         definitions.GET_MESSAGE_DEFINITION,
-        lambda input: (f"/{resource_id(input.account_id)}/messages/{resource_id(input.message_id)}.json", input.message_id),
+        lambda input: (f"/{_id(input.account_id)}/messages/{_id(input.message_id)}.json", input.message_id),
         "message IDs are invalid",
         models.Message,
         lambda body, expected: _resources.message(resource_records(body, "message", False)[0], expected),
@@ -252,7 +245,7 @@ def list_schedule_entries(
     return _ResourceQuery(
         client,
         definitions.LIST_SCHEDULE_ENTRIES_DEFINITION,
-        lambda input: (f"/{resource_id(input.account_id)}/schedules/{resource_id(input.schedule_id)}/entries.json", ""),
+        lambda input: (f"/{_id(input.account_id)}/schedules/{_id(input.schedule_id)}/entries.json", ""),
         "calendar IDs are invalid",
         models.ScheduleEntriesPage,
         lambda body, expected: models.ScheduleEntriesPage(
@@ -267,7 +260,7 @@ def get_schedule_entry(client: Client) -> _ResourceQuery[models.GetScheduleEntry
         client,
         definitions.GET_SCHEDULE_ENTRY_DEFINITION,
         lambda input: (
-            f"/{resource_id(input.account_id)}/schedule_entries/{resource_id(input.entry_id)}.json",
+            f"/{_id(input.account_id)}/schedule_entries/{_id(input.entry_id)}.json",
             input.entry_id,
         ),
         "entry IDs are invalid",

@@ -496,3 +496,146 @@ class RepositionTodoListInput:
 
 
 setattr(RepositionTodoListInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# UpdateProjectInput replaces the selected project's name and description.
+@dataclass(frozen=True, slots=True)
+class UpdateProjectInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # ProjectID comes from listProjects.
+    project_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectId'})
+    # Name is the non-blank replacement name.
+    name: str = ''
+    # Description replaces the existing description; blank clears it.
+    description: str = ''
+
+
+setattr(UpdateProjectInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# UpdateTodoListInput replaces the title and description.
+@dataclass(frozen=True, slots=True)
+class UpdateTodoListInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # TodoListID comes from listTodoLists.
+    todo_list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoListId'})
+    # Name is the non-blank replacement title.
+    name: str = ''
+    # Description is replacement rich text; blank clears it.
+    description: str = ''
+
+
+setattr(UpdateTodoListInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# UpdateMessageInput replaces a message's subject and content.
+@dataclass(frozen=True, slots=True)
+class UpdateMessageInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # MessageID comes from listMessages.
+    message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageId'})
+    # Subject is the non-blank replacement title.
+    subject: str = ''
+    # Content is replacement rich text; blank clears it.
+    content: str = ''
+
+
+setattr(UpdateMessageInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ProjectPersonAccessInput identifies an existing person and project.
+@dataclass(frozen=True, slots=True)
+class ProjectPersonAccessInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # ProjectID comes from listProjects.
+    project_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectId'})
+    # PersonID comes from listPeople.
+    person_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'personId'})
+
+
+setattr(ProjectPersonAccessInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ProjectPersonAccessResult identifies the requested membership state.
+@dataclass(frozen=True, slots=True)
+class ProjectPersonAccessResult:
+    # ProjectID is the selected project.
+    project_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectId'})
+    # PersonID is the selected person.
+    person_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'personId'})
+    # Access is granted or revoked.
+    access: str = ''
+
+
+setattr(ProjectPersonAccessResult, '__module__', 'dex_connectors.basecamp.models')
+
+
+# UpdateTodoInput supplies the complete editable to-do state.
+# Passing empty lists clears assignments and subscribers.
+@dataclass(frozen=True, slots=True)
+class UpdateTodoInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # TodoID comes from getTodo or listTodos.
+    todo_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoId'})
+    # Content is the replacement title.
+    content: str = ''
+    # Description is replacement rich text; blank clears it.
+    description: str = ''
+    # DueOn is an optional YYYY-MM-DD date; blank clears it.
+    due_on: str = _dataclass_field(default='', metadata={'dex_json_name': 'dueOn'})
+    # StartsOn is an optional YYYY-MM-DD date; blank clears it.
+    starts_on: str = _dataclass_field(default='', metadata={'dex_json_name': 'startsOn'})
+    # AssigneeIDs is the complete person ID list; an empty list clears it.
+    assignee_ids: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'assigneeIds'})
+    # CompletionSubscriberIDs is the complete notification list; empty clears it.
+    completion_subscriber_ids: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'completionSubscriberIds'})
+
+    def __post_init__(self) -> None:
+        if self.assignee_ids is not None:
+            object.__setattr__(self, 'assignee_ids', _replace_nil_slices(self.assignee_ids, 1))
+        if self.completion_subscriber_ids is not None:
+            object.__setattr__(self, 'completion_subscriber_ids', _replace_nil_slices(self.completion_subscriber_ids, 1))
+
+
+UpdateTodoInput.__annotations__['assignee_ids'] = tuple[str, ...] | None
+UpdateTodoInput.__dataclass_fields__['assignee_ids'].type = tuple[str, ...] | None
+UpdateTodoInput.__annotations__['completion_subscriber_ids'] = tuple[str, ...] | None
+UpdateTodoInput.__dataclass_fields__['completion_subscriber_ids'].type = tuple[str, ...] | None
+setattr(UpdateTodoInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# UpdateScheduleEntryInput replaces the selected entry's core fields.
+@dataclass(frozen=True, slots=True)
+class UpdateScheduleEntryInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # EntryID comes from listScheduleEntries.
+    entry_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'entryId'})
+    # Summary is the non-blank replacement title.
+    summary: str = ''
+    # Description is replacement rich text; blank clears it.
+    description: str = ''
+    # StartsAt is RFC3339, or YYYY-MM-DD when AllDay is true.
+    starts_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'startsAt'})
+    # EndsAt is RFC3339, or YYYY-MM-DD when AllDay is true.
+    ends_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'endsAt'})
+    # AllDay treats StartsAt and EndsAt as calendar dates.
+    all_day: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'allDay'})
+    # Status preserves active or drafted publication state.
+    status: str = ''
+    # ParticipantIDs replaces the participant list when provided; nil preserves it.
+    participant_ids: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'participantIds', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        if self.participant_ids is not None:
+            object.__setattr__(self, 'participant_ids', _replace_nil_slices(self.participant_ids, 1))
+
+
+UpdateScheduleEntryInput.__annotations__['participant_ids'] = tuple[str, ...] | None
+UpdateScheduleEntryInput.__dataclass_fields__['participant_ids'].type = tuple[str, ...] | None
+setattr(UpdateScheduleEntryInput, '__module__', 'dex_connectors.basecamp.models')

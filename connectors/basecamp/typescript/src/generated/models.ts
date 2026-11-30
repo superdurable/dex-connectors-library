@@ -168,6 +168,30 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** UpdateProjectInput replaces the selected project's name and description. */
+export interface UpdateProjectInput {
+  /** AccountID comes from listAccounts. */
+  "accountId": string;
+  /** ProjectID comes from listProjects. */
+  "projectId": string;
+  /** Name is the non-blank replacement name. */
+  "name": string;
+  /** Description replaces the existing description; blank clears it. */
+  "description": string;
+}
+/** Project contains a Basecamp project identity and name. */
+export interface Project {
+  /** ID is the numeric project ID. */
+  "id": string;
+  /** Name is the current project name. */
+  "name": string;
+  /** TodoSetID identifies the project's to-do set from its dock, when present. */
+  "todoSetId"?: string | undefined;
+  /** MessageBoardID identifies the project's message board from its dock, when present. */
+  "messageBoardId"?: string | undefined;
+  /** ScheduleID identifies the project's calendar from its dock, when present. */
+  "scheduleId"?: string | undefined;
+}
 /** GetProjectInput identifies one project in an account. */
 export interface GetProjectInput {
   /** AccountID comes from listAccounts. */
@@ -186,19 +210,6 @@ export interface ProjectActionResult {
 export interface ListProjectsInput {
   /** AccountID comes from listAccounts. */
   "accountId": string;
-}
-/** Project contains a Basecamp project identity and name. */
-export interface Project {
-  /** ID is the numeric project ID. */
-  "id": string;
-  /** Name is the current project name. */
-  "name": string;
-  /** TodoSetID identifies the project's to-do set from its dock, when present. */
-  "todoSetId"?: string | undefined;
-  /** MessageBoardID identifies the project's message board from its dock, when present. */
-  "messageBoardId"?: string | undefined;
-  /** ScheduleID identifies the project's calendar from its dock, when present. */
-  "scheduleId"?: string | undefined;
 }
 /** ProjectsPage contains one provider page of active projects. */
 export interface ProjectsPage {
@@ -241,6 +252,27 @@ export interface GetScheduleEntryInput {
   /** EntryID comes from listScheduleEntries or a Basecamp URL. */
   "entryId": string;
 }
+/** UpdateScheduleEntryInput replaces the selected entry's core fields. */
+export interface UpdateScheduleEntryInput {
+  /** AccountID comes from listAccounts. */
+  "accountId": string;
+  /** EntryID comes from listScheduleEntries. */
+  "entryId": string;
+  /** Summary is the non-blank replacement title. */
+  "summary": string;
+  /** Description is replacement rich text; blank clears it. */
+  "description": string;
+  /** StartsAt is RFC3339, or YYYY-MM-DD when AllDay is true. */
+  "startsAt": string;
+  /** EndsAt is RFC3339, or YYYY-MM-DD when AllDay is true. */
+  "endsAt": string;
+  /** AllDay treats StartsAt and EndsAt as calendar dates. */
+  "allDay": boolean;
+  /** Status preserves active or drafted publication state. */
+  "status": string;
+  /** ParticipantIDs replaces the participant list when provided; nil preserves it. */
+  "participantIds"?: Array<string> | undefined;
+}
 /** ScheduleEntryActionResult identifies the entry and applied action. */
 export interface ScheduleEntryActionResult {
   /** EntryID is the selected entry. */
@@ -277,6 +309,17 @@ export interface GetMessageInput {
   "accountId": string;
   /** MessageID comes from listMessages or a Basecamp URL. */
   "messageId": string;
+}
+/** UpdateMessageInput replaces a message's subject and content. */
+export interface UpdateMessageInput {
+  /** AccountID comes from listAccounts. */
+  "accountId": string;
+  /** MessageID comes from listMessages. */
+  "messageId": string;
+  /** Subject is the non-blank replacement title. */
+  "subject": string;
+  /** Content is replacement rich text; blank clears it. */
+  "content": string;
 }
 /** MessageActionResult identifies a message and applied state change. */
 export interface MessageActionResult {
@@ -318,6 +361,24 @@ export interface GetPersonInput {
   /** PersonID comes from listPeople or project membership. */
   "personId": string;
 }
+/** ProjectPersonAccessInput identifies an existing person and project. */
+export interface ProjectPersonAccessInput {
+  /** AccountID comes from listAccounts. */
+  "accountId": string;
+  /** ProjectID comes from listProjects. */
+  "projectId": string;
+  /** PersonID comes from listPeople. */
+  "personId": string;
+}
+/** ProjectPersonAccessResult identifies the requested membership state. */
+export interface ProjectPersonAccessResult {
+  /** ProjectID is the selected project. */
+  "projectId": string;
+  /** PersonID is the selected person. */
+  "personId": string;
+  /** Access is granted or revoked. */
+  "access": string;
+}
 /** ListTodoListsInput identifies a to-do set. */
 export interface ListTodoListsInput {
   /** AccountID comes from listAccounts. */
@@ -346,6 +407,17 @@ export interface GetTodoListInput {
   /** TodoListID comes from listTodoLists or a Basecamp URL. */
   "todoListId": string;
 }
+/** UpdateTodoListInput replaces the title and description. */
+export interface UpdateTodoListInput {
+  /** AccountID comes from listAccounts. */
+  "accountId": string;
+  /** TodoListID comes from listTodoLists. */
+  "todoListId": string;
+  /** Name is the non-blank replacement title. */
+  "name": string;
+  /** Description is replacement rich text; blank clears it. */
+  "description": string;
+}
 /** RepositionTodoListInput sets a list's one-based position. */
 export interface RepositionTodoListInput {
   /** AccountID comes from listAccounts. */
@@ -361,6 +433,45 @@ export interface TodoListActionResult {
   "todoListId": string;
   /** Status names the applied action. */
   "status": string;
+}
+/** UpdateTodoInput supplies the complete editable to-do state.
+   * Passing empty lists clears assignments and subscribers. */
+export interface UpdateTodoInput {
+  /** AccountID comes from listAccounts. */
+  "accountId": string;
+  /** TodoID comes from getTodo or listTodos. */
+  "todoId": string;
+  /** Content is the replacement title. */
+  "content": string;
+  /** Description is replacement rich text; blank clears it. */
+  "description": string;
+  /** DueOn is an optional YYYY-MM-DD date; blank clears it. */
+  "dueOn": string;
+  /** StartsOn is an optional YYYY-MM-DD date; blank clears it. */
+  "startsOn": string;
+  /** AssigneeIDs is the complete person ID list; an empty list clears it. */
+  "assigneeIds": Array<string> | null;
+  /** CompletionSubscriberIDs is the complete notification list; empty clears it. */
+  "completionSubscriberIds": Array<string> | null;
+}
+/** Todo contains a Basecamp to-do identity and completion state. */
+export interface Todo {
+  /** ID is the numeric to-do ID. */
+  "id": string;
+  /** Content is the to-do title. */
+  "content": string;
+  /** Completed reports whether the to-do is complete. */
+  "completed": boolean;
+  /** Description is provider rich text for the to-do. */
+  "description"?: string | undefined;
+  /** DueOn is the optional ISO date due date. */
+  "dueOn"?: string | undefined;
+  /** StartsOn is the optional ISO start date. */
+  "startsOn"?: string | undefined;
+  /** AssigneeIDs are the people assigned to this to-do. */
+  "assigneeIds"?: Array<string> | undefined;
+  /** CompletionSubscriberIDs are people notified at completion. */
+  "completionSubscriberIds"?: Array<string> | undefined;
 }
 /** GetTodoInput identifies one to-do in an account. */
 export interface GetTodoInput {
@@ -394,25 +505,6 @@ export interface ListTodosInput {
   /** TodoListID comes from the project's to-do set. */
   "todoListId": string;
 }
-/** Todo contains a Basecamp to-do identity and completion state. */
-export interface Todo {
-  /** ID is the numeric to-do ID. */
-  "id": string;
-  /** Content is the to-do title. */
-  "content": string;
-  /** Completed reports whether the to-do is complete. */
-  "completed": boolean;
-  /** Description is provider rich text for the to-do. */
-  "description"?: string | undefined;
-  /** DueOn is the optional ISO date due date. */
-  "dueOn"?: string | undefined;
-  /** StartsOn is the optional ISO start date. */
-  "startsOn"?: string | undefined;
-  /** AssigneeIDs are the people assigned to this to-do. */
-  "assigneeIds"?: Array<string> | undefined;
-  /** CompletionSubscriberIDs are people notified at completion. */
-  "completionSubscriberIds"?: Array<string> | undefined;
-}
 /** TodosPage contains one provider page of pending to-dos. */
 export interface TodosPage {
   /** Todos are the visible to-dos on this page. */
@@ -444,6 +536,23 @@ export interface AccountsPage {
   "total": number;
 }
 
+/** Runtime validator for UpdateProjectInput. */
+export const UpdateProjectInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "projectId": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdateProjectInput>;
+
+/** Runtime validator for Project. */
+export const ProjectSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "todoSetId": z.string().optional(),
+  "messageBoardId": z.string().optional(),
+  "scheduleId": z.string().optional(),
+}) satisfies z.ZodType<Project>;
+
 /** Runtime validator for GetProjectInput. */
 export const GetProjectInputSchema = z.strictObject({
   "accountId": z.string(),
@@ -460,15 +569,6 @@ export const ProjectActionResultSchema = z.strictObject({
 export const ListProjectsInputSchema = z.strictObject({
   "accountId": z.string(),
 }) satisfies z.ZodType<ListProjectsInput>;
-
-/** Runtime validator for Project. */
-export const ProjectSchema = z.strictObject({
-  "id": z.string(),
-  "name": z.string(),
-  "todoSetId": z.string().optional(),
-  "messageBoardId": z.string().optional(),
-  "scheduleId": z.string().optional(),
-}) satisfies z.ZodType<Project>;
 
 /** Runtime validator for ProjectsPage. */
 export const ProjectsPageSchema = z.strictObject({
@@ -503,6 +603,19 @@ export const GetScheduleEntryInputSchema = z.strictObject({
   "entryId": z.string(),
 }) satisfies z.ZodType<GetScheduleEntryInput>;
 
+/** Runtime validator for UpdateScheduleEntryInput. */
+export const UpdateScheduleEntryInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "entryId": z.string(),
+  "summary": z.string(),
+  "description": z.string(),
+  "startsAt": z.string(),
+  "endsAt": z.string(),
+  "allDay": z.boolean(),
+  "status": z.string(),
+  "participantIds": z.array(z.string()).optional(),
+}) satisfies z.ZodType<UpdateScheduleEntryInput>;
+
 /** Runtime validator for ScheduleEntryActionResult. */
 export const ScheduleEntryActionResultSchema = z.strictObject({
   "entryId": z.string(),
@@ -533,6 +646,14 @@ export const GetMessageInputSchema = z.strictObject({
   "accountId": z.string(),
   "messageId": z.string(),
 }) satisfies z.ZodType<GetMessageInput>;
+
+/** Runtime validator for UpdateMessageInput. */
+export const UpdateMessageInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "messageId": z.string(),
+  "subject": z.string(),
+  "content": z.string(),
+}) satisfies z.ZodType<UpdateMessageInput>;
 
 /** Runtime validator for MessageActionResult. */
 export const MessageActionResultSchema = z.strictObject({
@@ -569,6 +690,20 @@ export const GetPersonInputSchema = z.strictObject({
   "personId": z.string(),
 }) satisfies z.ZodType<GetPersonInput>;
 
+/** Runtime validator for ProjectPersonAccessInput. */
+export const ProjectPersonAccessInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "projectId": z.string(),
+  "personId": z.string(),
+}) satisfies z.ZodType<ProjectPersonAccessInput>;
+
+/** Runtime validator for ProjectPersonAccessResult. */
+export const ProjectPersonAccessResultSchema = z.strictObject({
+  "projectId": z.string(),
+  "personId": z.string(),
+  "access": z.string(),
+}) satisfies z.ZodType<ProjectPersonAccessResult>;
+
 /** Runtime validator for ListTodoListsInput. */
 export const ListTodoListsInputSchema = z.strictObject({
   "accountId": z.string(),
@@ -593,6 +728,14 @@ export const GetTodoListInputSchema = z.strictObject({
   "todoListId": z.string(),
 }) satisfies z.ZodType<GetTodoListInput>;
 
+/** Runtime validator for UpdateTodoListInput. */
+export const UpdateTodoListInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "todoListId": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdateTodoListInput>;
+
 /** Runtime validator for RepositionTodoListInput. */
 export const RepositionTodoListInputSchema = z.strictObject({
   "accountId": z.string(),
@@ -605,6 +748,30 @@ export const TodoListActionResultSchema = z.strictObject({
   "todoListId": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<TodoListActionResult>;
+
+/** Runtime validator for UpdateTodoInput. */
+export const UpdateTodoInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "todoId": z.string(),
+  "content": z.string(),
+  "description": z.string(),
+  "dueOn": z.string(),
+  "startsOn": z.string(),
+  "assigneeIds": z.array(z.string()).nullable().default(null),
+  "completionSubscriberIds": z.array(z.string()).nullable().default(null),
+}) satisfies z.ZodType<UpdateTodoInput>;
+
+/** Runtime validator for Todo. */
+export const TodoSchema = z.strictObject({
+  "id": z.string(),
+  "content": z.string(),
+  "completed": z.boolean(),
+  "description": z.string().optional(),
+  "dueOn": z.string().optional(),
+  "startsOn": z.string().optional(),
+  "assigneeIds": z.array(z.string()).optional(),
+  "completionSubscriberIds": z.array(z.string()).optional(),
+}) satisfies z.ZodType<Todo>;
 
 /** Runtime validator for GetTodoInput. */
 export const GetTodoInputSchema = z.strictObject({
@@ -631,18 +798,6 @@ export const ListTodosInputSchema = z.strictObject({
   "accountId": z.string(),
   "todoListId": z.string(),
 }) satisfies z.ZodType<ListTodosInput>;
-
-/** Runtime validator for Todo. */
-export const TodoSchema = z.strictObject({
-  "id": z.string(),
-  "content": z.string(),
-  "completed": z.boolean(),
-  "description": z.string().optional(),
-  "dueOn": z.string().optional(),
-  "startsOn": z.string().optional(),
-  "assigneeIds": z.array(z.string()).optional(),
-  "completionSubscriberIds": z.array(z.string()).optional(),
-}) satisfies z.ZodType<Todo>;
 
 /** Runtime validator for TodosPage. */
 export const TodosPageSchema = z.strictObject({

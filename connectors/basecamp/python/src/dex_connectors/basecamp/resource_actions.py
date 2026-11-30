@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Generic, TypeVar
 
 from dex_connectors.sdk import (
@@ -21,8 +21,8 @@ from dex_connectors.sdk import (
 
 from . import models
 from ._generated import definitions
+from ._resources import resource_id
 from .client import Client
-from .resource_queries import resource_id
 
 _Input = TypeVar("_Input")
 _Output = TypeVar("_Output")
@@ -87,9 +87,12 @@ class _ResourceAction(Generic[_Input, _Output]):
         client: Client,
         definition: MutationDefinition,
         method: str,
-        request: Callable[[_Input], tuple[str, dict[str, int] | None, _Output]],
+        request: Callable[[_Input], tuple[str, Mapping[str, object] | None, _Output]],
         empty: Callable[[], _Output],
         branch: str,
+        *,
+        success_status: int = 204,
+        decode: Callable[[_Input, bytes], _Output] | None = None,
     ) -> None:
         self._client = client
         self._definition = definition
@@ -97,6 +100,8 @@ class _ResourceAction(Generic[_Input, _Output]):
         self._request = request
         self._empty = empty
         self._branch = branch
+        self._success_status = success_status
+        self._decode = decode
 
     def definition(self) -> MutationDefinition:
         return self._definition
@@ -119,7 +124,7 @@ class _ResourceAction(Generic[_Input, _Output]):
             path, body, result = self._request(input)
         except ValueError:
             return failed(
-                "defect", FailureKind.VALIDATION, "Invalid Basecamp resource identifier or position"
+                "defect", FailureKind.VALIDATION, f"Invalid Basecamp input for {operation}"
             )
         response = await self._client.change_account_resource(call, self._method, path, body)
         repeated = call.context is not None and call.context.attempt > 1
@@ -139,7 +144,7 @@ class _ResourceAction(Generic[_Input, _Output]):
             return retry(FailureKind.RESPONSE_TOO_LARGE, "Basecamp response exceeded the configured limit")
         if response.error:
             return retry(FailureKind.TRANSPORT, "Basecamp response was interrupted")
-        if response.status != 204:
+        if response.status != self._success_status:
             try:
                 refusal = (
                     not repeated
@@ -153,8 +158,22 @@ class _ResourceAction(Generic[_Input, _Output]):
             if response.status == 404:
                 return failed("notFound", FailureKind.NOT_FOUND, "Basecamp resource does not exist")
             return failed("providerRejected", FailureKind.PROVIDER_REJECTION, "Basecamp rejected the write")
-        if response.body:
+        if self._success_status == 204 and response.body:
             return retry(FailureKind.PROTOCOL, "Basecamp returned an unexpected write response body")
+        if self._success_status == 200:
+            try:
+                fields = _raw_fields(response.body)
+            except (ValueError, RecursionError):
+                fields = {}
+            if fields.get("success") == "false" or any(
+                fields.get(key) not in _EMPTY for key in ("error", "errors")
+            ):
+                return retry(FailureKind.PROTOCOL, "Basecamp write response is contradictory")
+            if self._decode is not None:
+                try:
+                    result = self._decode(input, response.body)
+                except (ValueError, RecursionError, TypeError):
+                    return retry(FailureKind.PROTOCOL, "Basecamp returned an invalid updated resource")
         return MutationAttempt.branch_result(self._branch, result, Receipt())
 
 

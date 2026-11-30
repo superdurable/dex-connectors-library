@@ -14,15 +14,18 @@ import { parseTree, type ParseError } from 'jsonc-parser';
 import type { BasecampClient } from './client.js';
 import * as definitions from './generated/definitions.js';
 import * as models from './generated/models.js';
-import { resourceID } from './resource-queries.js';
+import { resourceID } from './resources.js';
 
-function resourceAction<Input, Output>(
+/** Bind an absolute write and classify its provider acknowledgement across attempts. */
+export function resourceAction<Input, Output>(
   client: BasecampClient,
   definition: MutationDefinition,
   method: string,
   request: (value: Input) => { path: string; body?: object; output: Output },
   empty: () => Output,
   branch: string,
+  successStatus = 204,
+  decode?: (input: Input, body: Uint8Array) => Output,
 ): Mutation<Input, Output> {
   return {
     definition: () => definition,
@@ -42,7 +45,7 @@ function resourceAction<Input, Output>(
       try {
         selected = request(input);
       } catch {
-        return failed('defect', 'VALIDATION', 'Invalid Basecamp resource identifier or position');
+        return failed('defect', 'VALIDATION', `Invalid Basecamp input for ${definition.operation.operationId}`);
       }
       const response = await client.changeAccountResource(call, method, selected.path, selected.body);
       const repeated = call.context.attempt > 1;
@@ -58,15 +61,30 @@ function resourceAction<Input, Output>(
         return retry('AVAILABILITY', 'Basecamp is temporarily unavailable', response.retryAfterMs);
       if (response.error === 'tooLarge')
         return retry('RESPONSE_TOO_LARGE', 'Basecamp response exceeded the configured limit');
-      if (response.status !== 204) {
+      if (response.status !== successStatus) {
         if (repeated || !isDefiniteRefusal(response.status, response.body))
           return retry('TRANSPORT', 'Basecamp write outcome is unknown');
         if (response.status === 404)
           return failed('notFound', 'NOT_FOUND', 'Basecamp resource does not exist');
         return failed('providerRejected', 'PROVIDER_REJECTION', 'Basecamp rejected the write');
       }
-      if (response.body.length)
+      if (successStatus === 204 && response.body.length)
         return retry('PROTOCOL', 'Basecamp returned an unexpected write response body');
+      if (successStatus === 200) {
+        const fields = rawEnvelope(response.body);
+        if (
+          fields?.get('success') === 'false' ||
+          ['error', 'errors'].some((key) => hasContent(fields?.get(key)))
+        )
+          return retry('PROTOCOL', 'Basecamp write response is contradictory');
+        if (decode) {
+          try {
+            return newMutationBranch(branch, decode(input, response.body), {});
+          } catch {
+            return retry('PROTOCOL', 'Basecamp returned an invalid updated resource');
+          }
+        }
+      }
       return newMutationBranch(branch, selected.output, {});
     },
   };

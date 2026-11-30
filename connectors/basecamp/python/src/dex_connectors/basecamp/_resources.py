@@ -17,7 +17,8 @@ _SPACE = (
 )
 
 
-def _instant(value: str, all_day: bool) -> tuple[int, int]:
+def calendar_instant(value: str, all_day: bool) -> tuple[int, int]:
+    """Parse the calendar value into seconds and nanoseconds for chronological comparisons."""
     match = re.fullmatch(_DATE if all_day else _DATE + _TIME, value)
     if match is None:
         raise ValueError("invalid calendar timestamp")
@@ -46,6 +47,14 @@ def _instant(value: str, all_day: bool) -> tuple[int, int]:
             raise ValueError("invalid calendar offset")
         minute -= (1 if zone[0] == "+" else -1) * (60 * hours + minutes)
     return days * 86400 + hour * 3600 + minute * 60 + second, int((fraction or "")[:9].ljust(9, "0"))
+
+
+def resource_id(value: str) -> str:
+    """Validate a positive Basecamp resource ID of up to sixteen ASCII digits."""
+    if not isinstance(value, str) or not re.fullmatch(r"[1-9][0-9]{0,15}", value):
+        raise ValueError("invalid resource identifier")
+    return value
+
 
 
 def _identifier(row: dict[str, Any], expected: str = "") -> str:
@@ -110,7 +119,7 @@ def schedule_entry(row: dict[str, Any], expected: str) -> models.ScheduleEntry:
     if (
         len(summary.encode()) > 512
         or len(description.encode()) > 100000
-        or _instant(start, all_day) > _instant(end, all_day)
+        or calendar_instant(start, all_day) > calendar_instant(end, all_day)
     ):
         raise ValueError("invalid calendar entry")
     return models.ScheduleEntry(

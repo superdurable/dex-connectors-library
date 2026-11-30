@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import Account, AccountsPage, GetMessageInput, GetPersonInput, GetProjectInput, GetScheduleEntryInput, GetTodoInput, GetTodoListInput, ListAccountsInput, ListMessagesInput, ListPeopleInput, ListProjectPeopleInput, ListProjectsInput, ListScheduleEntriesInput, ListTodoListsInput, ListTodosInput, Message, MessageActionResult, MessagesPage, PeoplePage, Person, Project, ProjectActionResult, ProjectsPage, RepositionTodoInput, RepositionTodoListInput, ScheduleEntriesPage, ScheduleEntry, ScheduleEntryActionResult, Todo, TodoActionResult, TodoList, TodoListActionResult, TodoListsPage, TodosPage
-from .definitions import CONNECTOR_ID, ACTIVE, ARCHIVED, ARCHIVE_PROJECT_DEFINITION, COMPLETED, COMPLETE_TODO_DEFINITION, DEFECT, FOUND, GET_MESSAGE_DEFINITION, GET_PERSON_DEFINITION, GET_PROJECT_DEFINITION, GET_SCHEDULE_ENTRY_DEFINITION, GET_TODO_DEFINITION, GET_TODO_LIST_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_MESSAGES_DEFINITION, LIST_PEOPLE_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_PROJECT_PEOPLE_DEFINITION, LIST_SCHEDULE_ENTRIES_DEFINITION, LIST_TODOS_DEFINITION, LIST_TODO_LISTS_DEFINITION, NOT_FOUND, PINNED, PIN_MESSAGE_DEFINITION, PROVIDER_REJECTED, REPOSITIONED, REPOSITION_TODO_DEFINITION, REPOSITION_TODO_LIST_DEFINITION, TRASHED, TRASH_MESSAGE_DEFINITION, TRASH_PROJECT_DEFINITION, TRASH_SCHEDULE_ENTRY_DEFINITION, TRASH_TODO_DEFINITION, TRASH_TODO_LIST_DEFINITION, UNARCHIVE_PROJECT_DEFINITION, UNCOMPLETE_TODO_DEFINITION, UNPINNED, UNPIN_MESSAGE_DEFINITION
+from ..models import Account, AccountsPage, GetMessageInput, GetPersonInput, GetProjectInput, GetScheduleEntryInput, GetTodoInput, GetTodoListInput, ListAccountsInput, ListMessagesInput, ListPeopleInput, ListProjectPeopleInput, ListProjectsInput, ListScheduleEntriesInput, ListTodoListsInput, ListTodosInput, Message, MessageActionResult, MessagesPage, PeoplePage, Person, Project, ProjectActionResult, ProjectPersonAccessInput, ProjectPersonAccessResult, ProjectsPage, RepositionTodoInput, RepositionTodoListInput, ScheduleEntriesPage, ScheduleEntry, ScheduleEntryActionResult, Todo, TodoActionResult, TodoList, TodoListActionResult, TodoListsPage, TodosPage, UpdateMessageInput, UpdateProjectInput, UpdateScheduleEntryInput, UpdateTodoInput, UpdateTodoListInput
+from .definitions import CONNECTOR_ID, ACTIVE, ARCHIVED, ARCHIVE_PROJECT_DEFINITION, COMPLETED, COMPLETE_TODO_DEFINITION, DEFECT, FOUND, GET_MESSAGE_DEFINITION, GET_PERSON_DEFINITION, GET_PROJECT_DEFINITION, GET_SCHEDULE_ENTRY_DEFINITION, GET_TODO_DEFINITION, GET_TODO_LIST_DEFINITION, GRANTED, GRANT_PROJECT_ACCESS_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_MESSAGES_DEFINITION, LIST_PEOPLE_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_PROJECT_PEOPLE_DEFINITION, LIST_SCHEDULE_ENTRIES_DEFINITION, LIST_TODOS_DEFINITION, LIST_TODO_LISTS_DEFINITION, NOT_FOUND, PINNED, PIN_MESSAGE_DEFINITION, PROVIDER_REJECTED, PUBLISHED, PUBLISH_MESSAGE_DEFINITION, REPOSITIONED, REPOSITION_TODO_DEFINITION, REPOSITION_TODO_LIST_DEFINITION, REVOKED, REVOKE_PROJECT_ACCESS_DEFINITION, TRASHED, TRASH_MESSAGE_DEFINITION, TRASH_PROJECT_DEFINITION, TRASH_SCHEDULE_ENTRY_DEFINITION, TRASH_TODO_DEFINITION, TRASH_TODO_LIST_DEFINITION, UNARCHIVE_PROJECT_DEFINITION, UNCOMPLETE_TODO_DEFINITION, UNPINNED, UNPIN_MESSAGE_DEFINITION, UPDATED, UPDATE_MESSAGE_DEFINITION, UPDATE_PROJECT_DEFINITION, UPDATE_SCHEDULE_ENTRY_DEFINITION, UPDATE_TODO_DEFINITION, UPDATE_TODO_LIST_DEFINITION
 
 def list_accounts_listed(value: AccountsPage, failure: Failure | None = None) -> Case[AccountsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -851,6 +851,276 @@ def reposition_todo_list_repositioned_default() -> Case[TodoListActionResult]:
 
 setattr(reposition_todo_list_repositioned_default, '__module__', "dex_connectors.basecamp.basecampmock")
 
+def update_project_updated(value: Project, failure: Failure | None = None) -> Case[Project]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_project_updated, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_project_not_found(value: Project, failure: Failure | None = None) -> Case[Project]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_project_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_project_provider_rejected(value: Project, failure: Failure | None = None) -> Case[Project]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_project_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_project_invalid_response(value: Project, failure: Failure | None = None) -> Case[Project]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_project_invalid_response, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_project_defect(value: Project, failure: Failure | None = None) -> Case[Project]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_project_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_project_retry(failure: Failure, after_seconds: float = 0) -> Case[Project]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_project_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_project_updated_default() -> Case[Project]:
+    return Case.branch_result(UPDATED, Project(id='123', name='Example Project'))
+
+setattr(update_project_updated_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_list_updated(value: TodoList, failure: Failure | None = None) -> Case[TodoList]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_todo_list_updated, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_list_not_found(value: TodoList, failure: Failure | None = None) -> Case[TodoList]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_todo_list_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_list_provider_rejected(value: TodoList, failure: Failure | None = None) -> Case[TodoList]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_todo_list_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_list_invalid_response(value: TodoList, failure: Failure | None = None) -> Case[TodoList]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_todo_list_invalid_response, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_list_defect(value: TodoList, failure: Failure | None = None) -> Case[TodoList]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_todo_list_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_list_retry(failure: Failure, after_seconds: float = 0) -> Case[TodoList]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_todo_list_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_list_updated_default() -> Case[TodoList]:
+    return Case.branch_result(UPDATED, TodoList(id='456', name='Example List'))
+
+setattr(update_todo_list_updated_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_message_updated(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_message_updated, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_message_not_found(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_message_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_message_provider_rejected(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_message_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_message_invalid_response(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_message_invalid_response, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_message_defect(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_message_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_message_retry(failure: Failure, after_seconds: float = 0) -> Case[Message]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_message_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_message_updated_default() -> Case[Message]:
+    return Case.branch_result(UPDATED, Message(id='789', subject='Example Message', status='active'))
+
+setattr(update_message_updated_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def publish_message_published(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(PUBLISHED, value, failure)
+
+setattr(publish_message_published, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def publish_message_not_found(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(publish_message_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def publish_message_provider_rejected(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(publish_message_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def publish_message_invalid_response(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(publish_message_invalid_response, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def publish_message_defect(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(publish_message_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def publish_message_retry(failure: Failure, after_seconds: float = 0) -> Case[Message]:
+    return Case.retry(failure, after_seconds)
+
+setattr(publish_message_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def publish_message_published_default() -> Case[Message]:
+    return Case.branch_result(PUBLISHED, Message(id='789', subject='Example Message', status='active'))
+
+setattr(publish_message_published_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def grant_project_access_granted(value: ProjectPersonAccessResult, failure: Failure | None = None) -> Case[ProjectPersonAccessResult]:
+    return Case.branch_result(GRANTED, value, failure)
+
+setattr(grant_project_access_granted, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def grant_project_access_not_found(value: ProjectPersonAccessResult, failure: Failure | None = None) -> Case[ProjectPersonAccessResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(grant_project_access_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def grant_project_access_provider_rejected(value: ProjectPersonAccessResult, failure: Failure | None = None) -> Case[ProjectPersonAccessResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(grant_project_access_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def grant_project_access_defect(value: ProjectPersonAccessResult, failure: Failure | None = None) -> Case[ProjectPersonAccessResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(grant_project_access_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def grant_project_access_retry(failure: Failure, after_seconds: float = 0) -> Case[ProjectPersonAccessResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(grant_project_access_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def grant_project_access_granted_default() -> Case[ProjectPersonAccessResult]:
+    return Case.branch_result(GRANTED, ProjectPersonAccessResult(project_id='456', person_id='789', access='granted'))
+
+setattr(grant_project_access_granted_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def revoke_project_access_revoked(value: ProjectPersonAccessResult, failure: Failure | None = None) -> Case[ProjectPersonAccessResult]:
+    return Case.branch_result(REVOKED, value, failure)
+
+setattr(revoke_project_access_revoked, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def revoke_project_access_not_found(value: ProjectPersonAccessResult, failure: Failure | None = None) -> Case[ProjectPersonAccessResult]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(revoke_project_access_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def revoke_project_access_provider_rejected(value: ProjectPersonAccessResult, failure: Failure | None = None) -> Case[ProjectPersonAccessResult]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(revoke_project_access_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def revoke_project_access_defect(value: ProjectPersonAccessResult, failure: Failure | None = None) -> Case[ProjectPersonAccessResult]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(revoke_project_access_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def revoke_project_access_retry(failure: Failure, after_seconds: float = 0) -> Case[ProjectPersonAccessResult]:
+    return Case.retry(failure, after_seconds)
+
+setattr(revoke_project_access_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def revoke_project_access_revoked_default() -> Case[ProjectPersonAccessResult]:
+    return Case.branch_result(REVOKED, ProjectPersonAccessResult(project_id='456', person_id='789', access='revoked'))
+
+setattr(revoke_project_access_revoked_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_updated(value: Todo, failure: Failure | None = None) -> Case[Todo]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_todo_updated, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_not_found(value: Todo, failure: Failure | None = None) -> Case[Todo]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_todo_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_provider_rejected(value: Todo, failure: Failure | None = None) -> Case[Todo]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_todo_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_invalid_response(value: Todo, failure: Failure | None = None) -> Case[Todo]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_todo_invalid_response, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_defect(value: Todo, failure: Failure | None = None) -> Case[Todo]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_todo_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_retry(failure: Failure, after_seconds: float = 0) -> Case[Todo]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_todo_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_todo_updated_default() -> Case[Todo]:
+    return Case.branch_result(UPDATED, Todo(id='321', content='Example task', completed=False))
+
+setattr(update_todo_updated_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_schedule_entry_updated(value: ScheduleEntry, failure: Failure | None = None) -> Case[ScheduleEntry]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_schedule_entry_updated, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_schedule_entry_not_found(value: ScheduleEntry, failure: Failure | None = None) -> Case[ScheduleEntry]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_schedule_entry_not_found, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_schedule_entry_provider_rejected(value: ScheduleEntry, failure: Failure | None = None) -> Case[ScheduleEntry]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_schedule_entry_provider_rejected, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_schedule_entry_invalid_response(value: ScheduleEntry, failure: Failure | None = None) -> Case[ScheduleEntry]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_schedule_entry_invalid_response, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_schedule_entry_defect(value: ScheduleEntry, failure: Failure | None = None) -> Case[ScheduleEntry]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_schedule_entry_defect, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_schedule_entry_retry(failure: Failure, after_seconds: float = 0) -> Case[ScheduleEntry]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_schedule_entry_retry, '__module__', "dex_connectors.basecamp.basecampmock")
+
+def update_schedule_entry_updated_default() -> Case[ScheduleEntry]:
+    return Case.branch_result(UPDATED, ScheduleEntry(id='789', summary='Example Meeting', starts_at='2026-11-20T10:00:00Z', ends_at='2026-11-20T11:00:00Z'))
+
+setattr(update_schedule_entry_updated_default, '__module__', "dex_connectors.basecamp.basecampmock")
+
 
 class Mock:
 
@@ -909,6 +1179,22 @@ class Mock:
         self.reposition_todo_script.default(reposition_todo_repositioned_default())
         self.reposition_todo_list_script: Mutation[RepositionTodoListInput, TodoListActionResult] = Mutation(REPOSITION_TODO_LIST_DEFINITION)
         self.reposition_todo_list_script.default(reposition_todo_list_repositioned_default())
+        self.update_project_script: Mutation[UpdateProjectInput, Project] = Mutation(UPDATE_PROJECT_DEFINITION)
+        self.update_project_script.default(update_project_updated_default())
+        self.update_todo_list_script: Mutation[UpdateTodoListInput, TodoList] = Mutation(UPDATE_TODO_LIST_DEFINITION)
+        self.update_todo_list_script.default(update_todo_list_updated_default())
+        self.update_message_script: Mutation[UpdateMessageInput, Message] = Mutation(UPDATE_MESSAGE_DEFINITION)
+        self.update_message_script.default(update_message_updated_default())
+        self.publish_message_script: Mutation[GetMessageInput, Message] = Mutation(PUBLISH_MESSAGE_DEFINITION)
+        self.publish_message_script.default(publish_message_published_default())
+        self.grant_project_access_script: Mutation[ProjectPersonAccessInput, ProjectPersonAccessResult] = Mutation(GRANT_PROJECT_ACCESS_DEFINITION)
+        self.grant_project_access_script.default(grant_project_access_granted_default())
+        self.revoke_project_access_script: Mutation[ProjectPersonAccessInput, ProjectPersonAccessResult] = Mutation(REVOKE_PROJECT_ACCESS_DEFINITION)
+        self.revoke_project_access_script.default(revoke_project_access_revoked_default())
+        self.update_todo_script: Mutation[UpdateTodoInput, Todo] = Mutation(UPDATE_TODO_DEFINITION)
+        self.update_todo_script.default(update_todo_updated_default())
+        self.update_schedule_entry_script: Mutation[UpdateScheduleEntryInput, ScheduleEntry] = Mutation(UPDATE_SCHEDULE_ENTRY_DEFINITION)
+        self.update_schedule_entry_script.default(update_schedule_entry_updated_default())
         self._connection = new_connection_with_operations(
             list_accounts=self.list_accounts_script,
             list_projects=self.list_projects_script,
@@ -937,6 +1223,14 @@ class Mock:
             trash_schedule_entry=self.trash_schedule_entry_script,
             reposition_todo=self.reposition_todo_script,
             reposition_todo_list=self.reposition_todo_list_script,
+            update_project=self.update_project_script,
+            update_todo_list=self.update_todo_list_script,
+            update_message=self.update_message_script,
+            publish_message=self.publish_message_script,
+            grant_project_access=self.grant_project_access_script,
+            revoke_project_access=self.revoke_project_access_script,
+            update_todo=self.update_todo_script,
+            update_schedule_entry=self.update_schedule_entry_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -1115,4 +1409,58 @@ __all__ = [
     "reposition_todo_list_defect",
     "reposition_todo_list_retry",
     "reposition_todo_list_repositioned_default",
+    "update_project_updated",
+    "update_project_not_found",
+    "update_project_provider_rejected",
+    "update_project_invalid_response",
+    "update_project_defect",
+    "update_project_retry",
+    "update_project_updated_default",
+    "update_todo_list_updated",
+    "update_todo_list_not_found",
+    "update_todo_list_provider_rejected",
+    "update_todo_list_invalid_response",
+    "update_todo_list_defect",
+    "update_todo_list_retry",
+    "update_todo_list_updated_default",
+    "update_message_updated",
+    "update_message_not_found",
+    "update_message_provider_rejected",
+    "update_message_invalid_response",
+    "update_message_defect",
+    "update_message_retry",
+    "update_message_updated_default",
+    "publish_message_published",
+    "publish_message_not_found",
+    "publish_message_provider_rejected",
+    "publish_message_invalid_response",
+    "publish_message_defect",
+    "publish_message_retry",
+    "publish_message_published_default",
+    "grant_project_access_granted",
+    "grant_project_access_not_found",
+    "grant_project_access_provider_rejected",
+    "grant_project_access_defect",
+    "grant_project_access_retry",
+    "grant_project_access_granted_default",
+    "revoke_project_access_revoked",
+    "revoke_project_access_not_found",
+    "revoke_project_access_provider_rejected",
+    "revoke_project_access_defect",
+    "revoke_project_access_retry",
+    "revoke_project_access_revoked_default",
+    "update_todo_updated",
+    "update_todo_not_found",
+    "update_todo_provider_rejected",
+    "update_todo_invalid_response",
+    "update_todo_defect",
+    "update_todo_retry",
+    "update_todo_updated_default",
+    "update_schedule_entry_updated",
+    "update_schedule_entry_not_found",
+    "update_schedule_entry_provider_rejected",
+    "update_schedule_entry_invalid_response",
+    "update_schedule_entry_defect",
+    "update_schedule_entry_retry",
+    "update_schedule_entry_updated_default",
 ]

@@ -98,7 +98,7 @@ type UpdateScheduleEntryInput struct {
 	// Status preserves active or drafted publication state.
 	Status string `json:"status"`
 	// ParticipantIDs replaces the participant list when provided; nil preserves it.
-	ParticipantIDs []string `json:"participantIds,omitempty"`
+	ParticipantIDs []string `json:"participantIds,omitempty" connectorInputDefault:"absent"`
 }
 
 // ScheduleEntryActionResult identifies the entry and applied action.

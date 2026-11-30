@@ -4,11 +4,23 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetProjectInput, ProjectActionResult, ListProjectsInput, Project, ProjectsPage, ListScheduleEntriesInput, ScheduleEntry, ScheduleEntriesPage, GetScheduleEntryInput, ScheduleEntryActionResult, ListMessagesInput, Message, MessagesPage, GetMessageInput, MessageActionResult, ListPeopleInput, Person, PeoplePage, ListProjectPeopleInput, GetPersonInput, ListTodoListsInput, TodoList, TodoListsPage, GetTodoListInput, RepositionTodoListInput, TodoListActionResult, GetTodoInput, TodoActionResult, RepositionTodoInput, ListTodosInput, Todo, TodosPage, ListAccountsInput, Account, AccountsPage } from './models.js';
-import { parseExactIntegerJSON, GetProjectInputSchema, ProjectActionResultSchema, ListProjectsInputSchema, ProjectSchema, ProjectsPageSchema, ListScheduleEntriesInputSchema, ScheduleEntrySchema, ScheduleEntriesPageSchema, GetScheduleEntryInputSchema, ScheduleEntryActionResultSchema, ListMessagesInputSchema, MessageSchema, MessagesPageSchema, GetMessageInputSchema, MessageActionResultSchema, ListPeopleInputSchema, PersonSchema, PeoplePageSchema, ListProjectPeopleInputSchema, GetPersonInputSchema, ListTodoListsInputSchema, TodoListSchema, TodoListsPageSchema, GetTodoListInputSchema, RepositionTodoListInputSchema, TodoListActionResultSchema, GetTodoInputSchema, TodoActionResultSchema, RepositionTodoInputSchema, ListTodosInputSchema, TodoSchema, TodosPageSchema, ListAccountsInputSchema, AccountSchema, AccountsPageSchema } from './models.js';
-import { ProviderID, ArchiveProjectDefinition, UnarchiveProjectDefinition, TrashProjectDefinition, ListProjectsDefinition, GetProjectDefinition, ListScheduleEntriesDefinition, GetScheduleEntryDefinition, TrashScheduleEntryDefinition, ListMessagesDefinition, GetMessageDefinition, PinMessageDefinition, UnpinMessageDefinition, TrashMessageDefinition, ListPeopleDefinition, ListProjectPeopleDefinition, GetPersonDefinition, ListTodoListsDefinition, GetTodoListDefinition, RepositionTodoListDefinition, TrashTodoListDefinition, CompleteTodoDefinition, UncompleteTodoDefinition, TrashTodoDefinition, RepositionTodoDefinition, ListTodosDefinition, GetTodoDefinition, ListAccountsDefinition } from './definitions.js';
+import type { UpdateProjectInput, Project, GetProjectInput, ProjectActionResult, ListProjectsInput, ProjectsPage, ListScheduleEntriesInput, ScheduleEntry, ScheduleEntriesPage, GetScheduleEntryInput, UpdateScheduleEntryInput, ScheduleEntryActionResult, ListMessagesInput, Message, MessagesPage, GetMessageInput, UpdateMessageInput, MessageActionResult, ListPeopleInput, Person, PeoplePage, ListProjectPeopleInput, GetPersonInput, ProjectPersonAccessInput, ProjectPersonAccessResult, ListTodoListsInput, TodoList, TodoListsPage, GetTodoListInput, UpdateTodoListInput, RepositionTodoListInput, TodoListActionResult, UpdateTodoInput, Todo, GetTodoInput, TodoActionResult, RepositionTodoInput, ListTodosInput, TodosPage, ListAccountsInput, Account, AccountsPage } from './models.js';
+import { parseExactIntegerJSON, UpdateProjectInputSchema, ProjectSchema, GetProjectInputSchema, ProjectActionResultSchema, ListProjectsInputSchema, ProjectsPageSchema, ListScheduleEntriesInputSchema, ScheduleEntrySchema, ScheduleEntriesPageSchema, GetScheduleEntryInputSchema, UpdateScheduleEntryInputSchema, ScheduleEntryActionResultSchema, ListMessagesInputSchema, MessageSchema, MessagesPageSchema, GetMessageInputSchema, UpdateMessageInputSchema, MessageActionResultSchema, ListPeopleInputSchema, PersonSchema, PeoplePageSchema, ListProjectPeopleInputSchema, GetPersonInputSchema, ProjectPersonAccessInputSchema, ProjectPersonAccessResultSchema, ListTodoListsInputSchema, TodoListSchema, TodoListsPageSchema, GetTodoListInputSchema, UpdateTodoListInputSchema, RepositionTodoListInputSchema, TodoListActionResultSchema, UpdateTodoInputSchema, TodoSchema, GetTodoInputSchema, TodoActionResultSchema, RepositionTodoInputSchema, ListTodosInputSchema, TodosPageSchema, ListAccountsInputSchema, AccountSchema, AccountsPageSchema } from './models.js';
+import { ProviderID, UpdateProjectDefinition, ArchiveProjectDefinition, UnarchiveProjectDefinition, TrashProjectDefinition, ListProjectsDefinition, GetProjectDefinition, ListScheduleEntriesDefinition, GetScheduleEntryDefinition, UpdateScheduleEntryDefinition, TrashScheduleEntryDefinition, ListMessagesDefinition, GetMessageDefinition, UpdateMessageDefinition, PublishMessageDefinition, PinMessageDefinition, UnpinMessageDefinition, TrashMessageDefinition, ListPeopleDefinition, ListProjectPeopleDefinition, GetPersonDefinition, GrantProjectAccessDefinition, RevokeProjectAccessDefinition, ListTodoListsDefinition, GetTodoListDefinition, UpdateTodoListDefinition, RepositionTodoListDefinition, TrashTodoListDefinition, UpdateTodoDefinition, CompleteTodoDefinition, UncompleteTodoDefinition, TrashTodoDefinition, RepositionTodoDefinition, ListTodosDefinition, GetTodoDefinition, ListAccountsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for UpdateProjectInput in scripted cases. */
+export const emptyUpdateProjectInput: UpdateProjectInput = UpdateProjectInputSchema.parse({
+  "accountId": '',
+  "projectId": '',
+  "name": '',
+  "description": '',
+});
+/** Go zero value for Project in scripted cases. */
+export const emptyProject: Project = ProjectSchema.parse({
+  "id": '',
+  "name": '',
+});
 /** Go zero value for GetProjectInput in scripted cases. */
 export const emptyGetProjectInput: GetProjectInput = GetProjectInputSchema.parse({
   "accountId": '',
@@ -22,11 +34,6 @@ export const emptyProjectActionResult: ProjectActionResult = ProjectActionResult
 /** Go zero value for ListProjectsInput in scripted cases. */
 export const emptyListProjectsInput: ListProjectsInput = ListProjectsInputSchema.parse({
   "accountId": '',
-});
-/** Go zero value for Project in scripted cases. */
-export const emptyProject: Project = ProjectSchema.parse({
-  "id": '',
-  "name": '',
 });
 /** Go zero value for ProjectsPage in scripted cases. */
 export const emptyProjectsPage: ProjectsPage = ProjectsPageSchema.parse({
@@ -53,6 +60,17 @@ export const emptyGetScheduleEntryInput: GetScheduleEntryInput = GetScheduleEntr
   "accountId": '',
   "entryId": '',
 });
+/** Go zero value for UpdateScheduleEntryInput in scripted cases. */
+export const emptyUpdateScheduleEntryInput: UpdateScheduleEntryInput = UpdateScheduleEntryInputSchema.parse({
+  "accountId": '',
+  "entryId": '',
+  "summary": '',
+  "description": '',
+  "startsAt": '',
+  "endsAt": '',
+  "allDay": false,
+  "status": '',
+});
 /** Go zero value for ScheduleEntryActionResult in scripted cases. */
 export const emptyScheduleEntryActionResult: ScheduleEntryActionResult = ScheduleEntryActionResultSchema.parse({
   "entryId": '',
@@ -77,6 +95,13 @@ export const emptyMessagesPage: MessagesPage = MessagesPageSchema.parse({
 export const emptyGetMessageInput: GetMessageInput = GetMessageInputSchema.parse({
   "accountId": '',
   "messageId": '',
+});
+/** Go zero value for UpdateMessageInput in scripted cases. */
+export const emptyUpdateMessageInput: UpdateMessageInput = UpdateMessageInputSchema.parse({
+  "accountId": '',
+  "messageId": '',
+  "subject": '',
+  "content": '',
 });
 /** Go zero value for MessageActionResult in scripted cases. */
 export const emptyMessageActionResult: MessageActionResult = MessageActionResultSchema.parse({
@@ -106,6 +131,18 @@ export const emptyGetPersonInput: GetPersonInput = GetPersonInputSchema.parse({
   "accountId": '',
   "personId": '',
 });
+/** Go zero value for ProjectPersonAccessInput in scripted cases. */
+export const emptyProjectPersonAccessInput: ProjectPersonAccessInput = ProjectPersonAccessInputSchema.parse({
+  "accountId": '',
+  "projectId": '',
+  "personId": '',
+});
+/** Go zero value for ProjectPersonAccessResult in scripted cases. */
+export const emptyProjectPersonAccessResult: ProjectPersonAccessResult = ProjectPersonAccessResultSchema.parse({
+  "projectId": '',
+  "personId": '',
+  "access": '',
+});
 /** Go zero value for ListTodoListsInput in scripted cases. */
 export const emptyListTodoListsInput: ListTodoListsInput = ListTodoListsInputSchema.parse({
   "accountId": '',
@@ -125,6 +162,13 @@ export const emptyGetTodoListInput: GetTodoListInput = GetTodoListInputSchema.pa
   "accountId": '',
   "todoListId": '',
 });
+/** Go zero value for UpdateTodoListInput in scripted cases. */
+export const emptyUpdateTodoListInput: UpdateTodoListInput = UpdateTodoListInputSchema.parse({
+  "accountId": '',
+  "todoListId": '',
+  "name": '',
+  "description": '',
+});
 /** Go zero value for RepositionTodoListInput in scripted cases. */
 export const emptyRepositionTodoListInput: RepositionTodoListInput = RepositionTodoListInputSchema.parse({
   "accountId": '',
@@ -135,6 +179,23 @@ export const emptyRepositionTodoListInput: RepositionTodoListInput = RepositionT
 export const emptyTodoListActionResult: TodoListActionResult = TodoListActionResultSchema.parse({
   "todoListId": '',
   "status": '',
+});
+/** Go zero value for UpdateTodoInput in scripted cases. */
+export const emptyUpdateTodoInput: UpdateTodoInput = UpdateTodoInputSchema.parse({
+  "accountId": '',
+  "todoId": '',
+  "content": '',
+  "description": '',
+  "dueOn": '',
+  "startsOn": '',
+  "assigneeIds": [],
+  "completionSubscriberIds": [],
+});
+/** Go zero value for Todo in scripted cases. */
+export const emptyTodo: Todo = TodoSchema.parse({
+  "id": '',
+  "content": '',
+  "completed": false,
 });
 /** Go zero value for GetTodoInput in scripted cases. */
 export const emptyGetTodoInput: GetTodoInput = GetTodoInputSchema.parse({
@@ -157,12 +218,6 @@ export const emptyListTodosInput: ListTodosInput = ListTodosInputSchema.parse({
   "accountId": '',
   "todoListId": '',
 });
-/** Go zero value for Todo in scripted cases. */
-export const emptyTodo: Todo = TodoSchema.parse({
-  "id": '',
-  "content": '',
-  "completed": false,
-});
 /** Go zero value for TodosPage in scripted cases. */
 export const emptyTodosPage: TodosPage = TodosPageSchema.parse({
   "todos": [],
@@ -182,6 +237,26 @@ export const emptyAccountsPage: AccountsPage = AccountsPageSchema.parse({
   "limit": 0,
   "total": 0,
 });
+
+/** Script the updated branch. */
+export function updateProjectUpdated(value: Project, failure?: Failure): Case<Project> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateProjectNotFound(value: Project, failure?: Failure): Case<Project> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateProjectInvalidResponse(value: Project, failure?: Failure): Case<Project> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateProject. */
+export function updateProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateProject. */
+export function updateProjectUpdatedDefault(): Case<Project> {
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"id\":\"123\",\"name\":\"Example Project\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateProject scenario. */
+export function updateProjectDefault(): Case<Project> { return updateProjectUpdatedDefault(); }
 
 /** Script the archived branch. */
 export function archiveProjectArchived(value: ProjectActionResult, failure?: Failure): Case<ProjectActionResult> { return branchCase("archived", value, failure); }
@@ -313,6 +388,26 @@ export function getScheduleEntryFoundDefault(): Case<ScheduleEntry> {
 /** Default getScheduleEntry scenario. */
 export function getScheduleEntryDefault(): Case<ScheduleEntry> { return getScheduleEntryFoundDefault(); }
 
+/** Script the updated branch. */
+export function updateScheduleEntryUpdated(value: ScheduleEntry, failure?: Failure): Case<ScheduleEntry> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateScheduleEntryNotFound(value: ScheduleEntry, failure?: Failure): Case<ScheduleEntry> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateScheduleEntryProviderRejected(value: ScheduleEntry, failure?: Failure): Case<ScheduleEntry> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateScheduleEntryInvalidResponse(value: ScheduleEntry, failure?: Failure): Case<ScheduleEntry> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateScheduleEntryDefect(value: ScheduleEntry, failure?: Failure): Case<ScheduleEntry> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateScheduleEntry. */
+export function updateScheduleEntryRetry(failure: Failure, retryAfterMs = 0): Case<ScheduleEntry> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateScheduleEntry. */
+export function updateScheduleEntryUpdatedDefault(): Case<ScheduleEntry> {
+  const value = ScheduleEntrySchema.parse(parseExactIntegerJSON("{\"endsAt\":\"2026-11-20T11:00:00Z\",\"id\":\"789\",\"startsAt\":\"2026-11-20T10:00:00Z\",\"summary\":\"Example Meeting\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateScheduleEntry scenario. */
+export function updateScheduleEntryDefault(): Case<ScheduleEntry> { return updateScheduleEntryUpdatedDefault(); }
+
 /** Script the trashed branch. */
 export function trashScheduleEntryTrashed(value: ScheduleEntryActionResult, failure?: Failure): Case<ScheduleEntryActionResult> { return branchCase("trashed", value, failure); }
 /** Script the notFound branch. */
@@ -368,6 +463,46 @@ export function getMessageFoundDefault(): Case<Message> {
 }
 /** Default getMessage scenario. */
 export function getMessageDefault(): Case<Message> { return getMessageFoundDefault(); }
+
+/** Script the updated branch. */
+export function updateMessageUpdated(value: Message, failure?: Failure): Case<Message> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateMessageNotFound(value: Message, failure?: Failure): Case<Message> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateMessageProviderRejected(value: Message, failure?: Failure): Case<Message> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateMessageInvalidResponse(value: Message, failure?: Failure): Case<Message> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateMessageDefect(value: Message, failure?: Failure): Case<Message> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateMessage. */
+export function updateMessageRetry(failure: Failure, retryAfterMs = 0): Case<Message> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateMessage. */
+export function updateMessageUpdatedDefault(): Case<Message> {
+  const value = MessageSchema.parse(parseExactIntegerJSON("{\"id\":\"789\",\"status\":\"active\",\"subject\":\"Example Message\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateMessage scenario. */
+export function updateMessageDefault(): Case<Message> { return updateMessageUpdatedDefault(); }
+
+/** Script the published branch. */
+export function publishMessagePublished(value: Message, failure?: Failure): Case<Message> { return branchCase("published", value, failure); }
+/** Script the notFound branch. */
+export function publishMessageNotFound(value: Message, failure?: Failure): Case<Message> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function publishMessageProviderRejected(value: Message, failure?: Failure): Case<Message> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function publishMessageInvalidResponse(value: Message, failure?: Failure): Case<Message> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function publishMessageDefect(value: Message, failure?: Failure): Case<Message> { return branchCase("defect", value, failure); }
+/** Script a safe retry of publishMessage. */
+export function publishMessageRetry(failure: Failure, retryAfterMs = 0): Case<Message> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario publishedDefault for publishMessage. */
+export function publishMessagePublishedDefault(): Case<Message> {
+  const value = MessageSchema.parse(parseExactIntegerJSON("{\"id\":\"789\",\"status\":\"active\",\"subject\":\"Example Message\"}"));
+  return branchCase("published", value);
+}
+/** Default publishMessage scenario. */
+export function publishMessageDefault(): Case<Message> { return publishMessagePublishedDefault(); }
 
 /** Script the pinned branch. */
 export function pinMessagePinned(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("pinned", value, failure); }
@@ -479,6 +614,42 @@ export function getPersonFoundDefault(): Case<Person> {
 /** Default getPerson scenario. */
 export function getPersonDefault(): Case<Person> { return getPersonFoundDefault(); }
 
+/** Script the granted branch. */
+export function grantProjectAccessGranted(value: ProjectPersonAccessResult, failure?: Failure): Case<ProjectPersonAccessResult> { return branchCase("granted", value, failure); }
+/** Script the notFound branch. */
+export function grantProjectAccessNotFound(value: ProjectPersonAccessResult, failure?: Failure): Case<ProjectPersonAccessResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function grantProjectAccessProviderRejected(value: ProjectPersonAccessResult, failure?: Failure): Case<ProjectPersonAccessResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function grantProjectAccessDefect(value: ProjectPersonAccessResult, failure?: Failure): Case<ProjectPersonAccessResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of grantProjectAccess. */
+export function grantProjectAccessRetry(failure: Failure, retryAfterMs = 0): Case<ProjectPersonAccessResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario grantedDefault for grantProjectAccess. */
+export function grantProjectAccessGrantedDefault(): Case<ProjectPersonAccessResult> {
+  const value = ProjectPersonAccessResultSchema.parse(parseExactIntegerJSON("{\"access\":\"granted\",\"personId\":\"789\",\"projectId\":\"456\"}"));
+  return branchCase("granted", value);
+}
+/** Default grantProjectAccess scenario. */
+export function grantProjectAccessDefault(): Case<ProjectPersonAccessResult> { return grantProjectAccessGrantedDefault(); }
+
+/** Script the revoked branch. */
+export function revokeProjectAccessRevoked(value: ProjectPersonAccessResult, failure?: Failure): Case<ProjectPersonAccessResult> { return branchCase("revoked", value, failure); }
+/** Script the notFound branch. */
+export function revokeProjectAccessNotFound(value: ProjectPersonAccessResult, failure?: Failure): Case<ProjectPersonAccessResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function revokeProjectAccessProviderRejected(value: ProjectPersonAccessResult, failure?: Failure): Case<ProjectPersonAccessResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function revokeProjectAccessDefect(value: ProjectPersonAccessResult, failure?: Failure): Case<ProjectPersonAccessResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of revokeProjectAccess. */
+export function revokeProjectAccessRetry(failure: Failure, retryAfterMs = 0): Case<ProjectPersonAccessResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario revokedDefault for revokeProjectAccess. */
+export function revokeProjectAccessRevokedDefault(): Case<ProjectPersonAccessResult> {
+  const value = ProjectPersonAccessResultSchema.parse(parseExactIntegerJSON("{\"access\":\"revoked\",\"personId\":\"789\",\"projectId\":\"456\"}"));
+  return branchCase("revoked", value);
+}
+/** Default revokeProjectAccess scenario. */
+export function revokeProjectAccessDefault(): Case<ProjectPersonAccessResult> { return revokeProjectAccessRevokedDefault(); }
+
 /** Script the listed branch. */
 export function listTodoListsListed(value: TodoListsPage, failure?: Failure): Case<TodoListsPage> { return branchCase("listed", value, failure); }
 /** Script the providerRejected branch. */
@@ -517,6 +688,26 @@ export function getTodoListFoundDefault(): Case<TodoList> {
 /** Default getTodoList scenario. */
 export function getTodoListDefault(): Case<TodoList> { return getTodoListFoundDefault(); }
 
+/** Script the updated branch. */
+export function updateTodoListUpdated(value: TodoList, failure?: Failure): Case<TodoList> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTodoListNotFound(value: TodoList, failure?: Failure): Case<TodoList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTodoListProviderRejected(value: TodoList, failure?: Failure): Case<TodoList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTodoListInvalidResponse(value: TodoList, failure?: Failure): Case<TodoList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTodoListDefect(value: TodoList, failure?: Failure): Case<TodoList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTodoList. */
+export function updateTodoListRetry(failure: Failure, retryAfterMs = 0): Case<TodoList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateTodoList. */
+export function updateTodoListUpdatedDefault(): Case<TodoList> {
+  const value = TodoListSchema.parse(parseExactIntegerJSON("{\"id\":\"456\",\"name\":\"Example List\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateTodoList scenario. */
+export function updateTodoListDefault(): Case<TodoList> { return updateTodoListUpdatedDefault(); }
+
 /** Script the repositioned branch. */
 export function repositionTodoListRepositioned(value: TodoListActionResult, failure?: Failure): Case<TodoListActionResult> { return branchCase("repositioned", value, failure); }
 /** Script the notFound branch. */
@@ -552,6 +743,26 @@ export function trashTodoListTrashedDefault(): Case<TodoListActionResult> {
 }
 /** Default trashTodoList scenario. */
 export function trashTodoListDefault(): Case<TodoListActionResult> { return trashTodoListTrashedDefault(); }
+
+/** Script the updated branch. */
+export function updateTodoUpdated(value: Todo, failure?: Failure): Case<Todo> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTodoNotFound(value: Todo, failure?: Failure): Case<Todo> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTodoProviderRejected(value: Todo, failure?: Failure): Case<Todo> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTodoInvalidResponse(value: Todo, failure?: Failure): Case<Todo> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTodoDefect(value: Todo, failure?: Failure): Case<Todo> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTodo. */
+export function updateTodoRetry(failure: Failure, retryAfterMs = 0): Case<Todo> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateTodo. */
+export function updateTodoUpdatedDefault(): Case<Todo> {
+  const value = TodoSchema.parse(parseExactIntegerJSON("{\"completed\":false,\"content\":\"Example task\",\"id\":\"321\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateTodo scenario. */
+export function updateTodoDefault(): Case<Todo> { return updateTodoUpdatedDefault(); }
 
 /** Script the completed branch. */
 export function completeTodoCompleted(value: TodoActionResult, failure?: Failure): Case<TodoActionResult> { return branchCase("completed", value, failure); }
@@ -683,6 +894,7 @@ export function listAccountsDefault(): Case<AccountsPage> { return listAccountsL
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #updateProject: MockMutation<UpdateProjectInput, Project>;
   readonly #archiveProject: MockMutation<GetProjectInput, ProjectActionResult>;
   readonly #unarchiveProject: MockMutation<GetProjectInput, ProjectActionResult>;
   readonly #trashProject: MockMutation<GetProjectInput, ProjectActionResult>;
@@ -690,19 +902,26 @@ export class GeneratedMock implements Operations {
   readonly #getProject: MockQuery<GetProjectInput, Project>;
   readonly #listScheduleEntries: MockQuery<ListScheduleEntriesInput, ScheduleEntriesPage>;
   readonly #getScheduleEntry: MockQuery<GetScheduleEntryInput, ScheduleEntry>;
+  readonly #updateScheduleEntry: MockMutation<UpdateScheduleEntryInput, ScheduleEntry>;
   readonly #trashScheduleEntry: MockMutation<GetScheduleEntryInput, ScheduleEntryActionResult>;
   readonly #listMessages: MockQuery<ListMessagesInput, MessagesPage>;
   readonly #getMessage: MockQuery<GetMessageInput, Message>;
+  readonly #updateMessage: MockMutation<UpdateMessageInput, Message>;
+  readonly #publishMessage: MockMutation<GetMessageInput, Message>;
   readonly #pinMessage: MockMutation<GetMessageInput, MessageActionResult>;
   readonly #unpinMessage: MockMutation<GetMessageInput, MessageActionResult>;
   readonly #trashMessage: MockMutation<GetMessageInput, MessageActionResult>;
   readonly #listPeople: MockQuery<ListPeopleInput, PeoplePage>;
   readonly #listProjectPeople: MockQuery<ListProjectPeopleInput, PeoplePage>;
   readonly #getPerson: MockQuery<GetPersonInput, Person>;
+  readonly #grantProjectAccess: MockMutation<ProjectPersonAccessInput, ProjectPersonAccessResult>;
+  readonly #revokeProjectAccess: MockMutation<ProjectPersonAccessInput, ProjectPersonAccessResult>;
   readonly #listTodoLists: MockQuery<ListTodoListsInput, TodoListsPage>;
   readonly #getTodoList: MockQuery<GetTodoListInput, TodoList>;
+  readonly #updateTodoList: MockMutation<UpdateTodoListInput, TodoList>;
   readonly #repositionTodoList: MockMutation<RepositionTodoListInput, TodoListActionResult>;
   readonly #trashTodoList: MockMutation<GetTodoListInput, TodoListActionResult>;
+  readonly #updateTodo: MockMutation<UpdateTodoInput, Todo>;
   readonly #completeTodo: MockMutation<GetTodoInput, TodoActionResult>;
   readonly #uncompleteTodo: MockMutation<GetTodoInput, TodoActionResult>;
   readonly #trashTodo: MockMutation<GetTodoInput, TodoActionResult>;
@@ -713,6 +932,7 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#updateProject = newMutation<UpdateProjectInput, Project>(UpdateProjectDefinition).default(updateProjectDefault());
     this.#archiveProject = newMutation<GetProjectInput, ProjectActionResult>(ArchiveProjectDefinition).default(archiveProjectDefault());
     this.#unarchiveProject = newMutation<GetProjectInput, ProjectActionResult>(UnarchiveProjectDefinition).default(unarchiveProjectDefault());
     this.#trashProject = newMutation<GetProjectInput, ProjectActionResult>(TrashProjectDefinition).default(trashProjectDefault());
@@ -720,19 +940,26 @@ export class GeneratedMock implements Operations {
     this.#getProject = newQuery<GetProjectInput, Project>(GetProjectDefinition).default(getProjectDefault());
     this.#listScheduleEntries = newQuery<ListScheduleEntriesInput, ScheduleEntriesPage>(ListScheduleEntriesDefinition).default(listScheduleEntriesDefault());
     this.#getScheduleEntry = newQuery<GetScheduleEntryInput, ScheduleEntry>(GetScheduleEntryDefinition).default(getScheduleEntryDefault());
+    this.#updateScheduleEntry = newMutation<UpdateScheduleEntryInput, ScheduleEntry>(UpdateScheduleEntryDefinition).default(updateScheduleEntryDefault());
     this.#trashScheduleEntry = newMutation<GetScheduleEntryInput, ScheduleEntryActionResult>(TrashScheduleEntryDefinition).default(trashScheduleEntryDefault());
     this.#listMessages = newQuery<ListMessagesInput, MessagesPage>(ListMessagesDefinition).default(listMessagesDefault());
     this.#getMessage = newQuery<GetMessageInput, Message>(GetMessageDefinition).default(getMessageDefault());
+    this.#updateMessage = newMutation<UpdateMessageInput, Message>(UpdateMessageDefinition).default(updateMessageDefault());
+    this.#publishMessage = newMutation<GetMessageInput, Message>(PublishMessageDefinition).default(publishMessageDefault());
     this.#pinMessage = newMutation<GetMessageInput, MessageActionResult>(PinMessageDefinition).default(pinMessageDefault());
     this.#unpinMessage = newMutation<GetMessageInput, MessageActionResult>(UnpinMessageDefinition).default(unpinMessageDefault());
     this.#trashMessage = newMutation<GetMessageInput, MessageActionResult>(TrashMessageDefinition).default(trashMessageDefault());
     this.#listPeople = newQuery<ListPeopleInput, PeoplePage>(ListPeopleDefinition).default(listPeopleDefault());
     this.#listProjectPeople = newQuery<ListProjectPeopleInput, PeoplePage>(ListProjectPeopleDefinition).default(listProjectPeopleDefault());
     this.#getPerson = newQuery<GetPersonInput, Person>(GetPersonDefinition).default(getPersonDefault());
+    this.#grantProjectAccess = newMutation<ProjectPersonAccessInput, ProjectPersonAccessResult>(GrantProjectAccessDefinition).default(grantProjectAccessDefault());
+    this.#revokeProjectAccess = newMutation<ProjectPersonAccessInput, ProjectPersonAccessResult>(RevokeProjectAccessDefinition).default(revokeProjectAccessDefault());
     this.#listTodoLists = newQuery<ListTodoListsInput, TodoListsPage>(ListTodoListsDefinition).default(listTodoListsDefault());
     this.#getTodoList = newQuery<GetTodoListInput, TodoList>(GetTodoListDefinition).default(getTodoListDefault());
+    this.#updateTodoList = newMutation<UpdateTodoListInput, TodoList>(UpdateTodoListDefinition).default(updateTodoListDefault());
     this.#repositionTodoList = newMutation<RepositionTodoListInput, TodoListActionResult>(RepositionTodoListDefinition).default(repositionTodoListDefault());
     this.#trashTodoList = newMutation<GetTodoListInput, TodoListActionResult>(TrashTodoListDefinition).default(trashTodoListDefault());
+    this.#updateTodo = newMutation<UpdateTodoInput, Todo>(UpdateTodoDefinition).default(updateTodoDefault());
     this.#completeTodo = newMutation<GetTodoInput, TodoActionResult>(CompleteTodoDefinition).default(completeTodoDefault());
     this.#uncompleteTodo = newMutation<GetTodoInput, TodoActionResult>(UncompleteTodoDefinition).default(uncompleteTodoDefault());
     this.#trashTodo = newMutation<GetTodoInput, TodoActionResult>(TrashTodoDefinition).default(trashTodoDefault());
@@ -744,6 +971,7 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  updateProject(): MockMutation<UpdateProjectInput, Project> { return this.#updateProject; }
   archiveProject(): MockMutation<GetProjectInput, ProjectActionResult> { return this.#archiveProject; }
   unarchiveProject(): MockMutation<GetProjectInput, ProjectActionResult> { return this.#unarchiveProject; }
   trashProject(): MockMutation<GetProjectInput, ProjectActionResult> { return this.#trashProject; }
@@ -751,19 +979,26 @@ export class GeneratedMock implements Operations {
   getProject(): MockQuery<GetProjectInput, Project> { return this.#getProject; }
   listScheduleEntries(): MockQuery<ListScheduleEntriesInput, ScheduleEntriesPage> { return this.#listScheduleEntries; }
   getScheduleEntry(): MockQuery<GetScheduleEntryInput, ScheduleEntry> { return this.#getScheduleEntry; }
+  updateScheduleEntry(): MockMutation<UpdateScheduleEntryInput, ScheduleEntry> { return this.#updateScheduleEntry; }
   trashScheduleEntry(): MockMutation<GetScheduleEntryInput, ScheduleEntryActionResult> { return this.#trashScheduleEntry; }
   listMessages(): MockQuery<ListMessagesInput, MessagesPage> { return this.#listMessages; }
   getMessage(): MockQuery<GetMessageInput, Message> { return this.#getMessage; }
+  updateMessage(): MockMutation<UpdateMessageInput, Message> { return this.#updateMessage; }
+  publishMessage(): MockMutation<GetMessageInput, Message> { return this.#publishMessage; }
   pinMessage(): MockMutation<GetMessageInput, MessageActionResult> { return this.#pinMessage; }
   unpinMessage(): MockMutation<GetMessageInput, MessageActionResult> { return this.#unpinMessage; }
   trashMessage(): MockMutation<GetMessageInput, MessageActionResult> { return this.#trashMessage; }
   listPeople(): MockQuery<ListPeopleInput, PeoplePage> { return this.#listPeople; }
   listProjectPeople(): MockQuery<ListProjectPeopleInput, PeoplePage> { return this.#listProjectPeople; }
   getPerson(): MockQuery<GetPersonInput, Person> { return this.#getPerson; }
+  grantProjectAccess(): MockMutation<ProjectPersonAccessInput, ProjectPersonAccessResult> { return this.#grantProjectAccess; }
+  revokeProjectAccess(): MockMutation<ProjectPersonAccessInput, ProjectPersonAccessResult> { return this.#revokeProjectAccess; }
   listTodoLists(): MockQuery<ListTodoListsInput, TodoListsPage> { return this.#listTodoLists; }
   getTodoList(): MockQuery<GetTodoListInput, TodoList> { return this.#getTodoList; }
+  updateTodoList(): MockMutation<UpdateTodoListInput, TodoList> { return this.#updateTodoList; }
   repositionTodoList(): MockMutation<RepositionTodoListInput, TodoListActionResult> { return this.#repositionTodoList; }
   trashTodoList(): MockMutation<GetTodoListInput, TodoListActionResult> { return this.#trashTodoList; }
+  updateTodo(): MockMutation<UpdateTodoInput, Todo> { return this.#updateTodo; }
   completeTodo(): MockMutation<GetTodoInput, TodoActionResult> { return this.#completeTodo; }
   uncompleteTodo(): MockMutation<GetTodoInput, TodoActionResult> { return this.#uncompleteTodo; }
   trashTodo(): MockMutation<GetTodoInput, TodoActionResult> { return this.#trashTodo; }
@@ -772,6 +1007,7 @@ export class GeneratedMock implements Operations {
   getTodo(): MockQuery<GetTodoInput, Todo> { return this.#getTodo; }
   listAccounts(): MockQuery<ListAccountsInput, AccountsPage> { return this.#listAccounts; }
   assertNoFailures(): void {
+    this.#updateProject.assertNoFailures();
     this.#archiveProject.assertNoFailures();
     this.#unarchiveProject.assertNoFailures();
     this.#trashProject.assertNoFailures();
@@ -779,19 +1015,26 @@ export class GeneratedMock implements Operations {
     this.#getProject.assertNoFailures();
     this.#listScheduleEntries.assertNoFailures();
     this.#getScheduleEntry.assertNoFailures();
+    this.#updateScheduleEntry.assertNoFailures();
     this.#trashScheduleEntry.assertNoFailures();
     this.#listMessages.assertNoFailures();
     this.#getMessage.assertNoFailures();
+    this.#updateMessage.assertNoFailures();
+    this.#publishMessage.assertNoFailures();
     this.#pinMessage.assertNoFailures();
     this.#unpinMessage.assertNoFailures();
     this.#trashMessage.assertNoFailures();
     this.#listPeople.assertNoFailures();
     this.#listProjectPeople.assertNoFailures();
     this.#getPerson.assertNoFailures();
+    this.#grantProjectAccess.assertNoFailures();
+    this.#revokeProjectAccess.assertNoFailures();
     this.#listTodoLists.assertNoFailures();
     this.#getTodoList.assertNoFailures();
+    this.#updateTodoList.assertNoFailures();
     this.#repositionTodoList.assertNoFailures();
     this.#trashTodoList.assertNoFailures();
+    this.#updateTodo.assertNoFailures();
     this.#completeTodo.assertNoFailures();
     this.#uncompleteTodo.assertNoFailures();
     this.#trashTodo.assertNoFailures();

@@ -46,6 +46,14 @@ async function invokeBasecamp(scenario: Scenario, recorder: ExchangeRecorder, co
     case 'trashScheduleEntry': return checkMutation(client.trashScheduleEntry(), models.GetScheduleEntryInputSchema.parse(scenario.input));
     case 'repositionTodo': return checkMutation(client.repositionTodo(), models.RepositionTodoInputSchema.parse(scenario.input));
     case 'repositionTodoList': return checkMutation(client.repositionTodoList(), models.RepositionTodoListInputSchema.parse(scenario.input));
+    case 'updateProject': return checkMutation(client.updateProject(), models.UpdateProjectInputSchema.parse(scenario.input));
+    case 'updateTodoList': return checkMutation(client.updateTodoList(), models.UpdateTodoListInputSchema.parse(scenario.input));
+    case 'updateMessage': return checkMutation(client.updateMessage(), models.UpdateMessageInputSchema.parse(scenario.input));
+    case 'publishMessage': return checkMutation(client.publishMessage(), models.GetMessageInputSchema.parse(scenario.input));
+    case 'grantProjectAccess': return checkMutation(client.grantProjectAccess(), models.ProjectPersonAccessInputSchema.parse(scenario.input));
+    case 'revokeProjectAccess': return checkMutation(client.revokeProjectAccess(), models.ProjectPersonAccessInputSchema.parse(scenario.input));
+    case 'updateTodo': return checkMutation(client.updateTodo(), models.UpdateTodoInputSchema.parse(scenario.input));
+    case 'updateScheduleEntry': return checkMutation(client.updateScheduleEntry(), models.UpdateScheduleEntryInputSchema.parse(scenario.input));
     case 'listAccounts': return client.listAccounts().invoke(call, models.ListAccountsInputSchema.parse(scenario.input));
     case 'listProjects': return client.listProjects().invoke(call, models.ListProjectsInputSchema.parse(scenario.input));
     case 'getProject': return client.getProject().invoke(call, models.GetProjectInputSchema.parse(scenario.input));

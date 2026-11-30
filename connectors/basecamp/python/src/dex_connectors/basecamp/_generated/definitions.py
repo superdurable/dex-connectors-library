@@ -43,19 +43,31 @@ TRASH_TODO_LIST_OPERATION_ID = "trashTodoList"
 TRASH_SCHEDULE_ENTRY_OPERATION_ID = "trashScheduleEntry"
 REPOSITION_TODO_OPERATION_ID = "repositionTodo"
 REPOSITION_TODO_LIST_OPERATION_ID = "repositionTodoList"
+UPDATE_PROJECT_OPERATION_ID = "updateProject"
+UPDATE_TODO_LIST_OPERATION_ID = "updateTodoList"
+UPDATE_MESSAGE_OPERATION_ID = "updateMessage"
+PUBLISH_MESSAGE_OPERATION_ID = "publishMessage"
+GRANT_PROJECT_ACCESS_OPERATION_ID = "grantProjectAccess"
+REVOKE_PROJECT_ACCESS_OPERATION_ID = "revokeProjectAccess"
+UPDATE_TODO_OPERATION_ID = "updateTodo"
+UPDATE_SCHEDULE_ENTRY_OPERATION_ID = "updateScheduleEntry"
 ACTIVE = "active"
 ARCHIVED = "archived"
 COMPLETED = "completed"
 DEFECT = "defect"
 FOUND = "found"
+GRANTED = "granted"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PINNED = "pinned"
 PROVIDER_REJECTED = "providerRejected"
+PUBLISHED = "published"
 REPOSITIONED = "repositioned"
+REVOKED = "revoked"
 TRASHED = "trashed"
 UNPINNED = "unpinned"
+UPDATED = "updated"
 
 LIST_ACCOUNTS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_ACCOUNTS_OPERATION_ID),
@@ -459,6 +471,132 @@ REPOSITION_TODO_LIST_DEFINITION = MutationDefinition(
         BranchDefinition(REPOSITIONED, "Basecamp returned the requested result.", False),
         BranchDefinition(NOT_FOUND, "The to-do list does not exist.", True),
         BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Basecamp updated the project.", False),
+        BranchDefinition(NOT_FOUND, "The project does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp conclusively rejected the update.", True),
+        BranchDefinition(INVALID_RESPONSE, "Basecamp returned unusable project JSON.", True),
+        BranchDefinition(DEFECT, "Project input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_TODO_LIST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_TODO_LIST_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Basecamp returned the requested result.", False),
+        BranchDefinition(NOT_FOUND, "The to-do list does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Basecamp returned invalid to-do list JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_MESSAGE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_MESSAGE_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Basecamp returned the requested result.", False),
+        BranchDefinition(NOT_FOUND, "The message does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Basecamp returned invalid message JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+PUBLISH_MESSAGE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, PUBLISH_MESSAGE_OPERATION_ID),
+    (
+        BranchDefinition(PUBLISHED, "Basecamp returned the requested result.", False),
+        BranchDefinition(NOT_FOUND, "The message does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Basecamp returned invalid message JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GRANT_PROJECT_ACCESS_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, GRANT_PROJECT_ACCESS_OPERATION_ID),
+    (
+        BranchDefinition(GRANTED, "Basecamp returned the requested result.", False),
+        BranchDefinition(NOT_FOUND, "The requested person or project does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+REVOKE_PROJECT_ACCESS_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REVOKE_PROJECT_ACCESS_OPERATION_ID),
+    (
+        BranchDefinition(REVOKED, "Basecamp returned the requested result.", False),
+        BranchDefinition(NOT_FOUND, "The requested person or project does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_TODO_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_TODO_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Basecamp applied the request.", False),
+        BranchDefinition(NOT_FOUND, "The to-do does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected replacement.", True),
+        BranchDefinition(INVALID_RESPONSE, "Basecamp returned invalid to-do JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_SCHEDULE_ENTRY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_SCHEDULE_ENTRY_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Basecamp returned the requested result.", False),
+        BranchDefinition(NOT_FOUND, "The schedule entry does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Basecamp rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Basecamp returned invalid schedule JSON.", True),
         BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
     ),
     StepDefaults(
