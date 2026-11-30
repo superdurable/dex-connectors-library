@@ -8,7 +8,7 @@ import {
 } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import {
-  BodyTooLargeError, ProviderTransportError, parseRetryAfter, sendProviderRequest, validateBaseURL,
+  BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL,
   type ProviderRequest, type ProviderResponse,
 } from '@superdurable/connectors-sdk/providerhttp';
 import { GetDocumentDefinition, DeleteDocumentDefinition, IndexDocumentDefinition, SearchDocumentsDefinition } from './generated/definitions.js';
@@ -89,7 +89,8 @@ export class OpenSearchClient {
     try {
       const username = credentials.username;
       const password = credentials.password.reveal();
-      if (!username || /[:\r\n\0]/.test(username) || !password || /[\r\n\0]/.test(password)) return undefined;
+      if (!username || /[:\r\n\0]/.test(username) || Buffer.from(username).toString() !== username ||
+        !isHeaderSafeCredential(password)) return undefined;
       return `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
     } catch { return undefined; }
   }
@@ -151,7 +152,8 @@ export class IndexDocumentOperation implements Mutation<IndexDocumentInput, Inde
         (result.result !== 'created' && result.result !== 'updated')) return indexRetry('PROTOCOL');
       return newMutationBranch('indexed', { index: input.index, id: input.documentId });
     }
-    if (!isDefiniteRefusalStatus(exchange.status)) return indexRetry('AVAILABILITY');
+    if (!isDefiniteRefusal(exchange))
+      return indexRetry(exchange.status === 401 || exchange.status === 403 ? 'TRANSPORT' : 'AVAILABILITY');
     return indexFailure('providerRejected', rejectionKind(exchange.status));
   }
 }
@@ -178,7 +180,8 @@ export class DeleteDocumentOperation implements Mutation<DeleteDocumentInput, De
       const result = parseJSON(exchange.body);
       if (!isRecord(result)) return deleteRetry('PROTOCOL');
       const error = result.error;
-      if (exchange.status === 404 && isRecord(error) && error.type === 'index_not_found_exception')
+      if (exchange.status === 404 && isRecord(error) && error.type === 'index_not_found_exception' &&
+        (result._id ?? '') === '' && (result.result ?? '') === '')
         return deleteFailure('indexNotFound', 'NOT_FOUND');
       if (result._index !== input.index || result._id !== input.documentId ||
         (result.result !== 'deleted' && result.result !== 'not_found')) return deleteRetry('PROTOCOL');
@@ -186,7 +189,8 @@ export class DeleteDocumentOperation implements Mutation<DeleteDocumentInput, De
         index: input.index, id: input.documentId, wasDeleted: result.result === 'deleted',
       });
     }
-    if (!isDefiniteRefusalStatus(exchange.status)) return deleteRetry('AVAILABILITY');
+    if (!isDefiniteRefusal(exchange))
+      return deleteRetry(exchange.status === 401 || exchange.status === 403 ? 'TRANSPORT' : 'AVAILABILITY');
     return deleteFailure('providerRejected', rejectionKind(exchange.status));
   }
 }
@@ -222,12 +226,16 @@ export class SearchDocumentsOperation implements Query<SearchDocumentsInput, Sea
     const body = parseJSON(exchange.body);
     if (!isRecord(body) || typeof body.timed_out !== 'boolean' || !isRecord(body._shards))
       return searchFailure('invalidResponse', 'PROTOCOL');
-    if (body.timed_out || (typeof body._shards.failed === 'number' && body._shards.failed > 0))
+    const failedShards = body._shards.failed ?? 0;
+    if (typeof failedShards !== 'number' || !Number.isSafeInteger(failedShards))
+      return searchFailure('invalidResponse', 'PROTOCOL');
+    if (body.timed_out || failedShards > 0)
       return searchRetry('AVAILABILITY');
     const hitsRoot = body.hits;
     const total = isRecord(hitsRoot) ? hitsRoot.total : undefined;
     const hits = isRecord(hitsRoot) ? hitsRoot.hits : undefined;
-    if (!isRecord(total) || !Number.isSafeInteger(total.value) || (total.value as number) < 0 ||
+    const count = isRecord(total) ? (total.value ?? 0) : undefined;
+    if (!isRecord(total) || typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0 ||
       (total.relation !== 'eq' && total.relation !== 'gte') || !Array.isArray(hits))
       return searchFailure('invalidResponse', 'PROTOCOL');
     const parsedHits: SearchHit[] = [];
@@ -239,7 +247,7 @@ export class SearchDocumentsOperation implements Query<SearchDocumentsInput, Sea
       parsedHits.push({ index: hit._index, id: hit._id, source: hit._source,
         ...(typeof hit._score === 'number' ? { score: hit._score } : {}) });
     }
-    return newQueryBranch('found', { total: total.value as number, relation: total.relation, hits: parsedHits });
+    return newQueryBranch('found', { total: count, relation: total.relation, hits: parsedHits });
   }
 }
 
@@ -285,9 +293,16 @@ function isTerminalCredentialError(error: unknown): boolean {
     error instanceof ConnectionNotSelectedError || error instanceof CredentialBrokerRejectedError;
 }
 
-/** Report a status that proves OpenSearch refused a write; any other status is unknown. */
-function isDefiniteRefusalStatus(status: number): boolean {
-  return [400, 401, 403, 404, 411, 413, 414, 415, 422].includes(status);
+function isDefiniteRefusal(exchange: OpenSearchExchange): boolean {
+  if (![400, 401, 403, 404, 411, 413, 414, 415, 422].includes(exchange.status)) return false;
+  const body = parseJSON(exchange.body);
+  if (!isRecord(body) || (body._id ?? '') !== '' || (body.result ?? '') !== '') return false;
+  const error = body.error;
+  if (typeof error === 'string') return error.trim().length > 0;
+  if (!isRecord(error)) return false;
+  const kind = error.type ?? '';
+  const reason = error.reason ?? '';
+  return typeof kind === 'string' && typeof reason === 'string' && (kind.trim() !== '' || reason.trim() !== '');
 }
 
 function indexRetry(kind: Failure['kind']): MutationAttempt<IndexedDocument> {

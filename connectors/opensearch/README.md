@@ -8,4 +8,4 @@ Set `clusterUrl` to the HTTPS REST endpoint from your OpenSearch deployment or m
 
 `getDocument` selects `found`, `notFound`, `indexNotFound`, `providerRejected`, `invalidResponse`, or `defect`. Transport, rate-limit, and server errors retry safely. The [search and retrieval example](go/examples/document-search/README.md) wires it to a separate Flow.
 
-The Python and TypeScript packages replay the [Go-recorded provider scenarios](../../conformance/connectors/opensearch/scenarios.json) and include runnable [Python](python/README.md) and [TypeScript](typescript/README.md) Flows.
+The [Python](python/README.md), [TypeScript](typescript/README.md), [Java](java/README.md), and [Rust](rust/README.md) packages each implement all four operations, replay the [Go-recorded provider scenarios](../../conformance/connectors/opensearch/scenarios.json), and include runnable Dex Flows. A write receives `providerRejected` only when a recognized refusal status has a parsed error and no write receipt. Empty, malformed or contradictory refusals retry the same document ID.
