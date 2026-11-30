@@ -1036,6 +1036,1912 @@
       },
       "name": "listResponses-atOrAfter",
       "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"1FAIpQLintake\", \"info\": {\"title\": \"Vendor intake\", \"documentTitle\": \"Vendor intake (2026)\", \"description\": \"New vendor request\"}, \"settings\": {\"quizSettings\": {\"isQuiz\": true}, \"emailCollectionType\": \"VERIFIED\"}, \"revisionId\": \"00000042\", \"responderUri\": \"https://docs.google.com/forms/d/e/1FAIpQLSresponder/viewform\", \"linkedSheetId\": \"sheet_1\", \"publishSettings\": {\"publishState\": {\"isPublished\": true, \"isAcceptingResponses\": true}}, \"items\": [{\"itemId\": \"it_name\", \"title\": \"Company name\", \"questionItem\": {\"question\": {\"questionId\": \"q_name\", \"required\": true, \"textQuestion\": {}}}}, {\"itemId\": \"it_notes\", \"title\": \"Notes\", \"description\": \"Anything else\", \"questionItem\": {\"question\": {\"questionId\": \"q_notes\", \"textQuestion\": {\"paragraph\": true}}}}, {\"itemId\": \"it_tier\", \"title\": \"Tier\", \"questionItem\": {\"question\": {\"questionId\": \"q_tier\", \"grading\": {\"pointValue\": 2}, \"choiceQuestion\": {\"type\": \"RADIO\", \"options\": [{\"value\": \"Gold\"}, {\"value\": \"Silver\"}, {\"isOther\": true}]}}}}, {\"itemId\": \"it_regions\", \"title\": \"Regions\", \"questionItem\": {\"question\": {\"questionId\": \"q_regions\", \"choiceQuestion\": {\"type\": \"CHECKBOX\", \"options\": [{\"value\": \"EU\"}, {\"value\": \"US\"}]}}}}, {\"itemId\": \"it_country\", \"title\": \"Country\", \"questionItem\": {\"question\": {\"questionId\": \"q_country\", \"choiceQuestion\": {\"type\": \"DROP_DOWN\", \"options\": [{\"value\": \"DE\"}]}}}}, {\"itemId\": \"it_section\", \"title\": \"Details\", \"pageBreakItem\": {}}, {\"itemId\": \"it_risk\", \"title\": \"Risk\", \"questionItem\": {\"question\": {\"questionId\": \"q_risk\", \"scaleQuestion\": {\"low\": 1, \"high\": 5, \"lowLabel\": \"Low\", \"highLabel\": \"High\"}}}}, {\"itemId\": \"it_start\", \"title\": \"Start date\", \"questionItem\": {\"question\": {\"questionId\": \"q_start\", \"dateQuestion\": {\"includeYear\": true}}}}, {\"itemId\": \"it_call\", \"title\": \"Call length\", \"questionItem\": {\"question\": {\"questionId\": \"q_call\", \"timeQuestion\": {\"duration\": true}}}}, {\"itemId\": \"it_contract\", \"title\": \"Contract\", \"questionItem\": {\"question\": {\"questionId\": \"q_contract\", \"fileUploadQuestion\": {\"folderId\": \"fld_uploads\", \"maxFiles\": 1}}}}, {\"itemId\": \"it_rating\", \"title\": \"Rating\", \"questionItem\": {\"question\": {\"questionId\": \"q_rating\", \"ratingQuestion\": {\"ratingScaleLevel\": 5, \"iconType\": \"STAR\"}}}}, {\"itemId\": \"it_grid\", \"title\": \"Certifications\", \"questionGroupItem\": {\"grid\": {\"columns\": {\"type\": \"CHECKBOX\", \"options\": [{\"value\": \"ISO\"}, {\"value\": \"SOC2\"}]}}, \"questions\": [{\"questionId\": \"q_grid_eu\", \"rowQuestion\": {\"title\": \"EU entity\"}}, {\"questionId\": \"q_grid_us\", \"required\": true, \"rowQuestion\": {\"title\": \"US entity\"}}]}}, {\"itemId\": \"it_logo\", \"imageItem\": {\"image\": {\"altText\": \"Logo\"}}}, {\"itemId\": \"it_video\", \"title\": \"Intro\", \"videoItem\": {\"video\": {\"youtubeUri\": \"https://youtu.be/x\"}}}, {\"itemId\": \"it_info\", \"title\": \"Thanks\", \"textItem\": {}}, {\"itemId\": \"it_future\", \"title\": \"Future item\", \"futureItem\": {}}, {\"itemId\": \"it_future_q\", \"title\": \"Future question\", \"questionItem\": {\"question\": {\"questionId\": \"q_future\", \"futureQuestion\": {}}}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "description": "New vendor request",
+          "documentTitle": "Vendor intake (2026)",
+          "emailCollectionType": "VERIFIED",
+          "formId": "1FAIpQLintake",
+          "isQuiz": true,
+          "items": [
+            {
+              "itemId": "it_name",
+              "kind": "question",
+              "questions": [
+                {
+                  "isRequired": true,
+                  "itemId": "it_name",
+                  "questionId": "q_name",
+                  "title": "Company name",
+                  "type": "shortText"
+                }
+              ],
+              "title": "Company name"
+            },
+            {
+              "description": "Anything else",
+              "itemId": "it_notes",
+              "kind": "question",
+              "questions": [
+                {
+                  "isRequired": false,
+                  "itemId": "it_notes",
+                  "questionId": "q_notes",
+                  "title": "Notes",
+                  "type": "paragraph"
+                }
+              ],
+              "title": "Notes"
+            },
+            {
+              "itemId": "it_tier",
+              "kind": "question",
+              "questions": [
+                {
+                  "choices": [
+                    {
+                      "value": "Gold"
+                    },
+                    {
+                      "value": "Silver"
+                    },
+                    {
+                      "isOther": true,
+                      "value": ""
+                    }
+                  ],
+                  "isRequired": false,
+                  "itemId": "it_tier",
+                  "pointValue": 2,
+                  "questionId": "q_tier",
+                  "title": "Tier",
+                  "type": "radio"
+                }
+              ],
+              "title": "Tier"
+            },
+            {
+              "itemId": "it_regions",
+              "kind": "question",
+              "questions": [
+                {
+                  "choices": [
+                    {
+                      "value": "EU"
+                    },
+                    {
+                      "value": "US"
+                    }
+                  ],
+                  "isRequired": false,
+                  "itemId": "it_regions",
+                  "questionId": "q_regions",
+                  "title": "Regions",
+                  "type": "checkbox"
+                }
+              ],
+              "title": "Regions"
+            },
+            {
+              "itemId": "it_country",
+              "kind": "question",
+              "questions": [
+                {
+                  "choices": [
+                    {
+                      "value": "DE"
+                    }
+                  ],
+                  "isRequired": false,
+                  "itemId": "it_country",
+                  "questionId": "q_country",
+                  "title": "Country",
+                  "type": "dropDown"
+                }
+              ],
+              "title": "Country"
+            },
+            {
+              "itemId": "it_section",
+              "kind": "pageBreak",
+              "title": "Details"
+            },
+            {
+              "itemId": "it_risk",
+              "kind": "question",
+              "questions": [
+                {
+                  "isRequired": false,
+                  "itemId": "it_risk",
+                  "questionId": "q_risk",
+                  "scale": {
+                    "high": 5,
+                    "highLabel": "High",
+                    "low": 1,
+                    "lowLabel": "Low"
+                  },
+                  "title": "Risk",
+                  "type": "scale"
+                }
+              ],
+              "title": "Risk"
+            },
+            {
+              "itemId": "it_start",
+              "kind": "question",
+              "questions": [
+                {
+                  "includesYear": true,
+                  "isRequired": false,
+                  "itemId": "it_start",
+                  "questionId": "q_start",
+                  "title": "Start date",
+                  "type": "date"
+                }
+              ],
+              "title": "Start date"
+            },
+            {
+              "itemId": "it_call",
+              "kind": "question",
+              "questions": [
+                {
+                  "isDuration": true,
+                  "isRequired": false,
+                  "itemId": "it_call",
+                  "questionId": "q_call",
+                  "title": "Call length",
+                  "type": "time"
+                }
+              ],
+              "title": "Call length"
+            },
+            {
+              "itemId": "it_contract",
+              "kind": "question",
+              "questions": [
+                {
+                  "isRequired": false,
+                  "itemId": "it_contract",
+                  "questionId": "q_contract",
+                  "title": "Contract",
+                  "type": "fileUpload"
+                }
+              ],
+              "title": "Contract"
+            },
+            {
+              "itemId": "it_rating",
+              "kind": "question",
+              "questions": [
+                {
+                  "isRequired": false,
+                  "itemId": "it_rating",
+                  "questionId": "q_rating",
+                  "ratingScaleLevel": 5,
+                  "title": "Rating",
+                  "type": "rating"
+                }
+              ],
+              "title": "Rating"
+            },
+            {
+              "itemId": "it_grid",
+              "kind": "questionGroup",
+              "questions": [
+                {
+                  "choices": [
+                    {
+                      "value": "ISO"
+                    },
+                    {
+                      "value": "SOC2"
+                    }
+                  ],
+                  "isRequired": false,
+                  "itemId": "it_grid",
+                  "questionId": "q_grid_eu",
+                  "title": "EU entity",
+                  "type": "checkboxGrid"
+                },
+                {
+                  "choices": [
+                    {
+                      "value": "ISO"
+                    },
+                    {
+                      "value": "SOC2"
+                    }
+                  ],
+                  "isRequired": true,
+                  "itemId": "it_grid",
+                  "questionId": "q_grid_us",
+                  "title": "US entity",
+                  "type": "checkboxGrid"
+                }
+              ],
+              "title": "Certifications"
+            },
+            {
+              "itemId": "it_logo",
+              "kind": "image"
+            },
+            {
+              "itemId": "it_video",
+              "kind": "video",
+              "title": "Intro"
+            },
+            {
+              "itemId": "it_info",
+              "kind": "text",
+              "title": "Thanks"
+            },
+            {
+              "itemId": "it_future",
+              "kind": "unknown",
+              "title": "Future item"
+            },
+            {
+              "itemId": "it_future_q",
+              "kind": "question",
+              "questions": [
+                {
+                  "isRequired": false,
+                  "itemId": "it_future_q",
+                  "questionId": "q_future",
+                  "title": "Future question",
+                  "type": "unknown"
+                }
+              ],
+              "title": "Future question"
+            }
+          ],
+          "linkedSheetId": "sheet_1",
+          "publishState": {
+            "isAcceptingResponses": true,
+            "isPublished": true
+          },
+          "responderUri": "https://docs.google.com/forms/d/e/1FAIpQLSresponder/viewform",
+          "revisionId": "00000042",
+          "title": "Vendor intake"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-all-items",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"responses\": [{\"responseId\": \"ACYDBNj_r1\", \"createTime\": \"2026-09-30T08:00:00.123Z\", \"lastSubmittedTime\": \"2026-09-30T09:15:00.123456Z\", \"respondentEmail\": \"buyer@example.com\", \"totalScore\": 2, \"answers\": {\"q_tier\": {\"questionId\": \"q_tier\", \"grade\": {\"score\": 2, \"correct\": true}, \"textAnswers\": {\"answers\": [{\"value\": \"Gold\"}]}}, \"q_regions\": {\"questionId\": \"q_regions\", \"textAnswers\": {\"answers\": [{\"value\": \"EU\"}, {\"value\": \"US\"}]}}, \"q_contract\": {\"questionId\": \"q_contract\", \"fileUploadAnswers\": {\"answers\": [{\"fileId\": \"file_msa\", \"fileName\": \"MSA.pdf\", \"mimeType\": \"application/pdf\"}]}}}}, {\"responseId\": \"ACYDBNj_r2\", \"createTime\": \"2026-09-30T10:00:00Z\", \"lastSubmittedTime\": \"2026-09-30T10:00:00Z\", \"answers\": {}}], \"nextPageToken\": \"page-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "filter": [
+              "timestamp \u003e 2026-09-30T08:00:00.123456789Z"
+            ],
+            "pageSize": [
+              "2"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "formId": "1FAIpQLintake",
+          "nextPageToken": "page-2",
+          "responses": [
+            {
+              "answers": [
+                {
+                  "files": [
+                    {
+                      "fileId": "file_msa",
+                      "fileName": "MSA.pdf",
+                      "mimeType": "application/pdf"
+                    }
+                  ],
+                  "questionId": "q_contract"
+                },
+                {
+                  "questionId": "q_regions",
+                  "values": [
+                    "EU",
+                    "US"
+                  ]
+                },
+                {
+                  "grade": {
+                    "isCorrect": true,
+                    "score": 2
+                  },
+                  "questionId": "q_tier",
+                  "values": [
+                    "Gold"
+                  ]
+                }
+              ],
+              "createdAt": "2026-09-30T08:00:00.123Z",
+              "formId": "1FAIpQLintake",
+              "lastSubmittedAt": "2026-09-30T09:15:00.123456Z",
+              "respondentEmail": "buyer@example.com",
+              "responseId": "ACYDBNj_r1",
+              "totalScore": 2
+            },
+            {
+              "answers": [],
+              "createdAt": "2026-09-30T10:00:00Z",
+              "formId": "1FAIpQLintake",
+              "lastSubmittedAt": "2026-09-30T10:00:00Z",
+              "responseId": "ACYDBNj_r2"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 2,
+        "pageToken": "next-page",
+        "submittedAfter": "2026-09-30T01:00:00.123456789-07:00"
+      },
+      "name": "listResponses-all-answer-types",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"f1\", \"responseId\": \"r_edited\", \"createTime\": \"2026-09-29T08:00:00Z\", \"lastSubmittedTime\": \"2026-09-30T08:30:00.5+02:00\", \"answers\": {\"q_name\": {\"questionId\": \"q_name\", \"textAnswers\": {\"answers\": [{\"value\": \"Acme GmbH\"}]}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/f1/responses/r_edited",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "answers": [
+            {
+              "questionId": "q_name",
+              "values": [
+                "Acme GmbH"
+              ]
+            }
+          ],
+          "createdAt": "2026-09-29T08:00:00Z",
+          "formId": "f1",
+          "lastSubmittedAt": "2026-09-30T06:30:00.5Z",
+          "responseId": "r_edited"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "f1",
+        "responseId": "r_edited"
+      },
+      "name": "getResponse-edited",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"1FAIpQLintake\", \"items\": [{\"itemId\": \"i\", \"textItem\": {}, \"pageBreakItem\": {}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "formId": "",
+          "items": [],
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-ambiguous-item",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"1FAIpQLintake\", \"items\": [{\"itemId\": \"i\", \"questionItem\": {\"question\": {\"questionId\": \"q\", \"textQuestion\": {}, \"dateQuestion\": {}}}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "formId": "",
+          "items": [],
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-ambiguous-question",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"1FAIpQLintake\", \"items\": [{\"itemId\": \"i\", \"questionItem\": {\"question\": {}}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "formId": "",
+          "items": [],
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-missing-question-id",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"1FAIpQLintake\", \"items\": [{\"itemId\": \"it_name\", \"title\": \"Company name\", \"questionItem\": {\"question\": {\"questionId\": \"q_name\", \"required\": true, \"textQuestion\": {}}}}, {\"itemId\": \"it_name\", \"title\": \"Company name\", \"questionItem\": {\"question\": {\"questionId\": \"q_name\", \"required\": true, \"textQuestion\": {}}}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "formId": "",
+          "items": [],
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-repeated-question-id",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"1FAIpQLintake\", \"items\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "formId": "1FAIpQLintake",
+          "items": [],
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-legacy",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"other\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "formId": "",
+          "items": [],
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-wrong-id",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"nextPageToken\": \"more\", \"responses\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "filter": [
+              "timestamp \u003e 2026-09-30T08:00:00.123456789Z"
+            ],
+            "pageSize": [
+              "2"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "formId": "1FAIpQLintake",
+          "nextPageToken": "more",
+          "responses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 2,
+        "pageToken": "next-page",
+        "submittedAfter": "2026-09-30T01:00:00.123456789-07:00"
+      },
+      "name": "listResponses-short-page",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"responses\": [{\"responseId\": \"ACYDBNj_r1\", \"createTime\": \"2026-09-30T08:00:00.123Z\", \"lastSubmittedTime\": \"2026-09-30T09:15:00.123456Z\", \"respondentEmail\": \"buyer@example.com\", \"totalScore\": 2, \"answers\": {\"q_tier\": {\"questionId\": \"q_tier\", \"grade\": {\"score\": 2, \"correct\": true}, \"textAnswers\": {\"answers\": [{\"value\": \"Gold\"}]}}, \"q_regions\": {\"questionId\": \"q_regions\", \"textAnswers\": {\"answers\": [{\"value\": \"EU\"}, {\"value\": \"US\"}]}}, \"q_contract\": {\"questionId\": \"q_contract\", \"fileUploadAnswers\": {\"answers\": [{\"fileId\": \"file_msa\", \"fileName\": \"MSA.pdf\", \"mimeType\": \"application/pdf\"}]}}}}, {\"responseId\": \"ACYDBNj_r1\", \"createTime\": \"2026-09-30T08:00:00.123Z\", \"lastSubmittedTime\": \"2026-09-30T09:15:00.123456Z\", \"respondentEmail\": \"buyer@example.com\", \"totalScore\": 2, \"answers\": {\"q_tier\": {\"questionId\": \"q_tier\", \"grade\": {\"score\": 2, \"correct\": true}, \"textAnswers\": {\"answers\": [{\"value\": \"Gold\"}]}}, \"q_regions\": {\"questionId\": \"q_regions\", \"textAnswers\": {\"answers\": [{\"value\": \"EU\"}, {\"value\": \"US\"}]}}, \"q_contract\": {\"questionId\": \"q_contract\", \"fileUploadAnswers\": {\"answers\": [{\"fileId\": \"file_msa\", \"fileName\": \"MSA.pdf\", \"mimeType\": \"application/pdf\"}]}}}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "filter": [
+              "timestamp \u003e 2026-09-30T08:00:00.123456789Z"
+            ],
+            "pageSize": [
+              "2"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "formId": "",
+          "responses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 2,
+        "pageToken": "next-page",
+        "submittedAfter": "2026-09-30T01:00:00.123456789-07:00"
+      },
+      "name": "listResponses-duplicate-response",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"responses\": [{\"responseId\": \"ACYDBNj_r1\", \"createTime\": \"2026-09-30T08:00:00.123Z\", \"lastSubmittedTime\": \"2026-09-30T09:15:00.123456Z\", \"respondentEmail\": \"buyer@example.com\", \"totalScore\": 2, \"answers\": {\"q_tier\": {\"questionId\": \"q_tier\", \"grade\": {\"score\": 2, \"correct\": true}, \"textAnswers\": {\"answers\": [{\"value\": \"Gold\"}]}}, \"q_regions\": {\"questionId\": \"q_regions\", \"textAnswers\": {\"answers\": [{\"value\": \"EU\"}, {\"value\": \"US\"}]}}, \"q_contract\": {\"questionId\": \"q_contract\", \"fileUploadAnswers\": {\"answers\": [{\"fileId\": \"file_msa\", \"fileName\": \"MSA.pdf\", \"mimeType\": \"application/pdf\"}]}}}}, {\"responseId\": \"ACYDBNj_r2\", \"createTime\": \"2026-09-30T10:00:00Z\", \"lastSubmittedTime\": \"2026-09-30T10:00:00Z\", \"answers\": {}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "formId": "",
+          "responses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 1
+      },
+      "name": "listResponses-too-many-responses",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "formId": "",
+          "responses": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "submittedAfter": "2026-01-02T00:00:00Z",
+        "submittedAtOrAfter": "2026-01-02T00:00:00Z"
+      },
+      "name": "listResponses-both-filters",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "formId": "",
+          "responses": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageToken": "a\nb"
+      },
+      "name": "listResponses-unsafe-cursor",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "formId": "",
+          "responses": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 1001
+      },
+      "name": "listResponses-large-page",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"responses\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "filter": [
+              "timestamp \u003e= 2026-01-01T00:00:00.100000001Z"
+            ],
+            "pageSize": [
+              "1000"
+            ],
+            "pageToken": [
+              "next~+%*"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "formId": "1FAIpQLintake",
+          "responses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 1000,
+        "pageToken": "next~+%*",
+        "submittedAtOrAfter": "2026-01-01T02:30:00.100000001+02:30"
+      },
+      "name": "listResponses-inclusive-filter",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"other\", \"responseId\": \"r_acme\", \"lastSubmittedTime\": \"2026-01-01T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "answers": [],
+          "formId": "",
+          "lastSubmittedAt": "0001-01-01T00:00:00Z",
+          "responseId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-wrong-form",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"1FAIpQLintake\", \"responseId\": \"other\", \"lastSubmittedTime\": \"2026-01-01T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "answers": [],
+          "formId": "",
+          "lastSubmittedAt": "0001-01-01T00:00:00Z",
+          "responseId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-wrong-response",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"1FAIpQLintake\", \"responseId\": \"r_acme\", \"lastSubmittedTime\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "answers": [],
+          "formId": "",
+          "lastSubmittedAt": "0001-01-01T00:00:00Z",
+          "responseId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-missing-submission",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"1FAIpQLintake\", \"responseId\": \"r_acme\", \"lastSubmittedTime\": \"2026-01-01T00:00:00Z\", \"answers\": {\"q\": {\"questionId\": \"other\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "answers": [],
+          "formId": "",
+          "lastSubmittedAt": "0001-01-01T00:00:00Z",
+          "responseId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-different-question",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"formId\": \"1FAIpQLintake\", \"responseId\": \"r_acme\", \"lastSubmittedTime\": \"2026-01-01T00:00:00Z\", \"answers\": {\"q\": {\"fileUploadAnswers\": {\"answers\": [{\"fileId\": \"a/b\"}]}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "answers": [],
+          "formId": "",
+          "lastSubmittedAt": "0001-01-01T00:00:00Z",
+          "responseId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-bad-file-id",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"status\": \"RATE_LIMIT_EXCEEDED\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-quota-status",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"details\": [{\"reason\": \"rateLimitExceeded\"}]}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-quota-details",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"errors\": [{\"reason\": \"userRateLimitExceeded\"}]}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-quota-errors",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "formId": "",
+          "items": [],
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-auth",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "CONFLICT",
+        "output": {
+          "formId": "",
+          "items": [],
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-conflict",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake"
+      },
+      "name": "getForm-timeout",
+      "operation": "getForm"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"status\": \"RATE_LIMIT_EXCEEDED\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-quota-status",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"details\": [{\"reason\": \"rateLimitExceeded\"}]}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-quota-details",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"errors\": [{\"reason\": \"userRateLimitExceeded\"}]}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-quota-errors",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "answers": [],
+          "formId": "",
+          "lastSubmittedAt": "0001-01-01T00:00:00Z",
+          "responseId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-auth",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "CONFLICT",
+        "output": {
+          "answers": [],
+          "formId": "",
+          "lastSubmittedAt": "0001-01-01T00:00:00Z",
+          "responseId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-conflict",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses/r_acme",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "responseId": "r_acme"
+      },
+      "name": "getResponse-timeout",
+      "operation": "getResponse"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"status\": \"RATE_LIMIT_EXCEEDED\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "filter": [
+              "timestamp \u003e 2026-09-30T08:00:00.123456789Z"
+            ],
+            "pageSize": [
+              "2"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 2,
+        "pageToken": "next-page",
+        "submittedAfter": "2026-09-30T01:00:00.123456789-07:00"
+      },
+      "name": "listResponses-quota-status",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"details\": [{\"reason\": \"rateLimitExceeded\"}]}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "filter": [
+              "timestamp \u003e 2026-09-30T08:00:00.123456789Z"
+            ],
+            "pageSize": [
+              "2"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 2,
+        "pageToken": "next-page",
+        "submittedAfter": "2026-09-30T01:00:00.123456789-07:00"
+      },
+      "name": "listResponses-quota-details",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"errors\": [{\"reason\": \"userRateLimitExceeded\"}]}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "filter": [
+              "timestamp \u003e 2026-09-30T08:00:00.123456789Z"
+            ],
+            "pageSize": [
+              "2"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 2,
+        "pageToken": "next-page",
+        "submittedAfter": "2026-09-30T01:00:00.123456789-07:00"
+      },
+      "name": "listResponses-quota-errors",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "filter": [
+              "timestamp \u003e 2026-09-30T08:00:00.123456789Z"
+            ],
+            "pageSize": [
+              "2"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "formId": "",
+          "responses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 2,
+        "pageToken": "next-page",
+        "submittedAfter": "2026-09-30T01:00:00.123456789-07:00"
+      },
+      "name": "listResponses-auth",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "filter": [
+              "timestamp \u003e 2026-09-30T08:00:00.123456789Z"
+            ],
+            "pageSize": [
+              "2"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "CONFLICT",
+        "output": {
+          "formId": "",
+          "responses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 2,
+        "pageToken": "next-page",
+        "submittedAfter": "2026-09-30T01:00:00.123456789-07:00"
+      },
+      "name": "listResponses-conflict",
+      "operation": "listResponses"
+    },
+    {
+      "callId": "61a2326b-dea4-5c92-987e-58e7d98bc451",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/forms/1FAIpQLintake/responses",
+          "query": {
+            "filter": [
+              "timestamp \u003e 2026-09-30T08:00:00.123456789Z"
+            ],
+            "pageSize": [
+              "2"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer forms-token-SENTINEL"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "formId": "1FAIpQLintake",
+        "pageSize": 2,
+        "pageToken": "next-page",
+        "submittedAfter": "2026-09-30T01:00:00.123456789-07:00"
+      },
+      "name": "listResponses-timeout",
+      "operation": "listResponses"
     }
   ],
   "schemaVersion": 1

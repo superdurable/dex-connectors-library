@@ -317,3 +317,11 @@ remain unverified.
 ## TypeScript package
 
 [`@superdurable/connector-google-forms`](typescript/README.md) provides the three read operations for TypeScript Dex Flows. Its [response recorder example](typescript/examples/response-recorder/README.md) uses all three operations through a real Dex Worker in integration tests. Google OAuth and Workspace delegation use generated refresh wiring. Live Google authorization, Forms requests, and the Drive picker remain unverified for the TypeScript port.
+
+## Java and Rust packages
+
+Java and Rust each implement `getForm`, `getResponse`, and `listResponses`. The examples read the project connection named `google-forms-intake`. Configure it in Dex Web using Google OAuth or Workspace domain-wide delegation. For listing, pass the returned page token to the next call and keep the same form and submission-time filter.
+
+From `java/`, run `./gradlew formsWorker` to register all three [Java Flows](java/examples/io/superdurable/dexconnectors/googleforms). From `rust/`, run the Worker for the operation you need with `cargo run --example get_form`, `cargo run --example get_response`, or `cargo run --example list_responses`. See the [Rust examples](rust/examples). Set `DEX_FLOW_SERVICE_ADDRESS` to the address of your Dex server.
+
+Integration tests exercise the Java and Rust Workers against Dex and a local Forms HTTP service. Live Google consent, delegated token issuance, the Drive picker, and Forms API access remain unverified.
