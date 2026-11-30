@@ -341,6 +341,313 @@
       },
       "name": "checkIPReputation-defect",
       "operation": "checkIPReputation"
+    },
+    {
+      "callId": "1fc8dd43-ff51-59eb-910d-f01a3f2145da",
+      "exchanges": [
+        {
+          "body": "{\"response_code\":0,\"verbose_msg\":\"Ok\",\"data\":{\"2001:db8::1\":{\"is_malicious\":true,\"confidence_level\":\"high\",\"severity\":\"medium\",\"judgments\":[\"Scanner\"],\"permalink\":\"https://example.invalid/reputation\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/scene/ip_reputation",
+          "query": {
+            "apikey": [
+              "test-secret"
+            ],
+            "lang": [
+              "en"
+            ],
+            "resource": [
+              "2001:db8::1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "confidenceLevel": "high",
+          "isMalicious": true,
+          "judgments": [
+            "Scanner"
+          ],
+          "severity": "medium"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ipAddress": "2001:0DB8:0:0:0:0:0:1"
+      },
+      "name": "checkIPReputation-ipv6-equivalent",
+      "operation": "checkIPReputation"
+    },
+    {
+      "callId": "58f0c630-0d54-5951-a334-2e56856b780d",
+      "exchanges": [
+        {
+          "body": "{\"response_code\":0,\"verbose_msg\":\"Ok\",\"data\":{\"192.0.2.1\":{\"is_malicious\":true,\"confidence_level\":\"high\",\"severity\":\"medium\",\"judgments\":[\"Scanner\"],\"permalink\":\"https://example.invalid/reputation\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/scene/ip_reputation",
+          "query": {
+            "apikey": [
+              "test-secret"
+            ],
+            "lang": [
+              "en"
+            ],
+            "resource": [
+              "192.0.2.1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "confidenceLevel": "high",
+          "isMalicious": true,
+          "judgments": [
+            "Scanner"
+          ],
+          "severity": "medium"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ipAddress": "::ffff:192.0.2.1"
+      },
+      "name": "checkIPReputation-mapped-ipv4",
+      "operation": "checkIPReputation"
+    },
+    {
+      "callId": "0ff9dbdc-0020-53eb-bce1-f952f3ba46d2",
+      "exchanges": [
+        {
+          "body": "{\"response_code\":0,\"verbose_msg\":\"Ok\",\"data\":{\"192.0.2.3\":{\"is_malicious\":true,\"confidence_level\":\"high\",\"severity\":\"medium\",\"judgments\":[\"Scanner\"],\"permalink\":\"https://example.invalid/reputation\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/scene/ip_reputation",
+          "query": {
+            "apikey": [
+              "test-secret"
+            ],
+            "lang": [
+              "en"
+            ],
+            "resource": [
+              "192.0.2.2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "confidenceLevel": "",
+          "isMalicious": false,
+          "judgments": [],
+          "severity": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ipAddress": "192.0.2.2"
+      },
+      "name": "checkIPReputation-mismatched-address",
+      "operation": "checkIPReputation"
+    },
+    {
+      "callId": "6b25ad9b-a243-55da-a0c0-39f05aaad231",
+      "exchanges": [
+        {
+          "body": "{\"response_code\":-4,\"verbose_msg\":\"Frequent Limitation\"}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/scene/ip_reputation",
+          "query": {
+            "apikey": [
+              "test-secret"
+            ],
+            "lang": [
+              "en"
+            ],
+            "resource": [
+              "159.203.93.255"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "ipAddress": "159.203.93.255"
+      },
+      "name": "checkIPReputation-frequency-limit",
+      "operation": "checkIPReputation"
+    },
+    {
+      "callId": "39be54df-f853-5463-88e7-2d95c1a25396",
+      "exchanges": [
+        {
+          "body": "{\"response_code\":-11}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/scene/ip_reputation",
+          "query": {
+            "apikey": [
+              "test-secret"
+            ],
+            "lang": [
+              "en"
+            ],
+            "resource": [
+              "159.203.93.255"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {
+        "ipAddress": "159.203.93.255"
+      },
+      "name": "checkIPReputation-service-busy",
+      "operation": "checkIPReputation"
+    },
+    {
+      "callId": "af564d66-9e8f-5e76-90f6-751b1076a330",
+      "exchanges": [
+        {
+          "body": "{\"response_code\":2}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/scene/ip_reputation",
+          "query": {
+            "apikey": [
+              "test-secret"
+            ],
+            "lang": [
+              "en"
+            ],
+            "resource": [
+              "159.203.93.255"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "noData",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "confidenceLevel": "",
+          "isMalicious": false,
+          "judgments": [],
+          "severity": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ipAddress": "159.203.93.255"
+      },
+      "name": "checkIPReputation-http-no-data",
+      "operation": "checkIPReputation"
+    },
+    {
+      "callId": "4616a394-e795-5c12-adce-74f846c2d2ce",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "confidenceLevel": "",
+          "isMalicious": false,
+          "judgments": [],
+          "severity": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ipAddress": "fe80::1%eth0"
+      },
+      "name": "checkIPReputation-invalid-address",
+      "operation": "checkIPReputation"
     }
   ],
   "schemaVersion": 1

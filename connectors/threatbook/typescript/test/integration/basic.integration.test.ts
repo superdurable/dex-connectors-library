@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ response_code: 0, data: { '159.203.93.255': { is_malicious: true, confidence_level: 'high', severity: 'medium', judgments: ['Scanner'] } } }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ response_code: 0, data: { '2001:db8::1': { is_malicious: true, confidence_level: 'high', severity: 'medium', judgments: ['Scanner'] } } }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -40,7 +40,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000 });
     const flowId = `threatbook-typescript-${randomUUID()}`;
-    await client.startFlow(flow, flowId, { ipAddress: '159.203.93.255' });
+    await client.startFlow(flow, flowId, { ipAddress: '2001:0DB8:0:0:0:0:0:1' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
     expect(result.singleOutput()).toEqual({ isMalicious: true, confidenceLevel: 'high', severity: 'medium', judgments: ['Scanner'] });

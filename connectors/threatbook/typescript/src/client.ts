@@ -48,8 +48,9 @@ export class CheckIPReputationOperation implements Query<CheckIPReputationInput,
   /** Return the generated Query contract. */ definition(): QueryDefinition { return CheckIPReputationDefinition; }
   /** Classify one provider response using the Go connector contract. */
   async invoke(call: Call, input: CheckIPReputationInput): Promise<QueryAttempt<CheckIPReputationOutput>> {
-    if (!isIP(input.ipAddress)) return branch('defect', 'VALIDATION');
-    const exchange = await this.client.request(call, input.ipAddress);
+    const resource = canonicalAddress(input.ipAddress);
+    if (!resource) return branch('defect', 'VALIDATION');
+    const exchange = await this.client.request(call, resource);
     if (exchange.error === 'credential') return branch('defect', 'AUTHENTICATION');
     if (exchange.error === 'transport' || !exchange.response) return retry('AVAILABILITY');
     const { status, body } = exchange.response;
@@ -66,12 +67,24 @@ export class CheckIPReputationOperation implements Query<CheckIPReputationInput,
       if (status !== 200 || !isObject(wire.data) || Object.keys(wire.data).length !== 1) return branch('invalidResponse', 'PROTOCOL');
       const [address] = Object.keys(wire.data);
       const info = address ? wire.data[address] : undefined;
-      if (!address || address !== input.ipAddress || !isObject(info) || typeof info.is_malicious !== 'boolean' || !Array.isArray(info.judgments) || info.judgments.length > 20 || typeof info.confidence_level !== 'string' && info.confidence_level !== undefined || typeof info.severity !== 'string' && info.severity !== undefined || (info.confidence_level as string | undefined ?? '').length > 16 || (info.severity as string | undefined ?? '').length > 16 || info.judgments.some(item => typeof item !== 'string' || !item || item.length > 80)) return branch('invalidResponse', 'PROTOCOL');
+      if (!address || canonicalAddress(address) !== resource || !isObject(info) || typeof info.is_malicious !== 'boolean' || !Array.isArray(info.judgments) || info.judgments.length > 20 || typeof info.confidence_level !== 'string' && info.confidence_level !== undefined || typeof info.severity !== 'string' && info.severity !== undefined || (info.confidence_level as string | undefined ?? '').length > 16 || (info.severity as string | undefined ?? '').length > 16 || info.judgments.some(item => typeof item !== 'string' || !item || item.length > 80)) return branch('invalidResponse', 'PROTOCOL');
       return newQueryBranch('found', { isMalicious: info.is_malicious, confidenceLevel: info.confidence_level ?? '', severity: info.severity ?? '', judgments: info.judgments });
     }
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
     return branch('invalidResponse', 'PROTOCOL');
   }
+}
+
+function canonicalAddress(input: string): string | undefined {
+  if (typeof input !== 'string' || input.includes('%')) return undefined;
+  const family = isIP(input);
+  if (family === 4) return input;
+  if (family !== 6) return undefined;
+  const address = new URL(`http://[${input}]/`).hostname.slice(1, -1);
+  const mapped = /^::ffff:([0-9a-f]+):([0-9a-f]+)$/.exec(address);
+  if (!mapped) return address;
+  const high = parseInt(mapped[1]!, 16), low = parseInt(mapped[2]!, 16);
+  return [high >>> 8, high & 255, low >>> 8, low & 255].join('.');
 }
 
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
