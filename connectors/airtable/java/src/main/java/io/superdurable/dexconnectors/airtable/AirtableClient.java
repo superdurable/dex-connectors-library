@@ -138,6 +138,11 @@ public final class AirtableClient {
     return new UpdateRecordsOperation(this);
   }
 
+  /** Append one record with bounded retries. */
+  public Mutation<CreateRecordInput, Record> createRecord() {
+    return new CreateRecordOperation(this);
+  }
+
   /** Merge records by one to three identifying fields. */
   public Mutation<UpsertRecordsInput, UpsertedRecords> upsertRecords() {
     return new UpsertRecordsOperation(this);

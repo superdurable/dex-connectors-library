@@ -3965,6 +3965,320 @@
       },
       "name": "upsertRecords-overlapping-outcomes",
       "operation": "upsertRecords"
+    },
+    {
+      "attempts": 2,
+      "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"SERVER_ERROR\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v0/appRefundBase0001/tblPolicies000001",
+          "requestBody": {
+            "fields": {
+              "Case ID": "case-created"
+            },
+            "typecast": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":\"recReviewCreated1\",\"createdTime\":\"2026-11-16T09:00:00Z\",\"fields\":{\"Case ID\":\"case-created\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v0/appRefundBase0001/tblPolicies000001",
+          "requestBody": {
+            "fields": {
+              "Case ID": "case-created"
+            },
+            "typecast": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+          "providerId": "recReviewCreated1",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "createdTime": "2026-11-16T09:00:00Z",
+          "fields": {
+            "Case ID": "case-created"
+          },
+          "id": "recReviewCreated1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fields": {
+          "Case ID": "case-created"
+        },
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": true
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createRecord-retries-deferred-write",
+      "operation": "createRecord"
+    },
+    {
+      "attempts": 2,
+      "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v0/appRefundBase0001/tblPolicies000001",
+          "requestBody": {
+            "fields": {
+              "Case ID": "case-created"
+            },
+            "typecast": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"id\":\"recReviewCreated1\",\"createdTime\":\"2026-11-16T09:00:00Z\",\"fields\":{\"Case ID\":\"case-created\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v0/appRefundBase0001/tblPolicies000001",
+          "requestBody": {
+            "fields": {
+              "Case ID": "case-created"
+            },
+            "typecast": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+          "providerId": "recReviewCreated1",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "createdTime": "2026-11-16T09:00:00Z",
+          "fields": {
+            "Case ID": "case-created"
+          },
+          "id": "recReviewCreated1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fields": {
+          "Case ID": "case-created"
+        },
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": true
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createRecord-lost-response-then-created",
+      "operation": "createRecord"
+    },
+    {
+      "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v0/appRefundBase0001/tblPolicies000001/recReviewCreated1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fields": {
+          "Case ID": "case-created"
+        },
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": true
+      },
+      "name": "createRecord-read-back-malformed",
+      "operation": "createRecord",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+        "providerId": "recReviewCreated1",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"INVALID_PERMISSIONS\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v0/appRefundBase0001/tblPolicies000001",
+          "requestBody": {
+            "fields": {
+              "Case ID": "case-created"
+            },
+            "typecast": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer patTESTtoken.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AUTHORIZATION",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "createdTime": "0001-01-01T00:00:00Z",
+          "fields": {},
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+      "input": {
+        "baseId": "appRefundBase0001",
+        "fields": {
+          "Case ID": "case-created"
+        },
+        "tableIdOrName": "tblPolicies000001",
+        "typecast": true
+      },
+      "name": "createRecord-refusal-after-possible-send",
+      "operation": "createRecord",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "dbfa74d5-a7fd-5d03-af55-0ecdb730f03a",
+        "sendCount": 2,
+        "state": "claimed"
+      }
     }
   ],
   "schemaVersion": 1

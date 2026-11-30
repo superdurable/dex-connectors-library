@@ -10,12 +10,18 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 
+pub(crate) struct TableRequestBody {
+    pub(crate) bytes: Option<Vec<u8>>,
+    pub(crate) write_deadline: Option<Instant>,
+}
+
 pub(crate) struct RecordExchangeFailure {
     pub(crate) branch: &'static str,
     pub(crate) kind: FailureKind,
     pub(crate) message: &'static str,
     pub(crate) receipt: Receipt,
     pub(crate) delay: f64,
+    pub(crate) can_resend: bool,
     pub(crate) is_http_failure: bool,
     pub(crate) has_definite_refusal: bool,
 }
@@ -27,6 +33,7 @@ impl RecordExchangeFailure {
             message,
             receipt: Receipt::default(),
             delay: 0.0,
+            can_resend: false,
             is_http_failure: false,
             has_definite_refusal: false,
         }
@@ -71,6 +78,27 @@ impl Client {
         object_id: &str,
         request_body: Option<Vec<u8>>,
     ) -> Result<Vec<u8>, Box<RecordExchangeFailure>> {
+        self.exchange_before(
+            call,
+            method,
+            base_id,
+            path,
+            object_id,
+            TableRequestBody {
+                bytes: request_body,
+                write_deadline: None,
+            },
+        )
+    }
+    pub(crate) fn exchange_before(
+        &self,
+        call: &Call<'_>,
+        method: &str,
+        base_id: &str,
+        path: String,
+        object_id: &str,
+        payload: TableRequestBody,
+    ) -> Result<Vec<u8>, Box<RecordExchangeFailure>> {
         let branch = |branch, kind, message, receipt| {
             Err(Box::new(RecordExchangeFailure {
                 branch,
@@ -78,23 +106,25 @@ impl Client {
                 message,
                 receipt,
                 delay: 0.0,
+                can_resend: false,
                 is_http_failure: false,
                 has_definite_refusal: false,
             }))
         };
-        let retry = |kind, delay| {
+        let retry = |kind, delay, can_resend| {
             Err(Box::new(RecordExchangeFailure {
                 branch: "",
                 kind,
                 message: "Airtable record request could not complete",
                 receipt: Receipt::default(),
                 delay,
+                can_resend,
                 is_http_failure: false,
                 has_definite_refusal: false,
             }))
         };
         if let Err(delay) = self.reserve_request(base_id) {
-            return retry(FailureKind::RateLimit, delay.as_secs_f64());
+            return retry(FailureKind::RateLimit, delay.as_secs_f64(), true);
         }
         let credentials = match self.credentials.resolve(call) {
             Ok(value) => value,
@@ -123,7 +153,7 @@ impl Client {
                     Receipt::default(),
                 );
             }
-            Err(_) => return retry(FailureKind::Availability, 0.0),
+            Err(_) => return retry(FailureKind::Availability, 0.0, true),
         };
         let token = credentials.personal_access_token.reveal();
         if token.is_empty() || !providerhttp::is_header_safe_credential(token) {
@@ -138,14 +168,19 @@ impl Client {
             providerhttp::ProviderHttpRequest::new(method, format!("{}{}", self.endpoint, path))
                 .header("Authorization", format!("Bearer {token}"))
                 .header("Accept", "application/json");
-        let request = match request_body {
+        let request = match payload.bytes {
             Some(body) => request
                 .header("Content-Type", "application/json")
                 .body(body),
             None => request,
         };
-        let Ok(mut response) = self.http.send_traced(&request) else {
-            return retry(FailureKind::Transport, 0.0);
+        let response = match payload.write_deadline {
+            Some(deadline) => self.http.send_traced_before(&request, deadline),
+            None => self.http.send_traced(&request),
+        };
+        let mut response = match response {
+            Ok(response) => response,
+            Err(error) => return retry(FailureKind::Transport, 0.0, error.is_provably_not_sent()),
         };
         let receipt = Receipt {
             provider_object_id: object_id.to_owned(),
@@ -161,7 +196,7 @@ impl Client {
                     receipt,
                 );
             }
-            Err(_) => return retry(FailureKind::Transport, 0.0),
+            Err(_) => return retry(FailureKind::Transport, 0.0, false),
         };
         let delay = providerhttp::parse_retry_after(
             response.headers().get("Retry-After").unwrap_or(""),
@@ -189,9 +224,9 @@ impl Client {
             200..=299 => return Ok(body),
             429 => {
                 self.hold_after_rate_limit(base_id);
-                return retry(FailureKind::RateLimit, delay.max(30.0));
+                return retry(FailureKind::RateLimit, delay.max(30.0), true);
             }
-            408 | 500 | 502.. => return retry(FailureKind::Availability, delay),
+            408 | 500 | 502.. => return retry(FailureKind::Availability, delay, status == 503),
             404 => FailureKind::NotFound,
             401 => FailureKind::Authentication,
             403 => FailureKind::Authorization,
@@ -212,6 +247,7 @@ impl Client {
             message: "Airtable rejected the record request",
             receipt,
             delay: 0.0,
+            can_resend: false,
             is_http_failure: true,
             has_definite_refusal,
         }))

@@ -1,4 +1,46 @@
 {
+  "createRecord": {
+    "branches": [
+      {
+        "description": "Airtable created and returned the record.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Airtable conclusively rejected the create request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A previous create may have succeeded but cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or connector configuration is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "airtable",
+      "operationId": "createRecord"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "deleteRecord": {
     "branches": [
       {

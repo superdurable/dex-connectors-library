@@ -100,6 +100,36 @@ public final class RecordSteps {
         stepType, inputType, annotations, operation, connection, mapInput, DeleteRecordResult::new);
   }
 
+  /** Concrete Dex Step input for a CreateRecord result. */
+  public static final class CreateRecordResult extends MutationResult<Record> {
+    /** Restore the selected branch and its receipt from Dex. */
+    @JsonCreator
+    public CreateRecordResult(
+        @JsonProperty("branch") String branch,
+        @JsonProperty("value") Record value,
+        @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Bind the CreateRecord mutation to a named connection and configure its branch targets. */
+  public static <I>
+      MutationStep.ConfigBuilder<I, CreateRecordInput, Record, CreateRecordResult>
+          newCreateRecordStep(
+              String stepType,
+              Class<I> inputType,
+              StepAnnotations annotations,
+              Mutation<CreateRecordInput, Record> operation,
+              ConnectionRef connection,
+              Function<I, CreateRecordInput> mapInput) {
+    if (!"airtable".equals(connection.getProvider())) {
+      throw new IllegalArgumentException("Airtable connection provider is invalid");
+    }
+    return MutationStep.newConfig(
+        stepType, inputType, annotations, operation, connection, mapInput, CreateRecordResult::new);
+  }
+
   /** Concrete Dex Step input for an UpsertRecords result. */
   public static final class UpsertRecordsResult extends MutationResult<UpsertedRecords> {
     /** Restore the selected branch and its receipt from Dex. */

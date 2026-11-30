@@ -69,6 +69,24 @@ class RecordFlowTest {
   }
 
   @Test
+  void retriesCreateRecord() throws Exception {
+    verifyCreateRetry("createRecord-retries-deferred-write");
+    verifyCreateRetry("createRecord-lost-response-then-created");
+  }
+
+  private void verifyCreateRetry(String scenario) throws Exception {
+    try (Fixture api = new Fixture(scenario)) {
+      CreateRecordInput input =
+          AirtableClient.JSON.treeToValue(api.scenario.required("input"), CreateRecordInput.class);
+      Record output = read(new CreateRecordFlow(api.client.createRecord()), input, Record.class);
+      assertEquals(
+          api.scenario.required("expected").required("output"),
+          AirtableClient.JSON.readTree(AirtableClient.JSON.writeValueAsBytes(output)));
+      assertEquals(2, api.sent.get());
+    }
+  }
+
+  @Test
   void retriesUpsertRecords() throws Exception {
     try (Fixture api = new Fixture("upsertRecords-transport-after-send-converges")) {
       UpsertRecordsInput input =

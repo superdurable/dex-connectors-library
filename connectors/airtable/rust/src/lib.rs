@@ -8,7 +8,9 @@ mod update_records;
 mod upsert_records;
 pub use update_records::*;
 pub use upsert_records::*;
+mod create_record;
 mod delete_record;
+pub use create_record::*;
 pub use delete_record::*;
 mod get_record;
 mod list_records;
@@ -169,6 +171,10 @@ impl Client {
             http,
             next_request: Default::default(),
         })
+    }
+    /// Append one record with bounded retries.
+    pub fn create_record(self: &Arc<Self>) -> CreateRecordOperation {
+        CreateRecordOperation(self.clone())
     }
     /// Merge records using stable field values.
     pub fn upsert_records(self: &Arc<Self>) -> UpsertRecordsOperation {

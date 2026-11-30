@@ -3,6 +3,30 @@
 use dex_connectors_sdk as sdk;
 use std::time::Duration;
 
+pub struct CreateRecord;
+
+impl CreateRecord {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"airtable", r"createRecord"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Airtable created and returned the record.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Airtable conclusively rejected the create request.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"A previous create may have succeeded but cannot be confirmed after the send cap.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connector configuration is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct DeleteRecord;
 
 impl DeleteRecord {

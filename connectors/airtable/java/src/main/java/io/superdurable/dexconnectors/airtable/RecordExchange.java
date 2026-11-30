@@ -20,6 +20,7 @@ final class RecordExchange {
   final String message;
   final Duration delay;
   final int status;
+  final boolean canResend;
 
   private RecordExchange(
       byte[] body,
@@ -29,6 +30,19 @@ final class RecordExchange {
       String message,
       Duration delay,
       int status) {
+    this(body, receipt, branch, kind, message, delay, status, false);
+  }
+
+  private RecordExchange(
+      byte[] body,
+      Receipt receipt,
+      String branch,
+      FailureKind kind,
+      String message,
+      Duration delay,
+      int status,
+      boolean canResend) {
+    this.canResend = canResend;
     this.body = body;
     this.receipt = receipt;
     this.branch = branch;
@@ -72,11 +86,29 @@ final class RecordExchange {
       Receipt receipt,
       byte[] requestBody)
       throws InterruptedException {
+    return sendBefore(client, call, method, baseId, path, receipt, requestBody, null);
+  }
+
+  static RecordExchange sendBefore(
+      AirtableClient client,
+      Call call,
+      String method,
+      String baseId,
+      String path,
+      Receipt receipt,
+      byte[] requestBody,
+      Instant writeDeadline)
+      throws InterruptedException {
     long wait = client.reserveRequest(baseId);
     if (wait > Duration.ofSeconds(2).toNanos())
-      return retry(FailureKind.RATE_LIMIT, Duration.ofNanos(wait));
+      return retry(FailureKind.RATE_LIMIT, Duration.ofNanos(wait), true);
     TimeUnit.NANOSECONDS.sleep(wait);
-    long deadline = System.nanoTime() + Duration.ofSeconds(25).toNanos();
+    Duration window = Duration.ofSeconds(25);
+    if (writeDeadline != null) {
+      Duration remaining = Duration.between(Instant.now(), writeDeadline);
+      if (remaining.compareTo(window) < 0) window = remaining;
+    }
+    long deadline = System.nanoTime() + window.toNanos();
     String token;
     try {
       token = client.token(call);
@@ -90,7 +122,7 @@ final class RecordExchange {
           "Airtable requires reauthorization",
           Receipt.empty());
     } catch (AirtableClient.CredentialUnavailable unavailable) {
-      return retry(FailureKind.AVAILABILITY, Duration.ZERO);
+      return retry(FailureKind.AVAILABILITY, Duration.ZERO, true);
     }
     try (ProviderHttpResponse response = client.send(method, path, token, deadline, requestBody)) {
       byte[] body = response.readBoundedBody(client.byteLimit());
@@ -101,10 +133,11 @@ final class RecordExchange {
         client.holdAfterRateLimit(baseId);
         return retry(
             FailureKind.RATE_LIMIT,
-            delay.compareTo(Duration.ofSeconds(30)) < 0 ? Duration.ofSeconds(30) : delay);
+            delay.compareTo(Duration.ofSeconds(30)) < 0 ? Duration.ofSeconds(30) : delay,
+            true);
       }
       if (status == 408 || status >= 500 && status != 501)
-        return retry(FailureKind.AVAILABILITY, delay);
+        return retry(FailureKind.AVAILABILITY, delay, status == 503);
       if (status < 200 || status >= 300)
         return new RecordExchange(
             body,
@@ -121,10 +154,16 @@ final class RecordExchange {
           FailureKind.RESPONSE_TOO_LARGE,
           "Airtable response exceeds configured limit",
           receipt);
+    } catch (AddressRefusalException refused) {
+      return retry(FailureKind.TRANSPORT, Duration.ZERO, true);
     } catch (AirtableClient.AttemptExpired expired) {
-      return retry(FailureKind.AVAILABILITY, Duration.ZERO);
+      return retry(FailureKind.AVAILABILITY, Duration.ZERO, true);
     } catch (IOException error) {
-      return retry(FailureKind.TRANSPORT, Duration.ZERO);
+      return retry(
+          FailureKind.TRANSPORT,
+          Duration.ZERO,
+          error instanceof ProviderTransportException
+              && ((ProviderTransportException) error).isProvablyNotSent());
     }
   }
 
@@ -190,7 +229,7 @@ final class RecordExchange {
     return new RecordExchange(new byte[0], receipt, name, kind, message, Duration.ZERO, 0);
   }
 
-  private static RecordExchange retry(FailureKind kind, Duration delay) {
+  private static RecordExchange retry(FailureKind kind, Duration delay, boolean canResend) {
     return new RecordExchange(
         new byte[0],
         Receipt.empty(),
@@ -198,6 +237,7 @@ final class RecordExchange {
         kind,
         "Airtable record request could not complete",
         delay,
-        0);
+        0,
+        canResend);
   }
 }

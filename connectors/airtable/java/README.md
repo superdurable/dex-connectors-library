@@ -27,3 +27,7 @@ Start the [listing Worker](examples/io/superdurable/dexconnectors/airtable/ListR
 ## Create or update records by merge fields
 
 Start the [upsert Worker](examples/io/superdurable/dexconnectors/airtable/UpsertRecordsFlow.java) with `./gradlew airtableWorker`. Start `JavaAirtableUpsertRecords` with the write connection, a base and table, one to three `fieldsToMergeOn`, and up to ten records. Each record must supply a distinct combination of non-null merge values. Repeating the same request matches records created by an earlier attempt. The result distinguishes the records created and updated by the attempt that returned the confirmation.
+
+## Append one record
+
+Start the [creation Worker](examples/io/superdurable/dexconnectors/airtable/CreateRecordFlow.java) with `./gradlew airtableWorker`. Start `JavaAirtableCreateRecord` with `baseId`, `tableIdOrName`, and a `fields` object on the write connection. The Flow completes with the created record. A lost response may lead to a duplicate. The connector reads back a checkpointed record ID before resending, and selects `uncertain` if it cannot confirm creation after reaching the send cap.
