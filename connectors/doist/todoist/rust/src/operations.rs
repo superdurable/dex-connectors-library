@@ -84,7 +84,7 @@ impl Client {
                 "Invalid Todoist query input",
             );
         };
-        let (mut response, token) = match self.read(call, &path) {
+        let (mut response, token) = match self.send(call, "GET", &path) {
             Ok(response) => response,
             Err(FailureKind::Authentication) => {
                 return branch(
@@ -96,10 +96,7 @@ impl Client {
             Err(kind) => return retry(kind, 0.0),
         };
         let status = response.status();
-        let delay = providerhttp::parse_retry_after(
-            response.headers().get("Retry-After").unwrap_or(""),
-            SystemTime::now(),
-        );
+        let delay = retry_delay(&response);
         match status {
             429 => return retry(FailureKind::RateLimit, delay),
             408 | 500.. => return retry(FailureKind::Availability, delay),
@@ -114,14 +111,7 @@ impl Client {
             _ => {
                 return branch(
                     "providerRejected",
-                    match status {
-                        400 | 422 => FailureKind::Validation,
-                        401 => FailureKind::Authentication,
-                        403 => FailureKind::Authorization,
-                        404 => FailureKind::NotFound,
-                        409 => FailureKind::Conflict,
-                        _ => FailureKind::ProviderRejection,
-                    },
+                    http_failure_kind(status),
                     "Todoist rejected the request",
                 );
             }
@@ -159,13 +149,40 @@ impl Client {
     }
 }
 
+pub(crate) fn definite_refusal(status: u16) -> bool {
+    matches!(status, 400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422)
+}
+pub(crate) fn retry_delay(response: &providerhttp::ProviderHttpResponse) -> f64 {
+    if response.status() == 408 || response.status() == 429 || response.status() >= 500 {
+        providerhttp::parse_retry_after(
+            response.headers().get("Retry-After").unwrap_or(""),
+            SystemTime::now(),
+        )
+    } else {
+        0.0
+    }
+}
+
+pub(crate) fn http_failure_kind(status: u16) -> FailureKind {
+    match status {
+        429 => FailureKind::RateLimit,
+        408 | 500.. => FailureKind::Availability,
+        400 | 422 => FailureKind::Validation,
+        401 => FailureKind::Authentication,
+        403 => FailureKind::Authorization,
+        404 => FailureKind::NotFound,
+        409 => FailureKind::Conflict,
+        _ => FailureKind::ProviderRejection,
+    }
+}
+
 fn valid_segment(value: &str) -> bool {
     !value.is_empty()
         && value
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
-fn valid_id(value: &str) -> bool {
+pub(crate) fn valid_id(value: &str) -> bool {
     value.len() <= 128 && valid_segment(value)
 }
 fn valid_cursor(value: &str) -> bool {
@@ -198,7 +215,7 @@ fn list_path(input: &ListTasksInput) -> Option<String> {
         format!("/tasks?{}", filters.join("&"))
     })
 }
-fn decode_task(wire: &ProviderFields) -> Option<Task> {
+pub(crate) fn decode_task(wire: &ProviderFields) -> Option<Task> {
     let task = Task {
         id: wire.value("id")?,
         project_id: wire.value("project_id")?,

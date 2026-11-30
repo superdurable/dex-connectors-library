@@ -312,4 +312,4 @@ Worker startup, and opt-in live tests of the same checked-in Flows.
 
 ## Rust package
 
-The [Rust package](rust/README.md) provides typed Steps and runnable Workers for reading one task and listing a page of tasks.
+The [Rust package](rust/README.md) provides typed Steps and runnable Workers for reading a task, listing a page, replacing task fields, and deleting a task by ID.

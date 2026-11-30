@@ -26,6 +26,30 @@ impl GetTask {
     }
 }
 
+pub struct UpdateTask;
+
+impl UpdateTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"todoist", r"updateTaskContent"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Todoist confirmed every specified field and returned the task.", false),
+                sdk::BranchDefinition::new(r"notFound", r"Todoist reports that the task does not exist. An accepted update whose read-back finds no active task repeats instead.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Todoist conclusively rejected the update. An accepted update whose read-back is rejected repeats instead.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input is invalid, or the connection credentials are invalid, missing, or need reauthorization.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListTasks;
 
 impl ListTasks {
@@ -44,6 +68,30 @@ impl ListTasks {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct DeleteTask;
+
+impl DeleteTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"todoist", r"deleteTask"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Todoist acknowledged the deletion.", false),
+                sdk::BranchDefinition::new(r"alreadyAbsent", r"Todoist returned 404; the task is missing or inaccessible, possibly after an earlier successful attempt.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Todoist conclusively rejected deletion.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input is invalid, or the connection credentials are invalid, missing, or need reauthorization.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }

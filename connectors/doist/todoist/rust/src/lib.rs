@@ -1,10 +1,14 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Todoist task queries for Dex Flows.
+//! Read, list, update, and delete Todoist tasks in Dex Flows.
 
 #[rustfmt::skip]
 mod generated_definitions;
+mod delete_task;
+pub use delete_task::*;
+mod update_task;
+pub use update_task::*;
 mod models;
 mod operations;
 mod provider_fields;
@@ -19,18 +23,18 @@ use sdk::providerhttp::{
 use sdk::{Call, CredentialProvider, FailureKind, SecretString, ValidationError};
 use std::{sync::Arc, time::Duration};
 
-/// Private account credentials resolved for each provider read.
+/// Private account credentials resolved once per operation attempt.
 #[derive(Clone)]
 pub struct Credentials {
     /// Personal API token for the selected Todoist account.
     pub api_token: SecretString,
 }
 
-/// Per-request timeout and maximum body size used by the Todoist queries.
+/// Per-request timeout and maximum body size used by Todoist operations.
 pub struct Config {
     /// API base URL. An empty value selects the public Todoist API.
     pub base_url: String,
-    /// Maximum duration per API read. Defaults to 15 seconds.
+    /// Maximum duration per API request. Defaults to 15 seconds.
     pub timeout: Duration,
     /// Maximum bytes in a successful response. Defaults to 1048576 bytes.
     pub max_response_bytes: usize,
@@ -188,12 +192,26 @@ impl Client {
     pub fn list_tasks(self: &Arc<Self>) -> ListTasksOperation {
         ListTasksOperation(self.clone())
     }
-    fn read(
+    /// Delete a task and its subtasks by immutable ID.
+    pub fn delete_task(self: &Arc<Self>) -> DeleteTaskOperation {
+        DeleteTaskOperation(self.clone())
+    }
+    /// Replace specified task fields and confirm ambiguous successful replies by reading the task.
+    pub fn update_task_content(self: &Arc<Self>) -> UpdateTaskContentOperation {
+        UpdateTaskContentOperation(self.clone())
+    }
+    fn send(
         &self,
         call: &Call<'_>,
+        method: &str,
         path: &str,
     ) -> Result<(ProviderHttpResponse, SecretString), FailureKind> {
         let deadline = std::time::Instant::now() + Duration::from_secs(25);
+        let credentials = self.resolve_credentials(call)?;
+        let response = self.send_with_credentials(method, path, None, &credentials, deadline)?;
+        Ok((response, credentials.api_token))
+    }
+    fn resolve_credentials(&self, call: &Call<'_>) -> Result<Credentials, FailureKind> {
         let credentials = self.credentials.resolve(call).map_err(|error| {
             use sdk::projectconfig::ProjectConfigError;
             if sdk::is_reauthorization_required(error.as_ref())
@@ -215,16 +233,32 @@ impl Client {
         if token.is_empty() || !providerhttp::is_header_safe_credential(token) {
             return Err(FailureKind::Authentication);
         }
+        Ok(credentials)
+    }
+    fn send_with_credentials(
+        &self,
+        method: &str,
+        path: &str,
+        body: Option<Vec<u8>>,
+        credentials: &Credentials,
+        deadline: std::time::Instant,
+    ) -> Result<ProviderHttpResponse, FailureKind> {
+        let token = credentials.api_token.reveal();
         if deadline.saturating_duration_since(std::time::Instant::now()) < Duration::from_secs(3) {
             return Err(FailureKind::Availability);
         }
         let request =
-            providerhttp::ProviderHttpRequest::new("GET", format!("{}{path}", self.base_url))
+            providerhttp::ProviderHttpRequest::new(method, format!("{}{path}", self.base_url))
                 .header("Accept", "application/json")
                 .header("Authorization", format!("Bearer {token}"));
+        let request = match body {
+            Some(body) => request
+                .header("Content-Type", "application/json")
+                .body(body),
+            None => request,
+        };
         self.http
             .send_traced_before(&request, deadline)
-            .map(|response| (response, credentials.api_token))
             .map_err(|_| FailureKind::Transport)
     }
 }

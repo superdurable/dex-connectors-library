@@ -62,6 +62,63 @@
       }
     },
     {
+      "name": "new_update_task_content_step",
+      "kind": "mutation",
+      "operationId": "updateTaskContent",
+      "inputType": "UpdateTaskInput",
+      "description": "Update only specified content or description fields; omitted fields are unchanged. Empty description clears it. Project moves are not supported.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTaskInput patches specified fields; nil preserves a field. At least one field must be specified.",
+        "properties": {
+          "content": {
+            "description": "Content is an optional non-blank replacement title. Nil leaves the title unchanged.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description replaces the description when non-nil. An empty string clears it.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID identifies the existing task.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_tasks_step",
       "kind": "query",
       "operationId": "listTasks",
@@ -112,6 +169,55 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_task_step",
+      "kind": "mutation",
+      "operationId": "deleteTask",
+      "inputType": "DeleteTaskInput",
+      "description": "Delete a task and its subtasks by immutable task ID. Retried deletion may observe that the task is already absent.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "alreadyAbsent",
+          "field": "already_absent",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTaskInput identifies the task to delete, including its subtasks.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is the immutable task ID; never a title or search expression.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
         "type": "object"
       }
     }

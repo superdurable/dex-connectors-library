@@ -77,8 +77,9 @@ impl ProviderHttpTransport for RecordedProvider {
         request: &ProviderHttpRequest,
         _: Duration,
     ) -> Result<ProviderHttpResponse, ProviderHttpError> {
-        let exchange = &self.scenario["exchanges"][0];
-        assert_eq!(request.method, "GET");
+        let request_index = self.calls.fetch_add(1, Ordering::SeqCst);
+        let exchange = &self.scenario["exchanges"][request_index.saturating_sub(1)];
+        assert_eq!(request.method, exchange["method"]);
         let (path, query) = request.url.split_once('?').unwrap_or((&request.url, ""));
         assert_eq!(
             path,
@@ -103,11 +104,18 @@ impl ProviderHttpTransport for RecordedProvider {
                 .any(|(key, value)| key == "Authorization"
                     && value == "Bearer todoist-test-token-never-persist")
         );
-        assert!(request.body.is_empty());
-        let status = if self.calls.fetch_add(1, Ordering::SeqCst) == 0 {
+        if let Some(body) = exchange.get("requestBody") {
+            assert_eq!(
+                &serde_json::from_slice::<Value>(&request.body).unwrap(),
+                body
+            );
+        } else {
+            assert!(request.body.is_empty());
+        }
+        let status = if request_index == 0 {
             503
         } else {
-            200
+            exchange["status"].as_u64().unwrap() as u16
         };
         Ok(ProviderHttpResponse::new(
             status,

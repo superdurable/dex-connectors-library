@@ -1,38 +1,74 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-use dex_connector_doist_todoist::{Client, GetTaskInput as QueryInput};
-use std::sync::Arc;
-mod connector {
-    pub(super) use dex_connector_doist_todoist::Credentials;
+use dex_connector_doist_todoist::Client;
+use dex_connectors_sdk::{SecretString, StaticCredentialProvider};
+use std::{collections::HashMap, sync::Arc};
+
+#[path = "support/http_query_operations.rs"]
+mod http_query_operations;
+
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
+fn check_mutation<M: dex_connectors_sdk::Mutation>(
+    scenario: &http_query_operations::Scenario<'_>,
+    operation: M,
+) where
+    M::Input: serde::de::DeserializeOwned,
+{
+    mutation_attempts::replay(
+        operation,
+        &scenario.call,
+        scenario.document,
+        || scenario.request_counts(),
+        http_query_operations::same_json_value,
+    );
 }
-const ORIGIN: &str = "https://api.todoist.com";
-const CONNECTOR_ID: &str = "todoist";
-const OPERATION_ID: &str = "getTask";
-#[path = "support/http_query.rs"]
-mod http_query;
-fn scenario_credentials(_: &str) -> connector::Credentials {
-    connector::Credentials {
-        api_token: dex_connectors_sdk::SecretString::new("todoist-test-token-never-persist"),
-    }
-}
+
 #[test]
-fn replay_get_task() {
-    http_query::replay_at_origin("getTask", ORIGIN, |_, credentials, http, limit, _| {
-        Arc::new(
-            Client::with_http_client("https://api.todoist.com/api/v1", limit, credentials, http)
-                .unwrap(),
-        )
-        .get_task()
+fn replay_go_recordings() {
+    let manifest: serde_json::Value =
+        serde_json::from_str(include_str!("../dex-connector.json")).unwrap();
+    let declared: std::collections::BTreeSet<_> = manifest["factories"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["operationId"].as_str().unwrap())
+        .collect();
+    let observed = std::cell::RefCell::new(std::collections::BTreeSet::new());
+    http_query_operations::replay("todoist", "https://api.todoist.com", |scenario| {
+        if !declared.contains(scenario.operation_id) {
+            return;
+        }
+        observed
+            .borrow_mut()
+            .insert(scenario.operation_id.to_string());
+        let credentials = Arc::new(StaticCredentialProvider::new(HashMap::from([(
+            scenario.connection.clone(),
+            dex_connector_doist_todoist::Credentials {
+                api_token: SecretString::new("todoist-test-token-never-persist"),
+            },
+        )])));
+        let client = Arc::new(
+            Client::with_http_client(
+                "https://api.todoist.com/api/v1",
+                1 << 20,
+                credentials,
+                scenario.http.clone(),
+            )
+            .unwrap(),
+        );
+        match scenario.operation_id {
+            "getTask" => scenario.check(client.get_task()),
+            "listTasks" => scenario.check(client.list_tasks()),
+            "updateTaskContent" => check_mutation(&scenario, client.update_task_content()),
+            "deleteTask" => check_mutation(&scenario, client.delete_task()),
+            _ => panic!("Missing Rust replay for {}", scenario.name),
+        }
     });
-}
-#[test]
-fn replay_list_tasks() {
-    http_query::replay_at_origin("listTasks", ORIGIN, |_, credentials, http, limit, _| {
-        Arc::new(
-            Client::with_http_client("https://api.todoist.com/api/v1", limit, credentials, http)
-                .unwrap(),
-        )
-        .list_tasks()
-    });
+    assert_eq!(
+        observed.into_inner(),
+        declared.into_iter().map(str::to_owned).collect()
+    );
 }
