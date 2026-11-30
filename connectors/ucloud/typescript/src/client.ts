@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetRegionDefinition } from './generated/definitions.js';
-import type { Config, Credentials, GetRegionInput, GetRegionOutput, RegionInfo } from './generated/models.js';
+import { decodeSignedInteger, parseJSONNumberTokens, type Config, type Credentials, type GetRegionInput, type GetRegionOutput, type RegionInfo, type SignedInteger } from './generated/models.js';
 
 const emptyOutput: GetRegionOutput = { regions: [] };
 /** Send a bounded UCloud HTTP request. */
@@ -53,27 +53,56 @@ export class GetRegionOperation implements Query<GetRegionInput, GetRegionOutput
     catch (error) { if (error instanceof BodyTooLargeError && error.status === 200) return branch('invalidResponse', 'RESPONSE_TOO_LARGE'); if (error instanceof BodyTooLargeError && error.status !== undefined) return classifyStatus(error.status, error.headers ?? {}); return retry('AVAILABILITY'); }
     if (response.status !== 200) return classifyStatus(response.status, response.headers);
     if (response.body.byteLength > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
-    let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
-    catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(wire) || wire.Action !== 'GetRegionResponse' || !Number.isInteger(wire.RetCode)) return branch('invalidResponse', 'PROTOCOL');
-    const code = wire.RetCode as number;
-    if ([110, 130, 150].includes(code)) return retry('AVAILABILITY');
-    if (code === 153) return retry('RATE_LIMIT');
-    if ([170, 171, 172, 174].includes(code)) return branch('providerRejected', 'AUTHENTICATION');
-    if ([293, 294, 295, 299].includes(code)) return branch('providerRejected', 'AUTHORIZATION');
-    if (code !== 0) return branch('providerRejected', 'PROVIDER_REJECTION');
-    if (wire.Regions !== undefined && !Array.isArray(wire.Regions)) return branch('invalidResponse', 'PROTOCOL');
-    const regions: RegionInfo[] = [];
-    for (const item of (wire.Regions ?? []) as unknown[]) {
-      if (!isRecord(item) || !Number.isSafeInteger(item.RegionId) || typeof item.RegionName !== 'string' || !item.RegionName || typeof item.IsDefault !== 'boolean' || typeof item.BitMaps !== 'string' || typeof item.Region !== 'string' || !item.Region || typeof item.Zone !== 'string' || !item.Zone) return branch('invalidResponse', 'PROTOCOL');
-      regions.push({ regionId: item.RegionId as number, regionName: item.RegionName, isDefault: item.IsDefault, bitMaps: item.BitMaps, region: item.Region, zone: item.Zone });
-    }
-    return newQueryBranch('found', { regions });
+    try {
+      const { code, regions } = decodeRegionResponse(response.body);
+      const delay = retryDelay(response.headers);
+      switch (code) {
+        case 0: return newQueryBranch('found', { regions });
+        case 110: case 130: case 150: return retry('AVAILABILITY', delay);
+        case 153: return retry('RATE_LIMIT', delay);
+        case 170: case 171: case 172: case 174: return branch('providerRejected', 'AUTHENTICATION');
+        case 293: case 294: case 295: case 299: return branch('providerRejected', 'AUTHORIZATION');
+        default: return branch('providerRejected', 'PROVIDER_REJECTION');
+      }
+    } catch { return branch('invalidResponse', 'PROTOCOL'); }
   }
 }
+
+function decodeRegionResponse(body: Uint8Array): { code: SignedInteger; regions: RegionInfo[] } {
+  const envelope = providerFields(parseJSONNumberTokens(new TextDecoder().decode(body)));
+  if (envelope.action !== 'GetRegionResponse') throw new TypeError('unexpected UCloud action');
+  const code = decodeSignedInteger(envelope.retcode);
+  const entries: unknown = envelope.regions ?? [];
+  if (!Array.isArray(entries)) throw new TypeError('expected regions array');
+  const regions: RegionInfo[] = [];
+  for (const entry of entries) {
+    const item = providerFields(entry ?? {});
+    const regionId = item.regionid == null ? undefined : decodeSignedInteger(item.regionid);
+    const { regionname: regionName, isdefault: isDefault, bitmaps: bitMaps, region, zone } = item;
+    for (const value of [regionName, bitMaps, region, zone]) {
+      if (value != null && typeof value !== 'string') throw new TypeError('invalid region string field');
+    }
+    if (isDefault != null && typeof isDefault !== 'boolean') throw new TypeError('invalid default flag');
+    if (code !== 0) continue;
+    if (regionId === undefined || typeof regionName !== 'string' || !regionName || typeof isDefault !== 'boolean' ||
+        typeof bitMaps !== 'string' || typeof region !== 'string' || !region || typeof zone !== 'string' || !zone) {
+      throw new TypeError('incomplete region');
+    }
+    regions.push({ regionId, regionName, isDefault, bitMaps, region, zone });
+  }
+  return { code, regions };
+}
+
+function providerFields(value: unknown): Record<string, unknown> {
+  if (!isRecord(value) || Object.getPrototypeOf(value) === null) throw new TypeError('expected provider object');
+  return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+}
 function isValidKey(value: string): boolean { return value.length > 0 && value.length <= 512 && /^[\x21-\x7e]+$/.test(value); }
-function classifyStatus(status: number, headers: ProviderResponse['headers']): QueryAttempt<GetRegionOutput> { const value = headers['retry-after']; const delay = parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? ''); if (status === 429) return retry('RATE_LIMIT', delay); if (status === 408 || status >= 500) return retry('AVAILABILITY', delay); return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION'); }
+function retryDelay(headers: ProviderResponse['headers']): number {
+  const value = headers['retry-after'] ?? headers['Retry-After'];
+  return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? '');
+}
+function classifyStatus(status: number, headers: ProviderResponse['headers']): QueryAttempt<GetRegionOutput> { const delay = retryDelay(headers); if (status === 429) return retry('RATE_LIMIT', delay); if (status === 408 || status >= 500) return retry('AVAILABILITY', delay); return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION'); }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function failure(kind: Failure['kind']): Failure { return { provider: 'ucloud', operation: 'getRegion', kind, message: 'UCloud GetRegion failed' }; }
 function branch(id: string, kind: Failure['kind']): QueryAttempt<GetRegionOutput> { return newQueryBranch(id, emptyOutput, {}, failure(kind)); }

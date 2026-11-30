@@ -11,3 +11,5 @@ Install `github.com/superdurable/dex-connectors-library/connectors/ucloud/go@v0.
 The [Python region Flow](python/examples/get_region/) also runs against a real Dex Worker and Client with a synthetic provider response.
 
 The [TypeScript package](typescript/) implements the signed `getRegion` Query and replays Go provider scenarios. Its [runnable Dex Flow](typescript/examples/basic/) persists region data through a Worker and Client. Live UCloud authorization remains unverified.
+
+The [Java package](java/) and [Rust crate](rust/) each include a typed GetRegion Step and a runnable Worker. Both examples read the named `ucloud` connection and return the region list through the `found` branch.
