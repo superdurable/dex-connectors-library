@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Read, replace, search and delete Elasticsearch documents through Dex Steps.
+//! Manage Elasticsearch documents and indices through Dex Steps.
 #[rustfmt::skip]
 mod generated_definitions;
+mod create_document;
+pub use create_document::*;
 mod models;
 mod operations;
 mod wire;
@@ -156,6 +158,14 @@ impl Client {
         )?;
         Ok(Self::new(config, Arc::new(provider))?)
     }
+    /// Bind the UpdateDocument operation to this connection.
+    pub fn update_document(self: &Arc<Self>) -> UpdateDocumentOperation {
+        UpdateDocumentOperation(self.clone())
+    }
+    /// Bind the CreateDocument operation to this connection.
+    pub fn create_document(self: &Arc<Self>) -> CreateDocumentOperation {
+        CreateDocumentOperation(self.clone())
+    }
     /// Bind the IndexDocument operation to this connection.
     pub fn index_document(self: &Arc<Self>) -> IndexDocumentOperation {
         IndexDocumentOperation(self.clone())
@@ -171,5 +181,21 @@ impl Client {
     /// Bind the SearchDocuments operation to this connection.
     pub fn search_documents(self: &Arc<Self>) -> SearchDocumentsOperation {
         SearchDocumentsOperation(self.clone())
+    }
+    /// Bind the CreateIndex operation to this connection.
+    pub fn create_index(self: &Arc<Self>) -> CreateIndexOperation {
+        CreateIndexOperation(self.clone())
+    }
+    /// Bind the DeleteIndex operation to this connection.
+    pub fn delete_index(self: &Arc<Self>) -> DeleteIndexOperation {
+        DeleteIndexOperation(self.clone())
+    }
+    /// Bind the GetIndex operation to this connection.
+    pub fn get_index(self: &Arc<Self>) -> GetIndexOperation {
+        GetIndexOperation(self.clone())
+    }
+    /// Bind the ListIndices operation to this connection.
+    pub fn list_indices(self: &Arc<Self>) -> ListIndicesOperation {
+        ListIndicesOperation(self.clone())
     }
 }

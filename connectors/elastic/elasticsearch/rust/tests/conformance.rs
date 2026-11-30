@@ -33,7 +33,12 @@ fn replay_go_recordings() {
         let credentials = StaticCredentialProvider::new(HashMap::from([(
             scenario.connection.clone(),
             Credentials {
-                username: "dex_reader".into(),
+                username: if scenario.name == "listIndices-missing-username" {
+                    ""
+                } else {
+                    "dex_reader"
+                }
+                .into(),
                 password: SecretString::new("fake-password"),
             },
         )]));
@@ -53,8 +58,12 @@ fn replay_go_recordings() {
             "deleteDocument" => check_mutation(&scenario, client.delete_document()),
             "getDocument" => scenario.check(client.get_document()),
             "searchDocuments" => scenario.check(client.search_documents()),
-            "createIndex" | "deleteIndex" | "listIndices" | "getIndex" | "updateDocument"
-            | "createDocument" => {}
+            "createIndex" => check_mutation(&scenario, client.create_index()),
+            "deleteIndex" => check_mutation(&scenario, client.delete_index()),
+            "getIndex" => scenario.check(client.get_index()),
+            "listIndices" => scenario.check(client.list_indices()),
+            "updateDocument" => check_mutation(&scenario, client.update_document()),
+            "createDocument" => check_mutation(&scenario, client.create_document()),
             op => panic!(
                 "Unexpected Elasticsearch operation {op} in {}",
                 scenario.name

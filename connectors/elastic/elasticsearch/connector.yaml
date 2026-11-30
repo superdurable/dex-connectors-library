@@ -11,7 +11,7 @@ spec:
   provider: elasticsearch
   languages:
     java: {version: v0.1.0, operations: [getDocument, indexDocument, deleteDocument, searchDocuments], triggers: []}
-    rust: {version: v0.1.0, operations: [getDocument, indexDocument, deleteDocument, searchDocuments], triggers: []}
+    rust: {version: v0.1.0, operations: [createIndex, deleteIndex, getIndex, listIndices, getDocument, indexDocument, createDocument, updateDocument, deleteDocument, searchDocuments], triggers: []}
     python:
       version: v0.2.0
       package: dex-connector-elasticsearch

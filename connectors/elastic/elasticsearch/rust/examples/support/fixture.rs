@@ -39,7 +39,7 @@ impl RecordedProvider {
                 s["operation"] == operation
                     && matches!(
                         s["expected"]["branch"].as_str(),
-                        Some("absent" | "indexed" | "found")
+                        Some("created" | "updated" | "present" | "absent" | "indexed" | "found")
                     )
             })
             .unwrap()

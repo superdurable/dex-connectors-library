@@ -4,6 +4,28 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+/// Input to the UpdateDocument operation.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct UpdateDocumentInput {
+    /// Concrete lowercase index name.
+    pub index: String,
+    /// Stable caller-supplied document ID.
+    pub document_id: String,
+    /// Absolute field values to merge into the existing document.
+    pub fields: Value,
+}
+
+/// Input to the CreateDocument operation.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct CreateDocumentInput {
+    /// Concrete lowercase index name.
+    pub index: String,
+    /// Complete JSON object to store.
+    pub source: Value,
+}
+
 /// Input to the IndexDocument operation.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -114,4 +136,43 @@ pub struct SearchPage {
 }
 fn is_zero(value: &i64) -> bool {
     *value == 0
+}
+
+/// One concrete lowercase index.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct IndexNameInput {
+    /// Exact index name.
+    pub index: String,
+}
+
+/// Confirmed index creation or deletion.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct IndexResult {
+    /// Index whose desired state was confirmed.
+    pub index: String,
+}
+
+/// Request all accessible non-hidden indices.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListIndicesInput {}
+
+/// Provider metadata for one index.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct IndexDetails {
+    /// Exact index name.
+    pub index: String,
+    /// Settings, mappings, aliases and other provider metadata.
+    pub metadata: Value,
+}
+
+/// Accessible non-hidden indices.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct IndexList {
+    /// Entries ordered by index name.
+    pub indices: Vec<IndexDetails>,
 }

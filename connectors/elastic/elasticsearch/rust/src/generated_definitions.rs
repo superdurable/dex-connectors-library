@@ -3,6 +3,97 @@
 use dex_connectors_sdk as sdk;
 use std::time::Duration;
 
+pub struct CreateIndex;
+
+impl CreateIndex {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"elasticsearch", r"createIndex"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"present", r"The named index exists.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Elasticsearch conclusively denied index creation.", true),
+                sdk::BranchDefinition::new(r"defect", r"The index name or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct DeleteIndex;
+
+impl DeleteIndex {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"elasticsearch", r"deleteIndex"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"absent", r"The named index is absent.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Elasticsearch conclusively denied index deletion.", true),
+                sdk::BranchDefinition::new(r"defect", r"The index name or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct GetIndex;
+
+impl GetIndex {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"elasticsearch", r"getIndex"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"Elasticsearch returned index metadata.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The named index does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Elasticsearch conclusively denied the read.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Elasticsearch returned malformed or oversized index metadata.", true),
+                sdk::BranchDefinition::new(r"defect", r"The index name or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct ListIndices;
+
+impl ListIndices {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"elasticsearch", r"listIndices"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"Elasticsearch returned accessible indices.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Elasticsearch conclusively denied index listing.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Elasticsearch returned malformed or oversized index metadata.", true),
+                sdk::BranchDefinition::new(r"defect", r"Connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
 pub struct GetDocument;
 
 impl GetDocument {
@@ -36,6 +127,54 @@ impl IndexDocument {
                 sdk::BranchDefinition::new(r"indexed", r"Elasticsearch stored the requested document at the stable ID.", false),
                 sdk::BranchDefinition::new(r"providerRejected", r"Elasticsearch conclusively rejected the document replacement.", true),
                 sdk::BranchDefinition::new(r"defect", r"Local document input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct CreateDocument;
+
+impl CreateDocument {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"elasticsearch", r"createDocument"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Elasticsearch confirmed the generated document ID.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Elasticsearch conclusively rejected document creation.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"A document may have been created but its generated ID is unavailable.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local document input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct UpdateDocument;
+
+impl UpdateDocument {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"elasticsearch", r"updateDocument"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Elasticsearch merged the document fields.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The document or index does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Elasticsearch conclusively rejected the update.", true),
+                sdk::BranchDefinition::new(r"defect", r"The index, document ID, fields, or credentials are invalid.", true),
             ]),
             step_defaults: sdk::StepDefaults {
                 execute_method_timeout: Duration::from_nanos(30000000000),

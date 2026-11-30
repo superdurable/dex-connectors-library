@@ -13,6 +13,7 @@ pub(crate) struct Decision {
     pub branch: Option<&'static str>,
     pub kind: FailureKind,
     pub delay: f64,
+    pub can_resend: bool,
     pub message: &'static str,
 }
 
@@ -23,6 +24,7 @@ impl Decision {
             kind,
             message,
             delay: 0.0,
+            can_resend: false,
         }
     }
     pub fn retry(kind: FailureKind, message: &'static str) -> Self {
@@ -31,6 +33,7 @@ impl Decision {
             kind,
             message,
             delay: 0.0,
+            can_resend: false,
         }
     }
     pub fn invalid_input() -> Self {
@@ -57,6 +60,14 @@ impl Decision {
     pub fn failure(&self, operation: &str) -> Failure {
         Failure::new(self.kind, "elasticsearch", operation, self.message)
     }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum RequestKind {
+    Creation(std::time::Instant),
+    Document,
+    Search,
+    Index,
 }
 
 pub(crate) struct Response {
@@ -109,12 +120,17 @@ pub(crate) fn valid_index(index: &str) -> bool {
 }
 
 impl Client {
-    pub(crate) fn document_url(&self, index: &str, id: &str) -> Result<String, Decision> {
+    pub(crate) fn document_url(
+        &self,
+        index: &str,
+        endpoint: &str,
+        id: &str,
+    ) -> Result<String, Decision> {
         if !valid_index(index) || id.is_empty() || id.len() > 512 || id.contains(['\r', '\n', '\0'])
         {
             return Err(Decision::invalid_input());
         }
-        let mut path = format!("{}/{index}/_doc/", self.config.cluster_url);
+        let mut path = format!("{}/{index}/{endpoint}/", self.config.cluster_url);
         for byte in id.bytes() {
             if byte.is_ascii_alphanumeric() || b"-_.~$&+:=@".contains(&byte) {
                 path.push(char::from(byte));
@@ -131,7 +147,7 @@ impl Client {
         method: &str,
         url: String,
         payload: Option<Vec<u8>>,
-        search: bool,
+        kind: RequestKind,
     ) -> Result<Response, Decision> {
         let material = self.credentials.resolve(call).map_err(|error| {
             let terminal = dex_connectors_sdk::is_reauthorization_required(error.as_ref())
@@ -190,16 +206,20 @@ impl Client {
                 .header("Content-Type", "application/json")
                 .body(body);
         }
-        let transport_kind = if search {
+        let transport_kind = if kind == RequestKind::Search {
             FailureKind::Availability
         } else {
             FailureKind::Transport
         };
-        let mut response = client
-            .send_traced(&request)
-            .map_err(|_| Decision::retry(transport_kind, "Elasticsearch request failed"))?;
+        let mut response = match kind {
+            RequestKind::Creation(deadline) => client.send_traced_before(&request, deadline),
+            _ => client.send_traced(&request),
+        }
+        .map_err(|_| Decision::retry(transport_kind, "Elasticsearch request failed"))?;
         let status = response.status();
-        if matches!(status, 408 | 409 | 429 | 500..) {
+        if matches!(status, 408 | 429 | 500..)
+            || (status == 409 && matches!(kind, RequestKind::Document | RequestKind::Search))
+        {
             let mut decision = Decision::retry(
                 if status == 429 {
                     FailureKind::RateLimit
@@ -208,13 +228,14 @@ impl Client {
                 },
                 "Elasticsearch is temporarily unavailable",
             );
+            decision.can_resend = matches!(status, 429 | 503);
             decision.delay = providerhttp::parse_retry_after(
                 response.headers().get("Retry-After").unwrap_or_default(),
                 SystemTime::now(),
             );
             return Err(decision);
         }
-        if search && status != 200 {
+        if kind == RequestKind::Search && status != 200 {
             return Err(if status == 404 {
                 Decision::missing_index()
             } else {
@@ -227,11 +248,13 @@ impl Client {
         }
         let bytes = providerhttp::read_bounded_body(&mut response, self.config.max_response_bytes)
             .map_err(|error| match error {
-                providerhttp::ProviderHttpError::BodyTooLarge(_) if search => Decision::branch(
-                    "invalidResponse",
-                    FailureKind::ResponseTooLarge,
-                    "Elasticsearch response exceeded the configured limit",
-                ),
+                providerhttp::ProviderHttpError::BodyTooLarge(_) if kind == RequestKind::Search => {
+                    Decision::branch(
+                        "invalidResponse",
+                        FailureKind::ResponseTooLarge,
+                        "Elasticsearch response exceeded the configured limit",
+                    )
+                }
                 providerhttp::ProviderHttpError::BodyTooLarge(_) => Decision::retry(
                     FailureKind::ResponseTooLarge,
                     "Elasticsearch response exceeded the configured limit",
