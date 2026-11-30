@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { AmazonLambdaClient, GetFunctionOperation, type AmazonLambdaClientOptions } from './client.js';
+export { AmazonLambdaClient, GetFunctionOperation, ListFunctionsOperation, UpdateFunctionDescriptionOperation, DeleteFunctionOperation, type AmazonLambdaClientOptions } from './client.js';

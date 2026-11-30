@@ -85,6 +85,37 @@ export interface FunctionDetails {
   "name": string;
   "arn": string;
 }
+/** ListFunctionsInput selects a bounded page of functions in the configured Region. */
+export interface ListFunctionsInput {
+  /** Marker resumes from a prior page's NextMarker; blank starts at the beginning. */
+  "marker": string;
+  /** MaxItems requests 1 to 50 functions; zero uses AWS's page size. */
+  "maxItems": number;
+}
+/** FunctionPage contains one page of function identities and its continuation marker. */
+export interface FunctionPage {
+  /** Functions are the identities returned in this page. */
+  "functions": Array<FunctionDetails> | null;
+  /** NextMarker resumes the next page; blank means the list is complete. */
+  "nextMarker": string;
+}
+/** UpdateFunctionDescriptionInput sets the complete description of one function. */
+export interface UpdateFunctionDescriptionInput {
+  /** FunctionName identifies the unpublished function configuration. */
+  "functionName": string;
+  /** Description replaces the entire description; blank clears it. */
+  "description": string;
+}
+/** DeleteFunctionInput identifies a complete function to delete. */
+export interface DeleteFunctionInput {
+  /** FunctionName identifies the complete function and all its versions and aliases. */
+  "functionName": string;
+}
+/** FunctionWriteResult confirms the function is absent after a deletion. */
+export interface FunctionWriteResult {
+  /** Applied confirms the function is absent. */
+  "applied": boolean;
+}
 
 /** Runtime validator for GetFunctionInput. */
 export const GetFunctionInputSchema = z.strictObject({
@@ -96,3 +127,31 @@ export const FunctionDetailsSchema = z.strictObject({
   "name": z.string(),
   "arn": z.string(),
 }) satisfies z.ZodType<FunctionDetails>;
+
+/** Runtime validator for ListFunctionsInput. */
+export const ListFunctionsInputSchema = z.strictObject({
+  "marker": z.string(),
+  "maxItems": z.number().int(),
+}) satisfies z.ZodType<ListFunctionsInput>;
+
+/** Runtime validator for FunctionPage. */
+export const FunctionPageSchema = z.strictObject({
+  "functions": z.array(FunctionDetailsSchema).nullable(),
+  "nextMarker": z.string(),
+}) satisfies z.ZodType<FunctionPage>;
+
+/** Runtime validator for UpdateFunctionDescriptionInput. */
+export const UpdateFunctionDescriptionInputSchema = z.strictObject({
+  "functionName": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdateFunctionDescriptionInput>;
+
+/** Runtime validator for DeleteFunctionInput. */
+export const DeleteFunctionInputSchema = z.strictObject({
+  "functionName": z.string(),
+}) satisfies z.ZodType<DeleteFunctionInput>;
+
+/** Runtime validator for FunctionWriteResult. */
+export const FunctionWriteResultSchema = z.strictObject({
+  "applied": z.boolean(),
+}) satisfies z.ZodType<FunctionWriteResult>;

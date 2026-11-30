@@ -5,33 +5,54 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_FUNCTION_DEFINITION
-from ..models import FunctionDetails, GetFunctionInput
+from .definitions import CONNECTOR_ID, DELETE_FUNCTION_DEFINITION, GET_FUNCTION_DEFINITION, LIST_FUNCTIONS_DEFINITION, UPDATE_FUNCTION_DESCRIPTION_DEFINITION
+from ..models import DeleteFunctionInput, FunctionDetails, FunctionPage, FunctionWriteResult, GetFunctionInput, ListFunctionsInput, UpdateFunctionDescriptionInput
 
 class Connection:
 
-    __slots__ = ('_get_function', '_client', 'reference')
+    __slots__ = ('_get_function', '_list_functions', '_update_function_description', '_delete_function', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_function: Query[GetFunctionInput, FunctionDetails],
+        list_functions: Query[ListFunctionsInput, FunctionPage],
+        update_function_description: Mutation[UpdateFunctionDescriptionInput, FunctionDetails],
+        delete_function: Mutation[DeleteFunctionInput, FunctionWriteResult],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_function is None:
+        if reference.provider != CONNECTOR_ID or get_function is None or list_functions is None or update_function_description is None or delete_function is None:
             raise ValueError("Amazon Lambda connection provider and operations are required")
         if get_function.definition().operation != GET_FUNCTION_DEFINITION.operation:
             raise ValueError("Amazon Lambda connection operation identity differs")
+        if list_functions.definition().operation != LIST_FUNCTIONS_DEFINITION.operation:
+            raise ValueError("Amazon Lambda connection operation identity differs")
+        if update_function_description.definition().operation != UPDATE_FUNCTION_DESCRIPTION_DEFINITION.operation:
+            raise ValueError("Amazon Lambda connection operation identity differs")
+        if delete_function.definition().operation != DELETE_FUNCTION_DEFINITION.operation:
+            raise ValueError("Amazon Lambda connection operation identity differs")
         self.reference = reference
         self._get_function = get_function
+        self._list_functions = list_functions
+        self._update_function_description = update_function_description
+        self._delete_function = delete_function
         self._client = client
 
     def get_function(self) -> Query[GetFunctionInput, FunctionDetails]:
         return self._get_function
+
+    def list_functions(self) -> Query[ListFunctionsInput, FunctionPage]:
+        return self._list_functions
+
+    def update_function_description(self) -> Mutation[UpdateFunctionDescriptionInput, FunctionDetails]:
+        return self._update_function_description
+
+    def delete_function(self) -> Mutation[DeleteFunctionInput, FunctionWriteResult]:
+        return self._delete_function
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +70,19 @@ setattr(Connection, '__module__', 'dex_connectors.amazon_lambda.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Amazon Lambda client is required")
-    return Connection(reference, client.get_function(), client)
+    return Connection(reference, client.get_function(), client.list_functions(), client.update_function_description(), client.delete_function(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.amazon_lambda.connection')
 
 
 def new_connection_with_operations(
     get_function: Query[GetFunctionInput, FunctionDetails],
+    list_functions: Query[ListFunctionsInput, FunctionPage],
+    update_function_description: Mutation[UpdateFunctionDescriptionInput, FunctionDetails],
+    delete_function: Mutation[DeleteFunctionInput, FunctionWriteResult],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_function)
+    return Connection(reference, get_function, list_functions, update_function_description, delete_function)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.amazon_lambda.connection')
 

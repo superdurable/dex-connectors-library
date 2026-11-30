@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetFunctionInput, FunctionDetails } from './models.js';
+import type { GetFunctionInput, FunctionDetails, ListFunctionsInput, FunctionPage, UpdateFunctionDescriptionInput, DeleteFunctionInput, FunctionWriteResult } from './models.js';
 
 /** Configuration for the getFunction connector Step. */
 export interface GetFunctionStepConfig<StepInput, OperationInput = GetFunctionInput, OperationOutput = FunctionDetails> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -34,6 +34,90 @@ export function newGetFunctionStep<StepInput, OperationInput = GetFunctionInput,
     ...(missing ? [goToBranch("missing", missing)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listFunctions connector Step. */
+export interface ListFunctionsStepConfig<StepInput, OperationInput = ListFunctionsInput, OperationOutput = FunctionPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listFunctions(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** AWS returned a page of functions. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** AWS conclusively rejected the request or credentials. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** AWS returned malformed or oversized function metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page input or connection settings are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listFunctions Step from a named connection. */
+export function newListFunctionsStep<StepInput, OperationInput = ListFunctionsInput, OperationOutput = FunctionPage>(configuration: ListFunctionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listFunctions(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateFunctionDescription connector Step. */
+export interface UpdateFunctionDescriptionStepConfig<StepInput, OperationInput = UpdateFunctionDescriptionInput, OperationOutput = FunctionDetails> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateFunctionDescription(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** AWS accepted the description update. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The function does not exist. */
+  missing?: StepTarget<MutationResult<OperationOutput>>;
+  /** AWS conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** AWS returned malformed or oversized metadata. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The update input or connection settings are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the updateFunctionDescription Step from a named connection. */
+export function newUpdateFunctionDescriptionStep<StepInput, OperationInput = UpdateFunctionDescriptionInput, OperationOutput = FunctionDetails>(configuration: UpdateFunctionDescriptionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, updated, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateFunctionDescription(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteFunction connector Step. */
+export interface DeleteFunctionStepConfig<StepInput, OperationInput = DeleteFunctionInput, OperationOutput = FunctionWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteFunction(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The function is absent after deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** AWS conclusively rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The function name or connection settings are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteFunction Step from a named connection. */
+export function newDeleteFunctionStep<StepInput, OperationInput = DeleteFunctionInput, OperationOutput = FunctionWriteResult>(configuration: DeleteFunctionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteFunction(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

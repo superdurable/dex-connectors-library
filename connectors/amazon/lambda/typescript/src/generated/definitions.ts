@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "amazon-lambda";
@@ -41,3 +41,90 @@ export const GetFunctionDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getFunction. */
 export const GetFunctionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listFunctions. */
+export const ListFunctionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** AWS returned a page of functions. */
+export const ListFunctionsBranchListed = ListFunctionsBranch.Listed;
+/** AWS conclusively rejected the request or credentials. */
+export const ListFunctionsBranchProviderRejected = ListFunctionsBranch.ProviderRejected;
+/** AWS returned malformed or oversized function metadata. */
+export const ListFunctionsBranchInvalidResponse = ListFunctionsBranch.InvalidResponse;
+/** The page input or connection settings are invalid. */
+export const ListFunctionsBranchDefect = ListFunctionsBranch.Defect;
+/** Manifest definition for listFunctions. */
+export const ListFunctionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listFunctions" },
+  branches: [
+    { id: "listed", description: "AWS returned a page of functions." },
+    { id: "providerRejected", description: "AWS conclusively rejected the request or credentials.", optional: true },
+    { id: "invalidResponse", description: "AWS returned malformed or oversized function metadata.", optional: true },
+    { id: "defect", description: "The page input or connection settings are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listFunctions. */
+export const ListFunctionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateFunctionDescription. */
+export const UpdateFunctionDescriptionBranch = {
+  Updated: "updated",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** AWS accepted the description update. */
+export const UpdateFunctionDescriptionBranchUpdated = UpdateFunctionDescriptionBranch.Updated;
+/** The function does not exist. */
+export const UpdateFunctionDescriptionBranchMissing = UpdateFunctionDescriptionBranch.Missing;
+/** AWS conclusively rejected the update. */
+export const UpdateFunctionDescriptionBranchProviderRejected = UpdateFunctionDescriptionBranch.ProviderRejected;
+/** AWS returned malformed or oversized metadata. */
+export const UpdateFunctionDescriptionBranchInvalidResponse = UpdateFunctionDescriptionBranch.InvalidResponse;
+/** The update input or connection settings are invalid. */
+export const UpdateFunctionDescriptionBranchDefect = UpdateFunctionDescriptionBranch.Defect;
+/** Manifest definition for updateFunctionDescription. */
+export const UpdateFunctionDescriptionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateFunctionDescription" },
+  branches: [
+    { id: "updated", description: "AWS accepted the description update." },
+    { id: "missing", description: "The function does not exist.", optional: true },
+    { id: "providerRejected", description: "AWS conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "AWS returned malformed or oversized metadata.", optional: true },
+    { id: "defect", description: "The update input or connection settings are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateFunctionDescription. */
+export const UpdateFunctionDescriptionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteFunction. */
+export const DeleteFunctionBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The function is absent after deletion. */
+export const DeleteFunctionBranchDeleted = DeleteFunctionBranch.Deleted;
+/** AWS conclusively rejected the deletion. */
+export const DeleteFunctionBranchProviderRejected = DeleteFunctionBranch.ProviderRejected;
+/** The function name or connection settings are invalid. */
+export const DeleteFunctionBranchDefect = DeleteFunctionBranch.Defect;
+/** Manifest definition for deleteFunction. */
+export const DeleteFunctionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteFunction" },
+  branches: [
+    { id: "deleted", description: "The function is absent after deletion." },
+    { id: "providerRejected", description: "AWS conclusively rejected the deletion.", optional: true },
+    { id: "defect", description: "The function name or connection settings are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteFunction. */
+export const DeleteFunctionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

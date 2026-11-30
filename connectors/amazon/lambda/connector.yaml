@@ -11,14 +11,14 @@ spec:
   provider: amazon-lambda
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-amazon-lambda
-      operations: [getFunction]
+      operations: [getFunction, listFunctions, updateFunctionDescription, deleteFunction]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-amazon-lambda'
-      operations: [getFunction]
+      operations: [getFunction, listFunctions, updateFunctionDescription, deleteFunction]
       triggers: []
   codegen:
     go:
