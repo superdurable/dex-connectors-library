@@ -3135,6 +3135,488 @@
       "input": {},
       "name": "removeItem-malformed-nonfinite-json",
       "operation": "removeItem"
+    },
+    {
+      "callId": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "exchanges": [
+        {
+          "body": "{\"removed\":9,\"removed\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/item/remove",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "input": {},
+      "name": "removeItem-invalid-then-true",
+      "operation": "removeItem"
+    },
+    {
+      "callId": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "exchanges": [
+        {
+          "body": "{\"REMOVED\":\"no\",\"removed\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/item/remove",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "input": {},
+      "name": "removeItem-invalid-mixed-case-then-true",
+      "operation": "removeItem"
+    },
+    {
+      "callId": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "exchanges": [
+        {
+          "body": "{\"removed\":true,\"REMOVED\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/item/remove",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "input": {},
+      "name": "removeItem-true-then-null",
+      "operation": "removeItem"
+    },
+    {
+      "callId": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "exchanges": [
+        {
+          "body": "{\"removed\":false,\"REMOVED\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/item/remove",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "removed",
+        "failureKind": "",
+        "output": {
+          "removed": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "input": {},
+      "name": "removeItem-false-then-true",
+      "operation": "removeItem"
+    },
+    {
+      "callId": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "exchanges": [
+        {
+          "body": "{\"error_type\":[],\"removed\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/item/remove",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "removed",
+        "failureKind": "",
+        "output": {
+          "removed": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "input": {},
+      "name": "removeItem-unrelated-invalid-error",
+      "operation": "removeItem"
+    },
+    {
+      "callId": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "exchanges": [
+        {
+          "body": "{\"error_type\":\"ITEM_ERROR\",\"error_code\":{},\"ERROR_CODE\":\"ITEM_NOT_FOUND\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/item/remove",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "input": {},
+      "name": "removeItem-invalid-code-then-absent",
+      "operation": "removeItem"
+    },
+    {
+      "callId": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "exchanges": [
+        {
+          "body": "{\"error_type\":[],\"ERROR_TYPE\":\"AUTH_ERROR\",\"error_code\":\"API_KEY_INVALID\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/item/remove",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "input": {},
+      "name": "removeItem-invalid-type-then-rejection",
+      "operation": "removeItem"
+    },
+    {
+      "callId": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "exchanges": [
+        {
+          "body": "{\"error_type\":\"ITEM_ERROR\",\"error_code\":\"ITEM_NOT_FOUND\",\"error_code\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/item/remove",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "removed",
+        "failureKind": "",
+        "output": {
+          "removed": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "input": {},
+      "name": "removeItem-absent-with-null-code",
+      "operation": "removeItem"
+    },
+    {
+      "callId": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "exchanges": [
+        {
+          "body": "{\"ERROR_CODE\":\"ITEM_NOT_FOUND\",\"error_code\":\"NEW\",\"error_type\":\"ITEM_ERROR\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/item/remove",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "removed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c61f62d4-7350-5798-b1b9-50e548e0dae0",
+      "input": {},
+      "name": "removeItem-absent-code-replaced",
+      "operation": "removeItem"
+    },
+    {
+      "callId": "60000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"error_type\":\"ITEM_ERROR\",\"error_code\":{},\"error_code\":\"ITEM_NOT_FOUND\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/item/get",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "itemId": "",
+          "products": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getItem-invalid-code-then-absent",
+      "operation": "getItem"
+    },
+    {
+      "callId": "6abaa63c-239a-55af-befd-c135ce7ce0de",
+      "exchanges": [
+        {
+          "body": "{\"error_type\":\"ITEM_ERROR\",\"error_code\":\"ITEM_NOT_FOUND\",\"error_code\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/accounts/get",
+          "requestBody": {
+            "access_token": "sample-plaid-access-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Plaid-Client-Id": [
+              "sample-plaid-client-id"
+            ],
+            "Plaid-Secret": [
+              "sample-plaid-secret"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "accounts": [],
+          "itemId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "itemId": "item_123456"
+      },
+      "name": "getAccounts-absent-with-null-code",
+      "operation": "getAccounts"
     }
   ],
   "schemaVersion": 1

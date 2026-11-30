@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { parseTree, type ParseError } from 'jsonc-parser';
 import {
   SecretString,
   newMutationBranch,
@@ -332,7 +333,7 @@ export class RemoveItemOperation implements Mutation<
           'Plaid credentials are unavailable or invalid',
         ),
       );
-    const fields = responseFields(response.body);
+    const fields = outcomeFields(response.body);
     if (!response.error && isItemNotFound(fields))
       return newMutationBranch('removed', { removed: true });
     if (response.status !== 200) {
@@ -417,7 +418,7 @@ function queryFailure<T>(
     );
   if (
     response.status === 404 ||
-    (!response.error && isItemNotFound(responseFields(response.body)))
+    (!response.error && isItemNotFound(outcomeFields(response.body)))
   )
     return branch('notFound', 'NOT_FOUND', 'Plaid did not expose the Item');
   if (response.status !== 200)
@@ -471,6 +472,31 @@ function responseFields(body: Uint8Array): Record<string, unknown> {
   } catch {
     return {};
   }
+}
+
+function outcomeFields(body: Uint8Array): Record<string, unknown> {
+  const errors: ParseError[] = [];
+  const root = parseTree(Buffer.from(body).toString('utf8'), errors, {
+    disallowComments: true,
+  });
+  const fields: Record<string, unknown> = {};
+  if (errors.length || root?.type !== 'object') return fields;
+  const invalid = new Set<string>();
+  // Go rejects a typed field if any occurrence has the wrong type.
+  for (const member of root.children ?? []) {
+    const [key, value] = member.children ?? [];
+    const name = typeof key?.value === 'string' ? key.value.toLowerCase() : '';
+    if (name === 'removed') {
+      if (value?.type !== 'boolean' && value?.type !== 'null')
+        invalid.add(name);
+    } else if (name === 'error_type' || name === 'error_code') {
+      if (value?.type === 'null') continue;
+      if (value?.type !== 'string') invalid.add(name);
+    } else continue;
+    fields[name] = value?.value;
+  }
+  for (const name of invalid) delete fields[name];
+  return fields;
 }
 
 function isItemNotFound(fields: Record<string, unknown>): boolean {

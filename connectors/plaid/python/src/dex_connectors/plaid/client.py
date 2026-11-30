@@ -107,12 +107,30 @@ def _reject_nonfinite_number(value: str) -> None:
     raise ValueError("non-finite number in Plaid JSON")
 
 
+def _plaid_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    fields: dict[str, Any] = {}
+    invalid: set[str] = set()
+    for name, value in pairs:
+        key = name.lower()
+        if key in ("error_type", "error_code"):
+            if value is None:
+                continue
+            if not isinstance(value, str):
+                invalid.add(key)
+        elif key == "removed" and value is not None and not isinstance(value, bool):
+            invalid.add(key)
+        fields[key] = value
+    for key in invalid:
+        fields.pop(key, None)
+    return fields
+
+
 def _response_fields(body: bytes) -> dict[str, Any]:
     try:
         fields = json.loads(
             body.decode("utf-8", errors="replace"),
             parse_constant=_reject_nonfinite_number,
-            object_hook=lambda obj: {k.lower(): v for k, v in obj.items()},
+            object_pairs_hook=_plaid_object,
         )
     except ValueError:
         return {}
