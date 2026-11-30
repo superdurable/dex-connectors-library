@@ -144,3 +144,7 @@ The TypeScript package implements all twelve catalog and playlist Queries. One W
 ## Java
 
 The Java package exposes all twelve catalog and playlist Queries. Each Query has a runnable Flow using the same `spotify-playlist-reader` connection. [Java package and Worker examples](java/README.md)
+
+## Rust
+
+The Rust package exposes all twelve Queries. Each example reads through the named OAuth connection and returns a typed result to the Flow. [Rust package and examples](rust/README.md)
