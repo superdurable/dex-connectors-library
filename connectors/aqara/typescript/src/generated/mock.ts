@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { ListDevicesInput, Device, DevicePage } from './models.js';
-import { ListDevicesInputSchema, DeviceSchema, DevicePageSchema } from './models.js';
+import { parseExactIntegerJSON, ListDevicesInputSchema, DeviceSchema, DevicePageSchema } from './models.js';
 import { ProviderID, ListDevicesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -46,7 +46,7 @@ export function listDevicesDefect(value: DevicePage, failure?: Failure): Case<De
 export function listDevicesRetry(failure: Failure, retryAfterMs = 0): Case<DevicePage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDevices for listDevices. */
 export function listDevicesListedDevices(): Case<DevicePage> {
-  const value = DevicePageSchema.parse({"devices":[{"deviceId":"lumi.07737309957642","deviceName":"Aqara Hub","firmwareVersion":"3.2.6","model":"lumi.gateway.aqhm01","modelType":1,"online":true,"parentDeviceId":"","positionId":"real2.730432352746111072","timeZone":"GMT+08:00"}],"pageNum":1,"pageSize":50,"totalCount":1});
+  const value = DevicePageSchema.parse(parseExactIntegerJSON("{\"devices\":[{\"deviceId\":\"lumi.07737309957642\",\"deviceName\":\"Aqara Hub\",\"firmwareVersion\":\"3.2.6\",\"model\":\"lumi.gateway.aqhm01\",\"modelType\":1,\"online\":true,\"parentDeviceId\":\"\",\"positionId\":\"real2.730432352746111072\",\"timeZone\":\"GMT+08:00\"}],\"pageNum\":1,\"pageSize\":50,\"totalCount\":1}"));
   return branchCase("listed", value);
 }
 /** Default listDevices scenario. */

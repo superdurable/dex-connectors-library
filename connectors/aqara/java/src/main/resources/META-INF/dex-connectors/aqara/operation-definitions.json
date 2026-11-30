@@ -1,0 +1,42 @@
+{
+  "listDevices": {
+    "branches": [
+      {
+        "description": "Aqara returned one page of devices, possibly empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Aqara rejected authorization, permission, or device query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Aqara returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "aqara",
+      "operationId": "listDevices"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

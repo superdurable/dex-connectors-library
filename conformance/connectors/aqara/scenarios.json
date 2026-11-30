@@ -548,6 +548,1276 @@
       },
       "name": "listDevices-oversized",
       "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":104}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 8000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-provider-code-104",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":429}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 8000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-provider-code-429",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":2005}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-provider-code-2005",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":706}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-provider-code-706",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":604}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-provider-code-604",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":999}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-provider-code-999",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-http-400",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-http-401",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-http-403",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-http-404",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-http-408",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"result\":{\"totalCount\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-missing-data",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"result\":{\"data\":[{\"did\":\"lumi.1\",\"model\":\"gateway\",\"state\":null}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-null-state",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"result\":{\"data\":[{\"did\":\"lumi.1\",\"model\":\"gateway\",\"state\":4}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-invalid-state",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":0.0,\"result\":{\"data\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-fraction-code",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"result\":{\"totalCount\":9223372036854775808,\"data\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-overflow-count",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":2005,\"result\":{\"data\":[{\"modelType\":\"3\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-typed-rejection",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"0\",\"code\":0,\"result\":{\"data\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 2,
+              "pageSize": 25
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "devices": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 2,
+        "pageSize": 25
+      },
+      "name": "listDevices-duplicate-wrong-type",
+      "operation": "listDevices"
+    },
+    {
+      "callId": "31f1a78b-b86f-41a1-b8a6-81f27a45bc8b",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Result\":{\"TOTALCOUNT\":9223372036854775807,\"DATA\":[{\"DID\":\"lumi.1\",\"MODEL\":\"lumi.gateway\",\"modelType\":9007199254740993,\"state\":1,\"DeviceName\":\"房间\",\"parentDid\":\"gateway\",\"positionId\":\"floor\",\"firmwareVersion\":\"1.1\",\"timeZone\":\"Asia/Shanghai\"}]},\"result\":{\"data\":[{\"state\":0,\"deviceName\":null,\"firmwareVersion\":\"2.0\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3.0/open/api",
+          "requestBody": {
+            "data": {
+              "pageNum": 1,
+              "pageSize": 50
+            },
+            "intent": "query.device.info"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Accesstoken": [
+              "access-token"
+            ],
+            "Appid": [
+              "app-id"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Keyid": [
+              "key-id"
+            ],
+            "Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "Sign": [
+              "5c08b70654d388532c9744a246abdd45"
+            ],
+            "Time": [
+              "1698315752000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "devices": [
+            {
+              "deviceId": "lumi.1",
+              "deviceName": "房间",
+              "firmwareVersion": "2.0",
+              "model": "lumi.gateway",
+              "modelType": 9007199254740993,
+              "online": false,
+              "parentDeviceId": "gateway",
+              "positionId": "floor",
+              "timeZone": "Asia/Shanghai"
+            }
+          ],
+          "pageNum": 1,
+          "pageSize": 50,
+          "totalCount": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 0,
+        "pageSize": 0
+      },
+      "name": "listDevices-defaults-and-wide-values",
+      "operation": "listDevices"
     }
   ],
   "schemaVersion": 1

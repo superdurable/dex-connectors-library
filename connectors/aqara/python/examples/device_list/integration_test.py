@@ -19,11 +19,10 @@ from dex_connectors.aqara import (
     Config,
     Credentials,
     DevicePage,
-    ListDevicesInput,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, DeviceListFlow
+from .flow import CONNECTION_NAME, DeviceListFlow, DevicePageRequest
 
 
 @pytest.mark.asyncio
@@ -57,10 +56,10 @@ async def test_device_list_retries_503(tmp_path: Path) -> None:
                             "model": "lumi.gateway.aqhm01",
                             "state": 1,
                             "deviceName": "Hub",
-                            "modelType": 1,
+                            "modelType": 9007199254740993,
                         }
                     ],
-                    "totalCount": 30,
+                    "totalCount": 9223372036854775807,
                 },
             },
         )
@@ -83,13 +82,14 @@ async def test_device_list_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"aqara-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, ListDevicesInput(2, 25))
+                await client.start_flow(flow, flow_id, DevicePageRequest(2, 25))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(DevicePage)
                 assert len(output.devices) == 1
                 assert output.devices[0].device_id == "lumi.1"
-                assert output.total_count == 30
+                assert output.total_count == 9223372036854775807
+                assert output.devices[0].model_type == 9007199254740993
                 assert len(requests) == 2
         finally:
             await worker.stop()

@@ -11,3 +11,5 @@ From this package directory, run:
 ```bash
 dexcli visualize --open=false --language python --schema-version 2.0 --lint app --json --out /tmp/aqara-python-fdg --python .venv/bin/python examples/device_list/flow.py
 ```
+
+The device response decoder matches Go's case-insensitive field names, merges repeated device records in order, and preserves signed 64-bit values in `total_count` and `model_type`. The example verifies both values through a Worker retry. [Example integration test](examples/device_list/integration_test.py)

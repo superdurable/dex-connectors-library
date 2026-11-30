@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-aqara",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Aqara device catalog connector for Dex TypeScript applications",
   "repository": {
@@ -45,7 +45,8 @@
   "dependencies": {
     "@superdurable/connectors-sdk": "0.11.0",
     "@superdurable/dex": ">=1.28.0",
-    "zod": "^4.1.0"
+    "zod": "^4.1.0",
+    "jsonc-parser": "^3.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
