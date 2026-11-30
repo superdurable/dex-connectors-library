@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: honor
   languages:
+    java: {version: v0.1.0, operations: [lookupAppID], triggers: []}
+    rust: {version: v0.1.0, operations: [lookupAppID], triggers: []}
     python: {version: v0.1.0, operations: [lookupAppID], triggers: []}
     typescript:
       version: v0.1.0
