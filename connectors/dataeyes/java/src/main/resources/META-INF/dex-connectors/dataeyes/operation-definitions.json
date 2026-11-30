@@ -1,0 +1,42 @@
+{
+  "readWebPage": {
+    "branches": [
+      {
+        "description": "DataEyes returned the public page content.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "DataEyes rejected the Key or could not read this page.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "DataEyes returned malformed or oversized page data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local URL or API Key is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "dataeyes",
+      "operationId": "readWebPage"
+    },
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 2,
+        "MaximumInterval": 10000000000,
+        "TotalDuration": 60000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

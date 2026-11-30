@@ -43,7 +43,7 @@ export class GetEnterpriseBasicDetailsOperation implements Query<GetEnterpriseBa
   /** Return the generated Query contract. */ definition(): QueryDefinition { return GetEnterpriseBasicDetailsDefinition; }
   /** Read one record and classify retry or terminal decisions. */
   async invoke(call: Call, input: GetEnterpriseBasicDetailsInput): Promise<QueryAttempt<GetEnterpriseBasicDetailsOutput>> {
-    if (!input || typeof input.keyword !== 'string' || !input.keyword.trim() || input.keyword.trim() !== input.keyword || input.keyword.length > 1000) return branch('defect', 'VALIDATION');
+    if (!input || typeof input.keyword !== 'string' || !input.keyword.trim() || input.keyword.trim() !== input.keyword || Buffer.byteLength(input.keyword, 'utf8') > 1000) return branch('defect', 'VALIDATION');
     let credentials: Credentials;
     try { credentials = await this.client.credentials.resolve(call, call.context.cancellationSignal); } catch { return branch('defect', 'AUTHENTICATION'); }
     const key = credentials.appKey instanceof SecretString ? credentials.appKey.reveal() : '';
@@ -66,9 +66,17 @@ export class GetEnterpriseBasicDetailsOperation implements Query<GetEnterpriseBa
     if (!isRecord(document) || typeof document.Status !== 'string' || !document.Status) return branch('invalidResponse', 'PROTOCOL');
     if (document.Status !== '200') return branch('providerRejected', 'PROVIDER_REJECTION');
     const result = document.Result;
-    if (!isRecord(result) || typeof result.Name !== 'string' || !result.Name || result.Name.length > 1000 || typeof result.Status !== 'string' || !result.Status || result.Status.length > 100 || typeof result.CreditCode !== 'string' || result.CreditCode.length > 50) return branch('invalidResponse', 'PROTOCOL');
-    if (!['0', '1', '4', '7', '9', '10', '11'].includes(String(result.EntType))) return branch('providerRejected', 'PROVIDER_REJECTION');
-    return newQueryBranch('fetched', { name: result.Name, creditCode: result.CreditCode, registrationStatus: result.Status });
+    if (!isRecord(result) || typeof result.Name !== 'string' || !result.Name || Buffer.byteLength(result.Name, 'utf8') > 1000
+      || typeof result.Status !== 'string' || !result.Status || Buffer.byteLength(result.Status, 'utf8') > 100) {
+      return branch('invalidResponse', 'PROTOCOL');
+    }
+    const creditCode = result.CreditCode ?? '';
+    const entityType = result.EntType ?? '';
+    if (typeof creditCode !== 'string' || Buffer.byteLength(creditCode, 'utf8') > 50 || typeof entityType !== 'string') {
+      return branch('invalidResponse', 'PROTOCOL');
+    }
+    if (!['0', '1', '4', '7', '9', '10', '11'].includes(entityType)) return branch('providerRejected', 'PROVIDER_REJECTION');
+    return newQueryBranch('fetched', { name: result.Name, creditCode, registrationStatus: result.Status });
   }
 }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }

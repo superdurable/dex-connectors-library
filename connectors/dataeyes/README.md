@@ -9,3 +9,26 @@ Run the [example Flow](go/examples/read-web-page/) with the generated mock or a 
 The [TypeScript package](typescript/README.md) implements `readWebPage` and includes a [runnable Dex Flow](typescript/examples/web-reader/README.md). Its provider scenarios replay the Go-recorded contract; live provider authorization remains unverified without user-controlled credentials.
 
 The [Python package](python/README.md) implements `readWebPage` and includes a [runnable Dex Flow](python/examples/read_web_page/README.md). Its provider scenarios replay the Go-recorded contract; live provider authorization remains unverified without user-controlled credentials.
+
+The [Java](java/README.md) and [Rust](rust/README.md) packages implement `readWebPage` with runnable Dex Worker examples.
+
+## Configure the Java and Rust examples in Dex Web
+
+Both Workers use the connection named `dataeyes`. With Dex CLI 1.48.0, the Java and Rust source graphs show the application steps and report an unresolved SDK Step and its completion edge. The published Go example supplies the named connection and its released setup form. Generate that graph in a temporary directory and start Dex Web with it.
+
+```sh
+work=$(mktemp -d)
+cd "$work"
+export GOWORK=off
+module=github.com/superdurable/dex-connectors-library/connectors/dataeyes/go
+go mod init example.com/dataeyes-settings
+go mod edit -require "$module@v0.1.0"
+go mod download "$module"
+cp "$(go list -m -f '{{.Dir}}' "$module")/examples/read-web-page/flow/workflow.go" .
+go mod tidy
+mkdir graphs
+dexcli visualize workflow.go --schema-version 2.0 --lint app --open=false --json --out graphs/dataeyes
+dexcli dev -open=false -flow-rendering-dir "$work/graphs"
+```
+
+Open **Connectors**, select **dataeyes**, and follow the authorization guide. The Rust Worker can read the saved local connection file. In a hosted project, both Workers use its configuration snapshot and resolve the credential on each attempt.

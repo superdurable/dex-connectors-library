@@ -10,7 +10,9 @@ metadata:
 spec:
   provider: qichacha
   languages:
-    typescript: {version: v0.1.0, package: "@superdurable/connector-qichacha", operations: [getEnterpriseBasicDetails], triggers: []}
+    java: {version: v0.1.0, operations: [getEnterpriseBasicDetails], triggers: []}
+    rust: {version: v0.1.0, operations: [getEnterpriseBasicDetails], triggers: []}
+    typescript: {version: v0.1.1, package: "@superdurable/connector-qichacha", operations: [getEnterpriseBasicDetails], triggers: []}
     python: {version: v0.1.0, operations: [getEnterpriseBasicDetails], triggers: []}
   codegen:
     go:

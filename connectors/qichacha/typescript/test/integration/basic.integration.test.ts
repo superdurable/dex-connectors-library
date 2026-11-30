@@ -49,6 +49,12 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     expect(result.status, result.errorMessage).toBe('completed');
     expect(result.singleOutput()).toEqual({ name: '示例科技有限公司', creditCode: '91110101000000000X', registrationStatus: '存续' });
     expect(attempts).toBe(2);
+
+    const oversizedId = `qichacha-typescript-limit-${randomUUID()}`;
+    await client.startFlow(flow, oversizedId, { keyword: '企'.repeat(334) });
+    const oversized = await client.waitForFlow(oversizedId, 60_000);
+    expect(oversized.status).toBe('failed');
+    expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });
