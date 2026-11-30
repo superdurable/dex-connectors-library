@@ -1,0 +1,119 @@
+{
+  "connectorId": "todoist",
+  "releaseTag": "connectors/doist/todoist/go/v0.5.0",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-doist-todoist",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_get_task_step",
+      "kind": "query",
+      "operationId": "getTask",
+      "inputType": "GetTaskInput",
+      "description": "Read one active, non-completed task by its opaque Todoist task ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTaskInput identifies an active, non-completed task.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is Todoist's opaque string task ID, not a task URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_tasks_step",
+      "kind": "query",
+      "operationId": "listTasks",
+      "inputType": "ListTasksInput",
+      "description": "Read one cursor-paginated page of active tasks, optionally filtered by project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTasksInput selects one page; retain identical filters when following NextCursor.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the previous page's opaque NextCursor. Empty starts the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size, 1 through 200. Zero uses Todoist's default of 50.",
+            "type": "integer"
+          },
+          "projectId": {
+            "description": "ProjectID limits results to one project. Empty lists active tasks across projects.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}

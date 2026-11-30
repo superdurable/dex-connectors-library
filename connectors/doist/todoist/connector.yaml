@@ -10,6 +10,7 @@ metadata:
 spec:
   provider: todoist
   languages:
+    rust: {version: v0.1.0, package: dex-connector-doist-todoist, operations: [getTask, listTasks], triggers: []}
     python:
       version: v0.2.0
       package: dex-connector-doist-todoist

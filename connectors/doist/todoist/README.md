@@ -309,3 +309,7 @@ rate-limit and 503 retries, and delete retry after an applied write. See the
 [CRUD example](go/examples/task-crud/README.md) and
 [CRUD and recovery example](go/examples/task-crud/README.md) for strict FDG generation,
 Worker startup, and opt-in live tests of the same checked-in Flows.
+
+## Rust package
+
+The [Rust package](rust/README.md) provides typed Steps and runnable Workers for reading one task and listing a page of tasks.
