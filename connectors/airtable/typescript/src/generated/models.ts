@@ -101,6 +101,28 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateRecordInput appends one record to an Airtable table.
+   * An unknown result may be resent up to MaxSends and can produce duplicates. */
+export interface CreateRecordInput {
+  /** BaseID is the Airtable base ID. */
+  "baseId": string;
+  /** TableIDOrName identifies the table, preferably by stable ID. */
+  "tableIdOrName": string;
+  /** Fields maps names or IDs to typed cell values. */
+  "fields": { [key: string]: unknown | null } | null;
+  /** Typecast enables Airtable's best-effort conversion of text values. */
+  "typecast"?: boolean | undefined;
+}
+/** Record is one Airtable record as Airtable returned it. */
+export interface Record {
+  /** ID is the record ID, such as recXXXXXXXXXXXXXX. */
+  "id": string;
+  /** CreatedTime is when Airtable created the record, in UTC. */
+  "createdTime": string;
+  /** Fields maps each non-empty field, by field name, to its cell value.
+   * Airtable omits empty fields, so a missing key means the field is empty. */
+  "fields": { [key: string]: unknown | null } | null;
+}
 /** DeleteRecordInput identifies the record whose absence is requested. */
 export interface DeleteRecordInput {
   /** BaseID is the Airtable base ID. */
@@ -173,16 +195,6 @@ export interface ListRecordsInput {
   "pageSize"?: number | undefined;
   /** Offset continues a listing from the previous page's Offset; blank starts at the first page. */
   "offset"?: string | undefined;
-}
-/** Record is one Airtable record as Airtable returned it. */
-export interface Record {
-  /** ID is the record ID, such as recXXXXXXXXXXXXXX. */
-  "id": string;
-  /** CreatedTime is when Airtable created the record, in UTC. */
-  "createdTime": string;
-  /** Fields maps each non-empty field, by field name, to its cell value.
-   * Airtable omits empty fields, so a missing key means the field is empty. */
-  "fields": { [key: string]: unknown | null } | null;
 }
 /** RecordPage is one page of listed records. */
 export interface RecordPage {
@@ -278,6 +290,21 @@ export interface UpdatedRecords {
   "partialSuccessReasons"?: Array<string> | undefined;
 }
 
+/** Runtime validator for CreateRecordInput. */
+export const CreateRecordInputSchema = z.strictObject({
+  "baseId": z.string(),
+  "tableIdOrName": z.string(),
+  "fields": z.record(z.string(), z.unknown().nullable()).nullable(),
+  "typecast": z.boolean().optional(),
+}) satisfies z.ZodType<CreateRecordInput>;
+
+/** Runtime validator for Record. */
+export const RecordSchema = z.strictObject({
+  "id": z.string(),
+  "createdTime": GoTimeJSONSchema,
+  "fields": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<Record>;
+
 /** Runtime validator for DeleteRecordInput. */
 export const DeleteRecordInputSchema = z.strictObject({
   "baseId": z.string(),
@@ -316,13 +343,6 @@ export const ListRecordsInputSchema = z.strictObject({
   "pageSize": z.number().int().optional(),
   "offset": z.string().optional(),
 }) satisfies z.ZodType<ListRecordsInput>;
-
-/** Runtime validator for Record. */
-export const RecordSchema = z.strictObject({
-  "id": z.string(),
-  "createdTime": GoTimeJSONSchema,
-  "fields": z.record(z.string(), z.unknown().nullable()).nullable(),
-}) satisfies z.ZodType<Record>;
 
 /** Runtime validator for RecordPage. */
 export const RecordPageSchema = z.strictObject({

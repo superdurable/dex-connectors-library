@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { ProviderTransportError, BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { ReauthorizationRequiredError, SecretString, type Call, type CredentialProvider, type Failure, type ReceiptDraft, type TriggerLogger } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
-import { DeleteRecordOperation, GetRecordOperation, ListRecordsOperation, UpdateRecordsOperation, UpsertRecordsOperation } from './operations.js';
+import { CreateRecordOperation, DeleteRecordOperation, GetRecordOperation, ListRecordsOperation, UpdateRecordsOperation, UpsertRecordsOperation } from './operations.js';
 
 const defaultEndpoint = 'https://api.airtable.com';
 const defaultMaxResponseBytes = 4_194_304;
@@ -89,6 +89,8 @@ export class AirtableClient {
   getRecord(): GetRecordOperation { return new GetRecordOperation(this); }
   /** Bind the upsert mutation. */
   upsertRecords(): UpsertRecordsOperation { return new UpsertRecordsOperation(this); }
+  /** Bind the limited-repeat creation mutation. */
+  createRecord(): CreateRecordOperation { return new CreateRecordOperation(this); }
   /** Bind the repeat-safe deletion mutation. */
   deleteRecord(): DeleteRecordOperation { return new DeleteRecordOperation(this); }
   /** Bind the update mutation. */
@@ -104,16 +106,16 @@ export class AirtableClient {
   }
 
   /** Resolve credentials, pace one base, send a bounded request, and classify non-2xx responses. */
-  async exchange(call: Call, operation: string, baseId: string, objectId: string, method: string, path: string, body?: unknown): Promise<ExchangeResult> {
+  async exchange(call: Call, operation: string, baseId: string, objectId: string, method: string, path: string, body?: unknown, signal = call.context.cancellationSignal): Promise<ExchangeResult> {
     const slot = this.reserveRequestSlot(baseId);
     if (slot > 2_000) return { outcome: this.failure('retry', operation, 'RATE_LIMIT', 'Airtable requests to this base are paced to its rate limit', {}, slot) };
     if (slot > 0) {
-      try { await waitForSlot(slot, call.context.cancellationSignal); }
+      try { await waitForSlot(slot, signal); }
       catch { return { outcome: this.failure('retry', operation, 'AVAILABILITY', 'the Step ended while waiting for an Airtable request slot') }; }
     }
     let credentials: Credentials;
     try {
-      credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+      credentials = await this.credentials.resolve(call, signal);
     } catch (error) {
       if (error instanceof ReauthorizationRequiredError) return { outcome: this.failure('rejected', operation, 'AUTHENTICATION', 'the Airtable connection must be authorized again') };
       if (isTerminalCredentialError(error)) return { outcome: this.failure('defect', operation, 'AUTHENTICATION', 'Airtable connection credentials are unavailable') };
@@ -133,11 +135,11 @@ export class AirtableClient {
         headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, ...(encoded ? { 'Content-Type': 'application/json' } : {}) },
         ...(encoded ? { body: encoded } : {}), maxResponseBytes: this.maxResponseBytes,
         addressPolicy: this.endpoint === defaultEndpoint ? 'publicHTTPS' : 'privateNetworkHTTP',
-        timeoutMs: requestTimeoutMs, signal: call.context.cancellationSignal,
+        timeoutMs: requestTimeoutMs, signal,
       });
     } catch (error) {
       if (error instanceof BodyTooLargeError) return { outcome: { ...this.failure('invalidResponse', operation, 'RESPONSE_TOO_LARGE', 'Airtable response exceeds the configured size limit', receipt), ...(error.status !== undefined ? { status: error.status } : {}) } };
-      return { outcome: this.failure('retry', operation, 'TRANSPORT', 'Airtable did not return a complete response', receipt) };
+      return { outcome: this.failure('retry', operation, 'TRANSPORT', 'Airtable did not return a complete response', error instanceof ProviderTransportError && error.isProvablyNotSent ? {} : receipt) };
     }
     if (response.status >= 200 && response.status < 300) return { response };
     return { outcome: { ...this.classifyResponse(operation, baseId, response, receipt), status: response.status, hasProviderError: Boolean(readErrorType(response.body)) } };

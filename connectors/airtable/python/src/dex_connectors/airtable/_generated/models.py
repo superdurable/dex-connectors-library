@@ -302,6 +302,23 @@ class DeletedRecord:
 setattr(DeletedRecord, '__module__', 'dex_connectors.airtable.models')
 
 
+# CreateRecordInput appends one record to an Airtable table.
+# An unknown result may be resent up to MaxSends and can produce duplicates.
+@dataclass(frozen=True, slots=True)
+class CreateRecordInput:
+    # BaseID is the Airtable base ID.
+    base_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'baseId'})
+    # TableIDOrName identifies the table, preferably by stable ID.
+    table_id_or_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'tableIdOrName'})
+    # Fields maps names or IDs to typed cell values.
+    fields: dict[str, Any] | None = None
+    # Typecast enables Airtable's best-effort conversion of text values.
+    typecast: bool = _dataclass_field(default=False, metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateRecordInput, '__module__', 'dex_connectors.airtable.models')
+
+
 # RecordChangedEvent is one record created or changed after the last processed change of the polled table.
 @dataclass(frozen=True, slots=True)
 class RecordChangedEvent:

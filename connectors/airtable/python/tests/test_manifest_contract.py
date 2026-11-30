@@ -31,6 +31,8 @@ from dex_connectors.airtable import (
 )
 from dex_connectors.airtable.airtablemock import (
     Mock,
+    create_record_create_denied,
+    create_record_created_review_record,
     delete_record_deleted_review_record,
     delete_record_missing_review_record,
     get_record_approved_decision_log,
@@ -116,6 +118,8 @@ def test_mocks_match_manifest() -> None:
     manifest = yaml.safe_load((CONNECTOR_DIRECTORY / "connector.yaml").read_text())
     python_operations = set(manifest["spec"]["languages"]["python"]["operations"])
     cases: dict[tuple[str, str], Case[Any]] = {
+        ("createRecord", "createdReviewRecord"): create_record_created_review_record(),
+        ("createRecord", "createDenied"): create_record_create_denied(),
         ("deleteRecord", "deletedReviewRecord"): delete_record_deleted_review_record(),
         ("deleteRecord", "missingReviewRecord"): delete_record_missing_review_record(),
         ("listRecords", "standardRefundPolicy"): list_records_standard_refund_policy(),

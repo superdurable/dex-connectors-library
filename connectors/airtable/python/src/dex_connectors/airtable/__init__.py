@@ -5,6 +5,8 @@
 from ._generated.definitions import (
     ALREADY_ABSENT,
     CONNECTOR_ID,
+    CREATE_RECORD_DEFINITION,
+    CREATED,
     DEFECT,
     DELETE_RECORD_DEFINITION,
     DELETED,
@@ -16,6 +18,7 @@ from ._generated.definitions import (
     NOT_FOUND,
     OFFSET_EXPIRED,
     PROVIDER_REJECTED,
+    UNCERTAIN,
     UPDATE_RECORDS_DEFINITION,
     UPDATED,
     UPSERT_RECORDS_DEFINITION,
@@ -41,6 +44,7 @@ from .client import (
     UI_UNIT_TABLE_PICKER,
     Client,
     Config,
+    CreateRecordOperation,
     Credentials,
     DeleteRecordOperation,
     GetRecordOperation,
@@ -51,6 +55,7 @@ from .client import (
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import (
+    CreateRecordInput,
     DeletedRecord,
     DeleteRecordInput,
     FieldEqualityFilter,
@@ -69,6 +74,7 @@ from .models import (
     UpsertRecordsInput,
 )
 from .steps import (
+    new_create_record_step,
     new_delete_record_step,
     new_get_record_step,
     new_list_records_step,
@@ -96,8 +102,10 @@ __all__ = [
     "Credentials",
     "FieldEqualityFilter",
     "DeletedRecord",
+    "CreateRecordInput",
     "DeleteRecordInput",
     "GetRecordInput",
+    "CreateRecordOperation",
     "DeleteRecordOperation",
     "GetRecordOperation",
     "ListRecordsInput",
@@ -124,6 +132,7 @@ __all__ = [
     "define_record_changed_trigger_binding",
     "new_connection",
     "new_connection_with_operations",
+    "new_create_record_step",
     "new_delete_record_step",
     "new_get_record_step",
     "new_list_records_step",
@@ -136,7 +145,10 @@ __all__ = [
     "validate_record_changed_trigger_configuration",
     "CONNECTOR_ID",
     "ALREADY_ABSENT",
+    "CREATED",
+    "UNCERTAIN",
     "DELETED",
+    "CREATE_RECORD_DEFINITION",
     "DELETE_RECORD_DEFINITION",
     "DEFECT",
     "FOUND",

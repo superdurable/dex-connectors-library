@@ -24,7 +24,9 @@ GET_RECORD_OPERATION_ID = "getRecord"
 UPSERT_RECORDS_OPERATION_ID = "upsertRecords"
 UPDATE_RECORDS_OPERATION_ID = "updateRecords"
 DELETE_RECORD_OPERATION_ID = "deleteRecord"
+CREATE_RECORD_OPERATION_ID = "createRecord"
 ALREADY_ABSENT = "alreadyAbsent"
+CREATED = "created"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -33,6 +35,7 @@ LISTED = "listed"
 NOT_FOUND = "notFound"
 OFFSET_EXPIRED = "offsetExpired"
 PROVIDER_REJECTED = "providerRejected"
+UNCERTAIN = "uncertain"
 UPDATED = "updated"
 UPSERTED = "upserted"
 
@@ -116,6 +119,23 @@ DELETE_RECORD_DEFINITION = MutationDefinition(
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
     repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_RECORD_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_RECORD_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Airtable created and returned the record.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Airtable conclusively rejected the create request.", True),
+        BranchDefinition(UNCERTAIN, "A previous create may have succeeded but cannot be confirmed after the send cap.", True),
+        BranchDefinition(DEFECT, "Local input or connector configuration is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 RECORD_CHANGED_TRIGGER_DEFINITION = TriggerDefinition(

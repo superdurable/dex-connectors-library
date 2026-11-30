@@ -5,7 +5,35 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { DeleteRecordInput, DeletedRecord, ListRecordsInput, RecordPage, GetRecordInput, Record, UpsertRecordsInput, UpsertedRecords, UpdateRecordsInput, UpdatedRecords } from './models.js';
+import type { CreateRecordInput, Record, DeleteRecordInput, DeletedRecord, ListRecordsInput, RecordPage, GetRecordInput, UpsertRecordsInput, UpsertedRecords, UpdateRecordsInput, UpdatedRecords } from './models.js';
+
+/** Configuration for the createRecord connector Step. */
+export interface CreateRecordStepConfig<StepInput, OperationInput = CreateRecordInput, OperationOutput = Record> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Airtable created and returned the record. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Airtable conclusively rejected the create request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A previous create may have succeeded but cannot be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connector configuration is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createRecord Step from a named connection. */
+export function newCreateRecordStep<StepInput, OperationInput = CreateRecordInput, OperationOutput = Record>(configuration: CreateRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createRecord(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the deleteRecord connector Step. */
 export interface DeleteRecordStepConfig<StepInput, OperationInput = DeleteRecordInput, OperationOutput = DeletedRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

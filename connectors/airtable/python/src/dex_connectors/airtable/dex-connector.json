@@ -1,12 +1,79 @@
 {
   "connectorId": "airtable",
-  "releaseTag": "connectors/airtable/go/v0.25.0",
+  "releaseTag": "connectors/airtable/go/v0.25.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-airtable",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_create_record_step",
+      "kind": "mutation",
+      "operationId": "createRecord",
+      "inputType": "CreateRecordInput",
+      "description": "Append one record to a table without requiring a merge field; a repeated unknown outcome can create a duplicate.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateRecordInput appends one record to an Airtable table. An unknown result may be resent up to MaxSends and can produce duplicates.",
+        "properties": {
+          "baseId": {
+            "description": "BaseID is the Airtable base ID.",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields maps names or IDs to typed cell values.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "tableIdOrName": {
+            "description": "TableIDOrName identifies the table, preferably by stable ID.",
+            "type": "string"
+          },
+          "typecast": {
+            "description": "Typecast enables Airtable's best-effort conversion of text values.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "baseId",
+          "fields",
+          "tableIdOrName"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_delete_record_step",
       "kind": "mutation",

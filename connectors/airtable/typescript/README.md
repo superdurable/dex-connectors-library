@@ -1,6 +1,6 @@
 # Airtable TypeScript connector
 
-`@superdurable/connector-airtable` supplies `listRecords`, `getRecord`,
+`@superdurable/connector-airtable` supplies `createRecord`, `listRecords`, `getRecord`,
 `upsertRecords`, `deleteRecord`, and `updateRecords` for Dex TypeScript Flows, and the
 `recordChanged` poll Trigger at parity with the Go module. The operation
 specific Step factories, model validators, connection contracts, and mocks are
@@ -117,3 +117,9 @@ No live Airtable token, base, picker, or provider call was verified.
 ## Delete one record
 
 The [record deletion example](examples/delete-record/) uses the static `airtable-record-cleanup` connection. Select a disposable record in a base where the token has `data.records:write`. A confirmed deletion returns its record ID. A provider-confirmed absence on the first attempt selects `alreadyAbsent`.
+
+## Create one record
+
+The [record creation example](examples/create-record/) appends the supplied fields to a selected table. Airtable accepts no idempotency key. The Step reads back a previously confirmed record ID before resending. The default cap is three possibly effective sends. An unconfirmed write at the cap selects `uncertain`.
+
+When upgrading a custom operation binding from v0.2.1, supply both creation and deletion operations to `newConnectionWithOperations`. The standard client and generated mocks bind both automatically.

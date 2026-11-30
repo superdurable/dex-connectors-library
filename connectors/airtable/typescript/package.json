@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-airtable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Airtable record operations and the recordChanged poll Trigger for Dex Flows",
   "repository": {
     "type": "git",

@@ -1,8 +1,8 @@
 # Airtable connector for Python
 
-Install with `pip install dex-connector-airtable==0.2.1`. The package requires
+Install with `pip install dex-connector-airtable==0.3.0`. The package requires
 `dex-connectors-sdk>=0.12.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest Queries `listRecords` and `getRecord` and Mutations `upsertRecords`, `deleteRecord`, and
+manifest Queries `listRecords` and `getRecord` and Mutations `createRecord`, `upsertRecords`, `deleteRecord`, and
 `updateRecords` with the same branches, defaults, and failure classification as
 the Go module, and the `recordChanged` poll Trigger at parity with Go.
 
@@ -14,6 +14,7 @@ the Go module, and the `recordChanged` poll Trigger at parity with Go.
 | `getRecord` | `new_get_record_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
 | `upsertRecords` | `new_upsert_records_step` | `upserted` | `providerRejected`, `invalidResponse`, `defect` |
 | `updateRecords` | `new_update_records_step` | `updated` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `createRecord` | `new_create_record_step` | `created` | `providerRejected`, `uncertain`, `defect` |
 | `deleteRecord` | `new_delete_record_step` | `deleted` | `alreadyAbsent`, `providerRejected`, `invalidResponse`, `defect` |
 
 `listRecords` uses Airtable's POST listRecords form. Typed `FieldEqualityFilter`
@@ -106,3 +107,9 @@ Airtable authorization and provider behavior have not been verified.
 ## Delete one record
 
 The [record deletion example](examples/delete_record/) uses the static `airtable-record-cleanup` connection. Select a disposable record in a base where the token has `data.records:write`. A confirmed deletion returns its record ID. A provider-confirmed absence on the first attempt selects `alreadyAbsent`.
+
+## Create one record
+
+The [record creation example](examples/create_record/) appends the supplied fields to a selected table. Airtable accepts no idempotency key. The Step reads back a previously confirmed record ID before resending. The default cap is three possibly effective sends. An unconfirmed write at the cap selects `uncertain`.
+
+When upgrading a custom operation binding from v0.2.1, supply both creation and deletion operations to `new_connection_with_operations`. The standard client and generated mocks bind both automatically.

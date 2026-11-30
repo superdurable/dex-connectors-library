@@ -5,6 +5,7 @@ package airtable_test
 
 import (
 	"encoding/json"
+	"net"
 	"net/http"
 	"testing"
 
@@ -40,6 +41,11 @@ func (context *conformanceAirtableRetryContext) GetLastHeartbeatValue(value any)
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
+	if len(scenario.Exchanges) == 1 && scenario.Exchanges[0].TransportFailure == "before-send" {
+		wrapped := *transport
+		wrapped.Transport = beforeSendConformanceTransport{transport.Transport}
+		transport = &wrapped
+	}
 	client, err := airtable.New(airtable.Config{Endpoint: endpoint}, sdkgo.StaticCredentialProvider[airtable.Credentials]{
 		airtableConnection: {PersonalAccessToken: sdkgo.NewSecretString(testAccessToken)},
 	}, airtable.WithHTTPClient(transport))
@@ -54,4 +60,14 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		"createRecord":  newConformanceMutationInvocation(t, scenario.Input, context, client.CreateRecord(), airtableConnection, scenario.CallID),
 		"deleteRecord":  newConformanceMutationInvocation(t, scenario.Input, context, client.DeleteRecord(), airtableConnection, scenario.CallID),
 	}}
+}
+
+type beforeSendConformanceTransport struct{ next http.RoundTripper }
+
+func (transport beforeSendConformanceTransport) RoundTrip(request *http.Request) (*http.Response, error) {
+	response, err := transport.next.RoundTrip(request)
+	if err != nil {
+		return nil, &net.OpError{Op: "dial", Err: err}
+	}
+	return response, nil
 }
