@@ -9,6 +9,457 @@ export const ConnectorID = "spotify";
 /** Provider identity for named connections. */
 export const ProviderID = "spotify";
 
+/** Branch IDs for getTrack. */
+export const GetTrackBranch = {
+  Found: "found",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The track was loaded. */
+export const GetTrackBranchFound = GetTrackBranch.Found;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const GetTrackBranchAuthorizationRevoked = GetTrackBranch.AuthorizationRevoked;
+/** Spotify denied access to this track. */
+export const GetTrackBranchAccessDenied = GetTrackBranch.AccessDenied;
+/** Spotify could not find this track. */
+export const GetTrackBranchNotFound = GetTrackBranch.NotFound;
+/** Spotify conclusively rejected the track query. */
+export const GetTrackBranchProviderRejected = GetTrackBranch.ProviderRejected;
+/** Spotify returned invalid or oversized track metadata. */
+export const GetTrackBranchInvalidResponse = GetTrackBranch.InvalidResponse;
+/** The track ID, market, or local connection is invalid. */
+export const GetTrackBranchDefect = GetTrackBranch.Defect;
+/** Manifest definition for getTrack. */
+export const GetTrackDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTrack" },
+  branches: [
+    { id: "found", description: "The track was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "Spotify denied access to this track.", optional: true },
+    { id: "notFound", description: "Spotify could not find this track.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the track query.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized track metadata.", optional: true },
+    { id: "defect", description: "The track ID, market, or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTrack. */
+export const GetTrackMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchTracks. */
+export const SearchTracksBranch = {
+  Listed: "listed",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The track search page was loaded. */
+export const SearchTracksBranchListed = SearchTracksBranch.Listed;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const SearchTracksBranchAuthorizationRevoked = SearchTracksBranch.AuthorizationRevoked;
+/** Spotify denied the track search. */
+export const SearchTracksBranchAccessDenied = SearchTracksBranch.AccessDenied;
+/** Spotify could not resolve the track search. */
+export const SearchTracksBranchNotFound = SearchTracksBranch.NotFound;
+/** Spotify conclusively rejected the track search. */
+export const SearchTracksBranchProviderRejected = SearchTracksBranch.ProviderRejected;
+/** Spotify returned invalid or oversized track results. */
+export const SearchTracksBranchInvalidResponse = SearchTracksBranch.InvalidResponse;
+/** The query, market, page settings, or local connection is invalid. */
+export const SearchTracksBranchDefect = SearchTracksBranch.Defect;
+/** Manifest definition for searchTracks. */
+export const SearchTracksDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchTracks" },
+  branches: [
+    { id: "listed", description: "The track search page was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "Spotify denied the track search.", optional: true },
+    { id: "notFound", description: "Spotify could not resolve the track search.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the track search.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized track results.", optional: true },
+    { id: "defect", description: "The query, market, page settings, or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchTracks. */
+export const SearchTracksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getArtist. */
+export const GetArtistBranch = {
+  Found: "found",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The artist was loaded. */
+export const GetArtistBranchFound = GetArtistBranch.Found;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const GetArtistBranchAuthorizationRevoked = GetArtistBranch.AuthorizationRevoked;
+/** Spotify denied access to this artist. */
+export const GetArtistBranchAccessDenied = GetArtistBranch.AccessDenied;
+/** Spotify could not find this artist. */
+export const GetArtistBranchNotFound = GetArtistBranch.NotFound;
+/** Spotify conclusively rejected the artist query. */
+export const GetArtistBranchProviderRejected = GetArtistBranch.ProviderRejected;
+/** Spotify returned invalid or oversized artist metadata. */
+export const GetArtistBranchInvalidResponse = GetArtistBranch.InvalidResponse;
+/** The artist ID or local connection is invalid. */
+export const GetArtistBranchDefect = GetArtistBranch.Defect;
+/** Manifest definition for getArtist. */
+export const GetArtistDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getArtist" },
+  branches: [
+    { id: "found", description: "The artist was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "Spotify denied access to this artist.", optional: true },
+    { id: "notFound", description: "Spotify could not find this artist.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the artist query.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized artist metadata.", optional: true },
+    { id: "defect", description: "The artist ID or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getArtist. */
+export const GetArtistMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listArtistAlbums. */
+export const ListArtistAlbumsBranch = {
+  Listed: "listed",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The artist album page was loaded. */
+export const ListArtistAlbumsBranchListed = ListArtistAlbumsBranch.Listed;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const ListArtistAlbumsBranchAuthorizationRevoked = ListArtistAlbumsBranch.AuthorizationRevoked;
+/** Spotify denied access to this artist's albums. */
+export const ListArtistAlbumsBranchAccessDenied = ListArtistAlbumsBranch.AccessDenied;
+/** Spotify could not find this artist. */
+export const ListArtistAlbumsBranchNotFound = ListArtistAlbumsBranch.NotFound;
+/** Spotify conclusively rejected the artist album query. */
+export const ListArtistAlbumsBranchProviderRejected = ListArtistAlbumsBranch.ProviderRejected;
+/** Spotify returned invalid or oversized artist albums. */
+export const ListArtistAlbumsBranchInvalidResponse = ListArtistAlbumsBranch.InvalidResponse;
+/** The artist ID, market, page settings, or local connection is invalid. */
+export const ListArtistAlbumsBranchDefect = ListArtistAlbumsBranch.Defect;
+/** Manifest definition for listArtistAlbums. */
+export const ListArtistAlbumsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listArtistAlbums" },
+  branches: [
+    { id: "listed", description: "The artist album page was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "Spotify denied access to this artist's albums.", optional: true },
+    { id: "notFound", description: "Spotify could not find this artist.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the artist album query.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized artist albums.", optional: true },
+    { id: "defect", description: "The artist ID, market, page settings, or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listArtistAlbums. */
+export const ListArtistAlbumsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchArtists. */
+export const SearchArtistsBranch = {
+  Listed: "listed",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The artist search page was loaded. */
+export const SearchArtistsBranchListed = SearchArtistsBranch.Listed;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const SearchArtistsBranchAuthorizationRevoked = SearchArtistsBranch.AuthorizationRevoked;
+/** Spotify denied the artist search. */
+export const SearchArtistsBranchAccessDenied = SearchArtistsBranch.AccessDenied;
+/** Spotify could not resolve the artist search. */
+export const SearchArtistsBranchNotFound = SearchArtistsBranch.NotFound;
+/** Spotify conclusively rejected the artist search. */
+export const SearchArtistsBranchProviderRejected = SearchArtistsBranch.ProviderRejected;
+/** Spotify returned invalid or oversized artist results. */
+export const SearchArtistsBranchInvalidResponse = SearchArtistsBranch.InvalidResponse;
+/** The query, market, page settings, or local connection is invalid. */
+export const SearchArtistsBranchDefect = SearchArtistsBranch.Defect;
+/** Manifest definition for searchArtists. */
+export const SearchArtistsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchArtists" },
+  branches: [
+    { id: "listed", description: "The artist search page was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "Spotify denied the artist search.", optional: true },
+    { id: "notFound", description: "Spotify could not resolve the artist search.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the artist search.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized artist results.", optional: true },
+    { id: "defect", description: "The query, market, page settings, or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchArtists. */
+export const SearchArtistsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getAlbum. */
+export const GetAlbumBranch = {
+  Found: "found",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The album was loaded. */
+export const GetAlbumBranchFound = GetAlbumBranch.Found;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const GetAlbumBranchAuthorizationRevoked = GetAlbumBranch.AuthorizationRevoked;
+/** Spotify denied access to this album. */
+export const GetAlbumBranchAccessDenied = GetAlbumBranch.AccessDenied;
+/** Spotify could not find this album. */
+export const GetAlbumBranchNotFound = GetAlbumBranch.NotFound;
+/** Spotify conclusively rejected the album query. */
+export const GetAlbumBranchProviderRejected = GetAlbumBranch.ProviderRejected;
+/** Spotify returned invalid or oversized album metadata. */
+export const GetAlbumBranchInvalidResponse = GetAlbumBranch.InvalidResponse;
+/** The album ID or local connection is invalid. */
+export const GetAlbumBranchDefect = GetAlbumBranch.Defect;
+/** Manifest definition for getAlbum. */
+export const GetAlbumDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAlbum" },
+  branches: [
+    { id: "found", description: "The album was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "Spotify denied access to this album.", optional: true },
+    { id: "notFound", description: "Spotify could not find this album.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the album query.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized album metadata.", optional: true },
+    { id: "defect", description: "The album ID or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAlbum. */
+export const GetAlbumMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAlbumTracks. */
+export const ListAlbumTracksBranch = {
+  Listed: "listed",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The album track page was loaded. */
+export const ListAlbumTracksBranchListed = ListAlbumTracksBranch.Listed;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const ListAlbumTracksBranchAuthorizationRevoked = ListAlbumTracksBranch.AuthorizationRevoked;
+/** Spotify denied access to these album tracks. */
+export const ListAlbumTracksBranchAccessDenied = ListAlbumTracksBranch.AccessDenied;
+/** Spotify could not find this album. */
+export const ListAlbumTracksBranchNotFound = ListAlbumTracksBranch.NotFound;
+/** Spotify conclusively rejected the album track query. */
+export const ListAlbumTracksBranchProviderRejected = ListAlbumTracksBranch.ProviderRejected;
+/** Spotify returned invalid or oversized album tracks. */
+export const ListAlbumTracksBranchInvalidResponse = ListAlbumTracksBranch.InvalidResponse;
+/** The album ID, market, page settings, or local connection is invalid. */
+export const ListAlbumTracksBranchDefect = ListAlbumTracksBranch.Defect;
+/** Manifest definition for listAlbumTracks. */
+export const ListAlbumTracksDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAlbumTracks" },
+  branches: [
+    { id: "listed", description: "The album track page was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "Spotify denied access to these album tracks.", optional: true },
+    { id: "notFound", description: "Spotify could not find this album.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the album track query.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized album tracks.", optional: true },
+    { id: "defect", description: "The album ID, market, page settings, or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAlbumTracks. */
+export const ListAlbumTracksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchAlbums. */
+export const SearchAlbumsBranch = {
+  Listed: "listed",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The album search page was loaded. */
+export const SearchAlbumsBranchListed = SearchAlbumsBranch.Listed;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const SearchAlbumsBranchAuthorizationRevoked = SearchAlbumsBranch.AuthorizationRevoked;
+/** Spotify denied the album search. */
+export const SearchAlbumsBranchAccessDenied = SearchAlbumsBranch.AccessDenied;
+/** Spotify could not resolve the album search. */
+export const SearchAlbumsBranchNotFound = SearchAlbumsBranch.NotFound;
+/** Spotify conclusively rejected the album search. */
+export const SearchAlbumsBranchProviderRejected = SearchAlbumsBranch.ProviderRejected;
+/** Spotify returned invalid or oversized album results. */
+export const SearchAlbumsBranchInvalidResponse = SearchAlbumsBranch.InvalidResponse;
+/** The query, market, page settings, or local connection is invalid. */
+export const SearchAlbumsBranchDefect = SearchAlbumsBranch.Defect;
+/** Manifest definition for searchAlbums. */
+export const SearchAlbumsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchAlbums" },
+  branches: [
+    { id: "listed", description: "The album search page was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "Spotify denied the album search.", optional: true },
+    { id: "notFound", description: "Spotify could not resolve the album search.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the album search.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized album results.", optional: true },
+    { id: "defect", description: "The query, market, page settings, or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchAlbums. */
+export const SearchAlbumsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listUserPlaylists. */
+export const ListUserPlaylistsBranch = {
+  Listed: "listed",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The playlist page was loaded. */
+export const ListUserPlaylistsBranchListed = ListUserPlaylistsBranch.Listed;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const ListUserPlaylistsBranchAuthorizationRevoked = ListUserPlaylistsBranch.AuthorizationRevoked;
+/** The user cannot read this playlist collection. */
+export const ListUserPlaylistsBranchAccessDenied = ListUserPlaylistsBranch.AccessDenied;
+/** Spotify could not find this playlist collection. */
+export const ListUserPlaylistsBranchNotFound = ListUserPlaylistsBranch.NotFound;
+/** Spotify conclusively rejected the request. */
+export const ListUserPlaylistsBranchProviderRejected = ListUserPlaylistsBranch.ProviderRejected;
+/** Spotify returned invalid or oversized playlist metadata. */
+export const ListUserPlaylistsBranchInvalidResponse = ListUserPlaylistsBranch.InvalidResponse;
+/** The page settings or local connection is invalid. */
+export const ListUserPlaylistsBranchDefect = ListUserPlaylistsBranch.Defect;
+/** Manifest definition for listUserPlaylists. */
+export const ListUserPlaylistsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listUserPlaylists" },
+  branches: [
+    { id: "listed", description: "The playlist page was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "The user cannot read this playlist collection.", optional: true },
+    { id: "notFound", description: "Spotify could not find this playlist collection.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized playlist metadata.", optional: true },
+    { id: "defect", description: "The page settings or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listUserPlaylists. */
+export const ListUserPlaylistsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchPlaylists. */
+export const SearchPlaylistsBranch = {
+  Listed: "listed",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The search result page was loaded. */
+export const SearchPlaylistsBranchListed = SearchPlaylistsBranch.Listed;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const SearchPlaylistsBranchAuthorizationRevoked = SearchPlaylistsBranch.AuthorizationRevoked;
+/** Spotify denied this search. */
+export const SearchPlaylistsBranchAccessDenied = SearchPlaylistsBranch.AccessDenied;
+/** Spotify could not resolve this search. */
+export const SearchPlaylistsBranchNotFound = SearchPlaylistsBranch.NotFound;
+/** Spotify conclusively rejected the search. */
+export const SearchPlaylistsBranchProviderRejected = SearchPlaylistsBranch.ProviderRejected;
+/** Spotify returned invalid or oversized search results. */
+export const SearchPlaylistsBranchInvalidResponse = SearchPlaylistsBranch.InvalidResponse;
+/** The query, page settings, or local connection is invalid. */
+export const SearchPlaylistsBranchDefect = SearchPlaylistsBranch.Defect;
+/** Manifest definition for searchPlaylists. */
+export const SearchPlaylistsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchPlaylists" },
+  branches: [
+    { id: "listed", description: "The search result page was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "Spotify denied this search.", optional: true },
+    { id: "notFound", description: "Spotify could not resolve this search.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized search results.", optional: true },
+    { id: "defect", description: "The query, page settings, or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchPlaylists. */
+export const SearchPlaylistsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPlaylist. */
+export const GetPlaylistBranch = {
+  Found: "found",
+  AuthorizationRevoked: "authorizationRevoked",
+  AccessDenied: "accessDenied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The playlist metadata was loaded. */
+export const GetPlaylistBranchFound = GetPlaylistBranch.Found;
+/** The Spotify OAuth grant is invalid or revoked. */
+export const GetPlaylistBranchAuthorizationRevoked = GetPlaylistBranch.AuthorizationRevoked;
+/** The user cannot access this playlist. */
+export const GetPlaylistBranchAccessDenied = GetPlaylistBranch.AccessDenied;
+/** Spotify could not find this playlist. */
+export const GetPlaylistBranchNotFound = GetPlaylistBranch.NotFound;
+/** Spotify conclusively rejected the request. */
+export const GetPlaylistBranchProviderRejected = GetPlaylistBranch.ProviderRejected;
+/** Spotify returned invalid or oversized playlist metadata. */
+export const GetPlaylistBranchInvalidResponse = GetPlaylistBranch.InvalidResponse;
+/** The playlist ID or local connection is invalid. */
+export const GetPlaylistBranchDefect = GetPlaylistBranch.Defect;
+/** Manifest definition for getPlaylist. */
+export const GetPlaylistDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPlaylist" },
+  branches: [
+    { id: "found", description: "The playlist metadata was loaded." },
+    { id: "authorizationRevoked", description: "The Spotify OAuth grant is invalid or revoked.", optional: true },
+    { id: "accessDenied", description: "The user cannot access this playlist.", optional: true },
+    { id: "notFound", description: "Spotify could not find this playlist.", optional: true },
+    { id: "providerRejected", description: "Spotify conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Spotify returned invalid or oversized playlist metadata.", optional: true },
+    { id: "defect", description: "The playlist ID or local connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPlaylist. */
+export const GetPlaylistMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listPlaylistTracks. */
 export const ListPlaylistTracksBranch = {
   Listed: "listed",

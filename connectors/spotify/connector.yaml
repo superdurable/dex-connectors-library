@@ -16,9 +16,10 @@ spec:
       operations: [listPlaylistTracks, getTrack, searchTracks, getArtist, listArtistAlbums, searchArtists, getAlbum, listAlbumTracks, searchAlbums, listUserPlaylists, searchPlaylists, getPlaylist]
       triggers: []
     typescript:
-      version: v0.2.0
+      version: v0.3.0
+      exactIntegerModels: [AlbumSummary, AlbumSummaryPage, AlbumTrackPage, ArtistSummaryPage, PlaylistSummaryPage, PlaylistTrack, PlaylistTrackPage, TrackSummary, TrackSummaryPage]
       package: '@superdurable/connector-spotify'
-      operations: [listPlaylistTracks]
+      operations: [listPlaylistTracks, getTrack, searchTracks, getArtist, listArtistAlbums, searchArtists, getAlbum, listAlbumTracks, searchAlbums, listUserPlaylists, searchPlaylists, getPlaylist]
       triggers: []
   codegen:
     go:

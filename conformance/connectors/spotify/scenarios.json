@@ -6934,6 +6934,103 @@
       },
       "name": "getAlbumSecondStatus",
       "operation": "getAlbum"
+    },
+    {
+      "callId": "af5741ad-c248-59e3-845f-f6624163685c",
+      "exchanges": [
+        {
+          "body": "{\"limit\":2,\"offset\":5,\"total\":9223372036854775807,\"next\":null,\"items\":[{\"added_at\":\"2026-09-01T12:30:00Z\",\"added_by\":{\"id\":\"playlist-owner\"},\"is_local\":false,\"item\":{\"id\":\"4iV5W9uYEdYUVa79Axb7Rh\",\"uri\":\"spotify:track:4iV5W9uYEdYUVa79Axb7Rh\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh\"},\"name\":\"A Song\",\"type\":\"track\",\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"},\"name\":\"An Artist\"}],\"album\":{\"id\":\"1ATL5GLyefJaxhQzSPVrLX\",\"uri\":\"spotify:album:1ATL5GLyefJaxhQzSPVrLX\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\"},\"name\":\"An Album\",\"release_date\":\"2026-08-14\",\"release_date_precision\":\"day\",\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\"}]},\"duration_ms\":9007199254740993,\"explicit\":true,\"is_playable\":true,\"is_local\":false,\"disc_number\":1,\"track_number\":2}},{\"item\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/playlists/3cEYpjA9oz9GiPac4AsH4n/items",
+          "query": {
+            "limit": [
+              "2"
+            ],
+            "market": [
+              "US"
+            ],
+            "offset": [
+              "5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "limit": 2,
+          "offset": 5,
+          "playlistId": "3cEYpjA9oz9GiPac4AsH4n",
+          "skippedItems": 1,
+          "total": 9223372036854775807,
+          "tracks": [
+            {
+              "addedAt": "2026-09-01T12:30:00Z",
+              "addedByUserId": "playlist-owner",
+              "album": {
+                "artists": [
+                  {
+                    "id": "0OdUWJ0sBjDrqHygGUXeCF",
+                    "name": "An Artist"
+                  }
+                ],
+                "id": "1ATL5GLyefJaxhQzSPVrLX",
+                "name": "An Album",
+                "releaseDate": "2026-08-14",
+                "releaseDatePrecision": "day",
+                "spotifyUrl": "https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX",
+                "uri": "spotify:album:1ATL5GLyefJaxhQzSPVrLX"
+              },
+              "artists": [
+                {
+                  "id": "0OdUWJ0sBjDrqHygGUXeCF",
+                  "name": "An Artist",
+                  "spotifyUrl": "https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF",
+                  "uri": "spotify:artist:0OdUWJ0sBjDrqHygGUXeCF"
+                }
+              ],
+              "discNumber": 1,
+              "durationMilliseconds": 9007199254740993,
+              "explicit": true,
+              "id": "4iV5W9uYEdYUVa79Axb7Rh",
+              "isLocal": false,
+              "isPlayable": true,
+              "name": "A Song",
+              "position": 5,
+              "spotifyUrl": "https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh",
+              "trackNumber": 2,
+              "uri": "spotify:track:4iV5W9uYEdYUVa79Axb7Rh"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "market": " us ",
+        "offset": 5,
+        "playlistId": "3cEYpjA9oz9GiPac4AsH4n"
+      },
+      "name": "playlistTrackPageExactCounts",
+      "operation": "listPlaylistTracks"
     }
   ],
   "schemaVersion": 1

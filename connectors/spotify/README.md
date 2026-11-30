@@ -139,4 +139,4 @@ GOWORK=off \
 
 ## TypeScript
 
-The [`@superdurable/connector-spotify`](typescript/README.md) package implements `listPlaylistTracks` as a Dex Query Step. Its checked-in [playlist tracks example](typescript/examples/playlist-tracks/README.md) uses the static `spotify-playlist-reader` connection and stores only bounded track metadata. The TypeScript port replays the Go connector's provider scenarios and uses manifest-driven OAuth renewal.
+The TypeScript package implements all twelve catalog and playlist Queries. One Worker serves the catalog lookup and playlist tracks examples through the static `spotify-playlist-reader` connection. Its conformance suite compares every Query with Go's requests, typed results, branches, and retries. [TypeScript package and examples](typescript/README.md)

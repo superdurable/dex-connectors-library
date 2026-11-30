@@ -11,8 +11,8 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString, StaticCredentialProvider } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { SpotifyClient } from '../../src/client.js';
-import { newConnection, type PlaylistTrackPage } from '../../src/index.js';
-import { ConnectionName, PlaylistTracksFlow } from '../../examples/playlist-tracks/flow/workflow.js';
+import { exactIntegerJSONCodec, parseExactIntegerJSON, newConnection, type PlaylistTrackPage } from '../../src/index.js';
+import { ConnectionName, PlaylistTracksFlow, playlistPage } from '../../examples/playlist-tracks/flow/workflow.js';
 
 const playlistId = '3cEYpjA9oz9GiPac4AsH4n';
 
@@ -25,8 +25,8 @@ it('lists a provider page through a real Dex Worker and fails an unwired rejecti
     if (request.headers.authorization !== 'Bearer one-use-token') { response.writeHead(401).end(); return; }
     if (request.url?.includes('offset=7')) { response.writeHead(403).end('{}'); return; }
     response.writeHead(200, { 'Content-Type': 'application/json' });
-    response.end(JSON.stringify({ limit: 2, offset: 5, total: 6, next: null, items: [
-      { item: { type: 'track', id: '4iV5W9uYEdYUVa79Axb7Rh', name: 'A Song', artists: [], album: { name: 'An Album', artists: [] }, duration_ms: 213000, disc_number: 1, track_number: 2 } },
+    response.end(JSON.stringify({ limit: 2, offset: 5, total: parseExactIntegerJSON("9223372036854775807"), next: null, items: [
+      { item: { type: 'track', id: '4iV5W9uYEdYUVa79Axb7Rh', name: 'A Song', artists: [], album: { name: 'An Album', artists: [] }, duration_ms: parseExactIntegerJSON("9007199254740993"), disc_number: 1, track_number: 2 } },
       { item: null },
     ] }));
   });
@@ -49,9 +49,12 @@ it('lists a provider page through a real Dex Worker and fails an unwired rejecti
     await client.startFlow(flow, successId, { playlistId, limit: 2, offset: 5 });
     const success = await client.waitForFlow(successId, 60_000);
     expect(success.status, success.errorMessage).toBe('completed');
-    const page = success.singleOutput<PlaylistTrackPage>();
+    const page = success.singleOutput(exactIntegerJSONCodec<PlaylistTrackPage>());
     expect(page.tracks?.[0]?.name).toBe('A Song');
     expect(page.skippedItems).toBe(1);
+    expect(JSON.stringify(page.total)).toBe('9223372036854775807');
+    expect(JSON.stringify(page.tracks?.[0]?.durationMilliseconds)).toBe('9007199254740993');
+    expect(await client.getAttributes(successId, playlistPage)).toEqual([page]);
     const rejectedId = `spotify-denied-${randomUUID()}`;
     await client.startFlow(flow, rejectedId, { playlistId, limit: 2, offset: 7 });
     const rejected = await client.waitForFlow(rejectedId, 60_000);

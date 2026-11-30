@@ -1,7 +1,7 @@
 {
   "name": "@superdurable/connector-spotify",
-  "version": "0.2.0",
-  "description": "Spotify playlist track queries for Dex Flows",
+  "version": "0.3.0",
+  "description": "Spotify catalog and playlist queries for Dex Flows",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/superdurable/dex-connectors-library.git",
@@ -47,7 +47,8 @@
   "dependencies": {
     "@superdurable/connectors-sdk": "0.7.0",
     "@superdurable/dex": ">=1.28.0",
-    "zod": "^4.1.0"
+    "zod": "^4.1.0",
+    "jsonc-parser": "^3.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
