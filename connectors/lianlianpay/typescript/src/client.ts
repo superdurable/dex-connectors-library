@@ -45,7 +45,9 @@ export class LianlianpayClient {
     let key: KeyObject;
     try { key = createPrivateKey(privateKeyPEM); if (key.asymmetricKeyType !== 'rsa') throw new TypeError('RSA required'); }
     catch { return { error: 'credential', retryAfterMs: 0 }; }
-    const body = new TextEncoder().encode(JSON.stringify({ mch_id: merchantId, txn_seqno: merchantOrderId }));
+    const json = JSON.stringify({ mch_id: merchantId, txn_seqno: merchantOrderId });
+    const body = new TextEncoder().encode(json.replace(/[<>&]/g, char =>
+      '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0')));
     let signature: string;
     try { signature = this.sign(body, key); } catch { return { error: 'credential', retryAfterMs: 0 }; }
     const formatter = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });

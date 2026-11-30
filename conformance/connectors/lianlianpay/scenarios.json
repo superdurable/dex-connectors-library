@@ -503,6 +503,336 @@
       },
       "name": "queryPaymentStatus-wrongOrder",
       "operation": "queryPaymentStatus"
+    },
+    {
+      "callId": "e0c3671d-f1cc-5986-a511-a7c781665a8a",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":\"0000\",\"txn_seqno\":\"ORD\u003c\u0026\u003e123\",\"txn_status\":\"SUCCESS\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/query/mch/v1/accp/txn/order-query",
+          "requestBody": {
+            "mch_id": "2020042200284052",
+            "txn_seqno": "ORD\u003c\u0026\u003e123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ],
+            "Mch_id": [
+              "2020042200284052"
+            ],
+            "Signature-Data": [
+              "m7f7/BIEwwffjgoQ5gYcRbd4pOyeLpAs/H/acWbUuh+JDC3JjR57cEH6w9/HVL+xANTZOrYKYDjUOyZnZ8X9tPfELtDScbaJDK8UPi+zfQNQrDG6dDu43omWZBihY1ynFQ5uyuQHDB95u6+drRMz2LBPjkJr+xsrsGdgjeY3rpE="
+            ],
+            "Signature-Type": [
+              "RSA"
+            ],
+            "Timestamp": [
+              "20260101080000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "merchantOrderId": "ORD\u003c\u0026\u003e123",
+          "status": "SUCCESS"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "merchantOrderId": "ORD\u003c\u0026\u003e123"
+      },
+      "name": "queryPaymentStatus-escaped-order",
+      "operation": "queryPaymentStatus"
+    },
+    {
+      "callId": "b300f8c5-7309-51c7-b3ea-bdb0f2bbbe23",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":\"0000\",\"txn_seqno\":\"ORDER123\",\"txn_status\":\"PROCESSING\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/query/mch/v1/accp/txn/order-query",
+          "requestBody": {
+            "mch_id": "2020042200284052",
+            "txn_seqno": "ORDER123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ],
+            "Mch_id": [
+              "2020042200284052"
+            ],
+            "Signature-Data": [
+              "q+e8cyYNs1Yim+OoRu6d+bq+PJE5LKxbOFvDvjVZqI3y8tOCykmR46crZVBZcaQwhhNgwcH5RSgPd3HgMKOdcO2hbTn6N21hEBelhNFoXu6G1l7pdC2H0CqN0z2uNxnH2A0kgaL41VxIB0EPLko4vVZqe4TvF0xEJjCKhoRpJIY="
+            ],
+            "Signature-Type": [
+              "RSA"
+            ],
+            "Timestamp": [
+              "20260101080000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "merchantOrderId": "ORDER123",
+          "status": "PROCESSING"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryPaymentStatus-processing",
+      "operation": "queryPaymentStatus"
+    },
+    {
+      "callId": "8227fe63-3817-509e-beb1-3ff4fd412087",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":\"0000\",\"txn_seqno\":\"ORDER123\",\"txn_status\":\"CANCEL\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/query/mch/v1/accp/txn/order-query",
+          "requestBody": {
+            "mch_id": "2020042200284052",
+            "txn_seqno": "ORDER123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ],
+            "Mch_id": [
+              "2020042200284052"
+            ],
+            "Signature-Data": [
+              "q+e8cyYNs1Yim+OoRu6d+bq+PJE5LKxbOFvDvjVZqI3y8tOCykmR46crZVBZcaQwhhNgwcH5RSgPd3HgMKOdcO2hbTn6N21hEBelhNFoXu6G1l7pdC2H0CqN0z2uNxnH2A0kgaL41VxIB0EPLko4vVZqe4TvF0xEJjCKhoRpJIY="
+            ],
+            "Signature-Type": [
+              "RSA"
+            ],
+            "Timestamp": [
+              "20260101080000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "merchantOrderId": "ORDER123",
+          "status": "CANCEL"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryPaymentStatus-canceled",
+      "operation": "queryPaymentStatus"
+    },
+    {
+      "callId": "57b827db-1d07-5f4b-8978-638f13994e80",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":\"0000\",\"txn_seqno\":\"ORDER123\",\"txn_status\":\"CLOSED\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/query/mch/v1/accp/txn/order-query",
+          "requestBody": {
+            "mch_id": "2020042200284052",
+            "txn_seqno": "ORDER123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ],
+            "Mch_id": [
+              "2020042200284052"
+            ],
+            "Signature-Data": [
+              "q+e8cyYNs1Yim+OoRu6d+bq+PJE5LKxbOFvDvjVZqI3y8tOCykmR46crZVBZcaQwhhNgwcH5RSgPd3HgMKOdcO2hbTn6N21hEBelhNFoXu6G1l7pdC2H0CqN0z2uNxnH2A0kgaL41VxIB0EPLko4vVZqe4TvF0xEJjCKhoRpJIY="
+            ],
+            "Signature-Type": [
+              "RSA"
+            ],
+            "Timestamp": [
+              "20260101080000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "merchantOrderId": "ORDER123",
+          "status": "CLOSED"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryPaymentStatus-closed",
+      "operation": "queryPaymentStatus"
+    },
+    {
+      "callId": "871fbfa9-8225-5c66-8274-c3614d8c7e85",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":\"0000\",\"txn_seqno\":\"ORDER123\",\"txn_status\":\"FAILURE\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/query/mch/v1/accp/txn/order-query",
+          "requestBody": {
+            "mch_id": "2020042200284052",
+            "txn_seqno": "ORDER123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ],
+            "Mch_id": [
+              "2020042200284052"
+            ],
+            "Signature-Data": [
+              "q+e8cyYNs1Yim+OoRu6d+bq+PJE5LKxbOFvDvjVZqI3y8tOCykmR46crZVBZcaQwhhNgwcH5RSgPd3HgMKOdcO2hbTn6N21hEBelhNFoXu6G1l7pdC2H0CqN0z2uNxnH2A0kgaL41VxIB0EPLko4vVZqe4TvF0xEJjCKhoRpJIY="
+            ],
+            "Signature-Type": [
+              "RSA"
+            ],
+            "Timestamp": [
+              "20260101080000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "merchantOrderId": "ORDER123",
+          "status": "FAILURE"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryPaymentStatus-failed-order",
+      "operation": "queryPaymentStatus"
+    },
+    {
+      "callId": "a1d8694a-cf59-5842-b8e5-d96da94e9885",
+      "exchanges": [
+        {
+          "body": "{\"ret_code\":\"0000\",\"txn_seqno\":\"ORDER123\",\"txn_status\":\"PENDING\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/query/mch/v1/accp/txn/order-query",
+          "requestBody": {
+            "mch_id": "2020042200284052",
+            "txn_seqno": "ORDER123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ],
+            "Mch_id": [
+              "2020042200284052"
+            ],
+            "Signature-Data": [
+              "q+e8cyYNs1Yim+OoRu6d+bq+PJE5LKxbOFvDvjVZqI3y8tOCykmR46crZVBZcaQwhhNgwcH5RSgPd3HgMKOdcO2hbTn6N21hEBelhNFoXu6G1l7pdC2H0CqN0z2uNxnH2A0kgaL41VxIB0EPLko4vVZqe4TvF0xEJjCKhoRpJIY="
+            ],
+            "Signature-Type": [
+              "RSA"
+            ],
+            "Timestamp": [
+              "20260101080000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "merchantOrderId": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryPaymentStatus-unrecognized-status",
+      "operation": "queryPaymentStatus"
     }
   ],
   "schemaVersion": 1
