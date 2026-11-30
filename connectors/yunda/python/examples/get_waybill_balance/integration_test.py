@@ -43,7 +43,7 @@ async def test_get_waybill_balance_retries_503(tmp_path: Path) -> None:
     credentials = Credentials(
         SecretString("999999"),
         SecretString("REDACTED_APP_SECRET"),
-        SecretString("REDACTED_PARTNER_ID"),
+        SecretString("合伙人<&>🚚 A"),
         SecretString("REDACTED_BAIMA_SECRET"),
     )
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
@@ -67,8 +67,11 @@ async def test_get_waybill_balance_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetWaybillBalanceOutput)
-                assert output != GetWaybillBalanceOutput()
+                assert output == GetWaybillBalanceOutput(free_count=1, paid_count=2)
                 assert len(requests) == 2
+                assert all(
+                    request.headers["sign"] == "8c7a7759cef5f8d87d83919cab10eb5a" for request in requests
+                )
         finally:
             await worker.stop()
             await worker_task

@@ -31,10 +31,19 @@ from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_WAYBILL_BALANCE_DEFINITION
 from .models import GetWaybillBalanceInput, GetWaybillBalanceOutput
 
+_SIGNATURE_ESCAPES = str.maketrans(
+    {"<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029"}
+)
+
 
 def _opaque(value: str, limit: int = 1024) -> bool:
     return (
-        isinstance(value, str) and 0 < len(value) <= limit and all(0x20 < ord(char) < 0x7F for char in value)
+        isinstance(value, str)
+        and 0 < len(value.encode("utf-8", errors="surrogatepass")) <= limit
+        and value == value.strip()
+        and all(
+            ord(char) >= 0x20 and ord(char) != 0x7F and not 0xD800 <= ord(char) <= 0xDFFF for char in value
+        )
     )
 
 
@@ -104,10 +113,15 @@ class GetWaybillBalanceOperation:
         if any(not _opaque(value) for value in values):
             return self._branch("defect", FailureKind.AUTHENTICATION)
         app_key, app_secret, partner_id, baima_secret = values
-        body = json.dumps(
-            {"appid": app_key, "partner_id": partner_id, "secret": baima_secret, "type": "common"},
-            separators=(",", ":"),
-        ).encode()
+        body = (
+            json.dumps(
+                {"appid": app_key, "partner_id": partner_id, "secret": baima_secret, "type": "common"},
+                separators=(",", ":"),
+                ensure_ascii=False,
+            )
+            .translate(_SIGNATURE_ESCAPES)
+            .encode()
+        )
         signature = md5(body + b"_" + app_secret.encode(), usedforsecurity=False).hexdigest()
         request_time = str(int(self.client.clock().timestamp() * 1000))
         return self.client.http_client.build_request(
@@ -115,16 +129,16 @@ class GetWaybillBalanceOperation:
             "https://openapi.yundaex.com/openapi-api/v1/accountOrder/searchCount",
             content=body,
             headers={
-                "Accept": "application/json",
-                "Content-Type": "application/json",
-                "app-key": app_key,
-                "sign": signature,
-                "req-time": request_time,
+                b"Accept": b"application/json",
+                b"Content-Type": b"application/json",
+                b"app-key": app_key.encode(),
+                b"sign": signature.encode("ascii"),
+                b"req-time": request_time.encode("ascii"),
             },
         )
 
     def _decode(
-        self, wire: object, input: GetWaybillBalanceInput
+        self, wire: object, retry_delay: float
     ) -> GetWaybillBalanceOutput | QueryAttempt[GetWaybillBalanceOutput] | None:
         if (
             not isinstance(wire, dict)
@@ -133,7 +147,7 @@ class GetWaybillBalanceOperation:
         ):
             return None
         if wire["code"] == "7777":
-            return self._retry(FailureKind.AVAILABILITY)
+            return self._retry(FailureKind.AVAILABILITY, retry_delay)
         if wire["code"] != "0000" or not wire["result"]:
             return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
         data = wire.get("data")
@@ -143,6 +157,9 @@ class GetWaybillBalanceOperation:
         for field in ("free_num", "remain_num"):
             value = data.get(field)
             if not isinstance(value, str) or not value or len(value) > 19:
+                return None
+            digits = value[1:] if value.startswith(("+", "-")) else value
+            if not digits.isascii() or not digits.isdigit():
                 return None
             try:
                 count = int(value, 10)
@@ -178,14 +195,7 @@ class GetWaybillBalanceOperation:
             if status == 408 or status >= 500:
                 return self._retry(FailureKind.AVAILABILITY, delay)
             if status != 200:
-                kind = (
-                    FailureKind.AUTHENTICATION
-                    if status == 401
-                    else FailureKind.AUTHORIZATION
-                    if status == 403
-                    else FailureKind.PROVIDER_REJECTION
-                )
-                return self._branch("providerRejected", kind)
+                return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
             try:
                 body = await read_bounded_body(response, self.client.config.max_response_bytes)
             except BodyTooLargeError:
@@ -198,7 +208,7 @@ class GetWaybillBalanceOperation:
             wire = json.loads(body)
         except (ValueError, UnicodeDecodeError):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        result = self._decode(wire, input)
+        result = self._decode(wire, delay)
         if isinstance(result, QueryAttempt):
             return result
         if result is None:

@@ -409,6 +409,259 @@
       "input": {},
       "name": "getWaybillBalance-defect",
       "operation": "getWaybillBalance"
+    },
+    {
+      "callId": "74f761ec-01f6-5c93-89fd-2ee37110deb3",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"0000\",\"result\":true,\"message\":\"ok\",\"data\":{\"status\":\"1\",\"msg\":\"ok\",\"free_num\":\"1\",\"remain_num\":\"2\",\"total_num\":\"0\",\"used_num\":\"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi-api/v1/accountOrder/searchCount",
+          "requestBody": {
+            "appid": "999999",
+            "partner_id": "合伙人\u003c\u0026\u003e🚚 A",
+            "secret": "REDACTED_BAIMA_SECRET",
+            "type": "common"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "App-Key": [
+              "999999"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Req-Time": [
+              "1731510000000"
+            ],
+            "Sign": [
+              "8c7a7759cef5f8d87d83919cab10eb5a"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "freeCount": 1,
+          "paidCount": 2
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getWaybillBalance-escaped-partner",
+      "operation": "getWaybillBalance"
+    },
+    {
+      "callId": "03faa6ac-2244-520f-9e4a-598a30f7ed8c",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"0000\",\"result\":true,\"data\":{\"status\":\"1\",\"free_num\":\"+1\",\"remain_num\":\"-0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi-api/v1/accountOrder/searchCount",
+          "requestBody": {
+            "appid": "999999",
+            "partner_id": "REDACTED_PARTNER_ID",
+            "secret": "REDACTED_BAIMA_SECRET",
+            "type": "common"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "App-Key": [
+              "999999"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Req-Time": [
+              "1731510000000"
+            ],
+            "Sign": [
+              "01ead066b6dcd70a6e618cb35e2a2460"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "freeCount": 1,
+          "paidCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getWaybillBalance-signed-counts",
+      "operation": "getWaybillBalance"
+    },
+    {
+      "callId": "136a21e2-5a9b-5dc3-9bfa-6dfe7ceb9857",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"0000\",\"result\":true,\"data\":{\"status\":\"1\",\"free_num\":\"1_0\",\"remain_num\":\"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi-api/v1/accountOrder/searchCount",
+          "requestBody": {
+            "appid": "999999",
+            "partner_id": "REDACTED_PARTNER_ID",
+            "secret": "REDACTED_BAIMA_SECRET",
+            "type": "common"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "App-Key": [
+              "999999"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Req-Time": [
+              "1731510000000"
+            ],
+            "Sign": [
+              "01ead066b6dcd70a6e618cb35e2a2460"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "freeCount": 0,
+          "paidCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getWaybillBalance-malformed-count",
+      "operation": "getWaybillBalance"
+    },
+    {
+      "callId": "5b78bc83-8df7-5187-a82d-d84f25ff60ae",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi-api/v1/accountOrder/searchCount",
+          "requestBody": {
+            "appid": "999999",
+            "partner_id": "REDACTED_PARTNER_ID",
+            "secret": "REDACTED_BAIMA_SECRET",
+            "type": "common"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "App-Key": [
+              "999999"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Req-Time": [
+              "1731510000000"
+            ],
+            "Sign": [
+              "01ead066b6dcd70a6e618cb35e2a2460"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "freeCount": 0,
+          "paidCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getWaybillBalance-unauthorized",
+      "operation": "getWaybillBalance"
+    },
+    {
+      "callId": "41ec32e6-0a4c-5225-aada-916ebe47c2b6",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"7777\",\"result\":false}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi-api/v1/accountOrder/searchCount",
+          "requestBody": {
+            "appid": "999999",
+            "partner_id": "REDACTED_PARTNER_ID",
+            "secret": "REDACTED_BAIMA_SECRET",
+            "type": "common"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "App-Key": [
+              "999999"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Req-Time": [
+              "1731510000000"
+            ],
+            "Sign": [
+              "01ead066b6dcd70a6e618cb35e2a2460"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getWaybillBalance-internal-delay",
+      "operation": "getWaybillBalance"
     }
   ],
   "schemaVersion": 1

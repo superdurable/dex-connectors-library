@@ -26,7 +26,9 @@ def create_client(http_client: httpx.AsyncClient, recorder: conformance.Exchange
     credentials = connector.Credentials(
         sdk.SecretString("" if scenario_name.endswith("-defect") else "999999"),
         sdk.SecretString("REDACTED_APP_SECRET"),
-        sdk.SecretString("REDACTED_PARTNER_ID"),
+        sdk.SecretString(
+            "合伙人<&>🚚 A" if scenario_name == "getWaybillBalance-escaped-partner" else "REDACTED_PARTNER_ID"
+        ),
         sdk.SecretString("REDACTED_BAIMA_SECRET"),
     )
     return connector.Client(
