@@ -140,3 +140,7 @@ GOWORK=off \
 ## TypeScript
 
 The TypeScript package implements all twelve catalog and playlist Queries. One Worker serves the catalog lookup and playlist tracks examples through the static `spotify-playlist-reader` connection. Its conformance suite compares every Query with Go's requests, typed results, branches, and retries. [TypeScript package and examples](typescript/README.md)
+
+## Java
+
+The Java package exposes all twelve catalog and playlist Queries. Each Query has a runnable Flow using the same `spotify-playlist-reader` connection. [Java package and Worker examples](java/README.md)

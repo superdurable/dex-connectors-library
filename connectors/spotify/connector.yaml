@@ -10,6 +10,7 @@ metadata:
 spec:
   provider: spotify
   languages:
+    java: {version: v0.1.0, operations: [getTrack, searchTracks, getArtist, listArtistAlbums, searchArtists, getAlbum, listAlbumTracks, searchAlbums, listUserPlaylists, searchPlaylists, getPlaylist, listPlaylistTracks], triggers: []}
     python:
       version: v0.3.0
       package: dex-connector-spotify

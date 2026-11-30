@@ -1,0 +1,662 @@
+{
+  "getAlbum": {
+    "branches": [
+      {
+        "description": "The album was loaded.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "Spotify denied access to this album.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not find this album.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the album query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized album metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The album ID or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "getAlbum"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getArtist": {
+    "branches": [
+      {
+        "description": "The artist was loaded.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "Spotify denied access to this artist.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not find this artist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the artist query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized artist metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The artist ID or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "getArtist"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getPlaylist": {
+    "branches": [
+      {
+        "description": "The playlist metadata was loaded.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The user cannot access this playlist.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not find this playlist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized playlist metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The playlist ID or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "getPlaylist"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getTrack": {
+    "branches": [
+      {
+        "description": "The track was loaded.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "Spotify denied access to this track.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not find this track.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the track query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized track metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The track ID, market, or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "getTrack"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listAlbumTracks": {
+    "branches": [
+      {
+        "description": "The album track page was loaded.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "Spotify denied access to these album tracks.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not find this album.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the album track query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized album tracks.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The album ID, market, page settings, or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "listAlbumTracks"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listArtistAlbums": {
+    "branches": [
+      {
+        "description": "The artist album page was loaded.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "Spotify denied access to this artist's albums.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not find this artist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the artist album query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized artist albums.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The artist ID, market, page settings, or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "listArtistAlbums"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listPlaylistTracks": {
+    "branches": [
+      {
+        "description": "One bounded page of playlist tracks was loaded.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The authenticated user cannot access the playlist items.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "The requested Spotify playlist was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the playlist query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned an invalid or oversized playlist response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "listPlaylistTracks"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listUserPlaylists": {
+    "branches": [
+      {
+        "description": "The playlist page was loaded.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The user cannot read this playlist collection.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not find this playlist collection.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized playlist metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The page settings or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "listUserPlaylists"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchAlbums": {
+    "branches": [
+      {
+        "description": "The album search page was loaded.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "Spotify denied the album search.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not resolve the album search.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the album search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized album results.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The query, market, page settings, or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "searchAlbums"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchArtists": {
+    "branches": [
+      {
+        "description": "The artist search page was loaded.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "Spotify denied the artist search.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not resolve the artist search.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the artist search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized artist results.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The query, market, page settings, or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "searchArtists"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchPlaylists": {
+    "branches": [
+      {
+        "description": "The search result page was loaded.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "Spotify denied this search.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not resolve this search.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized search results.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The query, page settings, or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "searchPlaylists"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchTracks": {
+    "branches": [
+      {
+        "description": "The track search page was loaded.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The Spotify OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "Spotify denied the track search.",
+        "id": "accessDenied",
+        "optional": true
+      },
+      {
+        "description": "Spotify could not resolve the track search.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Spotify conclusively rejected the track search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Spotify returned invalid or oversized track results.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The query, market, page settings, or local connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "spotify",
+      "operationId": "searchTracks"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

@@ -1,0 +1,889 @@
+{
+  "connectorId": "spotify",
+  "releaseTag": "connectors/spotify/go/v0.25.0",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-spotify",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newGetTrackStep",
+      "kind": "query",
+      "operationId": "getTrack",
+      "inputType": "GetTrackInput",
+      "description": "Read one Spotify track's title, artists, album, duration, and attribution link.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTrackInput identifies one Spotify track and an optional market.",
+        "properties": {
+          "market": {
+            "description": "Market is an optional two-letter ISO country code.",
+            "type": "string"
+          },
+          "trackId": {
+            "description": "TrackID is the 22-character ID from a Spotify track URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchTracksStep",
+      "kind": "query",
+      "operationId": "searchTracks",
+      "inputType": "SearchTracksInput",
+      "description": "Search Spotify's track catalog and return one bounded result page.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchTracksInput selects one Spotify track catalog search page.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 through 10 in current Spotify development mode; zero uses 10.",
+            "type": "integer"
+          },
+          "market": {
+            "description": "Market is an optional two-letter ISO country code.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Offset is the zero-based page start.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is nonempty search text, with no secrets.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetArtistStep",
+      "kind": "query",
+      "operationId": "getArtist",
+      "inputType": "GetArtistInput",
+      "description": "Read one Spotify artist's name, genres, and attribution link.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetArtistInput identifies one Spotify artist.",
+        "properties": {
+          "artistId": {
+            "description": "ArtistID is the 22-character ID from a Spotify artist URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artistId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListArtistAlbumsStep",
+      "kind": "query",
+      "operationId": "listArtistAlbums",
+      "inputType": "ListArtistAlbumsInput",
+      "description": "List one bounded page of albums associated with a Spotify artist.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListArtistAlbumsInput selects one page of albums associated with an artist.",
+        "properties": {
+          "artistId": {
+            "description": "ArtistID is the 22-character Spotify artist identifier.",
+            "type": "string"
+          },
+          "includeGroups": {
+            "description": "IncludeGroups optionally filters album, single, appears_on, and compilation groups.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "description": "Limit is 1 through 50; zero uses 20 albums.",
+            "type": "integer"
+          },
+          "market": {
+            "description": "Market is an optional two-letter ISO country code.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Offset is the zero-based page start.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "artistId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchArtistsStep",
+      "kind": "query",
+      "operationId": "searchArtists",
+      "inputType": "SearchArtistsInput",
+      "description": "Search Spotify's artist catalog and return one bounded result page.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchArtistsInput selects one Spotify artist catalog search page.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 through 10 in current Spotify development mode; zero uses 10.",
+            "type": "integer"
+          },
+          "market": {
+            "description": "Market is an optional two-letter ISO country code.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Offset is the zero-based page start.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is nonempty search text, with no secrets.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetAlbumStep",
+      "kind": "query",
+      "operationId": "getAlbum",
+      "inputType": "GetAlbumInput",
+      "description": "Read one Spotify album's title, artists, release date, track count, and attribution link.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAlbumInput identifies one Spotify album and an optional market.",
+        "properties": {
+          "albumId": {
+            "description": "AlbumID is the 22-character ID from a Spotify album URL.",
+            "type": "string"
+          },
+          "market": {
+            "description": "Market is an optional two-letter ISO country code; blank uses the authorized user's country.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "albumId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAlbumTracksStep",
+      "kind": "query",
+      "operationId": "listAlbumTracks",
+      "inputType": "ListAlbumTracksInput",
+      "description": "List one bounded page of tracks on a Spotify album.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAlbumTracksInput selects a bounded page of one album's tracks.",
+        "properties": {
+          "albumId": {
+            "description": "AlbumID is the 22-character Spotify album identifier.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 50; zero uses 20 tracks.",
+            "type": "integer"
+          },
+          "market": {
+            "description": "Market is an optional two-letter ISO country code.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Offset is the zero-based start of the page.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "albumId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchAlbumsStep",
+      "kind": "query",
+      "operationId": "searchAlbums",
+      "inputType": "SearchAlbumsInput",
+      "description": "Search Spotify's album catalog and return one bounded result page.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchAlbumsInput selects one Spotify album catalog search page.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 through 10 in current Spotify development mode; zero uses 10.",
+            "type": "integer"
+          },
+          "market": {
+            "description": "Market is an optional two-letter ISO country code.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Offset is the zero-based page start.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is nonempty search text, with no secrets.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListUserPlaylistsStep",
+      "kind": "query",
+      "operationId": "listUserPlaylists",
+      "inputType": "ListUserPlaylistsInput",
+      "description": "List one bounded page of playlists owned or followed by the authenticated Spotify user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListUserPlaylistsInput selects one page from the authenticated user's playlists.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 through 50; zero uses 20 playlists per page.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based starting playlist position.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchPlaylistsStep",
+      "kind": "query",
+      "operationId": "searchPlaylists",
+      "inputType": "SearchPlaylistsInput",
+      "description": "Search Spotify's playlist catalog by a nonempty text query and return one bounded result page.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchPlaylistsInput selects one Spotify playlist catalog search page.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 through 10 in current Spotify development mode; zero uses 10.",
+            "type": "integer"
+          },
+          "market": {
+            "description": "Market is an optional two-letter ISO country code; blank uses the authorized user's country.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Offset is the zero-based starting playlist position.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is nonempty search text; do not place secrets in it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPlaylistStep",
+      "kind": "query",
+      "operationId": "getPlaylist",
+      "inputType": "GetPlaylistInput",
+      "description": "Read a playlist's identity, owner, name, description, visibility, and snapshot.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPlaylistInput identifies a playlist visible to the authorized user.",
+        "properties": {
+          "playlistId": {
+            "description": "PlaylistID is the 22-character Spotify playlist identifier from a Spotify playlist URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "playlistId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPlaylistTracksStep",
+      "kind": "query",
+      "operationId": "listPlaylistTracks",
+      "inputType": "ListPlaylistTracksInput",
+      "description": "List one page of tracks from a Spotify playlist the user owns or can access. Supply the 22-character playlist ID; optionally a page size from 1 through 50, a two-letter market code, and the offset from the previous page's nextOffset.",
+      "agent": {
+        "exposed": true,
+        "branches": {
+          "accessDenied": "rejected",
+          "authorizationRevoked": "rejected",
+          "defect": "rejected",
+          "notFound": "rejected",
+          "providerRejected": "rejected"
+        }
+      },
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "accessDenied",
+          "field": "accessDenied",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPlaylistTracksInput selects one bounded page of Spotify playlist tracks.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 through 50. Zero selects Spotify's default page size of 20.",
+            "type": "integer"
+          },
+          "market": {
+            "description": "Market is an optional ISO 3166-1 alpha-2 country code. Spotify prefers the authorized user's country.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Offset is the zero-based playlist item offset.",
+            "type": "integer"
+          },
+          "playlistId": {
+            "description": "PlaylistID is the 22-character Spotify playlist identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "playlistId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

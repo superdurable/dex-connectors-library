@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.spotify;
+
+import com.fasterxml.jackson.annotation.*;
+
+import java.util.*;
+
+/** TrackSummaryPage is one bounded page of track summaries. */
+public final class TrackSummaryPage {
+    /** Tracks are the matching tracks in provider order. */
+    public final List<TrackSummary> tracks;
+
+    /** Limit is the page size returned by Spotify. */
+    public final long limit;
+
+    /** Offset is the zero-based page start. */
+    public final long offset;
+
+    /** Total is Spotify's matching track count. */
+    public final long total;
+
+    /** NextOffset is the next page start, omitted at the end. */
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+    public final long nextOffset;
+
+    /** Construct the typed Spotify TrackSummaryPage value. */
+    @JsonCreator
+    public TrackSummaryPage(
+            @JsonProperty("tracks") List<TrackSummary> tracks,
+            @JsonProperty("limit") long limit,
+            @JsonProperty("offset") long offset,
+            @JsonProperty("total") long total,
+            @JsonProperty("nextOffset") long nextOffset) {
+        this.tracks =
+                tracks == null
+                        ? Collections.emptyList()
+                        : Collections.unmodifiableList(new ArrayList<>(tracks));
+        this.limit = limit;
+        this.offset = offset;
+        this.total = total;
+        this.nextOffset = nextOffset;
+    }
+}
