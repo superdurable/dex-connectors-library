@@ -1,0 +1,75 @@
+{
+  "connectorId": "airtable",
+  "releaseTag": "connectors/airtable/go/v0.25.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-airtable",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_get_record_step",
+      "kind": "query",
+      "operationId": "getRecord",
+      "inputType": "GetRecordInput",
+      "description": "Read one record by record ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetRecordInput identifies one record.",
+        "properties": {
+          "baseId": {
+            "description": "BaseID is the base ID, such as appXXXXXXXXXXXXXX.",
+            "type": "string"
+          },
+          "recordId": {
+            "description": "RecordID is the record ID, such as recXXXXXXXXXXXXXX.",
+            "type": "string"
+          },
+          "tableIdOrName": {
+            "description": "TableIDOrName is the table ID, such as tblXXXXXXXXXXXXXX, or the table name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseId",
+          "recordId",
+          "tableIdOrName"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

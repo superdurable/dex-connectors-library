@@ -1,0 +1,47 @@
+{
+  "getRecord": {
+    "branches": [
+      {
+        "description": "The record exists and was returned.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No record in the base has the record ID.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Airtable conclusively rejected the read, such as an unknown base or table, a missing scope, or a rejected token.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Airtable returned an invalid or oversized record response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "airtable",
+      "operationId": "getRecord"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

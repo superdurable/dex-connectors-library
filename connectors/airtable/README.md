@@ -14,6 +14,8 @@ Its [runnable list example](typescript/examples/list-records/) uses a static
 test cover the package. Live Airtable authorization, picker behavior, and
 provider requests remain unverified.
 
+The [Java](java/) and [Rust](rust/) packages implement the `getRecord` Query with a runnable record lookup Flow.
+
 Moved from `github.com/superdurable/dex-connectors-library/connectors/airtable`.
 
 > **Verification status: Dex-integrated, not live.** Ran on a real Dex stack against a local stand-in for Airtable; no live Airtable base was used. See
