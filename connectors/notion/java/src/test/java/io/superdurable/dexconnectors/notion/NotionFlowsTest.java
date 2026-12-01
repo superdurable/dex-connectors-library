@@ -51,7 +51,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("dex-dev")
-final class NotionReadFlowsTest {
+final class NotionFlowsTest {
     @Test
     void retriesSearchAfterProvider503(@TempDir Path cacheDirectory) throws Exception {
         run(cacheDirectory, "searched", provider -> new SearchFlow(provider.search()), SearchFlow.Request.class, SearchOutput.class);
@@ -69,6 +69,12 @@ final class NotionReadFlowsTest {
                 QueryDatabaseFlow.Request.class, QueryDatabaseOutput.class);
     }
 
+    @Test
+    void resendsTheSameAbsolutePatchAfter503(@TempDir Path cacheDirectory) throws Exception {
+        run(cacheDirectory, "updated", provider -> new UpdatePagePropertiesFlow(provider.updatePageProperties()),
+                UpdatePagePropertiesFlow.Request.class, UpdatePagePropertiesOutput.class);
+    }
+
     private static <I, O> void run(Path cacheDirectory, String scenarioName, Function<NotionClient, Flow<I>> makeFlow,
             Class<I> inputType, Class<O> outputType) throws Exception {
         String fixture = System.getenv().getOrDefault("CONNECTOR_CONFORMANCE_FIXTURE", ConnectorConformanceTest.FIXTURE);
@@ -83,7 +89,7 @@ final class NotionReadFlowsTest {
         server.start();
         try {
             String endpoint = "http://127.0.0.1:" + server.getAddress().getPort();
-            NotionClient provider = NotionClient.fromProject(project(endpoint), NotionExampleReads.CONNECTION_NAME);
+            NotionClient provider = NotionClient.fromProject(project(endpoint), NotionExampleOperations.CONNECTION_NAME);
             Flow<I> flow = makeFlow.apply(provider);
             Registry registry = new Registry(Collections.singletonList(flow));
             String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
@@ -95,7 +101,13 @@ final class NotionReadFlowsTest {
                 new Thread(workerTask, "notion-search-worker").start();
                 worker.waitPullRegistered(Duration.ofSeconds(20));
                 String id = flow.getFlowType() + "-" + UUID.randomUUID();
-                client.startFlow(flow, id, NotionClient.JSON.treeToValue(scenario.required("input"), inputType));
+                JsonNode input = scenario.required("input");
+                if (inputType == UpdatePagePropertiesFlow.Request.class) {
+                    Map.Entry<String, JsonNode> title = input.required("properties").fields().next();
+                    input = NotionClient.JSON.createObjectNode().put("pageId", input.required("pageId").asText())
+                            .put("titleProperty", title.getKey()).put("title", title.getValue().required("text").asText());
+                }
+                client.startFlow(flow, id, NotionClient.JSON.treeToValue(input, inputType));
                 FlowResult result = client.waitForFlow(id, Duration.ofSeconds(15));
                 assertNull(requestFailure.get(), () -> String.valueOf(requestFailure.get()));
                 assertEquals(FlowStatus.COMPLETED, result.getStatus(), result.getErrorMessage());
@@ -119,6 +131,7 @@ final class NotionReadFlowsTest {
             assertEquals(recorded.required("method").asText(), exchange.getRequestMethod());
             assertEquals("/v1" + recorded.required("path").asText(), exchange.getRequestURI().getPath());
             assertEquals("2026-03-11", exchange.getRequestHeaders().getFirst("Notion-Version"));
+            assertNull(exchange.getRequestHeaders().getFirst("Idempotency-Key"));
             assertEquals("Bearer ntn_test_token_value", exchange.getRequestHeaders().getFirst("Authorization"));
             if (recorded.has("requestBody"))
                 assertEquals(recorded.get("requestBody"), NotionClient.JSON.readTree(exchange.getRequestBody()));
@@ -149,11 +162,11 @@ final class NotionReadFlowsTest {
         InMemoryObjectStore objects = new InMemoryObjectStore();
         Scope scope = new Scope("notion-example", "preview");
         ConnectionStore connections = new ConnectionStore(objects, scope);
-        connections.replaceCredential(new ConnectionKey("notion", NotionExampleReads.CONNECTION_NAME), 0,
+        connections.replaceCredential(new ConnectionKey("notion", NotionExampleOperations.CONNECTION_NAME), 0,
                 new CredentialMaterial(NotionClient.JSON.createObjectNode().put("api_token", "ntn_test_token_value"),
                         null, "apiKey"));
         ConfigurationStore configs = new ConfigurationStore(objects, scope);
-        ConnectionConfiguration entry = new ConnectionConfiguration("notion", NotionExampleReads.CONNECTION_NAME,
+        ConnectionConfiguration entry = new ConnectionConfiguration("notion", NotionExampleOperations.CONNECTION_NAME,
                 "github.com/superdurable/dex-connectors-library/connectors/notion/go", "notion",
                 NotionClient.JSON.createObjectNode().put("endpoint", endpoint));
         Configuration written = configs.writeConfiguration(0, Configuration.newBuilder(scope, 1)

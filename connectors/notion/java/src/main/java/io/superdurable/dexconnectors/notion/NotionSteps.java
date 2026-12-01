@@ -7,6 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.superdurable.dexconnectors.sdk.ConnectionRef;
 import io.superdurable.dexconnectors.sdk.Failure;
+import io.superdurable.dexconnectors.sdk.Mutation;
+import io.superdurable.dexconnectors.sdk.MutationResult;
+import io.superdurable.dexconnectors.sdk.MutationStep;
 import io.superdurable.dexconnectors.sdk.Query;
 import io.superdurable.dexconnectors.sdk.QueryResult;
 import io.superdurable.dexconnectors.sdk.QueryStep;
@@ -48,6 +51,17 @@ public final class NotionSteps {
         }
     }
 
+    /** Concrete Dex Step input for a completed page property update. */
+    public static final class UpdatePagePropertiesResult extends MutationResult<UpdatePagePropertiesOutput> {
+        /** Restore the chosen branch, updated page, and receipt from Dex. */
+        @JsonCreator
+        public UpdatePagePropertiesResult(@JsonProperty("branch") String branch,
+                @JsonProperty("value") UpdatePagePropertiesOutput value, @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
     /** Bind search to a named Notion connection and configure its branch targets. */
     public static <I> QueryStep.ConfigBuilder<I, SearchInput, SearchOutput, SearchResult> newSearchStep(
             String stepType, Class<I> inputType, StepAnnotations annotations, Query<SearchInput, SearchOutput> operation,
@@ -72,5 +86,17 @@ public final class NotionSteps {
         if (!NotionClient.ID.equals(connection.getProvider())) throw new IllegalArgumentException("Notion connection provider differs");
         return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput,
                 QueryDatabaseResult::new);
+    }
+
+    /** Bind the page property Mutation to a Notion connection and configure its branch targets. */
+    public static <I> MutationStep.ConfigBuilder<I, UpdatePagePropertiesInput, UpdatePagePropertiesOutput,
+            UpdatePagePropertiesResult> newUpdatePagePropertiesStep(
+            String stepType, Class<I> inputType, StepAnnotations annotations,
+            Mutation<UpdatePagePropertiesInput, UpdatePagePropertiesOutput> operation, ConnectionRef connection,
+            Function<I, UpdatePagePropertiesInput> mapInput) {
+        if (!NotionClient.ID.equals(connection.getProvider()))
+            throw new IllegalArgumentException("Notion connection provider differs");
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput,
+                UpdatePagePropertiesResult::new);
     }
 }

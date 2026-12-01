@@ -95,7 +95,7 @@ public final class QueryDatabaseFlow implements Flow<QueryDatabaseFlow.Request> 
 
         @Override
         public StepOptions getStepOptions() {
-            return NotionExampleReads.stepOptions(operation);
+            return NotionExampleOperations.stepOptions(operation.definition().getStepDefaults());
         }
 
         @Override
@@ -108,7 +108,7 @@ public final class QueryDatabaseFlow implements Flow<QueryDatabaseFlow.Request> 
                 for (Sort sort : input.sorts) sorts.add(new QuerySort(sort.property, sort.timestamp, sort.direction));
             QueryDatabaseInput request = new QueryDatabaseInput(input.dataSourceId, input.databaseId, queryFilter,
                     sorts, input.properties, input.pageSize == null ? 0 : input.pageSize, input.startCursor);
-            QueryResult<QueryDatabaseOutput> result = NotionExampleReads.read(context, operation, request);
+            QueryResult<QueryDatabaseOutput> result = NotionExampleOperations.read(context, operation, request);
             if (!"queried".equals(result.getBranch()))
                 return StepDecision.forceFail("Notion database query selected " + result.getBranch());
             return StepDecision.gracefulComplete(result.getValue());

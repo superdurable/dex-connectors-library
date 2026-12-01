@@ -67,14 +67,14 @@ public final class SearchFlow implements Flow<SearchFlow.Request> {
 
         @Override
         public StepOptions getStepOptions() {
-            return NotionExampleReads.stepOptions(operation);
+            return NotionExampleOperations.stepOptions(operation.definition().getStepDefaults());
         }
 
         @Override
         public StepDecision execute(Context context, Request input) {
             SearchInput search = new SearchInput(input.query, input.objectType, input.sortDirection,
                     input.pageSize == null ? 0 : input.pageSize, input.startCursor);
-            QueryResult<SearchOutput> result = NotionExampleReads.read(context, operation, search);
+            QueryResult<SearchOutput> result = NotionExampleOperations.read(context, operation, search);
             if (!"searched".equals(result.getBranch()))
                 return StepDecision.forceFail("Notion search selected " + result.getBranch());
             return StepDecision.gracefulComplete(result.getValue());

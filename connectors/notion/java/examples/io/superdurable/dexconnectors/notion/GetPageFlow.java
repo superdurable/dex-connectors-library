@@ -65,7 +65,7 @@ public final class GetPageFlow implements Flow<GetPageFlow.Request> {
 
         @Override
         public StepOptions getStepOptions() {
-            return NotionExampleReads.stepOptions(operation);
+            return NotionExampleOperations.stepOptions(operation.definition().getStepDefaults());
         }
 
         @Override
@@ -73,7 +73,7 @@ public final class GetPageFlow implements Flow<GetPageFlow.Request> {
             GetPageInput request = new GetPageInput(input.pageId, Boolean.TRUE.equals(input.skipContent),
                     input.maxBlocks == null ? 0 : input.maxBlocks,
                     input.maxTextCharacters == null ? 0 : input.maxTextCharacters);
-            QueryResult<GetPageOutput> result = NotionExampleReads.read(context, operation, request);
+            QueryResult<GetPageOutput> result = NotionExampleOperations.read(context, operation, request);
             if (!"found".equals(result.getBranch()))
                 return StepDecision.forceFail("Notion page read selected " + result.getBranch());
             return StepDecision.gracefulComplete(result.getValue());

@@ -10,13 +10,20 @@ import io.superdurable.dexconnectors.sdk.Call;
 import io.superdurable.dexconnectors.sdk.CredentialProvider;
 import io.superdurable.dexconnectors.sdk.Failure;
 import io.superdurable.dexconnectors.sdk.FailureKind;
+import io.superdurable.dexconnectors.sdk.Mutation;
+import io.superdurable.dexconnectors.sdk.MutationAttempt;
+import io.superdurable.dexconnectors.sdk.MutationDefinition;
 import io.superdurable.dexconnectors.sdk.Query;
+import io.superdurable.dexconnectors.sdk.ReauthorizationRequiredException;
 import io.superdurable.dexconnectors.sdk.QueryAttempt;
 import io.superdurable.dexconnectors.sdk.QueryDefinition;
 import io.superdurable.dexconnectors.sdk.Receipt;
 import io.superdurable.dexconnectors.sdk.SecretString;
 import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionConfiguration;
 import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionKey;
+import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionNotSelectedException;
+import io.superdurable.dexconnectors.sdk.projectconfig.CredentialBrokerRejectedException;
+import io.superdurable.dexconnectors.sdk.projectconfig.ObjectNotFoundException;
 import io.superdurable.dexconnectors.sdk.projectconfig.LoadedProject;
 import io.superdurable.dexconnectors.sdk.projectconfig.ProjectCredentialProvider;
 import io.superdurable.dexconnectors.sdk.providerhttp.AddressPolicy;
@@ -48,6 +55,8 @@ public final class NotionClient {
     static final String ID = "notion";
     static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     static final Duration READ_TIMEOUT = Duration.ofSeconds(20);
+    static final Duration WRITE_TIMEOUT = Duration.ofSeconds(60);
+    private static final long WRITE_DEADLINE_NANOS = Duration.ofSeconds(85).toNanos();
     private static final long READ_DEADLINE_NANOS = Duration.ofSeconds(25).toNanos();
     private static final String API_VERSION = "2026-03-11";
     private static final JsonNode DEFINITIONS = definitions();
@@ -81,7 +90,7 @@ public final class NotionClient {
                     return new SecretString(token.textValue());
                 });
         AddressPolicy policy = config.endpoint.startsWith("http://") ? AddressPolicy.LOOPBACK_ONLY : AddressPolicy.PUBLIC_HTTPS;
-        return new NotionClient(config, credentials, new ProviderHttpClient(Duration.ofSeconds(60), policy), Instant::now);
+        return new NotionClient(config, credentials, new ProviderHttpClient(WRITE_TIMEOUT, policy), Instant::now);
     }
 
     /** Bind the Search Query. One call reads at most one page of titles. */
@@ -99,16 +108,41 @@ public final class NotionClient {
         return new GetPageOperation(this);
     }
 
+    /** Bind the Mutation that replaces absolute page property values. */
+    public Mutation<UpdatePagePropertiesInput, UpdatePagePropertiesOutput> updatePageProperties() {
+        return new UpdatePagePropertiesOperation(this);
+    }
+
     Session openRead(Call call) throws RequestFailure, InterruptedException {
+        return open(call, READ_DEADLINE_NANOS, false);
+    }
+
+    Session openWrite(Call call) throws RequestFailure, InterruptedException {
+        return open(call, WRITE_DEADLINE_NANOS, true);
+    }
+
+    private Session open(Call call, long timeoutNanos, boolean retryCredentialFailure)
+            throws RequestFailure, InterruptedException {
         SecretString secret;
         try {
             secret = credentials.resolve(call);
         } catch (IOException | RuntimeException unavailable) {
+            if (retryCredentialFailure && !isTerminalCredentialFailure(unavailable))
+                throw RequestFailure.retry(FailureKind.AUTHENTICATION, Duration.ZERO);
             throw RequestFailure.terminal("defect", FailureKind.AUTHENTICATION, Receipt.empty());
         }
         if (secret == null || !ProviderHttp.isHeaderSafeCredential(secret.reveal()))
             throw RequestFailure.terminal("defect", FailureKind.AUTHENTICATION, Receipt.empty());
-        return new Session(secret.reveal(), System.nanoTime() + READ_DEADLINE_NANOS);
+        return new Session(secret.reveal(), System.nanoTime() + timeoutNanos);
+    }
+
+    private static boolean isTerminalCredentialFailure(Throwable problem) {
+        for (int depth = 0; depth < 32 && problem != null; depth++, problem = problem.getCause()) {
+            if (problem instanceof ReauthorizationRequiredException || problem instanceof ObjectNotFoundException
+                    || problem instanceof ConnectionNotSelectedException || problem instanceof CredentialBrokerRejectedException
+                    || problem instanceof IllegalArgumentException) return true;
+        }
+        return false;
     }
 
     final class Session {
@@ -124,7 +158,7 @@ public final class NotionClient {
                 throws RequestFailure {
             Response response;
             try {
-                response = send(method, path, parameters, payload);
+                response = send(method, path, parameters, payload, READ_TIMEOUT);
             } catch (IOException | AddressRefusalException unavailable) {
                 throw RequestFailure.retry(FailureKind.TRANSPORT, Duration.ZERO);
             }
@@ -132,8 +166,19 @@ public final class NotionClient {
             return response;
         }
 
-        private Response send(String method, String path, Map<String, List<String>> parameters, JsonNode payload)
-                throws IOException, RequestFailure {
+        Response updateProperties(String pageId, JsonNode payload) throws RequestFailure {
+            Response response;
+            try {
+                response = send("PATCH", "/pages/" + pageId, Collections.emptyMap(), payload, WRITE_TIMEOUT);
+            } catch (IOException | AddressRefusalException unavailable) {
+                throw RequestFailure.retry(FailureKind.TRANSPORT, Duration.ZERO);
+            }
+            classifyAbsoluteWrite(response, pageId);
+            return response;
+        }
+
+        private Response send(String method, String path, Map<String, List<String>> parameters, JsonNode payload,
+                Duration requestTimeout) throws IOException, RequestFailure {
             long remaining = deadlineNanos - System.nanoTime();
             if (remaining <= 0) throw RequestFailure.retry(FailureKind.TRANSPORT, Duration.ZERO);
             String query = ProviderHttp.encodeQueryValues(parameters);
@@ -142,7 +187,7 @@ public final class NotionClient {
                     .header("Authorization", "Bearer " + token)
                     .header("Notion-Version", API_VERSION)
                     .header("Accept", "application/json")
-                    .timeout(Duration.ofNanos(Math.min(remaining, READ_TIMEOUT.toNanos())));
+                    .timeout(Duration.ofNanos(Math.min(remaining, requestTimeout.toNanos())));
             if (payload != null) {
                 try {
                     request.header("Content-Type", "application/json").body(JSON.writeValueAsBytes(payload));
@@ -181,12 +226,43 @@ public final class NotionClient {
         }
     }
 
+    static MutationDefinition mutationDefinition(String operation) {
+        try {
+            MutationDefinition definition = JSON.treeToValue(DEFINITIONS.required(operation), MutationDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException invalid) {
+            throw new IllegalStateException("Invalid Notion Mutation definition", invalid);
+        }
+    }
+
+    private void classifyAbsoluteWrite(Response response, String objectId) throws RequestFailure {
+        if (isSuccess(response.status)) {
+            if (response.bodyFailure != null) throw RequestFailure.retry(response.bodyFailure, Duration.ZERO);
+            return;
+        }
+        Duration delay = retryDelay(response);
+        if (response.bodyFailure == FailureKind.TRANSPORT || response.bodyFailure == FailureKind.RESPONSE_TOO_LARGE)
+            throw RequestFailure.retry(FailureKind.TRANSPORT, delay);
+        RequestFailure refusal = response.writeRefusal(objectId);
+        if (refusal != null) throw refusal;
+        switch (response.status) {
+            case 429: case 529: throw RequestFailure.retry(FailureKind.RATE_LIMIT, delay);
+            case 409: throw RequestFailure.retry(FailureKind.CONFLICT, delay);
+            default: throw RequestFailure.retry(FailureKind.AVAILABILITY, delay);
+        }
+    }
+
+    Duration retryDelay(Response response) {
+        return ProviderHttp.parseRetryAfter(response.headers.first("Retry-After"), now.get());
+    }
+
     private void classifyRead(Response response, String objectId) throws RequestFailure {
         int status = response.status;
         Receipt receipt = response.receipt(objectId);
-        if (status == 429 && "public_api_request_blocked".equals(response.errorToken("/additional_data/rate_limit_reason")))
+        if (response.isBlockedRateLimit())
             throw RequestFailure.terminal("providerRejected", FailureKind.PROVIDER_REJECTION, receipt);
-        Duration delay = ProviderHttp.parseRetryAfter(response.headers.first("Retry-After"), now.get());
+        Duration delay = retryDelay(response);
         if (status == 429 || status == 529) throw RequestFailure.retry(FailureKind.RATE_LIMIT, delay);
         if (status == 409) throw RequestFailure.retry(FailureKind.CONFLICT, delay);
         if (status == 408 || status >= 500) throw RequestFailure.retry(FailureKind.AVAILABILITY, delay);
@@ -260,6 +336,27 @@ public final class NotionClient {
             return Receipt.newBuilder().providerRequestId(requestId).providerObjectId(objectId).build();
         }
 
+        boolean isBlockedRateLimit() {
+            return status == 429 && "public_api_request_blocked".equals(errorToken("/additional_data/rate_limit_reason"));
+        }
+
+        RequestFailure writeRefusal(String objectId) {
+            FailureKind kind;
+            switch (status) {
+                case 404: return RequestFailure.terminal("notFound", FailureKind.NOT_FOUND, receipt(objectId));
+                case 400: kind = FailureKind.VALIDATION; break;
+                case 401: kind = FailureKind.AUTHENTICATION; break;
+                case 403: kind = FailureKind.AUTHORIZATION; break;
+                case 411: case 413: case 414: case 415: case 422: kind = FailureKind.PROVIDER_REJECTION; break;
+                case 429:
+                    if (!isBlockedRateLimit()) return null;
+                    kind = FailureKind.PROVIDER_REJECTION;
+                    break;
+                default: return null;
+            }
+            return RequestFailure.terminal("providerRejected", kind, receipt(objectId));
+        }
+
         String errorToken(String pointer) {
             List<String> values = ProviderHttp.readErrorTokens(body, Collections.singletonList(pointer));
             return values.isEmpty() ? "" : values.get(0);
@@ -276,7 +373,7 @@ public final class NotionClient {
         private final String message;
 
         private RequestFailure(String branch, FailureKind kind, Receipt receipt, Duration delay) {
-            this(branch, kind, receipt, delay, "Notion read could not be completed");
+            this(branch, kind, receipt, delay, "Notion request could not be completed");
         }
 
         private RequestFailure(String branch, FailureKind kind, Receipt receipt, Duration delay, String message) {
@@ -291,6 +388,12 @@ public final class NotionClient {
             Failure failure = new Failure(kind, ID, operation, message);
             return branch.isEmpty() ? QueryAttempt.retry(failure, delay)
                     : QueryAttempt.branch(terminalBranch, empty, receipt, failure);
+        }
+
+        <O> MutationAttempt<O> mutation(String operation, O empty) {
+            Failure failure = new Failure(kind, ID, operation, message);
+            return branch.isEmpty() ? MutationAttempt.retry(failure, delay)
+                    : MutationAttempt.branch(branch, empty, receipt, failure);
         }
 
         RequestFailure withReceipt(Receipt replacement) {

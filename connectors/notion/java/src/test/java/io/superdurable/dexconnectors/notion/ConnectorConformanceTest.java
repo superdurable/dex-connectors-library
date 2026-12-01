@@ -5,6 +5,7 @@ package io.superdurable.dexconnectors.notion;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import io.superdurable.dexconnectors.conformance.QueryScenarios;
+import io.superdurable.dexconnectors.conformance.MutationScenarios;
 import io.superdurable.dexconnectors.sdk.Call;
 import io.superdurable.dexconnectors.sdk.CredentialProvider;
 import io.superdurable.dexconnectors.sdk.QueryAttempt;
@@ -14,11 +15,12 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.IntSupplier;
 
 final class ConnectorConformanceTest extends QueryScenarios {
     static final String FIXTURE = "../../../conformance/connectors/notion/scenarios.json";
 
-    private static final Set<String> OPERATIONS = new HashSet<>(Arrays.asList("search", "getPage", "queryDatabase"));
+    private static final Set<String> OPERATIONS = new HashSet<>(Arrays.asList("search", "getPage", "queryDatabase", "updatePageProperties"));
 
     ConnectorConformanceTest() {
         super(FIXTURE, "https://api.notion.com/v1", NotionClient.ID, OPERATIONS,
@@ -31,10 +33,20 @@ final class ConnectorConformanceTest extends QueryScenarios {
     }
 
     @Override
+    protected boolean replayMutation(Call call, JsonNode scenario, CredentialProvider<SecretString> credentials,
+            ProviderHttpTransport transport, IntSupplier attempted, IntSupplier sent) throws Exception {
+        if (!"updatePageProperties".equals(scenario.required("operation").asText())) return false;
+        NotionClient client = client(credentials, transport);
+        MutationScenarios.replay(client.updatePageProperties(), call,
+                NotionClient.JSON.treeToValue(scenario.required("input"), UpdatePagePropertiesInput.class),
+                scenario, attempted, sent);
+        return true;
+    }
+
+    @Override
     protected QueryAttempt<?> invokeScenario(Call call, JsonNode scenario, CredentialProvider<SecretString> credentials,
             ProviderHttpTransport transport, int limit) throws Exception {
-        NotionClient client = new NotionClient(new NotionConfig(null), credentials, transport,
-                () -> Instant.parse("2026-01-02T03:04:05Z"));
+        NotionClient client = client(credentials, transport);
         JsonNode input = scenario.required("input");
         switch (scenario.required("operation").asText()) {
             case "search": return client.search().invoke(call, NotionClient.JSON.treeToValue(input, SearchInput.class));
@@ -42,5 +54,9 @@ final class ConnectorConformanceTest extends QueryScenarios {
             case "getPage": return client.getPage().invoke(call, NotionClient.JSON.treeToValue(input, GetPageInput.class));
             default: throw new IllegalArgumentException("Unknown Notion Query");
         }
+    }
+
+    private static NotionClient client(CredentialProvider<SecretString> credentials, ProviderHttpTransport transport) {
+        return new NotionClient(new NotionConfig(null), credentials, transport, () -> Instant.parse("2026-01-02T03:04:05Z"));
     }
 }
