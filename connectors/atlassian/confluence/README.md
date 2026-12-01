@@ -34,6 +34,12 @@ endpoint.
 The Rust package implements `searchPages`, `getPage`, `createPage`, `updatePage`,
 `addComment`, and the `pageChanged` Trigger through the Atlassian OAuth gateway. See the [Rust package README](rust/README.md) for runnable Flows.
 
+## Java package
+
+The Java package implements `searchPages` and `getPage` through the Atlassian
+OAuth gateway. The [Java package README](java/README.md) links to the runnable
+search and page-read Flows.
+
 ## Python package
 
 The [`dex-connector-atlassian-confluence`](python/README.md) package implements

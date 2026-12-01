@@ -1,0 +1,87 @@
+{
+  "getPage": {
+    "branches": [
+      {
+        "description": "The page was read.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The page does not exist or the connection cannot view it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Confluence conclusively rejected the page read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Confluence returned an invalid or oversized page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "confluence",
+      "operationId": "getPage"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchPages": {
+    "branches": [
+      {
+        "description": "One page of matching pages was read; Confluence search is eventually consistent, so a page created or changed seconds ago can be missing.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "Confluence conclusively rejected the search, such as unparsable CQL, an expired cursor, or missing permission.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Confluence returned an invalid or oversized search page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "confluence",
+      "operationId": "searchPages"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

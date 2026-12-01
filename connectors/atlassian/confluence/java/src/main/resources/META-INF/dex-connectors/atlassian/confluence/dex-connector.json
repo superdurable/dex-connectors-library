@@ -1,0 +1,190 @@
+{
+  "connectorId": "confluence",
+  "releaseTag": "connectors/atlassian/confluence/go/v0.25.1",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-atlassian-confluence",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newSearchPagesStep",
+      "kind": "query",
+      "operationId": "searchPages",
+      "inputType": "SearchPagesInput",
+      "description": "Search one bounded page of Confluence pages with a typed, connector-escaped CQL filter for space, title, label, and modification time plus an optional bounded CQL clause, continuing with the search cursor.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "PageSearchFilter": {
+            "additionalProperties": false,
+            "description": "PageSearchFilter is a typed page search that the connector turns into escaped CQL, so no caller text can change the query's structure. The query always starts with type = page, and every set field adds one clause joined with AND.",
+            "properties": {
+              "additionalCql": {
+                "description": "AdditionalCQL is one caller-built clause ANDed inside parentheses, such as ancestor = 123456 OR parent = 123456. It must balance its parentheses and quotes and cannot contain ORDER BY. Quote every value that came from outside the application with QuoteCQLString.",
+                "type": "string"
+              },
+              "labels": {
+                "description": "Labels matches pages that carry at least one of these labels, such as policy or in-force.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "modifiedSince": {
+                "description": "ModifiedSince keeps only pages last modified at or after this instant. CQL compares dates in the authorizing user's Confluence time zone, so the connector widens the CQL bound by half a day and removes earlier pages from each result page itself.",
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "order": {
+                "description": "Order selects the result order; blank uses PageSearchOrderLastModifiedDescending.",
+                "enum": [
+                  "createdDescending",
+                  "lastModifiedDescending",
+                  "titleAscending"
+                ],
+                "type": "string"
+              },
+              "spaceKeys": {
+                "description": "SpaceKeys limits the search to these space keys, such as OPS or ~5b10ac8d82e05b22cc7d4ef5.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "titlePhrase": {
+                "description": "TitlePhrase matches pages whose title contains this phrase as Confluence's text search tokenizes it. Text search ignores case and punctuation, so compare the returned titles for an exact match.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "SearchPagesInput selects one page of search results.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor continues a previous search with the same filter; blank reads the first page.",
+            "type": "string"
+          },
+          "filter": {
+            "$ref": "#/$defs/PageSearchFilter",
+            "description": "Filter is the typed search the connector escapes into CQL."
+          },
+          "pageSize": {
+            "description": "PageSize is the number of pages to request, 1 to 100; zero requests 25. Confluence may return fewer.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filter"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPageStep",
+      "kind": "query",
+      "operationId": "getPage",
+      "inputType": "GetPageInput",
+      "description": "Read one page by ID with its current version number and its storage or Atlassian Document Format body converted to bounded Markdown or plain text.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPageInput identifies one page and how to return its body.",
+        "properties": {
+          "bodyFormat": {
+            "description": "BodyFormat selects the returned text; blank returns Markdown.",
+            "enum": [
+              "markdown",
+              "plainText"
+            ],
+            "type": "string"
+          },
+          "bodyRepresentation": {
+            "description": "BodyRepresentation selects the Confluence body to convert; blank reads storage format.",
+            "enum": [
+              "atlas_doc_format",
+              "storage"
+            ],
+            "type": "string"
+          },
+          "maxBodyCharacters": {
+            "description": "MaxBodyCharacters cuts Body after this many characters, 1 to 131072; zero keeps 32768.",
+            "type": "integer"
+          },
+          "pageId": {
+            "description": "PageID is the numeric page ID, such as 123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pageId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
