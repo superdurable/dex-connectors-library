@@ -393,7 +393,7 @@ impl GenerationOutcome {
     fn invalid(self, message: &str) -> QueryAttempt<TextGenerationResponse> {
         self.reject("invalidResponse", FailureKind::Protocol, message)
     }
-    fn reject(
+    pub(crate) fn reject(
         self,
         branch: &str,
         kind: FailureKind,

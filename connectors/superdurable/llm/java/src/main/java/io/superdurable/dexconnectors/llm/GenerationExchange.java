@@ -79,11 +79,7 @@ public final class GenerationExchange {
             TextGenerationRequest input) {
         Objects.requireNonNull(protocol);
         String base = ProviderHttp.validateBaseUrl(baseUrl);
-        String workspace = workspaceId == null ? "" : workspaceId.trim();
-        if (!workspace.isEmpty()
-                && (protocol != Protocol.CLAUDE || !workspace.matches("wrkspc_[a-zA-Z0-9]{1,128}")))
-            throw new IllegalArgumentException(
-                    "invalid Anthropic workspace ID for this connection");
+        String workspace = validateWorkspace(protocol, workspaceId);
         ObjectNode payload;
         String path;
         if (protocol == Protocol.RESPONSES) {
@@ -206,5 +202,14 @@ public final class GenerationExchange {
                         u.outputTokens + u.reasoningTokens,
                         u.reasoningTokens,
                         u.totalTokens));
+    }
+
+    static String validateWorkspace(Protocol protocol, String workspaceId) {
+        String workspace = workspaceId == null ? "" : workspaceId.replaceAll("(?U)^\\s+|\\s+$", "");
+        if (!workspace.isEmpty()
+                && (protocol != Protocol.CLAUDE || !workspace.matches("wrkspc_[a-zA-Z0-9]{1,128}")))
+            throw new IllegalArgumentException(
+                    "invalid Anthropic workspace ID for this connection");
+        return workspace;
     }
 }

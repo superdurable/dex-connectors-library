@@ -533,7 +533,16 @@ class GenerationExchangeTest {
                                     JSON.readTree(exchange.getRequestBody())
                                             .required("model")
                                             .asText());
-                            exchange.sendResponseHeaders(204, -1);
+                            String reply =
+                                    route[3].endsWith("/responses")
+                                            ? "{\"status\":\"completed\",\"output\":[{\"type\":\"message\",\"content\":[{\"type\":\"output_text\",\"text\":\"hello\"}]}]}"
+                                            : route[3].endsWith("/messages")
+                                                    ? "{\"type\":\"message\",\"stop_reason\":\"end_turn\",\"content\":[{\"type\":\"text\",\"text\":\"hello\"}]}"
+                                                    : "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"hello\"},\"finish_reason\":\"stop\"}]}";
+                            byte[] bytes = reply.getBytes(StandardCharsets.UTF_8);
+                            exchange.getResponseHeaders().set("Content-Type", "application/json");
+                            exchange.sendResponseHeaders(200, bytes.length);
+                            exchange.getResponseBody().write(bytes);
                         } catch (Exception error) {
                             received.completeExceptionally(error);
                         } finally {
@@ -555,10 +564,28 @@ class GenerationExchangeTest {
                                 Collections.singletonList("gateway=model=20"));
                 ProviderHttpClient client = gateway.httpClient();
                 assertEquals(AddressPolicy.LOOPBACK_ONLY, client.getAddressPolicy());
-                try (ProviderHttpResponse response =
-                        gateway.prepare(input()).send(client, "test")) {
-                    assertEquals(204, response.getStatusCode());
-                }
+                com.fasterxml.jackson.databind.node.ObjectNode config =
+                        JSON.createObjectNode()
+                                .put("provider", route[0])
+                                .put("openaiCompatibleApi", route[1])
+                                .put(
+                                        "baseUrl",
+                                        " http://127.0.0.1:"
+                                                + server.getAddress().getPort()
+                                                + route[2]
+                                                + "/ ")
+                                .put("model", " gateway=model ");
+                config.putArray("models").add("gateway=model");
+                config.putArray("modelContextWindowTokens").add("gateway=model=20");
+                GenerationConnection connection = GenerationConnection.fromConfiguration(config);
+                StringBuilder streamed = new StringBuilder();
+                QueryAttempt<TextGenerationResponse> result =
+                        connection.generateText(
+                                input(), "test", Receipt.newBuilder().build(), streamed::append);
+                assertEquals("generated", result.getBranch());
+                assertEquals("hello", result.getValue().text);
+                assertEquals("hello", streamed.toString());
+                assertEquals(route[0], result.getReceipt().getProvider());
                 assertEquals("gateway=model", received.get(5, TimeUnit.SECONDS));
             } finally {
                 server.stop(0);
@@ -597,5 +624,57 @@ class GenerationExchangeTest {
             assertFalse(
                     ProviderHttp.addressRefusalReason(address, "https", AddressPolicy.LOOPBACK_ONLY)
                             .isEmpty());
+    }
+
+    @Test
+    void manifestConfigurationRoutesRecordedDefectsBeforeDispatch() throws Exception {
+        String path =
+                System.getenv()
+                        .getOrDefault(
+                                "CONNECTOR_CONFORMANCE_FIXTURE",
+                                "../../../../conformance/connectors/superdurable/llm/scenarios.json");
+        int count = 0;
+        for (JsonNode scenario : JSON.readTree(new File(path)).required("scenarios")) {
+            if (!scenario.at("/expected/branch").asText().equals("defect")) continue;
+            com.fasterxml.jackson.databind.node.ObjectNode config = JSON.createObjectNode();
+            if (scenario.required("name").asText().equals("defect-all-fields"))
+                config.put("provider", "openai");
+            else
+                config.put("provider", "anthropic-compatible")
+                        .put("baseUrl", "http://127.0.0.1:1")
+                        .put("model", "gateway-model");
+            GenerationConnection connection = GenerationConnection.fromConfiguration(config);
+            QueryAttempt<TextGenerationResponse> outcome =
+                    connection.generateText(
+                            JSON.treeToValue(
+                                    scenario.required("input"), TextGenerationRequest.class),
+                            "",
+                            Receipt.newBuilder().build(),
+                            text -> fail("unexpected stream output"));
+            assertEquals(config.required("provider").asText(), outcome.getReceipt().getProvider());
+            assertEquals("defect", outcome.getBranch());
+            assertEquals(
+                    scenario.at("/expected/output"),
+                    JSON.readTree(JSON.writeValueAsBytes(outcome.getValue())));
+            assertEquals(
+                    scenario.at("/expected/failureKind"),
+                    JSON.valueToTree(outcome.getFailure().getKind()));
+            count++;
+        }
+        assertEquals(2, count);
+        for (String json :
+                Arrays.asList(
+                        "{'provider':'openai','baseUrl':' '}",
+                        "{'provider':'openai','openaiCompatibleApi':'responses'}",
+                        "{'provider':'gemini','anthropicWorkspaceId':'wrkspc_test'}",
+                        "{'provider':'anthropic','anthropicWorkspaceId':'invalid'}",
+                        "{'provider':'openai','maxResponseBytes':'1'}",
+                        "{'provider':'anthropic-compatible','region':'us','model':'m','baseUrl':'https://example.test'}",
+                        "{'provider':'openai','api_key':'sentinel'}")) {
+            JsonNode config = JSON.readTree(json.replace((char) 39, (char) 34));
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> GenerationConnection.fromConfiguration(config));
+        }
     }
 }

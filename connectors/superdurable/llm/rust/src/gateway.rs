@@ -16,9 +16,9 @@ use url::{Host, Url};
 
 /// Validated connection to an OpenAI-compatible or Anthropic-compatible API root.
 pub struct Gateway {
-    protocol: Protocol,
-    base_url: String,
-    model: String,
+    pub(crate) protocol: Protocol,
+    pub(crate) base_url: String,
+    pub(crate) model: String,
     address_policy: AddressPolicy,
 }
 

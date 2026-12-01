@@ -54,18 +54,7 @@ impl GenerationExchange {
         input: &TextGenerationRequest,
     ) -> Result<Self, ValidationError> {
         let base = validate_base_url(base_url)?;
-        let workspace = workspace_id.trim();
-        if !workspace.is_empty()
-            && !(protocol == Protocol::Claude
-                && workspace.strip_prefix("wrkspc_").is_some_and(|id| {
-                    (1..=128).contains(&id.len())
-                        && id.bytes().all(|byte| byte.is_ascii_alphanumeric())
-                }))
-        {
-            return Err(ValidationError::new(
-                "invalid Anthropic workspace ID for this connection",
-            ));
-        }
+        let workspace = validate_workspace(protocol, workspace_id)?;
         let model_path;
         let (path, body) = match protocol {
             Protocol::Gemini => {
@@ -240,3 +229,21 @@ impl std::fmt::Display for ExchangeError {
     }
 }
 impl std::error::Error for ExchangeError {}
+
+pub(crate) fn validate_workspace(
+    protocol: Protocol,
+    workspace_id: &str,
+) -> Result<&str, ValidationError> {
+    let workspace = workspace_id.trim();
+    if !workspace.is_empty()
+        && !(protocol == Protocol::Claude
+            && workspace.strip_prefix("wrkspc_").is_some_and(|id| {
+                (1..=128).contains(&id.len()) && id.bytes().all(|byte| byte.is_ascii_alphanumeric())
+            }))
+    {
+        return Err(ValidationError::new(
+            "invalid Anthropic workspace ID for this connection",
+        ));
+    }
+    Ok(workspace)
+}

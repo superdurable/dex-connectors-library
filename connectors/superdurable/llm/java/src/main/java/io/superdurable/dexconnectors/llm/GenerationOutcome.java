@@ -475,6 +475,11 @@ public final class GenerationOutcome {
         }
     }
 
+    QueryAttempt<TextGenerationResponse> defect(FailureKind kind, String message) {
+        Result result = new Result(requestedModel, initialReceipt);
+        return result.branch("defect", "", result.failure(kind, message));
+    }
+
     private static final class Result {
         final String requestedModel;
         Receipt receipt;

@@ -13,8 +13,8 @@ import java.util.*;
 
 /** Validated connection to an OpenAI-compatible or Anthropic-compatible API root. */
 public final class Gateway {
-    private final GenerationExchange.Protocol protocol;
-    private final String baseUrl, model;
+    final GenerationExchange.Protocol protocol;
+    final String baseUrl, model;
     private final AddressPolicy addressPolicy;
 
     private Gateway(

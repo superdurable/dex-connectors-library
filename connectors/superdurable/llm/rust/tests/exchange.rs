@@ -630,21 +630,47 @@ fn configured_gateways_send_to_the_selected_protocol_root() {
                 serde_json::from_slice::<Value>(&body).unwrap()["model"],
                 "gateway=model"
             );
-            socket
-                .write_all(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")
-                .unwrap();
+            let reply = match path {
+                "/custom/v1/chat/completions" => {
+                    r#"{"choices":[{"message":{"role":"assistant","content":"hello"},"finish_reason":"stop"}]}"#
+                }
+                "/custom/v1/responses" => {
+                    r#"{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"hello"}]}]}"#
+                }
+                _ => {
+                    r#"{"type":"message","stop_reason":"end_turn","content":[{"type":"text","text":"hello"}]}"#
+                }
+            };
+            write!(socket,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{reply}",reply.len()).unwrap();
         });
-        let client = gateway.http_client().unwrap();
-        assert_eq!(client.address_policy(), Some(AddressPolicy::LoopbackOnly));
         assert_eq!(
-            gateway
-                .prepare(&request())
-                .unwrap()
-                .send(&client, "test")
-                .unwrap()
-                .status(),
-            204
+            gateway.http_client().unwrap().address_policy(),
+            Some(AddressPolicy::LoopbackOnly)
         );
+        let config = json!({"provider":provider,"baseUrl":url,"model":" gateway=model ","models":["gateway=model"],"modelContextWindowTokens":["gateway=model=20"],"openaiCompatibleApi":api});
+        let connection =
+            dex_connector_superdurable_llm::connection::GenerationConnection::from_configuration(
+                config,
+            )
+            .unwrap();
+        let mut streamed = String::new();
+        let result = connection.generate_text(&request(), "test", Default::default(), |part| {
+            streamed.push_str(part);
+            Ok(())
+        });
+        let dex_connectors_sdk::QueryAttempt::Branch {
+            branch,
+            value,
+            receipt,
+            ..
+        } = result
+        else {
+            panic!("unexpected retry")
+        };
+        assert_eq!(branch, "generated");
+        assert_eq!(value.text, "hello");
+        assert_eq!(streamed, "hello");
+        assert_eq!(receipt.provider, provider);
         peer.join().unwrap();
     }
 }
@@ -708,5 +734,61 @@ fn gateway_configuration_rejects_invalid_roots_and_limits_loopback_dials() {
             )
             .is_some()
         );
+    }
+}
+
+#[test]
+fn manifest_configuration_routes_recorded_defects_before_dispatch() {
+    use dex_connector_superdurable_llm::connection::GenerationConnection;
+    use dex_connectors_sdk::{QueryAttempt, Receipt};
+    let fixture: Value = serde_json::from_str(include_str!("support/scenarios.json")).unwrap();
+    let mut count = 0;
+    for case in fixture["scenarios"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| s["expected"]["branch"] == "defect")
+    {
+        let config = if case["name"] == "defect-all-fields" {
+            json!({"provider":"openai"})
+        } else {
+            json!({"provider":"anthropic-compatible","baseUrl":"http://127.0.0.1:1","model":"gateway-model"})
+        };
+        let connection = GenerationConnection::from_configuration(config.clone()).unwrap();
+        let result = connection.generate_text(
+            &serde_json::from_value(case["input"].clone()).unwrap(),
+            "",
+            Receipt::default(),
+            |_| panic!("unexpected stream output"),
+        );
+        let QueryAttempt::Branch {
+            branch,
+            value,
+            receipt,
+            failure,
+        } = result
+        else {
+            panic!("unexpected retry")
+        };
+        assert_eq!(receipt.provider, config["provider"]);
+        assert_eq!(branch, case["expected"]["branch"]);
+        assert_eq!(json!(value), case["expected"]["output"]);
+        assert_eq!(
+            json!(failure.unwrap().kind),
+            case["expected"]["failureKind"]
+        );
+        count += 1;
+    }
+    assert_eq!(count, 2);
+    for config in [
+        json!({"provider":"openai","baseUrl":" "}),
+        json!({"provider":"openai","openaiCompatibleApi":"responses"}),
+        json!({"provider":"gemini","anthropicWorkspaceId":"wrkspc_test"}),
+        json!({"provider":"anthropic","anthropicWorkspaceId":"invalid"}),
+        json!({"provider":"openai","maxResponseBytes":"1"}),
+        json!({"provider":"anthropic-compatible","model":"m","baseUrl":"https://example.test","region":"us"}),
+        json!({"provider":"openai","api_key":"sentinel"}),
+    ] {
+        assert!(GenerationConnection::from_configuration(config).is_err());
     }
 }
