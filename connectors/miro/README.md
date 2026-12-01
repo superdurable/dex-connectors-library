@@ -6,7 +6,10 @@ Miro requires the `boards:read` scope. In [Your apps](https://miro.com/app/setti
 
 The connection guide provisions `boards:read`. Miro requires `boards:write` for board and item creation, updates, and deletion; those operations need a token with additional permission and are outside this connection's read-only contract. The runnable Dex Flows are in [`go/examples/board-inspection`](go/examples/board-inspection/README.md). Their static connection name is `miro`. The Go release is `v0.2.0`; Python and TypeScript remain at `v0.1.0` with `getBoard` only. Go-recorded conformance scenarios cover every Go operation, and each language replays its declared operations.
 
-## Go operations
+The [Rust crate](rust/README.md) covers all five read operations and includes
+a runnable Dex Flow for each.
+
+## Operations
 
 | Operation | Input | Result |
 | --- | --- | --- |

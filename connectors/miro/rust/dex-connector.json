@@ -1,0 +1,309 @@
+{
+  "connectorId": "miro",
+  "releaseTag": "connectors/miro/go/v0.2.0",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-miro",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_list_boards_step",
+      "kind": "query",
+      "operationId": "listBoards",
+      "inputType": "ListBoardsInput",
+      "description": "Read one page of accessible boards, optionally searching board names and descriptions.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBoardsInput selects one page of accessible boards.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the number of boards per page, from 1 to 50.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based starting index; zero starts at the first board.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query searches names and descriptions; blank lists all accessible boards.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_board_items_step",
+      "kind": "query",
+      "operationId": "listBoardItems",
+      "inputType": "ListBoardItemsInput",
+      "description": "Read one cursor-paginated page of items on a board.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBoardItemsInput selects one cursor page of board items.",
+        "properties": {
+          "boardId": {
+            "description": "BoardID is the ID after /board/ in a Miro board URL.",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "Cursor is the previous page's cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the number of items per page, from 10 to 50.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "boardId",
+          "limit"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_board_item_step",
+      "kind": "query",
+      "operationId": "getBoardItem",
+      "inputType": "GetBoardItemInput",
+      "description": "Read one board item's ID and type.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetBoardItemInput selects one item from a board.",
+        "properties": {
+          "boardId": {
+            "description": "BoardID is the ID after /board/ in a Miro board URL.",
+            "type": "string"
+          },
+          "itemId": {
+            "description": "ItemID is the stable ID returned by ListBoardItems.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "boardId",
+          "itemId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_board_members_step",
+      "kind": "query",
+      "operationId": "listBoardMembers",
+      "inputType": "ListBoardMembersInput",
+      "description": "Read one page of a board's members.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBoardMembersInput selects one page of board members.",
+        "properties": {
+          "boardId": {
+            "description": "BoardID is the ID after /board/ in a Miro board URL.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the number of members per page, from 1 to 50.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based starting index; zero starts at the first member.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "boardId",
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_board_step",
+      "kind": "query",
+      "operationId": "getBoard",
+      "inputType": "GetBoardInput",
+      "description": "Read one board's ID and name without owner, members, policies, or description.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetBoardInput selects a board by its non-secret ID.",
+        "properties": {
+          "boardId": {
+            "description": "BoardID is the ID after /board/ in a Miro board URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "boardId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -15,6 +15,7 @@ spec:
       package: dex-connector-miro
       operations: [getBoard]
       triggers: []
+    rust: {version: v0.1.0, operations: [listBoards, listBoardItems, getBoardItem, listBoardMembers, getBoard], triggers: []}
     typescript:
       version: v0.1.0
       package: "@superdurable/connector-miro"
