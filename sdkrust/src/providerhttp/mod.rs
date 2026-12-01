@@ -29,6 +29,9 @@
 //! # }
 //! ```
 
+mod server_sent_events;
+pub use server_sent_events::{EventStreamError, ServerSentEvent, ServerSentEventReader};
+
 mod address_policy;
 mod blocking_http1;
 

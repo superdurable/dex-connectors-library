@@ -209,3 +209,6 @@ pub struct TextGenerationResponse {
     /// Usage reported for this generation.
     pub usage: Usage,
 }
+
+mod error_outcome;
+pub use error_outcome::ErrorOutcome;
