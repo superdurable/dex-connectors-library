@@ -4,7 +4,7 @@
 
 In [Meta for Developers](https://developers.facebook.com/apps/), select the Business app and add Marketing API. Generate a User token in [Graph API Explorer](https://developers.facebook.com/tools/explorer/) or a System User token in Meta Business Settings > Users > System users. Store the opaque token only in Dex Web Connections. Find the numeric ad ID in Ads Manager > Campaigns > Ads and pass it as `adId`.
 
-Go, Python, TypeScript, and Java support all five reads. Go-recorded conformance scenarios check Python, TypeScript, and Java request and outcome parity. Their runnable examples verify all five operations with a local Dex Worker and a provider HTTP fixture. Live Meta authorization, collection data, and insights metrics remain unverified. [Go examples](go/examples/ad-inspection/README.md) · [Python examples](python/examples/ad_inspection/README.md) · [TypeScript examples](typescript/examples/ad-inspection/README.md) · [Java examples](java/README.md)
+Go, Python, TypeScript, Java, and Rust support all five reads. Go-recorded conformance scenarios verify request and outcome parity in each package. Their runnable examples verify all five operations with a local Dex Worker and a provider HTTP fixture. Live Meta authorization, collection data, and insights metrics remain unverified. [Go examples](go/examples/ad-inspection/README.md) · [Python examples](python/examples/ad_inspection/README.md) · [TypeScript examples](typescript/examples/ad-inspection/README.md) · [Java examples](java/README.md) · [Rust examples](rust/README.md)
 
 Meta's [official Marketing API collection](https://www.postman.com/meta/facebook-marketing-api/documentation/0zr4mes/facebook-marketing-api-mapi) documents ad retrieval and `ads_read` access.
 
