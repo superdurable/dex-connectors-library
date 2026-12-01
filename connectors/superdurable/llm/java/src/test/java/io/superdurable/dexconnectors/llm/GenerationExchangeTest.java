@@ -317,4 +317,68 @@ class GenerationExchangeTest {
             }
         }
     }
+
+    @Test
+    void receiptsUseOnlySafeHeadersDeclaredByTheDialect() throws Exception {
+        for (GenerationExchange.Protocol protocol :
+                Arrays.asList(
+                        GenerationExchange.Protocol.RESPONSES,
+                        GenerationExchange.Protocol.GEMINI,
+                        GenerationExchange.Protocol.MESSAGES_GATEWAY)) {
+            for (int status :
+                    protocol == GenerationExchange.Protocol.RESPONSES
+                            ? new int[] {200, 401}
+                            : new int[] {401}) {
+                GenerationExchange exchange =
+                        GenerationExchange.prepare(
+                                protocol, "https://example.test", "gemini-2.5-flash", "", input());
+                Map<String, List<String>> headers = new HashMap<>();
+                for (String[] pair :
+                        new String[][] {
+                            {"X-Request-Id", "  req-safe  "},
+                            {"X-Goog-Request-Id", "echo-key"},
+                            {"request-id", "bad id"},
+                            {"x-ratelimit-remaining-requests", "  3 of 5  "},
+                            {"x-ratelimit-limit-tokens", "echo-key"},
+                            {"x-ratelimit-reset-requests", "bad\rvalue"},
+                            {
+                                "x-ratelimit-remaining-tokens",
+                                String.join("", Collections.nCopies(257, "0"))
+                            },
+                            {"x-unlisted", "private"}
+                        }) headers.put(pair[0], Collections.singletonList(pair[1]));
+                String body =
+                        status == 200
+                                ? "{\"status\":\"completed\",\"output\":[{\"type\":\"message\",\"content\":[{\"type\":\"output_text\",\"text\":\"hello\"}]}]}"
+                                : "{}";
+                ProviderHttpResponse response =
+                        ProviderHttpResponse.buffered(
+                                status,
+                                new ProviderHttpHeaders(headers),
+                                body.getBytes(StandardCharsets.UTF_8));
+                QueryAttempt<TextGenerationResponse> attempt =
+                        new GenerationOutcome(
+                                        "gemini-2.5-flash",
+                                        Receipt.newBuilder().provider("llm").build())
+                                .readResponse(
+                                        exchange,
+                                        response,
+                                        input(),
+                                        "echo-key",
+                                        4096,
+                                        512,
+                                        part -> {});
+                assertEquals(status == 200 ? "generated" : "providerRejected", attempt.getBranch());
+                assertEquals(
+                        protocol == GenerationExchange.Protocol.MESSAGES_GATEWAY ? "" : "req-safe",
+                        attempt.getReceipt().getProviderRequestId());
+                assertEquals(
+                        protocol == GenerationExchange.Protocol.RESPONSES
+                                ? Collections.singletonMap(
+                                        "x-ratelimit-remaining-requests", "3 of 5")
+                                : Collections.emptyMap(),
+                        attempt.getReceipt().getMetadata());
+            }
+        }
+    }
 }

@@ -161,7 +161,7 @@ impl GenerationOutcome {
 
     /// Consume an HTTP response, applying provider-specific error rules and retry delays before decoding successes.
     pub fn read_response(
-        self,
+        mut self,
         exchange: &crate::exchange::GenerationExchange,
         response: dex_connectors_sdk::providerhttp::ProviderHttpResponse,
         request: &TextGenerationRequest,
@@ -176,6 +176,7 @@ impl GenerationOutcome {
         if (200..300).contains(&status) {
             return self.read_success(exchange, response, request, credential, limits, writer);
         }
+        self.record_response_headers(exchange.protocol, response.headers(), credential);
         let header_delay = parse_retry_after(
             response.headers().get("Retry-After").unwrap_or_default(),
             std::time::SystemTime::now(),
@@ -207,7 +208,7 @@ impl GenerationOutcome {
 
     /// Consume a successful HTTP exchange, delivering credential-safe text and returning its Dex attempt.
     pub fn read_success(
-        self,
+        mut self,
         exchange: &crate::exchange::GenerationExchange,
         response: dex_connectors_sdk::providerhttp::ProviderHttpResponse,
         request: &TextGenerationRequest,
@@ -217,6 +218,7 @@ impl GenerationOutcome {
     ) -> QueryAttempt<TextGenerationResponse> {
         use crate::{exchange::ExchangeError, responses::DecodeError};
         use dex_connectors_sdk::providerhttp::{EventStreamError, ProviderHttpError};
+        self.record_response_headers(exchange.protocol, response.headers(), credential);
         let was_streamed = exchange.is_event_stream(&response);
         let mut pending = String::new();
         let result =
@@ -277,6 +279,69 @@ impl GenerationOutcome {
                 "provider response exceeds the configured size limit",
             ),
             Err(_) => self.invalid("provider response does not match its documented format"),
+        }
+    }
+
+    fn record_response_headers(
+        &mut self,
+        protocol: Protocol,
+        headers: &dex_connectors_sdk::providerhttp::ResponseHeaders,
+        credential: &str,
+    ) {
+        let request_ids: &[&str] = match protocol {
+            Protocol::Claude | Protocol::MessagesGateway => &["request-id"],
+            Protocol::Gemini => &["x-goog-request-id", "x-request-id"],
+            Protocol::Chat(ChatProvider::DeepSeek) => &["x-ds-trace-id"],
+            Protocol::Chat(ChatProvider::Mistral) => &["mistral-correlation-id"],
+            _ => &["x-request-id"],
+        };
+        for name in request_ids {
+            let value = headers.get(name).unwrap_or_default().trim();
+            if value.len() <= 256 && is_header_safe_credential(value) && !reveals(value, credential)
+            {
+                self.receipt.provider_request_id = value.to_owned();
+                break;
+            }
+        }
+        let rate_limits: &[&str] = match protocol {
+            Protocol::Responses => &[
+                "x-ratelimit-limit-requests",
+                "x-ratelimit-remaining-requests",
+                "x-ratelimit-limit-tokens",
+                "x-ratelimit-remaining-tokens",
+                "x-ratelimit-reset-requests",
+                "x-ratelimit-reset-tokens",
+            ],
+            Protocol::Chat(ChatProvider::Meta) => &[
+                "x-ratelimit-limit-requests",
+                "x-ratelimit-remaining-requests",
+                "x-ratelimit-limit-tokens",
+                "x-ratelimit-remaining-tokens",
+            ],
+            Protocol::Claude | Protocol::MessagesGateway => &[
+                "anthropic-ratelimit-requests-limit",
+                "anthropic-ratelimit-requests-remaining",
+                "anthropic-ratelimit-tokens-limit",
+                "anthropic-ratelimit-tokens-remaining",
+                "anthropic-ratelimit-input-tokens-limit",
+                "anthropic-ratelimit-input-tokens-remaining",
+                "anthropic-ratelimit-output-tokens-limit",
+                "anthropic-ratelimit-output-tokens-remaining",
+            ],
+            Protocol::Chat(ChatProvider::Mistral) => &["x-ratelimit-remaining"],
+            _ => &[],
+        };
+        for &name in rate_limits {
+            let value = headers.get(name).unwrap_or_default().trim();
+            if !value.is_empty()
+                && value.len() <= 256
+                && value.bytes().all(|b| (b' '..=b'~').contains(&b))
+                && !reveals(value, credential)
+            {
+                self.receipt
+                    .metadata
+                    .insert(name.to_owned(), value.to_owned());
+            }
         }
     }
 

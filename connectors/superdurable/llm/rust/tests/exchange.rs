@@ -361,3 +361,83 @@ fn xai_counts_reasoning_only_when_not_already_in_the_reported_output() {
         }
     }
 }
+
+#[test]
+fn receipts_use_only_safe_headers_declared_by_the_dialect() {
+    use dex_connector_superdurable_llm::query_result::{GenerationOutcome, ResponseLimits};
+    use dex_connectors_sdk::{QueryAttempt, Receipt};
+    let input = request();
+    for (protocol, status, expected_id, expected_count) in [
+        (Protocol::Responses, 200, "req-safe", 1),
+        (Protocol::Responses, 401, "req-safe", 1),
+        (Protocol::Gemini, 401, "req-safe", 0),
+        (Protocol::MessagesGateway, 401, "", 0),
+    ] {
+        let exchange = GenerationExchange::prepare(
+            protocol,
+            "https://example.test",
+            "gemini-2.5-flash",
+            "",
+            &input,
+        )
+        .unwrap();
+        let headers = ResponseHeaders::new(
+            [
+                ("X-Request-Id", "  req-safe  "),
+                ("X-Goog-Request-Id", "echo-key"),
+                ("request-id", "bad id"),
+                ("x-ratelimit-remaining-requests", "  3 of 5  "),
+                ("x-ratelimit-limit-tokens", "echo-key"),
+                ("x-ratelimit-reset-requests", "bad\rvalue"),
+                ("x-ratelimit-remaining-tokens", &"0".repeat(257)),
+                ("x-unlisted", "private"),
+            ]
+            .into_iter()
+            .map(|(k, v)| (k.to_owned(), v.to_owned()))
+            .collect(),
+        );
+        let body = if status == 200 {
+            br#"{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"hello"}]}]}"#.as_slice()
+        } else {
+            b"{}"
+        };
+        let response = ProviderHttpResponse::new(status, headers, Box::new(Cursor::new(body)));
+        let attempt = GenerationOutcome::new(
+            "gemini-2.5-flash",
+            Receipt {
+                provider: "llm".into(),
+                ..Default::default()
+            },
+        )
+        .read_response(
+            &exchange,
+            response,
+            &input,
+            "echo-key",
+            ResponseLimits {
+                body_bytes: 4096,
+                event_bytes: 512,
+            },
+            |_| Ok(()),
+        );
+        let QueryAttempt::Branch {
+            branch, receipt, ..
+        } = attempt
+        else {
+            panic!("unexpected retry")
+        };
+        assert_eq!(
+            branch,
+            if status == 200 {
+                "generated"
+            } else {
+                "providerRejected"
+            }
+        );
+        assert_eq!(receipt.provider_request_id, expected_id);
+        assert_eq!(receipt.metadata.len(), expected_count);
+        if expected_count > 0 {
+            assert_eq!(receipt.metadata["x-ratelimit-remaining-requests"], "3 of 5");
+        }
+    }
+}

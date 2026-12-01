@@ -189,12 +189,89 @@ public final class GenerationOutcome {
         }
         if (delay.isZero()) delay = ProviderHttp.parseRetryAfter(retryAfter, Instant.now());
         return providerError(
-                new Result(requestedModel, initialReceipt),
+                new Result(
+                        requestedModel,
+                        receiptFromHeaders(exchange.protocol, response.getHeaders(), credential)),
                 exchange.protocol,
                 status,
                 tokens,
                 credential,
                 delay);
+    }
+
+    private Receipt receiptFromHeaders(
+            GenerationExchange.Protocol protocol, ProviderHttpHeaders headers, String credential) {
+        Receipt.Builder receipt = initialReceipt.toBuilder();
+        for (String name : requestIdHeaders(protocol)) {
+            String raw = headers.first(name);
+            String value = raw == null ? "" : trimHeader(raw);
+            if (!value.isEmpty() && safeId(value, credential)) {
+                receipt.providerRequestId(value);
+                break;
+            }
+        }
+        for (String name : rateLimitHeaders(protocol)) {
+            String raw = headers.first(name);
+            if (raw == null) continue;
+            String value = trimHeader(raw);
+            if (value.matches("[ -~]{1,256}") && !reveals(value, credential))
+                receipt.putMetadata(name, value);
+        }
+        return receipt.build();
+    }
+
+    private static String trimHeader(String value) {
+        return value.replaceAll("(?U)^\\s+|\\s+$", "");
+    }
+
+    private static List<String> requestIdHeaders(GenerationExchange.Protocol protocol) {
+        switch (protocol) {
+            case CLAUDE:
+            case MESSAGES_GATEWAY:
+                return Arrays.asList("request-id");
+            case GEMINI:
+                return Arrays.asList("x-goog-request-id", "x-request-id");
+            case DEEPSEEK:
+                return Arrays.asList("x-ds-trace-id");
+            case MISTRAL:
+                return Arrays.asList("mistral-correlation-id");
+            default:
+                return Collections.singletonList("x-request-id");
+        }
+    }
+
+    private static List<String> rateLimitHeaders(GenerationExchange.Protocol protocol) {
+        switch (protocol) {
+            case RESPONSES:
+                return Arrays.asList(
+                        "x-ratelimit-limit-requests",
+                        "x-ratelimit-remaining-requests",
+                        "x-ratelimit-limit-tokens",
+                        "x-ratelimit-remaining-tokens",
+                        "x-ratelimit-reset-requests",
+                        "x-ratelimit-reset-tokens");
+            case META:
+                return Arrays.asList(
+                        "x-ratelimit-limit-requests",
+                        "x-ratelimit-remaining-requests",
+                        "x-ratelimit-limit-tokens",
+                        "x-ratelimit-remaining-tokens");
+            case CLAUDE:
+            case MESSAGES_GATEWAY:
+                return Arrays.asList(
+                        "anthropic-ratelimit-requests-limit",
+                        "anthropic-ratelimit-requests-remaining",
+                        "anthropic-ratelimit-tokens-limit",
+                        "anthropic-ratelimit-tokens-remaining",
+                        "anthropic-ratelimit-input-tokens-limit",
+                        "anthropic-ratelimit-input-tokens-remaining",
+                        "anthropic-ratelimit-output-tokens-limit",
+                        "anthropic-ratelimit-output-tokens-remaining");
+            case MISTRAL:
+                return Arrays.asList("x-ratelimit-remaining");
+            default:
+                return Collections.emptyList();
+        }
     }
 
     private static QueryAttempt<TextGenerationResponse> providerError(
@@ -253,14 +330,19 @@ public final class GenerationOutcome {
             long maximumBytes,
             int maximumEventBytes,
             ResponsesDecoder.DeltaWriter writer) {
-        Result result = new Result(requestedModel, initialReceipt);
+        GenerationOutcome observed =
+                new GenerationOutcome(
+                        requestedModel,
+                        receiptFromHeaders(exchange.protocol, response.getHeaders(), credential));
+        Result result = new Result(requestedModel, observed.initialReceipt);
         boolean streamed = exchange.isEventStream(response);
         SafeDeltaWriter safe = new SafeDeltaWriter(credential, writer);
         try {
             ResponsesDecoder.Result decoded =
                     exchange.decodeSuccess(response, maximumBytes, maximumEventBytes, safe);
             safe.finish();
-            return complete(exchange.protocol, request, decoded, credential, streamed, writer);
+            return observed.complete(
+                    exchange.protocol, request, decoded, credential, streamed, writer);
         } catch (ResponsesDecoder.ReportedException reported) {
             return providerError(
                     result,
