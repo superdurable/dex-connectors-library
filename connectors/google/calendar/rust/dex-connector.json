@@ -1,0 +1,228 @@
+{
+  "connectorId": "google-calendar",
+  "releaseTag": "connectors/google/calendar/go/v0.25.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-google-calendar",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_list_events_step",
+      "kind": "query",
+      "operationId": "listEvents",
+      "inputType": "ListEventsInput",
+      "description": "List one page of events on one calendar that overlap a bounded time window, with recurring events expanded and ordered by start.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEventsInput selects one page of events on one calendar that overlap a bounded window. Google returns an event when its end is after TimeMin and its start is before TimeMax. Recurring events are expanded into their instances and the page is ordered by start.",
+        "properties": {
+          "calendarId": {
+            "description": "CalendarID is a calendar ID from the calendar picker, or primary for the authorized user's calendar.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the maximum events in the page, from 1 to 250; zero requests 50. Google may return fewer events, even none, before the last page.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the NextPageToken of the previous page. Keep every other field unchanged when paging.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query is optional free text Google matches against summary, description, location, and guests.",
+            "type": "string"
+          },
+          "timeMax": {
+            "description": "TimeMax is the required window end as RFC 3339 with an explicit offset. The window is at most 366 days.",
+            "type": "string"
+          },
+          "timeMin": {
+            "description": "TimeMin is the required window start as RFC 3339 with an explicit offset.",
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "TimeZone is an optional IANA zone for the offsets of returned dateTime values; blank uses the calendar's zone.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendarId",
+          "timeMax",
+          "timeMin"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_event_step",
+      "kind": "query",
+      "operationId": "getEvent",
+      "inputType": "GetEventInput",
+      "description": "Read one event by calendar and event ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEventInput identifies one event to read.",
+        "properties": {
+          "calendarId": {
+            "description": "CalendarID is the calendar that holds the event, or primary for the authorized user's calendar.",
+            "type": "string"
+          },
+          "eventId": {
+            "description": "EventID is the Google event ID, including an expanded recurring instance ID.",
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "TimeZone is an optional IANA zone for the offsets of returned dateTime values; blank uses the calendar's zone.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendarId",
+          "eventId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_query_free_busy_step",
+      "kind": "query",
+      "operationId": "queryFreeBusy",
+      "inputType": "QueryFreeBusyInput",
+      "description": "Return the busy intervals of one or more calendars in a bounded time window.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "queried",
+          "field": "queried",
+          "optional": false
+        },
+        {
+          "id": "incomplete",
+          "field": "incomplete",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "QueryFreeBusyInput asks for the busy intervals of calendars in a bounded window. Google counts only events that block time: transparent and cancelled events are free.",
+        "properties": {
+          "calendarIds": {
+            "description": "CalendarIDs lists 1 to 50 unique calendar IDs, such as primary or colleague@example.com. Group IDs are not supported.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "timeMax": {
+            "description": "TimeMax is the required window end as RFC 3339 with an explicit offset. The window is at most 366 days.",
+            "type": "string"
+          },
+          "timeMin": {
+            "description": "TimeMin is the required window start as RFC 3339 with an explicit offset.",
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "TimeZone is an optional IANA zone for the offsets of returned intervals; blank uses UTC.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendarIds",
+          "timeMax",
+          "timeMin"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
