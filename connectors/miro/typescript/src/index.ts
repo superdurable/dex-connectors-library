@@ -6,4 +6,7 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { MiroClient, GetBoardOperation, type MiroClientOptions } from './client.js';
+export {
+  MiroClient, GetBoardOperation, GetBoardItemOperation, ListBoardItemsOperation,
+  ListBoardMembersOperation, ListBoardsOperation, type MiroClientOptions,
+} from './client.js';

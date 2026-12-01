@@ -4,11 +4,19 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetBoardInput, BoardMetadata } from './models.js';
+import type { ListBoardsInput, BoardsPage, ListBoardItemsInput, BoardItemsPage, GetBoardItemInput, BoardItemMetadata, ListBoardMembersInput, BoardMembersPage, GetBoardInput, BoardMetadata } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listBoards through this connection. */
+  listBoards(): Query<ListBoardsInput, BoardsPage>;
+  /** Invoke listBoardItems through this connection. */
+  listBoardItems(): Query<ListBoardItemsInput, BoardItemsPage>;
+  /** Invoke getBoardItem through this connection. */
+  getBoardItem(): Query<GetBoardItemInput, BoardItemMetadata>;
+  /** Invoke listBoardMembers through this connection. */
+  listBoardMembers(): Query<ListBoardMembersInput, BoardMembersPage>;
   /** Invoke getBoard through this connection. */
   getBoard(): Query<GetBoardInput, BoardMetadata>;
 }

@@ -9,26 +9,54 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_BOARD_DEFINITION
-from ..models import BoardMetadata, GetBoardInput
+from .definitions import CONNECTOR_ID, GET_BOARD_DEFINITION, GET_BOARD_ITEM_DEFINITION, LIST_BOARDS_DEFINITION, LIST_BOARD_ITEMS_DEFINITION, LIST_BOARD_MEMBERS_DEFINITION
+from ..models import BoardItemMetadata, BoardItemsPage, BoardMembersPage, BoardMetadata, BoardsPage, GetBoardInput, GetBoardItemInput, ListBoardItemsInput, ListBoardMembersInput, ListBoardsInput
 
 class Connection:
 
-    __slots__ = ('_get_board', '_client', 'reference')
+    __slots__ = ('_list_boards', '_list_board_items', '_get_board_item', '_list_board_members', '_get_board', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_boards: Query[ListBoardsInput, BoardsPage],
+        list_board_items: Query[ListBoardItemsInput, BoardItemsPage],
+        get_board_item: Query[GetBoardItemInput, BoardItemMetadata],
+        list_board_members: Query[ListBoardMembersInput, BoardMembersPage],
         get_board: Query[GetBoardInput, BoardMetadata],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_board is None:
+        if reference.provider != CONNECTOR_ID or list_boards is None or list_board_items is None or get_board_item is None or list_board_members is None or get_board is None:
             raise ValueError("Miro connection provider and operations are required")
+        if list_boards.definition().operation != LIST_BOARDS_DEFINITION.operation:
+            raise ValueError("Miro connection operation identity differs")
+        if list_board_items.definition().operation != LIST_BOARD_ITEMS_DEFINITION.operation:
+            raise ValueError("Miro connection operation identity differs")
+        if get_board_item.definition().operation != GET_BOARD_ITEM_DEFINITION.operation:
+            raise ValueError("Miro connection operation identity differs")
+        if list_board_members.definition().operation != LIST_BOARD_MEMBERS_DEFINITION.operation:
+            raise ValueError("Miro connection operation identity differs")
         if get_board.definition().operation != GET_BOARD_DEFINITION.operation:
             raise ValueError("Miro connection operation identity differs")
         self.reference = reference
+        self._list_boards = list_boards
+        self._list_board_items = list_board_items
+        self._get_board_item = get_board_item
+        self._list_board_members = list_board_members
         self._get_board = get_board
         self._client = client
+
+    def list_boards(self) -> Query[ListBoardsInput, BoardsPage]:
+        return self._list_boards
+
+    def list_board_items(self) -> Query[ListBoardItemsInput, BoardItemsPage]:
+        return self._list_board_items
+
+    def get_board_item(self) -> Query[GetBoardItemInput, BoardItemMetadata]:
+        return self._get_board_item
+
+    def list_board_members(self) -> Query[ListBoardMembersInput, BoardMembersPage]:
+        return self._list_board_members
 
     def get_board(self) -> Query[GetBoardInput, BoardMetadata]:
         return self._get_board
@@ -49,16 +77,20 @@ setattr(Connection, '__module__', 'dex_connectors.miro.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Miro client is required")
-    return Connection(reference, client.get_board(), client)
+    return Connection(reference, client.list_boards(), client.list_board_items(), client.get_board_item(), client.list_board_members(), client.get_board(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.miro.connection')
 
 
 def new_connection_with_operations(
+    list_boards: Query[ListBoardsInput, BoardsPage],
+    list_board_items: Query[ListBoardItemsInput, BoardItemsPage],
+    get_board_item: Query[GetBoardItemInput, BoardItemMetadata],
+    list_board_members: Query[ListBoardMembersInput, BoardMembersPage],
     get_board: Query[GetBoardInput, BoardMetadata],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_board)
+    return Connection(reference, list_boards, list_board_items, get_board_item, list_board_members, get_board)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.miro.connection')
 

@@ -9,6 +9,134 @@ export const ConnectorID = "miro";
 /** Provider identity for named connections. */
 export const ProviderID = "miro";
 
+/** Branch IDs for listBoards. */
+export const ListBoardsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Miro returned a page of boards. */
+export const ListBoardsBranchListed = ListBoardsBranch.Listed;
+/** Miro conclusively rejected the lookup. */
+export const ListBoardsBranchProviderRejected = ListBoardsBranch.ProviderRejected;
+/** Miro returned malformed or oversized JSON. */
+export const ListBoardsBranchInvalidResponse = ListBoardsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListBoardsBranchDefect = ListBoardsBranch.Defect;
+/** Manifest definition for listBoards. */
+export const ListBoardsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBoards" },
+  branches: [
+    { id: "listed", description: "Miro returned a page of boards." },
+    { id: "providerRejected", description: "Miro conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Miro returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBoards. */
+export const ListBoardsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listBoardItems. */
+export const ListBoardItemsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Miro returned a page of board items. */
+export const ListBoardItemsBranchListed = ListBoardItemsBranch.Listed;
+/** The board was absent or inaccessible. */
+export const ListBoardItemsBranchNotFound = ListBoardItemsBranch.NotFound;
+/** Miro conclusively rejected the lookup. */
+export const ListBoardItemsBranchProviderRejected = ListBoardItemsBranch.ProviderRejected;
+/** Miro returned malformed or oversized JSON. */
+export const ListBoardItemsBranchInvalidResponse = ListBoardItemsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListBoardItemsBranchDefect = ListBoardItemsBranch.Defect;
+/** Manifest definition for listBoardItems. */
+export const ListBoardItemsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBoardItems" },
+  branches: [
+    { id: "listed", description: "Miro returned a page of board items." },
+    { id: "notFound", description: "The board was absent or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Miro conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Miro returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBoardItems. */
+export const ListBoardItemsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getBoardItem. */
+export const GetBoardItemBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Miro returned the board item. */
+export const GetBoardItemBranchFound = GetBoardItemBranch.Found;
+/** The item was absent or inaccessible. */
+export const GetBoardItemBranchNotFound = GetBoardItemBranch.NotFound;
+/** Miro conclusively rejected the lookup. */
+export const GetBoardItemBranchProviderRejected = GetBoardItemBranch.ProviderRejected;
+/** Miro returned malformed or oversized JSON. */
+export const GetBoardItemBranchInvalidResponse = GetBoardItemBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetBoardItemBranchDefect = GetBoardItemBranch.Defect;
+/** Manifest definition for getBoardItem. */
+export const GetBoardItemDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getBoardItem" },
+  branches: [
+    { id: "found", description: "Miro returned the board item." },
+    { id: "notFound", description: "The item was absent or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Miro conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Miro returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getBoardItem. */
+export const GetBoardItemMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listBoardMembers. */
+export const ListBoardMembersBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Miro returned a page of board members. */
+export const ListBoardMembersBranchListed = ListBoardMembersBranch.Listed;
+/** The board was absent or inaccessible. */
+export const ListBoardMembersBranchNotFound = ListBoardMembersBranch.NotFound;
+/** Miro conclusively rejected the lookup. */
+export const ListBoardMembersBranchProviderRejected = ListBoardMembersBranch.ProviderRejected;
+/** Miro returned malformed or oversized JSON. */
+export const ListBoardMembersBranchInvalidResponse = ListBoardMembersBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListBoardMembersBranchDefect = ListBoardMembersBranch.Defect;
+/** Manifest definition for listBoardMembers. */
+export const ListBoardMembersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBoardMembers" },
+  branches: [
+    { id: "listed", description: "Miro returned a page of board members." },
+    { id: "notFound", description: "The board was absent or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Miro conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Miro returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBoardMembers. */
+export const ListBoardMembersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getBoard. */
 export const GetBoardBranch = {
   Found: "found",

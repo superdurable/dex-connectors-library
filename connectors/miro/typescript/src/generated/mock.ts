@@ -4,20 +4,146 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetBoardInput, BoardMetadata } from './models.js';
-import { GetBoardInputSchema, BoardMetadataSchema } from './models.js';
-import { ProviderID, GetBoardDefinition } from './definitions.js';
+import type { ListBoardsInput, BoardMetadata, BoardsPage, ListBoardItemsInput, BoardItemMetadata, BoardItemsPage, GetBoardItemInput, ListBoardMembersInput, BoardMember, BoardMembersPage, GetBoardInput } from './models.js';
+import { ListBoardsInputSchema, BoardMetadataSchema, BoardsPageSchema, ListBoardItemsInputSchema, BoardItemMetadataSchema, BoardItemsPageSchema, GetBoardItemInputSchema, ListBoardMembersInputSchema, BoardMemberSchema, BoardMembersPageSchema, GetBoardInputSchema } from './models.js';
+import { ProviderID, ListBoardsDefinition, ListBoardItemsDefinition, GetBoardItemDefinition, ListBoardMembersDefinition, GetBoardDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetBoardInput in scripted cases. */
-export const emptyGetBoardInput: GetBoardInput = GetBoardInputSchema.parse({
-  "boardId": '',
+/** Go zero value for ListBoardsInput in scripted cases. */
+export const emptyListBoardsInput: ListBoardsInput = ListBoardsInputSchema.parse({
+  "offset": 0,
+  "limit": 0,
 });
 /** Go zero value for BoardMetadata in scripted cases. */
 export const emptyBoardMetadata: BoardMetadata = BoardMetadataSchema.parse({
   "id": '',
   "name": '',
 });
+/** Go zero value for BoardsPage in scripted cases. */
+export const emptyBoardsPage: BoardsPage = BoardsPageSchema.parse({
+  "boards": [],
+  "offset": 0,
+  "total": 0,
+});
+/** Go zero value for ListBoardItemsInput in scripted cases. */
+export const emptyListBoardItemsInput: ListBoardItemsInput = ListBoardItemsInputSchema.parse({
+  "boardId": '',
+  "limit": 0,
+});
+/** Go zero value for BoardItemMetadata in scripted cases. */
+export const emptyBoardItemMetadata: BoardItemMetadata = BoardItemMetadataSchema.parse({
+  "id": '',
+  "type": '',
+});
+/** Go zero value for BoardItemsPage in scripted cases. */
+export const emptyBoardItemsPage: BoardItemsPage = BoardItemsPageSchema.parse({
+  "items": [],
+  "cursor": '',
+});
+/** Go zero value for GetBoardItemInput in scripted cases. */
+export const emptyGetBoardItemInput: GetBoardItemInput = GetBoardItemInputSchema.parse({
+  "boardId": '',
+  "itemId": '',
+});
+/** Go zero value for ListBoardMembersInput in scripted cases. */
+export const emptyListBoardMembersInput: ListBoardMembersInput = ListBoardMembersInputSchema.parse({
+  "boardId": '',
+  "offset": 0,
+  "limit": 0,
+});
+/** Go zero value for BoardMember in scripted cases. */
+export const emptyBoardMember: BoardMember = BoardMemberSchema.parse({
+  "id": '',
+  "role": '',
+});
+/** Go zero value for BoardMembersPage in scripted cases. */
+export const emptyBoardMembersPage: BoardMembersPage = BoardMembersPageSchema.parse({
+  "members": [],
+  "offset": 0,
+  "total": 0,
+});
+/** Go zero value for GetBoardInput in scripted cases. */
+export const emptyGetBoardInput: GetBoardInput = GetBoardInputSchema.parse({
+  "boardId": '',
+});
+
+/** Script the listed branch. */
+export function listBoardsListed(value: BoardsPage, failure?: Failure): Case<BoardsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBoardsProviderRejected(value: BoardsPage, failure?: Failure): Case<BoardsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBoardsInvalidResponse(value: BoardsPage, failure?: Failure): Case<BoardsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBoardsDefect(value: BoardsPage, failure?: Failure): Case<BoardsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBoards. */
+export function listBoardsRetry(failure: Failure, retryAfterMs = 0): Case<BoardsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listBoards. */
+export function listBoardsListedDefault(): Case<BoardsPage> {
+  const value = BoardsPageSchema.parse({"boards":[{"id":"uXjVOD6LSME=","name":"Example board"}],"offset":0,"total":1});
+  return branchCase("listed", value);
+}
+/** Default listBoards scenario. */
+export function listBoardsDefault(): Case<BoardsPage> { return listBoardsListedDefault(); }
+
+/** Script the listed branch. */
+export function listBoardItemsListed(value: BoardItemsPage, failure?: Failure): Case<BoardItemsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listBoardItemsNotFound(value: BoardItemsPage, failure?: Failure): Case<BoardItemsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listBoardItemsProviderRejected(value: BoardItemsPage, failure?: Failure): Case<BoardItemsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBoardItemsInvalidResponse(value: BoardItemsPage, failure?: Failure): Case<BoardItemsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBoardItemsDefect(value: BoardItemsPage, failure?: Failure): Case<BoardItemsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBoardItems. */
+export function listBoardItemsRetry(failure: Failure, retryAfterMs = 0): Case<BoardItemsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listBoardItems. */
+export function listBoardItemsListedDefault(): Case<BoardItemsPage> {
+  const value = BoardItemsPageSchema.parse({"cursor":"","items":[{"id":"item-1","type":"sticky_note"}]});
+  return branchCase("listed", value);
+}
+/** Default listBoardItems scenario. */
+export function listBoardItemsDefault(): Case<BoardItemsPage> { return listBoardItemsListedDefault(); }
+
+/** Script the found branch. */
+export function getBoardItemFound(value: BoardItemMetadata, failure?: Failure): Case<BoardItemMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getBoardItemNotFound(value: BoardItemMetadata, failure?: Failure): Case<BoardItemMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getBoardItemProviderRejected(value: BoardItemMetadata, failure?: Failure): Case<BoardItemMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getBoardItemInvalidResponse(value: BoardItemMetadata, failure?: Failure): Case<BoardItemMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getBoardItemDefect(value: BoardItemMetadata, failure?: Failure): Case<BoardItemMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getBoardItem. */
+export function getBoardItemRetry(failure: Failure, retryAfterMs = 0): Case<BoardItemMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getBoardItem. */
+export function getBoardItemFoundDefault(): Case<BoardItemMetadata> {
+  const value = BoardItemMetadataSchema.parse({"id":"item-1","type":"sticky_note"});
+  return branchCase("found", value);
+}
+/** Default getBoardItem scenario. */
+export function getBoardItemDefault(): Case<BoardItemMetadata> { return getBoardItemFoundDefault(); }
+
+/** Script the listed branch. */
+export function listBoardMembersListed(value: BoardMembersPage, failure?: Failure): Case<BoardMembersPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listBoardMembersNotFound(value: BoardMembersPage, failure?: Failure): Case<BoardMembersPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listBoardMembersProviderRejected(value: BoardMembersPage, failure?: Failure): Case<BoardMembersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBoardMembersInvalidResponse(value: BoardMembersPage, failure?: Failure): Case<BoardMembersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBoardMembersDefect(value: BoardMembersPage, failure?: Failure): Case<BoardMembersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBoardMembers. */
+export function listBoardMembersRetry(failure: Failure, retryAfterMs = 0): Case<BoardMembersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listBoardMembers. */
+export function listBoardMembersListedDefault(): Case<BoardMembersPage> {
+  const value = BoardMembersPageSchema.parse({"members":[{"id":"member-1","role":"viewer"}],"offset":0,"total":1});
+  return branchCase("listed", value);
+}
+/** Default listBoardMembers scenario. */
+export function listBoardMembersDefault(): Case<BoardMembersPage> { return listBoardMembersListedDefault(); }
 
 /** Script the found branch. */
 export function getBoardFound(value: BoardMetadata, failure?: Failure): Case<BoardMetadata> { return branchCase("found", value, failure); }
@@ -41,17 +167,33 @@ export function getBoardDefault(): Case<BoardMetadata> { return getBoardFoundDef
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listBoards: MockQuery<ListBoardsInput, BoardsPage>;
+  readonly #listBoardItems: MockQuery<ListBoardItemsInput, BoardItemsPage>;
+  readonly #getBoardItem: MockQuery<GetBoardItemInput, BoardItemMetadata>;
+  readonly #listBoardMembers: MockQuery<ListBoardMembersInput, BoardMembersPage>;
   readonly #getBoard: MockQuery<GetBoardInput, BoardMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listBoards = newQuery<ListBoardsInput, BoardsPage>(ListBoardsDefinition).default(listBoardsDefault());
+    this.#listBoardItems = newQuery<ListBoardItemsInput, BoardItemsPage>(ListBoardItemsDefinition).default(listBoardItemsDefault());
+    this.#getBoardItem = newQuery<GetBoardItemInput, BoardItemMetadata>(GetBoardItemDefinition).default(getBoardItemDefault());
+    this.#listBoardMembers = newQuery<ListBoardMembersInput, BoardMembersPage>(ListBoardMembersDefinition).default(listBoardMembersDefault());
     this.#getBoard = newQuery<GetBoardInput, BoardMetadata>(GetBoardDefinition).default(getBoardDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listBoards(): MockQuery<ListBoardsInput, BoardsPage> { return this.#listBoards; }
+  listBoardItems(): MockQuery<ListBoardItemsInput, BoardItemsPage> { return this.#listBoardItems; }
+  getBoardItem(): MockQuery<GetBoardItemInput, BoardItemMetadata> { return this.#getBoardItem; }
+  listBoardMembers(): MockQuery<ListBoardMembersInput, BoardMembersPage> { return this.#listBoardMembers; }
   getBoard(): MockQuery<GetBoardInput, BoardMetadata> { return this.#getBoard; }
   assertNoFailures(): void {
+    this.#listBoards.assertNoFailures();
+    this.#listBoardItems.assertNoFailures();
+    this.#getBoardItem.assertNoFailures();
+    this.#listBoardMembers.assertNoFailures();
     this.#getBoard.assertNoFailures();
   }
 }
