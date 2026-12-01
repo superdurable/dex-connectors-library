@@ -370,10 +370,11 @@ JSON numbers that would change on encoding. See the
 
 ## Java package
 
-The [Java package](java/README.md) provides the read-only `query` operation.
-Its [refund lookup](java/examples/io/superdurable/dexconnectors/postgresql/LookupRefundFlow.java)
-uses the static `postgresql` connection and binds an order ID as `$1`.
-The example test runs on a real Dex Worker and PostgreSQL fixture.
+The [Java package](java/README.md) implements `query`, `execute`, and
+`executeNonIdempotent`. Its three refund examples use the static
+`postgresql` connection and run on a real Dex Worker and PostgreSQL fixture.
+The tests cover exact bind values, write limits, an unknown COMMIT, and a
+retry after PostgreSQL proves the transaction rolled back.
 
 ## Rust package
 

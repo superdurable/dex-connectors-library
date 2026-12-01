@@ -126,7 +126,7 @@ final class QueryRowsTest {
         assertEquals(!"disable".equals(setting("SSL_MODE")), tls.rows.get(0).get("ssl").asBoolean());
     }
 
-    private static PostgreSqlClient fixture(String password) {
+    static PostgreSqlClient fixture(String password) {
         return new PostgreSqlClient(new PostgreSqlConfig(setting("HOST"), Integer.parseInt(setting("PORT")),
                 setting("DATABASE"), setting("USER"), PostgreSqlConfig.TlsMode.parse(setting("SSL_MODE")),
                 Duration.ofSeconds(5), Duration.ofMillis(150), 2, 1024), call -> new SecretString(password));
@@ -138,7 +138,7 @@ final class QueryRowsTest {
         return value;
     }
 
-    private static QueryAttempt<RowSet> invoke(PostgreSqlClient client, String sql, JsonNode... values) throws Exception {
+    static QueryAttempt<RowSet> invoke(PostgreSqlClient client, String sql, JsonNode... values) throws Exception {
         Call call = Call.create(CallId.of(UUID.randomUUID().toString()), CONNECTION,
                 new OperationRef("postgresql", "query"), null, 1);
         return client.queryRows().invoke(call, new QueryRowsInput(sql, Arrays.asList(values)));

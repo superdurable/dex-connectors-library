@@ -10,6 +10,7 @@ import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.sql.SQLWarning;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -75,7 +76,57 @@ final class PostgreSqlSession implements AutoCloseable {
     }
 
     RowSet query(NativeQuery statement, List<String> values) throws SQLException {
-        begin(true);
+        return runStatement(statement, values, true).rows;
+    }
+
+    StatementExecution write(NativeQuery statement, List<String> values, Long maxRowsAffected) throws SQLException {
+        StatementRead result = runStatement(statement, values, false);
+        if (result.rows.truncated) {
+            throw new PostgreSqlFailure("limitExceeded", FailureKind.RESPONSE_TOO_LARGE,
+                    "PostgreSQL rolled back because RETURNING rows exceeded maxRows or maxResponseBytes");
+        }
+        if (result.command.isEmpty()) throw PostgreSqlFailure.invalidResponse();
+        if (maxRowsAffected != null && result.count > maxRowsAffected) {
+            throw new PostgreSqlFailure("limitExceeded", FailureKind.CONFLICT,
+                    "PostgreSQL rolled back because the statement exceeded maxRowsAffected");
+        }
+        return new StatementExecution(result.command.replaceFirst("(?: [0-9]+)+$", ""), result.count,
+                result.rows.columns, result.rows.rows);
+    }
+
+    CommitResult commit(Instant fenceDeadline) {
+        Result result = new Result();
+        try {
+            if (connection.isClosed()) return commitNotSent();
+            updateNetworkTimeout(fenceDeadline);
+        } catch (SQLException unavailable) {
+            return commitNotSent();
+        }
+        Query commit;
+        try {
+            commit = executor.createSimpleQuery("COMMIT");
+        } catch (SQLException unsupported) {
+            return commitNotSent();
+        }
+        try {
+            executor.execute(commit, null, result, 0, 0,
+                    QueryExecutor.QUERY_SUPPRESS_BEGIN | QueryExecutor.QUERY_EXECUTE_AS_SIMPLE);
+        } catch (SQLException failure) {
+            if (!result.command.isEmpty()) return classifyCommitStatus(result.command);
+            PostgreSqlFailure cause = PostgreSqlFailure.fromSql(failure, false);
+            String state = cause.sqlState;
+            if (!"40003".equals(state) && (state.startsWith("23") || state.startsWith("40"))) {
+                return new CommitResult(cause, false);
+            }
+            return new CommitResult(PostgreSqlFailure.commitUnknown(state), true);
+        } finally {
+            commit.close();
+        }
+        return classifyCommitStatus(result.command);
+    }
+
+    private StatementRead runStatement(NativeQuery statement, List<String> values, boolean readOnly) throws SQLException {
+        begin(readOnly);
         Query query = executor.wrap(Collections.singletonList(statement));
         try {
             ParameterList parameters = query.createParameterList();
@@ -87,7 +138,7 @@ final class PostgreSqlSession implements AutoCloseable {
                 if (text == null) parameters.setNull(index + 1, Oid.UNSPECIFIED);
                 else parameters.setStringParameter(index + 1, text, Oid.UNSPECIFIED);
             }
-            return readRows(query, parameters, columns);
+            return readRows(query, parameters, columns, readOnly);
         } finally {
             query.close();
         }
@@ -120,41 +171,45 @@ final class PostgreSqlSession implements AutoCloseable {
         }
     }
 
-    private RowSet readRows(Query query, ParameterList parameters, List<RowSet.Column> columns) throws SQLException {
+    private StatementRead readRows(Query query, ParameterList parameters, List<RowSet.Column> columns,
+            boolean readOnly) throws SQLException {
         List<Map<String, JsonNode>> rows = new ArrayList<>();
         long bytes = 2;
         Result result = new Result();
         try {
             execute(query, parameters, result, EXTENDED | QueryExecutor.QUERY_FORWARD_CURSOR
-                    | QueryExecutor.QUERY_BOTH_ROWS_AND_STATUS, 1);
+                    | QueryExecutor.QUERY_BOTH_ROWS_AND_STATUS, readOnly ? 1 : config.maxRows + 1);
             while (true) {
                 for (Tuple tuple : result.tuples) {
-                    if (rows.size() == config.maxRows) return new RowSet(columns, rows, true);
+                    if (rows.size() == config.maxRows) return StatementRead.truncated(columns, rows);
                     Map<String, JsonNode> row = PostgreSqlValues.read(columns, tuple);
                     bytes += PostgreSqlValues.jsonSize(row) + 1;
-                    if (bytes > config.maxResponseBytes) return new RowSet(columns, rows, true);
+                    if (bytes > config.maxResponseBytes) return StatementRead.truncated(columns, rows);
                     rows.add(row);
                 }
                 if (result.cursor == null) break;
+                // PgJDBC exposes the command tag when the initial Execute completes.
+                if (!readOnly) return StatementRead.truncated(columns, rows);
                 ResultCursor cursor = result.cursor;
                 result = new Result();
-                updateNetworkTimeout();
+                updateNetworkTimeout(null);
                 executor.fetch(cursor, result, 1, false);
             }
         } catch (SQLException error) {
-            if (hitDriverBufferLimit(error)) return new RowSet(columns, rows, true);
+            if (hitDriverBufferLimit(error)) return StatementRead.truncated(columns, rows);
             throw error;
         }
-        return new RowSet(columns, rows, false);
+        return new StatementRead(new RowSet(columns, rows, false), result.command, result.count);
     }
 
     private void execute(Query query, ParameterList parameters, Result result, int flags, int fetch) throws SQLException {
-        updateNetworkTimeout();
+        updateNetworkTimeout(null);
         executor.execute(query, parameters, result, 0, fetch, flags);
     }
 
-    private void updateNetworkTimeout() throws SQLException {
+    private void updateNetworkTimeout(Instant fenceDeadline) throws SQLException {
         long nanos = deadline - System.nanoTime();
+        if (fenceDeadline != null) nanos = Math.min(nanos, Duration.between(Instant.now(), fenceDeadline).toNanos());
         if (nanos <= 0) throw new SQLException("PostgreSQL call deadline passed", "08006");
         int milliseconds = (int) Math.min(Integer.MAX_VALUE, (nanos + 999999) / 1000000);
         try {
@@ -162,6 +217,20 @@ final class PostgreSqlSession implements AutoCloseable {
         } catch (IOException error) {
             throw new SQLException("PostgreSQL socket unavailable", "08006");
         }
+    }
+
+    private static CommitResult classifyCommitStatus(String status) {
+        if ("COMMIT".equals(status)) return new CommitResult(null, false);
+        if ("ROLLBACK".equals(status)) {
+            return new CommitResult(new PostgreSqlFailure("providerRejected", FailureKind.PROVIDER_REJECTION,
+                    "PostgreSQL rolled back the transaction at COMMIT"), false);
+        }
+        return new CommitResult(PostgreSqlFailure.commitUnknown(""), true);
+    }
+
+    private static CommitResult commitNotSent() {
+        return new CommitResult(new PostgreSqlFailure(null, FailureKind.TRANSPORT,
+                "PostgreSQL transport ended before COMMIT was sent"), false);
     }
 
     private static boolean hitDriverBufferLimit(SQLException error) {
@@ -173,10 +242,43 @@ final class PostgreSqlSession implements AutoCloseable {
         return false;
     }
 
+    static final class CommitResult {
+        final PostgreSqlFailure failure;
+        final boolean unknown;
+
+        CommitResult(PostgreSqlFailure failure, boolean unknown) {
+            this.failure = failure;
+            this.unknown = unknown;
+        }
+    }
+
+    private static final class StatementRead {
+        final RowSet rows;
+        final String command;
+        final long count;
+
+        StatementRead(RowSet rows, String command, long count) {
+            this.rows = rows;
+            this.command = command;
+            this.count = count;
+        }
+
+        static StatementRead truncated(List<RowSet.Column> columns, List<Map<String, JsonNode>> rows) {
+            return new StatementRead(new RowSet(columns, rows, true), "", 0);
+        }
+    }
+
     private static final class Result extends ResultHandlerBase {
         Field[] fields = new Field[0];
         List<Tuple> tuples = Collections.emptyList();
         ResultCursor cursor;
+        String command = "";
+        long count;
+
+        @Override public void handleCommandStatus(String status, long updateCount, long insertOid) {
+            this.command = status;
+            this.count = Math.max(0, updateCount);
+        }
 
         @Override public void handleWarning(SQLWarning warning) {
             // Notices may echo application data.

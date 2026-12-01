@@ -69,6 +69,11 @@ tasks.register('lookupRefundWorker', JavaExec) {
     mainClass = 'io.superdurable.dexconnectors.postgresql.LookupRefundWorker'
 }
 
+tasks.register('refundWriteWorker', JavaExec) {
+    classpath = sourceSets.example.runtimeClasspath
+    mainClass = 'io.superdurable.dexconnectors.postgresql.RefundWriteWorker'
+}
+
 test { useJUnitPlatform { excludeTags 'postgresql', 'dex-dev' } }
 
 tasks.register('postgresqlTest', Test) {

@@ -30,6 +30,15 @@ final class PostgreSqlFailure extends RuntimeException {
         return new Failure(kind, "postgresql", operation, getMessage());
     }
 
+    static PostgreSqlFailure commitUnknown(String state) {
+        if (state.isEmpty() || state.startsWith("08")) {
+            return new PostgreSqlFailure(null, FailureKind.TRANSPORT,
+                    "PostgreSQL disconnected during COMMIT and the outcome is unknown");
+        }
+        return new PostgreSqlFailure(null, FailureKind.AVAILABILITY,
+                "PostgreSQL returned SQLSTATE " + state + " during COMMIT and the outcome is unknown", state);
+    }
+
     static PostgreSqlFailure invalidResponse() {
         return new PostgreSqlFailure("invalidResponse", FailureKind.PROTOCOL,
                 "PostgreSQL returned text the connector could not decode");

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import io.superdurable.dexconnectors.sdk.Call;
 import io.superdurable.dexconnectors.sdk.CredentialProvider;
 import io.superdurable.dexconnectors.sdk.FailureKind;
+import io.superdurable.dexconnectors.sdk.Mutation;
 import io.superdurable.dexconnectors.sdk.Query;
 import io.superdurable.dexconnectors.sdk.SecretString;
 import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionConfiguration;
@@ -65,6 +66,22 @@ public final class PostgreSqlClient {
      */
     public Query<QueryRowsInput, RowSet> queryRows() {
         return new QueryRowsOperation(this);
+    }
+
+    /**
+     * Bind a transactional write whose SQL the application makes safe to repeat.
+     * @return a reusable Mutation that retries an unknown COMMIT outcome
+     */
+    public Mutation<ExecuteStatementInput, StatementExecution> executeStatement() {
+        return new ExecuteStatementOperation(this, ExecuteStatementOperation.EXECUTE);
+    }
+
+    /**
+     * Bind a transactional write that must not repeat after an unknown COMMIT.
+     * @return a reusable Mutation that requires a synchronous Dex Step with heartbeats
+     */
+    public Mutation<ExecuteStatementInput, StatementExecution> executeStatementNonIdempotent() {
+        return new ExecuteStatementOperation(this, ExecuteStatementOperation.NON_IDEMPOTENT);
     }
 
     PostgreSqlSession open(Call call) throws InterruptedException {

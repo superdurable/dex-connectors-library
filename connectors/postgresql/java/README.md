@@ -1,8 +1,20 @@
 # PostgreSQL for Java
 
-`PostgreSqlClient.queryRows` and `PostgreSqlSteps.newQueryRowsStep` run a
-bound SQL statement in a read-only transaction. Each call resolves the
-current password and opens a fresh connection.
+The Java package supports three operations. Each call resolves the current
+password and opens a fresh connection.
+
+| Operation | Step factory | Transaction |
+| --- | --- | --- |
+| `query` | `newQueryRowsStep` | A read-only statement with bounded rows |
+| `execute` | `newExecuteStatementStep` | A repeat-safe write that retries after an unknown COMMIT |
+| `executeNonIdempotent` | `newExecuteStatementNonIdempotentStep` | A write fenced by Dex heartbeats that selects `uncertain` after an unknown COMMIT |
+
+Both writes roll back if `maxRowsAffected` or the RETURNING row limits are
+exceeded. Set `idempotencyKeyPlaceholder` to the final position after the
+supplied bind values to bind Dex's stable Call ID as a UUID. Use a unique
+constraint or `ON CONFLICT` to make a write safe to repeat. For a relative
+write, reconcile the stored outcome before running another Flow if
+`executeNonIdempotent` selects `uncertain`.
 
 Use an application-authored SQL constant with positional PostgreSQL
 placeholders such as `$1`. Text and JSON scalar parameters travel as
@@ -46,6 +58,32 @@ dexcli visualize examples/io/superdurable/dexconnectors/postgresql/LookupRefundF
   --language java --flow JavaPostgresqlLookupRefund --schema-version 2.0 --open=false --json --out -
 ```
 
+## Write a refund or adjust the daily total
+
+Start the write examples on the same hosted project connection.
+
+```bash
+./gradlew --include-build ../../../sdkjava refundWriteWorker
+```
+
+The [refund insert](examples/io/superdurable/dexconnectors/postgresql/RecordRefundFlow.java)
+uses a unique order ID and returns how many rows it inserted. Grant
+`INSERT` and `SELECT` on `refund_ledger`. Start `JavaPostgresqlRecordRefund`
+with `{"orderId":"order-88213","amountUsd":"17.30"}`.
+
+The [daily total adjustment](examples/io/superdurable/dexconnectors/postgresql/AddToDailyTotalFlow.java)
+adds an amount to the date's running balance. Grant `INSERT`, `UPDATE`, and
+`SELECT` on `refund_daily_totals`. Start `JavaPostgresqlAddToDailyTotal` with
+`{"refundDate":"2026-10-26","amountUsd":"17.30"}`. If the COMMIT outcome
+is unknown, the Flow fails with an instruction to reconcile the balance.
+
+```bash
+dexcli visualize examples/io/superdurable/dexconnectors/postgresql/RecordRefundFlow.java \
+  --language java --flow JavaPostgresqlRecordRefund --schema-version 2.0 --open=false --json --out -
+dexcli visualize examples/io/superdurable/dexconnectors/postgresql/AddToDailyTotalFlow.java \
+  --language java --flow JavaPostgresqlAddToDailyTotal --schema-version 2.0 --open=false --json --out -
+```
+
 ## Tests
 
 ```bash
@@ -56,7 +94,10 @@ For the native PostgreSQL suite, set `POSTGRESQL_CONNECTOR_TEST_HOST`,
 `_PORT`, `_DATABASE`, `_USER`, `_PASSWORD`, and `_SSL_MODE` for a disposable
 password-authenticated database. For the Dex example test, apply the
 ledger schema, insert an order `dex-java-fixture` with amount `17.30`, and
-set `DEX_FLOW_SERVICE_ADDRESS` to the running Dex server.
+set `DEX_FLOW_SERVICE_ADDRESS` to the running Dex server. The COMMIT fault
+tests require loopback `HOST=127.0.0.1` with `SSL_MODE=disable` and a
+fixture role that owns `refund_daily_totals` so the tests can install and
+remove a deferred constraint trigger.
 
 ```bash
 ./gradlew --include-build ../../../sdkjava postgresqlTest dexDevTest
