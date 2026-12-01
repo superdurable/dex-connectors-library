@@ -55,6 +55,8 @@ public final class GitHubWorker {
   static List<Flow<?>> registeredWriteFlows(GitHubClient client) {
     return java.util.Arrays.asList(
         new SetIssueStateFlow(client.setIssueState()),
-        new ReplaceIssueLabelsFlow(client.replaceIssueLabels()));
+        new ReplaceIssueLabelsFlow(client.replaceIssueLabels()),
+        new CreateIssueFlow(client.createIssue()),
+        new CreateIssueCommentFlow(client.createIssueComment()));
   }
 }

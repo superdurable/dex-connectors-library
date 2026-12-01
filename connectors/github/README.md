@@ -516,12 +516,16 @@ recovery through a real Dex Worker with recorded GitHub responses.
 
 ## Java package
 
-The [Java package](java/README.md) implements all seven GitHub Queries for
-profiles, public repositories, merged pull requests, changed files, releases,
-commits, and issues. The issue listing Flow supports both OAuth methods.
-The runnable Flows test retry behavior through a real Dex Worker using recorded
+The [Java package](java/README.md) implements all seven GitHub Queries and all
+four issue Mutations. The issue listing Flow supports both OAuth methods. The
+runnable Flows test retry behavior through a real Dex Worker using recorded
 GitHub responses.
 
 The Java `setIssueState` and `replaceIssueLabels` Mutations send absolute
 updates and retry with the same request when the response leaves the outcome
 unknown. Both use the repository OAuth method.
+
+The Java `createIssue` and `createIssueComment` Mutations read back a possible
+earlier send by saved resource identity or by the stable Call ID marker in the
+Markdown body. Their Flows verify recovery without another POST after a lost
+provider answer and a failed initial lookup.

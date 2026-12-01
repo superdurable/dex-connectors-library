@@ -4,6 +4,7 @@
 package io.superdurable.dexconnectors.github;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.superdurable.dex.BlobCache;
 import io.superdurable.dex.BlobCacheConfig;
 import io.superdurable.dex.Client;
@@ -46,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("dex-dev")
 final class GitHubFlowsTest {
     @Test
-    void queriesAndRepeatSafeUpdatesRetryAfterProvider503(@TempDir Path cacheDirectory) throws Exception {
+    void retriesQueriesAndUpdatesAndRecoversCreations(@TempDir Path cacheDirectory) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         RecordedGitHub api = new RecordedGitHub();
         GitHubConfig config = new GitHubConfig(GitHubClient.JSON.createObjectNode().put("baseUrl", ConnectorConformanceTest.ORIGIN));
@@ -90,6 +91,10 @@ final class GitHubFlowsTest {
                     ReplaceIssueLabelsFlow.Request.class, ReplacedIssueLabels.class, api.expect("replaceIssueLabels-replaced"));
             verify(client, SetIssueStateFlow.class.cast(registered.get(SetIssueStateFlow.class)),
                     SetIssueStateFlow.Request.class, UpdatedIssueState.class, api.expect("setIssueState-updated"));
+            verify(client, CreateIssueCommentFlow.class.cast(registered.get(CreateIssueCommentFlow.class)),
+                    CreateIssueCommentFlow.Request.class, CreatedIssueComment.class, api.expect("createIssueComment-502-read-back-found"));
+            verify(client, CreateIssueFlow.class.cast(registered.get(CreateIssueFlow.class)),
+                    CreateIssueFlow.Request.class, CreatedIssue.class, api.expect("createIssue-502-read-back-found"));
             api.verify();
         }
         workerTask.get(30, TimeUnit.SECONDS);
@@ -107,7 +112,10 @@ final class GitHubFlowsTest {
 
     private static final class RecordedGitHub implements ProviderHttpTransport {
         private final Map<String, JsonNode> scenarios = new HashMap<>();
-        private volatile JsonNode exchanges;
+        private static final String MARKER_PREFIX = "<!-- dex-connector-call: ";
+        private volatile List<JsonNode> exchanges;
+        private String recordedMarker;
+        private String actualMarker;
         private volatile String connection;
         private volatile String authMethod;
         private final AtomicInteger attempt = new AtomicInteger();
@@ -118,28 +126,37 @@ final class GitHubFlowsTest {
                 scenarios.put(scenario.path("name").asText(), scenario);
         }
 
-        JsonNode expect(String fixture) {
+        synchronized JsonNode expect(String fixture) {
             verify();
             JsonNode scenario = Objects.requireNonNull(scenarios.get(fixture));
             attempt.set(0);
             String operation = scenario.required("operation").asText();
             boolean issues = "listIssues".equals(operation);
-            boolean write = "setIssueState".equals(operation) || "replaceIssueLabels".equals(operation);
+            boolean creation = "createIssue".equals(operation) || "createIssueComment".equals(operation);
+            boolean write = creation || "setIssueState".equals(operation) || "replaceIssueLabels".equals(operation);
             connection = issues ? GitHubExampleOperations.ISSUES_CONNECTION_NAME : write
                     ? GitHubExampleOperations.WRITE_CONNECTION_NAME : GitHubExampleOperations.CONNECTION_NAME;
             authMethod = write || fixture.endsWith("-repository-method") ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD;
-            exchanges = scenario.required("exchanges");
+            recordedMarker = null;
+            actualMarker = null;
+            List<JsonNode> responses = new ArrayList<>();
+            scenario.required("exchanges").forEach(responses::add);
+            int outageIndex = creation ? 1 : 0;
+            ObjectNode outage = responses.get(outageIndex).deepCopy();
+            outage.put("status", creation ? 502 : 503).put("body", "").putObject("headers");
+            responses.add(outageIndex, outage);
+            exchanges = responses;
             return scenario;
         }
 
         void verify() {
-            if (exchanges != null) assertEquals(exchanges.size() + 1, attempt.get());
+            if (exchanges != null) assertEquals(exchanges.size(), attempt.get());
         }
 
-        @Override public ProviderHttpResponse send(ProviderHttpRequest request) throws IOException {
+        @Override public synchronized ProviderHttpResponse send(ProviderHttpRequest request) throws IOException {
             int index = attempt.getAndIncrement();
-            JsonNode recording = exchanges.path(Math.max(index - 1, 0));
-            assertTrue(recording.isObject(), "unexpected extra GitHub request");
+            assertTrue(index < exchanges.size(), "unexpected extra GitHub request");
+            JsonNode recording = exchanges.get(index);
             assertEquals(recording.path("method").asText(), request.getMethod());
             Map<String, List<String>> query = new LinkedHashMap<>();
             recording.path("query").fields().forEachRemaining(field -> {
@@ -154,16 +171,39 @@ final class GitHubFlowsTest {
             request.getHeaders().forEach((key, value) -> headers.put(key, Collections.singletonList(value)));
             assertEquals(recording.path("requestHeaders"), GitHubClient.JSON.valueToTree(headers));
             if (recording.has("requestBody")) {
-                assertEquals(recording.required("requestBody"), GitHubClient.JSON.readTree(request.getBody()));
+                checkRequestBody(recording.required("requestBody"), GitHubClient.JSON.readTree(request.getBody()));
             } else {
                 assertTrue(request.getBody() == null || request.getBody().length == 0);
             }
-            if (index == 0) return ProviderHttpResponse.buffered(503, ProviderHttpHeaders.EMPTY, new byte[0]);
             Map<String, List<String>> responseHeaders = new LinkedHashMap<>();
             recording.path("headers").fields().forEachRemaining(field ->
                     responseHeaders.put(field.getKey(), Collections.singletonList(field.getValue().asText())));
+            String body = recording.path("body").asText();
+            if (recordedMarker != null) body = body.replace(recordedMarker, actualMarker);
             return ProviderHttpResponse.buffered(recording.path("status").asInt(), new ProviderHttpHeaders(responseHeaders),
-                    recording.path("body").asText().getBytes(StandardCharsets.UTF_8));
+                    body.getBytes(StandardCharsets.UTF_8));
+        }
+
+        private void checkRequestBody(JsonNode expected, JsonNode actual) {
+            String body = expected.path("body").asText();
+            int markerStart = body.lastIndexOf(MARKER_PREFIX);
+            if (markerStart >= 0) {
+                String sentBody = actual.required("body").asText();
+                int sentStart = sentBody.lastIndexOf(MARKER_PREFIX);
+                assertTrue(sentStart >= 0, "GitHub creation is missing its call marker");
+                String marker = sentBody.substring(sentStart);
+                assertTrue(marker.matches("<!-- dex-connector-call: [0-9a-f]{64} -->"));
+                if (recordedMarker == null) {
+                    recordedMarker = body.substring(markerStart);
+                    actualMarker = marker;
+                } else {
+                    assertEquals(actualMarker, marker);
+                }
+                ObjectNode rewritten = expected.deepCopy();
+                rewritten.put("body", body.substring(0, markerStart) + actualMarker);
+                expected = rewritten;
+            }
+            assertEquals(expected, actual);
         }
     }
 }

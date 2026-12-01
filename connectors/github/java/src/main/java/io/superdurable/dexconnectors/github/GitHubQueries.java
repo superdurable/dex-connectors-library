@@ -216,12 +216,18 @@ final class GitHubQueries {
     }
 
     static long nextPage(Response response, long page, Receipt receipt) throws RequestFailure {
+        long next = relationPage(response, "next", receipt);
+        if (next != 0 && next <= page) throw RequestFailure.malformed(receipt);
+        return next;
+    }
+
+    static long relationPage(Response response, String name, Receipt receipt) throws RequestFailure {
         for (String header : response.headers.all("Link")) {
             Matcher links = PAGE_LINK.matcher(header);
             while (links.find()) {
-                boolean next = false;
-                for (String relation : links.group(2).split("\\s+")) next |= "next".equalsIgnoreCase(relation);
-                if (!next) continue;
+                boolean matched = false;
+                for (String relation : links.group(2).split("\\s+")) matched |= name.equalsIgnoreCase(relation);
+                if (!matched) continue;
                 try {
                     String query = URI.create(links.group(1)).getRawQuery();
                     if (query != null) {
@@ -229,7 +235,7 @@ final class GitHubQueries {
                             String[] values = pair.split("=", 2);
                             if (values.length == 2 && "page".equals(URLDecoder.decode(values[0], "UTF-8"))) {
                                 long number = Long.parseLong(URLDecoder.decode(values[1], "UTF-8"));
-                                if (number > page) return number;
+                                if (number > 0) return number;
                                 break;
                             }
                         }

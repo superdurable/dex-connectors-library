@@ -192,4 +192,44 @@ public final class GitHubSteps {
     return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, ReplaceIssueLabelsResult::new);
   }
 
+  /** Typed CreateIssue result containing the branch, value, receipt, and failure. */
+  public static final class CreateIssueResult extends MutationResult<CreatedIssue> {
+    /** Restore a persisted CreateIssue result. */
+    @JsonCreator
+    public CreateIssueResult(@JsonProperty("branch") String branch,
+        @JsonProperty("value") CreatedIssue value, @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Configure CreateIssue with a named connection, input mapping and branch targets. */
+  public static <I> MutationStep.ConfigBuilder<I, CreateIssueInput, CreatedIssue, CreateIssueResult> newCreateIssueStep(
+      String stepType, Class<I> inputType, StepAnnotations annotations,
+      Mutation<CreateIssueInput, CreatedIssue> operation, ConnectionRef connection, Function<I, CreateIssueInput> mapInput) {
+    if (!GitHubClient.ID.equals(connection.getProvider()))
+      throw new IllegalArgumentException("GitHub requires a GitHub connection");
+    return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, CreateIssueResult::new);
+  }
+
+  /** Typed CreateIssueComment result containing the branch, value, receipt, and failure. */
+  public static final class CreateIssueCommentResult extends MutationResult<CreatedIssueComment> {
+    /** Restore a persisted CreateIssueComment result. */
+    @JsonCreator
+    public CreateIssueCommentResult(@JsonProperty("branch") String branch,
+        @JsonProperty("value") CreatedIssueComment value, @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Configure CreateIssueComment with a named connection, input mapping and branch targets. */
+  public static <I> MutationStep.ConfigBuilder<I, CreateIssueCommentInput, CreatedIssueComment, CreateIssueCommentResult> newCreateIssueCommentStep(
+      String stepType, Class<I> inputType, StepAnnotations annotations,
+      Mutation<CreateIssueCommentInput, CreatedIssueComment> operation, ConnectionRef connection, Function<I, CreateIssueCommentInput> mapInput) {
+    if (!GitHubClient.ID.equals(connection.getProvider()))
+      throw new IllegalArgumentException("GitHub requires a GitHub connection");
+    return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, CreateIssueCommentResult::new);
+  }
+
 }

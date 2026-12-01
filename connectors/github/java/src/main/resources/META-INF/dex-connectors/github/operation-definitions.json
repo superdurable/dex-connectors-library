@@ -1,4 +1,118 @@
 {
+  "createIssue": {
+    "branches": [
+      {
+        "description": "GitHub created the issue, or an earlier attempt of this Step already had and read-back found it.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked; nothing was created.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The repository was not found or the connection cannot reach it; nothing was created.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the issue, such as a repository with issues disabled or an invalid assignee; nothing was created.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The issue may exist but read-back could not confirm it after the send cap was reached; the Value echoes the requested repository and title for reconciliation.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "github",
+      "operationId": "createIssue"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3900000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createIssueComment": {
+    "branches": [
+      {
+        "description": "GitHub created the comment, or an earlier attempt of this Step already had and read-back found it.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked; nothing was created.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The repository or issue was not found or the connection cannot reach it; nothing was created.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the comment, such as an issue that was deleted or a body GitHub refuses; nothing was created.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The comment may exist but read-back could not confirm it after the send cap was reached; the Value echoes the requested issue number for reconciliation.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "github",
+      "operationId": "createIssueComment"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3900000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "getAuthenticatedProfile": {
     "branches": [
       {

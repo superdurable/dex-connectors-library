@@ -25,7 +25,7 @@ final class ConnectorConformanceTest extends QueryScenarios {
     private static final Set<String> OPERATIONS =
             new HashSet<>(Arrays.asList("getAuthenticatedProfile", "listPublicRepositories", "listReleases",
                     "listMergedPullRequests", "listPullRequestFiles", "listCommits", "listIssues",
-                    "setIssueState", "replaceIssueLabels"));
+                    "setIssueState", "replaceIssueLabels", "createIssue", "createIssueComment"));
 
     ConnectorConformanceTest() {
         super(FIXTURE, ORIGIN, GitHubClient.ID, OPERATIONS, "manifest-access-token",
@@ -76,6 +76,18 @@ final class ConnectorConformanceTest extends QueryScenarios {
                     GitHubClient.JSON.treeToValue(scenario.required("input"), ReplaceIssueLabelsInput.class), scenario, attempted, sent);
             return true;
         }
+        if ("createIssueComment".equals(operation)) {
+            GitHubClient client = client(scenario, token, transport, true);
+            MutationScenarios.replay(client.createIssueComment(), call,
+                    GitHubClient.JSON.treeToValue(scenario.required("input"), CreateIssueCommentInput.class), scenario, attempted, sent);
+            return true;
+        }
+        if ("createIssue".equals(operation)) {
+            GitHubClient client = client(scenario, token, transport, true);
+            MutationScenarios.replay(client.createIssue(), call,
+                    GitHubClient.JSON.treeToValue(scenario.required("input"), CreateIssueInput.class), scenario, attempted, sent);
+            return true;
+        }
         return false;
     }
 
@@ -83,7 +95,7 @@ final class ConnectorConformanceTest extends QueryScenarios {
             ProviderHttpTransport transport, boolean mutation) {
         String name = scenario.required("name").asText();
         CredentialProvider<GitHubCredentials> provider = name.endsWith("-refresh-after-rejection")
-                ? new ReplacedCredentials() : request -> credentials(token.resolve(request),
+                ? new ReplacedCredentials(mutation ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD) : request -> credentials(token.resolve(request),
                         name.endsWith("-repository-method") || mutation && !name.endsWith("-public-method")
                                 ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD);
         GitHubConfig config = new GitHubConfig(GitHubClient.JSON.createObjectNode().put("baseUrl", ORIGIN)
@@ -102,12 +114,16 @@ final class ConnectorConformanceTest extends QueryScenarios {
     }
 
     private static final class ReplacedCredentials implements RejectedCredentialRefreshingProvider<GitHubCredentials> {
+        private final String method;
+
+        ReplacedCredentials(String method) { this.method = method; }
+
         @Override public GitHubCredentials resolve(Call call) {
-            return credentials(new SecretString("rejected-token"));
+            return credentials(new SecretString("rejected-token"), method);
         }
 
         @Override public GitHubCredentials resolveAfterRejection(Call call, CredentialRefreshDriver<GitHubCredentials> driver) {
-            return credentials(new SecretString("replacement-token"));
+            return credentials(new SecretString("replacement-token"), method);
         }
     }
 }

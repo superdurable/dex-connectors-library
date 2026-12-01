@@ -28,6 +28,7 @@ import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionKey;
 import io.superdurable.dexconnectors.sdk.projectconfig.LoadedProject;
 import io.superdurable.dexconnectors.sdk.projectconfig.RefreshingProjectCredentialProvider;
 import io.superdurable.dexconnectors.sdk.providerhttp.AddressPolicy;
+import io.superdurable.dexconnectors.sdk.providerhttp.AddressRefusalException;
 import io.superdurable.dexconnectors.sdk.providerhttp.BodyTooLargeException;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttp;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpClient;
@@ -35,6 +36,7 @@ import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpHeaders;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpRequest;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpResponse;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
+import io.superdurable.dexconnectors.sdk.providerhttp.ProviderTransportException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -146,6 +148,16 @@ public final class GitHubClient {
         return GitHubIssueUpdates.replaceIssueLabels(this);
     }
 
+    /** Bind the mutation that creates an issue with bounded resend and read-back. */
+    public Mutation<CreateIssueInput, CreatedIssue> createIssue() {
+        return GitHubIssueCreation.createIssue(this);
+    }
+
+    /** Bind the mutation that creates an issue comment with bounded resend and read-back. */
+    public Mutation<CreateIssueCommentInput, CreatedIssueComment> createIssueComment() {
+        return GitHubIssueCreation.createIssueComment(this);
+    }
+
     Session open(Call call) throws RequestFailure, InterruptedException {
         try {
             return resolve(call);
@@ -210,6 +222,31 @@ public final class GitHubClient {
             return sendRepeatable("GET", target, null);
         }
 
+        Response getForReadBack(String path, Map<String, List<String>> parameters)
+                throws RequestFailure, InterruptedException {
+            return new Session(call, material).get(path, parameters);
+        }
+
+        Response create(String path, byte[] payload, Instant deadline) throws IOException {
+            Duration timeLeft = Duration.between(Instant.now(), deadline);
+            if (timeLeft.isNegative() || timeLeft.isZero()) throw new ProviderTransportException(true, null, null);
+            ProviderHttpRequest request = request(material, "POST", config.baseUrl + path, payload)
+                    .timeout(timeLeft).build();
+            try {
+                return capture(requests.send(request), material, FailureKind.TRANSPORT);
+            } catch (ProviderTransportException transport) {
+                if (transport.getStatusCode() == null) throw transport;
+                ProviderHttpHeaders headers = transport.getHeaders() == null ? ProviderHttpHeaders.EMPTY : transport.getHeaders();
+                return unreadable(transport.getStatusCode(), headers);
+            }
+        }
+
+        Response unreadable(int status, ProviderHttpHeaders headers) {
+            Response response = new Response(status, headers, material);
+            response.bodyFailure = FailureKind.TRANSPORT;
+            return response;
+        }
+
         Response update(String method, String path, byte[] payload) throws RequestFailure, InterruptedException {
             try {
                 return sendRepeatable(method, config.baseUrl + path, payload);
@@ -225,7 +262,7 @@ public final class GitHubClient {
             return send(material, method, target, payload);
         }
 
-        private boolean refreshRejectedCredential() throws InterruptedException {
+        boolean refreshRejectedCredential() throws InterruptedException {
             if (!(credentials instanceof RejectedCredentialRefreshingProvider)) return false;
             GitHubCredentials next;
             try {
@@ -239,36 +276,49 @@ public final class GitHubClient {
         }
     }
 
-    private ProviderHttpRequest request(GitHubCredentials material, String method, String target, byte[] payload) {
+    private ProviderHttpRequest.Builder request(GitHubCredentials material, String method, String target, byte[] payload) {
         ProviderHttpRequest.Builder request = ProviderHttpRequest.newBuilder(method, target)
                 .header("Accept", "application/vnd.github+json")
                 .header("Authorization", "Bearer " + material.accessToken.reveal())
                 .header("User-Agent", "superdurable-dex-github-connector/0.1")
                 .header("X-Github-Api-Version", config.apiVersion);
         if (payload != null) request.header("Content-Type", "application/json").body(payload);
-        return request.build();
+        return request;
     }
 
     private Response send(GitHubCredentials material, String method, String target, byte[] payload)
             throws RequestFailure {
-        ProviderHttpRequest request = request(material, method, target, payload);
-        try (ProviderHttpResponse incoming = requests.send(request)) {
-            Response response = new Response(incoming.getStatusCode(), incoming.getHeaders(), material);
-            byte[] body;
-            try {
-                body = incoming.readBoundedBody(config.maxResponseBytes);
-            } catch (BodyTooLargeException large) {
-                throw new RequestFailure("invalidResponse", FailureKind.RESPONSE_TOO_LARGE, response.receipt());
-            }
-            response.body = body;
-            if (response.isSuccess() && (material.reflects(new String(body, StandardCharsets.UTF_8))
-                    || reflects(response.tryJson(), material))) {
-                throw RequestFailure.malformed(response.receipt());
-            }
-            return response;
-        } catch (IOException unavailable) {
-            throw RequestFailure.retry(payload == null ? FailureKind.AVAILABILITY : FailureKind.TRANSPORT, Duration.ZERO);
+        ProviderHttpRequest request = request(material, method, target, payload).build();
+        FailureKind transport = payload == null ? FailureKind.AVAILABILITY : FailureKind.TRANSPORT;
+        Response response;
+        try {
+            response = capture(requests.send(request), material, transport);
+        } catch (IOException | AddressRefusalException unavailable) {
+            throw RequestFailure.retry(transport, Duration.ZERO);
         }
+        if (response.bodyFailure == FailureKind.RESPONSE_TOO_LARGE)
+            throw new RequestFailure("invalidResponse", FailureKind.RESPONSE_TOO_LARGE, response.receipt());
+        if (response.bodyFailure == FailureKind.PROTOCOL) throw RequestFailure.malformed(response.receipt());
+        if (response.bodyFailure != null) throw RequestFailure.retry(response.bodyFailure, Duration.ZERO);
+        return response;
+    }
+
+    private Response capture(ProviderHttpResponse incoming, GitHubCredentials material, FailureKind transport) {
+        Response response = new Response(incoming.getStatusCode(), incoming.getHeaders(), material);
+        try (ProviderHttpResponse owned = incoming) {
+            response.body = owned.readBoundedBody(config.maxResponseBytes);
+            if (response.isSuccess() && (material.reflects(new String(response.body, StandardCharsets.UTF_8))
+                    || reflects(response.tryJson(), material))) response.bodyFailure = FailureKind.PROTOCOL;
+        } catch (BodyTooLargeException large) {
+            response.bodyFailure = FailureKind.RESPONSE_TOO_LARGE;
+        } catch (IOException unavailable) {
+            response.bodyFailure = transport;
+        }
+        if (response.bodyFailure != null) {
+            response.body = new byte[0];
+            response.document = null;
+        }
+        return response;
     }
 
     void classify(Response response, Receipt receipt) throws RequestFailure {
@@ -360,6 +410,7 @@ public final class GitHubClient {
         final ProviderHttpHeaders headers;
         final String requestId;
         byte[] body = new byte[0];
+        FailureKind bodyFailure;
         private JsonNode document;
 
         Response(int status, ProviderHttpHeaders headers, GitHubCredentials credentials) {
