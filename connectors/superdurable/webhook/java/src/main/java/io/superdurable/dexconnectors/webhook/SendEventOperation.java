@@ -154,18 +154,26 @@ final class SendEventOperation implements Mutation<SendEventInput, SendEventOutp
     }
 
     private static String signature(String secret, String id, String stamp, byte[] body) {
-        byte[] key;
+        return Base64.getEncoder()
+                .encodeToString(standardSignature(signingKey(secret), id, stamp, body));
+    }
+
+    static byte[] signingKey(String secret) {
         if (secret.startsWith("whsec_")) {
             String encoded = secret.substring(6).replace("\r", "").replace("\n", "");
             if (encoded.isEmpty() || encoded.length() % 4 != 0)
                 throw new IllegalArgumentException("Invalid webhook signing key");
-            key = Base64.getDecoder().decode(encoded);
-        } else key = secret.getBytes(StandardCharsets.UTF_8);
+            return Base64.getDecoder().decode(encoded);
+        }
+        return secret.getBytes(StandardCharsets.UTF_8);
+    }
+
+    static byte[] standardSignature(byte[] key, String id, String stamp, byte[] body) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(key, "HmacSHA256"));
             mac.update((id + "." + stamp + ".").getBytes(StandardCharsets.UTF_8));
-            return Base64.getEncoder().encodeToString(mac.doFinal(body));
+            return mac.doFinal(body);
         } catch (java.security.GeneralSecurityException unavailable) {
             throw new IllegalStateException("HMAC-SHA256 unavailable", unavailable);
         }

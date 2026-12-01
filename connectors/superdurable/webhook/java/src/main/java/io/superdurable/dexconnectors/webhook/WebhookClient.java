@@ -101,7 +101,7 @@ public final class WebhookClient {
         return trimmed.toLowerCase(Locale.ROOT);
     }
 
-    private static void validateConfig(JsonNode config) {
+    static void validateConfig(JsonNode config) {
         Iterator<Map.Entry<String, JsonNode>> fields = config.fields();
         while (fields.hasNext()) {
             Map.Entry<String, JsonNode> field = fields.next();

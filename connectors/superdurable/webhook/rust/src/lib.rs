@@ -6,6 +6,7 @@ mod config;
 mod credentials;
 #[rustfmt::skip]
 mod generated_definitions;
+mod request_verification;
 mod send_event;
 pub use config::Config;
 pub use credentials::Credentials;
@@ -13,6 +14,7 @@ use dex_connectors_sdk::{
     CredentialProvider, ValidationError, projectconfig,
     providerhttp::{AddressPolicy, ProviderHttpClient},
 };
+pub use request_verification::new_request_verifier;
 pub use send_event::*;
 use std::{
     sync::Arc,

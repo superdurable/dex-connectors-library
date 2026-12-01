@@ -183,7 +183,7 @@ impl Mutation for SendEventOperation {
         )
     }
 }
-fn signing_key(secret: &str) -> Result<Vec<u8>, ()> {
+pub(super) fn signing_key(secret: &str) -> Result<Vec<u8>, ()> {
     if let Some(encoded) = secret.strip_prefix("whsec_") {
         let decoder = base64::engine::GeneralPurpose::new(
             &base64::alphabet::STANDARD,
@@ -198,7 +198,7 @@ fn signing_key(secret: &str) -> Result<Vec<u8>, ()> {
         Ok(secret.as_bytes().to_vec())
     }
 }
-fn signature(key: &[u8], id: &str, timestamp: &str, body: &[u8]) -> [u8; 32] {
+pub(super) fn signature(key: &[u8], id: &str, timestamp: &str, body: &[u8]) -> [u8; 32] {
     let mut mac = Hmac::<Sha256>::new_from_slice(key).expect("HMAC accepts arbitrary key lengths");
     for bytes in [id.as_bytes(), b".", timestamp.as_bytes(), b".", body] {
         mac.update(bytes);
