@@ -79,6 +79,7 @@ final class SqlServerTestWorker {
                 .put("database", QueryRowsTest.setting("DATABASE"))
                 .put("user", QueryRowsTest.setting("USER"))
                 .put("encrypt", encrypt)
+                .put("maxRows", 2)
                 .put("statementTimeout", Duration.ofSeconds(2).toNanos());
         ConnectionConfiguration connection = new ConnectionConfiguration(connector, name,
                 "github.com/superdurable/dex-connectors-library/connectors/microsoft/sql-server/go", connector, settings);

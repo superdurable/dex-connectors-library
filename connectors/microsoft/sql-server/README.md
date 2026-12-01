@@ -51,11 +51,11 @@ Names before login. Its mandatory TLS mode uses a system CA file or `certifi` fa
 
 ## Java package
 
-The [Java package](java/README.md) provides the read-only `query` operation and
-a runnable refund lookup Worker. It uses the Microsoft JDBC driver with
-typed bind values and bounded results. The example has been verified on a
-real Dex stack with an encrypted scripted TDS server. CI also runs the
-query suite and the example against a SQL Server service container.
+The [Java package](java/README.md) provides `query`, `execute`, and
+`executeNonIdempotent`, with runnable refund Flows. It uses the Microsoft
+JDBC driver for typed bind values, bounded results, and transactional writes.
+The examples exercise these operations on real Dex with an encrypted scripted
+TDS server. CI also runs the examples against a SQL Server service container.
 
 ## Company directory
 

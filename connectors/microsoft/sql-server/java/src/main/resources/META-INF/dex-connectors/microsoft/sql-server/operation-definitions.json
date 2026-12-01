@@ -1,4 +1,108 @@
 {
+  "execute": {
+    "branches": [
+      {
+        "description": "The server committed the statement's transaction; the Result holds the rows affected and any OUTPUT rows.",
+        "id": "completed",
+        "optional": false
+      },
+      {
+        "description": "The statement affected more rows than maxRowsAffected, or its OUTPUT rows exceeded maxRows or maxResponseBytes, so the connector rolled back and nothing was written.",
+        "id": "limitExceeded",
+        "optional": true
+      },
+      {
+        "description": "The server conclusively refused the connection, statement, or commit, such as a duplicate key, a syntax error, or a permission error; nothing was written.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Retained for identity stability and never selected: a COMMIT with an unknown outcome is retried, because execute statements must be repeat-safe.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "The server returned a value the connector cannot decode under its documented type mapping; the connector rolled back and nothing was written.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "microsoft-sql-server",
+      "operationId": "execute"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "executeNonIdempotent": {
+    "branches": [
+      {
+        "description": "The server committed the statement's transaction; the Result holds the rows affected and any OUTPUT rows.",
+        "id": "completed",
+        "optional": false
+      },
+      {
+        "description": "The statement affected more rows than maxRowsAffected, or its OUTPUT rows exceeded maxRows or maxResponseBytes, so the connector rolled back and nothing was written.",
+        "id": "limitExceeded",
+        "optional": true
+      },
+      {
+        "description": "The server conclusively refused the connection, statement, or commit, such as a duplicate key, a syntax error, or a permission error; nothing was written.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "COMMIT may have reached the server, in this or an earlier attempt, and its outcome is unknown; the connector never runs the statement again, so inspect the database before writing again.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "The server returned a value the connector cannot decode under its documented type mapping; the connector rolled back and nothing was written.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "microsoft-sql-server",
+      "operationId": "executeNonIdempotent"
+    },
+    "repeatOnUnknown": "unsafe",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "query": {
     "branches": [
       {

@@ -76,6 +76,21 @@ final class SqlServerFailure extends RuntimeException {
         return invalidResponse();
     }
 
+    static SqlServerFailure fromCommit(SQLException error) {
+        SQLServerError server = error instanceof SQLServerException
+                ? ((SQLServerException) error).getSQLServerError() : null;
+        if (server == null) return commitUnknown();
+        int number = server.getErrorNumber();
+        SqlServerFailure reported = fromSql(error, false);
+        if (number == 1205 || number == 3902 || number == 3903) return reported;
+        return new SqlServerFailure("uncertain", FailureKind.AVAILABILITY,
+                "SQL Server did not confirm COMMIT", reported.sqlState, number, reported.errorState, reported.errorSeverity);
+    }
+
+    static SqlServerFailure commitUnknown() {
+        return new SqlServerFailure("uncertain", FailureKind.TRANSPORT, "SQL Server did not confirm COMMIT");
+    }
+
     private static SqlServerFailure fromServer(SQLServerError server, String state) {
         int number = server.getErrorNumber();
         int severity = server.getErrorSeverity();
@@ -94,7 +109,7 @@ final class SqlServerFailure extends RuntimeException {
             kind = FailureKind.AUTHORIZATION;
         } else if (oneOf(number, 207, 208, 2812, 4060, 4064, 4104)) {
             kind = FailureKind.NOT_FOUND;
-        } else if (oneOf(number, 515, 547, 2601, 2627)) {
+        } else if (oneOf(number, 3902, 3903, 515, 547, 2601, 2627)) {
             kind = FailureKind.CONFLICT;
         } else if (oneOf(number, 102, 137, 156, 241, 242, 245, 266, 334, 574, 2628, 8003, 8114, 8115, 8134, 8152)) {
             kind = FailureKind.VALIDATION;

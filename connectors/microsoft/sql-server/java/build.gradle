@@ -67,7 +67,12 @@ tasks.register('lookupRefundWorker', JavaExec) {
     mainClass = 'io.superdurable.dexconnectors.sqlserver.LookupRefundWorker'
 }
 
-test { useJUnitPlatform { excludeTags 'sql-server', 'tds', 'dex-dev' } }
+tasks.register('refundWriteWorker', JavaExec) {
+    classpath = sourceSets.example.runtimeClasspath
+    mainClass = 'io.superdurable.dexconnectors.sqlserver.RefundWriteWorker'
+}
+
+test { useJUnitPlatform { excludeTags 'sql-server', 'tds', 'dex-dev', 'tds-dex-dev' } }
 
 tasks.register('sqlServerTest', Test) {
     useJUnitPlatform { includeTags 'sql-server' }
@@ -84,6 +89,13 @@ tasks.register('tdsTest', Test) {
 }
 tasks.register('dexDevTest', Test) {
     useJUnitPlatform { includeTags 'dex-dev' }
+    outputs.upToDateWhen { false }
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+}
+
+tasks.register('tdsDexDevTest', Test) {
+    useJUnitPlatform { includeTags 'tds-dex-dev' }
     outputs.upToDateWhen { false }
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath

@@ -16,6 +16,7 @@ final class LookupRefundWorkerTest {
     @TempDir Path directory;
 
     @Tag("dex-dev")
+    @Tag("tds-dex-dev")
     @Test void runsThePreparedRefundQueryThroughDexAndTds() throws Exception {
         SqlServerClient client = SqlServerTestWorker.fixture();
         FlowResult result = SqlServerTestWorker.run(directory, new LookupRefundFlow(client.queryRows()),

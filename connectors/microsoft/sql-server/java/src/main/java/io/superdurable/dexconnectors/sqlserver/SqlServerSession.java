@@ -20,6 +20,8 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.UUID;
 import java.util.concurrent.ScheduledFuture;
@@ -49,6 +51,7 @@ final class SqlServerSession implements AutoCloseable {
                 SqlServerConfig.timeoutMillis(config.statementTimeout) + 5000L));
         source.setConnectRetryCount(0);
         source.setResponseBuffering("adaptive");
+        source.setLastUpdateCount(false);
         source.setCancelQueryTimeout(2);
         source.setSSLProtocol("TLSv1.2");
         source.setEncrypt(config.encrypt == SqlServerConfig.Encryption.STRICT ? "strict"
@@ -72,6 +75,48 @@ final class SqlServerSession implements AutoCloseable {
     }
 
     RowSet query(BoundStatement statement) throws SQLException {
+        return run(statement, (request, hasRows) -> readResult(request, hasRows,
+                "SQL Server query requires one result set"));
+    }
+
+    StatementExecution write(BoundStatement statement, ExecuteStatementInput input) throws SQLException {
+        StatementExecution output = run(statement, (request, hasRows) -> {
+            if (!input.returnsOutputRows) return StatementExecution.affected(sumAffectedRows(request, hasRows));
+            RowSet rows = readResult(request, hasRows, "SQL Server returnsOutputRows requires an OUTPUT result set");
+            if (rows.truncated) {
+                throw new SqlServerFailure("limitExceeded", FailureKind.RESPONSE_TOO_LARGE,
+                        "SQL Server OUTPUT exceeded maxRows or maxResponseBytes and the transaction rolled back");
+            }
+            return new StatementExecution(rows.rows.size(), rows.columns, rows.rows);
+        });
+        if (input.maxRowsAffected != null && output.rowsAffected > input.maxRowsAffected) {
+            throw new SqlServerFailure("limitExceeded", FailureKind.CONFLICT,
+                    "SQL Server affected more rows than maxRowsAffected and the transaction rolled back");
+        }
+        return output;
+    }
+
+    SqlServerFailure commit(Instant writeDeadline) {
+        boolean dispatched = false;
+        try (Statement commit = connection.createStatement()) {
+            if (writeDeadline != null) {
+                Duration remaining = Duration.between(Instant.now(), writeDeadline);
+                if (remaining.isNegative() || remaining.isZero()) return commitNotSent();
+                commit.setQueryTimeout(SqlServerConfig.timeoutSeconds(remaining));
+            }
+            dispatched = true;
+            commit.execute("COMMIT TRANSACTION");
+            return null;
+        } catch (SQLException failed) {
+            return dispatched ? SqlServerFailure.fromCommit(failed) : commitNotSent();
+        }
+    }
+
+    private static SqlServerFailure commitNotSent() {
+        return new SqlServerFailure(null, FailureKind.AVAILABILITY, "SQL Server rolled back before sending COMMIT");
+    }
+
+    private <Output> Output run(BoundStatement statement, ReadStatement<Output> read) throws SQLException {
         configure();
         try (Statement begin = connection.createStatement()) {
             begin.execute("BEGIN TRANSACTION");
@@ -84,18 +129,10 @@ final class SqlServerSession implements AutoCloseable {
             statement.bind(request);
             attention = ATTENTIONS.schedule(() -> cancel(request, timedOut),
                     SqlServerConfig.timeoutMillis(config.statementTimeout), TimeUnit.MILLISECONDS);
-            if (!advanceToRows(request, request.execute())) {
-                throw new IllegalArgumentException("SQL Server query requires one result set");
-            }
-            RowSet rows = SqlServerValues.read(request.getResultSet(), config);
-            if (rows.truncated) {
-                abort();
-            } else {
-                if (advanceToRows(request, request.getMoreResults())) throw SqlServerFailure.invalidResponse();
-                request.close();
-            }
+            Output output = read.read(request, request.execute());
+            if (!connection.isClosed()) request.close();
             if (timedOut.get()) throw timeout();
-            return rows;
+            return output;
         } catch (SQLException | RuntimeException failed) {
             abort();
             if (timedOut.get()) throw timeout();
@@ -103,6 +140,35 @@ final class SqlServerSession implements AutoCloseable {
         } finally {
             if (attention != null) attention.cancel(false);
         }
+    }
+
+    private RowSet readResult(Statement request, boolean hasRows, String missingResultMessage) throws SQLException {
+        if (!advanceToRows(request, hasRows)) throw new IllegalArgumentException(missingResultMessage);
+        RowSet rows = SqlServerValues.read(request.getResultSet(), config);
+        if (rows.truncated) {
+            abort();
+        } else if (advanceToRows(request, request.getMoreResults())) {
+            throw SqlServerFailure.invalidResponse();
+        }
+        return rows;
+    }
+
+    private static long sumAffectedRows(Statement request, boolean hasRows) throws SQLException {
+        long total = 0;
+        while (hasRows || request.getLargeUpdateCount() != -1) {
+            if (!hasRows) {
+                long count = request.getLargeUpdateCount();
+                if (count < 0 || Long.MAX_VALUE - total < count) throw SqlServerFailure.invalidResponse();
+                total += count;
+            }
+            hasRows = request.getMoreResults();
+        }
+        return total;
+    }
+
+    @FunctionalInterface
+    private interface ReadStatement<Output> {
+        Output read(Statement request, boolean hasRows) throws SQLException;
     }
 
     String processId() { return processId; }
@@ -136,7 +202,7 @@ final class SqlServerSession implements AutoCloseable {
     }
 
     private static boolean advanceToRows(Statement statement, boolean hasRows) throws SQLException {
-        while (!hasRows && statement.getUpdateCount() != -1) hasRows = statement.getMoreResults();
+        while (!hasRows && statement.getLargeUpdateCount() != -1) hasRows = statement.getMoreResults();
         return hasRows;
     }
 

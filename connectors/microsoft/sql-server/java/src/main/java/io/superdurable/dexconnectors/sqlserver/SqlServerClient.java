@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import io.superdurable.dexconnectors.sdk.Call;
 import io.superdurable.dexconnectors.sdk.CredentialProvider;
 import io.superdurable.dexconnectors.sdk.FailureKind;
+import io.superdurable.dexconnectors.sdk.Mutation;
 import io.superdurable.dexconnectors.sdk.Query;
 import io.superdurable.dexconnectors.sdk.SecretString;
 import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionConfiguration;
@@ -65,6 +66,22 @@ public final class SqlServerClient {
      */
     public Query<QueryRowsInput, RowSet> queryRows() {
         return new QueryRowsOperation(this);
+    }
+
+    /**
+     * Bind a transactional write the application has made repeat-safe.
+     * @return a reusable operation that retries a lost COMMIT acknowledgement
+     */
+    public Mutation<ExecuteStatementInput, StatementExecution> executeStatement() {
+        return new ExecuteStatementOperation(this, ExecuteStatementOperation.EXECUTE);
+    }
+
+    /**
+     * Bind a transactional write guarded by a single-dispatch fence in a sync Step.
+     * @return a reusable operation that selects uncertain if COMMIT may have reached the server
+     */
+    public Mutation<ExecuteStatementInput, StatementExecution> executeStatementNonIdempotent() {
+        return new ExecuteStatementOperation(this, ExecuteStatementOperation.NON_IDEMPOTENT);
     }
 
     SqlServerSession open(Call call) throws InterruptedException {

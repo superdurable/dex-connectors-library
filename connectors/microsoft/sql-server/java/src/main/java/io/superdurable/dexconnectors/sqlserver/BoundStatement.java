@@ -19,6 +19,8 @@ import java.util.StringJoiner;
 
 final class BoundStatement {
     private static final int MAX_PARAMETERS = 2098;
+    private static final Set<String> READ_WORDS = new HashSet<>(Arrays.asList("SELECT", "WITH"));
+    private static final Set<String> WRITE_WORDS = new HashSet<>(Arrays.asList("INSERT", "UPDATE", "DELETE", "MERGE", "WITH"));
     private static final Set<String> DENIED_WORDS = new HashSet<>(Arrays.asList(
             "BEGIN", "COMMIT", "ROLLBACK", "SAVE", "TRAN", "TRANSACTION", "DISTRIBUTED", "EXEC", "EXECUTE",
             "USE", "SETUSER", "REVERT", "IF", "WHILE", "GOTO", "RETURN", "BREAK", "CONTINUE", "WAITFOR",
@@ -32,11 +34,15 @@ final class BoundStatement {
     private final String declarations;
 
     BoundStatement(String sql, List<JsonNode> parameters) {
+        this(sql, parameters, false);
+    }
+
+    BoundStatement(String sql, List<JsonNode> parameters, boolean isWrite) {
         if (sql == null || sql.indexOf(0) >= 0 || utf8Length(sql) > 1 << 20) {
             throw invalid("SQL Server statement must be valid UTF-8 without NUL and at most 1 MiB");
         }
         if (parameters.size() > MAX_PARAMETERS) throw invalid("SQL Server supports at most 2098 bind values");
-        validateTokens(sql, parameters.size());
+        validateTokens(sql, parameters.size(), isWrite);
         this.sql = sql;
         this.values = parameters;
         StringJoiner types = new StringJoiner(", ");
@@ -71,12 +77,14 @@ final class BoundStatement {
         }
     }
 
-    private static void validateTokens(String sql, int parameterCount) {
+    private static void validateTokens(String sql, int parameterCount, boolean isWrite) {
         List<String> tokens = tokens(sql);
         int first = 0;
         while (first < tokens.size() && "(".equals(tokens.get(first))) first++;
-        if (first == tokens.size() || !Arrays.asList("SELECT", "WITH").contains(tokens.get(first).toUpperCase(Locale.ROOT))) {
-            throw invalid("SQL Server query requires SELECT or WITH");
+        Set<String> leadingWords = isWrite ? WRITE_WORDS : READ_WORDS;
+        if (first == tokens.size() || !leadingWords.contains(tokens.get(first).toUpperCase(Locale.ROOT))) {
+            throw invalid(isWrite ? "SQL Server write requires INSERT, UPDATE, DELETE, MERGE, or WITH"
+                    : "SQL Server query requires SELECT or WITH");
         }
         boolean[] seen = new boolean[parameterCount];
         boolean ended = false;
