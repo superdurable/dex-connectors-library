@@ -1,0 +1,28 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+plugins {
+    id 'java-library'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    api "io.superdurable:dex-connectors-sdk:${dexConnectorsSdkVersion}"
+    implementation 'org.jsoup:jsoup:1.24.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+}
+
+def fixture = file('../../../../conformance/connectors/microsoft/outlook-mail/scenarios.json')
+
+test {
+    useJUnitPlatform()
+    inputs.file(fixture)
+    systemProperty 'outlook.conformance.fixture', fixture.absolutePath
+}
