@@ -34,14 +34,27 @@ final class MySqlFailure extends RuntimeException {
         return new Failure(kind, "mysql", operation, getMessage());
     }
 
+    static boolean provesRollback(SQLException error) {
+        String state = error.getSQLState();
+        return isConflict(error.getErrorCode(), state == null ? "" : state)
+                || state != null && state.startsWith("23");
+    }
+
+    static MySqlFailure commitUnknown(SQLException failure) {
+        String state = failure == null ? "" : validState(failure);
+        int number = failure == null ? 0 : failure.getErrorCode();
+        FailureKind kind = number <= 0 || state.startsWith("08")
+                ? FailureKind.TRANSPORT : FailureKind.AVAILABILITY;
+        return new MySqlFailure(null, kind, "MySQL did not confirm the COMMIT outcome", state, number);
+    }
+
     static MySqlFailure invalidResponse() {
         return new MySqlFailure("invalidResponse", FailureKind.PROTOCOL,
                 "MySQL returned a response the connector could not decode");
     }
 
     static MySqlFailure fromSql(SQLException error, boolean connecting) {
-        String state = error.getSQLState();
-        if (state == null || !state.matches("[A-Z0-9]{5}")) state = "";
+        String state = validState(error);
         int number = error.getErrorCode();
         if (number <= 0 && connecting) {
             for (Throwable cause = error.getCause(); cause != null; cause = cause.getCause()) {
@@ -102,6 +115,11 @@ final class MySqlFailure extends RuntimeException {
         }
         if (oneOf(number, 1317, 1969, 3024)) description += "; the statement exceeded statementTimeout or was interrupted";
         return new MySqlFailure(branch, kind, description, state, number);
+    }
+
+    private static String validState(SQLException error) {
+        String state = error.getSQLState();
+        return state != null && state.matches("[A-Z0-9]{5}") ? state : "";
     }
 
     static boolean isOversizedReply(SQLException error) {

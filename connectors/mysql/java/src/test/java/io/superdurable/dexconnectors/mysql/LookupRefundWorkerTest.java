@@ -18,14 +18,8 @@ final class LookupRefundWorkerTest {
     @Tag("dex-dev")
     @Test void runsConfiguredRefundQueryThroughDex() throws Exception {
         String orderId = "java-mysql-" + java.util.UUID.randomUUID();
-        try (java.sql.Connection database = QueryRowsTest.directConnection();
-                java.sql.Statement schema = database.createStatement()) {
-            String fixtureSchema = new String(java.nio.file.Files.readAllBytes(
-                    java.nio.file.Paths.get("../go/examples/record-refund/schema.sql")),
-                    java.nio.charset.StandardCharsets.UTF_8);
-            for (String statement : fixtureSchema.replaceAll("(?m)^--.*$", "").split(";")) {
-                if (!statement.trim().isEmpty()) schema.execute(statement);
-            }
+        MySqlTestWorker.initializeLedger();
+        try (java.sql.Connection database = QueryRowsTest.directConnection()) {
             try (java.sql.PreparedStatement seed = database.prepareStatement(
                     "INSERT INTO refund_ledger (order_id, amount_usd, idempotency_key) VALUES (?,17.30,?)")) {
                 seed.setString(1, orderId);

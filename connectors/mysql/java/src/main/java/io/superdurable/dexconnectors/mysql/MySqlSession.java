@@ -11,6 +11,8 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.Locale;
 import org.mariadb.jdbc.Configuration;
@@ -68,28 +70,106 @@ final class MySqlSession implements AutoCloseable {
     }
 
     RowSet query(BoundStatement statement) throws SQLException {
+        begin(true);
+        return runStatement(prepare(statement), true);
+    }
+
+    StatementExecution write(BoundStatement statement, Long maxRowsAffected) throws SQLException {
+        begin(false);
+        PreparedStatement prepared = prepare(statement);
+        RowSet rows = runStatement(prepared, false);
+        if (rows.truncated) {
+            throw new MySqlFailure("limitExceeded", FailureKind.RESPONSE_TOO_LARGE,
+                    "MySQL rolled back because RETURNING rows exceeded maxRows or maxResponseBytes");
+        }
+        StatementExecution output = readStatementOutcome(rows);
+        prepared.close();
+        if (maxRowsAffected != null && output.rowsAffected > maxRowsAffected) {
+            throw new MySqlFailure("limitExceeded", FailureKind.CONFLICT,
+                    "MySQL rolled back because the statement exceeded maxRowsAffected");
+        }
+        return output;
+    }
+
+    CommitResult commit(Instant fenceDeadline) {
+        Statement command;
+        try {
+            updateTimeout(fenceDeadline);
+            command = connection.createStatement();
+        } catch (SQLException failure) {
+            return new CommitResult(new MySqlFailure(null, FailureKind.TRANSPORT,
+                    "MySQL could not send COMMIT before the connection or deadline ended"), false);
+        }
+        try {
+            command.execute("COMMIT");
+        } catch (SQLException failure) {
+            if (MySqlFailure.provesRollback(failure)) {
+                return new CommitResult(MySqlFailure.fromSql(failure, false), false);
+            }
+            return new CommitResult(MySqlFailure.commitUnknown(failure), true);
+        } finally {
+            try {
+                command.close();
+            } catch (SQLException ignored) {
+                // Closing a command does not change the acknowledged transaction outcome.
+            }
+        }
+        return new CommitResult(null, false);
+    }
+
+    private void begin(boolean readOnly) throws SQLException {
         configureSession();
-        executeControl("START TRANSACTION READ ONLY");
+        executeControl(readOnly ? "START TRANSACTION READ ONLY" : "START TRANSACTION");
+    }
+
+    private PreparedStatement prepare(BoundStatement statement) throws SQLException {
         updateTimeout();
         PreparedStatement prepared = connection.prepareStatement(statement.sql);
         try {
             prepared.setFetchSize(1);
             statement.bind(prepared);
+            return prepared;
+        } catch (RuntimeException | SQLException failure) {
+            abort();
+            throw failure;
+        }
+    }
+
+    private RowSet runStatement(PreparedStatement prepared, boolean readOnly) throws SQLException {
+        try {
             updateTimeout();
             ResultSetMetaData metadata = prepared.getMetaData();
             RowSet rows;
             try {
-                rows = MySqlValues.read(prepared.executeQuery(), config);
+                rows = prepared.execute()
+                        ? MySqlValues.read(prepared.getResultSet(), config)
+                        : new RowSet(Collections.emptyList(), Collections.emptyList(), false);
             } catch (SQLException unavailable) {
                 if (!MySqlFailure.isOversizedReply(unavailable) || metadata == null) throw unavailable;
                 rows = new RowSet(MySqlValues.columns(metadata), Collections.emptyList(), true);
             }
             if (rows.truncated) abort();
-            else prepared.close();
+            else if (readOnly) prepared.close();
             return rows;
         } catch (RuntimeException | SQLException failure) {
             abort();
             throw failure;
+        }
+    }
+
+    private StatementExecution readStatementOutcome(RowSet rows) throws SQLException {
+        updateTimeout();
+        try (Statement query = connection.createStatement();
+                ResultSet result = query.executeQuery("SELECT ROW_COUNT(), LAST_INSERT_ID(), @@warning_count")) {
+            if (!result.next()) throw MySqlFailure.invalidResponse();
+            long affected = Long.parseLong(result.getString(1));
+            String lastInsertId = Long.toUnsignedString(Long.parseUnsignedLong(result.getString(2)));
+            long warnings = Long.parseLong(result.getString(3));
+            if (affected < -1 || warnings < 0 || result.next()) throw MySqlFailure.invalidResponse();
+            return new StatementExecution(affected < 0 ? rows.rows.size() : affected, lastInsertId, warnings,
+                    rows.columns, rows.rows);
+        } catch (NumberFormatException invalid) {
+            throw MySqlFailure.invalidResponse();
         }
     }
 
@@ -101,7 +181,7 @@ final class MySqlSession implements AutoCloseable {
         try {
             connection.close();
         } catch (SQLException ignored) {
-            // The transaction is read-only, and a closing socket changes no outcome.
+            // Closing the connection rolls back any pending transaction.
         }
     }
 
@@ -132,7 +212,12 @@ final class MySqlSession implements AutoCloseable {
     }
 
     private void updateTimeout() throws SQLException {
+        updateTimeout(null);
+    }
+
+    private void updateTimeout(Instant fenceDeadline) throws SQLException {
         long nanos = callDeadline - System.nanoTime();
+        if (fenceDeadline != null) nanos = Math.min(nanos, Duration.between(Instant.now(), fenceDeadline).toNanos());
         if (nanos <= 0) throw new SQLException("MySQL call deadline passed", "08006");
         int millis = (int) Math.min(Integer.MAX_VALUE, (nanos + 999_999) / 1_000_000);
         connection.setNetworkTimeout(Runnable::run, millis);
@@ -143,6 +228,15 @@ final class MySqlSession implements AutoCloseable {
             connection.abort(Runnable::run);
         } catch (SQLException ignored) {
             // Closing the session still releases the server transaction.
+        }
+    }
+    static final class CommitResult {
+        final MySqlFailure failure;
+        final boolean unknown;
+
+        CommitResult(MySqlFailure failure, boolean unknown) {
+            this.failure = failure;
+            this.unknown = unknown;
         }
     }
 }

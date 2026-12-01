@@ -698,24 +698,55 @@ jobs:
             fi
           fi
 
-      - name: Run the MongoDB example Workers against Dex
-        if: matrix.connector == 'connectors/mongodb'
+      - name: Verify Java RETURNING on MariaDB
+        if: matrix.connector == 'connectors/mysql'
         env:
+          MYSQL_CONNECTOR_TEST_HOST: 127.0.0.1
+          MYSQL_CONNECTOR_TEST_DATABASE: connector_test
+          MYSQL_CONNECTOR_TEST_USER: connector_test
+          MYSQL_CONNECTOR_TEST_PASSWORD: connector_test
+          MYSQL_CONNECTOR_TEST_SSL_MODE: disabled
+        run: |
+          database=$(docker run --rm --detach --publish 127.0.0.1::3306 \
+            --env MARIADB_RANDOM_ROOT_PASSWORD=1 --env MARIADB_DATABASE=connector_test \
+            --env MARIADB_USER=connector_test --env MARIADB_PASSWORD=connector_test mariadb:11.8)
+          trap 'docker stop "$database" >/dev/null' EXIT
+          for _ in $(seq 1 90); do
+            if docker exec "$database" healthcheck.sh --connect --innodb_initialized; then break; fi
+            sleep 1
+          done
+          docker exec "$database" healthcheck.sh --connect --innodb_initialized
+          published_address=$(docker port "$database" 3306/tcp)
+          export MYSQL_CONNECTOR_TEST_PORT="${published_address##*:}"
+          (cd connectors/mysql/java && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" mariaDbTest)
+
+      - name: Run native database example Workers against Dex
+        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/mysql'
+        env:
+          CONNECTOR: ${{ matrix.connector }}
           MONGODB_CONNECTOR_TEST_URI: mongodb://127.0.0.1:27017
+          MYSQL_CONNECTOR_TEST_HOST: 127.0.0.1
+          MYSQL_CONNECTOR_TEST_PORT: "3306"
+          MYSQL_CONNECTOR_TEST_DATABASE: connector_test
+          MYSQL_CONNECTOR_TEST_USER: root
+          MYSQL_CONNECTOR_TEST_PASSWORD: connector_test
+          MYSQL_CONNECTOR_TEST_SSL_MODE: disabled
           DEX_FLOW_SERVICE_ADDRESS: 127.0.0.1:19881
         run: |
           python3 script/dex_compatibility.py install-dexcli --output .bin/dexcli
-          .bin/dexcli dev -dex-port 19881 -web-port 19882 -open=false -durability process-crash-safe -zd-data-dir "$RUNNER_TEMP/mongodb-dex" > "$RUNNER_TEMP/mongodb-dex.log" 2>&1 &
+          .bin/dexcli dev -dex-port 19881 -web-port 19882 -open=false -durability process-crash-safe -zd-data-dir "$RUNNER_TEMP/database-dex" > "$RUNNER_TEMP/database-dex.log" 2>&1 &
           dex_pid=$!
           trap 'kill "$dex_pid" 2>/dev/null || true; wait "$dex_pid" 2>/dev/null || true' EXIT
           for _ in $(seq 1 120); do
             if (echo > /dev/tcp/127.0.0.1/19881) 2>/dev/null; then break; fi
-            if ! kill -0 "$dex_pid" 2>/dev/null; then cat "$RUNNER_TEMP/mongodb-dex.log"; exit 1; fi
+            if ! kill -0 "$dex_pid" 2>/dev/null; then cat "$RUNNER_TEMP/database-dex.log"; exit 1; fi
             sleep 0.25
           done
           (echo > /dev/tcp/127.0.0.1/19881) 2>/dev/null
-          (cd connectors/mongodb/java && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" dexDevTest)
-          (cd connectors/mongodb/rust && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --examples -- --ignored)
+          (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" dexDevTest)
+          if [ "$CONNECTOR" = connectors/mongodb ]; then
+            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --examples -- --ignored)
+          fi
 
   email-language-plan:
     runs-on: ubuntu-latest

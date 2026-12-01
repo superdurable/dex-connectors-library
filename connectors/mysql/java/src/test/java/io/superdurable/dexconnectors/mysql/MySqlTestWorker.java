@@ -64,11 +64,23 @@ final class MySqlTestWorker {
         return result;
     }
 
-    static MySqlClient fixture() throws Exception {
-        return fixture(Integer.parseInt(QueryRowsTest.setting("PORT")));
+    static void initializeLedger() throws Exception {
+        try (java.sql.Connection database = QueryRowsTest.directConnection();
+                java.sql.Statement schema = database.createStatement()) {
+            String fixtureSchema = new String(java.nio.file.Files.readAllBytes(
+                    java.nio.file.Paths.get("../go/examples/record-refund/schema.sql")),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            for (String statement : fixtureSchema.replaceAll("(?m)^--.*$", "").split(";")) {
+                if (!statement.trim().isEmpty()) schema.execute(statement);
+            }
+        }
     }
 
-    static MySqlClient fixture(int port) throws Exception {
+    static MySqlClient fixture() throws Exception {
+        return fixture(Integer.parseInt(QueryRowsTest.setting("PORT")), QueryRowsTest.setting("SSL_MODE"));
+    }
+
+    static MySqlClient fixture(int port, String sslMode) throws Exception {
         Scope scope = new Scope("mysql-java-example", "preview");
         InMemoryObjectStore storage = new InMemoryObjectStore();
         String connector = "mysql";
@@ -78,7 +90,7 @@ final class MySqlTestWorker {
                 .put("port", port)
                 .put("database", QueryRowsTest.setting("DATABASE"))
                 .put("user", QueryRowsTest.setting("USER"))
-                .put("sslMode", QueryRowsTest.setting("SSL_MODE"))
+                .put("sslMode", sslMode)
                 .put("statementTimeout", Duration.ofSeconds(2).toNanos());
         ConnectionConfiguration connection = new ConnectionConfiguration(connector, name,
                 "github.com/superdurable/dex-connectors-library/connectors/mysql/go", connector, settings);

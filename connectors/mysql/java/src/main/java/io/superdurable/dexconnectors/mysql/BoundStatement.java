@@ -18,12 +18,14 @@ import java.util.Set;
 final class BoundStatement {
     private static final Set<String> READ_KEYWORDS = new HashSet<>(Arrays.asList(
             "SELECT", "WITH", "TABLE", "VALUES", "SHOW", "EXPLAIN", "DESCRIBE", "DESC"));
+    private static final Set<String> WRITE_KEYWORDS = new HashSet<>(Arrays.asList(
+            "INSERT", "UPDATE", "DELETE", "REPLACE", "WITH"));
     final String sql;
     private final List<JsonNode> values;
 
-    BoundStatement(String sql, List<JsonNode> values) {
+    BoundStatement(String sql, List<JsonNode> values, boolean write) {
         if (sql == null || sql.indexOf(0) >= 0 || utf8Length(sql) > 1 << 20
-                || !READ_KEYWORDS.contains(leadingKeyword(sql))) {
+                || !(write ? WRITE_KEYWORDS : READ_KEYWORDS).contains(leadingKeyword(sql))) {
             throw new IllegalArgumentException("MySQL requires one supported SQL statement of at most 1 MiB");
         }
         if (values.size() > 65535) {

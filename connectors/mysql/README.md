@@ -29,9 +29,9 @@ uses a static Dex connection name. TypeScript native database integration runs
 in CI's MySQL service container; live TypeScript behavior against a user-owned
 database or managed provider has not yet been verified.
 
-The [Java package](java/README.md) runs the `query` operation through the
-MariaDB JDBC driver, with a runnable Dex refund lookup and a native MySQL
-integration suite.
+The [Java package](java/README.md) runs all three operations through the
+MariaDB JDBC driver. Its runnable Dex Flows look up a refund, record a
+repeat-safe refund, and apply a fenced adjustment to a daily total.
 
 The connector is built on the pure-Go `github.com/go-sql-driver/mysql`
 driver, pinned at v1.10.1, and uses it below `database/sql` so that it owns

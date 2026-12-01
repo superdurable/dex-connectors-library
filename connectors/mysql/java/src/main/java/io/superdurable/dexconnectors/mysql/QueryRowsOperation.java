@@ -29,7 +29,7 @@ final class QueryRowsOperation implements Query<QueryRowsInput, RowSet> {
         BoundStatement statement;
         try {
             if (input == null) throw new IllegalArgumentException("MySQL query input is required");
-            statement = new BoundStatement(input.statement, input.parameters);
+            statement = new BoundStatement(input.statement, input.parameters, false);
         } catch (IllegalArgumentException invalid) {
             return failed(call, null, defect(invalid.getMessage()));
         }

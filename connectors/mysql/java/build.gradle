@@ -68,7 +68,12 @@ tasks.register('lookupRefundWorker', JavaExec) {
     mainClass = 'io.superdurable.dexconnectors.mysql.LookupRefundWorker'
 }
 
-test { useJUnitPlatform { excludeTags 'mysql', 'dex-dev' } }
+tasks.register('refundWriteWorker', JavaExec) {
+    classpath = sourceSets.example.runtimeClasspath
+    mainClass = 'io.superdurable.dexconnectors.mysql.RefundWriteWorker'
+}
+
+test { useJUnitPlatform { excludeTags 'mysql', 'mariadb', 'dex-dev' } }
 
 tasks.register('mysqlTest', Test) {
     useJUnitPlatform { includeTags 'mysql' }
@@ -77,6 +82,12 @@ tasks.register('mysqlTest', Test) {
     classpath = sourceSets.test.runtimeClasspath
 }
 
+tasks.register('mariaDbTest', Test) {
+    useJUnitPlatform { includeTags 'mariadb' }
+    outputs.upToDateWhen { false }
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+}
 tasks.register('dexDevTest', Test) {
     useJUnitPlatform { includeTags 'dex-dev' }
     outputs.upToDateWhen { false }

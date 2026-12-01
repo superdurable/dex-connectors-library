@@ -8,6 +8,7 @@ import io.superdurable.dexconnectors.sdk.Call;
 import io.superdurable.dexconnectors.sdk.CredentialProvider;
 import io.superdurable.dexconnectors.sdk.FailureKind;
 import io.superdurable.dexconnectors.sdk.Query;
+import io.superdurable.dexconnectors.sdk.Mutation;
 import io.superdurable.dexconnectors.sdk.SecretString;
 import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionConfiguration;
 import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionKey;
@@ -65,6 +66,22 @@ public final class MySqlClient {
      */
     public Query<QueryRowsInput, RowSet> queryRows() {
         return new QueryRowsOperation(this);
+    }
+
+    /**
+     * Bind a transactional write whose SQL the application makes safe to repeat.
+     * @return a Mutation that retries an unknown COMMIT outcome
+     */
+    public Mutation<ExecuteStatementInput, StatementExecution> executeStatement() {
+        return new ExecuteStatementOperation(this, ExecuteStatementOperation.EXECUTE);
+    }
+
+    /**
+     * Bind a transactional write that must not repeat after an unknown COMMIT.
+     * @return a Mutation for synchronous Dex Steps with a durable COMMIT fence
+     */
+    public Mutation<ExecuteStatementInput, StatementExecution> executeStatementNonIdempotent() {
+        return new ExecuteStatementOperation(this, ExecuteStatementOperation.NON_IDEMPOTENT);
     }
 
     MySqlSession open(Call call) throws InterruptedException {
