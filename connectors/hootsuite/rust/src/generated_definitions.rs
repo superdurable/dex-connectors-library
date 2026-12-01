@@ -26,6 +26,29 @@ impl GetMessage {
     }
 }
 
+pub struct DeleteMessage;
+
+impl DeleteMessage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"hootsuite", r"deleteMessage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"The message is absent after the delete request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Hootsuite refused deletion in the current message state.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local message ID or connection credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListSocialProfiles;
 
 impl ListSocialProfiles {
@@ -66,6 +89,30 @@ impl ListScheduledPosts {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct SchedulePost;
+
+impl SchedulePost {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"hootsuite", r"schedulePost"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"scheduled", r"Hootsuite accepted the scheduled message and returned its ID.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Hootsuite definitively rejected the schedule request.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Hootsuite may have scheduled the message, but the send cap was reached or Hootsuite returned a message ID without a complete confirmation; inspect Planner before resending.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local post input, credentials, or dispatch fence is invalid before any send.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }

@@ -6,12 +6,16 @@
 mod credentials;
 #[rustfmt::skip]
 mod generated_definitions;
+mod delete_message;
 mod models;
 mod queries;
+mod schedule_post;
 
 pub use credentials::{Credentials, project_credentials};
+pub use delete_message::*;
 pub use models::*;
 pub use queries::*;
+pub use schedule_post::*;
 
 use dex_connectors_sdk as sdk;
 use sdk::oauthtoken::ManifestCredentialRefreshDriver;
@@ -172,7 +176,17 @@ impl Client {
         ListScheduledPostsOperation(self.clone())
     }
 
-    fn send(&self, call: &Call<'_>, method: &str, path: &str) -> Result<Exchange, DispatchError> {
+    /// Bind scheduling one outbound Hootsuite message.
+    pub fn schedule_post(self: &Arc<Self>) -> SchedulePostOperation {
+        SchedulePostOperation(self.clone())
+    }
+
+    /// Bind deleting an outbound Hootsuite message.
+    pub fn delete_message(self: &Arc<Self>) -> DeleteMessageOperation {
+        DeleteMessageOperation(self.clone())
+    }
+
+    fn resolve_credentials(&self, call: &Call<'_>) -> Result<Credentials, DispatchError> {
         let credentials = sdk::resolve_credential(&*self.credentials, call, &self.refresh)
             .map_err(|error| {
                 if sdk::is_reauthorization_required(&*error)
@@ -197,32 +211,51 @@ impl Client {
         if credentials.client_id.is_empty() || !providerhttp::is_header_safe_credential(token) {
             return Err(DispatchError::Credential);
         }
-        let request = ProviderHttpRequest::new(method, format!("{}{path}", self.endpoint))
+        Ok(credentials)
+    }
+
+    fn request(&self, method: &str, path: &str, credentials: &Credentials) -> ProviderHttpRequest {
+        let token = credentials.access_token.reveal();
+        ProviderHttpRequest::new(method, format!("{}{path}", self.endpoint))
             .header("Accept", "application/json")
             .header("Authorization", format!("Bearer {token}"))
-            .header("User-Agent", "Dex Connector (https://superdurable.io)");
-        let mut response = self
+            .header("User-Agent", "Dex Connector (https://superdurable.io)")
+    }
+
+    fn send(&self, call: &Call<'_>, method: &str, path: &str) -> Result<Exchange, DispatchError> {
+        let credentials = self.resolve_credentials(call)?;
+        let request = self.request(method, path, &credentials);
+        let response = self
             .http
             .send_traced(&request)
             .map_err(|_| DispatchError::Request)?;
+        let exchange = self.read_exchange(response, credentials);
+        let token = exchange.credentials.access_token.reveal();
+        if exchange.body.as_ref().is_ok_and(|body| {
+            body.windows(token.len())
+                .any(|part| part == token.as_bytes())
+        }) {
+            return Err(DispatchError::Credential);
+        }
+        Ok(exchange)
+    }
+
+    fn read_exchange(
+        &self,
+        mut response: providerhttp::ProviderHttpResponse,
+        credentials: Credentials,
+    ) -> Exchange {
         let delay = providerhttp::parse_retry_after(
             response.headers().get("Retry-After").unwrap_or(""),
             SystemTime::now(),
         );
         let body = providerhttp::read_bounded_body(&mut response, self.max_response_bytes);
-        if body.as_ref().is_ok_and(|bytes| {
-            bytes
-                .windows(token.len())
-                .any(|part| part == token.as_bytes())
-        }) {
-            return Err(DispatchError::Credential);
-        }
-        Ok(Exchange {
+        Exchange {
             status: response.status(),
             delay,
             body,
             credentials,
-        })
+        }
     }
 }
 

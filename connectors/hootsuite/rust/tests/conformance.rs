@@ -9,7 +9,7 @@ use std::{collections::HashMap, sync::Arc};
 mod http_query_operations;
 
 #[test]
-fn replays_go_read_scenarios() {
+fn replays_go_operation_scenarios() {
     const ENDPOINT: &str = "https://platform.hootsuite.com";
     http_query_operations::replay("hootsuite", ENDPOINT, |scenario| {
         let access = if scenario.name == "listSocialProfiles-defect" {
@@ -39,8 +39,27 @@ fn replays_go_read_scenarios() {
             "getMessage" => scenario.check(client.get_message()),
             "listScheduledPosts" => scenario.check(client.list_scheduled_posts()),
             "listSocialProfiles" => scenario.check(client.list_social_profiles()),
-            "schedulePost" | "deleteMessage" => {}
+            "schedulePost" => check_mutation(&scenario, client.schedule_post()),
+            "deleteMessage" => check_mutation(&scenario, client.delete_message()),
             _ => panic!("Unknown Hootsuite operation {}", scenario.operation_id),
         }
     });
+}
+
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
+fn check_mutation<M: dex_connectors_sdk::Mutation>(
+    scenario: &http_query_operations::Scenario<'_>,
+    mutation: M,
+) where
+    M::Input: serde::de::DeserializeOwned,
+{
+    mutation_attempts::replay(
+        mutation,
+        &scenario.call,
+        scenario.document,
+        || scenario.request_counts(),
+        http_query_operations::same_json_value,
+    );
 }

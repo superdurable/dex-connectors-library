@@ -294,7 +294,7 @@ fn scheduled_path(input: &ListScheduledPostsInput) -> Option<String> {
     Some(format!("/v1/messages?{}", query.finish()))
 }
 
-fn utc_time(input: &str) -> Option<DateTime<chrono::FixedOffset>> {
+pub(crate) fn utc_time(input: &str) -> Option<DateTime<chrono::FixedOffset>> {
     if input.as_bytes().get(10) != Some(&b'T') || !input.ends_with('Z') {
         return None;
     }

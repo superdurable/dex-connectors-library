@@ -25,16 +25,20 @@ impl RecordApi {
         settings.write_all(&serde_json::to_vec(&config)?)?;
         let fixtures: serde_json::Value =
             serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
+        let fixture_name = match operation {
+            "getMessage" => "getMessage-found-with-schedule",
+            "listScheduledPosts" => "listScheduledPosts-listed",
+            "listSocialProfiles" => "listSocialProfiles-listed",
+            "deleteMessage" => "deleteMessage-deleted",
+            "schedulePost" => "schedulePost-unknownOutcomeResendThenScheduled",
+            _ => return Err("unknown Hootsuite example operation".into()),
+        };
         let scenario = fixtures["scenarios"]
             .as_array()
             .unwrap()
             .iter()
-            .find(|s| {
-                s["operation"] == operation
-                    && (operation != "getMessage" || s["name"] == "getMessage-found-with-schedule")
-                    && matches!(s["expected"]["branch"].as_str(), Some("found" | "listed"))
-            })
-            .unwrap()
+            .find(|row| row["name"] == fixture_name)
+            .ok_or("missing Hootsuite replay fixture")?
             .clone();
         let mut exchanges = scenario["exchanges"].as_array().unwrap().clone();
         if exchanges.len() == 1 {
@@ -57,13 +61,13 @@ impl RecordApi {
                             && h.value.as_str() == "Bearer test-hootsuite-token")
                 );
                 if let Some(expected) = exchange.get("requestBody") {
-                    assert!(
-                        request
-                            .headers()
-                            .iter()
-                            .any(|h| h.field.equiv("Content-Type")
-                                && h.value.as_str() == "application/json")
-                    );
+                    assert!(request.headers().iter().any(|h| {
+                        h.field.equiv("Content-Type")
+                            && h.value.as_str()
+                                == exchange["requestHeaders"]["Content-Type"][0]
+                                    .as_str()
+                                    .unwrap()
+                    }));
                     let actual: serde_json::Value =
                         serde_json::from_reader(request.as_reader()).unwrap();
                     assert_eq!(&actual, expected);
@@ -89,6 +93,7 @@ impl RecordApi {
                     )
                     .unwrap();
             }
+            assert!(listener.try_recv().unwrap().is_none());
         });
         Ok(Self {
             scenario,

@@ -16,7 +16,7 @@ spec:
       triggers: []
     rust:
       version: v0.1.0
-      operations: [getMessage, listScheduledPosts, listSocialProfiles]
+      operations: [getMessage, listScheduledPosts, listSocialProfiles, deleteMessage, schedulePost]
       triggers: []
     typescript:
       version: v0.2.0
