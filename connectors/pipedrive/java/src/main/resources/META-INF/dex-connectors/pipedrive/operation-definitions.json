@@ -1,0 +1,127 @@
+{
+  "getObject": {
+    "branches": [
+      {
+        "description": "The record exists and was returned.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No record of that object type has the ID, or the connection's user cannot see it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Pipedrive conclusively rejected the read, such as a revoked token, or a missing scope.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Pipedrive returned an invalid or oversized record.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "pipedrive",
+      "operationId": "getObject"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listObjects": {
+    "branches": [
+      {
+        "description": "Pipedrive returned one bounded page of full records; the page may be empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Pipedrive conclusively rejected the list, such as a revoked token, a missing scope or an expired cursor.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Pipedrive returned an invalid or oversized page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "pipedrive",
+      "operationId": "listObjects"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchObjects": {
+    "branches": [
+      {
+        "description": "Pipedrive returned one bounded page of matching partial records; the page may be empty.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "Pipedrive conclusively rejected the search, such as a revoked token, a missing scope or an invalid term.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Pipedrive returned an invalid or oversized search page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "pipedrive",
+      "operationId": "searchObjects"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

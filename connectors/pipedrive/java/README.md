@@ -1,0 +1,38 @@
+# Pipedrive for Java
+
+The Java package reads persons, organizations, and deals. Use the Dex project
+connection named `pipedrive` with a personal API token or company OAuth
+authorization. The [connector guide](../README.md#authentication) describes
+both provider setup paths and the connection fields.
+
+| Runnable Flow | Input | Result |
+| --- | --- | --- |
+| [Get a record](examples/io/superdurable/dexconnectors/pipedrive/GetObjectFlow.java) | `objectType` and `objectId` | Full CRM record with standard and custom JSON fields |
+| [Search records](examples/io/superdurable/dexconnectors/pipedrive/SearchObjectsFlow.java) | `objectType`, `term`, optional filters and cursor | One page of partial records and a continuation cursor |
+| [List records](examples/io/superdurable/dexconnectors/pipedrive/ListObjectsFlow.java) | `objectType`, optional filters and cursor | One page of full records and a continuation cursor |
+
+Use `persons`, `organizations`, or `deals` as the object type. Pass the
+preceding page's `nextCursor` to continue a search or list. List time filters
+accept RFC 3339 timestamps and are sent to Pipedrive in UTC.
+
+Run the Worker from this directory with the hosted project environment
+configured.
+
+```sh
+./gradlew --include-build ../../../sdkjava pipedriveWorker
+```
+
+Point `DEX_FLOW_SERVICE_ADDRESS` at a Dex development service to verify the
+runnable Flows. Each Flow retries a 503 from a loopback provider and returns
+the Go-recorded result. The Java tests also replay the matching Go read
+scenarios and the manifest's OAuth refresh cases.
+
+```sh
+./gradlew --include-build ../../../sdkjava test dexDevTest
+dexcli visualize examples/io/superdurable/dexconnectors/pipedrive/GetObjectFlow.java --language java --schema-version 2.0 --lint app --json --open=false --out /tmp/pipedrive-java-get
+```
+
+The static visualizer warns about external input types, SDK Step types, and
+completion targets.
+The Dex Worker tests exercise those transitions. Live Pipedrive authorization,
+company selection, and API calls remain unverified.

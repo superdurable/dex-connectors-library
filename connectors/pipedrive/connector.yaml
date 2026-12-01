@@ -10,6 +10,10 @@ metadata:
 spec:
   provider: pipedrive
   languages:
+    java:
+      version: v0.1.0
+      operations: [getObject, searchObjects, listObjects]
+      triggers: []
     python:
       version: v0.1.1
       package: dex-connector-pipedrive
