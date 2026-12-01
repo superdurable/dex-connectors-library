@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 //! Read Google Docs first-tab text in Dex Steps.
+mod create;
+pub use create::{CreateDocumentOperation, new_create_document_step};
 mod credentials;
 mod document;
 mod drive;

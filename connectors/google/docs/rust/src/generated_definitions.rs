@@ -27,6 +27,31 @@ impl GetDocumentText {
     }
 }
 
+pub struct CreateDocument;
+
+impl CreateDocument {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"google-docs", r"createDocument"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Google created the document or returned the one an earlier attempt of the same Step execution created.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Google conclusively rejected the creation or the duplicate lookup, such as a missing parent folder; no document was created.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Google returned an invalid or oversized duplicate-lookup response before the creation was sent.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"A creation may have been sent and cannot be confirmed: the duplicate lookup found nothing when the send cap was reached, including after Google accepted it with an unusable response that carries no file ID, Google refused a resend, or the connection needed reauthorization after a possible send; the document may exist, and the connector sends nothing after selecting this branch.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(60000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(300000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct ReplaceDocumentText;
 
 impl ReplaceDocumentText {

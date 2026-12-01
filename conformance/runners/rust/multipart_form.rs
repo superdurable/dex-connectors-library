@@ -6,13 +6,19 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 
 /// Compare an ordered form with the binary parts recorded by Go.
-pub fn assert_parts(content_type: &str, mut bytes: &[u8], parts: &Value) {
+pub fn assert_parts(content_type: &str, bytes: &[u8], parts: &Value) {
+    assert_parts_for_type("multipart/form-data", content_type, bytes, parts);
+}
+
+/// Compare a recorded multipart request including its declared MIME subtype.
+pub fn assert_parts_for_type(
+    expected_type: &str,
+    content_type: &str,
+    mut bytes: &[u8],
+    parts: &Value,
+) {
     let (media_type, parameter) = content_type.split_once(';').expect("missing boundary");
-    assert!(
-        media_type
-            .trim()
-            .eq_ignore_ascii_case("multipart/form-data")
-    );
+    assert!(media_type.trim().eq_ignore_ascii_case(expected_type));
     let (name, value) = parameter.trim().split_once('=').expect("missing boundary");
     assert!(name.trim().eq_ignore_ascii_case("boundary"));
     let value = value.trim();

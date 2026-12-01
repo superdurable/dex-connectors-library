@@ -117,24 +117,32 @@ impl Session<'_> {
         )
     }
 
-    pub fn refresh_after_rejection(&mut self, call: &Call<'_>) -> bool {
-        if self
+    fn refresh_after_rejection(&mut self, call: &Call<'_>) -> Result<bool, bool> {
+        if !self
             .connection
             .credentials
             .supports_refresh_after_rejection()
-            && let Ok(keys) = sdk::resolve_credential_after_rejection(
-                &*self.connection.credentials,
-                call,
-                &self.connection.refresh,
-            )
-            && keys.can_read()
         {
-            self.credentials.push(keys);
-            return true;
+            return Ok(false);
         }
-        false
+        match sdk::resolve_credential_after_rejection(
+            &*self.connection.credentials,
+            call,
+            &self.connection.refresh,
+        ) {
+            Ok(keys) if keys.can_read() => {
+                self.credentials.push(keys);
+                Ok(true)
+            }
+            Ok(_) => Ok(false),
+            Err(error) => Err(!sdk::is_reauthorization_required(error.as_ref())
+                && !is_terminal_credential_error(error.as_ref())),
+        }
     }
-
+    pub fn refresh_create_credential(&mut self, call: &Call<'_>) -> bool {
+        self.refresh_after_rejection(call)
+            .unwrap_or_else(|transient| transient)
+    }
     fn send_with_refresh(
         &mut self,
         call: &Call<'_>,
@@ -145,7 +153,7 @@ impl Session<'_> {
         let first = self
             .send_once(url, payload, deadline)
             .map_err(|_| FailureKind::Transport)?;
-        if first.status == 401 && self.refresh_after_rejection(call) {
+        if first.status == 401 && self.refresh_after_rejection(call).unwrap_or(false) {
             return self
                 .send_once(url, payload, deadline)
                 .map_err(|_| FailureKind::Transport);

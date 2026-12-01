@@ -68,16 +68,73 @@ impl RecordedProvider {
             recorded.push(reread);
             scenario["expected"]["output"]["wasAlreadyApplied"] = json!(true);
         }
+        let is_create = name == "create_created";
+        let creation_key = Arc::new(std::sync::Mutex::new(String::new()));
+        if is_create {
+            // Drive accepts a metadata-only create, but its response omits the MIME type.
+            let file: Value = serde_json::from_str(recorded[1]["body"].as_str().unwrap())?;
+            scenario["input"]
+                .as_object_mut()
+                .unwrap()
+                .remove("initialText");
+            scenario["expected"]["output"]["isFromEarlierAttempt"] = json!(true);
+            recorded[1]["path"] = json!("/drive/v3/files");
+            recorded[1]["query"]
+                .as_object_mut()
+                .unwrap()
+                .remove("uploadType");
+            recorded[1]["requestHeaders"]["Content-Type"] =
+                json!(["application/json; charset=UTF-8"]);
+            recorded[1]["requestBody"] = json!({"appProperties":{"dexIdempotencyKey":""},"name":file["name"],"parents":file["parents"],"mimeType":file["mimeType"]});
+            recorded[1]["body"] = json!(json!({"id":file["id"]}).to_string());
+            recorded.push(recorded[0].clone());
+            let mut recovered = recorded[0].clone();
+            recovered["path"] = json!(format!("/drive/v3/files/{}", file["id"].as_str().unwrap()));
+            recovered["query"] = recorded[1]["query"].clone();
+            recovered["body"] = json!(file.to_string());
+            recorded.push(recovered);
+        }
         let (shutdown, stop) = tokio::sync::oneshot::channel();
         let app = Router::new().fallback(
             move |method: Method, uri: Uri, headers: HeaderMap, body: Bytes| {
                 let index = observed.fetch_add(1, Ordering::SeqCst);
                 let exchange = recorded.get(index).cloned();
+                let creation_key = creation_key.clone();
                 async move {
-                    let Some(exchange) = exchange else {
+                    let Some(mut exchange) = exchange else {
                         return (StatusCode::BAD_REQUEST, "unexpected additional request")
                             .into_response();
                     };
+                    if is_create {
+                        let mut key = creation_key.lock().unwrap();
+                        if index == 0 {
+                            let query =
+                                form_urlencoded::parse(uri.query().unwrap_or_default().as_bytes())
+                                    .find(|(name, _)| name == "q")
+                                    .map(|(_, value)| value.into_owned())
+                                    .unwrap_or_default();
+                            let prefix = "appProperties has { key='dexIdempotencyKey' and value='";
+                            let Some(id) = query
+                                .strip_prefix(prefix)
+                                .and_then(|rest| rest.strip_suffix("' }"))
+                                .filter(|id| uuid::Uuid::parse_str(id).is_ok())
+                            else {
+                                return (StatusCode::BAD_REQUEST, "invalid call ID")
+                                    .into_response();
+                            };
+                            *key = id.to_owned();
+                        }
+                        if index == 0 || index == 2 {
+                            exchange["query"]["q"] = json!([format!(
+                                "appProperties has {{ key='dexIdempotencyKey' and value='{}' }}",
+                                *key
+                            )]);
+                        }
+                        if index == 1 {
+                            exchange["requestBody"]["appProperties"]["dexIdempotencyKey"] =
+                                json!(*key);
+                        }
+                    }
                     let headers_match = exchange["requestHeaders"].as_object().unwrap().iter().all(
                         |(key, values)| {
                             headers.get(key).and_then(|v| v.to_str().ok()) == values[0].as_str()
