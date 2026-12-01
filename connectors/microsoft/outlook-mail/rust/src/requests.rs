@@ -107,7 +107,7 @@ pub(crate) fn is_id(value: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'=' | b'+' | b'_' | b'-'))
 }
 
-fn folder_name(input: &str, fallback: &str) -> Result<String, ValidationError> {
+pub(crate) fn folder_name(input: &str, fallback: &str) -> Result<String, ValidationError> {
     let input = input.trim();
     let folder = if input.is_empty() { fallback } else { input };
     if !is_id(folder) {

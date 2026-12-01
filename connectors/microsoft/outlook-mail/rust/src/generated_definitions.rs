@@ -47,3 +47,51 @@ impl GetMessage {
         }
     }
 }
+
+pub struct MoveMessage;
+
+impl MoveMessage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"outlook-mail", r"moveMessage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"moved", r"The message is in the destination folder, moved now or by an earlier attempt.", false),
+                sdk::BranchDefinition::new(r"notFound", r"No message with the ID exists in the mailbox.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Microsoft Graph conclusively refused the move, such as a destination folder that does not exist, a revoked authorization, or a read-only mailbox.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct SetMessageFlags;
+
+impl SetMessageFlags {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"outlook-mail", r"setMessageFlags"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"The message holds the requested values, set now or by an earlier attempt.", false),
+                sdk::BranchDefinition::new(r"notFound", r"No message with the ID exists in the mailbox.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Microsoft Graph conclusively refused the change, such as a revoked authorization or a read-only mailbox.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}

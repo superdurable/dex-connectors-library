@@ -12,9 +12,12 @@ use std::{collections::HashMap, sync::Arc};
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
 
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
 #[test]
-fn replay_go_read_recordings() {
-    let reads = std::cell::Cell::new(0);
+fn replay_go_operation_recordings() {
+    let exercised = std::cell::Cell::new(0);
     http_query_operations::replay_with_content_check(
         "outlook-mail",
         "https://graph.microsoft.com/v1.0",
@@ -45,13 +48,33 @@ fn replay_go_read_recordings() {
             match scenario.operation_id {
                 "searchMessages" => {
                     scenario.check(client.search_messages());
-                    reads.set(reads.get() + 1);
+                    exercised.set(exercised.get() + 1);
                 }
                 "getMessage" => {
                     scenario.check(client.get_message());
-                    reads.set(reads.get() + 1);
+                    exercised.set(exercised.get() + 1);
                 }
-                "sendMessage" | "replyToMessage" | "moveMessage" | "setMessageFlags" => {}
+                "moveMessage" => {
+                    mutation_attempts::replay(
+                        client.move_message(),
+                        &scenario.call,
+                        scenario.document,
+                        || scenario.request_counts(),
+                        http_query_operations::same_json_value,
+                    );
+                    exercised.set(exercised.get() + 1);
+                }
+                "setMessageFlags" => {
+                    mutation_attempts::replay(
+                        client.set_message_flags(),
+                        &scenario.call,
+                        scenario.document,
+                        || scenario.request_counts(),
+                        http_query_operations::same_json_value,
+                    );
+                    exercised.set(exercised.get() + 1);
+                }
+                "sendMessage" | "replyToMessage" => {}
                 operation => panic!(
                     "Unexpected Outlook Mail operation {operation} in {}",
                     scenario.name
@@ -59,7 +82,7 @@ fn replay_go_read_recordings() {
             }
         },
     );
-    assert!(reads.get() > 0);
+    assert!(exercised.get() > 0);
 }
 
 fn check_content(request: &ProviderHttpRequest, exchange: &Value, scenario: &str) {

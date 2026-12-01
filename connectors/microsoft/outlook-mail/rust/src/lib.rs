@@ -11,8 +11,10 @@ mod queries;
 mod requests;
 mod results;
 mod transport;
+mod updates;
 
 pub use credentials::Credentials;
 pub use models::*;
 pub use queries::*;
 pub use transport::{Client, Config};
+pub use updates::*;

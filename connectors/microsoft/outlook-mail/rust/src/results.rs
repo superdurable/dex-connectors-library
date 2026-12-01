@@ -157,6 +157,22 @@ pub(crate) fn full_message(body: &[u8]) -> Option<Message> {
     })
 }
 
+pub(crate) fn message_summary(body: &[u8]) -> Option<MessageSummary> {
+    summary(&serde_json::from_slice(body).ok()?)
+}
+
+pub(crate) fn message_state(body: &[u8]) -> Option<(MessageSummary, Vec<String>)> {
+    let message: GraphMessage = serde_json::from_slice(body).ok()?;
+    let summary = summary(&message)?;
+    let categories = message
+        .categories
+        .unwrap_or_default()
+        .into_iter()
+        .map(Option::unwrap_or_default)
+        .collect();
+    Some((summary, categories))
+}
+
 pub(crate) fn attach(mut message: Message, body: &[u8]) -> Option<Message> {
     let envelope: Envelope = serde_json::from_slice(body).ok()?;
     message.is_attachment_list_truncated =

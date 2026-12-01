@@ -13,7 +13,7 @@ spec:
     rust:
       version: v0.1.0
       package: dex-connector-microsoft-outlook-mail
-      operations: [searchMessages, getMessage]
+      operations: [searchMessages, getMessage, moveMessage, setMessageFlags]
       triggers: []
     java:
       version: v0.1.0

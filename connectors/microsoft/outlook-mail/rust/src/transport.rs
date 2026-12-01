@@ -213,6 +213,35 @@ impl Session<'_> {
         cursor: bool,
         prefers_text: bool,
     ) -> Response {
+        self.exchange(call, "GET", path, cursor, prefers_text, None)
+    }
+
+    pub(crate) fn write(
+        &mut self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+        payload: &Value,
+    ) -> Response {
+        self.exchange(
+            call,
+            method,
+            path,
+            false,
+            false,
+            Some(payload.to_string().as_bytes()),
+        )
+    }
+
+    fn exchange(
+        &mut self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+        cursor: bool,
+        prefers_text: bool,
+        payload: Option<&[u8]>,
+    ) -> Response {
         let graph_target = if cursor {
             format!("{GRAPH_ORIGIN}{path}")
         } else {
@@ -227,7 +256,7 @@ impl Session<'_> {
             ),
             None => graph_target,
         };
-        let first = self.send(&target, prefers_text);
+        let first = self.send(method, &target, prefers_text, payload);
         if first.status == 401
             && !self.tried_refresh
             && self.client.credentials.supports_refresh_after_rejection()
@@ -241,23 +270,34 @@ impl Session<'_> {
                 && usable(&replacement)
             {
                 self.material = replacement;
-                return self.send(&target, prefers_text);
+                return self.send(method, &target, prefers_text, payload);
             }
         }
         first
     }
 
-    fn send(&self, target: &str, prefers_text: bool) -> Response {
+    fn send(
+        &self,
+        method: &str,
+        target: &str,
+        prefers_text: bool,
+        payload: Option<&[u8]>,
+    ) -> Response {
         let token = self.material.access_token.reveal();
         let preference = if prefers_text {
             "IdType=\"ImmutableId\", outlook.body-content-type=\"text\""
         } else {
             "IdType=\"ImmutableId\""
         };
-        let request = ProviderHttpRequest::new("GET", target)
+        let mut request = ProviderHttpRequest::new(method, target)
             .header("Authorization", format!("Bearer {token}"))
             .header("Accept", "application/json")
             .header("Prefer", preference);
+        if let Some(payload) = payload {
+            request = request
+                .header("Content-Type", "application/json")
+                .body(payload);
+        }
         match self.client.requests.send_traced(&request) {
             Ok(response) => Response::classify(response, token, self.client.response_limit),
             Err(_) => Response::failed(Outcome::Retry, FailureKind::Transport),

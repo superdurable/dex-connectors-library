@@ -21,25 +21,52 @@ pub struct RecordedProviderServer {
 }
 
 impl RecordedProviderServer {
-    pub fn start(name: &str, is_app_only: bool) -> Result<Self, Box<dyn Error>> {
+    pub fn start(
+        name: &str,
+        is_app_only: bool,
+        recovery: Option<&str>,
+    ) -> Result<Self, Box<dyn Error>> {
         let listener = Server::http("127.0.0.1:0").map_err(|error| error.to_string())?;
         let origin = format!("http://{}", listener.server_addr());
         let recordings: Value =
             serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
-        let fixture = recordings["scenarios"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|row| row["name"] == name)
-            .expect("Outlook Mail success recording");
+        let find = |name: &str| {
+            recordings["scenarios"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|row| row["name"] == name)
+                .expect("Outlook Mail success recording")
+        };
+        let fixture = find(name);
+        let recovery = recovery.map(find);
         let input = fixture["input"].clone();
-        let expected = fixture["expected"]["output"].clone();
+        let expected = recovery.unwrap_or(fixture)["expected"]["output"].clone();
         let exchanges = fixture["exchanges"].as_array().unwrap().clone();
+        let mut schedule = Vec::new();
+        if let Some(recovery) = recovery {
+            let last = exchanges.len() - 1;
+            schedule.extend(
+                exchanges
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, exchange)| (exchange, index == last)),
+            );
+            schedule.extend(
+                recovery["exchanges"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .cloned()
+                    .map(|exchange| (exchange, false)),
+            );
+        } else {
+            schedule.push((exchanges[0].clone(), true));
+            schedule.extend(exchanges.into_iter().map(|exchange| (exchange, false)));
+        }
         let server = thread::spawn(move || {
-            for (exchange, should_retry) in std::iter::once((&exchanges[0], true))
-                .chain(exchanges.iter().map(|response| (response, false)))
-            {
-                let request = listener
+            for (exchange, should_retry) in schedule {
+                let mut request = listener
                     .recv_timeout(Duration::from_secs(40))
                     .unwrap()
                     .expect("Outlook Mail provider request");
@@ -84,6 +111,10 @@ impl RecordedProviderServer {
                         .map(|value| value.as_str().unwrap())
                         .collect::<Vec<_>>();
                     assert_eq!(header.value.as_str(), values.join(", "));
+                }
+                if let Some(expected) = exchange.get("requestBody") {
+                    let actual: Value = serde_json::from_reader(request.as_reader()).unwrap();
+                    assert_eq!(expected, &actual);
                 }
                 let status = if should_retry {
                     503

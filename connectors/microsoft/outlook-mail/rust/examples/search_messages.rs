@@ -104,7 +104,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 fn retries_a_provider_503_in_dex() -> Result<(), Box<dyn Error>> {
     use dex_connector_microsoft_outlook_mail::SearchMessagesOutput;
     let fixture =
-        support::fixture::RecordedProviderServer::start("searchMessages-searched", false)?;
+        support::fixture::RecordedProviderServer::start("searchMessages-searched", false, None)?;
     let client = fixture.client()?;
     let result: SearchMessagesOutput = support::run_flow_once(
         || {

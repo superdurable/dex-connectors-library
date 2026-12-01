@@ -89,7 +89,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[ignore = "requires a running Dex server"]
 fn retries_a_provider_503_in_dex() -> Result<(), Box<dyn Error>> {
     use dex_connector_microsoft_outlook_mail::Message;
-    let fixture = support::fixture::RecordedProviderServer::start("getMessage-attachments", true)?;
+    let fixture =
+        support::fixture::RecordedProviderServer::start("getMessage-attachments", true, None)?;
     let client = fixture.client()?;
     let result: Message = support::run_flow_once(
         || {
