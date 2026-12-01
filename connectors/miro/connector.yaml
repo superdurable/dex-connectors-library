@@ -10,6 +10,7 @@ metadata:
 spec:
   provider: miro
   languages:
+    java: {version: v0.1.0, operations: [listBoards, listBoardItems, getBoardItem, listBoardMembers, getBoard], triggers: []}
     python:
       version: v0.1.0
       package: dex-connector-miro
