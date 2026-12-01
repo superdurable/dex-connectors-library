@@ -25,3 +25,55 @@ impl QueryRows {
         }
     }
 }
+
+pub struct ExecuteStatement;
+
+impl ExecuteStatement {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"postgresql", r"execute"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"completed", r"PostgreSQL committed the statement's transaction; the Result holds the command, rows affected, and any RETURNING rows.", false),
+                sdk::BranchDefinition::new(r"limitExceeded", r"The statement affected more rows than maxRowsAffected, or its RETURNING rows exceeded maxRows or maxResponseBytes, so the connector rolled back and nothing was written.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"PostgreSQL conclusively refused the connection, statement, or commit, such as a constraint violation, a syntax error, or a permission error; nothing was written.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Retained for identity stability and never selected: a COMMIT with an unknown outcome is retried, because execute statements must be repeat-safe.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"PostgreSQL returned a value the connector cannot decode under its documented type mapping; the connector rolled back and nothing was written.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct ExecuteStatementNonIdempotent;
+
+impl ExecuteStatementNonIdempotent {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"postgresql", r"executeNonIdempotent"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"completed", r"PostgreSQL committed the statement's transaction; the Result holds the command, rows affected, and any RETURNING rows.", false),
+                sdk::BranchDefinition::new(r"limitExceeded", r"The statement affected more rows than maxRowsAffected, or its RETURNING rows exceeded maxRows or maxResponseBytes, so the connector rolled back and nothing was written.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"PostgreSQL conclusively refused the connection, statement, or commit, such as a constraint violation, a syntax error, or a permission error; nothing was written.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"COMMIT may have reached PostgreSQL, in this or an earlier attempt, and its outcome is unknown; the connector never runs the statement again, so inspect the database before writing again.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"PostgreSQL returned a value the connector cannot decode under its documented type mapping; the connector rolled back and nothing was written.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Unsafe),
+            max_sends: 0,
+        }
+    }
+}

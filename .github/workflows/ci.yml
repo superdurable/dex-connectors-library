@@ -651,8 +651,8 @@ jobs:
             "$CONNECTOR/typescript/node_modules/.bin/vitest" run test/integration.test.ts --root "$CONNECTOR/typescript"
           fi
           if [ "$CONNECTOR" = connectors/postgresql ]; then
-            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test query_rows)
-            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test query_rows -- --ignored)
+            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test query_rows --test execute_statements)
+            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test query_rows --test execute_statements -- --ignored)
           fi
           if [ "$CONNECTOR" = connectors/mongodb ]; then
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test mongodbTest)

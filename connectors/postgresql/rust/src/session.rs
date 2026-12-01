@@ -1,7 +1,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-use crate::{Config, SslMode, failure::DatabaseFailure, statement::BoundStatement};
+use crate::{
+    Column, Config, SslMode, failure::DatabaseFailure, statement::BoundStatement,
+    values::BoundedRows,
+};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use dex_connectors_sdk::FailureKind;
 use pq_sys::{ExecStatusType::*, PGconn, PGresult, PostgresPollingStatusType::*, *};
@@ -15,6 +18,14 @@ use std::{
 pub(crate) struct Session {
     connection: NonNull<PGconn>,
     deadline: Instant,
+}
+
+// SAFETY: libpq connections may move between threads and each Session has one owner.
+unsafe impl Send for Session {}
+
+pub(crate) enum CommitFailure {
+    RolledBack(DatabaseFailure),
+    Unknown(DatabaseFailure),
 }
 
 impl Session {
@@ -95,7 +106,24 @@ impl Session {
         Ok(session)
     }
 
-    pub(crate) fn begin(&self, timeout: Duration, read_only: bool) -> Result<(), DatabaseFailure> {
+    pub(crate) fn run_statement(
+        &self,
+        config: &Config,
+        statement: &BoundStatement,
+        read_only: bool,
+    ) -> Result<(Vec<Column>, BoundedRows), DatabaseFailure> {
+        self.begin(config.statement_timeout, read_only)?;
+        let columns = statement.describe(&self.prepare(statement)?)?;
+        let rows = BoundedRows::read(
+            self.execute(statement)?,
+            &columns,
+            config.max_rows,
+            config.max_response_bytes,
+        )?;
+        Ok((columns, rows))
+    }
+
+    fn begin(&self, timeout: Duration, read_only: bool) -> Result<(), DatabaseFailure> {
         let begin = if read_only {
             "begin transaction read only"
         } else {
@@ -117,7 +145,7 @@ impl Session {
         Ok(())
     }
 
-    pub(crate) fn prepare(&self, statement: &BoundStatement) -> Result<ResultSet, DatabaseFailure> {
+    fn prepare(&self, statement: &BoundStatement) -> Result<ResultSet, DatabaseFailure> {
         let connection = self.connection.as_ptr();
         let name = c"dex_statement".as_ptr();
         self.check_deadline()?;
@@ -131,10 +159,7 @@ impl Session {
         self.stream_after_send(sent)?.finish(PGRES_COMMAND_OK)
     }
 
-    pub(crate) fn execute(
-        &self,
-        statement: &BoundStatement,
-    ) -> Result<Results<'_>, DatabaseFailure> {
+    fn execute(&self, statement: &BoundStatement) -> Result<Results<'_>, DatabaseFailure> {
         let values = statement
             .parameters
             .iter()
@@ -162,6 +187,47 @@ impl Session {
             return Err(DatabaseFailure::invalid_response());
         }
         self.stream_after_send(sent)
+    }
+
+    pub(crate) fn commit(&mut self, fence_deadline: Option<Instant>) -> Result<(), CommitFailure> {
+        if let Some(deadline) = fence_deadline {
+            self.deadline = self.deadline.min(deadline);
+        }
+        let connection = self.connection.as_ptr();
+        self.check_deadline().map_err(CommitFailure::RolledBack)?;
+        // SAFETY: the connection belongs to the session and is live.
+        if unsafe { PQstatus(connection) } != ConnStatusType::CONNECTION_OK {
+            return Err(CommitFailure::RolledBack(DatabaseFailure::transport()));
+        }
+        // SAFETY: the command is a static C string and the session owns the connection.
+        let sent = unsafe { PQsendQuery(connection, c"COMMIT".as_ptr()) };
+        let result = self
+            .stream_after_send(sent)
+            .and_then(|mut results| results.next()?.ok_or_else(DatabaseFailure::transport));
+        match result {
+            Ok(result) if result.status() == PGRES_COMMAND_OK => match result.command_tag() {
+                Some("COMMIT") => Ok(()),
+                Some("ROLLBACK") => Err(CommitFailure::RolledBack(
+                    DatabaseFailure::commit_rolled_back(),
+                )),
+                _ => Err(CommitFailure::Unknown(DatabaseFailure::commit_unknown(
+                    None,
+                ))),
+            },
+            Err(error)
+                if error.sql_state.as_ref().is_some_and(|state| {
+                    state != "40003" && (state.starts_with("23") || state.starts_with("40"))
+                }) =>
+            {
+                Err(CommitFailure::RolledBack(error))
+            }
+            Err(error) => Err(CommitFailure::Unknown(DatabaseFailure::commit_unknown(
+                error.sql_state,
+            ))),
+            Ok(_) => Err(CommitFailure::Unknown(DatabaseFailure::commit_unknown(
+                None,
+            ))),
+        }
     }
 
     pub(crate) fn receipt_metadata(&self) -> impl Iterator<Item = (String, String)> {
@@ -320,6 +386,21 @@ impl ResultSet {
                 PQgetvalue(result, 0, index).cast(),
                 PQgetlength(result, 0, index) as usize,
             ))
+        }
+    }
+
+    pub(crate) fn command_tag(&self) -> Option<&str> {
+        // SAFETY: libpq returns a string owned by this live result.
+        unsafe { text_at(PQcmdStatus(self.0.as_ptr())) }
+    }
+
+    pub(crate) fn rows_affected(&self) -> Option<i64> {
+        // SAFETY: libpq returns a string owned by this live result.
+        let count = unsafe { text_at(PQcmdTuples(self.0.as_ptr())) }?;
+        if count.is_empty() {
+            Some(0)
+        } else {
+            count.parse().ok()
         }
     }
 

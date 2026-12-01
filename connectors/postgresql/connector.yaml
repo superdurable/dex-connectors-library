@@ -10,7 +10,7 @@ metadata:
 spec:
   provider: postgresql
   languages:
-    rust: {version: v0.1.0, operations: [query], triggers: []}
+    rust: {version: v0.1.0, operations: [query, execute, executeNonIdempotent], triggers: []}
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-postgresql'

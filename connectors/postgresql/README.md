@@ -370,10 +370,11 @@ JSON numbers that would change on encoding. See the
 
 ## Rust package
 
-The [Rust package](rust/README.md) implements the read-only `query` operation.
-The runnable [refund lookup](rust/examples/lookup_refund.rs) uses the static
-`postgresql` connection and binds the order ID as `$1`. The example test uses
-a real Dex Worker and PostgreSQL.
+The [Rust package](rust/README.md) implements `query`, `execute`, and
+`executeNonIdempotent`. Its three refund examples use the static
+`postgresql` connection. The Rust native-driver tests cover commit faults,
+write limits, and retry after a proven rollback. The examples run with a
+real Dex Worker and PostgreSQL fixture.
 
 ## Verification
 

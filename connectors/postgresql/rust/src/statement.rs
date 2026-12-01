@@ -68,6 +68,18 @@ impl BoundStatement {
         Ok(Self { sql, parameters })
     }
 
+    pub(crate) fn append_idempotency_key(&mut self, key: &str) -> Result<(), DatabaseFailure> {
+        if self.parameters.len() == MAXIMUM_PARAMETERS {
+            return Err(defect(
+                "PostgreSQL statement cannot bind more than 65535 parameters",
+            ));
+        }
+        self.parameters.push(Some(
+            CString::new(key).map_err(|_| defect("PostgreSQL idempotency key contains NUL"))?,
+        ));
+        Ok(())
+    }
+
     pub(crate) fn describe(&self, description: &ResultSet) -> Result<Vec<Column>, DatabaseFailure> {
         let parameter_count = description.parameter_count();
         if parameter_count != self.parameters.len() {

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-use crate::failure::DatabaseFailure;
+use crate::{failure::DatabaseFailure, session::Session};
 use dex_connectors_sdk::{
     self as sdk, Call, CredentialProvider, FailureKind, SecretString, ValidationError,
     projectconfig::{ConnectionKey, LoadedProject, ProjectConfigError, ProjectCredentialProvider},
@@ -236,7 +236,12 @@ impl Client {
         Ok(Self::new(config, Arc::new(credentials))?)
     }
 
-    pub(crate) fn password(&self, call: &Call<'_>) -> Result<Credentials, DatabaseFailure> {
+    pub(crate) fn open_session(&self, call: &Call<'_>) -> Result<Session, DatabaseFailure> {
+        let credentials = self.password(call)?;
+        Session::connect(&self.config, credentials.password.reveal())
+    }
+
+    fn password(&self, call: &Call<'_>) -> Result<Credentials, DatabaseFailure> {
         let unavailable = || {
             DatabaseFailure::defect(
                 FailureKind::Authentication,

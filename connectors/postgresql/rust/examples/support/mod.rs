@@ -86,3 +86,45 @@ pub fn read_once<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     cache.close()?;
     verification
 }
+
+#[cfg(test)]
+pub fn postgresql_fixture() -> Result<Arc<dex_connector_postgresql::Client>, Box<dyn Error>> {
+    postgresql_fixture_on_port(None)
+}
+
+#[cfg(test)]
+pub fn postgresql_fixture_on_port(
+    port: Option<u16>,
+) -> Result<Arc<dex_connector_postgresql::Client>, Box<dyn Error>> {
+    use dex_connector_postgresql::{Client, Config, Credentials, SslMode};
+    use dex_connectors_sdk::{ConnectionRef, SecretString, StaticCredentialProvider};
+    use std::collections::HashMap;
+
+    let setting = |name: &str| std::env::var(format!("POSTGRESQL_CONNECTOR_TEST_{name}"));
+    let credentials = StaticCredentialProvider::new(HashMap::from([(
+        ConnectionRef::new("postgresql", "postgresql"),
+        Credentials {
+            password: SecretString::new(setting("PASSWORD")?),
+        },
+    )]));
+    Ok(Arc::new(Client::new(
+        Config {
+            host: setting("HOST")?,
+            port: match port {
+                Some(port) => port,
+                None => setting("PORT")?.parse()?,
+            },
+            database: setting("DATABASE")?,
+            user: setting("USER")?,
+            ssl_mode: match setting("SSL_MODE")?.as_str() {
+                "disable" => SslMode::Disable,
+                "require" => SslMode::Require,
+                "verify-ca" => SslMode::VerifyCa,
+                "verify-full" => SslMode::VerifyFull,
+                _ => return Err("Invalid example TLS mode".into()),
+            },
+            ..Config::default()
+        },
+        Arc::new(credentials),
+    )?))
+}

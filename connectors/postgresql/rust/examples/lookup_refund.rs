@@ -86,34 +86,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[test]
 #[ignore = "requires Dex and a PostgreSQL fixture with the refund ledger schema and order dex-rust-fixture"]
 fn looks_up_a_refund_in_dex() -> Result<(), Box<dyn Error>> {
-    use dex_connector_postgresql::{Config, Credentials, SslMode};
-    use dex_connectors_sdk::{SecretString, StaticCredentialProvider};
-    use std::collections::HashMap;
-
-    let setting = |name: &str| std::env::var(format!("POSTGRESQL_CONNECTOR_TEST_{name}"));
-    let credentials = StaticCredentialProvider::new(HashMap::from([(
-        ConnectionRef::new("postgresql", CONNECTION_NAME),
-        Credentials {
-            password: SecretString::new(setting("PASSWORD")?),
-        },
-    )]));
-    let client = Arc::new(Client::new(
-        Config {
-            host: setting("HOST")?,
-            port: setting("PORT")?.parse()?,
-            database: setting("DATABASE")?,
-            user: setting("USER")?,
-            ssl_mode: match setting("SSL_MODE")?.as_str() {
-                "disable" => SslMode::Disable,
-                "require" => SslMode::Require,
-                "verify-ca" => SslMode::VerifyCa,
-                "verify-full" => SslMode::VerifyFull,
-                _ => return Err("Invalid example TLS mode".into()),
-            },
-            ..Config::default()
-        },
-        Arc::new(credentials),
-    )?);
+    let client = support::postgresql_fixture()?;
     let result: RowSet = support::read_once(
         || LookupRefundFlow::new(client.query_rows()),
         RefundLookup {

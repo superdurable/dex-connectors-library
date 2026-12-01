@@ -3,7 +3,7 @@
 
 use crate::{
     Client, Column, failure::DatabaseFailure, generated_definitions::QueryRows, session::Session,
-    statement::BoundStatement, values::BoundedRows,
+    statement::BoundStatement,
 };
 use dex_connectors_sdk::{
     Call, Failure, FailureKind, Query, QueryAttempt, QueryDefinition, QueryStep, QueryStepConfig,
@@ -74,8 +74,7 @@ impl Query for QueryRowsOperation {
     fn invoke(&self, call: &Call<'_>, input: &QueryRowsInput) -> QueryAttempt<RowSet> {
         let start = || {
             let statement = BoundStatement::new(&input.statement, &input.parameters)?;
-            let credentials = self.0.password(call)?;
-            let session = Session::connect(&self.0.config, credentials.password.reveal())?;
+            let session = self.0.open_session(call)?;
             Ok((statement, session))
         };
         let (statement, session) = match start() {
@@ -108,19 +107,11 @@ impl QueryRowsOperation {
         session: &Session,
         statement: &BoundStatement,
     ) -> Result<RowSet, DatabaseFailure> {
-        let config = &self.0.config;
-        session.begin(config.statement_timeout, true)?;
-        let columns = statement.describe(&session.prepare(statement)?)?;
-        let rows = BoundedRows::read(
-            session.execute(statement)?,
-            &columns,
-            config.max_rows,
-            config.max_response_bytes,
-        )?;
+        let (columns, rows) = session.run_statement(&self.0.config, statement, true)?;
         Ok(RowSet {
             columns,
             rows: rows.rows,
-            truncated: rows.truncated,
+            truncated: rows.command.is_none(),
         })
     }
 }
@@ -147,7 +138,7 @@ fn failed_attempt(
     }
 }
 
-fn receipt(call: &Call<'_>, session: Option<&Session>) -> Receipt {
+pub(crate) fn receipt(call: &Call<'_>, session: Option<&Session>) -> Receipt {
     Receipt {
         call_id: call.id.clone(),
         idempotency_key: call.idempotency_key.clone(),

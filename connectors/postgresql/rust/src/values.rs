@@ -67,7 +67,12 @@ impl Column {
 
 pub(crate) struct BoundedRows {
     pub(crate) rows: Vec<Map<String, Value>>,
-    pub(crate) truncated: bool,
+    pub(crate) command: Option<CommandCompletion>,
+}
+
+pub(crate) struct CommandCompletion {
+    pub(crate) name: String,
+    pub(crate) rows_affected: i64,
 }
 
 impl BoundedRows {
@@ -86,15 +91,29 @@ impl BoundedRows {
                     if results.next()?.is_some() {
                         return Err(DatabaseFailure::invalid_response());
                     }
+                    let tag = result
+                        .command_tag()
+                        .ok_or_else(DatabaseFailure::invalid_response)?;
+                    let name = tag
+                        .trim_end_matches(|character: char| {
+                            character.is_ascii_digit() || character == ' '
+                        })
+                        .to_owned();
+                    let rows_affected = result
+                        .rows_affected()
+                        .ok_or_else(DatabaseFailure::invalid_response)?;
                     return Ok(Self {
                         rows,
-                        truncated: false,
+                        command: Some(CommandCompletion {
+                            name,
+                            rows_affected,
+                        }),
                     });
                 }
                 PGRES_SINGLE_TUPLE if rows.len() == max_rows => {
                     return Ok(Self {
                         rows,
-                        truncated: true,
+                        command: None,
                     });
                 }
                 PGRES_SINGLE_TUPLE => {}
@@ -114,7 +133,7 @@ impl BoundedRows {
                         if wire_bytes > max_bytes + (64 << 10) {
                             return Ok(Self {
                                 rows,
-                                truncated: true,
+                                command: None,
                             });
                         }
                         let text = std::str::from_utf8(bytes)
@@ -131,7 +150,7 @@ impl BoundedRows {
             if encoded_bytes > max_bytes {
                 return Ok(Self {
                     rows,
-                    truncated: true,
+                    command: None,
                 });
             }
             rows.push(row);

@@ -15,6 +15,38 @@ impl DatabaseFailure {
         Self::new(Some("defect"), kind, message)
     }
 
+    pub(crate) fn limit(kind: FailureKind, message: &'static str) -> Self {
+        Self::new(Some("limitExceeded"), kind, message)
+    }
+
+    pub(crate) fn commit_unknown(state: Option<String>) -> Self {
+        let (kind, message) = match &state {
+            Some(state) => (
+                FailureKind::Availability,
+                format!(
+                    "PostgreSQL returned SQLSTATE {state} during COMMIT and the outcome is unknown"
+                ),
+            ),
+            None => (
+                FailureKind::Transport,
+                "PostgreSQL disconnected while committing and the outcome is unknown".into(),
+            ),
+        };
+        Self {
+            branch: None,
+            sql_state: state,
+            kind,
+            message,
+        }
+    }
+
+    pub(crate) fn commit_rolled_back() -> Self {
+        Self::rejected(
+            FailureKind::ProviderRejection,
+            "PostgreSQL rolled back the transaction at COMMIT",
+        )
+    }
+
     pub(crate) fn invalid_response() -> Self {
         Self::new(
             Some("invalidResponse"),
