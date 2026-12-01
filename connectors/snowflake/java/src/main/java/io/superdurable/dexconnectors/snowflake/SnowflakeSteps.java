@@ -13,6 +13,43 @@ import java.util.function.Function;
 public final class SnowflakeSteps {
     private SnowflakeSteps() {}
 
+    /** Concrete Dex Step input for a SubmitStatement result. */
+    public static final class SubmitStatementResult extends MutationResult<StatementSubmission> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public SubmitStatementResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") StatementSubmission value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the SubmitStatement mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, SubmitStatementInput, StatementSubmission, SubmitStatementResult>
+                    newSubmitStatementStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<SubmitStatementInput, StatementSubmission> operation,
+                            ConnectionRef connection,
+                            Function<I, SubmitStatementInput> mapInput) {
+        if (!"snowflake".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Snowflake connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                SubmitStatementResult::new);
+    }
+
     /** Concrete Dex Step input for a CancelStatement result. */
     public static final class CancelStatementResult extends MutationResult<StatementCancellation> {
         /** Restore the selected branch and its receipt from Dex. */

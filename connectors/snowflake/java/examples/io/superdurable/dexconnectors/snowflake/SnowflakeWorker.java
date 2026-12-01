@@ -8,7 +8,7 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 
 import java.nio.file.Files;
 
-/** Serve the statement cancellation Flows on the named Snowflake connection. */
+/** Serve the statement submission and cancellation Flows on the named Snowflake connection. */
 public final class SnowflakeWorker {
     private SnowflakeWorker() {}
 
@@ -24,6 +24,7 @@ public final class SnowflakeWorker {
         Registry registry =
                 new Registry(
                         java.util.Arrays.<Flow<?>>asList(
+                                new SubmitStatementFlow(client.submitStatement()),
                                 new CancelStatementFlow(client.cancelStatement())));
         try (BlobCache cache =
                         BlobCache.open(

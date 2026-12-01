@@ -35,5 +35,42 @@
       },
       "heartbeatTimeout": 0
     }
+  },
+  "submitStatement": {
+    "branches": [
+      {
+        "description": "Snowflake accepted the statement and returned its handle; it may still be running. Read its status and rows with getStatementResult after a durable Timer.",
+        "id": "submitted",
+        "optional": false
+      },
+      {
+        "description": "Snowflake conclusively refused the request or the statement, such as bad credentials, a missing warehouse or privilege, a SQL compilation error, or a binding mismatch; nothing ran.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, credentials, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "snowflake",
+      "operationId": "submitStatement"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
   }
 }

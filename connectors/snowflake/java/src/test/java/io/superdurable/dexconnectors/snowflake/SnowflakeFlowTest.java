@@ -44,6 +44,23 @@ class SnowflakeFlowTest {
         }
     }
 
+    @Test
+    void retrySubmissionUsesSameRequestId() throws Exception {
+        try (Fixture api = new Fixture("submitStatement")) {
+            SubmitStatementFlow.SubmitStatementRequest request =
+                    new SubmitStatementFlow.SubmitStatementRequest();
+            request.accountId = api.scenario.at("/input/parameters/0").asText();
+            StatementSubmission result =
+                    read(
+                            new SubmitStatementFlow(api.client.submitStatement()),
+                            request,
+                            StatementSubmission.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"), SnowflakeClient.JSON.valueToTree(result));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
     private <I, O> O read(Flow<I> flow, I input, Class<O> output) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
@@ -103,7 +120,9 @@ class SnowflakeFlowTest {
                             .filter(
                                     row ->
                                             operation.equals(row.path("operation").asText())
-                                                    && "cancel-accepted"
+                                                    && ("cancelStatement".equals(operation)
+                                                                    ? "cancel-accepted"
+                                                                    : "submit-accepted")
                                                             .equals(row.path("name").asText()))
                             .findFirst()
                             .get();
@@ -169,6 +188,10 @@ class SnowflakeFlowTest {
                         params.computeIfAbsent(parts[0], k -> new ArrayList<>()).add(parts[1]);
                     }
                 }
+                if ("submitStatement".equals(scenario.path("operation").asText())) {
+                    assertEquals(Collections.singletonList("true"), params.get("retry"));
+                    assertEquals(Collections.singletonList("true"), params.get("async"));
+                }
                 String requestId = params.get("requestId").get(0);
                 assertEquals(requestId, UUID.fromString(requestId).toString());
                 if (attempt == 1) firstRequestId = requestId;
@@ -211,7 +234,12 @@ class SnowflakeFlowTest {
                         "snowflake",
                         "github.com/superdurable/dex-connectors-library/connectors/snowflake/go",
                         "snowflake",
-                        json.createObjectNode().put("accountIdentifier", "myorg-analytics"));
+                        json.createObjectNode()
+                                .put("accountIdentifier", "myorg-analytics")
+                                .put("database", "ANALYTICS")
+                                .put("schema", "BILLING")
+                                .put("warehouse", "REPORTING_WH")
+                                .put("role", "DEX_REPORTING"));
         Configuration written =
                 configs.writeConfiguration(
                                 0, Configuration.newBuilder(scope, 1).addConnection(entry).build())

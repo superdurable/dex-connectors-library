@@ -22,6 +22,11 @@ public final class SnowflakeClient {
     private final String origin;
     private final String jwtAccount;
     final Clock clock;
+    private final ObjectNode statementContext;
+
+    ObjectNode statementRequest() {
+        return statementContext.deepCopy();
+    }
 
     /**
      * Bind an account identifier and a caller-owned transport and clock. Construction performs no
@@ -32,6 +37,23 @@ public final class SnowflakeClient {
             CredentialProvider<SnowflakeCredentials> credentials,
             ProviderHttpTransport transport,
             Clock clock) {
+        this(accountIdentifier, credentials, transport, clock, JSON.createObjectNode());
+    }
+
+    SnowflakeClient(
+            String accountIdentifier,
+            CredentialProvider<SnowflakeCredentials> credentials,
+            ProviderHttpTransport transport,
+            Clock clock,
+            ObjectNode settings) {
+        statementContext = JSON.createObjectNode();
+        for (String field : Arrays.asList("warehouse", "role", "database", "schema")) {
+            String value = settings.path(field).asText("");
+            if (!value.isEmpty()) statementContext.put(field, value);
+        }
+        int timeout = settings.path("statementTimeoutSeconds").asInt();
+        statementContext.put("timeout", timeout == 0 ? 3600 : timeout);
+        statementContext.putObject("parameters").put("MULTI_STATEMENT_COUNT", "1");
         if (accountIdentifier == null || !accountIdentifier.matches("[A-Za-z0-9_.-]+"))
             throw new IllegalArgumentException("Invalid Snowflake account identifier");
         String identifier = accountIdentifier.toLowerCase(Locale.ROOT);
@@ -121,7 +143,13 @@ public final class SnowflakeClient {
                         new ConnectionKey("snowflake", name),
                         SnowflakeCredentials::decode),
                 transport,
-                Clock.systemUTC());
+                Clock.systemUTC(),
+                settings);
+    }
+
+    /** Submit one parameterized SQL statement for asynchronous execution. */
+    public Mutation<SubmitStatementInput, StatementSubmission> submitStatement() {
+        return new SubmitStatementOperation(this);
     }
 
     /** Bind cancellation of a previously submitted statement. */
