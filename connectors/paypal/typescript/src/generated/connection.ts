@@ -2,13 +2,21 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetOrderInput, Order, ListTransactionsInput, TransactionPage } from './models.js';
+import type { GetPayoutBatchInput, PayoutBatch, GetPayoutItemInput, PayoutItem, CreatePayoutBatchInput, CancelPayoutItemInput, GetOrderInput, Order, ListTransactionsInput, TransactionPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getPayoutBatch through this connection. */
+  getPayoutBatch(): Query<GetPayoutBatchInput, PayoutBatch>;
+  /** Invoke getPayoutItem through this connection. */
+  getPayoutItem(): Query<GetPayoutItemInput, PayoutItem>;
+  /** Invoke createPayoutBatch through this connection. */
+  createPayoutBatch(): Mutation<CreatePayoutBatchInput, PayoutBatch>;
+  /** Invoke cancelPayoutItem through this connection. */
+  cancelPayoutItem(): Mutation<CancelPayoutItemInput, PayoutItem>;
   /** Invoke getOrder through this connection. */
   getOrder(): Query<GetOrderInput, Order>;
   /** Invoke listTransactions through this connection. */

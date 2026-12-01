@@ -13,16 +13,26 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.paypal import new_project_connection
 
 from .flow import CONNECTION_NAME, ResourceReadFlow
+from .management import CancelPayoutItemFlow, CreatePayoutBatchFlow, GetPayoutBatchFlow, GetPayoutItemFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve PayPal resource reads."""
+    """Load the named Dex Web connection and serve the PayPal example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ResourceReadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ResourceReadFlow(connection),
+                GetPayoutBatchFlow(connection),
+                GetPayoutItemFlow(connection),
+                CreatePayoutBatchFlow(connection),
+                CancelPayoutItemFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-paypal-resource-read-blobs")
         )

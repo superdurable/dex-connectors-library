@@ -5,33 +5,49 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_ORDER_DEFINITION, LIST_TRANSACTIONS_DEFINITION
-from ..models import GetOrderInput, ListTransactionsInput, Order, TransactionPage
+from .definitions import CONNECTOR_ID, CANCEL_PAYOUT_ITEM_DEFINITION, CREATE_PAYOUT_BATCH_DEFINITION, GET_ORDER_DEFINITION, GET_PAYOUT_BATCH_DEFINITION, GET_PAYOUT_ITEM_DEFINITION, LIST_TRANSACTIONS_DEFINITION
+from ..models import CancelPayoutItemInput, CreatePayoutBatchInput, GetOrderInput, GetPayoutBatchInput, GetPayoutItemInput, ListTransactionsInput, Order, PayoutBatch, PayoutItem, TransactionPage
 
 class Connection:
 
-    __slots__ = ('_list_transactions', '_get_order', '_client', 'reference')
+    __slots__ = ('_list_transactions', '_get_order', '_get_payout_batch', '_get_payout_item', '_create_payout_batch', '_cancel_payout_item', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_transactions: Query[ListTransactionsInput, TransactionPage],
         get_order: Query[GetOrderInput, Order],
+        get_payout_batch: Query[GetPayoutBatchInput, PayoutBatch],
+        get_payout_item: Query[GetPayoutItemInput, PayoutItem],
+        create_payout_batch: Mutation[CreatePayoutBatchInput, PayoutBatch],
+        cancel_payout_item: Mutation[CancelPayoutItemInput, PayoutItem],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_transactions is None or get_order is None:
+        if reference.provider != CONNECTOR_ID or list_transactions is None or get_order is None or get_payout_batch is None or get_payout_item is None or create_payout_batch is None or cancel_payout_item is None:
             raise ValueError("PayPal connection provider and operations are required")
         if list_transactions.definition().operation != LIST_TRANSACTIONS_DEFINITION.operation:
             raise ValueError("PayPal connection operation identity differs")
         if get_order.definition().operation != GET_ORDER_DEFINITION.operation:
             raise ValueError("PayPal connection operation identity differs")
+        if get_payout_batch.definition().operation != GET_PAYOUT_BATCH_DEFINITION.operation:
+            raise ValueError("PayPal connection operation identity differs")
+        if get_payout_item.definition().operation != GET_PAYOUT_ITEM_DEFINITION.operation:
+            raise ValueError("PayPal connection operation identity differs")
+        if create_payout_batch.definition().operation != CREATE_PAYOUT_BATCH_DEFINITION.operation:
+            raise ValueError("PayPal connection operation identity differs")
+        if cancel_payout_item.definition().operation != CANCEL_PAYOUT_ITEM_DEFINITION.operation:
+            raise ValueError("PayPal connection operation identity differs")
         self.reference = reference
         self._list_transactions = list_transactions
         self._get_order = get_order
+        self._get_payout_batch = get_payout_batch
+        self._get_payout_item = get_payout_item
+        self._create_payout_batch = create_payout_batch
+        self._cancel_payout_item = cancel_payout_item
         self._client = client
 
     def list_transactions(self) -> Query[ListTransactionsInput, TransactionPage]:
@@ -39,6 +55,18 @@ class Connection:
 
     def get_order(self) -> Query[GetOrderInput, Order]:
         return self._get_order
+
+    def get_payout_batch(self) -> Query[GetPayoutBatchInput, PayoutBatch]:
+        return self._get_payout_batch
+
+    def get_payout_item(self) -> Query[GetPayoutItemInput, PayoutItem]:
+        return self._get_payout_item
+
+    def create_payout_batch(self) -> Mutation[CreatePayoutBatchInput, PayoutBatch]:
+        return self._create_payout_batch
+
+    def cancel_payout_item(self) -> Mutation[CancelPayoutItemInput, PayoutItem]:
+        return self._cancel_payout_item
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +84,7 @@ setattr(Connection, '__module__', 'dex_connectors.paypal.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("PayPal client is required")
-    return Connection(reference, client.list_transactions(), client.get_order(), client)
+    return Connection(reference, client.list_transactions(), client.get_order(), client.get_payout_batch(), client.get_payout_item(), client.create_payout_batch(), client.cancel_payout_item(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.paypal.connection')
 
@@ -64,9 +92,13 @@ setattr(new_connection, '__module__', 'dex_connectors.paypal.connection')
 def new_connection_with_operations(
     list_transactions: Query[ListTransactionsInput, TransactionPage],
     get_order: Query[GetOrderInput, Order],
+    get_payout_batch: Query[GetPayoutBatchInput, PayoutBatch],
+    get_payout_item: Query[GetPayoutItemInput, PayoutItem],
+    create_payout_batch: Mutation[CreatePayoutBatchInput, PayoutBatch],
+    cancel_payout_item: Mutation[CancelPayoutItemInput, PayoutItem],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_transactions, get_order)
+    return Connection(reference, list_transactions, get_order, get_payout_batch, get_payout_item, create_payout_batch, cancel_payout_item)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.paypal.connection')
 

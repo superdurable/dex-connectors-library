@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/paypal/scenarios.json")
-    if scenario["operation"] in {"getOrder", "listTransactions"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/paypal/scenarios.json")
 CONNECTION = sdk.ConnectionRef("paypal", "paypal")
 ADAPTER = conformance.PythonOperationAdapter(
     "paypal",
@@ -31,6 +27,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         client,
     ),
+    decode_input_with_dex=True,
 )
 
 

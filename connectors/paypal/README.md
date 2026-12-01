@@ -21,8 +21,7 @@ Each operation has optional applicable `notFound`, `providerRejected`, `invalidR
 
 PayPal Transaction Search requires the reporting/search/read permission, returns transactions with up to a three-hour visibility delay, and supports only the previous three years. [PayPal publishes the endpoint and scope](https://github.com/paypal/paypal-rest-api-specifications/blob/main/openapi/reporting_transactions_v1.json). This connector reads only the minimal transaction_info fields.
 
-The Python package is [`dex-connector-paypal`](python/README.md), imported as
-`dex_connectors.paypal`.
+The [Python](python/README.md) and [TypeScript](typescript/README.md) packages implement all six operations from v0.2.0. Runnable [Python](python/examples/resource_read/README.md) and [TypeScript](typescript/examples/resource-read/README.md) examples cover the four payout operations.
 
 ## Authentication and configuration
 

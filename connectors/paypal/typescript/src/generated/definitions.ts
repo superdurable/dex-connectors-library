@@ -2,12 +2,142 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "paypal";
 /** Provider identity for named connections. */
 export const ProviderID = "paypal";
+
+/** Branch IDs for getPayoutBatch. */
+export const GetPayoutBatchBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Payout batch details were read. */
+export const GetPayoutBatchBranchFound = GetPayoutBatchBranch.Found;
+/** The payout batch does not exist. */
+export const GetPayoutBatchBranchNotFound = GetPayoutBatchBranch.NotFound;
+/** PayPal rejected the request. */
+export const GetPayoutBatchBranchProviderRejected = GetPayoutBatchBranch.ProviderRejected;
+/** PayPal returned invalid JSON. */
+export const GetPayoutBatchBranchInvalidResponse = GetPayoutBatchBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetPayoutBatchBranchDefect = GetPayoutBatchBranch.Defect;
+/** Manifest definition for getPayoutBatch. */
+export const GetPayoutBatchDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPayoutBatch" },
+  branches: [
+    { id: "found", description: "Payout batch details were read." },
+    { id: "notFound", description: "The payout batch does not exist.", optional: true },
+    { id: "providerRejected", description: "PayPal rejected the request.", optional: true },
+    { id: "invalidResponse", description: "PayPal returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPayoutBatch. */
+export const GetPayoutBatchMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPayoutItem. */
+export const GetPayoutItemBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Payout item details were read. */
+export const GetPayoutItemBranchFound = GetPayoutItemBranch.Found;
+/** The payout item does not exist. */
+export const GetPayoutItemBranchNotFound = GetPayoutItemBranch.NotFound;
+/** PayPal rejected the request. */
+export const GetPayoutItemBranchProviderRejected = GetPayoutItemBranch.ProviderRejected;
+/** PayPal returned invalid JSON. */
+export const GetPayoutItemBranchInvalidResponse = GetPayoutItemBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetPayoutItemBranchDefect = GetPayoutItemBranch.Defect;
+/** Manifest definition for getPayoutItem. */
+export const GetPayoutItemDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPayoutItem" },
+  branches: [
+    { id: "found", description: "Payout item details were read." },
+    { id: "notFound", description: "The payout item does not exist.", optional: true },
+    { id: "providerRejected", description: "PayPal rejected the request.", optional: true },
+    { id: "invalidResponse", description: "PayPal returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPayoutItem. */
+export const GetPayoutItemMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createPayoutBatch. */
+export const CreatePayoutBatchBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** PayPal accepted the payout batch. */
+export const CreatePayoutBatchBranchCreated = CreatePayoutBatchBranch.Created;
+/** PayPal rejected the payout batch. */
+export const CreatePayoutBatchBranchProviderRejected = CreatePayoutBatchBranch.ProviderRejected;
+/** PayPal returned invalid JSON. */
+export const CreatePayoutBatchBranchInvalidResponse = CreatePayoutBatchBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const CreatePayoutBatchBranchDefect = CreatePayoutBatchBranch.Defect;
+/** Manifest definition for createPayoutBatch. */
+export const CreatePayoutBatchDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPayoutBatch" },
+  branches: [
+    { id: "created", description: "PayPal accepted the payout batch." },
+    { id: "providerRejected", description: "PayPal rejected the payout batch.", optional: true },
+    { id: "invalidResponse", description: "PayPal returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createPayoutBatch. */
+export const CreatePayoutBatchMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelPayoutItem. */
+export const CancelPayoutItemBranch = {
+  Canceled: "canceled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The unclaimed payout item was canceled. */
+export const CancelPayoutItemBranchCanceled = CancelPayoutItemBranch.Canceled;
+/** The payout item does not exist. */
+export const CancelPayoutItemBranchNotFound = CancelPayoutItemBranch.NotFound;
+/** PayPal rejected the cancellation. */
+export const CancelPayoutItemBranchProviderRejected = CancelPayoutItemBranch.ProviderRejected;
+/** PayPal returned invalid JSON. */
+export const CancelPayoutItemBranchInvalidResponse = CancelPayoutItemBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const CancelPayoutItemBranchDefect = CancelPayoutItemBranch.Defect;
+/** Manifest definition for cancelPayoutItem. */
+export const CancelPayoutItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelPayoutItem" },
+  branches: [
+    { id: "canceled", description: "The unclaimed payout item was canceled." },
+    { id: "notFound", description: "The payout item does not exist.", optional: true },
+    { id: "providerRejected", description: "PayPal rejected the cancellation.", optional: true },
+    { id: "invalidResponse", description: "PayPal returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelPayoutItem. */
+export const CancelPayoutItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getOrder. */
 export const GetOrderBranch = {

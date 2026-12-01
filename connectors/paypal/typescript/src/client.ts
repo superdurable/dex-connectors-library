@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 import { createHash } from 'node:crypto';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { SecretString, type Call, type CredentialProvider, type Failure } from '@superdurable/connectors-sdk';
 import type { Config, Credentials } from './generated/models.js';
-import { GetOrderOperation, ListTransactionsOperation } from './operations.js';
+import { CancelPayoutItemOperation, CreatePayoutBatchOperation, GetOrderOperation, GetPayoutBatchOperation, GetPayoutItemOperation, ListTransactionsOperation } from './operations.js';
 
 /** Injectable bounded HTTP sender for provider tests. */
 export type PayPalRequestSender = (request: ProviderRequest) => Promise<ProviderResponse>;
@@ -53,8 +53,75 @@ export class PayPalClient {
   /** Bind the getOrder query. */ getOrder(): GetOrderOperation { return new GetOrderOperation(this); }
   /** Bind the listTransactions query. */ listTransactions(): ListTransactionsOperation { return new ListTransactionsOperation(this); }
 
+  /** Bind the payout batch query. */
+  getPayoutBatch(): GetPayoutBatchOperation { return new GetPayoutBatchOperation(this); }
+  /** Bind the payout item query. */
+  getPayoutItem(): GetPayoutItemOperation { return new GetPayoutItemOperation(this); }
+  /** Bind idempotent payout batch creation. */
+  createPayoutBatch(): CreatePayoutBatchOperation { return new CreatePayoutBatchOperation(this); }
+  /** Bind unclaimed-item cancellation. */
+  cancelPayoutItem(): CancelPayoutItemOperation { return new CancelPayoutItemOperation(this); }
+
   /** Exchange a token, read one resource, and classify the response. */
   async read(call: Call, operation: string, path: string): Promise<PayPalExchange> {
+    const authorization = await this.authorize(call, operation);
+    if ('outcome' in authorization) return authorization;
+    const { accessToken } = authorization;
+    let response: ProviderResponse;
+    let isReadBodyTooLarge = false;
+    try { response = await this.request(path, 'GET', { Accept: 'application/json', Authorization: `Bearer ${accessToken}` }, this.maxResponseBytes, undefined, call); }
+    catch (error) {
+      if (error instanceof BodyTooLargeError && error.status !== undefined) {
+        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+        isReadBodyTooLarge = true;
+      } else {
+        return { outcome: error instanceof BodyTooLargeError
+          ? this.failure(operation, 'invalidResponse', 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit')
+          : this.failure(operation, 'retry', 'AVAILABILITY', 'provider read failed') };
+      }
+    }
+    if (response.status === 429) return { outcome: this.failure(operation, 'retry', 'RATE_LIMIT', 'provider rate limited the read', this.retryAfter(response)) };
+    if (response.status === 408 || response.status >= 500) return { outcome: this.failure(operation, 'retry', 'AVAILABILITY', 'provider read is temporarily unavailable', this.retryAfter(response)) };
+    if (response.status === 404) return { outcome: this.failure(operation, 'notFound', 'PROVIDER_REJECTION', 'resource was not found') };
+    if (response.status === 401) { this.token = undefined; return { outcome: this.failure(operation, 'providerRejected', 'AUTHENTICATION', 'provider rejected credentials') }; }
+    if (response.status === 403) return { outcome: this.failure(operation, 'providerRejected', 'AUTHORIZATION', 'provider denied access') };
+    if (response.status !== 200) return { outcome: this.failure(operation, 'providerRejected', 'PROVIDER_REJECTION', `provider rejected read with HTTP ${response.status}`) };
+    if (isReadBodyTooLarge) return { outcome: this.failure(operation, 'invalidResponse', 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit') };
+    return { response };
+  }
+
+  /** Send one payout write and classify its HTTP response. */
+  async writePayout(call: Call, operation: string, path: string, body?: Uint8Array): Promise<PayPalExchange> {
+    const authorization = await this.authorize(call, operation);
+    if ('outcome' in authorization) return authorization;
+    let response: ProviderResponse;
+    let hasBodyError = false;
+    try {
+      response = await this.request(path, 'POST', { Accept: 'application/json', Authorization: `Bearer ${authorization.accessToken}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}) }, this.maxResponseBytes, body, call);
+    } catch (error) {
+      if ((error instanceof BodyTooLargeError || error instanceof ProviderTransportError || error instanceof ProviderStalledError) &&
+          error.status !== undefined) {
+        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+        hasBodyError = true;
+      } else {
+        return { outcome: this.failure(operation, 'retry', 'AVAILABILITY', 'payout outcome is unknown') };
+      }
+    }
+    const { status } = response;
+    if (status === 429)
+      return { outcome: this.failure(operation, 'retry', 'RATE_LIMIT', 'provider rate limited the payout', this.retryAfter(response)) };
+    if (status === 408 || status >= 500)
+      return { outcome: this.failure(operation, 'retry', 'AVAILABILITY', 'payout outcome is unknown', this.retryAfter(response)) };
+    if (hasBodyError || response.body.length > this.maxResponseBytes) {
+      const success = status === 200 || status === 201 || status === 202;
+      return { outcome: this.failure(operation, 'retry', success ? 'PROTOCOL' : 'TRANSPORT',
+        success ? 'provider payout response was invalid' : 'payout outcome is unknown') };
+    }
+    return { response };
+  }
+
+  private async authorize(call: Call, operation: string): Promise<{ accessToken: string } | { outcome: PayPalFailure }> {
     let credentials: Credentials;
     try {
       credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -94,27 +161,7 @@ export class PayPalClient {
         this.token = { credentialHash, value: accessToken, expiresAt: this.now().getTime() + Math.min(token.expires_in - 30, 86_400) * 1000 };
       }
     }
-    let response: ProviderResponse;
-    let isReadBodyTooLarge = false;
-    try { response = await this.request(path, 'GET', { Accept: 'application/json', Authorization: `Bearer ${accessToken}` }, this.maxResponseBytes, undefined, call); }
-    catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) {
-        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-        isReadBodyTooLarge = true;
-      } else {
-        return { outcome: error instanceof BodyTooLargeError
-          ? this.failure(operation, 'invalidResponse', 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit')
-          : this.failure(operation, 'retry', 'AVAILABILITY', 'provider read failed') };
-      }
-    }
-    if (response.status === 429) return { outcome: this.failure(operation, 'retry', 'RATE_LIMIT', 'provider rate limited the read', this.retryAfter(response)) };
-    if (response.status === 408 || response.status >= 500) return { outcome: this.failure(operation, 'retry', 'AVAILABILITY', 'provider read is temporarily unavailable', this.retryAfter(response)) };
-    if (response.status === 404) return { outcome: this.failure(operation, 'notFound', 'PROVIDER_REJECTION', 'resource was not found') };
-    if (response.status === 401) { this.token = undefined; return { outcome: this.failure(operation, 'providerRejected', 'AUTHENTICATION', 'provider rejected credentials') }; }
-    if (response.status === 403) return { outcome: this.failure(operation, 'providerRejected', 'AUTHORIZATION', 'provider denied access') };
-    if (response.status !== 200) return { outcome: this.failure(operation, 'providerRejected', 'PROVIDER_REJECTION', `provider rejected read with HTTP ${response.status}`) };
-    if (isReadBodyTooLarge) return { outcome: this.failure(operation, 'invalidResponse', 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit') };
-    return { response };
+    return { accessToken };
   }
 
   /** Construct a safe operation failure. */

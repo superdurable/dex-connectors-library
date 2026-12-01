@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-paypal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "PayPal connector for Dex TypeScript applications",
   "license": "MIT",
   "repository": {
@@ -43,7 +43,7 @@
     "test:integration": "npm run build && vitest run test/integration"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.0",
+    "@superdurable/connectors-sdk": "0.12.0",
     "@superdurable/dex": ">=1.28.0",
     "zod": "^4.1.0"
   },

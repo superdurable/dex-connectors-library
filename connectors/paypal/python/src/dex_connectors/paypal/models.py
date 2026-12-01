@@ -4,9 +4,18 @@
 
 from dataclasses import dataclass
 
+from ._generated.models import CancelPayoutItemInput as CancelPayoutItemInput
+from ._generated.models import CreatePayoutBatchInput as CreatePayoutBatchInput
 from ._generated.models import GetOrderInput as GetOrderInput
+from ._generated.models import GetPayoutBatchInput as GetPayoutBatchInput
+from ._generated.models import GetPayoutItemInput as GetPayoutItemInput
 from ._generated.models import ListTransactionsInput as ListTransactionsInput
 from ._generated.models import Order as Order
+from ._generated.models import PayoutAmount as PayoutAmount
+from ._generated.models import PayoutBatch as PayoutBatch
+from ._generated.models import PayoutBatchHeader as PayoutBatchHeader
+from ._generated.models import PayoutItem as PayoutItem
+from ._generated.models import PayoutRecipient as PayoutRecipient
 from ._generated.models import TransactionAmount as TransactionAmount
 
 

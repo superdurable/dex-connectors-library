@@ -69,6 +69,73 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** GetPayoutBatchInput identifies one payout batch and optional item page. */
+export interface GetPayoutBatchInput {
+  /** BatchID is the PayPal payout batch ID. */
+  "batchId": string;
+  /** Page is the one-based item page; zero uses PayPal's first page. */
+  "page"?: number | undefined;
+}
+/** PayoutBatchHeader summarizes a PayPal payout batch. */
+export interface PayoutBatchHeader {
+  /** PayoutBatchID is PayPal's batch ID. */
+  "payout_batch_id": string;
+  /** BatchStatus is PayPal's current batch state. */
+  "batch_status": string;
+}
+/** PayoutItem summarizes a PayPal payout item. */
+export interface PayoutItem {
+  /** PayoutItemID is PayPal's item ID. */
+  "payout_item_id": string;
+  /** TransactionStatus is PayPal's current item state. */
+  "transaction_status": string;
+  /** PayoutBatchID is the parent payout batch ID. */
+  "payout_batch_id"?: string | undefined;
+}
+/** PayoutBatch contains batch status and an optional item page. */
+export interface PayoutBatch {
+  /** BatchHeader contains the batch ID and status. */
+  "batch_header": PayoutBatchHeader;
+  /** Items is the returned page of payout items. */
+  "items"?: Array<PayoutItem> | undefined;
+  /** TotalPages is the number of available item pages. */
+  "total_pages"?: number | undefined;
+}
+/** GetPayoutItemInput identifies one payout item. */
+export interface GetPayoutItemInput {
+  /** ItemID is the PayPal payout item ID. */
+  "itemId": string;
+}
+/** PayoutAmount is a decimal monetary amount and ISO currency code. */
+export interface PayoutAmount {
+  /** Currency is the three-letter ISO currency code. */
+  "currency": string;
+  /** Value is a positive decimal amount in that currency's units. */
+  "value": string;
+}
+/** PayoutRecipient identifies a recipient and amount. */
+export interface PayoutRecipient {
+  /** RecipientType is EMAIL, PHONE, or PAYPAL_ID. */
+  "recipient_type": string;
+  /** Receiver is the email, phone number, or PayPal account ID. */
+  "receiver": string;
+  /** Amount is the payout amount. */
+  "amount": PayoutAmount;
+  /** SenderItemID is an optional caller tracking ID. */
+  "sender_item_id"?: string | undefined;
+}
+/** CreatePayoutBatchInput contains the items sent as one payout batch. */
+export interface CreatePayoutBatchInput {
+  /** EmailSubject is the subject of recipient notifications. */
+  "emailSubject": string;
+  /** Items contains one or more payout recipients. */
+  "items": Array<PayoutRecipient> | null;
+}
+/** CancelPayoutItemInput identifies an unclaimed payout item. */
+export interface CancelPayoutItemInput {
+  /** ItemID is the PayPal payout item ID. */
+  "itemId": string;
+}
 /** GetOrderInput identifies one PayPal checkout order. */
 export interface GetOrderInput {
   /** OrderID is the PayPal checkout order ID. */
@@ -120,6 +187,62 @@ export interface TransactionPage {
   /** TotalPages is the provider's count of pages. */
   "total_pages": number;
 }
+
+/** Runtime validator for GetPayoutBatchInput. */
+export const GetPayoutBatchInputSchema = z.strictObject({
+  "batchId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<GetPayoutBatchInput>;
+
+/** Runtime validator for PayoutBatchHeader. */
+export const PayoutBatchHeaderSchema = z.strictObject({
+  "payout_batch_id": z.string(),
+  "batch_status": z.string(),
+}) satisfies z.ZodType<PayoutBatchHeader>;
+
+/** Runtime validator for PayoutItem. */
+export const PayoutItemSchema = z.strictObject({
+  "payout_item_id": z.string(),
+  "transaction_status": z.string(),
+  "payout_batch_id": z.string().optional(),
+}) satisfies z.ZodType<PayoutItem>;
+
+/** Runtime validator for PayoutBatch. */
+export const PayoutBatchSchema = z.strictObject({
+  "batch_header": PayoutBatchHeaderSchema,
+  "items": z.array(PayoutItemSchema).optional(),
+  "total_pages": z.number().int().optional(),
+}) satisfies z.ZodType<PayoutBatch>;
+
+/** Runtime validator for GetPayoutItemInput. */
+export const GetPayoutItemInputSchema = z.strictObject({
+  "itemId": z.string(),
+}) satisfies z.ZodType<GetPayoutItemInput>;
+
+/** Runtime validator for PayoutAmount. */
+export const PayoutAmountSchema = z.strictObject({
+  "currency": z.string(),
+  "value": z.string(),
+}) satisfies z.ZodType<PayoutAmount>;
+
+/** Runtime validator for PayoutRecipient. */
+export const PayoutRecipientSchema = z.strictObject({
+  "recipient_type": z.string(),
+  "receiver": z.string(),
+  "amount": PayoutAmountSchema,
+  "sender_item_id": z.string().optional(),
+}) satisfies z.ZodType<PayoutRecipient>;
+
+/** Runtime validator for CreatePayoutBatchInput. */
+export const CreatePayoutBatchInputSchema = z.strictObject({
+  "emailSubject": z.string(),
+  "items": z.array(PayoutRecipientSchema).nullable(),
+}) satisfies z.ZodType<CreatePayoutBatchInput>;
+
+/** Runtime validator for CancelPayoutItemInput. */
+export const CancelPayoutItemInputSchema = z.strictObject({
+  "itemId": z.string(),
+}) satisfies z.ZodType<CancelPayoutItemInput>;
 
 /** Runtime validator for GetOrderInput. */
 export const GetOrderInputSchema = z.strictObject({
