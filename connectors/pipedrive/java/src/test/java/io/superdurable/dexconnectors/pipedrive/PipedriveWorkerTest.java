@@ -31,7 +31,7 @@ class PipedriveWorkerTest {
     @TempDir Path directory;
 
     @Test
-    void crmOperationsRetryAndCreationStopsAtTheSendCap() throws Exception {
+    void crmOperationsRetryAndUpsertResumesAConfirmedIdentity() throws Exception {
         String fixture =
                 System.getenv()
                         .getOrDefault(
@@ -41,8 +41,10 @@ class PipedriveWorkerTest {
         for (JsonNode row :
                 PipedriveClient.JSON.readTree(Paths.get(fixture).toFile()).required("scenarios")) {
             String operation = row.required("operation").asText();
-            if (row.required("name").asText().equals(operation + "-success"))
-                rows.put(operation, row);
+            String name = row.required("name").asText();
+            if (name.equals(operation + "-success")) rows.put(operation, row);
+            if ("upsertObject-accepted-readback-get-503".equals(name)
+                    || "upsertObject-update-success".equals(name)) rows.put(name, row);
         }
         List<String> operations =
                 Arrays.asList(
@@ -59,13 +61,39 @@ class PipedriveWorkerTest {
                     new RecordedReply(rows.get(operation).required("exchanges").get(0));
             exchanges.put(recorded.key, recorded);
         }
+        JsonNode acceptedUpsert = rows.get("upsertObject-accepted-readback-get-503");
+        JsonNode updatedUpsert = rows.get("upsertObject-update-success");
+        assertNotNull(acceptedUpsert);
+        assertNotNull(updatedUpsert);
+        Queue<RecordedReply> upsertSequence = new ConcurrentLinkedQueue<>();
+        acceptedUpsert
+                .required("exchanges")
+                .forEach(exchange -> upsertSequence.add(new RecordedReply(exchange)));
+        JsonNode patch = updatedUpsert.required("exchanges").get(1);
+        ObjectNode readBack = patch.deepCopy();
+        readBack.put("method", "GET");
+        readBack.remove("requestBody");
+        upsertSequence.add(new RecordedReply(readBack));
+        upsertSequence.add(new RecordedReply(patch));
+        AtomicInteger upsertPosts = new AtomicInteger();
         AtomicInteger unconfirmed = new AtomicInteger();
         server.createContext(
                 "/api/v2/",
                 request -> {
                     String key =
                             request.getRequestMethod() + " " + request.getRequestURI().toString();
-                    if ("POST /api/v2/organizations".equals(key)) {
+                    if (request.getRequestURI().getPath().startsWith("/api/v2/persons")) {
+                        RecordedReply recorded = upsertSequence.poll();
+                        assertNotNull(recorded, "Unexpected upsert request " + key);
+                        assertEquals(recorded.key, key);
+                        if ("POST".equals(request.getRequestMethod()))
+                            upsertPosts.incrementAndGet();
+                        recorded.validate(request);
+                        reply(
+                                request,
+                                recorded.exchange.required("status").asInt(),
+                                recorded.exchange.required("body").asText());
+                    } else if ("POST /api/v2/organizations".equals(key)) {
                         JsonNode body = PipedriveClient.JSON.readTree(request.getRequestBody());
                         assertEquals("Unconfirmed fixture", body.required("name").asText());
                         unconfirmed.incrementAndGet();
@@ -135,6 +163,14 @@ class PipedriveWorkerTest {
                             CreateObjectInput.class,
                             CRMObject.class,
                             rows.get("createObject"));
+                    ObjectNode upsertCase = updatedUpsert.deepCopy();
+                    upsertCase.set("input", acceptedUpsert.required("input"));
+                    check(
+                            client,
+                            registered(flows, UpsertObjectFlow.class),
+                            UpsertObjectInput.class,
+                            UpsertedObject.class,
+                            upsertCase);
                     String uncertainId = "pipedrive-create-uncertain-" + UUID.randomUUID();
                     client.startFlow(
                             create,
@@ -157,6 +193,8 @@ class PipedriveWorkerTest {
             }
             exchanges.forEach((key, response) -> assertEquals(2, response.attempts.get(), key));
             assertEquals(3, unconfirmed.get());
+            assertEquals(1, upsertPosts.get());
+            assertTrue(upsertSequence.isEmpty());
         } finally {
             server.stop(0);
         }
@@ -186,7 +224,7 @@ class PipedriveWorkerTest {
                             + (query.isEmpty() ? "" : "?" + query);
         }
 
-        void respond(HttpExchange request) throws IOException {
+        void validate(HttpExchange request) throws IOException {
             assertEquals("application/json", request.getRequestHeaders().getFirst("Accept"));
             assertEquals(
                     ConnectorConformanceTest.TOKEN,
@@ -198,6 +236,10 @@ class PipedriveWorkerTest {
                         exchange.required("requestBody"),
                         PipedriveClient.JSON.readTree(request.getRequestBody()));
             }
+        }
+
+        void respond(HttpExchange request) throws IOException {
+            validate(request);
             if (attempts.incrementAndGet() == 1) reply(request, 503, "{}");
             else
                 reply(

@@ -140,6 +140,11 @@ public final class PipedriveClient {
         return new CreateObjectOperation(this);
     }
 
+    /** Bind identity search, update, and checkpointed creation to this connection. */
+    public Mutation<UpsertObjectInput, UpsertedObject> upsertObject() {
+        return new UpsertObjectOperation(this);
+    }
+
     static MutationDefinition mutationDefinition(String operation) {
         try {
             MutationDefinition definition =
@@ -418,6 +423,10 @@ public final class PipedriveClient {
             return new Exchange(status, headers, null, FailureKind.TRANSPORT, wasNotSent);
         }
 
+        Exchange invalidRecord() {
+            return new Exchange(status, headers, null, FailureKind.PROTOCOL, false);
+        }
+
         boolean isSuccess() {
             return status >= 200 && status < 300;
         }
@@ -485,6 +494,7 @@ public final class PipedriveClient {
                 return "Pipedrive request could not be built";
             if (kind() == FailureKind.RESPONSE_TOO_LARGE)
                 return "Pipedrive response exceeded its limit";
+            if (readError == FailureKind.PROTOCOL) return "Pipedrive returned invalid record data";
             if (kind() == FailureKind.QUOTA_EXHAUSTED)
                 return "Pipedrive daily API budget is exhausted";
             return "Pipedrive returned HTTP " + status;

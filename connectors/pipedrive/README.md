@@ -1,9 +1,8 @@
 # Pipedrive Connector
 
-The [Java package](java/README.md) implements `getObject`, `searchObjects`,
-`listObjects`, `createObject`, and `updateObject` for personal API token and
-company OAuth connections. Its Worker examples use the Go-recorded responses
-through a local HTTP fixture.
+The [Java package](java/README.md) implements all six operations for personal
+API token and company OAuth connections. Its Worker examples use Go-recorded
+responses through a local HTTP fixture.
 
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/pipedrive/go@v0.24.1`.
 

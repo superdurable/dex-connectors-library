@@ -309,6 +309,90 @@
       }
     },
     {
+      "name": "newUpsertObjectStep",
+      "kind": "mutation",
+      "operationId": "upsertObject",
+      "inputType": "UpsertObjectInput",
+      "description": "Create or update one Pipedrive person identified by email, or one organization identified by name. Pipedrive has no idempotency key, so sync durability lets the shared single-dispatch fence persist a claim before a create; a later attempt searches the identity again and updates the record it finds, creates again while possible sends stay below the Step's send cap, or reports uncertain at the cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "upserted",
+          "field": "upserted",
+          "optional": false
+        },
+        {
+          "id": "multipleMatches",
+          "field": "multipleMatches",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertObjectInput creates or updates one person identified by email, or one organization identified by name. Pipedrive does not enforce either value as unique, so more than one match selects multipleMatches and writes nothing before any create of this Step was sent, and uncertain after one may have been.",
+        "properties": {
+          "customFields": {
+            "additionalProperties": {},
+            "description": "CustomFields maps 40-character custom field keys to JSON values written on create and on update.",
+            "type": "object"
+          },
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields maps standard field names to JSON values written on create and on update. A person requires name; neither may set the identity field itself, which the connector writes on create.",
+            "type": "object"
+          },
+          "idProperty": {
+            "description": "IDProperty is email for persons or name for organizations.",
+            "type": "string"
+          },
+          "idValue": {
+            "description": "IDValue is the email address or the organization name. Pipedrive's exact search ignores case, and so does the connector's match.",
+            "type": "string"
+          },
+          "objectType": {
+            "description": "ObjectType is persons or organizations; deals have no identity value, so use createObject.",
+            "enum": [
+              "deals",
+              "organizations",
+              "persons"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "idProperty",
+          "idValue",
+          "objectType"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newCreateObjectStep",
       "kind": "mutation",
       "operationId": "createObject",

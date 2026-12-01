@@ -29,16 +29,16 @@ final class WriteFields {
                                         Character.isSpaceChar(ch)
                                                 || (ch >= '\t' && ch <= '\r')
                                                 || ch == 0x85)) throw invalid();
-        return encode(input.fields, input.customFields);
+        return PipedriveClient.JSON.writeValueAsBytes(body(input.fields, input.customFields));
     }
 
     static byte[] update(UpdateObjectInput input) throws IOException {
         if (input == null || (input.fields.isEmpty() && input.customFields.isEmpty()))
             throw invalid();
-        return encode(input.fields, input.customFields);
+        return PipedriveClient.JSON.writeValueAsBytes(body(input.fields, input.customFields));
     }
 
-    private static byte[] encode(Map<String, JsonNode> fields, Map<String, JsonNode> custom)
+    static ObjectNode body(Map<String, JsonNode> fields, Map<String, JsonNode> custom)
             throws IOException {
         if (fields.size() + custom.size() > 100) throw invalid();
         ObjectNode body = PipedriveClient.JSON.createObjectNode();
@@ -58,7 +58,7 @@ final class WriteFields {
                 customFields.set(field.getKey(), validate(field.getValue()));
             }
         }
-        return PipedriveClient.JSON.writeValueAsBytes(body);
+        return body;
     }
 
     private static JsonNode validate(JsonNode value) throws IOException {

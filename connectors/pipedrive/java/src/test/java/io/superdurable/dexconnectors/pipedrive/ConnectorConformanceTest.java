@@ -23,7 +23,8 @@ class ConnectorConformanceTest extends QueryScenarios {
                             "listObjects",
                             "searchObjects",
                             "createObject",
-                            "updateObject"));
+                            "updateObject",
+                            "upsertObject"));
 
     ConnectorConformanceTest() {
         super(
@@ -34,11 +35,6 @@ class ConnectorConformanceTest extends QueryScenarios {
                 TOKEN,
                 "",
                 "");
-    }
-
-    @Override
-    protected boolean includesOperation(String operation) {
-        return OPERATIONS.contains(operation);
     }
 
     @Override
@@ -66,6 +62,15 @@ class ConnectorConformanceTest extends QueryScenarios {
                         client(token, transport, 1 << 20).updateObject(),
                         call,
                         PipedriveClient.JSON.treeToValue(input, UpdateObjectInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "upsertObject":
+                MutationScenarios.replay(
+                        client(token, transport, 1 << 20).upsertObject(),
+                        call,
+                        PipedriveClient.JSON.treeToValue(input, UpsertObjectInput.class),
                         scenario,
                         attempted,
                         sent);

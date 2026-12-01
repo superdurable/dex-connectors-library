@@ -182,6 +182,40 @@ public final class PipedriveSteps {
                 UpdateObjectResult::new);
     }
 
+    /** Routed Pipedrive upsertObject result. */
+    public static final class UpsertObjectResult extends MutationResult<UpsertedObject> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public UpsertObjectResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") UpsertedObject value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind upsertObject to the supplied Pipedrive connection and application Step identity. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpsertObjectInput, UpsertedObject, UpsertObjectResult>
+                    newUpsertObjectStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpsertObjectInput, UpsertedObject> mutation,
+                            ConnectionRef connection,
+                            Function<I, UpsertObjectInput> mapInput) {
+        requireProvider(connection);
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                mutation,
+                connection,
+                mapInput,
+                UpsertObjectResult::new);
+    }
+
     private static void requireProvider(ConnectionRef connection) {
         if (!"pipedrive".equals(connection.getProvider()))
             throw new IllegalArgumentException("Pipedrive connection provider differs");

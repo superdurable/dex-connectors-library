@@ -42,6 +42,7 @@ public final class PipedriveWorker {
                 new SearchObjectsFlow(client.searchObjects()),
                 new ListObjectsFlow(client.listObjects()),
                 new CreateObjectFlow(client.createObject()),
-                new UpdateObjectFlow(client.updateObject()));
+                new UpdateObjectFlow(client.updateObject()),
+                new UpsertObjectFlow(client.upsertObject()));
     }
 }
