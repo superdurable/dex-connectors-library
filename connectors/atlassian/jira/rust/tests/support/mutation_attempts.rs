@@ -114,7 +114,9 @@ pub(super) fn replay<M: dex_connectors_sdk::Mutation>(
         );
         if let Some(heartbeat) = actual {
             let recorded = &expected["heartbeat"];
-            if recorded.get("singleDispatchMarkers").is_some() {
+            if recorded.get("singleDispatchMarkers").is_some()
+                || heartbeat.get("singleDispatchMarkers").is_none()
+            {
                 assert_eq!(&heartbeat, recorded, "{name}");
             } else {
                 let markers = heartbeat["singleDispatchMarkers"]

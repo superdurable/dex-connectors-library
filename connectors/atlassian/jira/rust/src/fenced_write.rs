@@ -361,7 +361,7 @@ pub(crate) fn decode<T: DeserializeOwned>(document: Option<Value>) -> Option<T> 
     serde_json::from_value(document?).ok()
 }
 
-fn rejected_fields(document: Option<Value>) -> Vec<String> {
+pub(crate) fn rejected_fields(document: Option<Value>) -> Vec<String> {
     #[derive(Deserialize)]
     struct Rejection {
         errors: Option<std::collections::BTreeMap<String, Option<String>>>,

@@ -287,6 +287,81 @@
       }
     },
     {
+      "name": "new_transition_issue_step",
+      "kind": "mutation",
+      "operationId": "transitionIssue",
+      "inputType": "TransitionIssueInput",
+      "description": "Move one issue through its workflow by transition ID, transition name, or destination status, reading the available transitions first and skipping a transition the issue has already made. Before sending, the Step checkpoints the chosen transition ID and its source and destination statuses. A retried attempt never selects again; it rereads the issue, succeeds when it is in the recorded destination, sends the recorded transition again only while the issue is still in the recorded source, and selects transitionUnavailable without sending when someone else moved the issue. Only a complete 404 or definite refusal of the issue read selects a branch; any other read returns Retry.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "transitioned",
+          "field": "transitioned",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "transitionUnavailable",
+          "field": "transition_unavailable",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TransitionIssueInput selects one workflow transition. Set at least one of TransitionID, TransitionName, and DestinationStatusName; every one that is set must match the same available transition.",
+        "properties": {
+          "destinationStatusName": {
+            "description": "DestinationStatusName is the status the transition leads to, such as In Progress, compared without case. When the issue is already in it, no transition is performed.",
+            "type": "string"
+          },
+          "issueIdOrKey": {
+            "description": "IssueIDOrKey is an issue key such as OPS-441 or a numeric issue ID.",
+            "type": "string"
+          },
+          "resolutionName": {
+            "description": "ResolutionName sets the resolution, such as Done, for a transition whose screen requires one; blank sends no fields. Jira rejects it for a transition without a resolution field.",
+            "type": "string"
+          },
+          "transitionId": {
+            "description": "TransitionID is the workflow transition ID, such as 31.",
+            "type": "string"
+          },
+          "transitionName": {
+            "description": "TransitionName is the transition's name as Jira shows it on the issue, such as Start Progress, compared without case.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issueIdOrKey"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_add_comment_step",
       "kind": "mutation",
       "operationId": "addComment",

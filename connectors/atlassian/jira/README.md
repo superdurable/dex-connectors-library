@@ -79,7 +79,7 @@ baseline without starting Flows for existing issues.
 ## Rust package
 
 The [Rust package](rust/README.md) supports `getIssue`, `searchIssues`,
-`createIssue`, `addComment`, and the `issueChanged` polling Trigger.
+`createIssue`, `transitionIssue`, `addComment`, and the `issueChanged` polling Trigger.
 The runnable examples use the static `jira` connection. The
 [issue-change example](rust/examples/issue_changed.rs) uses a project-scoped
 binding with a persisted cursor and durable inbox. Its first poll establishes

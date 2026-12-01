@@ -72,6 +72,32 @@ impl CreateIssue {
     }
 }
 
+pub struct TransitionIssue;
+
+impl TransitionIssue {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"jira", r"transitionIssue"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"transitioned", r"The issue is in the transition's destination status, including when it already was.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The issue does not exist or the connection cannot browse it.", true),
+                sdk::BranchDefinition::new(r"transitionUnavailable", r"No available transition from the issue's current status matches the request, or several do, or on a retry the issue is in neither the recorded source nor destination status; the Value lists the current status and the available transitions.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Jira conclusively rejected the transition, such as a required transition screen field or missing permission.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"No longer selected. An invalid or oversized issue or transition list proves nothing about the issue, so the Step retries; the branch stays declared for compatibility.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct AddComment;
 
 impl AddComment {

@@ -18,7 +18,7 @@ fn replays_go_operation_scenarios() {
     http_query_operations::replay("jira", origin, |scenario| {
         if !matches!(
             scenario.operation_id,
-            "getIssue" | "searchIssues" | "createIssue" | "addComment"
+            "getIssue" | "searchIssues" | "createIssue" | "addComment" | "transitionIssue"
         ) {
             return;
         }
@@ -51,6 +51,13 @@ fn replays_go_operation_scenarios() {
             ),
             "addComment" => mutation_attempts::replay(
                 client.add_comment(),
+                &scenario.call,
+                scenario.document,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
+            "transitionIssue" => mutation_attempts::replay(
+                client.transition_issue(),
                 &scenario.call,
                 scenario.document,
                 || scenario.request_counts(),

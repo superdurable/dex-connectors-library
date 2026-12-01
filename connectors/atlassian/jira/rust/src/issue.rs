@@ -165,16 +165,7 @@ impl Issue {
             id: resource.id,
             key: resource.key,
             summary: fields.summary.unwrap_or_default(),
-            status: fields
-                .status
-                .map(|status| IssueStatus {
-                    id: status.id,
-                    name: status.name,
-                    category_key: status
-                        .status_category
-                        .map_or_else(String::new, |category| category.key),
-                })
-                .unwrap_or_default(),
+            status: fields.status.map(IssueStatus::from).unwrap_or_default(),
             issue_type: fields
                 .issue_type
                 .map(|kind| IssueTypeReference {
@@ -228,10 +219,22 @@ struct WireFields {
 
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
-struct WireStatus {
+pub(crate) struct WireStatus {
     id: String,
     name: String,
     status_category: Option<WireCategory>,
+}
+
+impl From<WireStatus> for IssueStatus {
+    fn from(wire: WireStatus) -> Self {
+        Self {
+            id: wire.id,
+            name: wire.name,
+            category_key: wire
+                .status_category
+                .map_or_else(String::new, |category| category.key),
+        }
+    }
 }
 
 #[derive(Default, Deserialize)]

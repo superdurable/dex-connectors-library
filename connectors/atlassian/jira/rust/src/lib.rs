@@ -19,6 +19,7 @@ mod issue_changes;
 mod issue_trigger;
 mod jql;
 mod queries;
+mod transition_issue;
 
 pub use add_comment::{
     AddCommentInput, AddCommentOperation, AddCommentOutput, new_add_comment_step,
@@ -42,4 +43,8 @@ pub use issue_changes::{IssueChangeKind, IssueChangedEvent, IssueChangedTriggerC
 pub use issue_trigger::{
     ProjectIssueChangedRoute, ProjectIssueChangedTriggerRunner, new_issue_changed_trigger,
     new_project_issue_changed_trigger, new_project_issue_changed_trigger_runner,
+};
+pub use transition_issue::{
+    TransitionIssueInput, TransitionIssueOperation, TransitionIssueOutput, TransitionReference,
+    new_transition_issue_step,
 };

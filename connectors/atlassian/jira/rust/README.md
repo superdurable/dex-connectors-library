@@ -5,6 +5,7 @@
 | `getIssue` | `new_get_issue_step` | An issue by key or numeric ID, its plain-text description, and requested extra fields |
 | `searchIssues` | `new_search_issues_step` | One page of issues, the exact JQL, and the next-page token when present |
 | `createIssue` | `new_create_issue_step` | The stored issue key and numeric ID |
+| `transitionIssue` | `new_transition_issue_step` | The prior and current statuses and the selected transition |
 | `addComment` | `new_add_comment_step` | The stored comment ID, author account ID when available, and creation time |
 
 Build bounded searches with `IssueSearchFilter`, or provide application-owned
@@ -17,9 +18,17 @@ or ID. Jira uses its configured assignee when `assigneeAccountId` is blank.
 Issue descriptions and comment bodies use plain text up to 32767 characters.
 Blank lines start paragraphs.
 
-Both Mutations check the Call ID property before resending a write with
+Issue and comment creation check the Call ID property before resending a write with
 an unknown outcome. Handle `uncertain` without starting another write
 because the original issue or comment may already exist.
+
+Select an issue transition with `transitionId`, `transitionName`, or
+`destinationStatusName`. All supplied selectors must identify the same choice.
+Provide `resolutionName` when Jira's transition screen requires it. The
+synchronous Step saves the transition ID, source status, and destination
+before sending. If Jira's outcome is unknown, the next attempt rereads
+the issue. It sends the recorded transition only while the issue is still
+in its source status and Jira still offers that transition.
 
 ## Run the examples
 
@@ -38,6 +47,7 @@ reads the OAuth credential from the connection at call time.
 cargo run --example get_issue
 cargo run --example search_issues
 cargo run --example create_issue
+cargo run --example transition_issue
 cargo run --example add_comment
 ```
 
@@ -46,6 +56,7 @@ Start a Flow with one of these inputs.
 - `RustJiraGetIssue` takes `{"issueIdOrKey":"OPS-43"}`.
 - `RustJiraSearchIssues` takes `{"jql":"project = OPS ORDER BY created DESC","pageSize":25}`.
 - `RustJiraCreateIssue` takes `{"projectKey":"OPS","issueTypeName":"Task","summary":"Fire panel wiring","description":"Check wiring"}`. The authorized user needs permission to create issues in the project.
+- `RustJiraTransitionIssue` takes `{"issueIdOrKey":"OPS-43","destinationStatusName":"In Progress"}`. Use an available status and a user with permission to transition the issue.
 - `RustJiraAddComment` takes `{"issueIdOrKey":"OPS-43","body":"Triage started."}`. The authorized user needs permission to add comments on the issue.
 
 Generate the Flow Definition Graph 2.0 from each example source.
@@ -54,6 +65,7 @@ Generate the Flow Definition Graph 2.0 from each example source.
 dexcli visualize examples/get_issue.rs --language rust --flow RustJiraGetIssue --schema-version 2.0 --open=false --json --out -
 dexcli visualize examples/search_issues.rs --language rust --flow RustJiraSearchIssues --schema-version 2.0 --open=false --json --out -
 dexcli visualize examples/create_issue.rs --language rust --flow RustJiraCreateIssue --schema-version 2.0 --open=false --json --out -
+dexcli visualize examples/transition_issue.rs --language rust --flow RustJiraTransitionIssue --schema-version 2.0 --lint app --open=false --json --out -
 dexcli visualize examples/add_comment.rs --language rust --flow RustJiraAddComment --schema-version 2.0 --open=false --json --out -
 ```
 
@@ -90,12 +102,14 @@ The conformance test replays Go's recorded provider requests, branches,
 outputs, retries, and write checkpoints. The example tests run a real Dex
 Worker against a local HTTP fixture seeded with the Go responses. They check
 site selection, query recovery after a provider 503, and confirmation of
-earlier issue and comment writes across Dex attempts. The Trigger tests replay
+earlier issue and comment writes across Dex attempts. The transition example
+replays an unconfirmed POST and verifies resumption in the recorded source
+and destination statuses. The Trigger tests replay
 the Go cursor and event recordings. The runnable Trigger test starts a real
 Worker, restarts it from a saved position, observes Jira rate-limit backoff,
 and starts Flows for the new and updated issues after an expired page token.
 
 ```bash
 cargo test --locked --lib --test conformance
-DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 cargo test --locked --example get_issue --example search_issues --example create_issue --example add_comment --example issue_changed -- --include-ignored
+DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 cargo test --locked --example get_issue --example search_issues --example create_issue --example transition_issue --example add_comment --example issue_changed -- --include-ignored
 ```

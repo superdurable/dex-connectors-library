@@ -11,7 +11,7 @@ spec:
   provider: atlassian
   languages:
     java: {version: v0.1.0, operations: [searchIssues, getIssue, createIssue, transitionIssue, addComment], triggers: [issueChanged]}
-    rust: {version: v0.1.0, operations: [searchIssues, getIssue, createIssue, addComment], triggers: [issueChanged]}
+    rust: {version: v0.1.0, operations: [searchIssues, getIssue, createIssue, transitionIssue, addComment], triggers: [issueChanged]}
     typescript:
       version: v0.2.1
       package: "@superdurable/connector-atlassian-jira"
