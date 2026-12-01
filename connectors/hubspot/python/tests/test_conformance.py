@@ -15,11 +15,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/hubspot/scenarios.json")
-    if scenario["operation"] in {"searchObjects", "getObject", "upsertObject", "updateObject"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/hubspot/scenarios.json")
 CONNECTION = sdk.ConnectionRef("hubspot", "hubspot-crm")
 ADAPTER = PythonOperationAdapter(
     "hubspot",
@@ -33,6 +29,7 @@ ADAPTER = PythonOperationAdapter(
         client,
         lambda: datetime(2026, 10, 30, tzinfo=UTC),
     ),
+    with_context=True,
 )
 
 

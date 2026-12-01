@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SearchObjectsInput, ObjectPage, GetObjectInput, CRMObject, UpsertObjectInput, UpsertedObject, UpdateObjectInput } from './models.js';
+import type { SearchObjectsInput, ObjectPage, GetObjectInput, CRMObject, UpsertObjectInput, UpsertedObject, UpdateObjectInput, CreateObjectInput, DeleteObjectInput, DeletedObject } from './models.js';
 
 /** Configuration for the searchObjects connector Step. */
 export interface SearchObjectsStepConfig<StepInput, OperationInput = SearchObjectsInput, OperationOutput = ObjectPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -133,6 +133,65 @@ export function newUpdateObjectStep<StepInput, OperationInput = UpdateObjectInpu
     ...(conflict ? [goToBranch("conflict", conflict)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createObject connector Step. */
+export interface CreateObjectStepConfig<StepInput, OperationInput = CreateObjectInput, OperationOutput = CRMObject> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createObject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** HubSpot created the CRM record. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** A unique property conflicts with an existing record. */
+  conflict?: StepTarget<MutationResult<OperationOutput>>;
+  /** HubSpot conclusively rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** A bounded create could not be confirmed after its send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createObject Step from a named connection. */
+export function newCreateObjectStep<StepInput, OperationInput = CreateObjectInput, OperationOutput = CRMObject>(configuration: CreateObjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, conflict, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createObject(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(conflict ? [goToBranch("conflict", conflict)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the deleteObject connector Step. */
+export interface DeleteObjectStepConfig<StepInput, OperationInput = DeleteObjectInput, OperationOutput = DeletedObject> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteObject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The record is archived or was already absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** HubSpot conclusively rejected the archive. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteObject Step from a named connection. */
+export function newDeleteObjectStep<StepInput, OperationInput = DeleteObjectInput, OperationOutput = DeletedObject>(configuration: DeleteObjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteObject(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

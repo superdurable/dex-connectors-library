@@ -4,10 +4,10 @@
 import { ReauthorizationRequiredError, RetryError, defaultTriggerLogger, resolveCredential, resolveCredentialAfterRejection, SecretString, type Call, type Failure, type ReceiptDraft, type TriggerLogger } from '@superdurable/connectors-sdk';
 import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oauthtoken';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import { isCredentialMaterialError, type Config, type CredentialSource, type Credentials } from './generated/models.js';
-import { GetObjectOperation, SearchObjectsOperation, UpdateObjectOperation, UpsertObjectOperation } from './operations.js';
+import { CreateObjectOperation, DeleteObjectOperation, GetObjectOperation, SearchObjectsOperation, UpdateObjectOperation, UpsertObjectOperation } from './operations.js';
 
 const defaultEndpoint = 'https://api.hubapi.com';
 const defaultPollIntervalMs = 30_000;
@@ -41,6 +41,10 @@ export interface ExchangeFailure {
   receipt: ReceiptDraft;
   /** HTTP status of the provider answer; undefined for a batch error or when no answer arrived. */
   status?: number;
+  /** True when the create could not have reached HubSpot. */
+  isProvablyNotSent?: boolean;
+  /** Whether the provider response proves a refusal. */
+  isDefiniteRefusal?: boolean;
 }
 
 /** Successful response or classified failure. */
@@ -78,6 +82,9 @@ export class HubSpotClient {
   /** Bind the unique-property upsert. */ upsertObject(): UpsertObjectOperation { return new UpsertObjectOperation(this); }
   /** Bind the absolute update. */ updateObject(): UpdateObjectOperation { return new UpdateObjectOperation(this); }
 
+  /** Bind the fenced create. */ createObject(): CreateObjectOperation { return new CreateObjectOperation(this); }
+  /** Bind the repeat-safe archive. */ deleteObject(): DeleteObjectOperation { return new DeleteObjectOperation(this); }
+
   /** Return a safe receipt for a completed provider attempt. */
   receipt(call: Call, response?: ProviderResponse, objectId = ''): ReceiptDraft {
     const correlation = response ? header(response, 'x-hubspot-correlation-id') : '';
@@ -88,28 +95,28 @@ export class HubSpotClient {
   }
 
   /** Resolve, send, refresh after one OAuth 401, then classify the response. */
-  async exchange(call: Call, operation: string, objectId: string, method: string, path: string, query?: string, body?: unknown): Promise<ExchangeResult> {
+  async exchange(call: Call, operation: string, objectId: string, method: string, path: string, query?: string, body?: unknown, options?: { createSignal: AbortSignal }): Promise<ExchangeResult> {
     let credentials: Credentials;
     try {
       credentials = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
     } catch (error) {
-      if (error instanceof ReauthorizationRequiredError) return { outcome: this.failure('rejected', operation, 'AUTHENTICATION', 'HubSpot authorization must be renewed') };
-      if (error instanceof RetryError) return { outcome: this.failure('retry', operation, 'AVAILABILITY', 'HubSpot OAuth token refresh is temporarily unavailable') };
+      if (error instanceof ReauthorizationRequiredError) return { outcome: { ...this.failure('rejected', operation, 'AUTHENTICATION', 'HubSpot authorization must be renewed'), isProvablyNotSent: true } };
+      if (error instanceof RetryError) return { outcome: { ...this.failure('retry', operation, 'AVAILABILITY', 'HubSpot OAuth token refresh is temporarily unavailable'), isProvablyNotSent: true } };
       if (error instanceof ObjectNotFoundError || error instanceof ConnectionNotSelectedError || error instanceof CredentialBrokerRejectedError || isCredentialMaterialError(error)) {
-        return { outcome: this.failure('defect', operation, 'AUTHENTICATION', 'HubSpot connection credentials are unavailable') };
+        return { outcome: { ...this.failure('defect', operation, 'AUTHENTICATION', 'HubSpot connection credentials are unavailable'), isProvablyNotSent: true } };
       }
       // A write may have applied in an earlier attempt, so a passing outage must not select defect.
-      return { outcome: this.failure('retry', operation, 'AVAILABILITY', 'HubSpot connection credentials are temporarily unavailable') };
+      return { outcome: { ...this.failure('retry', operation, 'AVAILABILITY', 'HubSpot connection credentials are temporarily unavailable'), isProvablyNotSent: true } };
     }
     try { this.validateCredentials(credentials); }
-    catch { return { outcome: this.failure('defect', operation, 'AUTHENTICATION', 'HubSpot connection credentials are unavailable') }; }
+    catch { return { outcome: { ...this.failure('defect', operation, 'AUTHENTICATION', 'HubSpot connection credentials are unavailable'), isProvablyNotSent: true } }; }
     let encoded: Uint8Array | undefined;
     try { if (body !== undefined) encoded = Buffer.from(JSON.stringify(body)); }
-    catch { return { outcome: this.failure('defect', operation, 'LOCAL_DEFECT', 'HubSpot request could not be built') }; }
+    catch { return { outcome: { ...this.failure('defect', operation, 'LOCAL_DEFECT', 'HubSpot request could not be built'), isProvablyNotSent: true } }; }
     let response: ProviderResponse;
     try {
-      response = await this.sendRequest(call, credentials, method, path, query, encoded);
-      if (response.status === 401 && credentials.authMethodId === 'hubspot-oauth' && 'resolveAfterRejection' in this.credentials) {
+      response = await this.sendRequest(call, credentials, method, path, query, encoded, options?.createSignal);
+      if (!options && response.status === 401 && credentials.authMethodId === 'hubspot-oauth' && 'resolveAfterRejection' in this.credentials) {
         let replacement: Credentials | undefined;
         try {
           const resolved = await resolveCredentialAfterRejection(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
@@ -121,22 +128,27 @@ export class HubSpotClient {
     } catch (error) {
       const receipt = this.receipt(call, error instanceof BodyTooLargeError && error.headers ? { status: error.status ?? 0, headers: error.headers, body: new Uint8Array() } : undefined, objectId);
       if (error instanceof BodyTooLargeError) return { outcome: { ...this.failure('invalidResponse', operation, 'RESPONSE_TOO_LARGE', 'HubSpot response exceeds the configured size limit', receipt), ...(error.status !== undefined ? { status: error.status } : {}) } };
-      return { outcome: this.failure('retry', operation, 'TRANSPORT', 'HubSpot did not return a complete response', receipt) };
+      const transport = error instanceof ProviderTransportError ? error : undefined;
+      return { outcome: {
+        ...this.failure('retry', operation, 'TRANSPORT', 'HubSpot did not return a complete response', receipt),
+        ...(transport?.status !== undefined ? { status: transport.status } : {}),
+        ...(transport?.isProvablyNotSent ? { isProvablyNotSent: true } : {}),
+      } };
     }
     if (response.status >= 200 && response.status < 300) return { response };
-    return { outcome: { ...this.classify(operation, response, this.receipt(call, response, objectId)), status: response.status } };
+    return { outcome: { ...this.classify(operation, response, this.receipt(call, response, objectId)), status: response.status, isDefiniteRefusal: isDefiniteRefusal(response) } };
   }
 
   private validateCredentials(credentials: Credentials): void {
     if (!(credentials.accessToken instanceof SecretString) || !isHeaderSafeCredential(credentials.accessToken.reveal())) throw new TypeError('HubSpot access token is missing or malformed');
   }
 
-  private sendRequest(call: Call, credentials: Credentials, method: string, path: string, query?: string, body?: Uint8Array): Promise<ProviderResponse> {
+  private sendRequest(call: Call, credentials: Credentials, method: string, path: string, query?: string, body?: Uint8Array, signal = call.context.cancellationSignal): Promise<ProviderResponse> {
     return this.send({ url: `${this.endpoint}/${path}${query ? `?${query}` : ''}`, method,
       headers: { Accept: 'application/json', Authorization: `Bearer ${credentials.accessToken.reveal()}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       ...(body ? { body } : {}), maxResponseBytes: this.maxResponseBytes,
       addressPolicy: this.endpoint.startsWith('http://') ? 'privateNetworkHTTP' : 'publicHTTPS', timeoutMs: 25_000,
-      signal: call.context.cancellationSignal });
+      signal });
   }
 
   /** Classify a batch upsert error using the same status rules as an HTTP error. */
@@ -183,4 +195,17 @@ function safeDetail(body: ReturnType<typeof decodeErrorBody>): string {
   const code = body.errors?.[0]?.code;
   if (typeof code === 'string' && /^[A-Z][A-Z0-9_]{1,63}$/.test(code) && code !== body.category) tokens.push(code);
   return tokens.length ? ` (${tokens.join(', ')})` : '';
+}
+
+
+function isDefiniteRefusal(response: ProviderResponse): boolean {
+  try {
+    const value: unknown = JSON.parse(Buffer.from(response.body).toString());
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    if ('id' in value || 'properties' in value || 'results' in value || !('category' in value)) return false;
+    if (response.status === 409) return value.category === 'CONFLICT' || value.category === 'OBJECT_ALREADY_EXISTS';
+    return [400, 401, 403, 404, 411, 413, 414, 415, 422].includes(response.status) && typeof value.category === 'string' && Boolean(value.category);
+  } catch {
+    return false;
+  }
 }

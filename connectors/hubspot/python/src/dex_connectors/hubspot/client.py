@@ -33,6 +33,8 @@ from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
     from .operations import (
+        CreateObjectOperation,
+        DeleteObjectOperation,
         GetObjectOperation,
         SearchObjectsOperation,
         UpdateObjectOperation,
@@ -68,6 +70,7 @@ class Exchange:
     disposition: str = ""
     failure: Failure | None = None
     retry_after: float = 0
+    provably_not_sent: bool = False
 
 
 def failure(operation: str, kind: FailureKind, message: str) -> Failure:
@@ -142,6 +145,18 @@ class Client:
 
         return UpdateObjectOperation(self)
 
+    def create_object(self) -> "CreateObjectOperation":
+        """Bind the create operation with bounded recovery."""
+        from .operations import CreateObjectOperation
+
+        return CreateObjectOperation(self)
+
+    def delete_object(self) -> "DeleteObjectOperation":
+        """Bind the repeat-safe archive operation."""
+        from .operations import DeleteObjectOperation
+
+        return DeleteObjectOperation(self)
+
     def receipt(self, call: Call, exchange: Exchange | None = None, object_id: str = "") -> Receipt:
         """Build a receipt containing only safe provider identity fields."""
         correlation = (
@@ -166,10 +181,13 @@ class Client:
         path: str,
         query: str = "",
         body: dict[str, Any] | None = None,
+        *,
+        allow_rejection_refresh: bool = True,
     ) -> Exchange:
         """Resolve credentials, send a request, and classify non-success statuses."""
         unavailable = Exchange(
             disposition="defect",
+            provably_not_sent=True,
             failure=failure(
                 operation, FailureKind.AUTHENTICATION, "HubSpot connection credentials are unavailable"
             ),
@@ -178,6 +196,7 @@ class Client:
             credentials = await self.credentials.resolve(call)
         except ReauthorizationRequiredError:
             return Exchange(
+                provably_not_sent=True,
                 disposition="rejected",
                 failure=failure(
                     operation, FailureKind.AUTHENTICATION, "HubSpot authorization must be renewed"
@@ -185,6 +204,7 @@ class Client:
             )
         except RefreshFailedError:
             return Exchange(
+                provably_not_sent=True,
                 disposition="retry",
                 failure=failure(
                     operation,
@@ -202,6 +222,7 @@ class Client:
                 return unavailable
             # A write may have applied in an earlier attempt, so a passing outage must not select defect.
             return Exchange(
+                provably_not_sent=True,
                 disposition="retry",
                 failure=failure(
                     operation,
@@ -247,8 +268,10 @@ class Client:
                         ),
                     )
                 result = Exchange(response.status_code, response.headers, contents)
-            except (ProviderTransportError, httpx.HTTPError, OSError):
+            except (httpx.HTTPError, OSError) as error:
                 return Exchange(
+                    status=error.status_code or 0 if isinstance(error, ProviderTransportError) else 0,
+                    provably_not_sent=isinstance(error, ProviderTransportError) and error.provably_not_sent,
                     disposition="retry",
                     failure=failure(
                         operation, FailureKind.TRANSPORT, "HubSpot did not return a complete response"
@@ -257,12 +280,14 @@ class Client:
             except ValueError:
                 return Exchange(
                     disposition="defect",
+                    provably_not_sent=True,
                     failure=failure(
                         operation, FailureKind.LOCAL_DEFECT, "HubSpot request could not be built"
                     ),
                 )
             if (
-                result.status == 401
+                allow_rejection_refresh
+                and result.status == 401
                 and attempt == 0
                 and credentials.auth_method_id == "hubspot-oauth"
                 and hasattr(self.credentials, "resolve_after_rejection")

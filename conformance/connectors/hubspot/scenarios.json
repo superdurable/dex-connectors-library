@@ -2271,6 +2271,66 @@
       "callId": "f06ce07c-34ab-52ca-8066-cb3505f97abe",
       "exchanges": [
         {
+          "body": "{\"category\":\"CONFLICT\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/crm/objects/2026-09/deals",
+          "requestBody": {
+            "properties": {
+              "dealname": "New consulting project",
+              "dealstage": "appointmentscheduled",
+              "pipeline": "default"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat-na1-test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "conflict",
+        "failureKind": "CONFLICT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "f06ce07c-34ab-52ca-8066-cb3505f97abe",
+          "state": "canResend"
+        },
+        "output": {
+          "archived": false,
+          "id": "",
+          "objectType": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f06ce07c-34ab-52ca-8066-cb3505f97abe",
+      "input": {
+        "objectType": "deals",
+        "properties": {
+          "dealname": "New consulting project",
+          "dealstage": "appointmentscheduled",
+          "pipeline": "default"
+        }
+      },
+      "name": "createObject-documented-conflict",
+      "operation": "createObject"
+    },
+    {
+      "callId": "f06ce07c-34ab-52ca-8066-cb3505f97abe",
+      "exchanges": [
+        {
           "body": "{\"category\":\"VALIDATION_ERROR\"}",
           "headers": {},
           "keyMode": "absent",
@@ -2473,7 +2533,8 @@
         "heartbeat": {
           "attempt": 1,
           "callId": "f06ce07c-34ab-52ca-8066-cb3505f97abe",
-          "state": "canResend"
+          "sendCount": 1,
+          "state": "claimed"
         },
         "requestCount": 1,
         "retry": true,

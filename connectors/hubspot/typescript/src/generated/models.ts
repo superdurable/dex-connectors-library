@@ -275,6 +275,27 @@ export interface UpdateObjectInput {
    * least one is required, and an empty string clears a value. */
   "properties": { [key: string]: string } | null;
 }
+/** CreateObjectInput defines a new contact, company, or deal. */
+export interface CreateObjectInput {
+  /** ObjectType selects the CRM record type. */
+  "objectType": "companies" | "contacts" | "deals" | (string & {});
+  /** Properties are HubSpot internal property names and their values. */
+  "properties": { [key: string]: string } | null;
+}
+/** DeleteObjectInput identifies a CRM record to archive. */
+export interface DeleteObjectInput {
+  /** ObjectType selects the CRM record type. */
+  "objectType": "companies" | "contacts" | "deals" | (string & {});
+  /** ObjectID is HubSpot's decimal record ID. */
+  "objectId": string;
+}
+/** DeletedObject reports the archived record identity. */
+export interface DeletedObject {
+  /** ObjectType is the archived record type. */
+  "objectType": "companies" | "contacts" | "deals" | (string & {});
+  /** ObjectID is the archived record ID. */
+  "objectId": string;
+}
 
 /** Runtime validator for SearchFilter. */
 export const SearchFilterSchema = z.strictObject({
@@ -353,3 +374,21 @@ export const UpdateObjectInputSchema = z.strictObject({
   "objectId": z.string(),
   "properties": z.record(z.string(), z.string()).nullable(),
 }) satisfies z.ZodType<UpdateObjectInput>;
+
+/** Runtime validator for CreateObjectInput. */
+export const CreateObjectInputSchema = z.strictObject({
+  "objectType": z.string(),
+  "properties": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<CreateObjectInput>;
+
+/** Runtime validator for DeleteObjectInput. */
+export const DeleteObjectInputSchema = z.strictObject({
+  "objectType": z.string(),
+  "objectId": z.string(),
+}) satisfies z.ZodType<DeleteObjectInput>;
+
+/** Runtime validator for DeletedObject. */
+export const DeletedObjectSchema = z.strictObject({
+  "objectType": z.string(),
+  "objectId": z.string(),
+}) satisfies z.ZodType<DeletedObject>;

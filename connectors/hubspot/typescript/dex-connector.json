@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-hubspot",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
     {
@@ -408,6 +408,130 @@
           "objectId",
           "objectType",
           "properties"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateObjectStep",
+      "kind": "mutation",
+      "operationId": "createObject",
+      "inputType": "CreateObjectInput",
+      "description": "Create one HubSpot contact, company, or deal from CRM properties.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "conflict",
+          "field": "conflict",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateObjectInput defines a new contact, company, or deal.",
+        "properties": {
+          "objectType": {
+            "description": "ObjectType selects the CRM record type.",
+            "enum": [
+              "companies",
+              "contacts",
+              "deals"
+            ],
+            "type": "string"
+          },
+          "properties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Properties are HubSpot internal property names and their values.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "objectType",
+          "properties"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteObjectStep",
+      "kind": "mutation",
+      "operationId": "deleteObject",
+      "inputType": "DeleteObjectInput",
+      "description": "Archive one HubSpot contact, company, or deal by record ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteObjectInput identifies a CRM record to archive.",
+        "properties": {
+          "objectId": {
+            "description": "ObjectID is HubSpot's decimal record ID.",
+            "type": "string"
+          },
+          "objectType": {
+            "description": "ObjectType selects the CRM record type.",
+            "enum": [
+              "companies",
+              "contacts",
+              "deals"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "objectId",
+          "objectType"
         ],
         "type": "object"
       }

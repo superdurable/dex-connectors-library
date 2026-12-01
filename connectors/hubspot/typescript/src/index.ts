@@ -7,7 +7,7 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { HubSpotClient, type HubSpotClientOptions } from './client.js';
-export { SearchObjectsOperation, GetObjectOperation, UpsertObjectOperation, UpdateObjectOperation } from './operations.js';
+export { CreateObjectOperation, DeleteObjectOperation, SearchObjectsOperation, GetObjectOperation, UpsertObjectOperation, UpdateObjectOperation } from './operations.js';
 export {
   CRMObjectChangeCreated, CRMObjectChangeUpdated, CRMObjectChangedEventSchema, CRMObjectChangedTriggerConfigurationSchema, CRMObjectChangedTriggerDefinition, MaximumTriggerProperties,
   UIObjectTypePickerPortObjectType, UIUnitObjectTypePicker, defineCRMObjectChangedTriggerBinding, validateCRMObjectChangedTriggerConfiguration,

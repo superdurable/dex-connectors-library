@@ -98,7 +98,8 @@ func (operation CreateObjectOperation) Invoke(call sdkgo.Call, input CreateObjec
 		return mutationAttemptForOutcome[CRMObject](*outcome, operationBranches{conflict: CreateObjectBranchConflict, rejected: CreateObjectBranchProviderRejected, defect: CreateObjectBranchDefect})
 	}
 	if outcome != nil {
-		if outcome.disposition == outcomeRetry && !didGetConnection.Load() {
+		// A provider response proves dispatch even if the transport omits GotConn.
+		if outcome.disposition == outcomeRetry && response.statusCode == 0 && !didGetConnection.Load() {
 			if checkpointError := fence.RecordCanResend(); checkpointError != nil {
 				return sdkgo.NewMutationRetry[CRMObject](providerFailure(operationID, sdkgo.FailureAvailability, "retry checkpoint is unavailable"), 0)
 			}

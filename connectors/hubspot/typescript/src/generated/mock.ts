@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SearchFilter, SearchFilterGroup, SearchSort, SearchObjectsInput, CRMObject, ObjectPage, GetObjectInput, UpsertObjectInput, UpsertedObject, UpdateObjectInput } from './models.js';
-import { SearchFilterSchema, SearchFilterGroupSchema, SearchSortSchema, SearchObjectsInputSchema, CRMObjectSchema, ObjectPageSchema, GetObjectInputSchema, UpsertObjectInputSchema, UpsertedObjectSchema, UpdateObjectInputSchema } from './models.js';
-import { ProviderID, ConnectorID, SearchObjectsDefinition, GetObjectDefinition, UpsertObjectDefinition, UpdateObjectDefinition } from './definitions.js';
+import type { SearchFilter, SearchFilterGroup, SearchSort, SearchObjectsInput, CRMObject, ObjectPage, GetObjectInput, UpsertObjectInput, UpsertedObject, UpdateObjectInput, CreateObjectInput, DeleteObjectInput, DeletedObject } from './models.js';
+import { SearchFilterSchema, SearchFilterGroupSchema, SearchSortSchema, SearchObjectsInputSchema, CRMObjectSchema, ObjectPageSchema, GetObjectInputSchema, UpsertObjectInputSchema, UpsertedObjectSchema, UpdateObjectInputSchema, CreateObjectInputSchema, DeleteObjectInputSchema, DeletedObjectSchema } from './models.js';
+import { ProviderID, ConnectorID, SearchObjectsDefinition, GetObjectDefinition, UpsertObjectDefinition, UpdateObjectDefinition, CreateObjectDefinition, DeleteObjectDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SearchFilter in scripted cases. */
@@ -60,6 +60,21 @@ export const emptyUpdateObjectInput: UpdateObjectInput = UpdateObjectInputSchema
   "objectType": '',
   "objectId": '',
   "properties": {},
+});
+/** Go zero value for CreateObjectInput in scripted cases. */
+export const emptyCreateObjectInput: CreateObjectInput = CreateObjectInputSchema.parse({
+  "objectType": '',
+  "properties": {},
+});
+/** Go zero value for DeleteObjectInput in scripted cases. */
+export const emptyDeleteObjectInput: DeleteObjectInput = DeleteObjectInputSchema.parse({
+  "objectType": '',
+  "objectId": '',
+});
+/** Go zero value for DeletedObject in scripted cases. */
+export const emptyDeletedObject: DeletedObject = DeletedObjectSchema.parse({
+  "objectType": '',
+  "objectId": '',
 });
 
 /** Script the searched branch. */
@@ -182,12 +197,50 @@ export function updateObjectUpdateRejected(): Case<CRMObject> {
   return branchCase("providerRejected", value, { kind: "VALIDATION", provider: ConnectorID, operation: "updateObject", message: "HubSpot rejected the deal stage update." });
 }
 
+/** Script the created branch. */
+export function createObjectCreated(value: CRMObject, failure?: Failure): Case<CRMObject> { return branchCase("created", value, failure); }
+/** Script the conflict branch. */
+export function createObjectConflict(value: CRMObject, failure?: Failure): Case<CRMObject> { return branchCase("conflict", value, failure); }
+/** Script the providerRejected branch. */
+export function createObjectProviderRejected(value: CRMObject, failure?: Failure): Case<CRMObject> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createObjectDefect(value: CRMObject, failure?: Failure): Case<CRMObject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createObject. */
+export function createObjectRetry(failure: Failure, retryAfterMs = 0): Case<CRMObject> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createObject attempt. */
+export function createObjectUncertain(value: CRMObject, failure: Failure): Case<CRMObject> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDeal for createObject. */
+export function createObjectCreatedDeal(): Case<CRMObject> {
+  const value = CRMObjectSchema.parse({"archived":false,"createdAt":"2026-10-25T10:05:00Z","id":"9100","objectType":"deals","properties":{"dealname":"New consulting project","dealstage":"appointmentscheduled","pipeline":"default"},"updatedAt":"2026-10-25T10:05:00Z"});
+  return branchCase("created", value);
+}
+/** Default createObject scenario. */
+export function createObjectDefault(): Case<CRMObject> { return createObjectCreatedDeal(); }
+
+/** Script the deleted branch. */
+export function deleteObjectDeleted(value: DeletedObject, failure?: Failure): Case<DeletedObject> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteObjectProviderRejected(value: DeletedObject, failure?: Failure): Case<DeletedObject> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteObjectDefect(value: DeletedObject, failure?: Failure): Case<DeletedObject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteObject. */
+export function deleteObjectRetry(failure: Failure, retryAfterMs = 0): Case<DeletedObject> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario archivedDeal for deleteObject. */
+export function deleteObjectArchivedDeal(): Case<DeletedObject> {
+  const value = DeletedObjectSchema.parse({"objectId":"9100","objectType":"deals"});
+  return branchCase("deleted", value);
+}
+/** Default deleteObject scenario. */
+export function deleteObjectDefault(): Case<DeletedObject> { return deleteObjectArchivedDeal(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #searchObjects: MockQuery<SearchObjectsInput, ObjectPage>;
   readonly #getObject: MockQuery<GetObjectInput, CRMObject>;
   readonly #upsertObject: MockMutation<UpsertObjectInput, UpsertedObject>;
   readonly #updateObject: MockMutation<UpdateObjectInput, CRMObject>;
+  readonly #createObject: MockMutation<CreateObjectInput, CRMObject>;
+  readonly #deleteObject: MockMutation<DeleteObjectInput, DeletedObject>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
@@ -195,6 +248,8 @@ export class GeneratedMock implements Operations {
     this.#getObject = newQuery<GetObjectInput, CRMObject>(GetObjectDefinition).default(getObjectDefault());
     this.#upsertObject = newMutation<UpsertObjectInput, UpsertedObject>(UpsertObjectDefinition).default(upsertObjectDefault());
     this.#updateObject = newMutation<UpdateObjectInput, CRMObject>(UpdateObjectDefinition).default(updateObjectDefault());
+    this.#createObject = newMutation<CreateObjectInput, CRMObject>(CreateObjectDefinition).default(createObjectDefault());
+    this.#deleteObject = newMutation<DeleteObjectInput, DeletedObject>(DeleteObjectDefinition).default(deleteObjectDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
@@ -203,10 +258,14 @@ export class GeneratedMock implements Operations {
   getObject(): MockQuery<GetObjectInput, CRMObject> { return this.#getObject; }
   upsertObject(): MockMutation<UpsertObjectInput, UpsertedObject> { return this.#upsertObject; }
   updateObject(): MockMutation<UpdateObjectInput, CRMObject> { return this.#updateObject; }
+  createObject(): MockMutation<CreateObjectInput, CRMObject> { return this.#createObject; }
+  deleteObject(): MockMutation<DeleteObjectInput, DeletedObject> { return this.#deleteObject; }
   assertNoFailures(): void {
     this.#searchObjects.assertNoFailures();
     this.#getObject.assertNoFailures();
     this.#upsertObject.assertNoFailures();
     this.#updateObject.assertNoFailures();
+    this.#createObject.assertNoFailures();
+    this.#deleteObject.assertNoFailures();
   }
 }

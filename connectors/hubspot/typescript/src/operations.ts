@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry, type Call, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
+import { newMutationBranch, newMutationRetry, newMutationUncertain, newQueryBranch, newQueryRetry, type Call, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
+import { CheckpointError, InsufficientTimeError, newFence, type DecisionKind } from '@superdurable/connectors-sdk/singledispatch';
 import type { ExchangeFailure, HubSpotClient } from './client.js';
-import { GetObjectDefinition, SearchObjectsDefinition, UpdateObjectDefinition, UpsertObjectDefinition } from './generated/definitions.js';
-import { CRMObjectSchema, type CRMObject, type GetObjectInput, type ObjectPage, type SearchFilter, type SearchObjectsInput, type UpdateObjectInput, type UpsertedObject, type UpsertObjectInput } from './generated/models.js';
+import { CreateObjectDefinition, DeleteObjectDefinition, GetObjectDefinition, SearchObjectsDefinition, UpdateObjectDefinition, UpsertObjectDefinition } from './generated/definitions.js';
+import { CRMObjectSchema, type CRMObject, type CreateObjectInput, type DeletedObject, type DeleteObjectInput, type GetObjectInput, type ObjectPage, type SearchFilter, type SearchObjectsInput, type UpdateObjectInput, type UpsertedObject, type UpsertObjectInput } from './generated/models.js';
 
 const propertyName = /^[A-Za-z0-9][A-Za-z0-9_]{0,99}$/;
 const associationName = /^associations\.[a-z][a-z0-9_]{0,63}$/;
@@ -215,3 +216,135 @@ function decodeCRMObject(objectType: ObjectType, value: unknown): CRMObject {
   return parsed;
 }
 function appURL(value: string): string { try { const parsed = new URL(value); return parsed.protocol === 'https:' && !parsed.username && !parsed.password && parsed.hostname.endsWith('.hubspot.com') ? value : ''; } catch { return ''; } }
+
+/** Create a CRM record with a durable send cap and read-back by provider ID. */
+export class CreateObjectOperation implements Mutation<CreateObjectInput, CRMObject> {
+  /** Bind a provider client. */
+  constructor(private readonly client: HubSpotClient) {}
+  /** Return the generated create contract. */
+  definition() { return CreateObjectDefinition; }
+  /** Correlate sends through one Dex Call ID. */
+  idempotencyKey(callId: string): string { return callId; }
+
+  /** Validate, recover a known record, or dispatch one bounded create. */
+  async invoke(call: Call, input: CreateObjectInput): Promise<MutationAttempt<CRMObject>> {
+    const operation = 'createObject';
+    try {
+      validateObjectType(input.objectType);
+      validateValues(input.properties ?? undefined, true);
+    } catch (error) {
+      return mutationFailure(operation, 'defect', 'VALIDATION', zeroObject, {}, error);
+    }
+    const maxSends = CreateObjectDefinition.maxSends ?? 3;
+    let fence: ReturnType<typeof newFence>;
+    try {
+      fence = newFence(call, 30_000, { maxSends });
+    } catch {
+      return newMutationBranch('defect', zeroObject, {}, createFailure('LOCAL_DEFECT', 'create checkpoint is unavailable'));
+    }
+    const decision = fence.decide();
+    if (decision.kind === 'failClosed') return newMutationRetry(createFailure('TRANSPORT', 'create checkpoint cannot be trusted'));
+
+    const collection = `crm/objects/2026-09/${input.objectType}`;
+    const providerId = decision.marker?.providerId;
+    if (providerId) return this.readBack(call, input.objectType, providerId, decision.kind);
+    if (decision.kind === 'readBackRequired') {
+      return newMutationUncertain(zeroObject, createFailure('TRANSPORT', 'prior create cannot be confirmed'), {});
+    }
+
+    const priorSends = decision.priorSendUpperBound ?? 0;
+    const canResend = priorSends + 1 < (call.maxSendsOverride ?? maxSends);
+    let result: Awaited<ReturnType<HubSpotClient['exchange']>>;
+    try {
+      result = await fence.dispatch(createSignal => this.client.exchange(
+        call, operation, '', 'POST', collection, undefined, { properties: input.properties }, { createSignal },
+      ));
+    } catch (error) {
+      if (error instanceof CheckpointError || error instanceof InsufficientTimeError) return createCheckpointRetry();
+      return createUnknown(canResend, createFailure('TRANSPORT', 'create dispatch could not be confirmed'));
+    }
+
+    if ('outcome' in result) {
+      const outcome = result.outcome;
+      if (outcome.status === 429 || outcome.status === 503 || outcome.isProvablyNotSent) {
+        try { await fence.recordCanResend(); } catch { return createCheckpointRetry(); }
+        if (outcome.status === 429 || outcome.status === 503) {
+          const kind = outcome.status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY';
+          return newMutationRetry(createFailure(kind, 'HubSpot deferred the create'), outcome.retryAfterMs);
+        }
+        if (outcome.disposition === 'retry') return newMutationRetry(outcome.failure, outcome.retryAfterMs);
+        if (priorSends) return createUnknown(canResend, createFailure(outcome.failure.kind, 'prior create remains unconfirmed'));
+        return mutationOutcome(outcome, zeroObject, 'providerRejected', 'providerRejected', 'conflict');
+      }
+      if (outcome.disposition === 'retry') return createUnknown(canResend, outcome.failure, outcome.receipt, outcome.retryAfterMs);
+      if (priorSends || !outcome.isDefiniteRefusal) return createUnknown(canResend, outcome.failure);
+      try { await fence.recordCanResend(); } catch { return createCheckpointRetry(); }
+      return newMutationBranch(outcome.disposition === 'conflict' ? 'conflict' : 'providerRejected', zeroObject, outcome.receipt, outcome.failure);
+    }
+
+    if (result.response.status !== 201) return createUnknown(canResend, createFailure('PROTOCOL', 'HubSpot returned an unexpected create status'));
+    let record: CRMObject;
+    try {
+      record = decodeCRMObject(input.objectType, jsonObject(result.response.body));
+    } catch {
+      return createUnknown(canResend, createFailure('PROTOCOL', 'HubSpot returned an invalid created record'));
+    }
+    try { await fence.recordProviderId(record.id); } catch { /* The response already established the record identity. */ }
+    return newMutationBranch('created', record, this.client.receipt(call, result.response, record.id));
+  }
+
+  private async readBack(call: Call, objectType: ObjectType, providerId: string, decision: DecisionKind): Promise<MutationAttempt<CRMObject>> {
+    const result = await this.client.exchange(call, 'createObject', providerId, 'GET', objectsPath(objectType, providerId));
+    if ('response' in result) {
+      try {
+        const record = decodeCRMObject(objectType, jsonObject(result.response.body));
+        if (record.id === providerId) return newMutationBranch('created', record, this.client.receipt(call, result.response, providerId));
+      } catch { /* An unreadable record cannot confirm the create. */ }
+    }
+    return createUnknown(decision !== 'readBackRequired', createFailure('TRANSPORT', 'created record could not be confirmed'));
+  }
+}
+
+/** Archive a CRM record, treating an already absent record as a success. */
+export class DeleteObjectOperation implements Mutation<DeleteObjectInput, DeletedObject> {
+  /** Bind a provider client. */
+  constructor(private readonly client: HubSpotClient) {}
+  /** Return the generated archive contract. */
+  definition() { return DeleteObjectDefinition; }
+  /** Correlate repeat-safe archive attempts through one Dex Call ID. */
+  idempotencyKey(callId: string): string { return callId; }
+
+  /** Validate the record ID and archive the record. */
+  async invoke(call: Call, input: DeleteObjectInput): Promise<MutationAttempt<DeletedObject>> {
+    const operation = 'deleteObject';
+    const empty: DeletedObject = { objectType: '', objectId: '' };
+    try {
+      validateObjectType(input.objectType);
+      validateRecordId(input.objectId);
+    } catch (error) {
+      return mutationFailure(operation, 'defect', 'VALIDATION', empty, {}, error);
+    }
+
+    const result = await this.client.exchange(call, operation, input.objectId, 'DELETE', objectsPath(input.objectType, input.objectId));
+    const deleted = { objectType: input.objectType, objectId: input.objectId };
+    if ('response' in result) return newMutationBranch('deleted', deleted, this.client.receipt(call, result.response, input.objectId));
+    const outcome = result.outcome;
+    if (outcome.disposition === 'notFound') return newMutationBranch('deleted', deleted, outcome.receipt);
+    if (outcome.disposition === 'retry' || outcome.disposition === 'invalidResponse' || (outcome.status && !outcome.isDefiniteRefusal)) {
+      return newMutationRetry(outcome.failure, outcome.retryAfterMs);
+    }
+    return newMutationBranch(outcome.disposition === 'defect' ? 'defect' : 'providerRejected', empty, outcome.receipt, outcome.failure);
+  }
+}
+
+function createFailure(kind: Failure['kind'], message: string): Failure {
+  return { kind, provider: 'hubspot', operation: 'createObject', message };
+}
+
+function createCheckpointRetry(): MutationAttempt<CRMObject> {
+  return newMutationRetry(createFailure('AVAILABILITY', 'create checkpoint is unavailable'));
+}
+
+function createUnknown(canResend: boolean, failure: Failure, receipt: ReceiptDraft = {}, retryAfterMs = 0): MutationAttempt<CRMObject> {
+  return canResend ? newMutationRetry(failure, retryAfterMs) : newMutationUncertain(zeroObject, failure, receipt);
+}
