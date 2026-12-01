@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.97"
 license = "MIT"
-description = "Gemini File Search store queries for Dex Flows"
+description = "Gemini content generation and File Search store management for Dex Flows"
 repository = "https://github.com/superdurable/dex-connectors-library"
 
 [dependencies]

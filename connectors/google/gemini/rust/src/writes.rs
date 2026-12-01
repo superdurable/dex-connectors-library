@@ -76,12 +76,12 @@ impl Client {
         body: Option<Vec<u8>>,
         deadline: Option<Instant>,
     ) -> Result<StoreResponse, ExchangeError> {
-        let mut request = self
-            .store_request(call, method, path)
-            .map_err(|kind| ExchangeError {
-                kind,
-                not_sent: true,
-            })?;
+        let mut request =
+            self.provider_request(call, method, path)
+                .map_err(|kind| ExchangeError {
+                    kind,
+                    not_sent: true,
+                })?;
         if let Some(bytes) = body {
             request = request
                 .header("Content-Type", "application/json")

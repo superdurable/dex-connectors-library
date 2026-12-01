@@ -10,7 +10,7 @@ metadata:
 spec:
   provider: google
   languages:
-    rust: {version: v0.1.0, package: dex-connector-google-gemini, operations: [listFileSearchStores, getFileSearchStore, createFileSearchStore, deleteFileSearchStore], triggers: []}
+    rust: {version: v0.1.0, package: dex-connector-google-gemini, operations: [generateContent, listFileSearchStores, getFileSearchStore, createFileSearchStore, deleteFileSearchStore], triggers: []}
     python:
       version: v0.2.0
       operations: [generateContent, listFileSearchStores, getFileSearchStore, createFileSearchStore, deleteFileSearchStore]

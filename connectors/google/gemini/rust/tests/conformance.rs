@@ -42,9 +42,6 @@ fn replay_go_recordings() {
         "gemini",
         "https://generativelanguage.googleapis.com",
         |scenario| {
-            if !declared.contains(scenario.operation_id) {
-                return;
-            }
             observed
                 .borrow_mut()
                 .insert(scenario.operation_id.to_string());
@@ -59,6 +56,7 @@ fn replay_go_recordings() {
                     .unwrap(),
             );
             match scenario.operation_id {
+                "generateContent" => scenario.check(client.generate_content()),
                 "listFileSearchStores" => scenario.check(client.list_file_search_stores()),
                 "getFileSearchStore" => scenario.check(client.get_file_search_store()),
                 "createFileSearchStore" => {

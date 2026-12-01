@@ -94,3 +94,27 @@ impl DeleteFileSearchStore {
         }
     }
 }
+
+pub struct GenerateContent;
+
+impl GenerateContent {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"gemini", r"generateContent"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"generated", r"Gemini finished the first candidate normally and returned its text.", false),
+                sdk::BranchDefinition::new(r"truncated", r"Gemini stopped the first candidate at the output token limit and returned any partial text.", true),
+                sdk::BranchDefinition::new(r"blocked", r"Gemini blocked the prompt or stopped the candidate for safety, recitation, or another content policy.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Gemini conclusively rejected the request, such as an invalid argument, a denied permission, or an unknown model.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Gemini returned a malformed, oversized, or unusable response, such as no candidate or an unrecognized finish reason.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(300000000000),
+                heartbeat_timeout: Duration::from_nanos(300000000000),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(2000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(60000000000), maximum_attempts: 3, total_duration: Duration::from_nanos(600000000000) }),
+            },
+        }
+    }
+}

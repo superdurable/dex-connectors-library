@@ -5,7 +5,7 @@ use crate::{Client, generated_definitions};
 use dex_connectors_sdk::{
     Call, Failure, FailureKind, Query, QueryAttempt, QueryDefinition, QueryStep, QueryStepConfig,
     Receipt, ValidationError,
-    providerhttp::{self, ProviderHttpError, ProviderHttpRequest},
+    providerhttp::{self, ProviderHttpError},
 };
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, sync::Arc};
@@ -96,26 +96,6 @@ impl StoreError {
 }
 
 impl Client {
-    pub(crate) fn store_request(
-        &self,
-        call: &Call<'_>,
-        method: &str,
-        path: &str,
-    ) -> Result<ProviderHttpRequest, FailureKind> {
-        let credential = self
-            .credentials
-            .resolve(call)
-            .map_err(|_| FailureKind::Authentication)?;
-        let key = credential.api_key.reveal();
-        if key.is_empty() || !key.bytes().all(|b| (33..=126).contains(&b)) {
-            return Err(FailureKind::Authentication);
-        }
-        Ok(
-            ProviderHttpRequest::new(method, format!("{}{path}", self.endpoint))
-                .header("Accept", "application/json")
-                .header("X-Goog-Api-Key", key),
-        )
-    }
     fn read_store_json<T: serde::de::DeserializeOwned>(
         &self,
         call: &Call<'_>,
@@ -123,7 +103,7 @@ impl Client {
         lookup: bool,
     ) -> Result<T, StoreError> {
         let request = self
-            .store_request(call, "GET", path)
+            .provider_request(call, "GET", path)
             .map_err(|kind| StoreError::Branch("defect", kind))?;
         let mut response = self
             .http

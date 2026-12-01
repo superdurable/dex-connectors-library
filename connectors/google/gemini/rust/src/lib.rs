@@ -1,18 +1,20 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Gemini File Search store operations and their native Dex Step factories.
+//! Gemini content generation and File Search store operations and their native Dex Step factories.
 
 #[rustfmt::skip]
 mod generated_definitions;
+mod generation;
+pub use generation::*;
 mod stores;
 mod writes;
 pub use stores::*;
 pub use writes::*;
 
 use dex_connectors_sdk as sdk;
-use sdk::providerhttp::{self, AddressPolicy, ProviderHttpClient};
-use sdk::{CredentialProvider, SecretString, ValidationError};
+use sdk::providerhttp::{self, AddressPolicy, ProviderHttpClient, ProviderHttpRequest};
+use sdk::{Call, CredentialProvider, FailureKind, SecretString, ValidationError};
 use std::{sync::Arc, time::Duration};
 
 /// API key resolved at Execute time.
@@ -24,6 +26,8 @@ pub struct Credentials {
 
 /// Ordinary settings for Gemini File Search requests.
 pub struct Config {
+    /// Default model ID for generation. Blank uses the manifest default.
+    pub model: String,
     /// Base URL including the API version. Blank selects Google's v1beta endpoint.
     pub endpoint: String,
     /// Response body limit in bytes. Zero selects the manifest default.
@@ -32,6 +36,7 @@ pub struct Config {
 impl Default for Config {
     fn default() -> Self {
         Self {
+            model: "gemini-3.5-flash-lite".into(),
             endpoint: "https://generativelanguage.googleapis.com/v1beta".into(),
             max_response_bytes: 8_388_608,
         }
@@ -40,6 +45,7 @@ impl Default for Config {
 
 /// Validated provider binding shared by File Search Steps.
 pub struct Client {
+    model: String,
     endpoint: String,
     max_response_bytes: usize,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
@@ -61,7 +67,7 @@ impl Client {
         let mut config = Config::default();
         for (field, value) in entry.configuration.to_json_object()? {
             match field.as_str() {
-                "model" if value.is_string() => {}
+                "model" => config.model = value.as_str().ok_or("invalid Gemini model")?.into(),
                 "endpoint" => {
                     config.endpoint = value.as_str().ok_or("invalid Gemini endpoint")?.to_owned()
                 }
@@ -123,7 +129,14 @@ impl Client {
         } else {
             &config.endpoint
         })?;
+        let model = match config.model.trim() {
+            "" => defaults.model,
+            value => generation::model_id(value)
+                .ok_or_else(|| ValidationError::new("Invalid Gemini model ID"))?
+                .to_owned(),
+        };
         Ok(Self {
+            model,
             endpoint,
             max_response_bytes: if config.max_response_bytes == 0 {
                 defaults.max_response_bytes
@@ -133,6 +146,30 @@ impl Client {
             credentials,
             http,
         })
+    }
+    pub(crate) fn provider_request(
+        &self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+    ) -> Result<ProviderHttpRequest, FailureKind> {
+        let credential = self
+            .credentials
+            .resolve(call)
+            .map_err(|_| FailureKind::Authentication)?;
+        let key = credential.api_key.reveal();
+        if key.is_empty() || !key.bytes().all(|b| (33..=126).contains(&b)) {
+            return Err(FailureKind::Authentication);
+        }
+        Ok(
+            ProviderHttpRequest::new(method, format!("{}{path}", self.endpoint))
+                .header("Accept", "application/json")
+                .header("X-Goog-Api-Key", key),
+        )
+    }
+    /// Generate a model response from text turns and optional structured-output settings.
+    pub fn generate_content(self: &Arc<Self>) -> GenerateContentOperation {
+        GenerateContentOperation(self.clone())
     }
     /// Create a File Search store with bounded sends.
     pub fn create_file_search_store(self: &Arc<Self>) -> CreateFileSearchStoreOperation {
