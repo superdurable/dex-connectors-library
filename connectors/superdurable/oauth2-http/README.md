@@ -1,5 +1,9 @@
 # OAuth 2.0 HTTP Connector
 
+The [Java package](java/README.md) implements the repeat-safe `sendRequest`
+operation, using the SDK's address policy and coordinated project credential
+refresh. Its Worker example runs against a local OAuth and API fixture.
+
 The TypeScript package `@superdurable/connector-superdurable-oauth2-http` implements
 `sendRequest` and `postNonIdempotent` with generated OAuth refresh and shared
 credential decoding.
