@@ -98,7 +98,8 @@ func (operation ListWorkbooksOperation) Invoke(call sdkgo.Call, input ListWorkbo
 	}
 	if body.NextLink != "" {
 		next, err := url.Parse(body.NextLink)
-		if err != nil || next.Scheme != "https" || next.Host != graphHost || next.Path != "/v1.0/drives/"+url.PathEscape(input.DriveID)+"/root/search(q='.xlsx')" || next.Query().Get("$skiptoken") == "" {
+		// URL.Path is decoded, including exclamation marks in drive IDs.
+		if err != nil || next.Scheme != "https" || next.Host != graphHost || next.Path != "/v1.0/drives/"+input.DriveID+"/root/search(q='.xlsx')" || next.Query().Get("$skiptoken") == "" {
 			return sdkgo.NewQueryBranch(ListWorkbooksBranchInvalidResponse, ListWorkbooksOutput{}, excelFailurePointer(sdkgo.FailureProtocol, listWorkbooksOperationID, "provider returned an invalid next page link"), receipt)
 		}
 		output.NextPageToken = next.Query().Get("$skiptoken")

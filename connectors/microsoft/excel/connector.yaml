@@ -6,19 +6,19 @@ metadata:
   description: Discover workbooks, worksheets, and table columns; find rows, read and write ranges, append table rows, and create worksheets in OneDrive and SharePoint through Microsoft Graph.
   company: Microsoft
   categories: [productivity]
-  version: v0.25.0
+  version: v0.25.1
 spec:
   provider: microsoft
   languages:
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: "@superdurable/connector-microsoft-excel"
-      operations: [getTableRows, getValues, updateValues, appendTableRows]
+      operations: [getTableRows, getValues, updateValues, appendTableRows, listTableColumns, findTableRow, listWorksheets, listWorkbooks, createWorksheet]
       triggers: []
     python:
-      version: v0.1.1
+      version: v0.2.0
       package: dex-connector-microsoft-excel
-      operations: [getTableRows, getValues, updateValues, appendTableRows]
+      operations: [getTableRows, getValues, updateValues, appendTableRows, listTableColumns, findTableRow, listWorksheets, listWorkbooks, createWorksheet]
       triggers: []
   codegen:
     go:

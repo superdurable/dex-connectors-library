@@ -11,13 +11,13 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, PROVIDER, APPEND_TABLE_ROWS_DEFINITION, GET_TABLE_ROWS_DEFINITION, GET_VALUES_DEFINITION, UPDATE_VALUES_DEFINITION
+from .definitions import CONNECTOR_ID, PROVIDER, APPEND_TABLE_ROWS_DEFINITION, CREATE_WORKSHEET_DEFINITION, FIND_TABLE_ROW_DEFINITION, GET_TABLE_ROWS_DEFINITION, GET_VALUES_DEFINITION, LIST_TABLE_COLUMNS_DEFINITION, LIST_WORKBOOKS_DEFINITION, LIST_WORKSHEETS_DEFINITION, UPDATE_VALUES_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import AppendTableRowsInput, AppendTableRowsOutput, GetTableRowsInput, GetTableRowsOutput, GetValuesInput, GetValuesOutput, UpdateValuesInput, UpdateValuesOutput
+from ..models import AppendTableRowsInput, AppendTableRowsOutput, CreateWorksheetInput, CreateWorksheetOutput, FindTableRowInput, FindTableRowOutput, GetTableRowsInput, GetTableRowsOutput, GetValuesInput, GetValuesOutput, ListTableColumnsInput, ListTableColumnsOutput, ListWorkbooksInput, ListWorkbooksOutput, ListWorksheetsInput, ListWorksheetsOutput, UpdateValuesInput, UpdateValuesOutput
 
 class Connection:
 
-    __slots__ = ('_get_table_rows', '_get_values', '_update_values', '_append_table_rows', '_client', 'reference')
+    __slots__ = ('_get_table_rows', '_get_values', '_update_values', '_append_table_rows', '_list_table_columns', '_find_table_row', '_list_worksheets', '_list_workbooks', '_create_worksheet', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -25,10 +25,15 @@ class Connection:
         get_values: Query[GetValuesInput, GetValuesOutput],
         update_values: Mutation[UpdateValuesInput, UpdateValuesOutput],
         append_table_rows: Mutation[AppendTableRowsInput, AppendTableRowsOutput],
+        list_table_columns: Query[ListTableColumnsInput, ListTableColumnsOutput],
+        find_table_row: Query[FindTableRowInput, FindTableRowOutput],
+        list_worksheets: Query[ListWorksheetsInput, ListWorksheetsOutput],
+        list_workbooks: Query[ListWorkbooksInput, ListWorkbooksOutput],
+        create_worksheet: Mutation[CreateWorksheetInput, CreateWorksheetOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != PROVIDER or get_table_rows is None or get_values is None or update_values is None or append_table_rows is None:
+        if reference.provider != PROVIDER or get_table_rows is None or get_values is None or update_values is None or append_table_rows is None or list_table_columns is None or find_table_row is None or list_worksheets is None or list_workbooks is None or create_worksheet is None:
             raise ValueError("Microsoft Excel connection provider and operations are required")
         if get_table_rows.definition().operation != GET_TABLE_ROWS_DEFINITION.operation:
             raise ValueError("Microsoft Excel connection operation identity differs")
@@ -38,11 +43,26 @@ class Connection:
             raise ValueError("Microsoft Excel connection operation identity differs")
         if append_table_rows.definition().operation != APPEND_TABLE_ROWS_DEFINITION.operation:
             raise ValueError("Microsoft Excel connection operation identity differs")
+        if list_table_columns.definition().operation != LIST_TABLE_COLUMNS_DEFINITION.operation:
+            raise ValueError("Microsoft Excel connection operation identity differs")
+        if find_table_row.definition().operation != FIND_TABLE_ROW_DEFINITION.operation:
+            raise ValueError("Microsoft Excel connection operation identity differs")
+        if list_worksheets.definition().operation != LIST_WORKSHEETS_DEFINITION.operation:
+            raise ValueError("Microsoft Excel connection operation identity differs")
+        if list_workbooks.definition().operation != LIST_WORKBOOKS_DEFINITION.operation:
+            raise ValueError("Microsoft Excel connection operation identity differs")
+        if create_worksheet.definition().operation != CREATE_WORKSHEET_DEFINITION.operation:
+            raise ValueError("Microsoft Excel connection operation identity differs")
         self.reference = reference
         self._get_table_rows = get_table_rows
         self._get_values = get_values
         self._update_values = update_values
         self._append_table_rows = append_table_rows
+        self._list_table_columns = list_table_columns
+        self._find_table_row = find_table_row
+        self._list_worksheets = list_worksheets
+        self._list_workbooks = list_workbooks
+        self._create_worksheet = create_worksheet
         self._client = client
 
     def get_table_rows(self) -> Query[GetTableRowsInput, GetTableRowsOutput]:
@@ -56,6 +76,21 @@ class Connection:
 
     def append_table_rows(self) -> Mutation[AppendTableRowsInput, AppendTableRowsOutput]:
         return self._append_table_rows
+
+    def list_table_columns(self) -> Query[ListTableColumnsInput, ListTableColumnsOutput]:
+        return self._list_table_columns
+
+    def find_table_row(self) -> Query[FindTableRowInput, FindTableRowOutput]:
+        return self._find_table_row
+
+    def list_worksheets(self) -> Query[ListWorksheetsInput, ListWorksheetsOutput]:
+        return self._list_worksheets
+
+    def list_workbooks(self) -> Query[ListWorkbooksInput, ListWorkbooksOutput]:
+        return self._list_workbooks
+
+    def create_worksheet(self) -> Mutation[CreateWorksheetInput, CreateWorksheetOutput]:
+        return self._create_worksheet
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -73,7 +108,7 @@ setattr(Connection, '__module__', 'dex_connectors.microsoft_excel.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Microsoft Excel client is required")
-    return Connection(reference, client.get_table_rows(), client.get_values(), client.update_values(), client.append_table_rows(), client)
+    return Connection(reference, client.get_table_rows(), client.get_values(), client.update_values(), client.append_table_rows(), client.list_table_columns(), client.find_table_row(), client.list_worksheets(), client.list_workbooks(), client.create_worksheet(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.microsoft_excel.connection')
 
@@ -83,9 +118,14 @@ def new_connection_with_operations(
     get_values: Query[GetValuesInput, GetValuesOutput],
     update_values: Mutation[UpdateValuesInput, UpdateValuesOutput],
     append_table_rows: Mutation[AppendTableRowsInput, AppendTableRowsOutput],
+    list_table_columns: Query[ListTableColumnsInput, ListTableColumnsOutput],
+    find_table_row: Query[FindTableRowInput, FindTableRowOutput],
+    list_worksheets: Query[ListWorksheetsInput, ListWorksheetsOutput],
+    list_workbooks: Query[ListWorkbooksInput, ListWorkbooksOutput],
+    create_worksheet: Mutation[CreateWorksheetInput, CreateWorksheetOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_table_rows, get_values, update_values, append_table_rows)
+    return Connection(reference, get_table_rows, get_values, update_values, append_table_rows, list_table_columns, find_table_row, list_worksheets, list_workbooks, create_worksheet)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.microsoft_excel.connection')
 

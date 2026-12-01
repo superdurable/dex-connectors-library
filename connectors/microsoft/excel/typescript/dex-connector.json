@@ -1,12 +1,355 @@
 {
   "connectorId": "microsoft-excel",
-  "releaseTag": "connectors/microsoft/excel/go/v0.25.0",
+  "releaseTag": "connectors/microsoft/excel/go/v0.25.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-microsoft-excel",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListTableColumnsStep",
+      "kind": "query",
+      "operationId": "listTableColumns",
+      "inputType": "ListTableColumnsInput",
+      "description": "List the ordered column IDs and names of one workbook table.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "tooLarge",
+          "field": "tooLarge",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTableColumnsInput identifies a table in a workbook.",
+        "properties": {
+          "driveId": {
+            "description": "DriveID is the Graph drive that holds the workbook.",
+            "type": "string"
+          },
+          "table": {
+            "description": "Table is the table ID or name.",
+            "type": "string"
+          },
+          "workbookId": {
+            "description": "WorkbookID is the workbook's drive item ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "driveId",
+          "table",
+          "workbookId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newFindTableRowStep",
+      "kind": "query",
+      "operationId": "findTableRow",
+      "inputType": "FindTableRowInput",
+      "description": "Find the first table row whose named column equals a supplied cell value.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "tooLarge",
+          "field": "tooLarge",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "FindTableRowInput locates a row by exact typed cell value.",
+        "properties": {
+          "column": {
+            "description": "Column is an exact table column name.",
+            "type": "string"
+          },
+          "driveId": {
+            "description": "DriveID is the Graph drive that holds the workbook.",
+            "type": "string"
+          },
+          "table": {
+            "description": "Table is the table ID or name.",
+            "type": "string"
+          },
+          "value": {
+            "description": "Value is the exact text, number, or Boolean to match."
+          },
+          "workbookId": {
+            "description": "WorkbookID is the workbook's drive item ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "driveId",
+          "table",
+          "value",
+          "workbookId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListWorksheetsStep",
+      "kind": "query",
+      "operationId": "listWorksheets",
+      "inputType": "ListWorksheetsInput",
+      "description": "List the worksheets in one workbook with their stable IDs and names.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "tooLarge",
+          "field": "tooLarge",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListWorksheetsInput identifies a workbook by its drive and item IDs.",
+        "properties": {
+          "driveId": {
+            "description": "DriveID is the Graph drive that holds the workbook.",
+            "type": "string"
+          },
+          "workbookId": {
+            "description": "WorkbookID is the workbook's drive item ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "driveId",
+          "workbookId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListWorkbooksStep",
+      "kind": "query",
+      "operationId": "listWorkbooks",
+      "inputType": "ListWorkbooksInput",
+      "description": "Search one drive for Excel workbooks and return a page of workbook metadata.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "tooLarge",
+          "field": "tooLarge",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListWorkbooksInput selects one drive search page.",
+        "properties": {
+          "driveId": {
+            "description": "DriveID is the Graph drive ID, obtained from the workbook picker.",
+            "type": "string"
+          },
+          "pageToken": {
+            "description": "PageToken continues from a preceding ListWorkbooksOutput, or is blank for the first page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "driveId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateWorksheetStep",
+      "kind": "mutation",
+      "operationId": "createWorksheet",
+      "inputType": "CreateWorksheetInput",
+      "description": "Add a named worksheet to one workbook, checking its name before resending an unconfirmed creation.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "nameConflict",
+          "field": "nameConflict",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateWorksheetInput names a new worksheet in one workbook.",
+        "properties": {
+          "driveId": {
+            "description": "DriveID is the Graph drive that holds the workbook.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is a unique Excel worksheet name of 1 to 31 characters.",
+            "type": "string"
+          },
+          "workbookId": {
+            "description": "WorkbookID is the workbook's drive item ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "driveId",
+          "name",
+          "workbookId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetTableRowsStep",
       "kind": "query",

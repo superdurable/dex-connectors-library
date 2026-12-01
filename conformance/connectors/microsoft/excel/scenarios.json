@@ -6138,6 +6138,1477 @@
       },
       "name": "updateValues-unknown-server-error-retries",
       "operation": "updateValues"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000101",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "columns": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "table": "bad/table",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "listTableColumns-defect",
+      "operation": "listTableColumns"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000101",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "columns": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "listTableColumns-notFound",
+      "operation": "listTableColumns"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000101",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 413
+        }
+      ],
+      "expected": {
+        "branch": "tooLarge",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "columns": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "listTableColumns-tooLarge",
+      "operation": "listTableColumns"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000101",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"accessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "columns": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "listTableColumns-providerRejected",
+      "operation": "listTableColumns"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000101",
+      "exchanges": [
+        {
+          "body": "{\"value\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "columns": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "listTableColumns-invalidResponse",
+      "operation": "listTableColumns"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000105",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "row": {
+            "index": 0,
+            "values": {}
+          }
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "column": "Category",
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "value": null,
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "findTableRow-defect",
+      "operation": "findTableRow"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000105",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "row": {
+            "index": 0,
+            "values": {}
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "column": "Category",
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "value": "travel",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "findTableRow-notFound",
+      "operation": "findTableRow"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000105",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 413
+        }
+      ],
+      "expected": {
+        "branch": "tooLarge",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "row": {
+            "index": 0,
+            "values": {}
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "column": "Category",
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "value": "travel",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "findTableRow-tooLarge",
+      "operation": "findTableRow"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000105",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"accessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "row": {
+            "index": 0,
+            "values": {}
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "column": "Category",
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "value": "travel",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "findTableRow-providerRejected",
+      "operation": "findTableRow"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000105",
+      "exchanges": [
+        {
+          "body": "{\"value\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "row": {
+            "index": 0,
+            "values": {}
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "column": "Category",
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "value": "travel",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "findTableRow-invalidResponse",
+      "operation": "findTableRow"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000109",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "workbookId": "bad/id"
+      },
+      "name": "listWorksheets-defect",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000109",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets",
+          "query": {
+            "$select": [
+              "id,name,position,visibility"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "listWorksheets-notFound",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000109",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets",
+          "query": {
+            "$select": [
+              "id,name,position,visibility"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 413
+        }
+      ],
+      "expected": {
+        "branch": "tooLarge",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "listWorksheets-tooLarge",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000109",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"accessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets",
+          "query": {
+            "$select": [
+              "id,name,position,visibility"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "listWorksheets-providerRejected",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000109",
+      "exchanges": [
+        {
+          "body": "{\"value\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets",
+          "query": {
+            "$select": [
+              "id,name,position,visibility"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "listWorksheets-invalidResponse",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000113",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "workbooks": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "bad/id",
+        "pageToken": "next-1"
+      },
+      "name": "listWorkbooks-defect",
+      "operation": "listWorkbooks"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000113",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/root/search(q='.xlsx')",
+          "query": {
+            "$select": [
+              "id,name,file,parentReference"
+            ],
+            "$skiptoken": [
+              "next-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "workbooks": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "pageToken": "next-1"
+      },
+      "name": "listWorkbooks-notFound",
+      "operation": "listWorkbooks"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000113",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/root/search(q='.xlsx')",
+          "query": {
+            "$select": [
+              "id,name,file,parentReference"
+            ],
+            "$skiptoken": [
+              "next-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 413
+        }
+      ],
+      "expected": {
+        "branch": "tooLarge",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "workbooks": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "pageToken": "next-1"
+      },
+      "name": "listWorkbooks-tooLarge",
+      "operation": "listWorkbooks"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000113",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"accessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/root/search(q='.xlsx')",
+          "query": {
+            "$select": [
+              "id,name,file,parentReference"
+            ],
+            "$skiptoken": [
+              "next-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "workbooks": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "pageToken": "next-1"
+      },
+      "name": "listWorkbooks-providerRejected",
+      "operation": "listWorkbooks"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000113",
+      "exchanges": [
+        {
+          "body": "{\"value\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/root/search(q='.xlsx')",
+          "query": {
+            "$select": [
+              "id,name,file,parentReference"
+            ],
+            "$skiptoken": [
+              "next-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "workbooks": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "pageToken": "next-1"
+      },
+      "name": "listWorkbooks-invalidResponse",
+      "operation": "listWorkbooks"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000105",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"0\",\"index\":0,\"name\":\"Category\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"rowCount\":2,\"columnCount\":1,\"values\":[[true],[1]]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/dataBodyRange",
+          "query": {
+            "$select": [
+              "address,rowCount,columnCount,values"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "row": {
+            "index": 1,
+            "values": {
+              "Category": 1
+            }
+          }
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "column": "Category",
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "value": 1,
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "findTableRow-typedMatch",
+      "operation": "findTableRow"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000105",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"0\",\"index\":0,\"name\":\"Category\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"rowCount\":1,\"columnCount\":1,\"values\":[[true]]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/dataBodyRange",
+          "query": {
+            "$select": [
+              "address,rowCount,columnCount,values"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "row": {
+            "index": 0,
+            "values": {}
+          }
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "column": "Category",
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "value": 1,
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "findTableRow-noMatchingRow",
+      "operation": "findTableRow"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000105",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"0\",\"index\":0,\"name\":\"Category\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/columns",
+          "query": {
+            "$select": [
+              "id,index,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"rowCount\":1,\"columnCount\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/tables/ApprovalPolicy/dataBodyRange",
+          "query": {
+            "$select": [
+              "address,rowCount,columnCount,values"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "tooLarge",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "row": {
+            "index": 0,
+            "values": {}
+          }
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "column": "Category",
+        "driveId": "b!driveKey-123_abc",
+        "table": "ApprovalPolicy",
+        "value": "travel",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "findTableRow-valuesOmitted",
+      "operation": "findTableRow"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000113",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K\",\"name\":\"Approval.xlsx\",\"file\":{},\"parentReference\":{\"driveId\":\"b!driveKey-123_abc\"}}],\"@odata.nextLink\":\"https://graph.microsoft.com/v1.0/drives/b%21driveKey-123_abc/root/search(q='.xlsx')?%24skiptoken=next%2B%2F%3D\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/root/search(q='.xlsx')",
+          "query": {
+            "$select": [
+              "id,name,file,parentReference"
+            ],
+            "$skiptoken": [
+              "next-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPageToken": "next+/=",
+          "workbooks": [
+            {
+              "driveId": "b!driveKey-123_abc",
+              "id": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K",
+              "name": "Approval.xlsx"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "pageToken": "next-1"
+      },
+      "name": "listWorkbooks-encodedDriveContinuation",
+      "operation": "listWorkbooks"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000113",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K\",\"name\":\"Approval.xlsx\",\"file\":{},\"parentReference\":{\"driveId\":\"b!driveKey-123_abc\"}}],\"@odata.nextLink\":\"https://fixture.invalid/v1.0/drives/b%21driveKey-123_abc/root/search(q='.xlsx')?%24skiptoken=next%2B%2F%3D\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/root/search(q='.xlsx')",
+          "query": {
+            "$select": [
+              "id,name,file,parentReference"
+            ],
+            "$skiptoken": [
+              "next-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "workbooks": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "pageToken": "next-1"
+      },
+      "name": "listWorkbooks-foreignContinuation",
+      "operation": "listWorkbooks"
+    },
+    {
+      "callId": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "worksheet": {
+            "id": "",
+            "name": "",
+            "position": 0,
+            "visibility": ""
+          }
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "name": "bad/name",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "createWorksheet-defect",
+      "operation": "createWorksheet"
+    },
+    {
+      "callId": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"{FC034FA8-F8CC-4D24-9C0A-02A81B7792A2}\",\"name\":\"Audit\",\"position\":2,\"visibility\":\"Visible\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets/Audit",
+          "query": {
+            "$select": [
+              "id,name,position,visibility"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "nameConflict",
+        "failureKind": "CONFLICT",
+        "output": {
+          "worksheet": {
+            "id": "",
+            "name": "",
+            "position": 0,
+            "visibility": ""
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "name": "Audit",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "createWorksheet-nameConflict",
+      "operation": "createWorksheet"
+    },
+    {
+      "callId": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"Audit\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets/Audit",
+          "query": {
+            "$select": [
+              "id,name,position,visibility"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "worksheet": {
+            "id": "",
+            "name": "",
+            "position": 0,
+            "visibility": ""
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "name": "Audit",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "createWorksheet-invalidResponse",
+      "operation": "createWorksheet"
+    },
+    {
+      "callId": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets/Audit",
+          "query": {
+            "$select": [
+              "id,name,position,visibility"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"error\":{\"code\":\"accessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets/add",
+          "requestBody": {
+            "name": "Audit"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+          "state": "canResend"
+        },
+        "output": {
+          "worksheet": {
+            "id": "",
+            "name": "",
+            "position": 0,
+            "visibility": ""
+          }
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "name": "Audit",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "name": "createWorksheet-providerRejected",
+      "operation": "createWorksheet"
+    },
+    {
+      "attempts": 2,
+      "callId": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets/Audit",
+          "query": {
+            "$select": [
+              "id,name,position,visibility"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets/add",
+          "requestBody": {
+            "name": "Audit"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets/Audit",
+          "query": {
+            "$select": [
+              "id,name,position,visibility"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"{FC034FA8-F8CC-4D24-9C0A-02A81B7792A2}\",\"name\":\"Audit\",\"position\":2,\"visibility\":\"Visible\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1.0/drives/b!driveKey-123_abc/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/workbook/worksheets/add",
+          "requestBody": {
+            "name": "Audit"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer excel-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "worksheet": {
+            "id": "{FC034FA8-F8CC-4D24-9C0A-02A81B7792A2}",
+            "name": "Audit",
+            "position": 2,
+            "visibility": "Visible"
+          }
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+      "input": {
+        "driveId": "b!driveKey-123_abc",
+        "name": "Audit",
+        "workbookId": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "30a54b4d-5ccc-5ea9-bfeb-c480ce87ed8f",
+            "state": "canResend"
+          },
+          "retryAfterMs": 1000
+        }
+      ],
+      "name": "createWorksheet-throttledThenCreated",
+      "operation": "createWorksheet"
     }
   ],
   "schemaVersion": 1

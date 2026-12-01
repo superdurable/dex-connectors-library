@@ -12,6 +12,13 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.microsoft_excel import new_project_connection
 
+from .discovery import (
+    CreateWorksheetFlow,
+    FindTableRowFlow,
+    ListTableColumnsFlow,
+    ListWorkbooksFlow,
+    ListWorksheetsFlow,
+)
 from .flow import ApprovalDecisionFlow
 from .models import CONNECTION_NAME
 
@@ -23,7 +30,17 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ApprovalDecisionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ApprovalDecisionFlow(connection),
+                ListTableColumnsFlow(connection),
+                FindTableRowFlow(connection),
+                ListWorksheetsFlow(connection),
+                ListWorkbooksFlow(connection),
+                CreateWorksheetFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-excel-blobs")
         )

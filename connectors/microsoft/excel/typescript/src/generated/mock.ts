@@ -4,21 +4,89 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetTableRowsInput, TableRow, GetTableRowsOutput, GetValuesInput, GetValuesOutput, UpdateValuesInput, UpdateValuesOutput, AppendTableRowsInput, AppendTableRowsOutput } from './models.js';
-import { GetTableRowsInputSchema, TableRowSchema, GetTableRowsOutputSchema, GetValuesInputSchema, GetValuesOutputSchema, UpdateValuesInputSchema, UpdateValuesOutputSchema, AppendTableRowsInputSchema, AppendTableRowsOutputSchema } from './models.js';
-import { ProviderID, ConnectorID, GetTableRowsDefinition, GetValuesDefinition, UpdateValuesDefinition, AppendTableRowsDefinition } from './definitions.js';
+import type { ListTableColumnsInput, TableColumn, ListTableColumnsOutput, FindTableRowInput, TableRow, FindTableRowOutput, ListWorksheetsInput, Worksheet, ListWorksheetsOutput, ListWorkbooksInput, WorkbookItem, ListWorkbooksOutput, CreateWorksheetInput, CreateWorksheetOutput, GetTableRowsInput, GetTableRowsOutput, GetValuesInput, GetValuesOutput, UpdateValuesInput, UpdateValuesOutput, AppendTableRowsInput, AppendTableRowsOutput } from './models.js';
+import { ListTableColumnsInputSchema, TableColumnSchema, ListTableColumnsOutputSchema, FindTableRowInputSchema, TableRowSchema, FindTableRowOutputSchema, ListWorksheetsInputSchema, WorksheetSchema, ListWorksheetsOutputSchema, ListWorkbooksInputSchema, WorkbookItemSchema, ListWorkbooksOutputSchema, CreateWorksheetInputSchema, CreateWorksheetOutputSchema, GetTableRowsInputSchema, GetTableRowsOutputSchema, GetValuesInputSchema, GetValuesOutputSchema, UpdateValuesInputSchema, UpdateValuesOutputSchema, AppendTableRowsInputSchema, AppendTableRowsOutputSchema } from './models.js';
+import { ProviderID, ConnectorID, ListTableColumnsDefinition, FindTableRowDefinition, ListWorksheetsDefinition, ListWorkbooksDefinition, CreateWorksheetDefinition, GetTableRowsDefinition, GetValuesDefinition, UpdateValuesDefinition, AppendTableRowsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetTableRowsInput in scripted cases. */
-export const emptyGetTableRowsInput: GetTableRowsInput = GetTableRowsInputSchema.parse({
+/** Go zero value for ListTableColumnsInput in scripted cases. */
+export const emptyListTableColumnsInput: ListTableColumnsInput = ListTableColumnsInputSchema.parse({
   "driveId": '',
   "workbookId": '',
   "table": '',
+});
+/** Go zero value for TableColumn in scripted cases. */
+export const emptyTableColumn: TableColumn = TableColumnSchema.parse({
+  "id": '',
+  "index": 0,
+  "name": '',
+});
+/** Go zero value for ListTableColumnsOutput in scripted cases. */
+export const emptyListTableColumnsOutput: ListTableColumnsOutput = ListTableColumnsOutputSchema.parse({
+  "columns": [],
+});
+/** Go zero value for FindTableRowInput in scripted cases. */
+export const emptyFindTableRowInput: FindTableRowInput = FindTableRowInputSchema.parse({
+  "driveId": '',
+  "workbookId": '',
+  "table": '',
+  "column": '',
+  "value": null,
 });
 /** Go zero value for TableRow in scripted cases. */
 export const emptyTableRow: TableRow = TableRowSchema.parse({
   "index": 0,
   "values": {},
+});
+/** Go zero value for FindTableRowOutput in scripted cases. */
+export const emptyFindTableRowOutput: FindTableRowOutput = FindTableRowOutputSchema.parse({
+  "row": emptyTableRow,
+});
+/** Go zero value for ListWorksheetsInput in scripted cases. */
+export const emptyListWorksheetsInput: ListWorksheetsInput = ListWorksheetsInputSchema.parse({
+  "driveId": '',
+  "workbookId": '',
+});
+/** Go zero value for Worksheet in scripted cases. */
+export const emptyWorksheet: Worksheet = WorksheetSchema.parse({
+  "id": '',
+  "name": '',
+  "position": 0,
+  "visibility": '',
+});
+/** Go zero value for ListWorksheetsOutput in scripted cases. */
+export const emptyListWorksheetsOutput: ListWorksheetsOutput = ListWorksheetsOutputSchema.parse({
+  "worksheets": [],
+});
+/** Go zero value for ListWorkbooksInput in scripted cases. */
+export const emptyListWorkbooksInput: ListWorkbooksInput = ListWorkbooksInputSchema.parse({
+  "driveId": '',
+});
+/** Go zero value for WorkbookItem in scripted cases. */
+export const emptyWorkbookItem: WorkbookItem = WorkbookItemSchema.parse({
+  "id": '',
+  "name": '',
+  "driveId": '',
+});
+/** Go zero value for ListWorkbooksOutput in scripted cases. */
+export const emptyListWorkbooksOutput: ListWorkbooksOutput = ListWorkbooksOutputSchema.parse({
+  "workbooks": [],
+});
+/** Go zero value for CreateWorksheetInput in scripted cases. */
+export const emptyCreateWorksheetInput: CreateWorksheetInput = CreateWorksheetInputSchema.parse({
+  "driveId": '',
+  "workbookId": '',
+  "name": '',
+});
+/** Go zero value for CreateWorksheetOutput in scripted cases. */
+export const emptyCreateWorksheetOutput: CreateWorksheetOutput = CreateWorksheetOutputSchema.parse({
+  "worksheet": emptyWorksheet,
+});
+/** Go zero value for GetTableRowsInput in scripted cases. */
+export const emptyGetTableRowsInput: GetTableRowsInput = GetTableRowsInputSchema.parse({
+  "driveId": '',
+  "workbookId": '',
+  "table": '',
 });
 /** Go zero value for GetTableRowsOutput in scripted cases. */
 export const emptyGetTableRowsOutput: GetTableRowsOutput = GetTableRowsOutputSchema.parse({
@@ -67,6 +135,116 @@ export const emptyAppendTableRowsOutput: AppendTableRowsOutput = AppendTableRows
   "appendedKeys": [],
   "alreadyPresentKeys": [],
 });
+
+/** Script the listed branch. */
+export function listTableColumnsListed(value: ListTableColumnsOutput, failure?: Failure): Case<ListTableColumnsOutput> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listTableColumnsNotFound(value: ListTableColumnsOutput, failure?: Failure): Case<ListTableColumnsOutput> { return branchCase("notFound", value, failure); }
+/** Script the tooLarge branch. */
+export function listTableColumnsTooLarge(value: ListTableColumnsOutput, failure?: Failure): Case<ListTableColumnsOutput> { return branchCase("tooLarge", value, failure); }
+/** Script the providerRejected branch. */
+export function listTableColumnsProviderRejected(value: ListTableColumnsOutput, failure?: Failure): Case<ListTableColumnsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTableColumnsInvalidResponse(value: ListTableColumnsOutput, failure?: Failure): Case<ListTableColumnsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTableColumnsDefect(value: ListTableColumnsOutput, failure?: Failure): Case<ListTableColumnsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTableColumns. */
+export function listTableColumnsRetry(failure: Failure, retryAfterMs = 0): Case<ListTableColumnsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario policyColumns for listTableColumns. */
+export function listTableColumnsPolicyColumns(): Case<ListTableColumnsOutput> {
+  const value = ListTableColumnsOutputSchema.parse({"columns":[{"id":"0","index":0,"name":"Category"},{"id":"1","index":1,"name":"MaxAutoApproveUsd"},{"id":"2","index":2,"name":"Approver"}]});
+  return branchCase("listed", value);
+}
+/** Default listTableColumns scenario. */
+export function listTableColumnsDefault(): Case<ListTableColumnsOutput> { return listTableColumnsPolicyColumns(); }
+
+/** Script the found branch. */
+export function findTableRowFound(value: FindTableRowOutput, failure?: Failure): Case<FindTableRowOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function findTableRowNotFound(value: FindTableRowOutput, failure?: Failure): Case<FindTableRowOutput> { return branchCase("notFound", value, failure); }
+/** Script the tooLarge branch. */
+export function findTableRowTooLarge(value: FindTableRowOutput, failure?: Failure): Case<FindTableRowOutput> { return branchCase("tooLarge", value, failure); }
+/** Script the providerRejected branch. */
+export function findTableRowProviderRejected(value: FindTableRowOutput, failure?: Failure): Case<FindTableRowOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function findTableRowInvalidResponse(value: FindTableRowOutput, failure?: Failure): Case<FindTableRowOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function findTableRowDefect(value: FindTableRowOutput, failure?: Failure): Case<FindTableRowOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of findTableRow. */
+export function findTableRowRetry(failure: Failure, retryAfterMs = 0): Case<FindTableRowOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario travelPolicy for findTableRow. */
+export function findTableRowTravelPolicy(): Case<FindTableRowOutput> {
+  const value = FindTableRowOutputSchema.parse({"row":{"index":0,"values":{"Approver":"lead@contoso.com","Category":"travel","MaxAutoApproveUsd":500}}});
+  return branchCase("found", value);
+}
+/** Default findTableRow scenario. */
+export function findTableRowDefault(): Case<FindTableRowOutput> { return findTableRowTravelPolicy(); }
+
+/** Script the listed branch. */
+export function listWorksheetsListed(value: ListWorksheetsOutput, failure?: Failure): Case<ListWorksheetsOutput> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listWorksheetsNotFound(value: ListWorksheetsOutput, failure?: Failure): Case<ListWorksheetsOutput> { return branchCase("notFound", value, failure); }
+/** Script the tooLarge branch. */
+export function listWorksheetsTooLarge(value: ListWorksheetsOutput, failure?: Failure): Case<ListWorksheetsOutput> { return branchCase("tooLarge", value, failure); }
+/** Script the providerRejected branch. */
+export function listWorksheetsProviderRejected(value: ListWorksheetsOutput, failure?: Failure): Case<ListWorksheetsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listWorksheetsInvalidResponse(value: ListWorksheetsOutput, failure?: Failure): Case<ListWorksheetsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listWorksheetsDefect(value: ListWorksheetsOutput, failure?: Failure): Case<ListWorksheetsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listWorksheets. */
+export function listWorksheetsRetry(failure: Failure, retryAfterMs = 0): Case<ListWorksheetsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario approvalWorksheets for listWorksheets. */
+export function listWorksheetsApprovalWorksheets(): Case<ListWorksheetsOutput> {
+  const value = ListWorksheetsOutputSchema.parse({"worksheets":[{"id":"{FC034FA8-F8CC-4D24-9C0A-02A81B7792A0}","name":"Policy","position":0,"visibility":"Visible"},{"id":"{FC034FA8-F8CC-4D24-9C0A-02A81B7792A1}","name":"Summary","position":1,"visibility":"Visible"}]});
+  return branchCase("listed", value);
+}
+/** Default listWorksheets scenario. */
+export function listWorksheetsDefault(): Case<ListWorksheetsOutput> { return listWorksheetsApprovalWorksheets(); }
+
+/** Script the listed branch. */
+export function listWorkbooksListed(value: ListWorkbooksOutput, failure?: Failure): Case<ListWorkbooksOutput> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listWorkbooksNotFound(value: ListWorkbooksOutput, failure?: Failure): Case<ListWorkbooksOutput> { return branchCase("notFound", value, failure); }
+/** Script the tooLarge branch. */
+export function listWorkbooksTooLarge(value: ListWorkbooksOutput, failure?: Failure): Case<ListWorkbooksOutput> { return branchCase("tooLarge", value, failure); }
+/** Script the providerRejected branch. */
+export function listWorkbooksProviderRejected(value: ListWorkbooksOutput, failure?: Failure): Case<ListWorkbooksOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listWorkbooksInvalidResponse(value: ListWorkbooksOutput, failure?: Failure): Case<ListWorkbooksOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listWorkbooksDefect(value: ListWorkbooksOutput, failure?: Failure): Case<ListWorkbooksOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listWorkbooks. */
+export function listWorkbooksRetry(failure: Failure, retryAfterMs = 0): Case<ListWorkbooksOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario approvalWorkbooks for listWorkbooks. */
+export function listWorkbooksApprovalWorkbooks(): Case<ListWorkbooksOutput> {
+  const value = ListWorkbooksOutputSchema.parse({"workbooks":[{"driveId":"b!driveKey-123_abc","id":"01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K","name":"Approval.xlsx"}]});
+  return branchCase("listed", value);
+}
+/** Default listWorkbooks scenario. */
+export function listWorkbooksDefault(): Case<ListWorkbooksOutput> { return listWorkbooksApprovalWorkbooks(); }
+
+/** Script the created branch. */
+export function createWorksheetCreated(value: CreateWorksheetOutput, failure?: Failure): Case<CreateWorksheetOutput> { return branchCase("created", value, failure); }
+/** Script the nameConflict branch. */
+export function createWorksheetNameConflict(value: CreateWorksheetOutput, failure?: Failure): Case<CreateWorksheetOutput> { return branchCase("nameConflict", value, failure); }
+/** Script the providerRejected branch. */
+export function createWorksheetProviderRejected(value: CreateWorksheetOutput, failure?: Failure): Case<CreateWorksheetOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createWorksheetInvalidResponse(value: CreateWorksheetOutput, failure?: Failure): Case<CreateWorksheetOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createWorksheetDefect(value: CreateWorksheetOutput, failure?: Failure): Case<CreateWorksheetOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createWorksheet. */
+export function createWorksheetRetry(failure: Failure, retryAfterMs = 0): Case<CreateWorksheetOutput> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createWorksheet attempt. */
+export function createWorksheetUncertain(value: CreateWorksheetOutput, failure: Failure): Case<CreateWorksheetOutput> { return uncertainCase(value, failure); }
+/** Manifest scenario auditWorksheet for createWorksheet. */
+export function createWorksheetAuditWorksheet(): Case<CreateWorksheetOutput> {
+  const value = CreateWorksheetOutputSchema.parse({"worksheet":{"id":"{FC034FA8-F8CC-4D24-9C0A-02A81B7792A2}","name":"Audit","position":2,"visibility":"Visible"}});
+  return branchCase("created", value);
+}
+/** Default createWorksheet scenario. */
+export function createWorksheetDefault(): Case<CreateWorksheetOutput> { return createWorksheetAuditWorksheet(); }
 
 /** Script the read branch. */
 export function getTableRowsRead(value: GetTableRowsOutput, failure?: Failure): Case<GetTableRowsOutput> { return branchCase("read", value, failure); }
@@ -211,6 +389,11 @@ export function appendTableRowsDecisionAppendForbidden(): Case<AppendTableRowsOu
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listTableColumns: MockQuery<ListTableColumnsInput, ListTableColumnsOutput>;
+  readonly #findTableRow: MockQuery<FindTableRowInput, FindTableRowOutput>;
+  readonly #listWorksheets: MockQuery<ListWorksheetsInput, ListWorksheetsOutput>;
+  readonly #listWorkbooks: MockQuery<ListWorkbooksInput, ListWorkbooksOutput>;
+  readonly #createWorksheet: MockMutation<CreateWorksheetInput, CreateWorksheetOutput>;
   readonly #getTableRows: MockQuery<GetTableRowsInput, GetTableRowsOutput>;
   readonly #getValues: MockQuery<GetValuesInput, GetValuesOutput>;
   readonly #updateValues: MockMutation<UpdateValuesInput, UpdateValuesOutput>;
@@ -218,6 +401,11 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listTableColumns = newQuery<ListTableColumnsInput, ListTableColumnsOutput>(ListTableColumnsDefinition).default(listTableColumnsDefault());
+    this.#findTableRow = newQuery<FindTableRowInput, FindTableRowOutput>(FindTableRowDefinition).default(findTableRowDefault());
+    this.#listWorksheets = newQuery<ListWorksheetsInput, ListWorksheetsOutput>(ListWorksheetsDefinition).default(listWorksheetsDefault());
+    this.#listWorkbooks = newQuery<ListWorkbooksInput, ListWorkbooksOutput>(ListWorkbooksDefinition).default(listWorkbooksDefault());
+    this.#createWorksheet = newMutation<CreateWorksheetInput, CreateWorksheetOutput>(CreateWorksheetDefinition).default(createWorksheetDefault());
     this.#getTableRows = newQuery<GetTableRowsInput, GetTableRowsOutput>(GetTableRowsDefinition).default(getTableRowsDefault());
     this.#getValues = newQuery<GetValuesInput, GetValuesOutput>(GetValuesDefinition).default(getValuesDefault());
     this.#updateValues = newMutation<UpdateValuesInput, UpdateValuesOutput>(UpdateValuesDefinition).default(updateValuesDefault());
@@ -226,11 +414,21 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  listTableColumns(): MockQuery<ListTableColumnsInput, ListTableColumnsOutput> { return this.#listTableColumns; }
+  findTableRow(): MockQuery<FindTableRowInput, FindTableRowOutput> { return this.#findTableRow; }
+  listWorksheets(): MockQuery<ListWorksheetsInput, ListWorksheetsOutput> { return this.#listWorksheets; }
+  listWorkbooks(): MockQuery<ListWorkbooksInput, ListWorkbooksOutput> { return this.#listWorkbooks; }
+  createWorksheet(): MockMutation<CreateWorksheetInput, CreateWorksheetOutput> { return this.#createWorksheet; }
   getTableRows(): MockQuery<GetTableRowsInput, GetTableRowsOutput> { return this.#getTableRows; }
   getValues(): MockQuery<GetValuesInput, GetValuesOutput> { return this.#getValues; }
   updateValues(): MockMutation<UpdateValuesInput, UpdateValuesOutput> { return this.#updateValues; }
   appendTableRows(): MockMutation<AppendTableRowsInput, AppendTableRowsOutput> { return this.#appendTableRows; }
   assertNoFailures(): void {
+    this.#listTableColumns.assertNoFailures();
+    this.#findTableRow.assertNoFailures();
+    this.#listWorksheets.assertNoFailures();
+    this.#listWorkbooks.assertNoFailures();
+    this.#createWorksheet.assertNoFailures();
     this.#getTableRows.assertNoFailures();
     this.#getValues.assertNoFailures();
     this.#updateValues.assertNoFailures();

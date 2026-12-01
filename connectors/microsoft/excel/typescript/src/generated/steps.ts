@@ -5,7 +5,177 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetTableRowsInput, GetTableRowsOutput, GetValuesInput, GetValuesOutput, UpdateValuesInput, UpdateValuesOutput, AppendTableRowsInput, AppendTableRowsOutput } from './models.js';
+import type { ListTableColumnsInput, ListTableColumnsOutput, FindTableRowInput, FindTableRowOutput, ListWorksheetsInput, ListWorksheetsOutput, ListWorkbooksInput, ListWorkbooksOutput, CreateWorksheetInput, CreateWorksheetOutput, GetTableRowsInput, GetTableRowsOutput, GetValuesInput, GetValuesOutput, UpdateValuesInput, UpdateValuesOutput, AppendTableRowsInput, AppendTableRowsOutput } from './models.js';
+
+/** Configuration for the listTableColumns connector Step. */
+export interface ListTableColumnsStepConfig<StepInput, OperationInput = ListTableColumnsInput, OperationOutput = ListTableColumnsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTableColumns(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The table columns were listed. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The workbook or table was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** The response exceeds the configured limit. */
+  tooLarge?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the column read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned invalid table columns. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTableColumns Step from a named connection. */
+export function newListTableColumnsStep<StepInput, OperationInput = ListTableColumnsInput, OperationOutput = ListTableColumnsOutput>(configuration: ListTableColumnsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, tooLarge, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTableColumns(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(tooLarge ? [goToBranch("tooLarge", tooLarge)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the findTableRow connector Step. */
+export interface FindTableRowStepConfig<StepInput, OperationInput = FindTableRowInput, OperationOutput = FindTableRowOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ findTableRow(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** A matching row was found. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The workbook, table, or row was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** The table exceeds the configured limit. */
+  tooLarge?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the table read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned an invalid table response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the findTableRow Step from a named connection. */
+export function newFindTableRowStep<StepInput, OperationInput = FindTableRowInput, OperationOutput = FindTableRowOutput>(configuration: FindTableRowStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, tooLarge, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.findTableRow(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(tooLarge ? [goToBranch("tooLarge", tooLarge)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listWorksheets connector Step. */
+export interface ListWorksheetsStepConfig<StepInput, OperationInput = ListWorksheetsInput, OperationOutput = ListWorksheetsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listWorksheets(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The workbook worksheets were listed. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The workbook was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** The response exceeds the configured limit. */
+  tooLarge?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the worksheet read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned an invalid worksheet list. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listWorksheets Step from a named connection. */
+export function newListWorksheetsStep<StepInput, OperationInput = ListWorksheetsInput, OperationOutput = ListWorksheetsOutput>(configuration: ListWorksheetsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, tooLarge, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listWorksheets(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(tooLarge ? [goToBranch("tooLarge", tooLarge)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listWorkbooks connector Step. */
+export interface ListWorkbooksStepConfig<StepInput, OperationInput = ListWorkbooksInput, OperationOutput = ListWorkbooksOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listWorkbooks(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** One page of workbooks was listed. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The drive was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** The response exceeds the configured limit. */
+  tooLarge?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the drive search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned an invalid workbook page. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listWorkbooks Step from a named connection. */
+export function newListWorkbooksStep<StepInput, OperationInput = ListWorkbooksInput, OperationOutput = ListWorkbooksOutput>(configuration: ListWorkbooksStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, tooLarge, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listWorkbooks(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(tooLarge ? [goToBranch("tooLarge", tooLarge)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createWorksheet connector Step. */
+export interface CreateWorksheetStepConfig<StepInput, OperationInput = CreateWorksheetInput, OperationOutput = CreateWorksheetOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createWorksheet(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Excel confirmed the newly created worksheet. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** A worksheet already held that name before the first send. */
+  nameConflict?: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph rejected the worksheet creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph returned an invalid worksheet. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached and the worksheet creation cannot be uniquely confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createWorksheet Step from a named connection. */
+export function newCreateWorksheetStep<StepInput, OperationInput = CreateWorksheetInput, OperationOutput = CreateWorksheetOutput>(configuration: CreateWorksheetStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, nameConflict, providerRejected, invalidResponse, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createWorksheet(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(nameConflict ? [goToBranch("nameConflict", nameConflict)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getTableRows connector Step. */
 export interface GetTableRowsStepConfig<StepInput, OperationInput = GetTableRowsInput, OperationOutput = GetTableRowsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

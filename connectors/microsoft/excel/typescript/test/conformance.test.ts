@@ -5,11 +5,10 @@ import { it } from 'vitest';
 import { RetryError, runMutation, SecretString, StaticCredentialProvider, type Call, type CredentialRefreshDriver, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { ExcelClient } from '../src/client.js';
-import { AppendTableRowsInputSchema, GetTableRowsInputSchema, GetValuesInputSchema, UpdateValuesInputSchema, type Credentials } from '../src/models.js';
+import { AppendTableRowsInputSchema, CreateWorksheetInputSchema, FindTableRowInputSchema, ListTableColumnsInputSchema, ListWorkbooksInputSchema, ListWorksheetsInputSchema, GetTableRowsInputSchema, GetValuesInputSchema, UpdateValuesInputSchema, type Credentials } from '../src/models.js';
 import { answerRecordedRequest, ExchangeRecorder, HeartbeatContext, invokeProductionMutation, loadScenarios, replay, scenarioCall, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/microsoft/excel/scenarios.json', import.meta.url))
-  .filter(scenario => ['getTableRows', 'getValues', 'updateValues', 'appendTableRows'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/microsoft/excel/scenarios.json', import.meta.url));
 const connection = { provider: 'microsoft', name: 'approvals' };
 const credentials: Credentials = { authMethodId: 'microsoft-oauth', accessToken: new SecretString('excel-token-SENTINEL'),
   oauthClientId: '', oauthClientSecret: new SecretString(''), refreshToken: new SecretString('') };
@@ -34,5 +33,10 @@ async function invokeAttempt(scenario: Scenario, recorder: ExchangeRecorder, con
   if (scenario.operation === 'getTableRows') return client.getTableRows().invoke(call, GetTableRowsInputSchema.parse(scenario.input));
   if (scenario.operation === 'updateValues') return productionMutation(client.updateValues(), call, UpdateValuesInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'appendTableRows') return productionMutation(client.appendTableRows(), call, AppendTableRowsInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'listTableColumns') return client.listTableColumns().invoke(call, ListTableColumnsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'findTableRow') return client.findTableRow().invoke(call, FindTableRowInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listWorksheets') return client.listWorksheets().invoke(call, ListWorksheetsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listWorkbooks') return client.listWorkbooks().invoke(call, ListWorkbooksInputSchema.parse(scenario.input));
+  if (scenario.operation === 'createWorksheet') return productionMutation(client.createWorksheet(), call, CreateWorksheetInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new TypeError(`unknown Excel operation ${scenario.operation}`);
 }

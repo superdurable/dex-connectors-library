@@ -15,3 +15,7 @@ for source in read-table-flow.ts read-values-flow.ts write-values-flow.ts append
   dexcli visualize "$source" --language typescript --schema-version 2.0 --lint app --json --out - --open=false
 done
 ```
+
+The Worker also registers [five workbook discovery and creation Flows](discovery.ts). List workbooks by drive ID, passing the returned page token to continue. List worksheets or table columns by their workbook and resource IDs. Find a table row by an exact column name and a typed cell value. Create a worksheet by workbook and a unique worksheet name. The integration test exercises all five using a local Graph stand-in.
+
+From the package directory, generate the worksheet creation graph with `dexcli visualize examples/approval-decision/discovery.ts --flow ExcelCreateWorksheetTypeScript --schema-version 2.0 --lint app --json --out - --open=false`. Run `npm run build` and `ln -sfn ../.. node_modules/@superdurable/connector-microsoft-excel` first.

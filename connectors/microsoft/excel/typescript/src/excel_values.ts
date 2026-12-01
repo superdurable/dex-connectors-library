@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { AppendTableRowsInput, GetTableRowsInput, GetValuesInput, UpdateValuesInput } from './generated/models.js';
+import type { GetTableRowsInput, GetValuesInput, UpdateValuesInput } from './generated/models.js';
 import { graphJSON } from './graph.js';
 
 /** Parsed A1 range after Excel bounds checks. */
@@ -11,8 +11,10 @@ export interface TableColumn { id: string; index: number; name: string; }
 /** Graph range data after shape validation. */
 export interface RangeData { address: string; rowCount: number; columnCount: number; values: Array<Array<string | number | boolean | null>>; text: string[][]; }
 
-const graphID = /^[A-Za-z0-9!_.~-]{1,512}$/;
-const worksheetID = /^\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}$/i;
+/** Accepted Drive and item ID syntax. */
+export const graphID = /^[A-Za-z0-9!_.~-]{1,512}$/;
+/** Accepted Graph worksheet ID syntax. */
+export const worksheetID = /^\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}$/i;
 const a1Cell = /^([A-Z]{1,3})([1-9][0-9]{0,6})$/;
 
 /** Validate Graph Drive and item identifiers. */
@@ -35,7 +37,7 @@ export function validateTableText(value: string, field: 'table' | 'column'): voi
     throw new TypeError(field === 'table' ? 'table must be a table ID or name of 1 to 255 characters without slashes or control characters' : 'a column name must be 1 to 255 characters without slashes or control characters');
 }
 /** Validate one workbook table location. */
-export function validateTableLocation(input: GetTableRowsInput | AppendTableRowsInput): void {
+export function validateTableLocation(input: Pick<GetTableRowsInput, 'driveId' | 'workbookId' | 'table'>): void {
   validateWorkbook(input.driveId, input.workbookId); validateTableText(input.table, 'table');
 }
 function trimGoSpace(value: string): string {

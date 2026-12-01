@@ -32,7 +32,7 @@ _POLICY_ROW_COUNT = dex.Attribute("excel-policy-row-count", int)
 class PrepareDecision(dex.Step[ApprovalInput]):
     """Store the non-secret request before the first Graph call."""
 
-    async def execute(self, context: dex.AsyncContext, input: ApprovalInput) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: ApprovalInput) -> dex.StepDecision:
         """Route one validated application request to the policy read."""
         if not input.request_id or input.amount < 0:
             return dex.force_fail("request ID and nonnegative amount are required")
@@ -45,9 +45,7 @@ class PrepareDecision(dex.Step[ApprovalInput]):
 class PolicyRowsRead(dex.Step[QueryResult[GetTableRowsOutput]]):
     """Continue after the policy table was read."""
 
-    async def execute(
-        self, context: dex.AsyncContext, input: QueryResult[GetTableRowsOutput]
-    ) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: QueryResult[GetTableRowsOutput]) -> dex.StepDecision:
         """Persist the row count for the final decision result."""
         _POLICY_ROW_COUNT.set(context, len(input.value.rows))
         return dex.go_to(dex.StepRef("ReadSummaryValues"), _REQUEST.get(context))
@@ -58,9 +56,7 @@ class PolicyRowsRead(dex.Step[QueryResult[GetTableRowsOutput]]):
 class SummaryValuesRead(dex.Step[QueryResult[GetValuesOutput]]):
     """Continue after the summary range was read."""
 
-    async def execute(
-        self, context: dex.AsyncContext, input: QueryResult[GetValuesOutput]
-    ) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: QueryResult[GetValuesOutput]) -> dex.StepDecision:
         """Route the stored application request to the absolute range write."""
         return dex.go_to(dex.StepRef("WriteSummaryValues"), _REQUEST.get(context))
 
@@ -70,9 +66,7 @@ class SummaryValuesRead(dex.Step[QueryResult[GetValuesOutput]]):
 class SummaryValuesUpdated(dex.Step[MutationResult[UpdateValuesOutput]]):
     """Continue after Excel confirms the summary write."""
 
-    async def execute(
-        self, context: dex.AsyncContext, input: MutationResult[UpdateValuesOutput]
-    ) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: MutationResult[UpdateValuesOutput]) -> dex.StepDecision:
         """Route the stored request to the duplicate-safe append."""
         return dex.go_to(dex.StepRef("AppendDecisionRow"), _REQUEST.get(context))
 
@@ -82,9 +76,7 @@ class SummaryValuesUpdated(dex.Step[MutationResult[UpdateValuesOutput]]):
 class DecisionRowAppended(dex.Step[MutationResult[AppendTableRowsOutput]]):
     """Complete once Excel holds the decision row."""
 
-    async def execute(
-        self, context: dex.AsyncContext, input: MutationResult[AppendTableRowsOutput]
-    ) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: MutationResult[AppendTableRowsOutput]) -> dex.StepDecision:
         """Return only request identity and confirmed business effects."""
         request = _REQUEST.get(context)
         return dex.graceful_complete(

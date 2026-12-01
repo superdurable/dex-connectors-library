@@ -21,10 +21,19 @@ GET_TABLE_ROWS_OPERATION_ID = "getTableRows"
 GET_VALUES_OPERATION_ID = "getValues"
 UPDATE_VALUES_OPERATION_ID = "updateValues"
 APPEND_TABLE_ROWS_OPERATION_ID = "appendTableRows"
+LIST_TABLE_COLUMNS_OPERATION_ID = "listTableColumns"
+FIND_TABLE_ROW_OPERATION_ID = "findTableRow"
+LIST_WORKSHEETS_OPERATION_ID = "listWorksheets"
+LIST_WORKBOOKS_OPERATION_ID = "listWorkbooks"
+CREATE_WORKSHEET_OPERATION_ID = "createWorksheet"
 APPENDED = "appended"
 COLUMNS_MISMATCH = "columnsMismatch"
+CREATED = "created"
 DEFECT = "defect"
+FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
+LISTED = "listed"
+NAME_CONFLICT = "nameConflict"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
 READ = "read"
@@ -97,6 +106,93 @@ APPEND_TABLE_ROWS_DEFINITION = MutationDefinition(
         timedelta(seconds=30),
         1,
         execute_retry=RetryPolicy(timedelta(seconds=1), 2, timedelta(seconds=60), 5, timedelta(seconds=300)),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+LIST_TABLE_COLUMNS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_TABLE_COLUMNS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "The table columns were listed.", False),
+        BranchDefinition(NOT_FOUND, "The workbook or table was not found.", True),
+        BranchDefinition(TOO_LARGE, "The response exceeds the configured limit.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Graph rejected the column read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Graph returned invalid table columns.", True),
+        BranchDefinition(DEFECT, "The input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+FIND_TABLE_ROW_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, FIND_TABLE_ROW_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "A matching row was found.", False),
+        BranchDefinition(NOT_FOUND, "The workbook, table, or row was not found.", True),
+        BranchDefinition(TOO_LARGE, "The table exceeds the configured limit.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Graph rejected the table read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Graph returned an invalid table response.", True),
+        BranchDefinition(DEFECT, "The input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_WORKSHEETS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_WORKSHEETS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "The workbook worksheets were listed.", False),
+        BranchDefinition(NOT_FOUND, "The workbook was not found.", True),
+        BranchDefinition(TOO_LARGE, "The response exceeds the configured limit.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Graph rejected the worksheet read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Graph returned an invalid worksheet list.", True),
+        BranchDefinition(DEFECT, "The input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_WORKBOOKS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_WORKBOOKS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "One page of workbooks was listed.", False),
+        BranchDefinition(NOT_FOUND, "The drive was not found.", True),
+        BranchDefinition(TOO_LARGE, "The response exceeds the configured limit.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Graph rejected the drive search.", True),
+        BranchDefinition(INVALID_RESPONSE, "Graph returned an invalid workbook page.", True),
+        BranchDefinition(DEFECT, "The input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+CREATE_WORKSHEET_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_WORKSHEET_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Excel confirmed the newly created worksheet.", False),
+        BranchDefinition(NAME_CONFLICT, "A worksheet already held that name before the first send.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Graph rejected the worksheet creation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Graph returned an invalid worksheet.", True),
+        BranchDefinition(UNCERTAIN, "The send cap was reached and the worksheet creation cannot be uniquely confirmed.", True),
+        BranchDefinition(DEFECT, "The input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
     ),
     repeat_on_unknown=RepeatOnUnknown.LIMITED,
     max_sends=3,
