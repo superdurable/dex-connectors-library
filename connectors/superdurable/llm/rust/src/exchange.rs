@@ -24,6 +24,8 @@ use crate::chat_provider::ChatProvider;
 pub enum Protocol {
     /// OpenAI Responses or a compatible gateway.
     Responses,
+    /// Google Gemini generateContent API.
+    Gemini,
     /// OpenAI-compatible Chat Completions gateway.
     ChatGateway,
     /// Named Chat Completions provider with model-specific request rules.
@@ -64,7 +66,13 @@ impl GenerationExchange {
                 "invalid Anthropic workspace ID for this connection",
             ));
         }
+        let model_path;
         let (path, body) = match protocol {
+            Protocol::Gemini => {
+                let (path, body) = crate::gemini::encode_request(input, connection_model)?;
+                model_path = path;
+                (model_path.as_str(), body)
+            }
             Protocol::Responses => (
                 "/responses",
                 encode_responses_request(input, connection_model)?,
@@ -132,14 +140,14 @@ impl GenerationExchange {
         if !is_header_safe_credential(credential) {
             return Err(ExchangeError::InvalidCredential);
         }
-        client
-            .send_traced(
-                &self
-                    .request
-                    .clone()
-                    .header("Authorization", format!("Bearer {credential}")),
-            )
-            .map_err(ExchangeError::Http)
+        let request = if self.protocol == Protocol::Gemini {
+            self.request.clone().header("x-goog-api-key", credential)
+        } else {
+            self.request
+                .clone()
+                .header("Authorization", format!("Bearer {credential}"))
+        };
+        client.send_traced(&request).map_err(ExchangeError::Http)
     }
 
     /// Decode a successful response with bounded reads. A gateway may return JSON to a streaming request.
@@ -167,6 +175,7 @@ impl GenerationExchange {
         let mut decoded = if stream {
             let mut events = response.events(maximum_bytes, maximum_event_bytes);
             match self.protocol {
+                Protocol::Gemini => Err(DecodeError::InvalidResponse),
                 Protocol::Responses => responses::decode_stream(&mut events, write_delta),
                 Protocol::Chat(provider) => {
                     chat::decode_stream(&mut events, write_delta, provider.paths())
@@ -182,6 +191,7 @@ impl GenerationExchange {
             let bytes =
                 read_bounded_body(&mut response, maximum_bytes).map_err(ExchangeError::Http)?;
             match self.protocol {
+                Protocol::Gemini => crate::gemini::decode_body(&bytes),
                 Protocol::Responses => responses::decode_body(&bytes),
                 Protocol::Chat(provider) => chat::decode_body(&bytes, provider.paths()),
                 Protocol::ChatGateway => chat::decode_body(&bytes, &["/error/type", "/error/code"]),

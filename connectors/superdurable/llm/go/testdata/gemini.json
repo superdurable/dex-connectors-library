@@ -1,0 +1,645 @@
+{
+  "requests": [
+    {
+      "model": "gemini-2.5-pro",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "text": "reply"
+          }
+        ]
+      },
+      "path": "/v1beta/models/gemini-2.5-pro:generateContent",
+      "body": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "reply"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "model": "gemini-2.5-pro",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "text": "reply"
+          }
+        ],
+        "reasoningEffort": "low"
+      }
+    },
+    {
+      "model": "gemini-3.1-pro-preview",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "text": "reply"
+          }
+        ],
+        "reasoningEffort": "minimal"
+      }
+    },
+    {
+      "model": "gemini-3.1-pro-preview",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "text": "reply"
+          }
+        ],
+        "reasoningEffort": "low"
+      },
+      "path": "/v1beta/models/gemini-3.1-pro-preview:generateContent",
+      "body": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "reply"
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "thinkingConfig": {
+            "thinkingLevel": "LOW"
+          }
+        }
+      }
+    },
+    {
+      "model": "gemini-flash-latest",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "text": "reply"
+          }
+        ],
+        "reasoningEffort": "minimal"
+      }
+    },
+    {
+      "model": "gemini-3.8-flash-lite",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "text": "reply"
+          }
+        ],
+        "reasoningEffort": "minimal"
+      },
+      "path": "/v1beta/models/gemini-3.8-flash-lite:generateContent",
+      "body": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "reply"
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "thinkingConfig": {
+            "thinkingLevel": "MINIMAL"
+          }
+        }
+      }
+    },
+    {
+      "model": "gemini-4-flash",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "text": "reply"
+          }
+        ],
+        "reasoningEffort": "minimal"
+      },
+      "path": "/v1beta/models/gemini-4-flash:generateContent",
+      "body": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "reply"
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "thinkingConfig": {
+            "thinkingLevel": "MINIMAL"
+          }
+        }
+      }
+    },
+    {
+      "model": "gemini-4-flash",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "text": "reply"
+          }
+        ],
+        "reasoningEffort": "max"
+      }
+    },
+    {
+      "model": "gemini-flash-latest",
+      "input": {
+        "model": "models/gemini-3.8-flash",
+        "instructions": "Return JSON.",
+        "messages": [
+          {
+            "role": "user",
+            "text": "hi"
+          },
+          {
+            "role": "assistant",
+            "text": "hello"
+          },
+          {
+            "role": "user",
+            "text": "reply"
+          }
+        ],
+        "structuredOutput": {
+          "name": "answer",
+          "description": "Result",
+          "schema": {
+            "additionalProperties": false,
+            "description": "Fields",
+            "properties": {
+              "answer": {
+                "maxLength": 8,
+                "minLength": 1,
+                "type": "string"
+              },
+              "count": {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "answer",
+              "count"
+            ],
+            "type": "object"
+          }
+        },
+        "maxOutputTokens": 25,
+        "temperature": 0,
+        "reasoningEffort": "medium"
+      },
+      "path": "/v1beta/models/gemini-3.8-flash:generateContent",
+      "body": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "hi"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "hello"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "reply"
+              }
+            ]
+          }
+        ],
+        "systemInstruction": {
+          "parts": [
+            {
+              "text": "Return JSON."
+            }
+          ]
+        },
+        "generationConfig": {
+          "responseMimeType": "application/json",
+          "responseJsonSchema": {
+            "additionalProperties": false,
+            "description": "Result\n\nFields",
+            "properties": {
+              "answer": {
+                "description": "(maxLength: 8, minLength: 1)",
+                "type": "string"
+              },
+              "count": {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "answer",
+              "count"
+            ],
+            "type": "object"
+          },
+          "temperature": 0,
+          "maxOutputTokens": 25,
+          "thinkingConfig": {
+            "thinkingLevel": "MEDIUM"
+          }
+        }
+      }
+    },
+    {
+      "model": "gemini-pro-latest",
+      "input": {
+        "model": "bad/path",
+        "messages": [
+          {
+            "role": "user",
+            "text": "reply"
+          }
+        ]
+      }
+    }
+  ],
+  "responses": [
+    {
+      "body": {
+        "modelVersion": "served",
+        "responseId": "resp",
+        "usageMetadata": {
+          "promptTokenCount": 5,
+          "cachedContentTokenCount": 1,
+          "candidatesTokenCount": 2,
+          "thoughtsTokenCount": 3,
+          "totalTokenCount": 10
+        },
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "private",
+                  "thought": true
+                },
+                {
+                  "text": "Hi"
+                }
+              ]
+            },
+            "finishReason": "STOP"
+          },
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "ignore"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "id": "resp",
+        "model": "served",
+        "reason": "STOP",
+        "text": "Hi",
+        "usage": {
+          "inputTokens": 5,
+          "cachedInputTokens": 1,
+          "outputTokens": 5,
+          "reasoningTokens": 3,
+          "totalTokens": 10
+        }
+      }
+    },
+    {
+      "body": {
+        "modelVersion": "served",
+        "responseId": "resp",
+        "usageMetadata": {
+          "promptTokenCount": 5,
+          "cachedContentTokenCount": 1,
+          "candidatesTokenCount": 2,
+          "thoughtsTokenCount": 3,
+          "totalTokenCount": 10
+        },
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "private",
+                  "thought": true
+                },
+                {
+                  "text": "Hi"
+                }
+              ]
+            },
+            "finishReason": "STOP"
+          },
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "ignore"
+                }
+              ]
+            }
+          }
+        ],
+        "promptFeedback": {
+          "blockReason": "OTHER"
+        }
+      },
+      "expected": {
+        "id": "resp",
+        "model": "served",
+        "reason": "blockReason:OTHER",
+        "text": "",
+        "usage": {
+          "inputTokens": 5,
+          "cachedInputTokens": 1,
+          "outputTokens": 5,
+          "reasoningTokens": 3,
+          "totalTokens": 10
+        }
+      }
+    },
+    {
+      "body": {
+        "modelVersion": "served",
+        "responseId": "resp",
+        "usageMetadata": {
+          "promptTokenCount": 5,
+          "cachedContentTokenCount": 1,
+          "candidatesTokenCount": 2,
+          "thoughtsTokenCount": 3,
+          "totalTokenCount": 10
+        },
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "private",
+                  "thought": true
+                },
+                {
+                  "text": "Hi"
+                }
+              ]
+            },
+            "finishReason": "STOP"
+          },
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "ignore"
+                }
+              ]
+            }
+          }
+        ],
+        "promptFeedback": {
+          "blockReason": "FUTURE_POLICY"
+        }
+      },
+      "expected": {
+        "id": "resp",
+        "model": "served",
+        "reason": "blockReason:UNDOCUMENTED",
+        "text": "",
+        "usage": {
+          "inputTokens": 5,
+          "cachedInputTokens": 1,
+          "outputTokens": 5,
+          "reasoningTokens": 3,
+          "totalTokens": 10
+        }
+      }
+    },
+    {
+      "body": {
+        "modelVersion": "served",
+        "responseId": "resp",
+        "usageMetadata": {
+          "promptTokenCount": 5,
+          "cachedContentTokenCount": 1,
+          "candidatesTokenCount": 2,
+          "thoughtsTokenCount": 3,
+          "totalTokenCount": 10
+        },
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "private",
+                  "thought": true
+                },
+                {
+                  "text": "Hi"
+                }
+              ]
+            },
+            "finishReason": "STOP"
+          },
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "ignore"
+                }
+              ]
+            }
+          }
+        ],
+        "promptFeedback": {
+          "blockReason": "unsafe text"
+        }
+      },
+      "expected": {
+        "id": "resp",
+        "model": "served",
+        "reason": "",
+        "text": "",
+        "usage": {
+          "inputTokens": 5,
+          "cachedInputTokens": 1,
+          "outputTokens": 5,
+          "reasoningTokens": 3,
+          "totalTokens": 10
+        }
+      }
+    },
+    {
+      "body": {
+        "modelVersion": "served",
+        "responseId": "resp",
+        "usageMetadata": {
+          "promptTokenCount": 5,
+          "cachedContentTokenCount": 1,
+          "candidatesTokenCount": 2,
+          "thoughtsTokenCount": 3,
+          "totalTokenCount": 10
+        },
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "private",
+                  "thought": true
+                },
+                {
+                  "text": "Hi"
+                }
+              ]
+            },
+            "finishReason": "STOP"
+          },
+          {
+            "content": {
+              "parts": [
+                {
+                  "text": "ignore"
+                }
+              ]
+            }
+          }
+        ],
+        "promptFeedback": {
+          "blockReason": "BLOCK_REASON_UNSPECIFIED"
+        }
+      },
+      "expected": {
+        "id": "resp",
+        "model": "served",
+        "reason": "STOP",
+        "text": "Hi",
+        "usage": {
+          "inputTokens": 5,
+          "cachedInputTokens": 1,
+          "outputTokens": 5,
+          "reasoningTokens": 3,
+          "totalTokens": 10
+        }
+      }
+    },
+    {
+      "body": {
+        "usageMetadata": {
+          "promptTokenCount": 3
+        }
+      },
+      "expected": {
+        "id": "",
+        "model": "",
+        "reason": "",
+        "text": "",
+        "usage": {
+          "inputTokens": 3,
+          "outputTokens": 0,
+          "totalTokens": 0
+        }
+      }
+    },
+    {
+      "body": {
+        "candidates": [
+          {
+            "finishReason": "OTHER"
+          }
+        ]
+      },
+      "expected": {
+        "id": "",
+        "model": "",
+        "reason": "OTHER",
+        "text": "",
+        "usage": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0
+        }
+      }
+    },
+    {
+      "body": {
+        "error": {
+          "status": "INVALID_ARGUMENT",
+          "details": [
+            {
+              "reason": "API_KEY_INVALID"
+            }
+          ],
+          "message": "private"
+        }
+      },
+      "expected": {
+        "tokens": [
+          "INVALID_ARGUMENT",
+          "API_KEY_INVALID"
+        ]
+      }
+    },
+    {
+      "body": {
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                {
+                  "thought": "true"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "invalid": true
+      }
+    },
+    {
+      "body": {
+        "usageMetadata": {
+          "candidatesTokenCount": 1.5
+        }
+      },
+      "expected": {
+        "invalid": true
+      }
+    }
+  ]
+}

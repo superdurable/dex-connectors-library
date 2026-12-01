@@ -20,18 +20,30 @@ final class SchemaConstraints {
     }
 
     static void transformSchema(ObjectNode schema, boolean movesFormat, boolean removesTitle) {
+        List<String> keywords =
+                movesFormat
+                        ? Arrays.asList(
+                                "format",
+                                "maxItems",
+                                "maxLength",
+                                "maximum",
+                                "minItems",
+                                "minLength",
+                                "minimum")
+                        : Arrays.asList(
+                                "maxItems",
+                                "maxLength",
+                                "maximum",
+                                "minItems",
+                                "minLength",
+                                "minimum");
+        transformKeywords(schema, keywords, removesTitle);
+    }
+
+    static void transformKeywords(ObjectNode schema, List<String> keywords, boolean removesTitle) {
         if (removesTitle) schema.remove("title");
         List<String> notes = new ArrayList<>();
-        for (String keyword :
-                Arrays.asList(
-                        "format",
-                        "maxItems",
-                        "maxLength",
-                        "maximum",
-                        "minItems",
-                        "minLength",
-                        "minimum")) {
-            if ("format".equals(keyword) && !movesFormat) continue;
+        for (String keyword : keywords) {
             JsonNode value = schema.remove(keyword);
             if (value != null)
                 notes.add(
@@ -51,9 +63,9 @@ final class SchemaConstraints {
                             + ")");
         }
         for (JsonNode child : schema.path("properties"))
-            transformSchema((ObjectNode) child, movesFormat, removesTitle);
+            transformKeywords((ObjectNode) child, keywords, removesTitle);
         if (schema.has("items"))
-            transformSchema((ObjectNode) schema.get("items"), movesFormat, removesTitle);
+            transformKeywords((ObjectNode) schema.get("items"), keywords, removesTitle);
     }
 
     static String withJsonInstruction(String instructions, StructuredOutput output) {

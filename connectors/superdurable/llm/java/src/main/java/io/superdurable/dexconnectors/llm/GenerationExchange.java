@@ -19,6 +19,8 @@ public final class GenerationExchange {
     public enum Protocol {
         /** OpenAI Responses or a compatible gateway. */
         RESPONSES,
+        /** Google Gemini generateContent API. */
+        GEMINI,
         /** OpenAI-compatible Chat Completions gateway. */
         CHAT_GATEWAY(ChatProvider.GATEWAY),
         /** The DEEPSEEK Chat Completions API. */
@@ -87,6 +89,12 @@ public final class GenerationExchange {
         if (protocol == Protocol.RESPONSES) {
             payload = ResponsesRequest.encode(input, connectionModel);
             path = "/responses";
+        } else if (protocol == Protocol.GEMINI) {
+            String model =
+                    io.superdurable.dexconnectors.sdk.textgen.ModelIdRule.PATH_SEGMENT.resolve(
+                            input.model, connectionModel);
+            path = "/models/" + model + ":generateContent";
+            payload = GeminiGenerateContent.encode(input, model);
         } else if (protocol.chat != null) {
             path =
                     protocol.chat == ChatProvider.META
@@ -127,8 +135,9 @@ public final class GenerationExchange {
                 ProviderHttpRequest.newBuilder("POST", url)
                         .header("Content-Type", "application/json")
                         .header("Accept", requestsStream ? "text/event-stream" : "application/json")
-                        .header("Authorization", "Bearer " + credential)
                         .body(body);
+        if (protocol == Protocol.GEMINI) request.header("x-goog-api-key", credential);
+        else request.header("Authorization", "Bearer " + credential);
         if (protocol == Protocol.CLAUDE || protocol == Protocol.MESSAGES_GATEWAY)
             request.header("anthropic-version", "2023-06-01");
         if (!workspace.isEmpty()) request.header("anthropic-workspace-id", workspace);
@@ -164,6 +173,7 @@ public final class GenerationExchange {
             }
         }
         byte[] bytes = response.readBoundedBody(maximumBytes);
+        if (protocol == Protocol.GEMINI) return GeminiGenerateContent.decodeBody(bytes);
         if (protocol.chat != null)
             return completeChatUsage(ChatCompletions.decodeBody(bytes, protocol.chat.errorPaths()));
         return protocol == Protocol.RESPONSES

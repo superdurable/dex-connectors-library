@@ -16,6 +16,34 @@ pub(crate) fn transform_schema(
     moves_format: bool,
     removes_title: bool,
 ) -> Result<(), ValidationError> {
+    let keywords: &[&str] = if moves_format {
+        &[
+            "format",
+            "maxItems",
+            "maxLength",
+            "maximum",
+            "minItems",
+            "minLength",
+            "minimum",
+        ]
+    } else {
+        &[
+            "maxItems",
+            "maxLength",
+            "maximum",
+            "minItems",
+            "minLength",
+            "minimum",
+        ]
+    };
+    transform_keywords(schema, keywords, removes_title)
+}
+
+pub(crate) fn transform_keywords(
+    schema: &mut Value,
+    keywords: &[&str],
+    removes_title: bool,
+) -> Result<(), ValidationError> {
     let Some(node) = schema.as_object_mut() else {
         return Ok(());
     };
@@ -23,18 +51,7 @@ pub(crate) fn transform_schema(
         node.remove("title");
     }
     let mut notes = Vec::new();
-    for keyword in [
-        "format",
-        "maxItems",
-        "maxLength",
-        "maximum",
-        "minItems",
-        "minLength",
-        "minimum",
-    ] {
-        if keyword == "format" && !moves_format {
-            continue;
-        }
+    for &keyword in keywords {
         if let Some(value) = node.remove(keyword) {
             let encoded = to_go_json_string(&value)
                 .map_err(|_| ValidationError::new("invalid structured output constraint"))?;
@@ -55,11 +72,11 @@ pub(crate) fn transform_schema(
     }
     if let Some(properties) = node.get_mut("properties").and_then(Value::as_object_mut) {
         for child in properties.values_mut() {
-            transform_schema(child, moves_format, removes_title)?;
+            transform_keywords(child, keywords, removes_title)?;
         }
     }
     if let Some(items) = node.get_mut("items") {
-        transform_schema(items, moves_format, removes_title)?;
+        transform_keywords(items, keywords, removes_title)?;
     }
     Ok(())
 }
