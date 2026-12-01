@@ -1,0 +1,171 @@
+{
+  "deleteFunction": {
+    "branches": [
+      {
+        "description": "The function is absent after deletion.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "AWS conclusively rejected the deletion.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The function name or connection settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "amazon-lambda",
+      "operationId": "deleteFunction"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getFunction": {
+    "branches": [
+      {
+        "description": "AWS returned the function configuration.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The function does not exist in the selected Region.",
+        "id": "missing",
+        "optional": true
+      },
+      {
+        "description": "AWS conclusively rejected the request or credentials.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "AWS returned malformed or oversized function metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The function name, endpoint, Region, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "amazon-lambda",
+      "operationId": "getFunction"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listFunctions": {
+    "branches": [
+      {
+        "description": "AWS returned a page of functions.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "AWS conclusively rejected the request or credentials.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "AWS returned malformed or oversized function metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The page input or connection settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "amazon-lambda",
+      "operationId": "listFunctions"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateFunctionDescription": {
+    "branches": [
+      {
+        "description": "AWS accepted the description update.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The function does not exist.",
+        "id": "missing",
+        "optional": true
+      },
+      {
+        "description": "AWS conclusively rejected the update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "AWS returned malformed or oversized metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The update input or connection settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "amazon-lambda",
+      "operationId": "updateFunctionDescription"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

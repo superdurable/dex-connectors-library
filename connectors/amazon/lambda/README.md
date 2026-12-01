@@ -1,6 +1,6 @@
 # Amazon Lambda connector
 
-The connector operations use AWS Signature Version 4. The [Rust crate](rust/README.md) supports all four operations.
+The connector operations use AWS Signature Version 4. The [Java package](java/README.md) and [Rust crate](rust/README.md) support all four operations.
 
 | Operation | API | Result | Repeat tier |
 | --- | --- | --- | --- |

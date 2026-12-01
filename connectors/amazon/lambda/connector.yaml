@@ -10,6 +10,10 @@ metadata:
 spec:
   provider: amazon-lambda
   languages:
+    java:
+      version: v0.1.0
+      operations: [getFunction, listFunctions, updateFunctionDescription, deleteFunction]
+      triggers: []
     python:
       version: v0.2.0
       package: dex-connector-amazon-lambda
