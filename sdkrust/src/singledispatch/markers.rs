@@ -352,15 +352,19 @@ pub(crate) struct CheckpointEntry {
     send_count: u32,
 }
 
-/// Whole-heartbeat checkpoint; map keys sort as Go encodes them.
+/// A complete heartbeat written by a connector's checkpoint or by a dispatch fence.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
-pub(crate) struct CheckpointHeartbeat {
-    #[serde(rename = "singleDispatchMarkers")]
-    single_dispatch_markers: BTreeMap<String, CheckpointEntry>,
+#[serde(untagged)]
+pub(crate) enum CheckpointHeartbeat {
+    Dispatch {
+        #[serde(rename = "singleDispatchMarkers")]
+        single_dispatch_markers: BTreeMap<String, CheckpointEntry>,
+    },
+    Connector(serde_json::Value),
 }
 
 pub(crate) fn checkpoint_heartbeat(markers: &BTreeMap<String, Marker>) -> CheckpointHeartbeat {
-    CheckpointHeartbeat {
+    CheckpointHeartbeat::Dispatch {
         single_dispatch_markers: markers
             .iter()
             .map(|(call_id, marker)| {

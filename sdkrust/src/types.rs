@@ -12,6 +12,7 @@ use uuid::Uuid;
 
 use crate::errors::{Failure, ValidationError};
 use crate::retry_policy::{RetryPolicy, duration_nanoseconds};
+use crate::singledispatch::markers::CheckpointHeartbeat;
 use crate::step_attempt::StepAttemptAccess;
 use crate::timestamps::Rfc3339NanoTimestamp;
 
@@ -423,6 +424,39 @@ impl<'attempt> Call<'attempt> {
     pub fn has_text_stream(&self) -> bool {
         self.step_attempt
             .is_some_and(StepAttemptAccess::has_text_stream)
+    }
+
+    /// Reads the JSON checkpoint persisted by the previous regular Step attempt.
+    ///
+    /// A missing checkpoint returns `Ok(None)`. A persisted JSON null returns
+    /// `Ok(Some(Value::Null))`. The value belongs to the whole Step execution.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Call was created outside a Step attempt or the
+    /// checkpoint could not be decoded.
+    pub fn last_heartbeat_value(&self) -> Result<Option<serde_json::Value>, String> {
+        self.step_attempt
+            .ok_or_else(|| "Connector heartbeat requires a Step attempt".to_owned())?
+            .last_heartbeat_value()
+    }
+
+    /// Writes a JSON checkpoint for a later attempt of a synchronous Step.
+    ///
+    /// This replaces the whole Step heartbeat. Use one checkpoint format per Step
+    /// and coordinate all Calls that share it. A Step that uses a single-dispatch
+    /// `Fence` uses the Fence's heartbeat format. Keep credentials and other
+    /// secrets out of checkpoint values.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for a Call without a Step attempt or when the Worker
+    /// cannot record the heartbeat. A connector that needs this checkpoint to
+    /// authorize a provider write must stop before sending on error.
+    pub fn record_heartbeat_value(&self, value: serde_json::Value) -> Result<(), String> {
+        self.step_attempt
+            .ok_or_else(|| "Connector heartbeat requires a Step attempt".to_owned())?
+            .record_heartbeat_value(CheckpointHeartbeat::Connector(value))
     }
 
     /// Returns the persisted identity fields in sdkgo's `Call` JSON shape.

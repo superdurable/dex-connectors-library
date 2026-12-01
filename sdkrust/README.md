@@ -232,6 +232,14 @@ for byte.
 Python cancels a send that is still running at the write deadline. A synchronous send cannot be
 cancelled, so here `send` receives the deadline and must bound its own I/O by it.
 
+A connector that checkpoints provider-specific retry state on a synchronous
+Step uses `Call::last_heartbeat_value` to read the previous attempt and
+`Call::record_heartbeat_value` to persist the next JSON checkpoint. The
+checkpoint belongs to the whole Step. Use a single format for all Calls in
+the Step, with the single-dispatch Fence managing its own format. A connector
+that requires the checkpoint to authorize a provider write must stop before
+sending if the checkpoint write fails.
+
 ## Credentials
 
 `SecretString` renders as `[REDACTED]` and has no `Serialize` implementation.
