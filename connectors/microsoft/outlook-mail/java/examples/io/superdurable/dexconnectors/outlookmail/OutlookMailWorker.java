@@ -9,7 +9,7 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 import java.nio.file.Files;
 import java.util.Arrays;
 
-/** Serve the Outlook Mail reads and mailbox updates on the named outlook-mail-support connection. */
+/** Serve the Outlook Mail operations on the named outlook-mail-support connection. */
 public final class OutlookMailWorker {
     private OutlookMailWorker() {}
 
@@ -27,6 +27,8 @@ public final class OutlookMailWorker {
                         Arrays.<Flow<?>>asList(
                                 new SearchMessagesFlow(client.searchMessages()),
                                 new GetMessageFlow(client.getMessage()),
+                                new SendMessageFlow(client.sendMessage()),
+                                new ReplyToMessageFlow(client.replyToMessage()),
                                 new MoveMessageFlow(client.moveMessage()),
                                 new SetMessageFlagsFlow(client.setMessageFlags())));
         try (BlobCache cache =

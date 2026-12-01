@@ -127,7 +127,7 @@ final class MessageResults {
                 bool(message.path("hasAttachments")), truncate(text(message.path("bodyPreview")), 255));
     }
 
-    private static String timestamp(JsonNode field) throws IOException {
+    static String timestamp(JsonNode field) throws IOException {
         String raw = text(field);
         if (isAbsent(field)) return "";
         try {
@@ -146,7 +146,7 @@ final class MessageResults {
         return result;
     }
 
-    private static EmailAddress address(JsonNode entry) throws IOException {
+    static EmailAddress address(JsonNode entry) throws IOException {
         JsonNode address = optionalObject(optionalObject(entry).path("emailAddress"));
         String value = text(address.path("address"));
         String name = text(address.path("name"));

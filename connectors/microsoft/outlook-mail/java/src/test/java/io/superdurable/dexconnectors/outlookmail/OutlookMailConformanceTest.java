@@ -20,12 +20,14 @@ import java.util.function.IntSupplier;
 final class OutlookMailConformanceTest extends QueryScenarios {
     OutlookMailConformanceTest() {
         super(System.getProperty("outlook.conformance.fixture"), OutlookMailClient.GRAPH_API, OutlookMailClient.CONNECTOR_ID,
-                new HashSet<>(Arrays.asList("searchMessages", "getMessage", "moveMessage", "setMessageFlags")),
+                new HashSet<>(Arrays.asList("searchMessages", "getMessage", "sendMessage", "replyToMessage",
+                        "moveMessage", "setMessageFlags")),
                 "OUTLOOK_CONFORMANCE_TOKEN", "", "");
     }
 
     @Override protected boolean includesOperation(String operation) {
         return "searchMessages".equals(operation) || "getMessage".equals(operation)
+                || "sendMessage".equals(operation) || "replyToMessage".equals(operation)
                 || "moveMessage".equals(operation) || "setMessageFlags".equals(operation);
     }
 
@@ -47,6 +49,18 @@ final class OutlookMailConformanceTest extends QueryScenarios {
             CredentialProvider<SecretString> credentials, ProviderHttpTransport transport,
             IntSupplier attempted, IntSupplier sent) throws Exception {
         String operation = scenario.required("operation").asText();
+        if ("sendMessage".equals(operation)) {
+            MutationScenarios.replay(client(credentials, transport, OutlookMailClient.DEFAULT_LIMIT).sendMessage(), call,
+                    MessageResults.JSON.treeToValue(scenario.required("input"), SendMessageInput.class),
+                    scenario, attempted, sent);
+            return true;
+        }
+        if ("replyToMessage".equals(operation)) {
+            MutationScenarios.replay(client(credentials, transport, OutlookMailClient.DEFAULT_LIMIT).replyToMessage(), call,
+                    MessageResults.JSON.treeToValue(scenario.required("input"), ReplyToMessageInput.class),
+                    scenario, attempted, sent);
+            return true;
+        }
         if ("moveMessage".equals(operation)) {
             MutationScenarios.replay(client(credentials, transport, OutlookMailClient.DEFAULT_LIMIT).moveMessage(), call,
                     MessageResults.JSON.treeToValue(scenario.required("input"), MoveMessageInput.class),

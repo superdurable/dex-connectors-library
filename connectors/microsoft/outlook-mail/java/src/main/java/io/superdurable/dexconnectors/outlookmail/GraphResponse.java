@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 final class GraphResponse {
-    enum Outcome { SUCCESS, RETRY, REJECTED, INVALID, MISSING_ITEM, DEFECT }
+    enum Outcome { SUCCESS, RETRY, AMBIGUOUS, REJECTED, INVALID, MISSING_ITEM, DEFECT }
 
     private static final byte[] EMPTY = new byte[0];
     private static final Pattern REQUEST_ID = Pattern.compile("[A-Za-z0-9-]{1,64}");
@@ -56,7 +56,7 @@ final class GraphResponse {
             } catch (BodyTooLargeException oversized) {
                 return failure(Outcome.INVALID, FailureKind.RESPONSE_TOO_LARGE, status, Duration.ZERO, requestId);
             } catch (IOException unavailable) {
-                return failure(Outcome.RETRY, FailureKind.TRANSPORT, status, Duration.ZERO, requestId);
+                return failure(Outcome.AMBIGUOUS, FailureKind.TRANSPORT, status, Duration.ZERO, requestId);
             }
         }
         String code = errorCode(response, token);
@@ -67,7 +67,7 @@ final class GraphResponse {
         if (status == 501) return failure(Outcome.REJECTED, FailureKind.PROVIDER_REJECTION, status, delay, requestId);
         if (status == 507 || status == 403 && code.contains("Quota"))
             return failure(Outcome.REJECTED, FailureKind.QUOTA_EXHAUSTED, status, delay, requestId);
-        if (status >= 500) return failure(Outcome.RETRY, FailureKind.AVAILABILITY, status, delay, requestId);
+        if (status >= 500) return failure(Outcome.AMBIGUOUS, FailureKind.AVAILABILITY, status, delay, requestId);
         if (status == 401) return failure(Outcome.REJECTED, FailureKind.AUTHENTICATION, status, delay, requestId);
         if (status == 403) return failure(Outcome.REJECTED, FailureKind.AUTHORIZATION, status, delay, requestId);
         if (status == 404 && (code.isEmpty() || "ErrorItemNotFound".equals(code))
@@ -86,7 +86,7 @@ final class GraphResponse {
         return failure(outcome, kind, 0, Duration.ZERO, "");
     }
 
-    private static GraphResponse failure(Outcome outcome, FailureKind kind, int status, Duration delay, String requestId) {
+    static GraphResponse failure(Outcome outcome, FailureKind kind, int status, Duration delay, String requestId) {
         return new GraphResponse(outcome, kind, status, EMPTY, delay, requestId);
     }
 

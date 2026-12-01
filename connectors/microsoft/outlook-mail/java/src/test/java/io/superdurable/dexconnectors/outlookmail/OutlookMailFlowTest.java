@@ -114,10 +114,37 @@ final class OutlookMailFlowTest {
         }
     }
 
+    @Test
+    void newMessageRecoversTheSentCopyAfterLosingTheDispatchResponse() throws Exception {
+        try (Fixture graph = new Fixture("sendMessage-dispatched-confirmed", false)) {
+            SendMessageFlow.Request input = MessageResults.JSON.treeToValue(graph.scenario.required("input"),
+                    SendMessageFlow.Request.class);
+            SentMessage result = run(new SendMessageFlow(graph.client.sendMessage()), input, SentMessage.class);
+            assertOutput(graph, result, 4, 0);
+            assertEquals(1, graph.dispatches.get());
+            assertTrue(result.wasAlreadySent);
+        }
+    }
+
+    @Test
+    void replyRecoversTheSentCopyAfterLosingTheDispatchResponse() throws Exception {
+        try (Fixture graph = new Fixture("replyToMessage-dispatched-confirmed", false)) {
+            ReplyToMessageFlow.Request input = MessageResults.JSON.treeToValue(graph.scenario.required("input"),
+                    ReplyToMessageFlow.Request.class);
+            SentMessage result = run(new ReplyToMessageFlow(graph.client.replyToMessage()), input, SentMessage.class);
+            assertOutput(graph, result, 5, 0);
+            assertEquals(1, graph.dispatches.get());
+            assertTrue(result.wasAlreadySent);
+        }
+    }
+
     private static void assertOutput(Fixture graph, Object output, int sends, int refreshes) throws IOException {
         assertNull(graph.providerFailure.get(), () -> "Local Graph assertion failed: " + graph.providerFailure.get());
         JsonNode expected = graph.retryScenario == null ? graph.scenario : graph.retryScenario;
-        assertEquals(expected.requiredAt("/expected/output"),
+        JsonNode outputSnapshot = expected.requiredAt("/expected/output");
+        if (graph.isDelivery) outputSnapshot = outputSnapshot.deepCopy();
+        if (graph.isDelivery) ((ObjectNode) outputSnapshot).put("idempotencyMarker", graph.actualMarker);
+        assertEquals(outputSnapshot,
                 MessageResults.JSON.readTree(MessageResults.JSON.writeValueAsBytes(output)));
         assertEquals(sends, graph.sent.get());
         assertEquals(refreshes, graph.refreshes.get());
@@ -175,10 +202,13 @@ final class OutlookMailFlowTest {
         final OutlookMailClient client;
         final AtomicInteger sent = new AtomicInteger();
         final AtomicInteger writes = new AtomicInteger();
+        final AtomicInteger dispatches = new AtomicInteger();
         final AtomicInteger refreshes = new AtomicInteger();
         final AtomicReference<Throwable> providerFailure = new AtomicReference<>();
         private final HttpServer server;
         private final boolean appOnly;
+        private final boolean isDelivery;
+        private volatile String actualMarker;
 
         Fixture(String scenarioName, boolean appOnly) throws Exception {
             this(scenarioName, null, appOnly);
@@ -190,6 +220,8 @@ final class OutlookMailFlowTest {
                     .toFile()).required("scenarios");
             scenario = findScenario(scenarios, scenarioName);
             retryScenario = retryScenarioName == null ? null : findScenario(scenarios, retryScenarioName);
+            String operation = scenario.required("operation").asText();
+            isDelivery = "sendMessage".equals(operation) || "replyToMessage".equals(operation);
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             String origin = "http://127.0.0.1:" + server.getAddress().getPort();
             ProviderHttpClient local = new ProviderHttpClient(Duration.ofSeconds(10), AddressPolicy.PRIVATE_NETWORK_HTTP);
@@ -244,16 +276,30 @@ final class OutlookMailFlowTest {
                         Arrays.asList(actualPreference.split(", "))));
                 Map<String, String> query = parameters(exchange.getRequestURI().getRawQuery());
                 assertEquals(expected.path("query").size(), query.size());
-                query.forEach((key, value) -> assertEquals(expected.path("query").path(key).path(0).asText(), value));
+                if (isDelivery && attempt == 1) {
+                    String filter = query.get("$filter");
+                    assertNotNull(filter);
+                    java.util.regex.Matcher marker = java.util.regex.Pattern.compile("'(dex-[0-9a-f-]{36})'\\)$").matcher(filter);
+                    assertTrue(marker.find(), "Expected a draft marker derived from a Dex Call ID");
+                    actualMarker = marker.group(1);
+                }
+                query.forEach((key, value) -> assertEquals(rebindMarker(expected.path("query").path(key).path(0).asText()), value));
                 if (expected.has("requestBody")) {
                     writes.incrementAndGet();
                     assertEquals("application/json", exchange.getRequestHeaders().getFirst("Content-Type"));
-                    assertEquals(expected.required("requestBody"), MessageResults.JSON.readTree(exchange.getRequestBody()));
+                    assertEquals(MessageResults.JSON.readTree(rebindMarker(expected.required("requestBody").toString())),
+                            MessageResults.JSON.readTree(exchange.getRequestBody()));
                 }
+                if (isDelivery && path.endsWith("/send")) {
+                    dispatches.incrementAndGet();
+                    assertEquals("0", exchange.getRequestHeaders().getFirst("Content-Length"));
+                    assertEquals(-1, exchange.getRequestBody().read());
+                }
+                if ("after-send".equals(expected.path("transportFailure").asText())) return;
                 boolean isRetryResponse = retryScenario != null ? attempt == scenario.required("exchanges").size()
-                        : !appOnly && attempt == 1;
+                        : !isDelivery && !appOnly && attempt == 1;
                 int status = isRetryResponse ? 503 : expected.required("status").asInt();
-                String body = status == 200 ? expected.required("body").asText() : "{}";
+                String body = status >= 200 && status < 300 ? expected.path("body").asText() : "{}";
                 byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
                 exchange.sendResponseHeaders(status, bytes.length);
                 exchange.getResponseBody().write(bytes);
@@ -265,13 +311,17 @@ final class OutlookMailFlowTest {
             }
         }
 
+        private String rebindMarker(String value) {
+            return !isDelivery ? value : value.replace(scenario.requiredAt("/expected/output/idempotencyMarker").asText(), actualMarker);
+        }
+
         private JsonNode expectedExchange(int attempt) {
             JsonNode first = scenario.required("exchanges");
             if (retryScenario != null) {
                 if (attempt <= first.size()) return first.get(attempt - 1);
                 return retryScenario.required("exchanges").get(attempt - first.size() - 1);
             }
-            return first.get(appOnly ? attempt - 1 : 0);
+            return first.get(appOnly || isDelivery ? attempt - 1 : 0);
         }
 
         private static Map<String, String> parameters(String query) throws IOException {

@@ -98,7 +98,7 @@ final class OutlookMailQueries {
                 : "Microsoft Graph request failed (HTTP " + response.status + ")";
         Failure failure = new Failure(response.failure, OutlookMailClient.GRAPH_PROVIDER, operation, detail);
         switch (response.outcome) {
-            case RETRY: return QueryAttempt.retry(failure, response.retryAfter);
+            case RETRY: case AMBIGUOUS: return QueryAttempt.retry(failure, response.retryAfter);
             case INVALID: return QueryAttempt.branch("invalidResponse", empty, receipt, failure);
             case DEFECT: return QueryAttempt.branch("defect", empty, receipt, failure);
             case MISSING_ITEM:

@@ -31,6 +31,7 @@ import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpClient;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpRequest;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpResponse;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
+import io.superdurable.dexconnectors.sdk.providerhttp.ProviderTransportException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -170,6 +171,24 @@ public final class OutlookMailClient {
         return OutlookMailUpdates.setFlags(this);
     }
 
+    /**
+     * Bind a new plain-text message send with a durable draft checkpoint.
+     *
+     * @return the bound Mutation
+     */
+    public Mutation<SendMessageInput, SentMessage> sendMessage() {
+        return OutlookMailDelivery.send(this);
+    }
+
+    /**
+     * Bind a threaded reply using a durable draft checkpoint.
+     *
+     * @return the bound Mutation
+     */
+    public Mutation<ReplyToMessageInput, SentMessage> replyToMessage() {
+        return OutlookMailDelivery.reply(this);
+    }
+
     Session openSession(Call call) throws InterruptedException {
         OutlookCredentials material;
         try {
@@ -260,6 +279,8 @@ public final class OutlookMailClient {
             this.sessionError = sessionError;
         }
 
+        GraphResponse sessionError() { return sessionError; }
+
         GraphResponse get(String path, Map<String, String> query, URI cursor, boolean prefersText)
                 throws InterruptedException {
             return exchange("GET", path, query, cursor, null, prefersText);
@@ -301,11 +322,19 @@ public final class OutlookMailClient {
             if (payload != null) {
                 request.header("Content-Type", "application/json")
                         .body(payload.toString().getBytes(StandardCharsets.UTF_8));
+            } else if ("POST".equals(method)) {
+                request.body(new byte[0]);
             }
             try (ProviderHttpResponse response = transport.send(request.build())) {
                 return GraphResponse.classify(response, responseLimit, token, now());
-            } catch (IOException | AddressRefusalException failed) {
+            } catch (ProviderTransportException failed) {
+                return GraphResponse.failure(
+                        failed.isProvablyNotSent() ? GraphResponse.Outcome.RETRY : GraphResponse.Outcome.AMBIGUOUS,
+                        FailureKind.TRANSPORT, failed.getStatusCode() == null ? 0 : failed.getStatusCode(), Duration.ZERO, "");
+            } catch (AddressRefusalException refused) {
                 return GraphResponse.failure(GraphResponse.Outcome.RETRY, FailureKind.TRANSPORT);
+            } catch (IOException failed) {
+                return GraphResponse.failure(GraphResponse.Outcome.AMBIGUOUS, FailureKind.TRANSPORT);
             }
         }
     }

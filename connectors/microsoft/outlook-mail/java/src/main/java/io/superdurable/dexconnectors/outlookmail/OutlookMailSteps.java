@@ -192,4 +192,90 @@ public final class OutlookMailSteps {
             super(branch, value, receipt, failure);
         }
     }
+
+    /**
+     * Build a SendMessage Step with its manifest branches and timing defaults.
+     *
+     * @param <Input> the Dex Step input type
+     * @param stepType the stable Dex Step type name
+     * @param inputType the Step input class
+     * @param annotations the Step group and explanation
+     * @param operation the bound Outlook Mail mutation
+     * @param connection the Outlook Mail connection used by this Step
+     * @param mapInput the mapping from Step input to mutation input
+     * @return the builder used to wire the required success branch
+     * @throws IllegalArgumentException if the connection is for another provider
+     */
+    public static <Input> MutationStep.ConfigBuilder<Input, SendMessageInput, SentMessage, SendMessageResult>
+            newSendMessageStep(String stepType, Class<Input> inputType, StepAnnotations annotations,
+                    Mutation<SendMessageInput, SentMessage> operation, ConnectionRef connection,
+                    Function<Input, SendMessageInput> mapInput) {
+        if (!OutlookMailClient.PROVIDER.equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Outlook Mail connection provider differs");
+        }
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput,
+                SendMessageResult::new);
+    }
+
+    /** Typed Dex result from SendMessage. */
+    public static final class SendMessageResult extends MutationResult<SentMessage> {
+        /**
+         * Reconstruct the recorded mutation result.
+         *
+         * @param branch the selected branch name
+         * @param value the output carried by that branch
+         * @param receipt the mutation receipt
+         * @param failure the failure, or null for a successful result
+         */
+        @JsonCreator
+        public SendMessageResult(@JsonProperty("branch") String branch,
+                @JsonProperty("value") SentMessage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Build a ReplyToMessage Step with its manifest branches and timing defaults.
+     *
+     * @param <Input> the Dex Step input type
+     * @param stepType the stable Dex Step type name
+     * @param inputType the Step input class
+     * @param annotations the Step group and explanation
+     * @param operation the bound Outlook Mail mutation
+     * @param connection the Outlook Mail connection used by this Step
+     * @param mapInput the mapping from Step input to mutation input
+     * @return the builder used to wire the required success branch
+     * @throws IllegalArgumentException if the connection is for another provider
+     */
+    public static <Input> MutationStep.ConfigBuilder<Input, ReplyToMessageInput, SentMessage, ReplyToMessageResult>
+            newReplyToMessageStep(String stepType, Class<Input> inputType, StepAnnotations annotations,
+                    Mutation<ReplyToMessageInput, SentMessage> operation, ConnectionRef connection,
+                    Function<Input, ReplyToMessageInput> mapInput) {
+        if (!OutlookMailClient.PROVIDER.equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Outlook Mail connection provider differs");
+        }
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput,
+                ReplyToMessageResult::new);
+    }
+
+    /** Typed Dex result from ReplyToMessage. */
+    public static final class ReplyToMessageResult extends MutationResult<SentMessage> {
+        /**
+         * Reconstruct the recorded mutation result.
+         *
+         * @param branch the selected branch name
+         * @param value the output carried by that branch
+         * @param receipt the mutation receipt
+         * @param failure the failure, or null for a successful result
+         */
+        @JsonCreator
+        public ReplyToMessageResult(@JsonProperty("branch") String branch,
+                @JsonProperty("value") SentMessage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
 }

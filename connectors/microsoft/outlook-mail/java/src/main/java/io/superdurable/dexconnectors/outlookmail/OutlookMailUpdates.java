@@ -66,6 +66,7 @@ final class OutlookMailUpdates {
         MutationAttempt<O> terminal(Call call, String id, GraphResponse response) {
             Failure problem = failure(response.failure, "Microsoft Graph could not confirm the mailbox change");
             if (response.outcome == GraphResponse.Outcome.RETRY || response.outcome == GraphResponse.Outcome.INVALID
+                    || response.outcome == GraphResponse.Outcome.AMBIGUOUS
                     || response.status != 0 && !isDefiniteRefusal(response.status)) {
                 return MutationAttempt.retry(problem, response.retryAfter);
             }
@@ -218,7 +219,7 @@ final class OutlookMailUpdates {
         return session.get(path, query, null, false);
     }
 
-    private static boolean isDefiniteRefusal(int status) {
+    static boolean isDefiniteRefusal(int status) {
         switch (status) {
             case 400: case 401: case 403: case 404: case 411:
             case 413: case 414: case 415: case 422: return true;
