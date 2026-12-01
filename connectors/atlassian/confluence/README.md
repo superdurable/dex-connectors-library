@@ -29,6 +29,11 @@ footer comments use REST API v2 (`/wiki/api/v2`); CQL search uses the REST API
 v1 content search (`/wiki/rest/api/content/search`), because v2 has no CQL
 endpoint.
 
+## Rust package
+
+The Rust package implements `searchPages` through the same Atlassian OAuth
+gateway. See the [Rust package README](rust/README.md) for the runnable Flow.
+
 ## Python package
 
 The [`dex-connector-atlassian-confluence`](python/README.md) package implements
