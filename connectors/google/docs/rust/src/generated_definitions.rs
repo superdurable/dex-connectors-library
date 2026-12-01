@@ -26,3 +26,56 @@ impl GetDocumentText {
         }
     }
 }
+
+pub struct ReplaceDocumentText;
+
+impl ReplaceDocumentText {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"google-docs", r"replaceDocumentText"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"replaced", r"The document holds the requested text, written by this attempt or an earlier attempt of the same Step execution.", false),
+                sdk::BranchDefinition::new(r"placeholderNotFound", r"A requested placeholder does not occur in the body at the required revision; nothing was written.", true),
+                sdk::BranchDefinition::new(r"revisionChanged", r"The document changed after the required revision and does not hold the requested text; nothing was written.", true),
+                sdk::BranchDefinition::new(r"notFound", r"The document does not exist or the connection cannot see it.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Google conclusively rejected the change, such as a connection without edit access.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Google returned an invalid or oversized document response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct AppendText;
+
+impl AppendText {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"google-docs", r"appendText"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"appended", r"The document ends with the requested text, appended by this attempt or an earlier attempt of the same Step execution.", false),
+                sdk::BranchDefinition::new(r"revisionChanged", r"The document changed after the required revision and does not end with the requested text; nothing was written.", true),
+                sdk::BranchDefinition::new(r"notFound", r"The document does not exist or the connection cannot see it.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Google conclusively rejected the change, such as a connection without edit access.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Google returned an invalid or oversized document response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}

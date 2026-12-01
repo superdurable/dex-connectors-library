@@ -4,6 +4,14 @@
 //! Read Google Docs first-tab text in Dex Steps.
 mod credentials;
 mod document;
+mod edit;
+mod exchange;
+mod guarded_write;
+pub use edit::{
+    AppendTextInput, DocumentEditOutput, PlaceholderReplacement, PlaceholderReplacementResult,
+    ReplaceDocumentTextInput,
+};
+pub use guarded_write::*;
 mod generated_definitions;
 mod models;
 mod render;
@@ -199,124 +207,56 @@ impl Connection {
             .append_pair("suggestionsViewMode", "PREVIEW_WITHOUT_SUGGESTIONS")
             .finish();
         let path = format!("/{object}?{query}");
-        let initial = match sdk::resolve_credential(&*self.credentials, call, &self.refresh) {
-            Ok(keys) if keys.can_read() => keys,
-            Err(error)
-                if !sdk::is_reauthorization_required(error.as_ref())
-                    && !is_terminal_credential_error(error.as_ref()) =>
-            {
+        let problem = |kind, reason| Failure::new(kind, "google-docs", operation, reason);
+        let mut session = match self.session(call) {
+            Ok(session) => session,
+            Err(true) => {
                 return QueryAttempt::retry(
-                    Failure::new(
+                    problem(
                         FailureKind::Authentication,
-                        "google-docs",
-                        operation,
-                        "connection credentials are temporarily unavailable",
+                        "credentials temporarily unavailable",
                     ),
                     0.0,
                 );
             }
-            _ => {
+            Err(false) => {
                 return failed(
                     "defect",
                     operation,
                     FailureKind::Authentication,
-                    "Connection credentials are unavailable",
+                    "connection credentials unavailable",
                     Receipt::default(),
                 );
             }
         };
-        let retry = |kind, delay| {
-            QueryAttempt::retry(
-                Failure::new(
-                    kind,
-                    "google-docs",
-                    operation,
-                    "Google Docs request could not complete",
-                ),
-                delay,
-            )
-        };
-        let mut replacement = None;
-        for attempt in 0..2 {
-            let keys = replacement.as_ref().unwrap_or(&initial);
-            let request = ProviderHttpRequest::new("GET", format!("{}{path}", self.endpoint))
-                .header(
-                    "Authorization",
-                    format!("Bearer {}", keys.access_token.reveal()),
-                );
-            let Ok(mut response) = self.http.send_traced(&request) else {
-                return retry(FailureKind::Transport, 0.0);
-            };
-            let status = response.status();
-            let headers = response.headers();
-            let delay =
-                parse_retry_after(headers.get("Retry-After").unwrap_or(""), SystemTime::now());
-            let request_id = headers
-                .get("X-Goog-Request-Id")
-                .filter(|id| !id.is_empty())
-                .or_else(|| headers.get("X-Request-Id"))
-                .unwrap_or("");
-            let mut receipt = Receipt {
-                call_id: call.id.clone(),
-                idempotency_key: call.idempotency_key.clone(),
-                provider: "google-docs".into(),
-                provider_request_id: if keys.contains_secret(request_id)
-                    || initial.contains_secret(request_id)
-                {
-                    String::new()
-                } else {
-                    request_id.into()
-                },
-                observed_at: Rfc3339NanoTimestamp::now_utc(),
-                ..Default::default()
-            };
-            let success = (200..300).contains(&status);
-            let body = match read_bounded_body(
-                &mut response,
-                self.max_response_bytes
-                    .max(sdk::providerhttp::MAX_ERROR_BODY_BYTES),
-            ) {
-                Ok(body) if !success || body.len() <= self.max_response_bytes => body,
-                Err(ProviderHttpError::BodyTooLarge(_)) if !success => Vec::new(),
-                Ok(_) | Err(ProviderHttpError::BodyTooLarge(_)) => {
-                    return failed(
-                        "tooLarge",
-                        operation,
-                        FailureKind::ResponseTooLarge,
-                        "Google Docs response exceeds the byte limit",
-                        receipt,
-                    );
-                }
-                Err(_) => return retry(FailureKind::Transport, 0.0),
-            };
-            if status == 401
-                && attempt == 0
-                && self.credentials.supports_refresh_after_rejection()
-                && let Ok(fresh) =
-                    sdk::resolve_credential_after_rejection(&*self.credentials, call, &self.refresh)
-                && fresh.can_read()
-            {
-                replacement = Some(fresh);
-                continue;
+        let response = match session.send(call, &path, None) {
+            Ok(response) => response,
+            Err(kind) => {
+                return QueryAttempt::retry(problem(kind, "Google Docs request failed"), 0.0);
             }
-            if success {
-                if !keys.contains_secret(object) && !initial.contains_secret(object) {
-                    receipt.provider_object_id = object.into();
-                }
-                let (branch, output, failure) =
-                    models::read_document(&body, format, self.max_text_bytes);
-                if serde_json::to_value(&output).is_ok_and(|value| {
-                    !contains_secret(&value, &initial) && !contains_secret(&value, keys)
-                }) {
-                    return QueryAttempt::branch(
-                        branch,
-                        output,
-                        receipt,
-                        failure.map(|(kind, reason)| {
-                            Failure::new(kind, "google-docs", operation, reason)
-                        }),
-                    );
-                }
+        };
+        let receipt = session.receipt(
+            call,
+            &response,
+            if response.success() && response.body.is_some() {
+                object
+            } else {
+                ""
+            },
+        );
+        if response.success() {
+            let Some(bytes) = response.body else {
+                return failed(
+                    "tooLarge",
+                    operation,
+                    FailureKind::ResponseTooLarge,
+                    "document exceeds configured limit",
+                    receipt,
+                );
+            };
+            let (branch, output, failure) =
+                models::read_document(&bytes, format, self.max_text_bytes);
+            if !session.safe_output(&output) {
                 return failed(
                     "invalidResponse",
                     operation,
@@ -325,39 +265,33 @@ impl Connection {
                     receipt,
                 );
             }
-            let rate_limited = status == 429 || status == 403 && is_quota_reason(&body);
-            if rate_limited || status == 408 || status >= 500 {
-                return retry(
-                    if rate_limited {
-                        FailureKind::RateLimit
-                    } else {
-                        FailureKind::Availability
-                    },
-                    delay,
-                );
-            }
-            let kind = match status {
-                401 => FailureKind::Authentication,
-                403 => FailureKind::Authorization,
-                404 => FailureKind::NotFound,
-                409 => FailureKind::Conflict,
-                _ => FailureKind::ProviderRejection,
-            };
-            return failed(
-                if status == 404 {
-                    "notFound"
-                } else {
-                    "providerRejected"
-                },
-                operation,
-                kind,
-                "Google Docs rejected the read",
+            return QueryAttempt::branch(
+                branch,
+                output,
                 receipt,
+                failure.map(|(kind, reason)| problem(kind, reason)),
             );
         }
-        unreachable!("a rejected credential is refreshed at most once")
+        if response.retryable() {
+            return QueryAttempt::retry(
+                problem(response.kind(), "Google Docs temporarily unavailable"),
+                response.delay,
+            );
+        }
+        failed(
+            if response.status == 404 {
+                "notFound"
+            } else {
+                "providerRejected"
+            },
+            operation,
+            response.kind(),
+            "Google Docs rejected read",
+            receipt,
+        )
     }
 }
+
 fn contains_secret(value: &serde_json::Value, keys: &Credentials) -> bool {
     match value {
         serde_json::Value::String(s) => keys.contains_secret(s),

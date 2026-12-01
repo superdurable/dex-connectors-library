@@ -25,12 +25,15 @@ no Triggers.
 
 ## Rust
 
-The Rust package implements `getDocumentText`. The [document read Flow](rust/examples/get_document_text.rs)
+The Rust package implements `getDocumentText`, `appendText`, and `replaceDocumentText`. The [document read Flow](rust/examples/get_document_text.rs)
 uses the `google-docs-policies` connection and returns the first tab as Markdown
 or plain text. With the Dex project environment configured, run
 `cargo run --example get_document_text` from `rust/` and start
 `RustGoogleDocsGetDocumentText` with a `documentId` and optional `format`.
-This Flow was verified on a local Dex server against a Google HTTP stand-in.
+The [append Flow](rust/examples/append_text.rs) adds paragraphs. The
+[replace Flow](rust/examples/replace_document_text.rs) replaces the body or named
+placeholders. Both accept the revision ID returned by the read operation.
+All three Flows were verified on a local Dex server against a Google HTTP stand-in.
 
 ## Java
 

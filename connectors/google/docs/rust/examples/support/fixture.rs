@@ -31,7 +31,7 @@ impl RecordedProvider {
     pub fn new(name: &str) -> Result<Self, Box<dyn Error>> {
         let fixtures: Value =
             serde_json::from_str(include_str!("../../tests/support/scenarios.json")).unwrap();
-        let scenario = fixtures["scenarios"]
+        let mut scenario = fixtures["scenarios"]
             .as_array()
             .unwrap()
             .iter()
@@ -43,13 +43,41 @@ impl RecordedProvider {
         let base_url = format!("http://{}", listener.local_addr()?);
         let calls = Arc::new(AtomicUsize::new(0));
         let observed = calls.clone();
-        let recorded = scenario["exchanges"][0].clone();
+        let mut recorded = scenario["exchanges"].as_array().unwrap().clone();
+        if name == "get_read" {
+            let mut unavailable = recorded[0].clone();
+            unavailable["status"] = json!(503);
+            recorded.insert(0, unavailable);
+        } else if name == "append_appended" {
+            // Drive applied the update, but the caller received a truncated response.
+            recorded[1]["body"] = json!("{");
+            let mut reread = recorded[0].clone();
+            let mut doc: Value = serde_json::from_str(reread["body"].as_str().unwrap())?;
+            doc["revisionId"] = json!("rev-2");
+            let paragraph = &mut doc["tabs"][0]["documentTab"]["body"]["content"][1];
+            let updated = format!(
+                "{}{}\n",
+                paragraph["paragraph"]["elements"][0]["textRun"]["content"]
+                    .as_str()
+                    .unwrap(),
+                scenario["input"]["text"].as_str().unwrap()
+            );
+            paragraph["endIndex"] = json!(updated.encode_utf16().count() + 1);
+            paragraph["paragraph"]["elements"][0]["textRun"]["content"] = json!(updated);
+            reread["body"] = json!(doc.to_string());
+            recorded.push(reread);
+            scenario["expected"]["output"]["wasAlreadyApplied"] = json!(true);
+        }
         let (shutdown, stop) = tokio::sync::oneshot::channel();
         let app = Router::new().fallback(
             move |method: Method, uri: Uri, headers: HeaderMap, body: Bytes| {
                 let index = observed.fetch_add(1, Ordering::SeqCst);
-                let exchange = recorded.clone();
+                let exchange = recorded.get(index).cloned();
                 async move {
+                    let Some(exchange) = exchange else {
+                        return (StatusCode::BAD_REQUEST, "unexpected additional request")
+                            .into_response();
+                    };
                     let headers_match = exchange["requestHeaders"].as_object().unwrap().iter().all(
                         |(key, values)| {
                             headers.get(key).and_then(|v| v.to_str().ok()) == values[0].as_str()
@@ -77,10 +105,6 @@ impl RecordedProvider {
                         }
                     {
                         return (StatusCode::BAD_REQUEST, "unexpected request").into_response();
-                    }
-                    if index == 0 {
-                        return (StatusCode::SERVICE_UNAVAILABLE, "retry the request")
-                            .into_response();
                     }
                     let mut reply = (
                         StatusCode::from_u16(exchange["status"].as_u64().unwrap() as u16).unwrap(),
