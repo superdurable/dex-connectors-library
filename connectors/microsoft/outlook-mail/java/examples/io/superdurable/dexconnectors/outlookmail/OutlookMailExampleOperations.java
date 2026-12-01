@@ -9,6 +9,8 @@ import io.superdurable.dexconnectors.sdk.Call;
 import io.superdurable.dexconnectors.sdk.ConnectionRef;
 import io.superdurable.dexconnectors.sdk.ConnectorOperations;
 import io.superdurable.dexconnectors.sdk.ConnectorSteps;
+import io.superdurable.dexconnectors.sdk.Mutation;
+import io.superdurable.dexconnectors.sdk.MutationResult;
 import io.superdurable.dexconnectors.sdk.Query;
 import io.superdurable.dexconnectors.sdk.QueryResult;
 import io.superdurable.dexconnectors.sdk.RetryException;
@@ -37,6 +39,19 @@ final class OutlookMailExampleOperations {
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Outlook Mail query was interrupted", error);
+        }
+    }
+
+    static <I, O> MutationResult<O> write(Context context, Mutation<I, O> operation, I input) {
+        Call call = Call.forStep(context, new ConnectionRef("microsoft", CONNECTION_NAME),
+                operation.definition().getOperation(), operation.definition().getMaxSends());
+        try {
+            return ConnectorOperations.runMutation(operation, call, input);
+        } catch (RetryException error) {
+            throw ConnectorSteps.throwDexRetry(error);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Outlook Mail mutation was interrupted", error);
         }
     }
 }

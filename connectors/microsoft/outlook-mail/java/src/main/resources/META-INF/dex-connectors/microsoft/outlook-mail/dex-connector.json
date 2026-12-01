@@ -142,6 +142,132 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "newMoveMessageStep",
+      "kind": "mutation",
+      "operationId": "moveMessage",
+      "inputType": "MoveMessageInput",
+      "description": "Move one message to another mail folder by folder ID or well-known name. Message IDs are immutable, so a repeated attempt that finds the message already in the folder reports it moved without moving it again.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "moved",
+          "field": "moved",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "MoveMessageInput moves one message to another folder of the same mailbox.",
+        "properties": {
+          "destinationFolder": {
+            "description": "DestinationFolder is a folder ID from the mail folder picker or a well-known name such as archive or deleteditems. The folder must exist; the connector never creates folders.",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "MessageID is the message's id from searchMessages or getMessage.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destinationFolder",
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetMessageFlagsStep",
+      "kind": "mutation",
+      "operationId": "setMessageFlags",
+      "inputType": "SetMessageFlagsInput",
+      "description": "Set one message's read state, follow-up flag, and categories to absolute values; it reads them first and writes only the differences, so a repeated attempt changes nothing twice.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetMessageFlagsInput sets one message's state to absolute values; a nil field leaves that state alone.",
+        "properties": {
+          "categories": {
+            "description": "Categories replaces the message's categories with these names; an empty list removes every category. Names compare without case, at most MaxListedCategories of at most MaxCategoryCharacters each. A name missing from the mailbox's category list is still applied, without a color.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "flagStatus": {
+            "description": "FlagStatus sets the follow-up flag to notFlagged, flagged, or complete.",
+            "enum": [
+              "complete",
+              "flagged",
+              "notFlagged"
+            ],
+            "type": "string"
+          },
+          "isRead": {
+            "description": "IsRead marks the message read when true and unread when false.",
+            "type": "boolean"
+          },
+          "messageId": {
+            "description": "MessageID is the message's id from searchMessages or getMessage.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "messageId"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

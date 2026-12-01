@@ -104,7 +104,7 @@ final class MessageResults {
                 textIsTruncated, source, webLink, attachments, attachmentsAreTruncated);
     }
 
-    private static MessageSummary summary(JsonNode item) throws IOException {
+    static MessageSummary summary(JsonNode item) throws IOException {
         JsonNode message = optionalObject(item);
         String id = text(message.path("id"));
         if (!MessageRequests.isGraphId(id)) throw malformedResponse();
@@ -191,7 +191,7 @@ final class MessageResults {
         return value.substring(0, value.offsetByCodePoints(0, Math.min(value.codePointCount(0, value.length()), maximum)));
     }
 
-    private static JsonNode document(byte[] body) throws IOException {
+    static JsonNode document(byte[] body) throws IOException {
         JsonNode document = JSON.readTree(body);
         if (document == null || !document.isObject()) throw malformedResponse();
         return document;
@@ -202,13 +202,13 @@ final class MessageResults {
         return value;
     }
 
-    private static Iterable<JsonNode> list(JsonNode value, boolean required) throws IOException {
+    static Iterable<JsonNode> list(JsonNode value, boolean required) throws IOException {
         if (value.isArray()) return value;
         if (!required && isAbsent(value)) return Collections.emptyList();
         throw malformedResponse();
     }
 
-    private static String text(JsonNode value) throws IOException {
+    static String text(JsonNode value) throws IOException {
         if (isAbsent(value)) return "";
         if (!value.isTextual()) throw malformedResponse();
         return value.textValue();

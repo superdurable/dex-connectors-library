@@ -55,8 +55,8 @@ final class MessageRequests {
                 Collections.unmodifiableMap(query), null);
     }
 
-    static String messageId(GetMessageInput input) {
-        String id = strip(input.messageId);
+    static String messageId(String value) {
+        String id = strip(value);
         if (!isGraphId(id)) throw new IllegalArgumentException("messageId must be a Microsoft Graph message ID");
         return id;
     }
@@ -106,7 +106,14 @@ final class MessageRequests {
 
     private static String resolveFolder(String folder) {
         String name = strip(folder);
-        if (name.isEmpty()) return "inbox";
+        return name.isEmpty() ? "inbox" : checkedFolderName(name);
+    }
+
+    static String requiredFolder(String folder) {
+        return checkedFolderName(strip(folder));
+    }
+
+    private static String checkedFolderName(String name) {
         String lower = name.toLowerCase(Locale.ROOT);
         if (WELL_KNOWN_FOLDERS.contains(lower)) return lower;
         if (!isGraphId(name)) throw new IllegalArgumentException("folder must be a Microsoft Graph folder ID or name");

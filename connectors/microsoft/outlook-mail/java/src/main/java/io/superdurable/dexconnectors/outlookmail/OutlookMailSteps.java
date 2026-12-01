@@ -7,6 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.superdurable.dexconnectors.sdk.ConnectionRef;
 import io.superdurable.dexconnectors.sdk.Failure;
+import io.superdurable.dexconnectors.sdk.Mutation;
+import io.superdurable.dexconnectors.sdk.MutationResult;
+import io.superdurable.dexconnectors.sdk.MutationStep;
 import io.superdurable.dexconnectors.sdk.Query;
 import io.superdurable.dexconnectors.sdk.QueryResult;
 import io.superdurable.dexconnectors.sdk.QueryStep;
@@ -98,6 +101,92 @@ public final class OutlookMailSteps {
         @JsonCreator
         public GetMessageResult(@JsonProperty("branch") String branch,
                 @JsonProperty("value") Message value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Build a MoveMessage Step with its manifest branches and timing defaults.
+     *
+     * @param <Input> the Dex Step input type
+     * @param stepType the stable Dex Step type name
+     * @param inputType the Step input class
+     * @param annotations the Step group and explanation
+     * @param operation the bound Outlook Mail mutation
+     * @param connection the Outlook Mail connection used by this Step
+     * @param mapInput the mapping from Step input to mutation input
+     * @return the builder used to wire the required success branch
+     * @throws IllegalArgumentException if the connection is for another provider
+     */
+    public static <Input> MutationStep.ConfigBuilder<Input, MoveMessageInput, MovedMessage, MoveMessageResult>
+            newMoveMessageStep(String stepType, Class<Input> inputType, StepAnnotations annotations,
+                    Mutation<MoveMessageInput, MovedMessage> operation, ConnectionRef connection,
+                    Function<Input, MoveMessageInput> mapInput) {
+        if (!OutlookMailClient.PROVIDER.equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Outlook Mail connection provider differs");
+        }
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput,
+                MoveMessageResult::new);
+    }
+
+    /** Typed Dex result from MoveMessage. */
+    public static final class MoveMessageResult extends MutationResult<MovedMessage> {
+        /**
+         * Reconstruct the recorded mutation result.
+         *
+         * @param branch the selected branch name
+         * @param value the output carried by that branch
+         * @param receipt the mutation receipt
+         * @param failure the failure, or null for a successful result
+         */
+        @JsonCreator
+        public MoveMessageResult(@JsonProperty("branch") String branch,
+                @JsonProperty("value") MovedMessage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Build a SetMessageFlags Step with its manifest branches and timing defaults.
+     *
+     * @param <Input> the Dex Step input type
+     * @param stepType the stable Dex Step type name
+     * @param inputType the Step input class
+     * @param annotations the Step group and explanation
+     * @param operation the bound Outlook Mail mutation
+     * @param connection the Outlook Mail connection used by this Step
+     * @param mapInput the mapping from Step input to mutation input
+     * @return the builder used to wire the required success branch
+     * @throws IllegalArgumentException if the connection is for another provider
+     */
+    public static <Input> MutationStep.ConfigBuilder<Input, SetMessageFlagsInput, MessageFlags, SetMessageFlagsResult>
+            newSetMessageFlagsStep(String stepType, Class<Input> inputType, StepAnnotations annotations,
+                    Mutation<SetMessageFlagsInput, MessageFlags> operation, ConnectionRef connection,
+                    Function<Input, SetMessageFlagsInput> mapInput) {
+        if (!OutlookMailClient.PROVIDER.equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Outlook Mail connection provider differs");
+        }
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput,
+                SetMessageFlagsResult::new);
+    }
+
+    /** Typed Dex result from SetMessageFlags. */
+    public static final class SetMessageFlagsResult extends MutationResult<MessageFlags> {
+        /**
+         * Reconstruct the recorded mutation result.
+         *
+         * @param branch the selected branch name
+         * @param value the output carried by that branch
+         * @param receipt the mutation receipt
+         * @param failure the failure, or null for a successful result
+         */
+        @JsonCreator
+        public SetMessageFlagsResult(@JsonProperty("branch") String branch,
+                @JsonProperty("value") MessageFlags value,
                 @JsonProperty("receipt") Receipt receipt,
                 @JsonProperty("failure") Failure failure) {
             super(branch, value, receipt, failure);

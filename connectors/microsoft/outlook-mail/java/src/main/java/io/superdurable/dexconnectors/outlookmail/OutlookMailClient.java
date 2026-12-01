@@ -9,6 +9,8 @@ import io.superdurable.dexconnectors.sdk.CredentialProvider;
 import io.superdurable.dexconnectors.sdk.CredentialRefreshDriver;
 import io.superdurable.dexconnectors.sdk.Credentials;
 import io.superdurable.dexconnectors.sdk.FailureKind;
+import io.superdurable.dexconnectors.sdk.Mutation;
+import io.superdurable.dexconnectors.sdk.MutationDefinition;
 import io.superdurable.dexconnectors.sdk.Query;
 import io.superdurable.dexconnectors.sdk.QueryDefinition;
 import io.superdurable.dexconnectors.sdk.ReauthorizationRequiredException;
@@ -32,6 +34,7 @@ import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -149,6 +152,24 @@ public final class OutlookMailClient {
         return OutlookMailQueries.get(this);
     }
 
+    /**
+     * Bind a move that checks the current folder before dispatch.
+     *
+     * @return the bound Mutation
+     */
+    public Mutation<MoveMessageInput, MovedMessage> moveMessage() {
+        return OutlookMailUpdates.move(this);
+    }
+
+    /**
+     * Bind an absolute message state update.
+     *
+     * @return the bound Mutation
+     */
+    public Mutation<SetMessageFlagsInput, MessageFlags> setMessageFlags() {
+        return OutlookMailUpdates.setFlags(this);
+    }
+
     Session openSession(Call call) throws InterruptedException {
         OutlookCredentials material;
         try {
@@ -199,6 +220,16 @@ public final class OutlookMailClient {
         }
     }
 
+    static MutationDefinition mutationDefinition(String operation) {
+        try {
+            MutationDefinition definition = MessageResults.JSON.treeToValue(DEFINITIONS.required(operation), MutationDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException malformed) {
+            throw new IllegalStateException("Outlook Mail Mutation definition is invalid", malformed);
+        }
+    }
+
     private static JsonNode resource(String name) {
         try (InputStream stream = OutlookMailClient.class.getResourceAsStream(RESOURCE + name)) {
             if (stream == null) throw new IllegalStateException("Outlook Mail resource is missing: " + name);
@@ -231,9 +262,18 @@ public final class OutlookMailClient {
 
         GraphResponse get(String path, Map<String, String> query, URI cursor, boolean prefersText)
                 throws InterruptedException {
+            return exchange("GET", path, query, cursor, null, prefersText);
+        }
+
+        GraphResponse write(String method, String path, JsonNode payload) throws InterruptedException {
+            return exchange(method, path, Collections.emptyMap(), null, payload, false);
+        }
+
+        private GraphResponse exchange(String method, String path, Map<String, String> query, URI cursor,
+                JsonNode payload, boolean prefersText) throws InterruptedException {
             if (sessionError != null) return sessionError;
             String target = cursor == null ? GRAPH_API + root + path + queryString(query) : cursor.toASCIIString();
-            GraphResponse response = send(target, prefersText);
+            GraphResponse response = send(method, target, payload, prefersText);
             if (response.status != 401 || triedRefresh || !(credentials instanceof RejectedCredentialRefreshingProvider))
                 return response;
             triedRefresh = true;
@@ -241,7 +281,7 @@ public final class OutlookMailClient {
                 OutlookCredentials replacement = Credentials.resolveCredentialAfterRejection(credentials, call, refresh);
                 if (usable(replacement) && material.authMethod.equals(replacement.authMethod)) {
                     material = replacement;
-                    return send(target, prefersText);
+                    return send(method, target, payload, prefersText);
                 }
             } catch (ReauthorizationRequiredException | ConnectionNotSelectedException | CredentialBrokerRejectedException
                     | RejectedCredentialNotRefreshedException | IllegalArgumentException | IOException failedRefresh) {
@@ -250,16 +290,19 @@ public final class OutlookMailClient {
             return response;
         }
 
-        private GraphResponse send(String target, boolean prefersText) throws InterruptedException {
+        private GraphResponse send(String method, String target, JsonNode payload, boolean prefersText) throws InterruptedException {
             String token = material.accessToken.reveal();
             String prefer = "IdType=\"ImmutableId\"";
             if (prefersText) prefer += ", outlook.body-content-type=\"text\"";
-            ProviderHttpRequest request = ProviderHttpRequest.newBuilder("GET", target)
+            ProviderHttpRequest.Builder request = ProviderHttpRequest.newBuilder(method, target)
                     .header("Accept", "application/json")
                     .header("Authorization", "Bearer " + token)
-                    .header("Prefer", prefer)
-                    .build();
-            try (ProviderHttpResponse response = transport.send(request)) {
+                    .header("Prefer", prefer);
+            if (payload != null) {
+                request.header("Content-Type", "application/json")
+                        .body(payload.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            try (ProviderHttpResponse response = transport.send(request.build())) {
                 return GraphResponse.classify(response, responseLimit, token, now());
             } catch (IOException | AddressRefusalException failed) {
                 return GraphResponse.failure(GraphResponse.Outcome.RETRY, FailureKind.TRANSPORT);

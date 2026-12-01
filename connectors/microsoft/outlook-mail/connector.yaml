@@ -13,7 +13,7 @@ spec:
     java:
       version: v0.1.0
       package: io.superdurable:dex-connector-microsoft-outlook-mail
-      operations: [searchMessages, getMessage]
+      operations: [searchMessages, getMessage, moveMessage, setMessageFlags]
       triggers: []
     typescript:
       version: v0.1.1

@@ -52,7 +52,7 @@ final class MessageCodecTest {
             if ("getMessage".equals(operation) && "found".equals(branch)) {
                 GetMessageInput input = MessageResults.JSON.treeToValue(scenario.path("input"), GetMessageInput.class);
                 JsonNode exchange = scenario.path("exchanges").get(0);
-                assertEquals(exchange.path("path").asText(), "/me/messages/" + MessageRequests.messageId(input));
+                assertEquals(exchange.path("path").asText(), "/me/messages/" + MessageRequests.messageId(input.messageId));
                 assertEquals(exchange.path("query").path("$select").path(0).asText(),
                         MessageRequests.messageProperties().get("$select"));
                 Message actual = MessageResults.message(bytes(exchange.path("body").asText()));

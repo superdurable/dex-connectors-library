@@ -90,9 +90,34 @@ final class OutlookMailFlowTest {
         }
     }
 
+    @Test
+    void moveReadsBackTheDestinationAfterAnUnconfirmedWrite() throws Exception {
+        try (Fixture graph = new Fixture("moveMessage-moved", "moveMessage-alreadyMoved", false)) {
+            MoveMessageFlow.Request input = MessageResults.JSON.treeToValue(graph.scenario.required("input"),
+                    MoveMessageFlow.Request.class);
+            MovedMessage result = run(new MoveMessageFlow(graph.client.moveMessage()), input, MovedMessage.class);
+            assertOutput(graph, result, 5, 0);
+            assertTrue(result.wasAlreadyMoved);
+            assertEquals(1, graph.writes.get());
+        }
+    }
+
+    @Test
+    void flagUpdateReadsBackTheRequestedStateAfterAnUnconfirmedWrite() throws Exception {
+        try (Fixture graph = new Fixture("setMessageFlags-updated-python", "setMessageFlags-already-applied-python", false)) {
+            SetMessageFlagsFlow.Request input = MessageResults.JSON.treeToValue(graph.scenario.required("input"),
+                    SetMessageFlagsFlow.Request.class);
+            MessageFlags result = run(new SetMessageFlagsFlow(graph.client.setMessageFlags()), input, MessageFlags.class);
+            assertOutput(graph, result, 3, 0);
+            assertTrue(result.wasAlreadyApplied);
+            assertEquals(1, graph.writes.get());
+        }
+    }
+
     private static void assertOutput(Fixture graph, Object output, int sends, int refreshes) throws IOException {
         assertNull(graph.providerFailure.get(), () -> "Local Graph assertion failed: " + graph.providerFailure.get());
-        assertEquals(graph.scenario.requiredAt("/expected/output"),
+        JsonNode expected = graph.retryScenario == null ? graph.scenario : graph.retryScenario;
+        assertEquals(expected.requiredAt("/expected/output"),
                 MessageResults.JSON.readTree(MessageResults.JSON.writeValueAsBytes(output)));
         assertEquals(sends, graph.sent.get());
         assertEquals(refreshes, graph.refreshes.get());
@@ -146,19 +171,25 @@ final class OutlookMailFlowTest {
 
     private static final class Fixture implements AutoCloseable {
         final JsonNode scenario;
+        final JsonNode retryScenario;
         final OutlookMailClient client;
         final AtomicInteger sent = new AtomicInteger();
+        final AtomicInteger writes = new AtomicInteger();
         final AtomicInteger refreshes = new AtomicInteger();
         final AtomicReference<Throwable> providerFailure = new AtomicReference<>();
         private final HttpServer server;
         private final boolean appOnly;
 
         Fixture(String scenarioName, boolean appOnly) throws Exception {
+            this(scenarioName, null, appOnly);
+        }
+
+        Fixture(String scenarioName, String retryScenarioName, boolean appOnly) throws Exception {
             this.appOnly = appOnly;
             JsonNode scenarios = MessageResults.JSON.readTree(Paths.get(System.getProperty("outlook.conformance.fixture"))
                     .toFile()).required("scenarios");
-            scenario = java.util.stream.StreamSupport.stream(scenarios.spliterator(), false)
-                    .filter(row -> scenarioName.equals(row.required("name").asText())).findFirst().get();
+            scenario = findScenario(scenarios, scenarioName);
+            retryScenario = retryScenarioName == null ? null : findScenario(scenarios, retryScenarioName);
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             String origin = "http://127.0.0.1:" + server.getAddress().getPort();
             ProviderHttpClient local = new ProviderHttpClient(Duration.ofSeconds(10), AddressPolicy.PRIVATE_NETWORK_HTTP);
@@ -169,10 +200,16 @@ final class OutlookMailFlowTest {
                 String relative = target.getRawPath() + (target.getRawQuery() == null ? "" : "?" + target.getRawQuery());
                 ProviderHttpRequest.Builder redirected = ProviderHttpRequest.newBuilder(request.getMethod(), origin + relative);
                 request.getHeaders().forEach(redirected::header);
+                if (request.getBody() != null) redirected.body(request.getBody());
                 return local.send(redirected.build());
             }, this::refresh, Clock.systemUTC());
             server.createContext("/", this::answer);
             server.start();
+        }
+
+        private static JsonNode findScenario(JsonNode scenarios, String name) {
+            return java.util.stream.StreamSupport.stream(scenarios.spliterator(), false)
+                    .filter(row -> name.equals(row.required("name").asText())).findFirst().get();
         }
 
         private ProviderHttpResponse refresh(ProviderHttpRequest request) throws IOException {
@@ -193,11 +230,11 @@ final class OutlookMailFlowTest {
         private void answer(HttpExchange exchange) throws IOException {
             try {
                 int attempt = sent.incrementAndGet();
-                int recording = appOnly && attempt == 2 ? 1 : 0;
-                JsonNode expected = scenario.required("exchanges").get(recording);
+                JsonNode expected = expectedExchange(attempt);
+                assertNotNull(expected, "Unexpected Microsoft Graph request");
                 String path = expected.required("path").asText();
                 if (appOnly) path = "/users/" + MAILBOX + path.substring("/me".length());
-                assertEquals("GET", exchange.getRequestMethod());
+                assertEquals(expected.required("method").asText(), exchange.getRequestMethod());
                 assertEquals("/v1.0" + path, exchange.getRequestURI().getPath());
                 assertEquals("Bearer " + (appOnly ? ROTATED_TOKEN : INITIAL_TOKEN),
                         exchange.getRequestHeaders().getFirst("Authorization"));
@@ -206,9 +243,16 @@ final class OutlookMailFlowTest {
                 assertEquals(expected.requiredAt("/requestHeaders/Prefer"), MessageResults.JSON.valueToTree(
                         Arrays.asList(actualPreference.split(", "))));
                 Map<String, String> query = parameters(exchange.getRequestURI().getRawQuery());
-                assertEquals(expected.required("query").size(), query.size());
-                query.forEach((key, value) -> assertEquals(expected.required("query").path(key).path(0).asText(), value));
-                int status = !appOnly && attempt == 1 ? 503 : 200;
+                assertEquals(expected.path("query").size(), query.size());
+                query.forEach((key, value) -> assertEquals(expected.path("query").path(key).path(0).asText(), value));
+                if (expected.has("requestBody")) {
+                    writes.incrementAndGet();
+                    assertEquals("application/json", exchange.getRequestHeaders().getFirst("Content-Type"));
+                    assertEquals(expected.required("requestBody"), MessageResults.JSON.readTree(exchange.getRequestBody()));
+                }
+                boolean isRetryResponse = retryScenario != null ? attempt == scenario.required("exchanges").size()
+                        : !appOnly && attempt == 1;
+                int status = isRetryResponse ? 503 : expected.required("status").asInt();
                 String body = status == 200 ? expected.required("body").asText() : "{}";
                 byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
                 exchange.sendResponseHeaders(status, bytes.length);
@@ -221,8 +265,18 @@ final class OutlookMailFlowTest {
             }
         }
 
+        private JsonNode expectedExchange(int attempt) {
+            JsonNode first = scenario.required("exchanges");
+            if (retryScenario != null) {
+                if (attempt <= first.size()) return first.get(attempt - 1);
+                return retryScenario.required("exchanges").get(attempt - first.size() - 1);
+            }
+            return first.get(appOnly ? attempt - 1 : 0);
+        }
+
         private static Map<String, String> parameters(String query) throws IOException {
             Map<String, String> values = new LinkedHashMap<>();
+            if (query == null || query.isEmpty()) return values;
             for (String parameter : query.split("&")) {
                 String[] pair = parameter.split("=", 2);
                 values.put(URLDecoder.decode(pair[0], "UTF-8"), URLDecoder.decode(pair[1], "UTF-8"));

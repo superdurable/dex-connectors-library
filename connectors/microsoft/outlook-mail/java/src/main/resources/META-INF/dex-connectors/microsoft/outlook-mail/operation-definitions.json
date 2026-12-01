@@ -44,6 +44,48 @@
       "heartbeatTimeout": 0
     }
   },
+  "moveMessage": {
+    "branches": [
+      {
+        "description": "The message is in the destination folder, moved now or by an earlier attempt.",
+        "id": "moved",
+        "optional": false
+      },
+      {
+        "description": "No message with the ID exists in the mailbox.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Microsoft Graph conclusively refused the move, such as a destination folder that does not exist, a revoked authorization, or a read-only mailbox.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "outlook-mail",
+      "operationId": "moveMessage"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "searchMessages": {
     "branches": [
       {
@@ -71,6 +113,48 @@
       "connectorId": "outlook-mail",
       "operationId": "searchMessages"
     },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "setMessageFlags": {
+    "branches": [
+      {
+        "description": "The message holds the requested values, set now or by an earlier attempt.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "No message with the ID exists in the mailbox.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Microsoft Graph conclusively refused the change, such as a revoked authorization or a read-only mailbox.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "outlook-mail",
+      "operationId": "setMessageFlags"
+    },
+    "repeatOnUnknown": "safe",
     "stepDefaults": {
       "executeDurability": 2,
       "executeMethodTimeout": 30000000000,

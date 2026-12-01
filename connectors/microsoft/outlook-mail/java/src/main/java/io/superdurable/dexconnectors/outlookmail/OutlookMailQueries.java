@@ -69,7 +69,7 @@ final class OutlookMailQueries {
             String id;
             try {
                 if (input == null) throw new IllegalArgumentException("Missing Outlook Mail message input");
-                id = MessageRequests.messageId(input);
+                id = MessageRequests.messageId(input.messageId);
             } catch (IllegalArgumentException malformed) {
                 return invalidInput(GET, EMPTY_MESSAGE, malformed);
             }
