@@ -1,0 +1,459 @@
+{
+    "documentId": "policyDoc1",
+    "revisionId": "rev-policy-7",
+    "tabs": [
+        {
+            "documentTab": {
+                "body": {
+                    "content": [
+                        {
+                            "endIndex": 1,
+                            "sectionBreak": {}
+                        },
+                        {
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "Refund Policy\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "TITLE"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "Finance operations\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "SUBTITLE"
+                                }
+                            }
+                        },
+                        {
+                            "tableOfContents": {
+                                "content": [
+                                    {
+                                        "paragraph": {
+                                            "elements": [
+                                                {
+                                                    "textRun": {
+                                                        "content": "Refund Policy\n"
+                                                    }
+                                                }
+                                            ],
+                                            "paragraphStyle": {
+                                                "namedStyleType": "NORMAL_TEXT"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "Effective "
+                                        }
+                                    },
+                                    {
+                                        "textRun": {
+                                            "content": "{{effectiveDate}}\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "# not a heading\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "1. not a list\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "Approvals\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "HEADING_2"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "bullet": {
+                                    "listId": "ordered",
+                                    "nestingLevel": 0
+                                },
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "First step\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "bullet": {
+                                    "listId": "ordered",
+                                    "nestingLevel": 1
+                                },
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "Sub step\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "bullet": {
+                                    "listId": "ordered",
+                                    "nestingLevel": 0
+                                },
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "Second step\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "Between lists\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "bullet": {
+                                    "listId": "unordered",
+                                    "nestingLevel": 0
+                                },
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "Owner: "
+                                        }
+                                    },
+                                    {
+                                        "person": {
+                                            "personProperties": {
+                                                "email": "ana@example.com",
+                                                "name": "Ana Diaz"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "textRun": {
+                                            "content": "\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "bullet": {
+                                    "listId": "unordered",
+                                    "nestingLevel": 0
+                                },
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "See "
+                                        }
+                                    },
+                                    {
+                                        "richLink": {
+                                            "richLinkProperties": {
+                                                "title": "Policy FAQ",
+                                                "uri": "https://docs.google.com/document/d/faq"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "textRun": {
+                                            "content": "\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "Line one\u000bLine two\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "horizontalRule": {}
+                                    },
+                                    {
+                                        "textRun": {
+                                            "content": "\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "table": {
+                                "tableRows": [
+                                    {
+                                        "tableCells": [
+                                            {
+                                                "content": [
+                                                    {
+                                                        "paragraph": {
+                                                            "elements": [
+                                                                {
+                                                                    "textRun": {
+                                                                        "content": "Tier\n"
+                                                                    }
+                                                                }
+                                                            ],
+                                                            "paragraphStyle": {
+                                                                "namedStyleType": "NORMAL_TEXT"
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "content": [
+                                                    {
+                                                        "paragraph": {
+                                                            "elements": [
+                                                                {
+                                                                    "textRun": {
+                                                                        "content": "Limit\n"
+                                                                    }
+                                                                }
+                                                            ],
+                                                            "paragraphStyle": {
+                                                                "namedStyleType": "NORMAL_TEXT"
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "tableCells": [
+                                            {
+                                                "content": [
+                                                    {
+                                                        "paragraph": {
+                                                            "elements": [
+                                                                {
+                                                                    "textRun": {
+                                                                        "content": "Gold | VIP\n"
+                                                                    }
+                                                                }
+                                                            ],
+                                                            "paragraphStyle": {
+                                                                "namedStyleType": "NORMAL_TEXT"
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "content": [
+                                                    {
+                                                        "paragraph": {
+                                                            "elements": [
+                                                                {
+                                                                    "textRun": {
+                                                                        "content": "USD 500"
+                                                                    }
+                                                                },
+                                                                {
+                                                                    "footnoteReference": {
+                                                                        "footnoteNumber": "1"
+                                                                    }
+                                                                },
+                                                                {
+                                                                    "textRun": {
+                                                                        "content": "\n"
+                                                                    }
+                                                                }
+                                                            ],
+                                                            "paragraphStyle": {
+                                                                "namedStyleType": "NORMAL_TEXT"
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "Reviewed "
+                                        }
+                                    },
+                                    {
+                                        "dateElement": {
+                                            "dateElementProperties": {
+                                                "displayText": "Oct 1, 2026"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "textRun": {
+                                            "content": "\n"
+                                        }
+                                    }
+                                ],
+                                "paragraphStyle": {
+                                    "namedStyleType": "NORMAL_TEXT"
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 400,
+                            "paragraph": {
+                                "elements": [
+                                    {
+                                        "textRun": {
+                                            "content": "\n"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                "lists": {
+                    "ordered": {
+                        "listProperties": {
+                            "nestingLevels": [
+                                {
+                                    "glyphType": "DECIMAL"
+                                },
+                                {
+                                    "glyphType": "ALPHA"
+                                }
+                            ]
+                        }
+                    },
+                    "unordered": {
+                        "listProperties": {
+                            "nestingLevels": [
+                                {
+                                    "glyphSymbol": "-"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "tabProperties": {
+                "tabId": "t.0"
+            }
+        },
+        {
+            "documentTab": {
+                "body": {
+                    "content": []
+                }
+            },
+            "tabProperties": {
+                "tabId": "t.1"
+            }
+        }
+    ],
+    "title": "Refund Policy Template"
+}
