@@ -1,0 +1,82 @@
+{
+  "connectorId": "linkedin",
+  "releaseTag": "connectors/linkedin/go/v0.25.0",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-linkedin",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_get_authenticated_profile_step",
+      "kind": "query",
+      "operationId": "getAuthenticatedProfile",
+      "inputType": "GetAuthenticatedProfileInput",
+      "description": "Read bounded signup identity claims from LinkedIn OpenID Connect UserInfo.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "profileLoaded",
+          "field": "profile_loaded",
+          "optional": false
+        },
+        {
+          "id": "verifiedEmailRequired",
+          "field": "verified_email_required",
+          "optional": true
+        },
+        {
+          "id": "insufficientScope",
+          "field": "insufficient_scope",
+          "optional": true
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorization_revoked",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAuthenticatedProfileInput contains the provider request fields for get authenticated profile.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "define_profile_changed_trigger_binding",
+      "kind": "trigger",
+      "triggerName": "profileChanged",
+      "fields": {
+        "connectionName": "connection_name",
+        "bindingName": "binding_name",
+        "configurationUI": "configuration_ui"
+      }
+    }
+  ]
+}

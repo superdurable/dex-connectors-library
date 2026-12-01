@@ -198,3 +198,7 @@ Install `@superdurable/connector-linkedin@0.2.0` with `@superdurable/connectors-
 ## Java
 
 The [Java Worker examples](java/README.md) run the verified UserInfo query and the connected member’s profile change Trigger. The Trigger resumes from the same durable cursor format and uses the same event IDs as Go.
+
+## Rust
+
+The [Rust package and Worker examples](rust/README.md) implement the authenticated profile query and the connected member’s profile change Trigger. The project Trigger uses Go-compatible cursors and event IDs across Worker restarts.
