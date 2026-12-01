@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /** Replace the entire first tab or a set of case-sensitive placeholders at one revision. */
-public final class ReplaceDocumentTextInput {
+public final class ReplaceDocumentTextInput extends GuardedEditInput {
   /** Google Drive document ID. */
   public final String documentId;
 
@@ -126,5 +126,28 @@ public final class ReplaceDocumentTextInput {
       replace.putObject("tabsCriteria").putArray("tabIds").add(document.tabId);
     }
     return batch;
+  }
+
+  @Override
+  String documentId() {
+    return documentId;
+  }
+
+  @Override
+  String requiredRevisionId() {
+    return requiredRevisionId;
+  }
+
+  @Override
+  List<DocumentEditOutput.Replacement> replacementCounts(
+      com.fasterxml.jackson.databind.JsonNode replies) {
+    if (replies.size() == 0) return Collections.emptyList();
+    List<DocumentEditOutput.Replacement> counts = new ArrayList<>();
+    for (int index = 0; index < placeholders.size(); index++)
+      counts.add(
+          new DocumentEditOutput.Replacement(
+              placeholders.get(index).placeholder,
+              replies.path(index).path("replaceAllText").path("occurrencesChanged").asLong()));
+    return counts;
   }
 }

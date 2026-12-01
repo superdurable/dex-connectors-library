@@ -1,4 +1,56 @@
 {
+  "appendText": {
+    "branches": [
+      {
+        "description": "The document ends with the requested text, appended by this attempt or an earlier attempt of the same Step execution.",
+        "id": "appended",
+        "optional": false
+      },
+      {
+        "description": "The document changed after the required revision and does not end with the requested text; nothing was written.",
+        "id": "revisionChanged",
+        "optional": true
+      },
+      {
+        "description": "The document does not exist or the connection cannot see it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google conclusively rejected the change, such as a connection without edit access.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned an invalid or oversized document response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "google-docs",
+      "operationId": "appendText"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "getDocumentText": {
     "branches": [
       {
@@ -36,6 +88,63 @@
       "connectorId": "google-docs",
       "operationId": "getDocumentText"
     },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "replaceDocumentText": {
+    "branches": [
+      {
+        "description": "The document holds the requested text, written by this attempt or an earlier attempt of the same Step execution.",
+        "id": "replaced",
+        "optional": false
+      },
+      {
+        "description": "A requested placeholder does not occur in the body at the required revision; nothing was written.",
+        "id": "placeholderNotFound",
+        "optional": true
+      },
+      {
+        "description": "The document changed after the required revision and does not hold the requested text; nothing was written.",
+        "id": "revisionChanged",
+        "optional": true
+      },
+      {
+        "description": "The document does not exist or the connection cannot see it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google conclusively rejected the change, such as a connection without edit access.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned an invalid or oversized document response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "google-docs",
+      "operationId": "replaceDocumentText"
+    },
+    "repeatOnUnknown": "safe",
     "stepDefaults": {
       "executeDurability": 2,
       "executeMethodTimeout": 30000000000,

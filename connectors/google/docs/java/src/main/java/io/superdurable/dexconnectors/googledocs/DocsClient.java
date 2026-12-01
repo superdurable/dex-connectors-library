@@ -123,12 +123,39 @@ public final class DocsClient {
     }
   }
 
-  private static String escape(String value) {
+  static String escape(String value) {
     try {
       return URLEncoder.encode(value, "UTF-8").replace("*", "%2A").replace("%7E", "~");
     } catch (UnsupportedEncodingException impossible) {
       throw new AssertionError(impossible);
     }
+  }
+
+  private MutationDefinition mutationDefinition(String operation) {
+    try {
+      MutationDefinition value =
+          JSON.treeToValue(DEFINITIONS.required(operation), MutationDefinition.class);
+      value.validate();
+      return value;
+    } catch (IOException invalid) {
+      throw new IllegalStateException("invalid Google Docs mutation definition", invalid);
+    }
+  }
+
+  /** Bind the revision-guarded appendText operation to this Google Docs connection. */
+  public Mutation<AppendTextInput, DocumentEditOutput> appendText() {
+    return new GuardedDocumentMutation<>(
+        this, "appendText", "appended", mutationDefinition("appendText"), textLimit);
+  }
+
+  /** Bind the revision-guarded replaceDocumentText operation to this Google Docs connection. */
+  public Mutation<ReplaceDocumentTextInput, DocumentEditOutput> replaceDocumentText() {
+    return new GuardedDocumentMutation<>(
+        this,
+        "replaceDocumentText",
+        "replaced",
+        mutationDefinition("replaceDocumentText"),
+        textLimit);
   }
 
   /** Read the first tab of a Google document as Markdown or plain text. */
@@ -176,122 +203,181 @@ public final class DocsClient {
               + escape(
                   "documentId,title,revisionId,tabs(tabProperties/tabId,childTabs/tabProperties/tabId,documentTab(body,lists))")
               + "&includeTabsContent=true&suggestionsViewMode=PREVIEW_WITHOUT_SUGGESTIONS";
-      DocsCredentials keys;
+      DocumentSession session;
       try {
-        keys = Credentials.resolveCredential(credentials, call, refresh);
-      } catch (ReauthorizationRequiredException
-          | ObjectNotFoundException
-          | ConnectionNotSelectedException
-          | CredentialBrokerRejectedException
-          | IllegalArgumentException terminal) {
-        keys = null;
+        session = openSession(call);
       } catch (IOException | RuntimeException unavailable) {
         return retry(FailureKind.AUTHENTICATION, Duration.ZERO);
       }
-      if (keys == null || !keys.canRead())
+      if (session == null)
         return failed(
             "defect",
             FailureKind.AUTHENTICATION,
             "Google Docs credentials are unavailable",
             Receipt.empty());
-      DocsCredentials initial = keys;
-      for (int i = 0; i < 2; i++) {
-        ProviderHttpRequest request =
-            ProviderHttpRequest.newBuilder("GET", endpoint + path)
-                .header("Authorization", "Bearer " + keys.accessToken.reveal())
-                .build();
-        int status;
-        byte[] body;
-        Duration delay;
-        String requestId;
-        try (ProviderHttpResponse response = transport.send(request)) {
-          status = response.getStatusCode();
-          requestId = response.getHeaders().first("X-Goog-Request-Id");
+      Exchange response;
+      try {
+        response = session.send(path, null);
+      } catch (IOException unavailable) {
+        return retry(FailureKind.TRANSPORT, Duration.ZERO);
+      }
+      Receipt receipt =
+          session.receipt(
+              response, response.success() && response.body != null ? input.documentId : "");
+      if (response.success()) {
+        if (response.body == null)
+          return failed(
+              "tooLarge",
+              FailureKind.RESPONSE_TOO_LARGE,
+              "Google Docs response exceeds the byte limit",
+              receipt);
+        QueryAttempt<GetDocumentTextOutput> result =
+            DocumentTextResponse.decode(response.body, format, textLimit, receipt);
+        if (session.containsSecret(JSON.valueToTree(result.getValue())))
+          return failed(
+              "invalidResponse",
+              FailureKind.PROTOCOL,
+              "Google Docs returned an invalid document",
+              receipt);
+        return result;
+      }
+      if (response.retryable()) return retry(response.failureKind(), response.delay);
+      return failed(
+          response.status == 404 ? "notFound" : "providerRejected",
+          response.failureKind(),
+          "Google Docs rejected the read",
+          receipt);
+    }
+  }
+
+  DocumentSession openSession(Call call) throws IOException, InterruptedException {
+    DocsCredentials keys;
+    try {
+      keys = Credentials.resolveCredential(credentials, call, refresh);
+    } catch (ReauthorizationRequiredException
+        | ObjectNotFoundException
+        | ConnectionNotSelectedException
+        | CredentialBrokerRejectedException
+        | IllegalArgumentException terminal) {
+      return null;
+    }
+    return keys != null && keys.canRead() ? new DocumentSession(call, keys) : null;
+  }
+
+  final class DocumentSession {
+    final Call call;
+    final DocsCredentials initial;
+    DocsCredentials keys;
+
+    DocumentSession(Call call, DocsCredentials keys) {
+      this.call = call;
+      this.keys = keys;
+      this.initial = keys;
+    }
+
+    boolean containsSecret(JsonNode value) {
+      return DocsClient.containsSecret(value, keys)
+          || initial != keys && DocsClient.containsSecret(value, initial);
+    }
+
+    Receipt receipt(Exchange response, String documentId) {
+      String object =
+          keys.containsSecret(documentId) || initial.containsSecret(documentId) ? "" : documentId;
+      return new Receipt(
+          call.getId(),
+          "google-docs",
+          Rfc3339NanoTimestamp.now(),
+          call.getIdempotencyKey(),
+          object,
+          response.requestId,
+          Collections.emptyMap());
+    }
+
+    Exchange send(String path, byte[] payload) throws IOException, InterruptedException {
+      for (int attempt = 0; ; attempt++) {
+        ProviderHttpRequest.Builder request =
+            ProviderHttpRequest.newBuilder(payload == null ? "GET" : "POST", endpoint + path)
+                .header("Authorization", "Bearer " + keys.accessToken.reveal());
+        if (payload != null)
+          request.header("Content-Type", "application/json; charset=UTF-8").body(payload);
+        Exchange result;
+        try (ProviderHttpResponse response = transport.send(request.build())) {
+          int status = response.getStatusCode();
+          String requestId = response.getHeaders().first("X-Goog-Request-Id");
           if (requestId == null || requestId.isEmpty())
             requestId = response.getHeaders().first("X-Request-Id");
           if (requestId == null
-              || (keys.containsSecret(requestId) || initial.containsSecret(requestId)))
-            requestId = "";
-          delay =
-              ProviderHttp.parseRetryAfter(
-                  response.getHeaders().first("Retry-After"), Instant.now());
+              || keys.containsSecret(requestId)
+              || initial.containsSecret(requestId)) requestId = "";
+          byte[] body;
           try {
-            body = response.readBoundedBody(Math.max(limit, ProviderHttp.MAX_ERROR_BODY_BYTES));
+            body =
+                response.readBoundedBody(
+                    status >= 200 && status < 300 ? limit : ProviderHttp.MAX_ERROR_BODY_BYTES);
           } catch (BodyTooLargeException tooLarge) {
             body = null;
           }
-        } catch (IOException unavailable) {
-          return retry(FailureKind.TRANSPORT, Duration.ZERO);
+          result =
+              new Exchange(
+                  status,
+                  body,
+                  requestId,
+                  ProviderHttp.parseRetryAfter(
+                      response.getHeaders().first("Retry-After"), Instant.now()));
         }
-        boolean success = status >= 200 && status < 300;
-        String object =
-            success
-                    && body != null
-                    && body.length <= limit
-                    && !keys.containsSecret(input.documentId)
-                    && !initial.containsSecret(input.documentId)
-                ? input.documentId
-                : "";
-        Receipt receipt =
-            new Receipt(
-                call.getId(),
-                "google-docs",
-                Rfc3339NanoTimestamp.now(),
-                call.getIdempotencyKey(),
-                object,
-                requestId,
-                Collections.emptyMap());
-        if (success) {
-          if (body == null || body.length > limit)
-            return failed(
-                "tooLarge",
-                FailureKind.RESPONSE_TOO_LARGE,
-                "Google Docs response exceeds the byte limit",
-                receipt);
-          QueryAttempt<GetDocumentTextOutput> result =
-              DocumentTextResponse.decode(body, format, textLimit, receipt);
-          JsonNode rendered = JSON.valueToTree(result.getValue());
-          if (containsSecret(rendered, keys)
-              || (keys != initial && containsSecret(rendered, initial)))
-            return failed(
-                "invalidResponse",
-                FailureKind.PROTOCOL,
-                "Google Docs returned an invalid document",
-                receipt);
+        if (result.status != 401
+            || attempt != 0
+            || !(credentials instanceof RejectedCredentialRefreshingProvider)) return result;
+        try {
+          DocsCredentials fresh =
+              Credentials.resolveCredentialAfterRejection(credentials, call, refresh);
+          if (fresh == null || !fresh.canRead()) return result;
+          keys = fresh;
+        } catch (IOException | RuntimeException unavailable) {
           return result;
         }
-        if (status == 401
-            && i == 0
-            && credentials instanceof RejectedCredentialRefreshingProvider) {
-          try {
-            DocsCredentials fresh =
-                Credentials.resolveCredentialAfterRejection(credentials, call, refresh);
-            if (fresh != null && fresh.canRead()) {
-              keys = fresh;
-              continue;
-            }
-          } catch (IOException | RuntimeException ignored) {
-            /* Preserve the original 401 if renewal cannot supply a token. */
-          }
-        }
-        boolean quota = status == 429 || status == 403 && quotaReason(body);
-        if (quota || status == 408 || status >= 500)
-          return retry(quota ? FailureKind.RATE_LIMIT : FailureKind.AVAILABILITY, delay);
-        FailureKind kind =
-            status == 401
-                ? FailureKind.AUTHENTICATION
-                : status == 403
-                    ? FailureKind.AUTHORIZATION
-                    : status == 404
-                        ? FailureKind.NOT_FOUND
-                        : status == 409 ? FailureKind.CONFLICT : FailureKind.PROVIDER_REJECTION;
-        return failed(
-            status == 404 ? "notFound" : "providerRejected",
-            kind,
-            "Google Docs rejected the read",
-            receipt);
       }
-      throw new IllegalStateException("Google Docs refresh exceeded one retry");
+    }
+  }
+
+  static final class Exchange {
+    final int status;
+    final byte[] body;
+    final String requestId;
+    final Duration delay;
+
+    Exchange(int status, byte[] body, String requestId, Duration delay) {
+      this.status = status;
+      this.body = body;
+      this.requestId = requestId;
+      this.delay = delay;
+    }
+
+    boolean success() {
+      return status >= 200 && status < 300;
+    }
+
+    boolean retryable() {
+      return failureKind() == FailureKind.RATE_LIMIT || status == 408 || status >= 500;
+    }
+
+    FailureKind failureKind() {
+      switch (status) {
+        case 401:
+          return FailureKind.AUTHENTICATION;
+        case 403:
+          return quotaReason(body) ? FailureKind.RATE_LIMIT : FailureKind.AUTHORIZATION;
+        case 404:
+          return FailureKind.NOT_FOUND;
+        case 409:
+          return FailureKind.CONFLICT;
+        case 429:
+          return FailureKind.RATE_LIMIT;
+        default:
+          return status >= 500 || status == 408
+              ? FailureKind.AVAILABILITY
+              : FailureKind.PROVIDER_REJECTION;
+      }
     }
   }
 

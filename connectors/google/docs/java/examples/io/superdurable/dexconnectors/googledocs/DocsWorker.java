@@ -9,7 +9,7 @@ import io.superdurable.dexconnectors.sdk.*;
 import java.nio.file.Files;
 import java.util.List;
 
-/** Run the Google Docs read example on the configured Dex server. */
+/** Run the Google Docs read and edit examples on the configured Dex server. */
 public final class DocsWorker {
   private DocsWorker() {}
 
@@ -33,6 +33,9 @@ public final class DocsWorker {
   }
 
   static List<Flow<?>> registeredFlows(DocsClient client) {
-    return java.util.Collections.singletonList(new GetDocumentTextFlow(client.getDocumentText()));
+    return java.util.Arrays.asList(
+        new GetDocumentTextFlow(client.getDocumentText()),
+        new AppendTextFlow(client.appendText()),
+        new ReplaceDocumentTextFlow(client.replaceDocumentText()));
   }
 }

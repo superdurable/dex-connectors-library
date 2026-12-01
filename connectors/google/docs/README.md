@@ -31,8 +31,12 @@ Configure the `google-docs-policies` connection in Dex Web. From `java/`, run
 `./gradlew --include-build ../../../../sdkjava docsWorker` with the Dex project
 environment configured. Start `JavaGoogleDocsGetDocumentText` with a
 `documentId` and an optional `format` of `markdown` or `plainText`.
-Java currently supports the read operation. Its Worker was tested with a local
-Google HTTP stand-in, including recovery from a temporary provider failure.
+The same Worker serves `JavaGoogleDocsAppendText` and
+`JavaGoogleDocsReplaceDocumentText`. Both take a document ID and the required
+revision from the read result. The [append Flow](java/examples/io/superdurable/dexconnectors/googledocs/AppendTextFlow.java)
+adds paragraphs. The [replace Flow](java/examples/io/superdurable/dexconnectors/googledocs/ReplaceDocumentTextFlow.java)
+replaces the body or named placeholders. A retry reads the current document
+before issuing a write. Worker verification uses a local Google HTTP stand-in.
 
 ## TypeScript
 

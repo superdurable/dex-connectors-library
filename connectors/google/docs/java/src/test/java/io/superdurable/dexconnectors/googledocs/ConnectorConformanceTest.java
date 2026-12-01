@@ -17,7 +17,7 @@ class ConnectorConformanceTest extends QueryScenarios {
         "../../../../conformance/connectors/google/docs/scenarios.json",
         "https://docs.googleapis.com",
         "google-docs",
-        new HashSet<>(Arrays.asList("getDocumentText")),
+        new HashSet<>(Arrays.asList("getDocumentText", "appendText", "replaceDocumentText")),
         "docs-token-SENTINEL",
         "",
         "");
@@ -30,21 +30,58 @@ class ConnectorConformanceTest extends QueryScenarios {
       ProviderHttpTransport http,
       int limit)
       throws Exception {
-    DocsClient docs =
-        new DocsClient(
-            "https://docs.googleapis.com",
-            8 << 20,
-            1 << 20,
-            c ->
-                DocsCredentials.oauth(
-                    "", new SecretString(""), token.resolve(c), new SecretString("")),
-            http);
+    DocsClient docs = client(token, http);
     JsonNode input = scenario.required("input");
     return docs.getDocumentText().invoke(call, JSON.treeToValue(input, GetDocumentTextInput.class));
   }
 
+  private DocsClient client(CredentialProvider<SecretString> token, ProviderHttpTransport http) {
+    return new DocsClient(
+        "https://docs.googleapis.com",
+        8 << 20,
+        1 << 20,
+        c ->
+            DocsCredentials.oauth("", new SecretString(""), token.resolve(c), new SecretString("")),
+        http);
+  }
+
   @Override
-  protected boolean includesOperation(String operation) {
-    return "getDocumentText".equals(operation);
+  protected boolean replayMutation(
+      Call call,
+      JsonNode scenario,
+      CredentialProvider<SecretString> credentials,
+      ProviderHttpTransport transport,
+      java.util.function.IntSupplier attempted,
+      java.util.function.IntSupplier sent)
+      throws Exception {
+    DocsClient client = client(credentials, transport);
+    JsonNode input = scenario.required("input");
+    switch (scenario.path("operation").asText()) {
+      case "appendText":
+        io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+            client.appendText(),
+            call,
+            JSON.treeToValue(input, AppendTextInput.class),
+            scenario,
+            attempted,
+            sent);
+        return true;
+      case "replaceDocumentText":
+        io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+            client.replaceDocumentText(),
+            call,
+            JSON.treeToValue(input, ReplaceDocumentTextInput.class),
+            scenario,
+            attempted,
+            sent);
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  @Override
+  protected boolean includesOperation(String op) {
+    return !"createDocument".equals(op);
   }
 }

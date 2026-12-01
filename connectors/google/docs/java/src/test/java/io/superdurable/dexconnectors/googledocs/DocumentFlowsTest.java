@@ -23,7 +23,7 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
 @Tag("dex-dev")
-class DocumentReadFlowTest {
+class DocumentFlowsTest {
   private static final ObjectMapper JSON = new ObjectMapper();
 
   @Test
@@ -58,9 +58,21 @@ class DocumentReadFlowTest {
             GetDocumentTextInput.class,
             GetDocumentTextOutput.class,
             api.select("getDocumentText"));
+        verify(
+            client,
+            AppendTextFlow.class.cast(flows.get(AppendTextFlow.class)),
+            AppendTextInput.class,
+            DocumentEditOutput.class,
+            api.select("appendText"));
+        verify(
+            client,
+            ReplaceDocumentTextFlow.class.cast(flows.get(ReplaceDocumentTextFlow.class)),
+            ReplaceDocumentTextInput.class,
+            DocumentEditOutput.class,
+            api.select("replaceDocumentText"));
       }
       serving.get(30, TimeUnit.SECONDS);
-      assertEquals(2, api.requests.get());
+      assertEquals(7, api.requests.get());
       assertNull(api.unexpected.get());
     }
   }
@@ -122,21 +134,39 @@ class DocumentReadFlowTest {
                       "../../../../conformance/connectors/google/docs/scenarios.json"));
       for (JsonNode scenario : JSON.readTree(fixture.toFile()).required("scenarios")) {
         String name = scenario.required("operation").asText();
-        if (!name.equals("getDocumentText")
-            || !scenario.path("expected").path("failureKind").asText().isEmpty()
-            || scenario.path("exchanges").size() != 1) continue;
-        if (scenarios.putIfAbsent(name, scenario) != null) continue;
+        if (Arrays.asList("get_read", "append_appended", "replace_replaced")
+            .contains(scenario.path("name").asText())) scenarios.put(name, scenario);
       }
-      assertEquals(1, scenarios.size());
+      assertEquals(3, scenarios.size());
       server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
       server.createContext("/", this::respond);
       server.start();
     }
 
-    JsonNode select(String operation) {
-      JsonNode scenario = scenarios.get(operation);
-      expected = scenario.required("exchanges").get(0);
+    JsonNode select(String operation) throws IOException {
+      ObjectNode scenario = scenarios.get(operation).deepCopy();
+      com.fasterxml.jackson.databind.node.ArrayNode sequence = scenario.withArray("exchanges");
+      ObjectNode first = (ObjectNode) sequence.get(0);
+      if (operation.equals("getDocumentText")) {
+        sequence.insert(0, first.deepCopy().put("status", 503));
+      } else if (operation.equals("appendText")) {
+        // Google applied the append, but the reply was truncated in transit.
+        ((ObjectNode) sequence.get(1)).put("body", "{");
+        ObjectNode reread = first.deepCopy();
+        ObjectNode doc = (ObjectNode) JSON.readTree(reread.path("body").asText());
+        doc.put("revisionId", "rev-2");
+        ObjectNode paragraph = (ObjectNode) doc.at("/tabs/0/documentTab/body/content/1");
+        String text =
+            paragraph.at("/paragraph/elements/0/textRun/content").asText()
+                + scenario.at("/input/text").asText()
+                + "\n";
+        ((ObjectNode) paragraph.at("/paragraph/elements/0/textRun")).put("content", text);
+        paragraph.put("endIndex", 1 + text.length());
+        sequence.add(reread.put("body", doc.toString()));
+        ((ObjectNode) scenario.at("/expected/output")).put("wasAlreadyApplied", true);
+      }
       attempt.set(0);
+      expected = sequence;
       return scenario;
     }
 
@@ -146,12 +176,13 @@ class DocumentReadFlowTest {
 
     void respond(HttpExchange request) throws IOException {
       String path = request.getRequestURI().getPath();
-      JsonNode response = expected;
+      JsonNode response = expected.path(attempt.getAndIncrement());
       requests.incrementAndGet();
       boolean valid =
           response != null
+              && !response.isMissingNode()
               && path.equals(response.required("path").asText())
-              && request.getRequestMethod().equals("GET");
+              && request.getRequestMethod().equals(response.path("method").asText());
       Map<String, List<String>> query = new HashMap<>();
       String wire = request.getRequestURI().getRawQuery();
       if (wire != null)
@@ -183,10 +214,7 @@ class DocumentReadFlowTest {
                 : actual == null || actual.isMissingNode();
       }
       if (!valid) unexpected.set(path);
-      int status =
-          valid
-              ? (attempt.incrementAndGet() == 1 ? 503 : response.required("status").asInt())
-              : 400;
+      int status = valid ? response.required("status").asInt() : 400;
       byte[] bytes =
           (status == 200 || status == 201)
               ? response.path("body").asText("").getBytes(StandardCharsets.UTF_8)
