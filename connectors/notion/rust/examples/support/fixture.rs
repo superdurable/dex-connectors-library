@@ -28,12 +28,13 @@ pub struct RecordedProvider {
 }
 
 struct RecordedExchanges {
-    successful: Vec<Value>,
+    exchanges: Vec<Value>,
+    retry_exchange: usize,
     attempts: AtomicUsize,
 }
 
 impl RecordedProvider {
-    pub fn new(name: &str) -> Result<Self, Box<dyn Error>> {
+    pub fn new(name: &str, retry_exchange: usize) -> Result<Self, Box<dyn Error>> {
         let recordings: Value =
             serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
         let row = recordings["scenarios"]
@@ -46,7 +47,8 @@ impl RecordedProvider {
             input: row["input"].clone(),
             expected: row["expected"]["output"].clone(),
             transport: Arc::new(RecordedExchanges {
-                successful: row["exchanges"].as_array().unwrap().clone(),
+                exchanges: row["exchanges"].as_array().unwrap().clone(),
+                retry_exchange,
                 attempts: AtomicUsize::new(0),
             }),
         })
@@ -73,7 +75,7 @@ impl RecordedProvider {
     pub fn verify(self) {
         assert_eq!(
             self.transport.attempts.load(Ordering::SeqCst),
-            self.transport.successful.len() + 1
+            self.transport.exchanges.len() + 1
         );
     }
 }
@@ -85,7 +87,8 @@ impl ProviderHttpTransport for RecordedExchanges {
         _: Duration,
     ) -> Result<ProviderHttpResponse, ProviderHttpError> {
         let order = self.attempts.fetch_add(1, Ordering::SeqCst);
-        let exchange = &self.successful[order.saturating_sub(1)];
+        let recorded_index = order - usize::from(order > self.retry_exchange);
+        let exchange = &self.exchanges[recorded_index];
         assert_eq!(request.method, exchange["method"]);
         let (endpoint, encoded_query) = request.url.split_once('?').unwrap_or((&request.url, ""));
         assert_eq!(
@@ -121,7 +124,7 @@ impl ProviderHttpTransport for RecordedExchanges {
         } else {
             assert!(request.body.is_empty());
         }
-        if order == 0 {
+        if order == self.retry_exchange {
             return Ok(ProviderHttpResponse::new(
                 503,
                 ResponseHeaders::new(vec![]),

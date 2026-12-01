@@ -134,7 +134,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[ignore = "requires a running Dex server"]
 fn retries_a_provider_503_in_dex() -> Result<(), Box<dyn Error>> {
     use dex_connector_notion::QueryDatabaseOutput;
-    let fixture = support::fixture::RecordedProvider::new("queryDatabase-database-lookup")?;
+    let fixture = support::fixture::RecordedProvider::new("queryDatabase-database-lookup", 0)?;
     let client = fixture.client(CONNECTION_NAME)?;
     let result: QueryDatabaseOutput = support::run_flow_once(
         || {

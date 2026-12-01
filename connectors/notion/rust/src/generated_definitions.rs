@@ -72,6 +72,32 @@ impl GetPage {
     }
 }
 
+pub struct CreatePage;
+
+impl CreatePage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"notion", r"createPage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Notion created the page and returned or confirmed its ID.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The database or data source does not exist or is not shared with the connection; nothing was created.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Notion conclusively rejected the first send with HTTP 400, 401, 403, 411, 413, 414, 415, or 422, such as a missing property, a value of the wrong type, or missing Insert content capability; nothing was created.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Sends up to the send cap had unknown outcomes, or Notion accepted the page without a confirmable ID; Notion has no idempotency key, so the page may exist and must not be created again automatically.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Notion returned an invalid or oversized database while the connector resolved its data source; nothing was created.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, credential authorization, or connector definition is invalid, including a database ID whose database holds several data sources.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(120000000000),
+                heartbeat_timeout: Duration::from_nanos(120000000000),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(60000000000), maximum_attempts: 6, total_duration: Duration::from_nanos(300000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdatePageProperties;
 
 impl UpdatePageProperties {

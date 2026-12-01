@@ -97,7 +97,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[ignore = "requires a running Dex server"]
 fn retries_a_provider_503_in_dex() -> Result<(), Box<dyn Error>> {
     use dex_connector_notion::SearchOutput;
-    let fixture = support::fixture::RecordedProvider::new("search-success")?;
+    let fixture = support::fixture::RecordedProvider::new("search-success", 0)?;
     let client = fixture.client(CONNECTION_NAME)?;
     let result: SearchOutput = support::run_flow_once(
         || {

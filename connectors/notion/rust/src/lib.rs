@@ -5,6 +5,7 @@
 
 mod client;
 mod content;
+mod create_page;
 mod data_source;
 mod database_query;
 mod filter;
@@ -17,6 +18,9 @@ mod records;
 mod update_page;
 
 pub use client::{Client, Config, Credentials};
+pub use create_page::{
+    CreatePageInput, CreatePageOperation, CreatePageOutput, new_create_page_step,
+};
 pub use database_query::{
     QueryDatabaseInput, QueryDatabaseOperation, QueryDatabaseOutput, new_query_database_step,
 };

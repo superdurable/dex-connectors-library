@@ -17,7 +17,7 @@ fn replay_go_notion_operations() {
     http_query_operations::replay("notion", "https://api.notion.com/v1", |scenario| {
         if !matches!(
             scenario.operation_id,
-            "search" | "queryDatabase" | "getPage" | "updatePageProperties"
+            "search" | "queryDatabase" | "getPage" | "createPage" | "updatePageProperties"
         ) {
             return;
         }
@@ -40,6 +40,13 @@ fn replay_go_notion_operations() {
             "search" => scenario.check(client.search()),
             "queryDatabase" => scenario.check(client.query_database()),
             "getPage" => scenario.check(client.get_page()),
+            "createPage" => mutation_attempts::replay(
+                client.create_page(),
+                &scenario.call,
+                scenario.document,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
             "updatePageProperties" => mutation_attempts::replay(
                 client.update_page_properties(),
                 &scenario.call,
@@ -51,5 +58,5 @@ fn replay_go_notion_operations() {
         }
         count.set(count.get() + 1);
     });
-    assert!(count.into_inner() >= 65);
+    assert!(count.into_inner() >= 95);
 }

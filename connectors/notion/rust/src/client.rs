@@ -25,6 +25,7 @@ const READ_TIMEOUT: Duration = Duration::from_secs(20);
 const READ_DEADLINE: Duration = Duration::from_secs(25);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(60);
 const WRITE_DEADLINE: Duration = Duration::from_secs(85);
+const CREATE_DEADLINE: Duration = Duration::from_secs(115);
 const MAX_ERROR_BYTES: usize = 64 * 1024;
 
 /// Shared Notion connection settings. Empty URLs and zero counts use manifest defaults.
@@ -158,6 +159,13 @@ impl Client {
         self.start_session(call, WRITE_DEADLINE, true)
     }
 
+    pub(crate) fn open_create(
+        &self,
+        call: &Call<'_>,
+    ) -> Result<ProviderSession<'_>, OperationFailure> {
+        self.start_session(call, CREATE_DEADLINE, true)
+    }
+
     fn start_session(
         &self,
         call: &Call<'_>,
@@ -234,6 +242,38 @@ impl ProviderSession<'_> {
         body: Option<Value>,
         timeout: Duration,
     ) -> Result<(Response, Option<FailureKind>), OperationFailure> {
+        let request = self.request(method, path, query, body)?;
+        self.send_request(&request, self.deadline.min(Instant::now() + timeout))
+            .map_err(|_| OperationFailure::retry(FailureKind::Transport, 0.0))
+    }
+
+    pub(crate) fn create_request(
+        &self,
+        body: Value,
+    ) -> Result<ProviderHttpRequest, OperationFailure> {
+        self.request("POST", "/pages", [], Some(body))
+    }
+
+    pub(crate) fn send_create(
+        &self,
+        request: &ProviderHttpRequest,
+        deadline: Instant,
+    ) -> Result<(Response, Option<FailureKind>), ProviderHttpError> {
+        self.send_request(
+            request,
+            self.deadline
+                .min(deadline)
+                .min(Instant::now() + WRITE_TIMEOUT),
+        )
+    }
+
+    fn request(
+        &self,
+        method: &str,
+        path: &str,
+        query: impl IntoIterator<Item = (&'static str, String)>,
+        body: Option<Value>,
+    ) -> Result<ProviderHttpRequest, OperationFailure> {
         let mut parameters: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for (name, value) in query {
             parameters.entry(name.into()).or_default().push(value);
@@ -255,11 +295,16 @@ impl ProviderSession<'_> {
                     .map_err(|_| OperationFailure::branch("defect", FailureKind::LocalDefect))?,
             );
         }
-        let mut incoming = match self
-            .client
-            .http
-            .send_traced_before(&request, self.deadline.min(Instant::now() + timeout))
-        {
+        Ok(request)
+    }
+
+    fn send_request(
+        &self,
+        request: &ProviderHttpRequest,
+        deadline: Instant,
+    ) -> Result<(Response, Option<FailureKind>), ProviderHttpError> {
+        let token = self.credentials.api_token.reveal();
+        let mut incoming = match self.client.http.send_traced_before(request, deadline) {
             Ok(incoming) => incoming,
             Err(ProviderHttpError::Transport(error)) if error.status.is_some() => {
                 let response = Response::new(
@@ -270,7 +315,7 @@ impl ProviderSession<'_> {
                 );
                 return Ok((response, Some(FailureKind::Transport)));
             }
-            Err(_) => return Err(OperationFailure::retry(FailureKind::Transport, 0.0)),
+            Err(error) => return Err(error),
         };
         let status = incoming.status();
         let headers = incoming.headers().clone();
@@ -295,13 +340,7 @@ impl ProviderSession<'_> {
         response: Response,
         problem: Option<FailureKind>,
     ) -> Result<Response, OperationFailure> {
-        let delay = || {
-            providerhttp::parse_retry_after(
-                response.headers.get("Retry-After").unwrap_or_default(),
-                (self.client.now)(),
-            )
-        };
-        let retry = |kind| Err(OperationFailure::retry(kind, delay()));
+        let retry = |kind| Err(OperationFailure::retry(kind, self.retry_delay(&response)));
         let terminal = |branch, kind| {
             Err(OperationFailure::with_receipt(
                 branch,
@@ -310,9 +349,7 @@ impl ProviderSession<'_> {
             ))
         };
         match response.status {
-            429 if response.error_code("/additional_data/rate_limit_reason")
-                == "public_api_request_blocked" =>
-            {
+            429 if response.is_blocked_rate_limit() => {
                 terminal("providerRejected", FailureKind::ProviderRejection)
             }
             429 | 529 => retry(FailureKind::RateLimit),
@@ -346,28 +383,20 @@ impl ProviderSession<'_> {
                 None => Ok(response),
             };
         }
-        let delay = providerhttp::parse_retry_after(
-            response.headers.get("Retry-After").unwrap_or_default(),
-            (self.client.now)(),
-        );
+        let delay = self.retry_delay(&response);
         let (branch, kind) = match (status, problem) {
             (_, Some(FailureKind::Transport | FailureKind::ResponseTooLarge)) => {
                 return Err(OperationFailure::retry(FailureKind::Transport, delay));
             }
-            (429, _)
-                if response.error_code("/additional_data/rate_limit_reason")
-                    == "public_api_request_blocked" =>
-            {
+            (429, _) if response.is_blocked_rate_limit() => {
                 ("providerRejected", FailureKind::ProviderRejection)
             }
             (429 | 529, _) => return Err(OperationFailure::retry(FailureKind::RateLimit, delay)),
             (409, _) => return Err(OperationFailure::retry(FailureKind::Conflict, delay)),
-            (404, _) => ("notFound", FailureKind::NotFound),
-            (400, _) => ("providerRejected", FailureKind::Validation),
-            (401, _) => ("providerRejected", FailureKind::Authentication),
-            (403, _) => ("providerRejected", FailureKind::Authorization),
-            (411 | 413..=415 | 422, _) => ("providerRejected", FailureKind::ProviderRejection),
-            _ => return Err(OperationFailure::retry(FailureKind::Availability, delay)),
+            _ => match response.write_refusal() {
+                Some(refusal) => refusal,
+                None => return Err(OperationFailure::retry(FailureKind::Availability, delay)),
+            },
         };
         Err(OperationFailure::with_receipt(
             branch,
@@ -375,10 +404,17 @@ impl ProviderSession<'_> {
             response.receipt(""),
         ))
     }
+
+    pub(crate) fn retry_delay(&self, response: &Response) -> f64 {
+        providerhttp::parse_retry_after(
+            response.headers.get("Retry-After").unwrap_or_default(),
+            (self.client.now)(),
+        )
+    }
 }
 
 pub(crate) struct Response {
-    status: u16,
+    pub(crate) status: u16,
     headers: ResponseHeaders,
     pub(crate) body: Vec<u8>,
     request_id: String,
@@ -412,7 +448,26 @@ impl Response {
         }
     }
 
-    fn error_code(&self, pointer: &str) -> String {
+    pub(crate) fn write_refusal(&self) -> Option<(&'static str, FailureKind)> {
+        match self.status {
+            404 => Some(("notFound", FailureKind::NotFound)),
+            400 => Some(("providerRejected", FailureKind::Validation)),
+            401 => Some(("providerRejected", FailureKind::Authentication)),
+            403 => Some(("providerRejected", FailureKind::Authorization)),
+            411 | 413..=415 | 422 => Some(("providerRejected", FailureKind::ProviderRejection)),
+            429 if self.is_blocked_rate_limit() => {
+                Some(("providerRejected", FailureKind::ProviderRejection))
+            }
+            _ => None,
+        }
+    }
+
+    fn is_blocked_rate_limit(&self) -> bool {
+        self.status == 429
+            && self.error_code("/additional_data/rate_limit_reason") == "public_api_request_blocked"
+    }
+
+    pub(crate) fn error_code(&self, pointer: &str) -> String {
         serde_json::from_slice::<Value>(&self.body)
             .ok()
             .and_then(|value| {
@@ -446,11 +501,11 @@ impl OperationFailure {
         Self::with_receipt("invalidResponse", FailureKind::Protocol, receipt)
     }
 
-    fn branch(branch: &'static str, kind: FailureKind) -> Self {
+    pub(crate) fn branch(branch: &'static str, kind: FailureKind) -> Self {
         Self::with_receipt(branch, kind, Receipt::default())
     }
 
-    fn with_receipt(branch: &'static str, kind: FailureKind, receipt: Receipt) -> Self {
+    pub(crate) fn with_receipt(branch: &'static str, kind: FailureKind, receipt: Receipt) -> Self {
         Self {
             branch: Some(branch),
             kind,
@@ -483,6 +538,15 @@ impl OperationFailure {
     pub(crate) fn for_page(mut self, receipt: Receipt) -> Self {
         self.receipt = Box::new(receipt);
         self
+    }
+
+    pub(crate) fn is_retry(&self) -> bool {
+        self.branch.is_none()
+    }
+
+    pub(crate) fn uncertain<O>(self, operation: &str, value: O) -> MutationAttempt<O> {
+        let failure = Failure::new(self.kind, ID, operation, self.message);
+        MutationAttempt::uncertain(value, failure, *self.receipt)
     }
 
     pub(crate) fn mutation<O>(self, operation: &str, value: O) -> MutationAttempt<O> {
