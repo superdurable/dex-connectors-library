@@ -1,0 +1,161 @@
+{
+  "connectorId": "trello",
+  "releaseTag": "connectors/atlassian/trello/go/v0.24.1",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-atlassian-trello",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newListCardsStep",
+      "kind": "query",
+      "operationId": "listCards",
+      "inputType": "ListCardsInput",
+      "description": "List one bounded page of a board's or a list's open, closed, or all cards, newest first, optionally only cards due in a time range or with a given due-complete state, continuing with the oldest card ID on the page.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCardsInput selects one page of cards. Set exactly one of BoardID and ListID. Trello filters by Status; the connector applies the due filters to each page, so a page can hold fewer matching cards than PageSize, even none, while NextBefore is set.",
+        "properties": {
+          "before": {
+            "description": "Before continues a previous list with the same filters from its NextBefore; blank reads the newest cards first.",
+            "type": "string"
+          },
+          "boardId": {
+            "description": "BoardID lists the cards of this board ID.",
+            "type": "string"
+          },
+          "dueAfter": {
+            "description": "DueAfter keeps only cards due at or after this instant.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dueBefore": {
+            "description": "DueBefore keeps only cards due strictly before this instant.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hasDueDate": {
+            "description": "HasDueDate keeps only cards with a due date when true and only cards without one when false.",
+            "type": "boolean"
+          },
+          "isDueComplete": {
+            "description": "IsDueComplete keeps only cards whose due date is marked complete when true, or not complete when false.",
+            "type": "boolean"
+          },
+          "listId": {
+            "description": "ListID lists the cards of this list ID.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the number of cards to read from Trello, 1 to 100; zero requests 50.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status selects open, closed (archived), or all cards; blank lists open cards.",
+            "enum": [
+              "all",
+              "closed",
+              "open"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCardStep",
+      "kind": "query",
+      "operationId": "getCard",
+      "inputType": "GetCardInput",
+      "description": "Read one card by ID with its list, archive state, due and start dates, labels, members, position, and plain-text description.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCardInput identifies one card.",
+        "properties": {
+          "cardId": {
+            "description": "CardID is the card's Trello ID, 24 hexadecimal characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cardId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

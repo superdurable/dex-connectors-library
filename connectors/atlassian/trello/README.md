@@ -47,6 +47,12 @@ Install `@superdurable/connector-atlassian-trello@0.2.1` for TypeScript Flows. I
 
 The Rust package implements all five card operations and the `cardChanged` polling Trigger. The [Rust package README](rust/README.md) links the runnable Flows and describes their verification.
 
+## Java package
+
+The Java package provides typed Dex Step factories for `getCard` and
+`listCards`. See the [Java package README](java/README.md) for runnable Flows
+and verification.
+
 ## Authentication
 
 A connection holds two secrets: the API key of a Trello app and a user token

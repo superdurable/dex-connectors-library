@@ -1,0 +1,80 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.trello;
+
+import com.fasterxml.jackson.annotation.*;
+
+import io.superdurable.dexconnectors.sdk.*;
+
+import java.util.function.Function;
+
+/** Typed Dex Step factories for Trello operations. */
+public final class TrelloSteps {
+    private TrelloSteps() {}
+
+    /** Routed Trello getCard result. */
+    public static final class GetCardResult extends QueryResult<Card> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public GetCardResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Card value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind getCard to the supplied Trello connection and application Step identity. */
+    public static <I> QueryStep.ConfigBuilder<I, GetCardInput, Card, GetCardResult> newGetCardStep(
+            String stepType,
+            Class<I> inputType,
+            StepAnnotations annotations,
+            Query<GetCardInput, Card> query,
+            ConnectionRef connection,
+            Function<I, GetCardInput> mapInput) {
+        requireProvider(connection);
+        return QueryStep.newConfig(
+                stepType, inputType, annotations, query, connection, mapInput, GetCardResult::new);
+    }
+
+    /** Routed Trello listCards result. */
+    public static final class ListCardsResult extends QueryResult<ListCardsOutput> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public ListCardsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ListCardsOutput value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind listCards to the supplied Trello connection and application Step identity. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListCardsInput, ListCardsOutput, ListCardsResult>
+                    newListCardsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListCardsInput, ListCardsOutput> query,
+                            ConnectionRef connection,
+                            Function<I, ListCardsInput> mapInput) {
+        requireProvider(connection);
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                query,
+                connection,
+                mapInput,
+                ListCardsResult::new);
+    }
+
+    private static void requireProvider(ConnectionRef connection) {
+        if (!"trello".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Trello connection provider differs");
+    }
+}
