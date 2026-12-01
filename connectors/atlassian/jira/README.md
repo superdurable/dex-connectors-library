@@ -71,10 +71,11 @@ unverified.
 ## Rust package
 
 The [Rust package](rust/README.md) supports `getIssue`, `searchIssues`,
-`createIssue`, and `addComment`. Its runnable [issue lookup](rust/examples/get_issue.rs),
-[search](rust/examples/search_issues.rs), [issue creation](rust/examples/create_issue.rs),
-and [comment](rust/examples/add_comment.rs) use the static `jira` connection.
-Their tests run on a real Dex Worker with a local Jira HTTP fixture.
+`createIssue`, `addComment`, and the `issueChanged` polling Trigger.
+The runnable examples use the static `jira` connection. The
+[issue-change example](rust/examples/issue_changed.rs) uses a project-scoped
+binding with a persisted cursor and durable inbox. Its first poll establishes
+a baseline without starting Flows for existing issues.
 
 ## Atlassian setup
 

@@ -344,6 +344,16 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "define_issue_changed_trigger_binding",
+      "kind": "trigger",
+      "triggerName": "issueChanged",
+      "fields": {
+        "connectionName": "connection_name",
+        "bindingName": "binding_name",
+        "configurationUI": "configuration_ui"
+      }
     }
   ]
 }

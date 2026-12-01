@@ -9,7 +9,7 @@ use crate::{
         validation_defect,
     },
     generated_definitions::CreateIssue,
-    issue::{ISSUE_KEY, NUMERIC_ID},
+    issue::{ACCOUNT_ID, ISSUE_KEY, NUMERIC_ID, PROJECT_KEY},
     jql::{quote_jql_string, summary_phrase_clause},
     queries::check_provider,
 };
@@ -17,15 +17,9 @@ use dex_connectors_sdk::{
     Call, CallId, IdempotencyKey, Mutation, MutationAttempt, MutationDefinition, MutationStep,
     MutationStepConfig, Receipt, ValidationError,
 };
-use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::sync::{Arc, LazyLock};
-
-static PROJECT_KEY: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[A-Z][A-Z0-9_]{0,254}$").unwrap());
-static ACCOUNT_ID: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[A-Za-z0-9:_-]{1,128}$").unwrap());
+use std::sync::Arc;
 
 /// The fields for one issue. Supply a project by key or ID and an issue type by name or ID.
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]

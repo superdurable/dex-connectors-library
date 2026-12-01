@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use crate::credentials::{Credentials, project_credentials};
+use crate::issue_trigger::PollQuota;
 use dex_connectors_sdk as sdk;
 use sdk::oauthtoken::ManifestCredentialRefreshDriver;
 use sdk::projectconfig::{ConnectionKey, LoadedProject, ProjectConfigError};
@@ -19,6 +20,7 @@ use std::{
 
 const ENDPOINT: &str = "https://api.atlassian.com";
 const MAX_RESPONSE_BYTES: usize = 4 << 20;
+const POLL_INTERVAL: Duration = Duration::from_secs(30);
 const TIMEOUT: Duration = Duration::from_secs(20);
 
 /// Jira gateway and site selection.
@@ -29,6 +31,8 @@ pub struct Config {
     pub cloud_id: String,
     /// Maximum response bytes. Zero selects 4 MiB.
     pub max_response_bytes: usize,
+    /// Delay between issueChanged polls. Zero uses 30 seconds; otherwise at least 5 seconds.
+    pub poll_interval: Duration,
 }
 
 impl Default for Config {
@@ -37,6 +41,7 @@ impl Default for Config {
             endpoint: ENDPOINT.into(),
             cloud_id: String::new(),
             max_response_bytes: MAX_RESPONSE_BYTES,
+            poll_interval: POLL_INTERVAL,
         }
     }
 }
@@ -47,6 +52,7 @@ pub struct Client {
     credentials: Arc<dyn CredentialProvider<Credentials>>,
     refresh: ManifestCredentialRefreshDriver<Credentials>,
     http: ProviderHttpClient,
+    pub(crate) poll_quota: PollQuota,
 }
 
 impl Client {
@@ -82,6 +88,13 @@ impl Client {
         if config.max_response_bytes == 0 {
             config.max_response_bytes = MAX_RESPONSE_BYTES;
         }
+        if config.poll_interval.is_zero() {
+            config.poll_interval = POLL_INTERVAL;
+        } else if config.poll_interval < Duration::from_secs(5) {
+            return Err(ValidationError::new(
+                "Jira pollInterval must be at least 5s",
+            ));
+        }
         let declaration =
             serde_json::from_str(include_str!("generated_refresh_authorization.json"))
                 .expect("generated Jira authorization");
@@ -96,6 +109,7 @@ impl Client {
             credentials,
             refresh,
             http,
+            poll_quota: PollQuota::default(),
         })
     }
 
@@ -128,9 +142,8 @@ impl Client {
                         .ok_or("Invalid Jira response limit")?
                 }
                 "pollInterval" => {
-                    if !matches!(value.as_u64(), Some(0 | 5_000_000_000..)) {
-                        return Err("Jira pollInterval must be at least 5s".into());
-                    }
+                    config.poll_interval =
+                        Duration::from_nanos(value.as_u64().ok_or("Invalid Jira pollInterval")?);
                 }
                 _ => return Err("Invalid Jira connection setting".into()),
             }
@@ -139,6 +152,10 @@ impl Client {
             config,
             Arc::new(project_credentials(project, connection_name)?),
         )?)
+    }
+
+    pub(crate) fn poll_interval(&self) -> Duration {
+        self.config.poll_interval
     }
 
     pub(crate) fn start_session(&self, call: &Call<'_>) -> Result<Session, ReadError> {
@@ -341,7 +358,7 @@ impl Client {
             };
         }
         let status = response.status();
-        let (id, delay) = response_metadata(response.headers(), credentials);
+        let (id, delay, date, has_retry_after) = response_metadata(response.headers(), credentials);
         let limit = if (200..=299).contains(&status) {
             self.config.max_response_bytes
         } else {
@@ -367,6 +384,8 @@ impl Client {
         Ok(Response {
             status,
             delay,
+            date,
+            has_retry_after,
             body,
             id,
         })
@@ -384,6 +403,8 @@ struct Request<'a> {
 pub(crate) struct Response {
     pub(crate) status: u16,
     pub(crate) delay: f64,
+    pub(crate) date: Option<SystemTime>,
+    pub(crate) has_retry_after: bool,
     pub(crate) body: Result<Option<Value>, FailureKind>,
     pub(crate) id: String,
 }
@@ -407,12 +428,14 @@ impl Response {
         let Some(status) = status else {
             return Err(error);
         };
-        let (id, delay) = headers
+        let (id, delay, date, has_retry_after) = headers
             .map(|headers| response_metadata(headers, credentials))
             .unwrap_or_default();
         Ok(Self {
             status,
             delay,
+            date,
+            has_retry_after,
             body: Err(kind),
             id,
         })
@@ -520,7 +543,10 @@ impl ReadError {
     }
 }
 
-fn response_metadata(headers: &ResponseHeaders, credentials: &Credentials) -> (String, f64) {
+fn response_metadata(
+    headers: &ResponseHeaders,
+    credentials: &Credentials,
+) -> (String, f64, Option<SystemTime>, bool) {
     let id = ["X-Arequestid", "Atl-Traceid"]
         .into_iter()
         .filter_map(|name| headers.get(name))
@@ -531,11 +557,12 @@ fn response_metadata(headers: &ResponseHeaders, credentials: &Credentials) -> (S
         })
         .unwrap_or_default()
         .to_owned();
-    let delay = providerhttp::parse_retry_after(
-        headers.get("Retry-After").unwrap_or_default(),
-        SystemTime::now(),
-    );
-    (id, delay)
+    let retry_after = headers.get("Retry-After").unwrap_or_default();
+    let delay = providerhttp::parse_retry_after(retry_after, SystemTime::now());
+    let date = headers
+        .get("Date")
+        .and_then(|date| httpdate::parse_http_date(date).ok());
+    (id, delay, date, !retry_after.is_empty())
 }
 
 fn endpoint(value: &str) -> Result<String, ValidationError> {

@@ -18,7 +18,11 @@ pub(crate) static ISSUE_KEY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z][A-Za-z0-9_]*-[1-9][0-9]{0,17}$").unwrap());
 pub(crate) static FIELD_ID: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$").unwrap());
-const STANDARD_FIELDS: &[&str] = &[
+pub(crate) static PROJECT_KEY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[A-Z][A-Z0-9_]{0,254}$").unwrap());
+pub(crate) static ACCOUNT_ID: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[A-Za-z0-9:_-]{1,128}$").unwrap());
+pub(crate) const STANDARD_FIELDS: &[&str] = &[
     "summary",
     "status",
     "issuetype",

@@ -57,15 +57,45 @@ dexcli visualize examples/create_issue.rs --language rust --flow RustJiraCreateI
 dexcli visualize examples/add_comment.rs --language rust --flow RustJiraAddComment --schema-version 2.0 --open=false --json --out -
 ```
 
+## Start a Flow from issue changes
+
+`issueChanged` polls the latest Jira issue versions. The first poll creates
+a baseline. Later polls can combine several edits into one version. The
+project cursor and inbox survive Worker restarts. A project or site change
+records a new baseline. Each site, issue ID, and update time has a stable
+event ID, and the example uses that ID to identify the Flow.
+
+Generate the example's Flow Definition Graph and load its trigger binding.
+Use the Jira Connector release that supplies the project picker to Dex Web,
+such as `v0.25.1` in the example. The Rust source analyzer produces the
+Flow graph, and the example adds the binding metadata from its static Rust
+declaration.
+
+```bash
+dexcli visualize examples/issue_changed.rs --language rust --flow RustJiraIssueChange --schema-version 2.0 --open=false --json --out /tmp/jira-issue-changed
+cargo run --example issue_changed -- --add-trigger-binding v0.25.1 < /tmp/jira-issue-changed.json > /tmp/jira-issue-changed-configured.json
+dexcli flow-definition upload /tmp/jira-issue-changed-configured.json --server "${DEX_FLOW_SERVICE_ADDRESS:-127.0.0.1:8801}"
+```
+
+In Dex Web **Connections**, open `jira` and select `watched-issue-changes`.
+Choose a project after authorizing the connection, or leave the picker blank
+to watch every browsable project. Run `cargo run --example issue_changed`
+with the project configuration. Restart the Worker after a binding change.
+`pollInterval` accepts a duration such as `15s`, with a minimum of five
+seconds. The provider's quota can pause active bindings on the connection.
+
 ## Verification
 
 The conformance test replays Go's recorded provider requests, branches,
 outputs, retries, and write checkpoints. The example tests run a real Dex
 Worker against a local HTTP fixture seeded with the Go responses. They check
 site selection, query recovery after a provider 503, and confirmation of
-earlier issue and comment writes across Dex attempts.'
+earlier issue and comment writes across Dex attempts. The Trigger tests replay
+the Go cursor and event recordings. The runnable Trigger test starts a real
+Worker, restarts it from a saved position, observes Jira rate-limit backoff,
+and starts Flows for the new and updated issues after an expired page token.
 
 ```bash
-cargo test --locked --test conformance
-DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 cargo test --locked --example get_issue --example search_issues --example create_issue --example add_comment -- --include-ignored
+cargo test --locked --lib --test conformance
+DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 cargo test --locked --example get_issue --example search_issues --example create_issue --example add_comment --example issue_changed -- --include-ignored
 ```
