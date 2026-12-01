@@ -1,0 +1,152 @@
+{
+  "connectorId": "notion",
+  "releaseTag": "connectors/notion/go/v0.25.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-notion",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_search_step",
+      "kind": "query",
+      "operationId": "search",
+      "inputType": "SearchInput",
+      "description": "Search one bounded page of the pages and data sources shared with the connection by title, continuing with Notion's cursor.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "noMatch",
+          "field": "no_match",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchInput selects one page of title matches among the pages and data sources shared with the connection.",
+        "properties": {
+          "objectType": {
+            "description": "ObjectType limits the results to pages or data sources; blank returns both.",
+            "enum": [
+              "data_source",
+              "page"
+            ],
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the number of results to request, 1 to 100; zero requests 20.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is matched against titles; blank lists every shared page and data source.",
+            "type": "string"
+          },
+          "sortDirection": {
+            "description": "SortDirection orders by last edit time; blank keeps Notion's relevance order.",
+            "enum": [
+              "ascending",
+              "descending"
+            ],
+            "type": "string"
+          },
+          "startCursor": {
+            "description": "StartCursor continues a previous search with the same input; blank reads the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_page_step",
+      "kind": "query",
+      "operationId": "getPage",
+      "inputType": "GetPageInput",
+      "description": "Read one page's properties and a bounded plain-text rendering of its top-level blocks.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPageInput selects one page.",
+        "properties": {
+          "maxBlocks": {
+            "description": "MaxBlocks bounds the top-level blocks read, 1 to 500; zero reads up to 100.",
+            "type": "integer"
+          },
+          "maxTextCharacters": {
+            "description": "MaxTextCharacters bounds Content.Text, 1 to 100,000 characters; zero keeps up to 20,000.",
+            "type": "integer"
+          },
+          "pageId": {
+            "description": "PageID is the page ID, with or without dashes, or the page's Notion URL.",
+            "type": "string"
+          },
+          "skipContent": {
+            "description": "ShouldSkipContent reads only the page's properties, without its blocks.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pageId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -13,6 +13,7 @@ spec:
     go:
       package: notion
   languages:
+    rust: {version: v0.1.0, operations: [search, getPage], triggers: []}
     typescript:
       version: v0.2.1
       package: '@superdurable/connector-notion'

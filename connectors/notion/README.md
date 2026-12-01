@@ -521,3 +521,10 @@ real workspace when `NOTION_CONNECTOR_TEST_TOKEN` and
 `NOTION_CONNECTOR_TEST_DATA_SOURCE_ID` name an internal connection token and a
 disposable data source shared with it. It leaves one created row for manual
 cleanup.
+
+## Rust package
+
+The [Rust package](rust/README.md) provides the search and page read Queries.
+The page read includes typed properties and bounded top-level block rendering
+when requested. Both Queries have runnable Flows that verify retry behavior
+through a real Dex Worker using recorded Notion API responses.
