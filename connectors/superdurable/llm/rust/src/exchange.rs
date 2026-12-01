@@ -1,0 +1,187 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+//! Encode and dispatch one text-generation request over the provider HTTP transport.
+
+use crate::{
+    encode_responses_request, messages,
+    messages_request::{MessagesProvider, encode_messages_request},
+    responses::{self, DecodeError, DecodedResponse},
+};
+use dex_connectors_sdk::{
+    ValidationError,
+    providerhttp::{
+        ProviderHttpClient, ProviderHttpError, ProviderHttpRequest, ProviderHttpResponse,
+        is_header_safe_credential, read_bounded_body, validate_base_url,
+    },
+    textgen::TextGenerationRequest,
+};
+
+/// Selects the wire protocol and its supported request settings.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Protocol {
+    /// OpenAI Responses or a compatible gateway.
+    Responses,
+    /// Claude's native Messages API.
+    Claude,
+    /// Anthropic-compatible Messages gateway.
+    MessagesGateway,
+}
+
+/// One validated, credential-free request. Each send performs one HTTP POST.
+pub struct GenerationExchange {
+    protocol: Protocol,
+    request: ProviderHttpRequest,
+    requests_stream: bool,
+}
+
+/// Encode or validate the request before any credentials are resolved.
+impl GenerationExchange {
+    /// Use the connection's resolved base URL, model, and optional Claude workspace ID.
+    pub fn prepare(
+        protocol: Protocol,
+        base_url: &str,
+        connection_model: &str,
+        workspace_id: &str,
+        input: &TextGenerationRequest,
+    ) -> Result<Self, ValidationError> {
+        let base = validate_base_url(base_url)?;
+        let workspace = workspace_id.trim();
+        if !workspace.is_empty()
+            && !(protocol == Protocol::Claude
+                && workspace.strip_prefix("wrkspc_").is_some_and(|id| {
+                    (1..=128).contains(&id.len())
+                        && id.bytes().all(|byte| byte.is_ascii_alphanumeric())
+                }))
+        {
+            return Err(ValidationError::new(
+                "invalid Anthropic workspace ID for this connection",
+            ));
+        }
+        let (path, body) = match protocol {
+            Protocol::Responses => (
+                "/responses",
+                encode_responses_request(input, connection_model)?,
+            ),
+            Protocol::Claude | Protocol::MessagesGateway => (
+                "/v1/messages",
+                encode_messages_request(
+                    input,
+                    connection_model,
+                    if protocol == Protocol::Claude {
+                        MessagesProvider::Anthropic
+                    } else {
+                        MessagesProvider::Compatible
+                    },
+                )?,
+            ),
+        };
+        let requests_stream = body["stream"].as_bool() == Some(true);
+        let mut request = ProviderHttpRequest::new("POST", format!("{base}{path}"))
+            .header("Content-Type", "application/json")
+            .header(
+                "Accept",
+                if requests_stream {
+                    "text/event-stream"
+                } else {
+                    "application/json"
+                },
+            )
+            .body(
+                serde_json::to_vec(&body)
+                    .map_err(|_| ValidationError::new("invalid provider request body"))?,
+            );
+        if protocol != Protocol::Responses {
+            request = request.header("anthropic-version", "2023-06-01");
+        }
+        if !workspace.is_empty() {
+            request = request.header("anthropic-workspace-id", workspace);
+        }
+        Ok(Self {
+            protocol,
+            request,
+            requests_stream,
+        })
+    }
+
+    /// Attach a validated credential and send once. The caller inspects the status and headers
+    /// before decoding a success or classifying an error; the response owns the connection.
+    pub fn send(
+        &self,
+        client: &ProviderHttpClient,
+        credential: &str,
+    ) -> Result<ProviderHttpResponse, ExchangeError> {
+        if !is_header_safe_credential(credential) {
+            return Err(ExchangeError::InvalidCredential);
+        }
+        client
+            .send_traced(
+                &self
+                    .request
+                    .clone()
+                    .header("Authorization", format!("Bearer {credential}")),
+            )
+            .map_err(ExchangeError::Http)
+    }
+
+    /// Decode a successful response with bounded reads. A gateway may return JSON to a streaming request.
+    /// The response is released on completion, including when the delta writer fails.
+    pub fn decode_success(
+        &self,
+        mut response: ProviderHttpResponse,
+        maximum_bytes: usize,
+        maximum_event_bytes: usize,
+        write_delta: impl FnMut(&str) -> Result<(), DecodeError>,
+    ) -> Result<DecodedResponse, ExchangeError> {
+        if !(200..300).contains(&response.status()) {
+            return Err(ExchangeError::Decode(DecodeError::InvalidResponse));
+        }
+        let stream = self.requests_stream
+            && response
+                .headers()
+                .get("Content-Type")
+                .and_then(|s| s.trim().parse::<mime::Mime>().ok())
+                .is_some_and(|media| {
+                    media
+                        .essence_str()
+                        .eq_ignore_ascii_case("text/event-stream")
+                });
+        if stream {
+            let mut events = response.events(maximum_bytes, maximum_event_bytes);
+            match self.protocol {
+                Protocol::Responses => responses::decode_stream(&mut events, write_delta),
+                _ => messages::decode_stream(&mut events, write_delta),
+            }
+        } else {
+            let bytes =
+                read_bounded_body(&mut response, maximum_bytes).map_err(ExchangeError::Http)?;
+            match self.protocol {
+                Protocol::Responses => responses::decode_body(&bytes),
+                _ => messages::decode_body(&bytes),
+            }
+        }
+        .map_err(ExchangeError::Decode)
+    }
+}
+
+/// Typed failure of a provider exchange, without request or response text.
+#[derive(Debug)]
+pub enum ExchangeError {
+    /// A credential was empty or unsafe for an HTTP header; nothing was sent.
+    InvalidCredential,
+    /// Transport, address policy, or bounded response read failure.
+    Http(ProviderHttpError),
+    /// Malformed payload, interrupted stream, or provider-reported error.
+    Decode(DecodeError),
+}
+
+impl std::fmt::Display for ExchangeError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidCredential => formatter.write_str("invalid provider credential"),
+            Self::Http(error) => error.fmt(formatter),
+            Self::Decode(error) => error.fmt(formatter),
+        }
+    }
+}
+impl std::error::Error for ExchangeError {}

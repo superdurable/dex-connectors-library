@@ -11,3 +11,4 @@ repository = "https://github.com/superdurable/dex-connectors-library"
 dex-connectors-sdk = "=0.1.0"
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 serde = { version = "1", features = ["derive"] }
+mime = "0.3"

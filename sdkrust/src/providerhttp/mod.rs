@@ -158,6 +158,16 @@ impl ProviderHttpResponse {
         }
     }
 
+    /// Borrow the unread response body for bounded server-sent event decoding.
+    /// Dropping the response releases its connection, including on early termination.
+    pub fn events(
+        &mut self,
+        maximum_bytes: usize,
+        maximum_event_bytes: usize,
+    ) -> ServerSentEventReader<&mut (dyn Read + Send)> {
+        ServerSentEventReader::new(self.body.as_mut(), maximum_bytes, maximum_event_bytes)
+    }
+
     /// Returns the HTTP status code.
     pub fn status(&self) -> u16 {
         self.status

@@ -69,6 +69,29 @@ public final class ProviderHttpResponse implements Closeable {
     }
 
     /**
+     * Tests the response media type, accepting valid parameters and ignoring case.
+     *
+     * @return whether the provider sent a server-sent event stream
+     */
+    public boolean isEventStream() {
+        final String contentType = headers.first("Content-Type");
+        final okhttp3.MediaType type = contentType == null ? null : okhttp3.MediaType.parse(contentType);
+        return type != null && "text".equals(type.type()) && "event-stream".equals(type.subtype());
+    }
+
+    /**
+     * Opens a bounded event reader at the current body position. The caller closes the response
+     * after reading the terminal event or encountering a failure.
+     *
+     * @param maximumBytes maximum bytes across the stream
+     * @param maximumEventBytes maximum bytes in one event
+     * @return a reader backed by the live connection
+     */
+    public ServerSentEventReader events(final long maximumBytes, final int maximumEventBytes) {
+        return new ServerSentEventReader(body, maximumBytes, maximumEventBytes);
+    }
+
+    /**
      * Reads at most {@code maximumBytes} and closes the response on every path.
      *
      * @param maximumBytes the body limit; a negative value means zero

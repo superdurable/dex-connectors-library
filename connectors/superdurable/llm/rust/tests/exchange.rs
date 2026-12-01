@@ -1,0 +1,233 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+use dex_connector_superdurable_llm::exchange::{ExchangeError, GenerationExchange, Protocol};
+use dex_connectors_sdk::{
+    providerhttp::{
+        AddressPolicy, ProviderHttpClient, ProviderHttpError, ProviderHttpResponse, ResponseHeaders,
+    },
+    textgen::TextGenerationRequest,
+};
+use serde_json::{Value, json};
+use std::{
+    io::{BufRead, BufReader, Cursor, Read, Write},
+    net::TcpListener,
+    sync::mpsc,
+    thread,
+    time::Duration,
+};
+
+fn request() -> TextGenerationRequest {
+    serde_json::from_value(json!({"messages":[{"role":"user","text":"hello"}]})).unwrap()
+}
+
+#[test]
+fn claude_post_delivers_first_delta_while_the_provider_waits() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}/gateway/", listener.local_addr().unwrap());
+    let (delivered, wait) = mpsc::channel();
+    let peer = thread::spawn(move || {
+        let (mut socket, _) = listener.accept().unwrap();
+        socket
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        let mut reader = BufReader::new(&mut socket);
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        assert_eq!(line, "POST /gateway/v1/messages HTTP/1.1\r\n");
+        let mut headers = std::collections::HashMap::new();
+        loop {
+            line.clear();
+            assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+            if line == "\r\n" {
+                break;
+            }
+            let (key, value) = line.trim_end().split_once(':').unwrap();
+            headers.insert(key.to_ascii_lowercase(), value.trim().to_string());
+        }
+        assert_eq!(headers["authorization"], "Bearer example");
+        assert_eq!(headers["anthropic-workspace-id"], "wrkspc_test");
+        assert_eq!(headers["anthropic-version"], "2023-06-01");
+        assert_eq!(headers["accept"], "text/event-stream");
+        assert_eq!(headers["content-type"], "application/json");
+        let mut bytes = vec![0; headers["content-length"].parse().unwrap()];
+        reader.read_exact(&mut bytes).unwrap();
+        let payload: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(payload["messages"][0]["content"], "hello");
+        assert_eq!(payload["stream"], true);
+        socket.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: Text/Event-Stream; charset=utf-8\r\nConnection: close\r\n\r\ndata: {\"type\":\"message_start\",\"message\":{}}\n\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"first\"}}\n\n").unwrap();
+        socket.flush().unwrap();
+        wait.recv_timeout(Duration::from_secs(5)).unwrap();
+        socket
+            .write_all(b"data: {\"type\":\"message_stop\"}\n\n")
+            .unwrap();
+    });
+    let exchange = GenerationExchange::prepare(
+        Protocol::Claude,
+        &base,
+        "claude-opus-4-6",
+        "wrkspc_test",
+        &request(),
+    )
+    .unwrap();
+    let client =
+        ProviderHttpClient::new(Duration::from_secs(10), AddressPolicy::PrivateNetworkHttp)
+            .unwrap();
+    let response = exchange.send(&client, "example").unwrap();
+    let result = exchange
+        .decode_success(response, 4096, 1024, |delta| {
+            assert_eq!(delta, "first");
+            delivered.send(()).unwrap();
+            Ok(())
+        })
+        .unwrap();
+    peer.join().unwrap();
+    assert_eq!(result.text, "first");
+}
+
+#[test]
+fn gateways_can_return_bounded_json_and_invalid_credentials_fail_before_transport() {
+    let endpoint = "http://127.0.0.1:1/";
+    let client =
+        ProviderHttpClient::new(Duration::from_secs(1), AddressPolicy::PrivateNetworkHttp).unwrap();
+    for protocol in [Protocol::Responses, Protocol::MessagesGateway] {
+        let exchange =
+            GenerationExchange::prepare(protocol, endpoint, "model", "", &request()).unwrap();
+        assert!(matches!(
+            exchange.send(&client, "bad\nvalue"),
+            Err(ExchangeError::InvalidCredential)
+        ));
+        assert!(
+            GenerationExchange::prepare(protocol, endpoint, "model", "wrkspc_123", &request())
+                .is_err()
+        );
+        let body = if protocol == Protocol::Responses {
+            br#"{"id":"response"}"#.as_slice()
+        } else {
+            br#"{"type":"message","id":"response"}"#.as_slice()
+        };
+        let response = || {
+            ProviderHttpResponse::new(
+                200,
+                ResponseHeaders::new(vec![("Content-Type".into(), "application/json".into())]),
+                Box::new(Cursor::new(body)),
+            )
+        };
+        assert_eq!(
+            exchange
+                .decode_success(response(), body.len(), 128, |_| panic!("unexpected delta"))
+                .unwrap()
+                .response_id,
+            "response"
+        );
+        assert!(matches!(
+            exchange.decode_success(response(), body.len() - 1, 128, |_| Ok(())),
+            Err(ExchangeError::Http(ProviderHttpError::BodyTooLarge(_)))
+        ));
+    }
+}
+
+use dex_connectors_sdk::providerhttp::{ProviderHttpRequest, ProviderHttpTransport};
+use std::sync::Arc;
+
+struct RecordedExchange(Value);
+impl ProviderHttpTransport for RecordedExchange {
+    fn send(
+        &self,
+        request: &ProviderHttpRequest,
+        _timeout: Duration,
+    ) -> Result<ProviderHttpResponse, ProviderHttpError> {
+        let exchange = &self.0;
+        assert_eq!(request.method, exchange["method"]);
+        assert_eq!(
+            request.url,
+            format!("https://example.test{}", exchange["path"].as_str().unwrap())
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&request.body).unwrap(),
+            exchange["requestBody"]
+        );
+        let expected = exchange["requestHeaders"].as_object().unwrap();
+        assert_eq!(request.headers.len(), expected.len());
+        for (name, values) in expected {
+            let (_, value) = request
+                .headers
+                .iter()
+                .find(|(key, _)| key.eq_ignore_ascii_case(name))
+                .unwrap();
+            assert_eq!(value, values[0].as_str().unwrap());
+        }
+        if exchange["transportFailure"] == "before-send" {
+            return Err(ProviderHttpError::Transport(
+                dex_connectors_sdk::providerhttp::ProviderTransportError::new(true),
+            ));
+        }
+        let headers = exchange["headers"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(key, value)| (key.clone(), value.as_str().unwrap().to_string()))
+            .collect();
+        Ok(ProviderHttpResponse::new(
+            exchange["status"].as_u64().unwrap() as u16,
+            ResponseHeaders::new(headers),
+            Box::new(Cursor::new(
+                exchange["body"].as_str().unwrap().as_bytes().to_vec(),
+            )),
+        ))
+    }
+}
+
+#[test]
+fn sends_recorded_responses_and_messages_exchanges() {
+    let fixture: Value = serde_json::from_str(include_str!("support/scenarios.json")).unwrap();
+    let mut count = 0;
+    for case in fixture["scenarios"].as_array().unwrap() {
+        for recorded in case["exchanges"].as_array().into_iter().flatten() {
+            let protocol = match recorded["path"].as_str() {
+                Some("/responses") => Protocol::Responses,
+                Some("/v1/messages") => Protocol::MessagesGateway,
+                _ => continue,
+            };
+            let input = serde_json::from_value(case["input"].clone()).unwrap();
+            let exchange = GenerationExchange::prepare(
+                protocol,
+                "https://example.test",
+                recorded["requestBody"]["model"].as_str().unwrap(),
+                "",
+                &input,
+            )
+            .unwrap();
+            let client = ProviderHttpClient::with_transport(
+                Arc::new(RecordedExchange(recorded.clone())),
+                Duration::from_secs(1),
+            )
+            .unwrap();
+            let credential = recorded["requestHeaders"]["Authorization"][0]
+                .as_str()
+                .unwrap()
+                .strip_prefix("Bearer ")
+                .unwrap();
+            count += 1;
+            let response = exchange.send(&client, credential);
+            if recorded["transportFailure"] == "before-send" {
+                assert!(
+                    matches!(response,Err(ExchangeError::Http(error)) if error.is_provably_not_sent())
+                );
+                continue;
+            }
+            let response = response.unwrap();
+            assert_eq!(
+                response.status() as u64,
+                recorded["status"].as_u64().unwrap()
+            );
+            if response.status() == 200 {
+                let result = exchange
+                    .decode_success(response, 65536, 4096, |_| Ok(()))
+                    .unwrap();
+                assert_eq!(result.text, case["expected"]["output"]["text"]);
+            }
+        }
+    }
+    assert_eq!(count, 20);
+}

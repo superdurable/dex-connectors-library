@@ -1,0 +1,247 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.llm;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.fasterxml.jackson.databind.*;
+import com.sun.net.httpserver.HttpServer;
+
+import io.superdurable.dexconnectors.sdk.providerhttp.*;
+import io.superdurable.dexconnectors.sdk.textgen.TextGenerationRequest;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.*;
+import java.util.concurrent.*;
+
+class GenerationExchangeTest {
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private static TextGenerationRequest input() throws IOException {
+        return JSON.readValue(
+                "{\"messages\":[{\"role\":\"user\",\"text\":\"hello\"}]}",
+                TextGenerationRequest.class);
+    }
+
+    @Test
+    void claudePostDeliversFirstDeltaWhileProviderWaits() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        CountDownLatch delivered = new CountDownLatch(1);
+        CompletableFuture<Void> completed = new CompletableFuture<>();
+        server.createContext(
+                "/gateway/v1/messages",
+                exchange -> {
+                    try {
+                        assertEquals("POST", exchange.getRequestMethod());
+                        assertEquals("/gateway/v1/messages", exchange.getRequestURI().toString());
+                        assertEquals(
+                                "Bearer example",
+                                exchange.getRequestHeaders().getFirst("Authorization"));
+                        assertEquals(
+                                "wrkspc_test",
+                                exchange.getRequestHeaders().getFirst("anthropic-workspace-id"));
+                        assertEquals(
+                                "2023-06-01",
+                                exchange.getRequestHeaders().getFirst("anthropic-version"));
+                        assertEquals(
+                                "text/event-stream",
+                                exchange.getRequestHeaders().getFirst("Accept"));
+                        assertEquals(
+                                "application/json",
+                                exchange.getRequestHeaders().getFirst("Content-Type"));
+                        JsonNode body = JSON.readTree(exchange.getRequestBody());
+                        assertEquals("hello", body.at("/messages/0/content").asText());
+                        assertTrue(body.required("stream").booleanValue());
+                        exchange.getResponseHeaders()
+                                .set("Content-Type", "Text/Event-Stream; charset=utf-8");
+                        exchange.sendResponseHeaders(200, 0);
+                        OutputStream stream = exchange.getResponseBody();
+                        stream.write(
+                                ("data: {\"type\":\"message_start\",\"message\":{}}\n\n"
+                                     + "data:"
+                                     + " {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"first\"}}\n\n")
+                                        .getBytes(StandardCharsets.UTF_8));
+                        stream.flush();
+                        assertTrue(delivered.await(5, TimeUnit.SECONDS));
+                        stream.write(
+                                "data: {\"type\":\"message_stop\"}\n\n"
+                                        .getBytes(StandardCharsets.UTF_8));
+                        completed.complete(null);
+                    } catch (Throwable error) {
+                        completed.completeExceptionally(error);
+                    } finally {
+                        exchange.close();
+                    }
+                });
+        server.start();
+        try {
+            String base = "http://127.0.0.1:" + server.getAddress().getPort() + "/gateway/";
+            GenerationExchange request =
+                    GenerationExchange.prepare(
+                            GenerationExchange.Protocol.CLAUDE,
+                            base,
+                            "claude-opus-4-6",
+                            "wrkspc_test",
+                            input());
+            ProviderHttpClient client =
+                    new ProviderHttpClient(
+                            Duration.ofSeconds(10), AddressPolicy.PRIVATE_NETWORK_HTTP);
+            ProviderHttpResponse response = request.send(client, "example");
+            ResponsesDecoder.Result result =
+                    request.decodeSuccess(
+                            response,
+                            4096,
+                            1024,
+                            part -> {
+                                assertEquals("first", part);
+                                delivered.countDown();
+                            });
+            completed.get(5, TimeUnit.SECONDS);
+            assertEquals("first", result.text);
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void gatewaysCanReturnBoundedJsonAndInvalidCredentialsFailBeforeTransport() throws Exception {
+        for (GenerationExchange.Protocol protocol :
+                Arrays.asList(
+                        GenerationExchange.Protocol.RESPONSES,
+                        GenerationExchange.Protocol.MESSAGES_GATEWAY)) {
+            String endpoint = "http://127.0.0.1:1/";
+            GenerationExchange request =
+                    GenerationExchange.prepare(protocol, endpoint, "model", "", input());
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () ->
+                            request.send(
+                                    ignored -> {
+                                        throw new AssertionError("dispatched");
+                                    },
+                                    "bad\nvalue"));
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () ->
+                            GenerationExchange.prepare(
+                                    protocol, endpoint, "model", "wrkspc_123", input()));
+            String json =
+                    protocol == GenerationExchange.Protocol.RESPONSES
+                            ? "{\"id\":\"response\"}"
+                            : "{\"type\":\"message\",\"id\":\"response\"}";
+            byte[] body = json.getBytes(StandardCharsets.UTF_8);
+            ProviderHttpHeaders headers =
+                    new ProviderHttpHeaders(
+                            Collections.singletonMap(
+                                    "Content-Type", Collections.singletonList("application/json")));
+            assertEquals(
+                    "response",
+                    request.decodeSuccess(
+                                    ProviderHttpResponse.buffered(200, headers, body),
+                                    body.length,
+                                    128,
+                                    part -> fail("unexpected delta"))
+                            .responseId);
+            assertThrows(
+                    BodyTooLargeException.class,
+                    () ->
+                            request.decodeSuccess(
+                                    ProviderHttpResponse.buffered(200, headers, body),
+                                    body.length - 1,
+                                    128,
+                                    part -> {}));
+        }
+    }
+
+    @Test
+    void sendsRecordedResponsesAndMessagesExchanges() throws Exception {
+        String path =
+                System.getenv()
+                        .getOrDefault(
+                                "CONNECTOR_CONFORMANCE_FIXTURE",
+                                "../../../../conformance/connectors/superdurable/llm/scenarios.json");
+        int count = 0;
+        for (JsonNode scenario : JSON.readTree(new File(path)).required("scenarios")) {
+            for (JsonNode recorded : scenario.path("exchanges")) {
+                String route = recorded.required("path").asText();
+                GenerationExchange.Protocol protocol;
+                if (route.equals("/responses")) protocol = GenerationExchange.Protocol.RESPONSES;
+                else if (route.equals("/v1/messages"))
+                    protocol = GenerationExchange.Protocol.MESSAGES_GATEWAY;
+                else continue;
+                TextGenerationRequest input =
+                        JSON.treeToValue(scenario.required("input"), TextGenerationRequest.class);
+                GenerationExchange exchange =
+                        GenerationExchange.prepare(
+                                protocol,
+                                "https://example.test",
+                                recorded.at("/requestBody/model").asText(),
+                                "",
+                                input);
+                ProviderHttpTransport transport =
+                        request -> {
+                            assertEquals(recorded.required("method").asText(), request.getMethod());
+                            assertEquals("https://example.test" + route, request.getUrl());
+                            assertEquals(
+                                    recorded.required("requestBody"),
+                                    JSON.readTree(request.getBody()));
+                            Map<String, String> actual =
+                                    new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+                            actual.putAll(request.getHeaders());
+                            JsonNode expected = recorded.required("requestHeaders");
+                            assertEquals(expected.size(), actual.size());
+                            expected.fields()
+                                    .forEachRemaining(
+                                            header ->
+                                                    assertEquals(
+                                                            header.getValue().get(0).asText(),
+                                                            actual.get(header.getKey())));
+                            if ("before-send".equals(recorded.path("transportFailure").asText()))
+                                throw new ProviderTransportException(true, null, null);
+                            Map<String, List<String>> headers = new LinkedHashMap<>();
+                            recorded.required("headers")
+                                    .fields()
+                                    .forEachRemaining(
+                                            header ->
+                                                    headers.put(
+                                                            header.getKey(),
+                                                            Collections.singletonList(
+                                                                    header.getValue().asText())));
+                            return ProviderHttpResponse.buffered(
+                                    recorded.required("status").asInt(),
+                                    new ProviderHttpHeaders(headers),
+                                    recorded.required("body")
+                                            .asText()
+                                            .getBytes(StandardCharsets.UTF_8));
+                        };
+                String credential =
+                        recorded.at("/requestHeaders/Authorization/0")
+                                .asText()
+                                .substring("Bearer ".length());
+                count++;
+                if ("before-send".equals(recorded.path("transportFailure").asText())) {
+                    assertTrue(
+                            assertThrows(
+                                            ProviderTransportException.class,
+                                            () -> exchange.send(transport, credential))
+                                    .isProvablyNotSent());
+                    continue;
+                }
+                ProviderHttpResponse response = exchange.send(transport, credential);
+                assertEquals(recorded.required("status").asInt(), response.getStatusCode());
+                if (response.getStatusCode() == 200)
+                    assertEquals(
+                            scenario.at("/expected/output/text").asText(),
+                            exchange.decodeSuccess(response, 65536, 4096, part -> {}).text);
+                else response.close();
+            }
+        }
+        assertEquals(20, count);
+    }
+}
