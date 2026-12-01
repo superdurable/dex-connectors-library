@@ -11,13 +11,18 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any, TypeGuard
 
 import httpx
 from dex_connectors.sdk import (
     Call,
+    CallID,
     CredentialProvider,
     Failure,
     FailureKind,
+    IdempotencyKey,
+    MutationAttempt,
+    MutationDefinition,
     QueryAttempt,
     QueryDefinition,
     Receipt,
@@ -35,8 +40,23 @@ from dex_connectors.sdk.providerhttp import (
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
-from ._generated.definitions import GET_ITEM_DEFINITION
-from .models import GetItemInput, ItemResult
+from ._generated.definitions import (
+    DELETE_ITEM_DEFINITION,
+    GET_ITEM_DEFINITION,
+    PUT_ITEM_DEFINITION,
+    SCAN_ITEMS_DEFINITION,
+    UPDATE_ITEM_DEFINITION,
+)
+from .models import (
+    DeleteItemInput,
+    GetItemInput,
+    ItemPage,
+    ItemResult,
+    ItemWriteResult,
+    PutItemInput,
+    ScanItemsInput,
+    UpdateItemInput,
+)
 from .sigv4 import sign_headers
 
 _TABLE_NAME = re.compile(r"^[A-Za-z0-9_.-]{3,255}$")
@@ -67,7 +87,7 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[It
 
 
 class Client:
-    """Resolve AWS credentials and sign each GetItem request."""
+    """Resolve AWS credentials and sign each DynamoDB request."""
 
     def __init__(
         self,
@@ -97,12 +117,28 @@ class Client:
         """Bind the getItem Query to this client."""
         return GetItemOperation(self)
 
+    def put_item(self) -> PutItemOperation:
+        """Bind the complete replacement Mutation."""
+        return PutItemOperation(self)
+
+    def update_item(self) -> UpdateItemOperation:
+        """Bind the absolute update Mutation."""
+        return UpdateItemOperation(self)
+
+    def delete_item(self) -> DeleteItemOperation:
+        """Bind the repeat-safe delete Mutation."""
+        return DeleteItemOperation(self)
+
+    def scan_items(self) -> ScanItemsOperation:
+        """Bind the bounded scan Query."""
+        return ScanItemsOperation(self)
+
     async def aclose(self) -> None:
         """Close an owned transport after Worker shutdown."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def _get_item(self, call: Call, body: bytes) -> _Exchange:
+    async def _send(self, call: Call, target: str, body: bytes) -> _Exchange:
         try:
             credentials = await self.credentials.resolve(call)
             access_key = credentials.access_key_id.reveal()
@@ -120,7 +156,7 @@ class Client:
             url=url,
             headers={
                 "Content-Type": "application/x-amz-json-1.0",
-                "X-Amz-Target": "DynamoDB_20120810.GetItem",
+                "X-Amz-Target": f"DynamoDB_20120810.{target}",
             },
             body=body,
             access_key_id=access_key,
@@ -179,7 +215,7 @@ class GetItemOperation:
             separators=(",", ":"),
             ensure_ascii=False,
         ).encode()
-        exchange = await self.client._get_item(call, body)
+        exchange = await self.client._send(call, "GetItem", body)
         if exchange.error == "credential":
             return _branch(
                 "defect", FailureKind.AUTHENTICATION, "DynamoDB credentials are unavailable or invalid"
@@ -230,7 +266,7 @@ def _valid_key(key: object) -> bool:
         if (
             not isinstance(name, str)
             or not name
-            or len(name) > 255
+            or len(name.encode()) > 255
             or any(char in name for char in "\x00\r\n")
         ):
             return False
@@ -264,3 +300,302 @@ def _is_throttled(body: bytes) -> bool:
         "RequestLimitExceeded",
         "TransactionConflictException",
     }
+
+
+class PutItemOperation:
+    """Replace a complete item including its primary key."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated replacement contract."""
+        return PUT_ITEM_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: PutItemInput) -> IdempotencyKey:
+        """Correlate repeat-safe replacements with the Dex call."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: PutItemInput) -> MutationAttempt[ItemWriteResult]:
+        """Replace the item using its supplied absolute values."""
+        if not _TABLE_NAME.fullmatch(input.table_name) or not _valid_item(input.item):
+            return _invalid_write("putItem", "DynamoDB table or item is invalid")
+        return await _write_item(
+            self.client,
+            call,
+            "putItem",
+            "PutItem",
+            "written",
+            {"TableName": input.table_name, "Item": dict(sorted(input.item.items()))},
+        )
+
+
+class UpdateItemOperation:
+    """Set absolute non-key values using generated expression aliases."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated update contract."""
+        return UPDATE_ITEM_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateItemInput) -> IdempotencyKey:
+        """Correlate repeat-safe updates with the Dex call."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: UpdateItemInput) -> MutationAttempt[ItemWriteResult]:
+        """Update the supplied attributes without changing the key."""
+        if (
+            not _TABLE_NAME.fullmatch(input.table_name)
+            or not _valid_key(input.key)
+            or not _valid_item(input.attributes)
+        ):
+            return _invalid_write("updateItem", "DynamoDB table, key, or attributes are invalid")
+        assert input.key is not None
+        if input.key.keys() & input.attributes.keys():
+            return _invalid_write("updateItem", "DynamoDB key attributes cannot be updated")
+        names, values, assignments = {}, {}, []
+        for index, name in enumerate(sorted(input.attributes)):
+            name_alias, value_alias = f"#a{index}", f":v{index}"
+            names[name_alias] = name
+            values[value_alias] = input.attributes[name]
+            assignments.append(f"{name_alias} = {value_alias}")
+        return await _write_item(
+            self.client,
+            call,
+            "updateItem",
+            "UpdateItem",
+            "updated",
+            {
+                "TableName": input.table_name,
+                "Key": dict(sorted(input.key.items())),
+                "UpdateExpression": "SET " + ", ".join(assignments),
+                "ExpressionAttributeNames": dict(sorted(names.items())),
+                "ExpressionAttributeValues": dict(sorted(values.items())),
+            },
+        )
+
+
+class DeleteItemOperation:
+    """Delete one item by its complete key."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated delete contract."""
+        return DELETE_ITEM_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteItemInput) -> IdempotencyKey:
+        """Correlate repeat-safe deletions with the Dex call."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteItemInput) -> MutationAttempt[ItemWriteResult]:
+        """Delete the item or retry a temporary response."""
+        if not _TABLE_NAME.fullmatch(input.table_name) or not _valid_key(input.key):
+            return _invalid_write("deleteItem", "DynamoDB table or key is invalid")
+        assert input.key is not None
+        return await _write_item(
+            self.client,
+            call,
+            "deleteItem",
+            "DeleteItem",
+            "deleted",
+            {"TableName": input.table_name, "Key": dict(sorted(input.key.items()))},
+        )
+
+
+class ScanItemsOperation:
+    """Read one bounded page, including its continuation key."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated scan contract."""
+        return SCAN_ITEMS_DEFINITION
+
+    async def invoke(self, call: Call, input: ScanItemsInput) -> QueryAttempt[ItemPage]:
+        """Scan one page with the supplied evaluation bound and cursor."""
+        if (
+            not _TABLE_NAME.fullmatch(input.table_name)
+            or type(input.limit) is not int
+            or not 0 <= input.limit <= 1000
+            or (input.exclusive_start_key and not _valid_key(input.exclusive_start_key))
+        ):
+            return _scan_branch("defect", FailureKind.VALIDATION, "DynamoDB scan input is invalid")
+        fields: dict[str, Any] = {"TableName": input.table_name}
+        if input.limit:
+            fields["Limit"] = input.limit
+        if input.exclusive_start_key:
+            fields["ExclusiveStartKey"] = dict(sorted(input.exclusive_start_key.items()))
+        exchange = await self.client._send(call, "Scan", _json_body(fields))
+        if exchange.error == "credential":
+            return _scan_branch(
+                "defect", FailureKind.AUTHENTICATION, "DynamoDB credentials are unavailable or invalid"
+            )
+        transient = _transient_failure(exchange, "scanItems", "scan")
+        if transient is not None:
+            failure, delay = transient
+            return QueryAttempt.retry(failure, delay)
+        if exchange.status != 200:
+            return _scan_branch(
+                "providerRejected",
+                FailureKind.PROVIDER_REJECTION,
+                f"DynamoDB rejected HTTP {exchange.status}",
+            )
+        if exchange.error == "too_large":
+            return _scan_branch(
+                "invalidResponse",
+                FailureKind.RESPONSE_TOO_LARGE,
+                "DynamoDB response exceeded the configured limit",
+            )
+        if exchange.error:
+            return QueryAttempt.retry(
+                _operation_failure("scanItems", FailureKind.TRANSPORT, "DynamoDB response was interrupted")
+            )
+        page = _decode_page(exchange.body)
+        if page is None:
+            return _scan_branch(
+                "invalidResponse", FailureKind.PROTOCOL, "DynamoDB returned invalid scan JSON"
+            )
+        return QueryAttempt.branch_result("scanned", page, Receipt())
+
+
+def _valid_item(item: object) -> TypeGuard[dict[str, Any]]:
+    return (
+        isinstance(item, dict)
+        and 1 <= len(item) <= 400
+        and all(
+            isinstance(name, str)
+            and 0 < len(name.encode()) <= 255
+            and not any(character in name for character in "\x00\r\n")
+            and isinstance(value, dict)
+            and len(value) == 1
+            for name, value in item.items()
+        )
+    )
+
+
+def _json_body(fields: dict[str, Any]) -> bytes:
+    return (
+        json.dumps(fields, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+        .translate({ord(ch): f"\\u{ord(ch):04x}" for ch in "<>&\u2028\u2029"})
+        .encode()
+    )
+
+
+def _decode_page(body: bytes) -> ItemPage | None:
+    document = _decode_object(body)
+    if document is None:
+        return None
+    items = document.get("Items")
+    count = document.get("Count")
+    continuation = document.get("LastEvaluatedKey")
+    if count is None:
+        count = 0
+    if (
+        not isinstance(items, list)
+        or type(count) is not int
+        or count != len(items)
+        or (continuation is not None and not _valid_key(continuation))
+        or not all(_valid_item(item) for item in items)
+    ):
+        return None
+    return ItemPage(tuple(items), count, continuation or {})
+
+
+def _decode_object(body: bytes) -> dict[str, Any] | None:
+    try:
+        value = json.loads(body)
+    except ValueError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+async def _write_item(
+    client: Client, call: Call, operation: str, target: str, branch: str, fields: dict[str, Any]
+) -> MutationAttempt[ItemWriteResult]:
+    try:
+        body = _json_body(fields)
+    except (TypeError, ValueError):
+        return _invalid_write(operation, "DynamoDB write input could not be encoded")
+    exchange = await client._send(call, target, body)
+    attempt = call.context.attempt if call.context is not None else 1
+    if exchange.error == "credential":
+        failure = _operation_failure(
+            operation, FailureKind.AUTHENTICATION, "DynamoDB credentials are unavailable or invalid"
+        )
+        if attempt > 1:
+            return MutationAttempt.retry(failure)
+        return MutationAttempt.branch_result("defect", ItemWriteResult(), Receipt(), failure)
+    transient = _transient_failure(exchange, operation, "write")
+    if transient is not None:
+        failure, delay = transient
+        return MutationAttempt.retry(failure, delay)
+    if exchange.status != 200:
+        if attempt <= 1 and _is_definite_refusal(exchange):
+            failure = _operation_failure(
+                operation, FailureKind.PROVIDER_REJECTION, f"DynamoDB rejected HTTP {exchange.status}"
+            )
+            return MutationAttempt.branch_result("providerRejected", ItemWriteResult(), Receipt(), failure)
+        return MutationAttempt.retry(
+            _operation_failure(operation, FailureKind.TRANSPORT, "DynamoDB write outcome is unknown")
+        )
+    if exchange.error == "too_large":
+        return MutationAttempt.retry(
+            _operation_failure(
+                operation, FailureKind.RESPONSE_TOO_LARGE, "DynamoDB response exceeded the configured limit"
+            )
+        )
+    if exchange.error:
+        return MutationAttempt.retry(
+            _operation_failure(operation, FailureKind.TRANSPORT, "DynamoDB response was interrupted")
+        )
+    if _decode_object(exchange.body) is None:
+        return MutationAttempt.retry(
+            _operation_failure(operation, FailureKind.PROTOCOL, "DynamoDB returned invalid write JSON")
+        )
+    return MutationAttempt.branch_result(branch, ItemWriteResult(True), Receipt())
+
+
+def _is_definite_refusal(exchange: _Exchange) -> bool:
+    if exchange.status not in (400, 401, 403, 404, 411, 413, 414, 415, 422):
+        return False
+    document = _decode_object(exchange.body)
+    if document is None or any(
+        document.get(name) is not None and not isinstance(document[name], str) for name in ("__type", "code")
+    ):
+        return False
+    return bool(document.get("__type") or document.get("code")) and "Attributes" not in document
+
+
+def _transient_failure(exchange: _Exchange, operation: str, request: str) -> tuple[Failure, float] | None:
+    if exchange.error == "request":
+        return _operation_failure(operation, FailureKind.TRANSPORT, "DynamoDB request failed"), 0
+    if exchange.status == 429 or (exchange.status != 200 and _is_throttled(exchange.body)):
+        return _operation_failure(
+            operation, FailureKind.RATE_LIMIT, f"DynamoDB rate limited the {request}"
+        ), exchange.retry_after
+    if exchange.status == 408 or exchange.status >= 500:
+        return _operation_failure(
+            operation, FailureKind.AVAILABILITY, "DynamoDB is temporarily unavailable"
+        ), exchange.retry_after
+    return None
+
+
+def _operation_failure(operation: str, kind: FailureKind, message: str) -> Failure:
+    return Failure(kind, "amazon-dynamodb", operation, message)
+
+
+def _invalid_write(operation: str, message: str) -> MutationAttempt[ItemWriteResult]:
+    return MutationAttempt.branch_result(
+        "defect", ItemWriteResult(), Receipt(), _operation_failure(operation, FailureKind.VALIDATION, message)
+    )
+
+
+def _scan_branch(branch: str, kind: FailureKind, message: str) -> QueryAttempt[ItemPage]:
+    return QueryAttempt.branch_result(
+        branch, ItemPage(last_evaluated_key={}), Receipt(), _operation_failure("scanItems", kind, message)
+    )

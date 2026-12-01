@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-amazon-dynamodb",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -67,6 +67,247 @@
         "required": [
           "consistentRead",
           "key",
+          "tableName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_put_item_step",
+      "kind": "mutation",
+      "operationId": "putItem",
+      "inputType": "PutItemInput",
+      "description": "Create or completely replace one item by its supplied primary key attributes.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "written",
+          "field": "written",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PutItemInput supplies a complete item including its table primary key.",
+        "properties": {
+          "item": {
+            "additionalProperties": {},
+            "description": "Item is the complete map of DynamoDB AttributeValue objects.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "tableName": {
+            "description": "TableName identifies the table in the configured Region.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "tableName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_item_step",
+      "kind": "mutation",
+      "operationId": "updateItem",
+      "inputType": "UpdateItemInput",
+      "description": "Set absolute attribute values on one item without changing its key; create the item if absent.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateItemInput sets absolute values on one item by complete primary key.",
+        "properties": {
+          "attributes": {
+            "additionalProperties": {},
+            "description": "Attributes contains non-key attributes to set to absolute values.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "key": {
+            "additionalProperties": {},
+            "description": "Key is the complete table primary key.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "tableName": {
+            "description": "TableName identifies the table in the configured Region.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attributes",
+          "key",
+          "tableName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_item_step",
+      "kind": "mutation",
+      "operationId": "deleteItem",
+      "inputType": "DeleteItemInput",
+      "description": "Delete one item by complete primary key; repeating the deletion has the same final state.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteItemInput identifies one item by its complete primary key.",
+        "properties": {
+          "key": {
+            "additionalProperties": {},
+            "description": "Key is the complete table primary key.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "tableName": {
+            "description": "TableName identifies the table in the configured Region.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "tableName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_scan_items_step",
+      "kind": "query",
+      "operationId": "scanItems",
+      "inputType": "ScanItemsInput",
+      "description": "Scan one bounded page of table items and return the continuation key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "scanned",
+          "field": "scanned",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ScanItemsInput selects one bounded page of table items.",
+        "properties": {
+          "exclusiveStartKey": {
+            "additionalProperties": {},
+            "description": "ExclusiveStartKey resumes from a prior page's LastEvaluatedKey; nil starts at the beginning.",
+            "type": "object"
+          },
+          "limit": {
+            "description": "Limit bounds evaluated items, 1 to 1000; zero uses DynamoDB's page limit.",
+            "type": "integer"
+          },
+          "tableName": {
+            "description": "TableName identifies the table in the configured Region.",
+            "type": "string"
+          }
+        },
+        "required": [
           "tableName"
         ],
         "type": "object"

@@ -11,14 +11,14 @@ spec:
   provider: amazon-dynamodb
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-amazon-dynamodb
-      operations: [getItem]
+      operations: [getItem, putItem, updateItem, deleteItem, scanItems]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-amazon-dynamodb'
-      operations: [getItem]
+      operations: [getItem, putItem, updateItem, deleteItem, scanItems]
       triggers: []
   codegen:
     go:

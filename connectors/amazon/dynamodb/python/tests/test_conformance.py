@@ -15,11 +15,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/amazon/dynamodb/scenarios.json")
-    if scenario["operation"] == "getItem"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/amazon/dynamodb/scenarios.json")
 CONNECTION = sdk.ConnectionRef("amazon-dynamodb", "amazon-dynamodb")
 TEST_CREDENTIALS = amazon_dynamodb.Credentials(
     sdk.SecretString("AKIADYNAMOCONNECTOR"), sdk.SecretString("dynamodb-test-secret"), sdk.SecretString("")
@@ -34,6 +30,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         http_client,
         now=lambda: datetime(2026, 10, 30, tzinfo=UTC),
     ),
+    with_context=True,
 )
 
 

@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetItemInput, ItemResult } from './models.js';
-import { GetItemInputSchema, ItemResultSchema } from './models.js';
-import { ProviderID, GetItemDefinition } from './definitions.js';
+import type { GetItemInput, ItemResult, PutItemInput, ItemWriteResult, UpdateItemInput, DeleteItemInput, ScanItemsInput, ItemPage } from './models.js';
+import { GetItemInputSchema, ItemResultSchema, PutItemInputSchema, ItemWriteResultSchema, UpdateItemInputSchema, DeleteItemInputSchema, ScanItemsInputSchema, ItemPageSchema } from './models.js';
+import { ProviderID, GetItemDefinition, PutItemDefinition, UpdateItemDefinition, DeleteItemDefinition, ScanItemsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetItemInput in scripted cases. */
@@ -19,6 +19,36 @@ export const emptyGetItemInput: GetItemInput = GetItemInputSchema.parse({
 export const emptyItemResult: ItemResult = ItemResultSchema.parse({
   "exists": false,
   "item": {},
+});
+/** Go zero value for PutItemInput in scripted cases. */
+export const emptyPutItemInput: PutItemInput = PutItemInputSchema.parse({
+  "tableName": '',
+  "item": {},
+});
+/** Go zero value for ItemWriteResult in scripted cases. */
+export const emptyItemWriteResult: ItemWriteResult = ItemWriteResultSchema.parse({
+  "applied": false,
+});
+/** Go zero value for UpdateItemInput in scripted cases. */
+export const emptyUpdateItemInput: UpdateItemInput = UpdateItemInputSchema.parse({
+  "tableName": '',
+  "key": {},
+  "attributes": {},
+});
+/** Go zero value for DeleteItemInput in scripted cases. */
+export const emptyDeleteItemInput: DeleteItemInput = DeleteItemInputSchema.parse({
+  "tableName": '',
+  "key": {},
+});
+/** Go zero value for ScanItemsInput in scripted cases. */
+export const emptyScanItemsInput: ScanItemsInput = ScanItemsInputSchema.parse({
+  "tableName": '',
+});
+/** Go zero value for ItemPage in scripted cases. */
+export const emptyItemPage: ItemPage = ItemPageSchema.parse({
+  "items": [],
+  "count": 0,
+  "lastEvaluatedKey": {},
 });
 
 /** Script the found branch. */
@@ -41,19 +71,107 @@ export function getItemFoundDefault(): Case<ItemResult> {
 /** Default getItem scenario. */
 export function getItemDefault(): Case<ItemResult> { return getItemFoundDefault(); }
 
+/** Script the written branch. */
+export function putItemWritten(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("written", value, failure); }
+/** Script the providerRejected branch. */
+export function putItemProviderRejected(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function putItemInvalidResponse(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function putItemDefect(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of putItem. */
+export function putItemRetry(failure: Failure, retryAfterMs = 0): Case<ItemWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario writtenDefault for putItem. */
+export function putItemWrittenDefault(): Case<ItemWriteResult> {
+  const value = ItemWriteResultSchema.parse({"applied":true});
+  return branchCase("written", value);
+}
+/** Default putItem scenario. */
+export function putItemDefault(): Case<ItemWriteResult> { return putItemWrittenDefault(); }
+
+/** Script the updated branch. */
+export function updateItemUpdated(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateItemProviderRejected(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateItemInvalidResponse(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateItemDefect(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateItem. */
+export function updateItemRetry(failure: Failure, retryAfterMs = 0): Case<ItemWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateItem. */
+export function updateItemUpdatedDefault(): Case<ItemWriteResult> {
+  const value = ItemWriteResultSchema.parse({"applied":true});
+  return branchCase("updated", value);
+}
+/** Default updateItem scenario. */
+export function updateItemDefault(): Case<ItemWriteResult> { return updateItemUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteItemDeleted(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteItemProviderRejected(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteItemInvalidResponse(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteItemDefect(value: ItemWriteResult, failure?: Failure): Case<ItemWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteItem. */
+export function deleteItemRetry(failure: Failure, retryAfterMs = 0): Case<ItemWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteItem. */
+export function deleteItemDeletedDefault(): Case<ItemWriteResult> {
+  const value = ItemWriteResultSchema.parse({"applied":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteItem scenario. */
+export function deleteItemDefault(): Case<ItemWriteResult> { return deleteItemDeletedDefault(); }
+
+/** Script the scanned branch. */
+export function scanItemsScanned(value: ItemPage, failure?: Failure): Case<ItemPage> { return branchCase("scanned", value, failure); }
+/** Script the providerRejected branch. */
+export function scanItemsProviderRejected(value: ItemPage, failure?: Failure): Case<ItemPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function scanItemsInvalidResponse(value: ItemPage, failure?: Failure): Case<ItemPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function scanItemsDefect(value: ItemPage, failure?: Failure): Case<ItemPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of scanItems. */
+export function scanItemsRetry(failure: Failure, retryAfterMs = 0): Case<ItemPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario scannedDefault for scanItems. */
+export function scanItemsScannedDefault(): Case<ItemPage> {
+  const value = ItemPageSchema.parse({"count":1,"items":[{"pk":{"S":"example"}}],"lastEvaluatedKey":{}});
+  return branchCase("scanned", value);
+}
+/** Default scanItems scenario. */
+export function scanItemsDefault(): Case<ItemPage> { return scanItemsScannedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getItem: MockQuery<GetItemInput, ItemResult>;
+  readonly #putItem: MockMutation<PutItemInput, ItemWriteResult>;
+  readonly #updateItem: MockMutation<UpdateItemInput, ItemWriteResult>;
+  readonly #deleteItem: MockMutation<DeleteItemInput, ItemWriteResult>;
+  readonly #scanItems: MockQuery<ScanItemsInput, ItemPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getItem = newQuery<GetItemInput, ItemResult>(GetItemDefinition).default(getItemDefault());
+    this.#putItem = newMutation<PutItemInput, ItemWriteResult>(PutItemDefinition).default(putItemDefault());
+    this.#updateItem = newMutation<UpdateItemInput, ItemWriteResult>(UpdateItemDefinition).default(updateItemDefault());
+    this.#deleteItem = newMutation<DeleteItemInput, ItemWriteResult>(DeleteItemDefinition).default(deleteItemDefault());
+    this.#scanItems = newQuery<ScanItemsInput, ItemPage>(ScanItemsDefinition).default(scanItemsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getItem(): MockQuery<GetItemInput, ItemResult> { return this.#getItem; }
+  putItem(): MockMutation<PutItemInput, ItemWriteResult> { return this.#putItem; }
+  updateItem(): MockMutation<UpdateItemInput, ItemWriteResult> { return this.#updateItem; }
+  deleteItem(): MockMutation<DeleteItemInput, ItemWriteResult> { return this.#deleteItem; }
+  scanItems(): MockQuery<ScanItemsInput, ItemPage> { return this.#scanItems; }
   assertNoFailures(): void {
     this.#getItem.assertNoFailures();
+    this.#putItem.assertNoFailures();
+    this.#updateItem.assertNoFailures();
+    this.#deleteItem.assertNoFailures();
+    this.#scanItems.assertNoFailures();
   }
 }
