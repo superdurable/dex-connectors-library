@@ -15,6 +15,10 @@ spec:
       package: dex-connector-amazon-lambda
       operations: [getFunction, listFunctions, updateFunctionDescription, deleteFunction]
       triggers: []
+    rust:
+      version: v0.1.0
+      operations: [getFunction, listFunctions]
+      triggers: []
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-amazon-lambda'

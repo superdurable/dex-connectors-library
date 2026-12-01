@@ -1,6 +1,6 @@
 # Amazon Lambda connector
 
-The Go, Python, and TypeScript operations use AWS Signature Version 4.
+The connector operations use AWS Signature Version 4. The [Rust crate](rust/README.md) supports function lookup and pagination.
 
 | Operation | API | Result | Repeat tier |
 | --- | --- | --- | --- |

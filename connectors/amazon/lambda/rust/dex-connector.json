@@ -1,0 +1,118 @@
+{
+  "connectorId": "amazon-lambda",
+  "releaseTag": "connectors/amazon/lambda/go/v0.2.0",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-amazon-lambda",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_get_function_step",
+      "kind": "query",
+      "operationId": "getFunction",
+      "inputType": "GetFunctionInput",
+      "description": "Read the function name and ARN from AWS Lambda GetFunction.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFunctionInput identifies one Lambda function in the configured Region.",
+        "properties": {
+          "functionName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "functionName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_functions_step",
+      "kind": "query",
+      "operationId": "listFunctions",
+      "inputType": "ListFunctionsInput",
+      "description": "List one page of function names and ARNs in the configured Region.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFunctionsInput selects a bounded page of functions in the configured Region.",
+        "properties": {
+          "marker": {
+            "description": "Marker resumes from a prior page's NextMarker; blank starts at the beginning.",
+            "type": "string"
+          },
+          "maxItems": {
+            "description": "MaxItems requests 1 to 50 functions; zero uses AWS's page size.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "marker",
+          "maxItems"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
