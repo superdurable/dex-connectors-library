@@ -236,7 +236,8 @@ public final class WebhookEndpoint<C, P> {
             });
             slot.whenCancelled(isTurnOrSlotDone::countDown);
             isTurnOrSlotDone.await();
-            if (!turn.isDone()) {
+            // The recorder signals before its Future publishes the result. Only cancellation abandons a running turn.
+            if (slot.isCancelled() && !turn.isDone()) {
                 slot.cancel();
                 throw new TriggerDeliveryAbortedException();
             }

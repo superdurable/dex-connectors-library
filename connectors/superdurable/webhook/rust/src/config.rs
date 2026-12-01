@@ -71,19 +71,7 @@ impl Config {
             self.event_id_header = header_name(&self.event_id_header)?;
         }
         if !self.event_id_pointer.is_empty() {
-            let mut chars = self.event_id_pointer.chars();
-            if chars.next() != Some('/') {
-                return Err(ValidationError::new(
-                    "Webhook event ID pointer must start with /",
-                ));
-            }
-            while let Some(ch) = chars.next() {
-                if ch == '~' && !matches!(chars.next(), Some('0' | '1')) {
-                    return Err(ValidationError::new(
-                        "Invalid webhook event ID pointer escape",
-                    ));
-                }
-            }
+            validate_pointer(&self.event_id_pointer)?;
         }
         for name in &mut self.forwarded_headers {
             *name = header_name(name)?;
@@ -143,4 +131,19 @@ fn header_name(value: &str) -> Result<String, ValidationError> {
         return Err(ValidationError::new("Invalid webhook header name"));
     }
     Ok(value.to_owned())
+}
+
+pub(super) fn validate_pointer(pointer: &str) -> Result<(), ValidationError> {
+    let mut chars = pointer.chars();
+    if chars.next() != Some('/') {
+        return Err(ValidationError::new(
+            "Webhook JSON pointer must start with /",
+        ));
+    }
+    while let Some(ch) = chars.next() {
+        if ch == '~' && !matches!(chars.next(), Some('0' | '1')) {
+            return Err(ValidationError::new("Invalid webhook JSON pointer escape"));
+        }
+    }
+    Ok(())
 }

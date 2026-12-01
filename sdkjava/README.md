@@ -39,7 +39,7 @@ hand-written connector Step.
 | `...sdk.projectconfig` | Hosted project connection storage, credential broker, project credential provider |
 | `...sdk.oauthtoken`, `...sdk.providerhttp` | Manifest-driven OAuth refresh and provider HTTP |
 | `...sdk.trigger`, `...sdk.webhooktrigger`, `...sdk.relaysignature` | Trigger definitions, delivery to Dex Flows, webhook endpoints, relay signatures |
-| `...sdk.projectconfig` Trigger inbox | `TriggerInbox`, `DurableTriggerTarget`, `TriggerEventCodec`: acknowledged events kept in project storage, byte-compatible with Go |
+| `...sdk.projectconfig` Trigger inbox | `TriggerInbox`, `DurableTriggerTarget`, `TriggerEventCodec`: acknowledged events kept in project storage, byte-compatible with Go. Jackson raw JSON string values are validated and compacted while preserving numeric literals |
 | `...sdk.pollingtrigger` | `TriggerCredentialCalls`: the stable credential Call of a polling Trigger |
 
 ## Scope

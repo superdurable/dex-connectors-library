@@ -24,7 +24,8 @@ class ConnectorConformanceTest extends QueryScenarios {
                     WebhookClient.JSON
                             .readTree(Objects.requireNonNull(resource))
                             .required("factories"))
-                ids.add(factory.required("operationId").asText());
+                if (!"trigger".equals(factory.required("kind").asText()))
+                    ids.add(factory.required("operationId").asText());
             return Collections.unmodifiableSet(ids);
         } catch (java.io.IOException error) {
             throw new IllegalStateException("Invalid Webhook package metadata", error);

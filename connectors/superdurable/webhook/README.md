@@ -317,8 +317,8 @@ DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 go test -p 1 -tags=integration ./example
 
 ## Java
 
-The [Java Worker](java/README.md) supports the outbound `sendEvent` operation on the `webhook-form` connection.
+The [Java Worker](java/README.md) supports signed outbound delivery with `sendEvent` and incoming submissions with the `requestReceived` Trigger on the `webhook-form` connection.
 
 ## Rust
 
-The [Rust Worker](rust/README.md) supports the outbound `sendEvent` operation on the `webhook-form` connection.
+The [Rust Worker](rust/README.md) supports signed outbound delivery with `sendEvent` and incoming submissions with the `requestReceived` Trigger on the `webhook-form` connection.

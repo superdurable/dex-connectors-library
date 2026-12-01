@@ -6,7 +6,18 @@ mod config;
 mod credentials;
 #[rustfmt::skip]
 mod generated_definitions;
+#[rustfmt::skip]
+mod generated_trigger_bindings;
+pub use generated_trigger_bindings::{
+    RequestReceivedTrigger, define_request_received_trigger_binding,
+};
+mod request_runner;
+pub use request_runner::new_project_request_received_endpoint_runner;
+mod request_event;
 mod request_verification;
+pub use request_event::{
+    RequestReceivedTriggerConfiguration, WebhookRequestEvent, new_request_decoder,
+};
 mod send_event;
 pub use config::Config;
 pub use credentials::Credentials;
@@ -83,4 +94,10 @@ impl Client {
     pub fn send_event(self: &Arc<Self>) -> SendEventOperation {
         SendEventOperation(self.clone())
     }
+}
+
+fn deserialize_present_json<'de, D: serde::Deserializer<'de>>(
+    source: D,
+) -> Result<Option<Box<serde_json::value::RawValue>>, D::Error> {
+    <Box<serde_json::value::RawValue> as serde::Deserialize>::deserialize(source).map(Some)
 }

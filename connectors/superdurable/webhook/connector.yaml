@@ -10,8 +10,8 @@ metadata:
 spec:
   provider: webhook
   languages:
-    java: {version: v0.1.0, operations: [sendEvent], triggers: []}
-    rust: {version: v0.1.0, operations: [sendEvent], triggers: []}
+    java: {version: v0.1.0, operations: [sendEvent], triggers: [requestReceived]}
+    rust: {version: v0.1.0, operations: [sendEvent], triggers: [requestReceived]}
     python:
       version: v0.2.0
       operations: [sendEvent]

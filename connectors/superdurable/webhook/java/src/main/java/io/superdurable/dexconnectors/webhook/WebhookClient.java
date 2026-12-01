@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.*;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.projectconfig.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.*;
+import io.superdurable.dexconnectors.sdk.webhooktrigger.*;
 
 import java.io.*;
 import java.net.URI;
@@ -24,6 +25,8 @@ public final class WebhookClient {
     final CredentialProvider<SecretString> credentials;
     final ProviderHttpTransport http;
     final Clock clock;
+    private final RequestVerifier requestVerifier;
+    private final RequestEventDecoder requestDecoder;
 
     /**
      * Bind a configured receiver, body byte limit, credential provider, transport and signing
@@ -35,6 +38,25 @@ public final class WebhookClient {
             long maxBodyBytes,
             ProviderHttpTransport http,
             Clock clock) {
+        this(
+                credentials,
+                JSON.createObjectNode()
+                        .put("deliveryUrl", url == null ? "" : url)
+                        .put("maxBodyBytes", maxBodyBytes),
+                http,
+                clock);
+    }
+
+    /** Bind incoming authentication and event fields alongside outgoing delivery settings. */
+    public WebhookClient(
+            CredentialProvider<SecretString> credentials,
+            JsonNode config,
+            ProviderHttpTransport http,
+            Clock clock) {
+        this.requestVerifier = new RequestVerifier(config);
+        this.requestDecoder = new RequestEventDecoder(config);
+        String url = config.path("deliveryUrl").asText("");
+        long maxBodyBytes = config.path("maxBodyBytes").asLong(0);
         this.credentials = Objects.requireNonNull(credentials);
         this.http = Objects.requireNonNull(http);
         this.clock = Objects.requireNonNull(clock);
@@ -73,7 +95,6 @@ public final class WebhookClient {
         if (!"webhook".equals(entry.getProvider()))
             throw new IllegalArgumentException("Webhook provider differs");
         JsonNode config = entry.getConfiguration();
-        validateConfig(config);
         ConnectionKey key = new ConnectionKey("webhook", name);
         CredentialProvider<SecretString> credentials =
                 call -> {
@@ -88,8 +109,7 @@ public final class WebhookClient {
                 };
         return new WebhookClient(
                 credentials,
-                config.path("deliveryUrl").asText(""),
-                config.path("maxBodyBytes").asLong(0),
+                config,
                 new ProviderHttpClient(Duration.ofSeconds(25), AddressPolicy.PRIVATE_NETWORK_HTTP),
                 Clock.systemUTC());
     }
@@ -162,6 +182,21 @@ public final class WebhookClient {
         for (JsonNode item : config.path("forwardedHeaders"))
             if (!item.isTextual() || denied.contains(header(item.asText())))
                 throw new IllegalArgumentException("Invalid forwarded header");
+    }
+
+    /** Construct one endpoint per connection and register all binding sources on that endpoint. */
+    public WebhookEndpoint<SecretString, WebhookRequestEvent> requestReceivedEndpoint(String name) {
+        return new WebhookEndpoint<>(
+                WebhookEndpointConfig.newBuilder(
+                                "webhook",
+                                "requestReceived",
+                                new ConnectionRef("webhook", name),
+                                credentials,
+                                requestVerifier,
+                                requestDecoder,
+                                (int) Math.min(Integer.MAX_VALUE, maxBodyBytes))
+                        .clock(clock)
+                        .build());
     }
 
     /** Create a signed event Mutation for a Dex Step. */

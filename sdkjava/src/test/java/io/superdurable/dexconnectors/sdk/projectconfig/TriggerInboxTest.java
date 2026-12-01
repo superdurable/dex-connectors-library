@@ -41,6 +41,16 @@ class TriggerInboxTest {
             "tests", "fixtures");
 
     @Test
+    void preservesValidatedRawJsonInsideInboxPayloads() {
+        final ObjectNode payload = MAPPER.createObjectNode();
+        payload.putRawValue("body", new com.fasterxml.jackson.databind.util.RawValue(" { \"value\" : 1.00E+03 } "));
+        assertEquals("{\"body\":{\"value\":1.00E+03}}",
+                new String(GoCompatibleJson.encodeSortedMap(payload), StandardCharsets.UTF_8));
+        payload.putRawValue("body", new com.fasterxml.jackson.databind.util.RawValue("{}{}"));
+        assertThrows(IllegalArgumentException.class, () -> GoCompatibleJson.encodeSortedMap(payload));
+    }
+
+    @Test
     void storesEventsUnderTheGoKeyAndDocumentOncePerIdInOrder() throws Exception {
         final InMemoryObjectStore objects = new InMemoryObjectStore();
         final TriggerInbox inbox = new TriggerInbox(objects, SCOPE, KEY);

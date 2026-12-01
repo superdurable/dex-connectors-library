@@ -21,15 +21,10 @@ pub struct SendEventInput {
     /// Complete JSON value, including explicit JSON null. A missing field selects defect.
     #[serde(
         default,
-        deserialize_with = "present_payload",
+        deserialize_with = "crate::deserialize_present_json",
         skip_serializing_if = "Option::is_none"
     )]
     pub payload: Option<Box<RawValue>>,
-}
-fn present_payload<'de, D: serde::Deserializer<'de>>(
-    source: D,
-) -> Result<Option<Box<RawValue>>, D::Error> {
-    Box::<RawValue>::deserialize(source).map(Some)
 }
 /// Result of a single delivery attempt, without request or response content.
 #[derive(Clone, Default, Serialize, Deserialize)]

@@ -10,6 +10,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.superdurable.dexconnectors.sdk.Rfc3339NanoTimestamp;
+import com.fasterxml.jackson.databind.node.POJONode;
+import com.fasterxml.jackson.databind.util.RawValue;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -243,6 +245,13 @@ public final class GoCompatibleJson {
     private static void writeValue(final StringBuilder output, final JsonNode value, final Context context) {
         if (value == null || value.isNull() || value.isMissingNode()) {
             output.append("null");
+        } else if (value instanceof POJONode && ((POJONode) value).getPojo() instanceof RawValue) {
+            final Object raw = ((RawValue) ((POJONode) value).getPojo()).rawValue();
+            if (!(raw instanceof String)) {
+                throw new IllegalArgumentException("project document contains an unsupported raw JSON value");
+            }
+            output.append(new String(GoRawJson.compact(((String) raw).getBytes(StandardCharsets.UTF_8)),
+                    StandardCharsets.UTF_8));
         } else if (value.isBoolean()) {
             output.append(value.booleanValue() ? "true" : "false");
         } else if (value.isIntegralNumber()) {

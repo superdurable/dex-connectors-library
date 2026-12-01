@@ -73,7 +73,9 @@ public final class TriggerEventCodec {
      * is the same. An offset that is not a whole number of minutes, such as the historical
      * {@code +00:09:21}, is written in UTC with the same instant. Without an encoder, the payload
      * is converted with Jackson. Object keys are sorted by their UTF-8 bytes, and the output is
-     * compact and HTML-safe, as Go's {@code encoding/json} writes the equivalent map.
+     * compact and HTML-safe, as Go's {@code encoding/json} writes the equivalent map. Raw JSON
+     * strings emitted by Jackson's {@code @JsonRawValue} must contain one valid JSON value.
+     * Their numeric literals and object member order are preserved.
      *
      * @param event the event
      * @param encodePayload the payload encoder, or {@code null} to convert the payload with Jackson

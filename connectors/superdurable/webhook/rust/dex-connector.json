@@ -49,6 +49,16 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "define_request_received_trigger_binding",
+      "kind": "trigger",
+      "triggerName": "requestReceived",
+      "fields": {
+        "connectionName": "connection_name",
+        "bindingName": "binding_name",
+        "configurationUI": "configuration_ui"
+      }
     }
   ]
 }
