@@ -1,0 +1,267 @@
+{
+  "getSite": {
+    "branches": [
+      {
+        "description": "Google returned the property.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The property is not accessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed property JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local property URL or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-search-console",
+      "operationId": "getSite"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getSitemap": {
+    "branches": [
+      {
+        "description": "Google returned the sitemap.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The sitemap is not submitted.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed sitemap JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local property or sitemap URL or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-search-console",
+      "operationId": "getSitemap"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "inspectURL": {
+    "branches": [
+      {
+        "description": "Google returned the indexed URL status.",
+        "id": "inspected",
+        "optional": false
+      },
+      {
+        "description": "The property or URL is not accessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google conclusively rejected the inspection.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed inspection JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local property or page URL or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-search-console",
+      "operationId": "inspectURL"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listSitemaps": {
+    "branches": [
+      {
+        "description": "Google returned the sitemaps.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The property is not accessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google conclusively rejected the list.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed sitemap JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local property URL or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-search-console",
+      "operationId": "listSitemaps"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listSites": {
+    "branches": [
+      {
+        "description": "Google returned the accessible properties.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Google definitively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-search-console",
+      "operationId": "listSites"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "querySearchAnalytics": {
+    "branches": [
+      {
+        "description": "Google returned search performance rows.",
+        "id": "queried",
+        "optional": false
+      },
+      {
+        "description": "The property is not accessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google conclusively rejected the query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed analytics JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local property, date, row input, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-search-console",
+      "operationId": "querySearchAnalytics"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
