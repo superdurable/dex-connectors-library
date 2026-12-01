@@ -1,0 +1,18 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+//! Microsoft Graph Outlook Mail operations for Dex Flows.
+
+mod credentials;
+#[rustfmt::skip]
+mod generated_definitions;
+mod models;
+mod queries;
+mod requests;
+mod results;
+mod transport;
+
+pub use credentials::Credentials;
+pub use models::*;
+pub use queries::*;
+pub use transport::{Client, Config};

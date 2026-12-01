@@ -1,0 +1,147 @@
+{
+  "connectorId": "outlook-mail",
+  "releaseTag": "connectors/microsoft/outlook-mail/go/v0.24.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-microsoft-outlook-mail",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_search_messages_step",
+      "kind": "query",
+      "operationId": "searchMessages",
+      "inputType": "SearchMessagesInput",
+      "description": "List one bounded page of message summaries in one mail folder, newest first, filtered by exact sender address, subject text, received time range, and unread state, with an opaque cursor for the next page.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchMessagesInput filters one page of messages in one folder. Every filter is optional, and filters combine.",
+        "properties": {
+          "folder": {
+            "description": "Folder is a folder ID from the mail folder picker or a well-known name such as inbox, archive, or sentitems; blank searches DefaultFolder. Subfolders are not searched.",
+            "type": "string"
+          },
+          "from": {
+            "description": "From keeps messages whose From address equals this bare address, such as jane@acme.example.com.",
+            "type": "string"
+          },
+          "isUnread": {
+            "description": "IsUnread keeps only messages that are not marked read.",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Limit is 1 to MaxSearchLimit messages per page; zero uses DefaultSearchLimit.",
+            "type": "integer"
+          },
+          "pageCursor": {
+            "description": "PageCursor is nextPageCursor from an earlier Result. It carries that search's filters and page size, so when it is set every field except Folder is ignored.",
+            "type": "string"
+          },
+          "receivedAfter": {
+            "description": "ReceivedAfter keeps messages received at or after this instant, to the second.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receivedBefore": {
+            "description": "ReceivedBefore keeps messages received strictly before this instant, to the second.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectContains": {
+            "description": "SubjectContains keeps messages whose subject contains this text.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_message_step",
+      "kind": "query",
+      "operationId": "getMessage",
+      "inputType": "GetMessageInput",
+      "description": "Read one message by ID without marking it read, returning its header fields, a bounded plain-text body that Microsoft Graph converts from HTML when needed, and attachment names and sizes without their content.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetMessageInput identifies one message.",
+        "properties": {
+          "messageId": {
+            "description": "MessageID is the id of a searchMessages summary or of an earlier getMessage Result.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "messageId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
