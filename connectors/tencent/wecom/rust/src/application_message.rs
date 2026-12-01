@@ -67,16 +67,15 @@ struct ApplicationRequest<'a> {
 }
 
 impl SendApplicationMessageInput {
-    /// Validate the recipients and render the repeatable provider request for the given agent ID.
-    pub fn request_body(&self, agent_id: u64) -> Result<Vec<u8>, ValidationError> {
+    pub(super) fn validate(&self) -> Result<(), ValidationError> {
         if self.content.is_empty() || self.content.len() > 2048 {
             return Err(ValidationError::new(
                 "WeCom content must contain 1 to 2048 UTF-8 bytes",
             ));
         }
-        let is_text = match self.message_type.as_str() {
-            "text" => true,
-            "markdown" if !self.is_confidential => false,
+        match self.message_type.as_str() {
+            "text" => {}
+            "markdown" if !self.is_confidential => {}
             _ => {
                 return Err(ValidationError::new(
                     "Choose text or markdown; only text can be confidential",
@@ -118,6 +117,12 @@ impl SendApplicationMessageInput {
         {
             return Err(ValidationError::new("Invalid WeCom department or tag ID"));
         }
+        Ok(())
+    }
+    /// Validate the recipients and render the repeatable provider request for the given agent ID.
+    pub fn request_body(&self, agent_id: u64) -> Result<Vec<u8>, ValidationError> {
+        self.validate()?;
+        let is_text = self.message_type == "text";
         if !(1..=9_999_999_999).contains(&agent_id) {
             return Err(ValidationError::new("Invalid WeCom agent ID"));
         }

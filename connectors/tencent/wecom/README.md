@@ -221,4 +221,4 @@ The [Java Worker examples](java/README.md) implement `sendGroupRobotMessage` on 
 
 ## Rust
 
-The [Rust group robot Worker](rust/README.md) implements `sendGroupRobotMessage` on the `wecom-robot` connection.
+The [Rust Workers](rust/README.md) implement `sendGroupRobotMessage` on `wecom-robot` and `sendApplicationMessage` on `wecom-app`. The application Worker refreshes rejected tokens and bounds resends by the WeCom duplicate-check window.

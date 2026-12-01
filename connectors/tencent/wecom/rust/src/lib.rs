@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! WeCom group robot messaging for Dex Flows.
+//! WeCom group robot and application messaging for Dex Flows.
 #[rustfmt::skip]
 mod generated_definitions;
+mod access_token;
+mod send_application_message;
+pub use send_application_message::*;
 mod application_message;
 pub use application_message::SendApplicationMessageInput;
 mod credentials;
@@ -37,6 +40,7 @@ impl Default for Config {
 }
 /// A validated WeCom API binding, shared by its operations. Construction performs no network I/O.
 pub struct Client {
+    access_tokens: access_token::AccessTokens,
     endpoint: String,
     max_response_bytes: usize,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
@@ -128,11 +132,17 @@ impl Client {
             ));
         }
         Ok(Self {
+            access_tokens: Default::default(),
             endpoint,
             max_response_bytes,
             credentials,
             http,
         })
+    }
+
+    /// Bind a self-built application send to this connection.
+    pub fn send_application_message(self: &Arc<Self>) -> SendApplicationMessageOperation {
+        SendApplicationMessageOperation(self.clone())
     }
 
     /// Bind a group robot post to this connection.

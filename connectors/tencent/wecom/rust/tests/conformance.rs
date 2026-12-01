@@ -30,17 +30,19 @@ fn check_mutation<M: dex_connectors_sdk::Mutation>(
 fn replay_go_recordings() {
     let replayed = std::cell::Cell::new(0);
     http_query_operations::replay("wecom", "https://qyapi.weixin.qq.com", |scenario| {
-        match scenario.operation_id {
-            "sendGroupRobotMessage" => {}
-            "sendApplicationMessage" => return,
-            other => panic!("Unexpected WeCom operation {other}"),
-        }
-        let material = HashMap::from([(
-            scenario.connection.clone(),
-            dex_connector_tencent_wecom::Credentials::GroupRobot {
+        use dex_connector_tencent_wecom::Credentials;
+        let credentials = match scenario.operation_id {
+            "sendGroupRobotMessage" => Credentials::GroupRobot {
                 webhook_key: SecretString::new("REDACTED-WEBHOOK-KEY"),
             },
-        )]);
+            "sendApplicationMessage" => Credentials::Application {
+                corp_id: "ww1a2b3c4d5e6f7a8b".into(),
+                agent_id: "1000002".into(),
+                corp_secret: SecretString::new("REDACTED_CORP_SECRET"),
+            },
+            other => panic!("Unexpected WeCom operation {other}"),
+        };
+        let material = HashMap::from([(scenario.connection.clone(), credentials)]);
         let client = Arc::new(
             Client::with_http_client(
                 "https://qyapi.weixin.qq.com",
@@ -50,8 +52,12 @@ fn replay_go_recordings() {
             )
             .unwrap(),
         );
-        check_mutation(&scenario, client.send_group_robot_message());
+        if scenario.operation_id == "sendApplicationMessage" {
+            check_mutation(&scenario, client.send_application_message());
+        } else {
+            check_mutation(&scenario, client.send_group_robot_message());
+        }
         replayed.set(replayed.get() + 1);
     });
-    assert!(replayed.get() > 0);
+    assert!(replayed.get() >= 22);
 }

@@ -263,6 +263,7 @@ dependencies = [
  "form_urlencoded",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "tiny_http",
  "tokio",

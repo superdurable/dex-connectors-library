@@ -8,6 +8,7 @@ use tiny_http::{Response, Server, StatusCode};
 
 pub struct WeComApi {
     pub scenario: serde_json::Value,
+    connection_name: &'static str,
     settings: tempfile::NamedTempFile,
     server: thread::JoinHandle<()>,
 }
@@ -15,11 +16,26 @@ impl WeComApi {
     pub fn start(operation: &'static str) -> Result<Self, Box<dyn Error>> {
         let listener = Server::http("127.0.0.1:0").map_err(|e| e.to_string())?;
         let mut settings = tempfile::NamedTempFile::new()?;
+        let (connection_name, method, credentials) = if operation
+            .starts_with("sendApplicationMessage-")
+        {
+            (
+                "wecom-app",
+                "application",
+                json!({"auth_method":"application","corp_id":"ww1a2b3c4d5e6f7a8b","agent_id":"1000002","corp_secret":"REDACTED_CORP_SECRET"}),
+            )
+        } else {
+            (
+                "wecom-robot",
+                "group-robot",
+                json!({"auth_method":"group-robot","webhook_key":"REDACTED-WEBHOOK-KEY"}),
+            )
+        };
         let config = json!({"schemaVersion":"connectors.dex.dev/local-connections/v1alpha1","connections":[{
-            "connectorId":"wecom","connectionName":"wecom-robot","provider":"wecom",
+            "connectorId":"wecom","connectionName":connection_name,"provider":"wecom",
             "modulePath":"github.com/superdurable/dex-connectors-library/connectors/tencent/wecom/go",
             "configuration":{"baseUrl":format!("http://{}",listener.server_addr()),"timeout":0,"maxResponseBytes":0},
-            "authMethodId":"group-robot","credentials":{"auth_method":"group-robot","webhook_key":"REDACTED-WEBHOOK-KEY"}
+            "authMethodId":method,"credentials":credentials
         }]});
         settings.write_all(&serde_json::to_vec(&config)?)?;
         let fixtures: serde_json::Value =
@@ -32,9 +48,19 @@ impl WeComApi {
             .unwrap()
             .clone();
         let mut exchanges = scenario["exchanges"].as_array().unwrap().clone();
-        let mut unavailable = exchanges[0].clone();
-        unavailable["status"] = json!(503);
-        exchanges.insert(0, unavailable);
+        if method == "application" {
+            let mut rejected = exchanges[1].clone();
+            rejected["body"] = json!(r#"{"errcode":42001}"#);
+            let mut refreshed = exchanges[0].clone();
+            refreshed["body"] =
+                json!(r#"{"errcode":0,"access_token":"REDACTED_SECOND_TOKEN","expires_in":7200}"#);
+            exchanges[1]["query"]["access_token"][0] = json!("REDACTED_SECOND_TOKEN");
+            exchanges.splice(1..1, [rejected, refreshed]);
+        } else {
+            let mut unavailable = exchanges[0].clone();
+            unavailable["status"] = json!(503);
+            exchanges.insert(0, unavailable);
+        }
         let server = thread::spawn(move || {
             for exchange in exchanges {
                 let mut request = listener
@@ -50,9 +76,15 @@ impl WeComApi {
                         *expected
                     );
                 }
+                let mut query = form_urlencoded::Serializer::new(String::new());
+                for (name, values) in exchange["query"].as_object().unwrap() {
+                    for value in values.as_array().unwrap() {
+                        query.append_pair(name, value.as_str().unwrap());
+                    }
+                }
                 assert_eq!(
                     request.url(),
-                    "/cgi-bin/webhook/send?key=REDACTED-WEBHOOK-KEY"
+                    format!("{}?{}", exchange["path"].as_str().unwrap(), query.finish())
                 );
                 let status = u16::try_from(exchange["status"].as_u64().unwrap()).unwrap();
                 request
@@ -64,6 +96,7 @@ impl WeComApi {
             }
         });
         Ok(Self {
+            connection_name,
             scenario,
             settings,
             server,
@@ -72,7 +105,10 @@ impl WeComApi {
     pub fn client(&self) -> Result<Arc<Client>, Box<dyn Error>> {
         let project =
             dex_connectors_sdk::projectconfig::load_dex_web_project(self.settings.path())?;
-        Ok(Arc::new(Client::from_project(&project, "wecom-robot")?))
+        Ok(Arc::new(Client::from_project(
+            &project,
+            self.connection_name,
+        )?))
     }
     pub fn verify(self) {
         self.server.join().expect("WeCom provider assertions");

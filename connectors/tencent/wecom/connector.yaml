@@ -9,7 +9,7 @@ metadata:
   version: v0.1.1
 spec:
   languages:
-    rust: {version: v0.1.0, operations: [sendGroupRobotMessage], triggers: []}
+    rust: {version: v0.1.0, operations: [sendGroupRobotMessage, sendApplicationMessage], triggers: []}
     java: {version: v0.1.0, operations: [sendGroupRobotMessage, sendApplicationMessage], triggers: []}
     python: {version: v0.1.0, operations: [sendGroupRobotMessage, sendApplicationMessage], triggers: []}
     typescript: {version: v0.1.0, package: "@superdurable/connector-wecom", operations: [sendGroupRobotMessage, sendApplicationMessage], triggers: []}

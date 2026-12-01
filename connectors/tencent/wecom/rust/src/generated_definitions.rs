@@ -26,3 +26,27 @@ impl SendGroupRobotMessage {
         }
     }
 }
+
+pub struct SendApplicationMessage;
+
+impl SendApplicationMessage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"wecom", r"sendApplicationMessage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"WeCom accepted the message and returned its msgid; any recipients it could not reach are listed in the output.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"WeCom conclusively refused the send or the access token request, such as an invalid secret or AgentId, an untrusted Worker IP, or no valid recipient; nothing was sent.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The message may have been delivered, but the send cap was reached, WeCom answered and the response broke, a retry came 3 hours 50 minutes or more after the first attempt, past the safe part of WeCom's four-hour duplicate check, or a retry was refused or found invalid credentials; check with the recipients before sending again.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, the connection method, or the application credentials are invalid; nothing was sent.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
