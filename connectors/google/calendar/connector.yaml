@@ -10,6 +10,7 @@ metadata:
 spec:
   provider: google
   languages:
+    java: {version: v0.1.0, operations: [listEvents, getEvent, createEvent, updateEvent, queryFreeBusy], triggers: []}
     rust:
       version: v0.1.0
       package: dex-connector-google-calendar
