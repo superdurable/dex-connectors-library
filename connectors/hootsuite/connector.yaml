@@ -10,6 +10,10 @@ metadata:
 spec:
   provider: hootsuite
   languages:
+    java:
+      version: v0.1.0
+      operations: [getMessage, listScheduledPosts, listSocialProfiles]
+      triggers: []
     python:
       version: v0.2.0
       operations: [listSocialProfiles, listScheduledPosts, schedulePost, getMessage, deleteMessage]

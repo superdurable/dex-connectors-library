@@ -4,7 +4,7 @@ The Go connector lists social profiles, reads scheduled posts, and schedules tex
 
 The [Python package](python/README.md) and [TypeScript package](typescript/README.md) implement all five operations, including message lookup and deletion. Both packages include runnable Flows for listing profiles, reading a message, and deleting a message. All three languages are checked against the Go-recorded provider scenarios.
 
-The [Rust crate](rust/README.md) provides all five operations and runnable Flows.
+The [Rust crate](rust/README.md) provides all five operations and runnable Flows. The [Java package](java/README.md) provides message lookup, scheduled-post listing, and social-profile listing.
 
 ## Connection setup
 
