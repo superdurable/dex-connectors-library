@@ -25,6 +25,13 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
+    from .campaigns import (
+        CreateCampaignOperation,
+        GetCampaignOperation,
+        ListCampaignsOperation,
+        RemoveCampaignOperation,
+        UpdateCampaignStatusOperation,
+    )
     from .operations import ListAccessibleCustomersOperation
 
 
@@ -62,12 +69,51 @@ class Client:
 
         return ListAccessibleCustomersOperation(self)
 
+    def list_campaigns(self) -> ListCampaignsOperation:
+        """Bind the campaign page Query."""
+        from .campaigns import ListCampaignsOperation
+
+        return ListCampaignsOperation(self)
+
+    def get_campaign(self) -> GetCampaignOperation:
+        """Bind the campaign lookup Query."""
+        from .campaigns import GetCampaignOperation
+
+        return GetCampaignOperation(self)
+
+    def create_campaign(self) -> CreateCampaignOperation:
+        """Bind the fenced campaign creation Mutation."""
+        from .campaigns import CreateCampaignOperation
+
+        return CreateCampaignOperation(self)
+
+    def update_campaign_status(self) -> UpdateCampaignStatusOperation:
+        """Bind the status replacement Mutation."""
+        from .campaigns import UpdateCampaignStatusOperation
+
+        return UpdateCampaignStatusOperation(self)
+
+    def remove_campaign(self) -> RemoveCampaignOperation:
+        """Bind the campaign removal Mutation."""
+        from .campaigns import RemoveCampaignOperation
+
+        return RemoveCampaignOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""
         await self.http_client.aclose()
 
     async def get(self, call: Call, path: str) -> Exchange:
         """Send one GET without returning provider error text or tokens."""
+        return await self._request(call, "GET", path)
+
+    async def post(self, call: Call, path: str, body: bytes, manager: str) -> Exchange:
+        """Send one bounded Ads search or mutation request."""
+        return await self._request(call, "POST", path, body, manager)
+
+    async def _request(
+        self, call: Call, method: str, path: str, body: bytes | None = None, manager: str = ""
+    ) -> Exchange:
         try:
             credentials = await self.credentials.resolve(call)
         except ReauthorizationRequiredError:
@@ -77,11 +123,14 @@ class Client:
         token = credentials.access_token.reveal()
         if not is_header_safe_credential(token):
             return Exchange(error="credential")
+        headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        if manager:
+            headers["login-customer-id"] = manager
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + path,
-                headers={"Accept": "application/json", "Authorization": "Bearer " + token},
+                method, self.base_url + path, headers=headers, content=body
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):

@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { AdsClient, type AdsClientOptions } from './client.js';
 export { ListAccessibleCustomersOperation } from './operations.js';
+export { CreateCampaignOperation, GetCampaignOperation, ListCampaignsOperation, RemoveCampaignOperation, UpdateCampaignStatusOperation } from './campaigns.js';

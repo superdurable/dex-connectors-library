@@ -12,6 +12,13 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.google_ads import new_project_connection
 
+from .campaigns import (
+    CreateCampaignFlow,
+    GetCampaignFlow,
+    ListCampaignsFlow,
+    RemoveCampaignFlow,
+    UpdateCampaignStatusFlow,
+)
 from .flow import CONNECTION_NAME, CustomersFlow
 
 
@@ -22,7 +29,17 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([CustomersFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                CustomersFlow(connection),
+                ListCampaignsFlow(connection),
+                GetCampaignFlow(connection),
+                CreateCampaignFlow(connection),
+                UpdateCampaignStatusFlow(connection),
+                RemoveCampaignFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-google_ads-python-page-blobs"),

@@ -2,12 +2,165 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "google-ads";
 /** Provider identity for named connections. */
 export const ProviderID = "google-ads";
+
+/** Branch IDs for listCampaigns. */
+export const ListCampaignsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google Ads returned a campaign page. */
+export const ListCampaignsBranchListed = ListCampaignsBranch.Listed;
+/** Google Ads rejected the campaign search. */
+export const ListCampaignsBranchProviderRejected = ListCampaignsBranch.ProviderRejected;
+/** Google Ads returned malformed or oversized JSON. */
+export const ListCampaignsBranchInvalidResponse = ListCampaignsBranch.InvalidResponse;
+/** The customer or manager ID is invalid. */
+export const ListCampaignsBranchDefect = ListCampaignsBranch.Defect;
+/** Manifest definition for listCampaigns. */
+export const ListCampaignsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCampaigns" },
+  branches: [
+    { id: "listed", description: "Google Ads returned a campaign page." },
+    { id: "providerRejected", description: "Google Ads rejected the campaign search.", optional: true },
+    { id: "invalidResponse", description: "Google Ads returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The customer or manager ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCampaigns. */
+export const ListCampaignsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCampaign. */
+export const GetCampaignBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google Ads returned the campaign. */
+export const GetCampaignBranchFound = GetCampaignBranch.Found;
+/** No matching campaign is visible. */
+export const GetCampaignBranchNotFound = GetCampaignBranch.NotFound;
+/** Google Ads rejected the campaign search. */
+export const GetCampaignBranchProviderRejected = GetCampaignBranch.ProviderRejected;
+/** Google Ads returned malformed or oversized JSON. */
+export const GetCampaignBranchInvalidResponse = GetCampaignBranch.InvalidResponse;
+/** The customer, manager, or campaign ID is invalid. */
+export const GetCampaignBranchDefect = GetCampaignBranch.Defect;
+/** Manifest definition for getCampaign. */
+export const GetCampaignDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCampaign" },
+  branches: [
+    { id: "found", description: "Google Ads returned the campaign." },
+    { id: "notFound", description: "No matching campaign is visible.", optional: true },
+    { id: "providerRejected", description: "Google Ads rejected the campaign search.", optional: true },
+    { id: "invalidResponse", description: "Google Ads returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The customer, manager, or campaign ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCampaign. */
+export const GetCampaignMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCampaign. */
+export const CreateCampaignBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Google Ads created the paused campaign. */
+export const CreateCampaignBranchCreated = CreateCampaignBranch.Created;
+/** Google Ads rejected the create. */
+export const CreateCampaignBranchProviderRejected = CreateCampaignBranch.ProviderRejected;
+/** Required campaign fields or credentials are invalid. */
+export const CreateCampaignBranchDefect = CreateCampaignBranch.Defect;
+/** A prior create may have succeeded. */
+export const CreateCampaignBranchUncertain = CreateCampaignBranch.Uncertain;
+/** Manifest definition for createCampaign. */
+export const CreateCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCampaign" },
+  branches: [
+    { id: "created", description: "Google Ads created the paused campaign." },
+    { id: "providerRejected", description: "Google Ads rejected the create.", optional: true },
+    { id: "defect", description: "Required campaign fields or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "A prior create may have succeeded.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCampaign. */
+export const CreateCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCampaignStatus. */
+export const UpdateCampaignStatusBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google Ads set the campaign status. */
+export const UpdateCampaignStatusBranchUpdated = UpdateCampaignStatusBranch.Updated;
+/** Google Ads rejected the update. */
+export const UpdateCampaignStatusBranchProviderRejected = UpdateCampaignStatusBranch.ProviderRejected;
+/** Kept for compatibility; damaged update responses now retry. */
+export const UpdateCampaignStatusBranchInvalidResponse = UpdateCampaignStatusBranch.InvalidResponse;
+/** Campaign identity, status, or credentials are invalid. */
+export const UpdateCampaignStatusBranchDefect = UpdateCampaignStatusBranch.Defect;
+/** Manifest definition for updateCampaignStatus. */
+export const UpdateCampaignStatusDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCampaignStatus" },
+  branches: [
+    { id: "updated", description: "Google Ads set the campaign status." },
+    { id: "providerRejected", description: "Google Ads rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Kept for compatibility; damaged update responses now retry.", optional: true },
+    { id: "defect", description: "Campaign identity, status, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCampaignStatus. */
+export const UpdateCampaignStatusMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeCampaign. */
+export const RemoveCampaignBranch = {
+  Removed: "removed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google Ads removed the campaign. */
+export const RemoveCampaignBranchRemoved = RemoveCampaignBranch.Removed;
+/** Google Ads rejected the removal. */
+export const RemoveCampaignBranchProviderRejected = RemoveCampaignBranch.ProviderRejected;
+/** Kept for compatibility; damaged removal responses now retry. */
+export const RemoveCampaignBranchInvalidResponse = RemoveCampaignBranch.InvalidResponse;
+/** Campaign identity or credentials are invalid. */
+export const RemoveCampaignBranchDefect = RemoveCampaignBranch.Defect;
+/** Manifest definition for removeCampaign. */
+export const RemoveCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeCampaign" },
+  branches: [
+    { id: "removed", description: "Google Ads removed the campaign." },
+    { id: "providerRejected", description: "Google Ads rejected the removal.", optional: true },
+    { id: "invalidResponse", description: "Kept for compatibility; damaged removal responses now retry.", optional: true },
+    { id: "defect", description: "Campaign identity or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeCampaign. */
+export const RemoveCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listAccessibleCustomers. */
 export const ListAccessibleCustomersBranch = {

@@ -11,13 +11,13 @@ spec:
   provider: google-ads
   languages:
     python:
-      version: v0.1.0
-      operations: [listAccessibleCustomers]
+      version: v0.2.0
+      operations: [listAccessibleCustomers, listCampaigns, getCampaign, createCampaign, updateCampaignStatus, removeCampaign]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-google-ads'
-      operations: [listAccessibleCustomers]
+      operations: [listAccessibleCustomers, listCampaigns, getCampaign, createCampaign, updateCampaignStatus, removeCampaign]
       triggers: []
   codegen:
     go:

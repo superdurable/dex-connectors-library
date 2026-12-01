@@ -2,13 +2,58 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListAccessibleCustomersInput, AccessibleCustomers } from './models.js';
-import { ListAccessibleCustomersInputSchema, AccessibleCustomersSchema } from './models.js';
-import { ProviderID, ListAccessibleCustomersDefinition } from './definitions.js';
+import type { ListCampaignsInput, Campaign, CampaignMetrics, CampaignRow, CampaignPage, GetCampaignInput, CreateCampaignInput, CampaignMutationResult, UpdateCampaignStatusInput, ListAccessibleCustomersInput, AccessibleCustomers } from './models.js';
+import { ListCampaignsInputSchema, CampaignSchema, CampaignMetricsSchema, CampaignRowSchema, CampaignPageSchema, GetCampaignInputSchema, CreateCampaignInputSchema, CampaignMutationResultSchema, UpdateCampaignStatusInputSchema, ListAccessibleCustomersInputSchema, AccessibleCustomersSchema } from './models.js';
+import { ProviderID, ListCampaignsDefinition, GetCampaignDefinition, CreateCampaignDefinition, UpdateCampaignStatusDefinition, RemoveCampaignDefinition, ListAccessibleCustomersDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListCampaignsInput in scripted cases. */
+export const emptyListCampaignsInput: ListCampaignsInput = ListCampaignsInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for Campaign in scripted cases. */
+export const emptyCampaign: Campaign = CampaignSchema.parse({
+  "resourceName": '',
+  "id": '',
+  "name": '',
+  "status": '',
+});
+/** Go zero value for CampaignMetrics in scripted cases. */
+export const emptyCampaignMetrics: CampaignMetrics = CampaignMetricsSchema.parse({
+});
+/** Go zero value for CampaignRow in scripted cases. */
+export const emptyCampaignRow: CampaignRow = CampaignRowSchema.parse({
+  "campaign": emptyCampaign,
+  "metrics": emptyCampaignMetrics,
+});
+/** Go zero value for CampaignPage in scripted cases. */
+export const emptyCampaignPage: CampaignPage = CampaignPageSchema.parse({
+  "rows": [],
+});
+/** Go zero value for GetCampaignInput in scripted cases. */
+export const emptyGetCampaignInput: GetCampaignInput = GetCampaignInputSchema.parse({
+  "customerId": '',
+  "campaignId": '',
+});
+/** Go zero value for CreateCampaignInput in scripted cases. */
+export const emptyCreateCampaignInput: CreateCampaignInput = CreateCampaignInputSchema.parse({
+  "customerId": '',
+  "name": '',
+  "campaignBudget": '',
+  "containsEuPoliticalAdvertising": '',
+});
+/** Go zero value for CampaignMutationResult in scripted cases. */
+export const emptyCampaignMutationResult: CampaignMutationResult = CampaignMutationResultSchema.parse({
+  "resourceName": '',
+});
+/** Go zero value for UpdateCampaignStatusInput in scripted cases. */
+export const emptyUpdateCampaignStatusInput: UpdateCampaignStatusInput = UpdateCampaignStatusInputSchema.parse({
+  "customerId": '',
+  "campaignId": '',
+  "status": '',
+});
 /** Go zero value for ListAccessibleCustomersInput in scripted cases. */
 export const emptyListAccessibleCustomersInput: ListAccessibleCustomersInput = ListAccessibleCustomersInputSchema.parse({
 });
@@ -16,6 +61,98 @@ export const emptyListAccessibleCustomersInput: ListAccessibleCustomersInput = L
 export const emptyAccessibleCustomers: AccessibleCustomers = AccessibleCustomersSchema.parse({
   "resourceNames": [],
 });
+
+/** Script the listed branch. */
+export function listCampaignsListed(value: CampaignPage, failure?: Failure): Case<CampaignPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCampaignsProviderRejected(value: CampaignPage, failure?: Failure): Case<CampaignPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCampaignsInvalidResponse(value: CampaignPage, failure?: Failure): Case<CampaignPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCampaignsDefect(value: CampaignPage, failure?: Failure): Case<CampaignPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCampaigns. */
+export function listCampaignsRetry(failure: Failure, retryAfterMs = 0): Case<CampaignPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCampaigns. */
+export function listCampaignsListedDefault(): Case<CampaignPage> {
+  const value = CampaignPageSchema.parse({"rows":[{"campaign":{"id":"7","name":"Example campaign","resourceName":"customers/1234567890/campaigns/7","status":"PAUSED"},"metrics":{}}]});
+  return branchCase("listed", value);
+}
+/** Default listCampaigns scenario. */
+export function listCampaignsDefault(): Case<CampaignPage> { return listCampaignsListedDefault(); }
+
+/** Script the found branch. */
+export function getCampaignFound(value: CampaignRow, failure?: Failure): Case<CampaignRow> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCampaignNotFound(value: CampaignRow, failure?: Failure): Case<CampaignRow> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCampaignProviderRejected(value: CampaignRow, failure?: Failure): Case<CampaignRow> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCampaignInvalidResponse(value: CampaignRow, failure?: Failure): Case<CampaignRow> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCampaignDefect(value: CampaignRow, failure?: Failure): Case<CampaignRow> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCampaign. */
+export function getCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignRow> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCampaign. */
+export function getCampaignFoundDefault(): Case<CampaignRow> {
+  const value = CampaignRowSchema.parse({"campaign":{"id":"7","name":"Example campaign","resourceName":"customers/1234567890/campaigns/7","status":"PAUSED"},"metrics":{}});
+  return branchCase("found", value);
+}
+/** Default getCampaign scenario. */
+export function getCampaignDefault(): Case<CampaignRow> { return getCampaignFoundDefault(); }
+
+/** Script the created branch. */
+export function createCampaignCreated(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCampaignProviderRejected(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCampaignDefect(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCampaign. */
+export function createCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCampaign attempt. */
+export function createCampaignUncertain(value: CampaignMutationResult, failure: Failure): Case<CampaignMutationResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCampaign. */
+export function createCampaignCreatedDefault(): Case<CampaignMutationResult> {
+  const value = CampaignMutationResultSchema.parse({"resourceName":"customers/1234567890/campaigns/7"});
+  return branchCase("created", value);
+}
+/** Default createCampaign scenario. */
+export function createCampaignDefault(): Case<CampaignMutationResult> { return createCampaignCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCampaignStatusUpdated(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCampaignStatusProviderRejected(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCampaignStatusInvalidResponse(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCampaignStatusDefect(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCampaignStatus. */
+export function updateCampaignStatusRetry(failure: Failure, retryAfterMs = 0): Case<CampaignMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCampaignStatus. */
+export function updateCampaignStatusUpdatedDefault(): Case<CampaignMutationResult> {
+  const value = CampaignMutationResultSchema.parse({"resourceName":"customers/1234567890/campaigns/7"});
+  return branchCase("updated", value);
+}
+/** Default updateCampaignStatus scenario. */
+export function updateCampaignStatusDefault(): Case<CampaignMutationResult> { return updateCampaignStatusUpdatedDefault(); }
+
+/** Script the removed branch. */
+export function removeCampaignRemoved(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("removed", value, failure); }
+/** Script the providerRejected branch. */
+export function removeCampaignProviderRejected(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function removeCampaignInvalidResponse(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function removeCampaignDefect(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of removeCampaign. */
+export function removeCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario removedDefault for removeCampaign. */
+export function removeCampaignRemovedDefault(): Case<CampaignMutationResult> {
+  const value = CampaignMutationResultSchema.parse({"resourceName":"customers/1234567890/campaigns/7"});
+  return branchCase("removed", value);
+}
+/** Default removeCampaign scenario. */
+export function removeCampaignDefault(): Case<CampaignMutationResult> { return removeCampaignRemovedDefault(); }
 
 /** Script the listed branch. */
 export function listAccessibleCustomersListed(value: AccessibleCustomers, failure?: Failure): Case<AccessibleCustomers> { return branchCase("listed", value, failure); }
@@ -37,17 +174,37 @@ export function listAccessibleCustomersDefault(): Case<AccessibleCustomers> { re
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listCampaigns: MockQuery<ListCampaignsInput, CampaignPage>;
+  readonly #getCampaign: MockQuery<GetCampaignInput, CampaignRow>;
+  readonly #createCampaign: MockMutation<CreateCampaignInput, CampaignMutationResult>;
+  readonly #updateCampaignStatus: MockMutation<UpdateCampaignStatusInput, CampaignMutationResult>;
+  readonly #removeCampaign: MockMutation<GetCampaignInput, CampaignMutationResult>;
   readonly #listAccessibleCustomers: MockQuery<ListAccessibleCustomersInput, AccessibleCustomers>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listCampaigns = newQuery<ListCampaignsInput, CampaignPage>(ListCampaignsDefinition).default(listCampaignsDefault());
+    this.#getCampaign = newQuery<GetCampaignInput, CampaignRow>(GetCampaignDefinition).default(getCampaignDefault());
+    this.#createCampaign = newMutation<CreateCampaignInput, CampaignMutationResult>(CreateCampaignDefinition).default(createCampaignDefault());
+    this.#updateCampaignStatus = newMutation<UpdateCampaignStatusInput, CampaignMutationResult>(UpdateCampaignStatusDefinition).default(updateCampaignStatusDefault());
+    this.#removeCampaign = newMutation<GetCampaignInput, CampaignMutationResult>(RemoveCampaignDefinition).default(removeCampaignDefault());
     this.#listAccessibleCustomers = newQuery<ListAccessibleCustomersInput, AccessibleCustomers>(ListAccessibleCustomersDefinition).default(listAccessibleCustomersDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listCampaigns(): MockQuery<ListCampaignsInput, CampaignPage> { return this.#listCampaigns; }
+  getCampaign(): MockQuery<GetCampaignInput, CampaignRow> { return this.#getCampaign; }
+  createCampaign(): MockMutation<CreateCampaignInput, CampaignMutationResult> { return this.#createCampaign; }
+  updateCampaignStatus(): MockMutation<UpdateCampaignStatusInput, CampaignMutationResult> { return this.#updateCampaignStatus; }
+  removeCampaign(): MockMutation<GetCampaignInput, CampaignMutationResult> { return this.#removeCampaign; }
   listAccessibleCustomers(): MockQuery<ListAccessibleCustomersInput, AccessibleCustomers> { return this.#listAccessibleCustomers; }
   assertNoFailures(): void {
+    this.#listCampaigns.assertNoFailures();
+    this.#getCampaign.assertNoFailures();
+    this.#createCampaign.assertNoFailures();
+    this.#updateCampaignStatus.assertNoFailures();
+    this.#removeCampaign.assertNoFailures();
     this.#listAccessibleCustomers.assertNoFailures();
   }
 }

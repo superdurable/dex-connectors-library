@@ -4,9 +4,326 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-google-ads",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_campaigns_step",
+      "kind": "query",
+      "operationId": "listCampaigns",
+      "inputType": "ListCampaignsInput",
+      "description": "Search one page of campaigns with performance totals.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCampaignsInput selects an Ads account and optional filters.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the unhyphenated numeric client account ID.",
+            "type": "string"
+          },
+          "dateRange": {
+            "description": "DateRange optionally limits metrics to TODAY, YESTERDAY, LAST_7_DAYS, LAST_30_DAYS, THIS_MONTH, or LAST_MONTH.",
+            "type": "string"
+          },
+          "managerCustomerId": {
+            "description": "ManagerCustomerID is the unhyphenated manager ID when accessing a client account; blank omits the header.",
+            "type": "string"
+          },
+          "pageToken": {
+            "description": "PageToken is the previous result's nextPageToken; blank starts at the first page.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status optionally limits campaigns to ENABLED, PAUSED, or REMOVED.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_campaign_step",
+      "kind": "query",
+      "operationId": "getCampaign",
+      "inputType": "GetCampaignInput",
+      "description": "Read one campaign and its performance totals.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCampaignInput selects one campaign by customer and campaign IDs.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is the numeric campaign ID shown in Google Ads.",
+            "type": "string"
+          },
+          "customerId": {
+            "description": "CustomerID is the unhyphenated numeric client account ID.",
+            "type": "string"
+          },
+          "managerCustomerId": {
+            "description": "ManagerCustomerID is the unhyphenated manager ID when needed; blank omits the header.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignId",
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_campaign_step",
+      "kind": "mutation",
+      "operationId": "createCampaign",
+      "inputType": "CreateCampaignInput",
+      "description": "Create a paused Search campaign with an existing budget.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCampaignInput creates a paused Search campaign using an existing budget.",
+        "properties": {
+          "campaignBudget": {
+            "description": "CampaignBudget is an existing customers/{customer}/campaignBudgets/{budget} resource name.",
+            "type": "string"
+          },
+          "containsEuPoliticalAdvertising": {
+            "description": "ContainsEUPoliticalAdvertising is DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING or CONTAINS_EU_POLITICAL_ADVERTISING.",
+            "type": "string"
+          },
+          "customerId": {
+            "description": "CustomerID is the unhyphenated numeric client account ID.",
+            "type": "string"
+          },
+          "managerCustomerId": {
+            "description": "ManagerCustomerID is the unhyphenated manager ID when needed; blank omits the header.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is a nonblank campaign name, at most 255 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignBudget",
+          "containsEuPoliticalAdvertising",
+          "customerId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_campaign_status_step",
+      "kind": "mutation",
+      "operationId": "updateCampaignStatus",
+      "inputType": "UpdateCampaignStatusInput",
+      "description": "Set a campaign to ENABLED or PAUSED with an absolute update mask.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCampaignStatusInput sets an absolute serving status.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is the numeric campaign ID.",
+            "type": "string"
+          },
+          "customerId": {
+            "description": "CustomerID is the unhyphenated numeric client account ID.",
+            "type": "string"
+          },
+          "managerCustomerId": {
+            "description": "ManagerCustomerID is the unhyphenated manager ID when needed; blank omits the header.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is ENABLED or PAUSED; ENABLED can begin spending the linked budget.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignId",
+          "customerId",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_remove_campaign_step",
+      "kind": "mutation",
+      "operationId": "removeCampaign",
+      "inputType": "GetCampaignInput",
+      "description": "Remove a campaign by resource name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCampaignInput selects one campaign by customer and campaign IDs.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is the numeric campaign ID shown in Google Ads.",
+            "type": "string"
+          },
+          "customerId": {
+            "description": "CustomerID is the unhyphenated numeric client account ID.",
+            "type": "string"
+          },
+          "managerCustomerId": {
+            "description": "ManagerCustomerID is the unhyphenated manager ID when needed; blank omits the header.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignId",
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_accessible_customers_step",
       "kind": "query",

@@ -43,11 +43,13 @@ function classifyRead(exchange: AdsExchange): QueryAttempt<AccessibleCustomers> 
   if (exchange.status !== 200) return branch('providerRejected', 'PROVIDER_REJECTION', `Google Ads rejected HTTP ${exchange.status}`);
   return undefined;
 }
-function parseDocument(body: Uint8Array): Record<string, unknown> | undefined {
+/** Decode a JSON response object without retaining invalid provider text. */
+export function parseDocument(body: Uint8Array): Record<string, unknown> | undefined {
   try { const value: unknown = JSON.parse(Buffer.from(body).toString('utf8')); return isObject(value) ? value : undefined; }
   catch { return undefined; }
 }
-function isObject(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object' && !Array.isArray(value); }
+/** Distinguish JSON objects from null, arrays, and scalar values. */
+export function isObject(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function branch(branchId: string, kind: Failure['kind'], message: string): QueryAttempt<AccessibleCustomers> {
   return newQueryBranch(branchId, emptyCustomers(), {}, failure(kind, message));
 }
