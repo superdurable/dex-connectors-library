@@ -4,11 +4,34 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SearchInput, SearchHit, SearchPage, SaveObjectInput, SavedObject } from './models.js';
-import { SearchInputSchema, SearchHitSchema, SearchPageSchema, SaveObjectInputSchema, SavedObjectSchema } from './models.js';
-import { ProviderID, SearchDefinition, SaveObjectDefinition } from './definitions.js';
+import type { ObjectInput, ObjectRecord, ListIndicesInput, IndexSummary, IndexPage, SearchInput, SearchHit, SearchPage, SaveObjectInput, SavedObject, PartialUpdateObjectInput } from './models.js';
+import { ObjectInputSchema, ObjectRecordSchema, ListIndicesInputSchema, IndexSummarySchema, IndexPageSchema, SearchInputSchema, SearchHitSchema, SearchPageSchema, SaveObjectInputSchema, SavedObjectSchema, PartialUpdateObjectInputSchema } from './models.js';
+import { ProviderID, GetObjectDefinition, ListIndicesDefinition, SearchDefinition, SaveObjectDefinition, PartialUpdateObjectDefinition, DeleteObjectDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ObjectInput in scripted cases. */
+export const emptyObjectInput: ObjectInput = ObjectInputSchema.parse({
+  "indexName": '',
+  "objectID": '',
+});
+/** Go zero value for ObjectRecord in scripted cases. */
+export const emptyObjectRecord: ObjectRecord = ObjectRecordSchema.parse({
+  "objectID": '',
+});
+/** Go zero value for ListIndicesInput in scripted cases. */
+export const emptyListIndicesInput: ListIndicesInput = ListIndicesInputSchema.parse({
+  "page": 0,
+});
+/** Go zero value for IndexSummary in scripted cases. */
+export const emptyIndexSummary: IndexSummary = IndexSummarySchema.parse({
+  "name": '',
+  "entries": 0,
+});
+/** Go zero value for IndexPage in scripted cases. */
+export const emptyIndexPage: IndexPage = IndexPageSchema.parse({
+  "items": [],
+  "nbPages": 0,
+});
 /** Go zero value for SearchInput in scripted cases. */
 export const emptySearchInput: SearchInput = SearchInputSchema.parse({
   "indexName": '',
@@ -33,6 +56,50 @@ export const emptySavedObject: SavedObject = SavedObjectSchema.parse({
   "objectID": '',
   "taskID": 0,
 });
+/** Go zero value for PartialUpdateObjectInput in scripted cases. */
+export const emptyPartialUpdateObjectInput: PartialUpdateObjectInput = PartialUpdateObjectInputSchema.parse({
+  "indexName": '',
+  "objectID": '',
+  "attributes": {},
+});
+
+/** Script the found branch. */
+export function getObjectFound(value: ObjectRecord, failure?: Failure): Case<ObjectRecord> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function getObjectMissing(value: ObjectRecord, failure?: Failure): Case<ObjectRecord> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function getObjectProviderRejected(value: ObjectRecord, failure?: Failure): Case<ObjectRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getObjectInvalidResponse(value: ObjectRecord, failure?: Failure): Case<ObjectRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getObjectDefect(value: ObjectRecord, failure?: Failure): Case<ObjectRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getObject. */
+export function getObjectRetry(failure: Failure, retryAfterMs = 0): Case<ObjectRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefaultObject for getObject. */
+export function getObjectFoundDefaultObject(): Case<ObjectRecord> {
+  const value = ObjectRecordSchema.parse({"name":"Meridian notebook","objectID":"product-1"});
+  return branchCase("found", value);
+}
+/** Default getObject scenario. */
+export function getObjectDefault(): Case<ObjectRecord> { return getObjectFoundDefaultObject(); }
+
+/** Script the listed branch. */
+export function listIndicesListed(value: IndexPage, failure?: Failure): Case<IndexPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listIndicesProviderRejected(value: IndexPage, failure?: Failure): Case<IndexPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listIndicesInvalidResponse(value: IndexPage, failure?: Failure): Case<IndexPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listIndicesDefect(value: IndexPage, failure?: Failure): Case<IndexPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listIndices. */
+export function listIndicesRetry(failure: Failure, retryAfterMs = 0): Case<IndexPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefaultIndices for listIndices. */
+export function listIndicesListedDefaultIndices(): Case<IndexPage> {
+  const value = IndexPageSchema.parse({"items":[{"entries":42,"name":"products"}],"nbPages":1});
+  return branchCase("listed", value);
+}
+/** Default listIndices scenario. */
+export function listIndicesDefault(): Case<IndexPage> { return listIndicesListedDefaultIndices(); }
 
 /** Script the searched branch. */
 export function searchSearched(value: SearchPage, failure?: Failure): Case<SearchPage> { return branchCase("searched", value, failure); }
@@ -70,23 +137,75 @@ export function saveObjectSavedDefaultObject(): Case<SavedObject> {
 /** Default saveObject scenario. */
 export function saveObjectDefault(): Case<SavedObject> { return saveObjectSavedDefaultObject(); }
 
+/** Script the updated branch. */
+export function partialUpdateObjectUpdated(value: SavedObject, failure?: Failure): Case<SavedObject> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function partialUpdateObjectProviderRejected(value: SavedObject, failure?: Failure): Case<SavedObject> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function partialUpdateObjectInvalidResponse(value: SavedObject, failure?: Failure): Case<SavedObject> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function partialUpdateObjectDefect(value: SavedObject, failure?: Failure): Case<SavedObject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of partialUpdateObject. */
+export function partialUpdateObjectRetry(failure: Failure, retryAfterMs = 0): Case<SavedObject> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefaultObject for partialUpdateObject. */
+export function partialUpdateObjectUpdatedDefaultObject(): Case<SavedObject> {
+  const value = SavedObjectSchema.parse({"objectID":"product-1","taskID":1514562690002});
+  return branchCase("updated", value);
+}
+/** Default partialUpdateObject scenario. */
+export function partialUpdateObjectDefault(): Case<SavedObject> { return partialUpdateObjectUpdatedDefaultObject(); }
+
+/** Script the deleted branch. */
+export function deleteObjectDeleted(value: SavedObject, failure?: Failure): Case<SavedObject> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteObjectProviderRejected(value: SavedObject, failure?: Failure): Case<SavedObject> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteObjectInvalidResponse(value: SavedObject, failure?: Failure): Case<SavedObject> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteObjectDefect(value: SavedObject, failure?: Failure): Case<SavedObject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteObject. */
+export function deleteObjectRetry(failure: Failure, retryAfterMs = 0): Case<SavedObject> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefaultObject for deleteObject. */
+export function deleteObjectDeletedDefaultObject(): Case<SavedObject> {
+  const value = SavedObjectSchema.parse({"objectID":"product-1","taskID":1514562690003});
+  return branchCase("deleted", value);
+}
+/** Default deleteObject scenario. */
+export function deleteObjectDefault(): Case<SavedObject> { return deleteObjectDeletedDefaultObject(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getObject: MockQuery<ObjectInput, ObjectRecord>;
+  readonly #listIndices: MockQuery<ListIndicesInput, IndexPage>;
   readonly #search: MockQuery<SearchInput, SearchPage>;
   readonly #saveObject: MockMutation<SaveObjectInput, SavedObject>;
+  readonly #partialUpdateObject: MockMutation<PartialUpdateObjectInput, SavedObject>;
+  readonly #deleteObject: MockMutation<ObjectInput, SavedObject>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getObject = newQuery<ObjectInput, ObjectRecord>(GetObjectDefinition).default(getObjectDefault());
+    this.#listIndices = newQuery<ListIndicesInput, IndexPage>(ListIndicesDefinition).default(listIndicesDefault());
     this.#search = newQuery<SearchInput, SearchPage>(SearchDefinition).default(searchDefault());
     this.#saveObject = newMutation<SaveObjectInput, SavedObject>(SaveObjectDefinition).default(saveObjectDefault());
+    this.#partialUpdateObject = newMutation<PartialUpdateObjectInput, SavedObject>(PartialUpdateObjectDefinition).default(partialUpdateObjectDefault());
+    this.#deleteObject = newMutation<ObjectInput, SavedObject>(DeleteObjectDefinition).default(deleteObjectDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getObject(): MockQuery<ObjectInput, ObjectRecord> { return this.#getObject; }
+  listIndices(): MockQuery<ListIndicesInput, IndexPage> { return this.#listIndices; }
   search(): MockQuery<SearchInput, SearchPage> { return this.#search; }
   saveObject(): MockMutation<SaveObjectInput, SavedObject> { return this.#saveObject; }
+  partialUpdateObject(): MockMutation<PartialUpdateObjectInput, SavedObject> { return this.#partialUpdateObject; }
+  deleteObject(): MockMutation<ObjectInput, SavedObject> { return this.#deleteObject; }
   assertNoFailures(): void {
+    this.#getObject.assertNoFailures();
+    this.#listIndices.assertNoFailures();
     this.#search.assertNoFailures();
     this.#saveObject.assertNoFailures();
+    this.#partialUpdateObject.assertNoFailures();
+    this.#deleteObject.assertNoFailures();
   }
 }

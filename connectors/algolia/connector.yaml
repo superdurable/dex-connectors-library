@@ -6,17 +6,17 @@ metadata:
   description: Search and manage indexed records, and list indices.
   company: Algolia
   categories: [databases-storage, data-search]
-  version: v0.4.0
+  version: v0.4.1
 spec:
   provider: algolia
   languages:
     typescript:
-      version: v0.2.1
-      operations: [saveObject, search]
+      version: v0.3.0
+      operations: [deleteObject, getObject, listIndices, partialUpdateObject, saveObject, search]
       triggers: []
     python:
-      version: v0.2.1
-      operations: [saveObject, search]
+      version: v0.3.0
+      operations: [deleteObject, getObject, listIndices, partialUpdateObject, saveObject, search]
       triggers: []
   codegen:
     go:

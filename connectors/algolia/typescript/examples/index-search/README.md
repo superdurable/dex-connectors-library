@@ -1,15 +1,34 @@
-# Algolia index search, TypeScript
+# Algolia index and record Flows
 
-`IndexSearchFlow` accepts `{ "indexName": "products", "query": "notebook", "hitsPerPage": 2 }` and returns a bounded hit page from Algolia. `ReplaceObjectFlow` accepts `{ "indexName": "products", "objectID": "product-1", "attributes": { "name": "Meridian notebook" } }` and returns Algolia's queued indexing task. Both use the static `algolia` connection. Their operation Steps wire only `searched` and `saved`; a selected optional branch fails the Flow.
+| Flow type | Example input | Result |
+| --- | --- | --- |
+| `AlgoliaIndexSearch` | `{"indexName":"products","query":"notebook","hitsPerPage":2}` | One page of matches |
+| `AlgoliaReplaceObject` | `{"indexName":"products","objectID":"product-1","attributes":{"name":"Meridian notebook"}}` | Queued replacement task |
+| `AlgoliaIndexListing` | `{"page":1,"hitsPerPage":20}` | One page of index names and counts |
+| `AlgoliaTestRecordMaintenance` | `{"indexName":"test-records","objectID":"example-1","name":"Updated"}` | Queued deletion task |
 
-From `connectors/algolia/typescript`, run `npm ci`. In Dex Web **Connections**, configure the `algolia` connection with the Application ID and restricted API key described in the [connector guide](../../../README.md#authorization). Start `dexcli dev`, set `DEX_FLOW_SERVICE_ADDRESS` to its Dex gRPC address, and run `npm run example:index-search`. Start `AlgoliaIndexSearch` or `AlgoliaReplaceObject` with the matching input above. The Worker loads project configuration through `loadFromEnvironment()` and resolves credentials at call time.
+Use a disposable record for `AlgoliaTestRecordMaintenance`. The Flow looks up
+the record, sets its display name, and queues deletion. The mutation results
+acknowledge submission to Algolia’s indexing queue.
 
-For a credential-free real Dex check, start `dexcli dev` and run `npm run integration:index-search` with the same address. This exercises both operations, a search retry, and an unwired defect through a real Worker and Client using the generated mock.
+Run the Worker from `connectors/algolia/typescript`. After `npm ci`, configure
+a Dex Web connection named `algolia` with the application ID and restricted
+API key from the [authorization guide](../../../README.md#authorization).
+Start `dexcli dev -open=false`, export `DEX_FLOW_SERVICE_ADDRESS` with its Dex
+gRPC address, and run `npm run example:index-search`.
 
-For strict Flow Definition Graph 2.0 generation, use a Dex CLI release with TypeScript analysis and run from this directory:
+Run `npm run integration:index-search` with the same address to verify the
+Flows, including an update retry and a deletion response containing only the
+task ID and deletion timestamp. The test uses simulated Algolia responses.
+
+Generate strict Flow Definition Graph 2.0 files from the package directory:
 
 ```sh
-dexcli visualize examples/index-search/flow.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/algolia-index-search
+npm run build
+ln -s ../.. node_modules/@superdurable/connector-algolia
+for flow in AlgoliaIndexListing AlgoliaTestRecordMaintenance; do
+  dexcli visualize examples/index-search/index-maintenance.ts --flow "$flow" \
+    --typescript-compiler node_modules/typescript --schema-version 2.0 \
+    --json --open=false --out "/tmp/$flow"
+done
 ```
-
-The local Dex CLI v1.24.0 lacks TypeScript analysis, so strict FDG generation is not verified here. The real Dex integration check passed on a local `dexcli dev` server.

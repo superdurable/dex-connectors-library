@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/algolia/scenarios.json")
-    if scenario["operation"] in {"search", "saveObject"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/algolia/scenarios.json")
 CONNECTION = sdk.ConnectionRef("algolia", "algolia")
 ADAPTER = PythonOperationAdapter(
     "algolia",
@@ -31,6 +27,8 @@ ADAPTER = PythonOperationAdapter(
         ),
         client,
     ),
+    with_context=True,
+    input_types={"getObject": algolia.ObjectInput, "deleteObject": algolia.ObjectInput},
 )
 
 

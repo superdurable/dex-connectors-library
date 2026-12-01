@@ -3,9 +3,9 @@
 
 import { ReauthorizationRequiredError, SecretString, type Call, type CredentialProvider } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
-import { AddressRefusal, BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, ProviderTransportError, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { AddressRefusal, BodyTooLargeError, isHeaderSafeCredential, MaxErrorBodyBytes, parseRetryAfter, ProviderStalledError, ProviderTransportError, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
-import { SearchOperation, SaveObjectOperation } from './operations.js';
+import { DeleteObjectOperation, GetObjectOperation, ListIndicesOperation, PartialUpdateObjectOperation, SearchOperation, SaveObjectOperation } from './operations.js';
 
 const publicHostTemplate = 'https://algolia.net/1';
 
@@ -29,6 +29,14 @@ export class Client {
   readonly timeoutMs: number;
   /** Largest accepted successful response in bytes. */
   readonly maxResponseBytes: number;
+  /** Bind record retrieval to the validated client. */
+  getObject(): GetObjectOperation { return new GetObjectOperation(this); }
+  /** Bind index listing to the validated client. */
+  listIndices(): ListIndicesOperation { return new ListIndicesOperation(this); }
+  /** Bind partial record updates to the validated client. */
+  partialUpdateObject(): PartialUpdateObjectOperation { return new PartialUpdateObjectOperation(this); }
+  /** Bind record deletion to the validated client. */
+  deleteObject(): DeleteObjectOperation { return new DeleteObjectOperation(this); }
   /** Bound search operation. */
   readonly search: () => SearchOperation;
   /** Bound replacement operation. */
@@ -49,7 +57,7 @@ export class Client {
   }
 
   /** Send one request, classifying network and response safety failures. */
-  async send(call: Call, method: 'POST' | 'PUT', path: string, body: Uint8Array): Promise<AlgoliaResponse> {
+  async send(call: Call, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: Uint8Array): Promise<AlgoliaResponse> {
     let credentials: Credentials;
     try { credentials = await this.credentials.resolve(call, call.context.cancellationSignal); }
     catch (error) {
@@ -62,27 +70,44 @@ export class Client {
     const baseUrl = this.baseUrl === publicHostTemplate ? `https://${credentials.applicationId}.algolia.net/1` : this.baseUrl;
     try {
       const response = await this.sender({
-        url: `${baseUrl}${path}`, method, body,
+        url: `${baseUrl}${path}`, method, ...(body === undefined ? {} : { body }),
         headers: { 'x-algolia-api-key': credentials.apiKey.reveal(), 'x-algolia-application-id': credentials.applicationId, Accept: 'application/json', 'Content-Type': 'application/json' },
-        maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
+        maxResponseBytes: this.maxResponseBytes, maxErrorResponseBytes: MaxErrorBodyBytes + 1, timeoutMs: this.timeoutMs,
         addressPolicy: baseUrl.startsWith('http://') ? 'privateNetworkHTTP' : 'publicHTTPS', signal: call.context.cancellationSignal,
       });
-      if (response.status === 408 || response.status === 409 || response.status === 429 || response.status >= 500) {
-        return { kind: 'retry', failureKind: 'AVAILABILITY', message: 'Algolia is temporarily unavailable', retryAfterMs: parseRetryAfter(String(response.headers['retry-after'] ?? '')) };
-      }
+      if (isTemporarilyUnavailable(response.status)) return availability(response.headers['retry-after']);
+      const limit = response.status === 200 ? this.maxResponseBytes : MaxErrorBodyBytes;
+      if (response.body.length > limit) throw new BodyTooLargeError(response.status, response.headers);
       return { kind: 'response', status: response.status, body: response.body };
     } catch (error) {
-      if (error instanceof BodyTooLargeError) {
-        const status = error.status ?? 0;
-        if (status === 408 || status === 409 || status === 429 || status >= 500) {
-          return { kind: 'retry', failureKind: 'AVAILABILITY', message: 'Algolia is temporarily unavailable', retryAfterMs: parseRetryAfter(String(error.headers?.['retry-after'] ?? '')) };
-        }
-        if (status !== 200 && status !== 0) return { kind: 'response', status, body: new Uint8Array() };
-        return { kind: 'failure', failureKind: 'RESPONSE_TOO_LARGE', message: 'Algolia response exceeded the limit' };
+      if (error instanceof AddressRefusal) {
+        return { kind: 'failure', failureKind: 'LOCAL_DEFECT', message: 'Algolia request could not be built' };
       }
-      if (error instanceof AddressRefusal) return { kind: 'failure', failureKind: 'LOCAL_DEFECT', message: 'Algolia request could not be built' };
-      if (error instanceof ProviderTransportError) return { kind: 'retry', failureKind: 'TRANSPORT', message: 'Algolia response is unavailable', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError || error instanceof ProviderTransportError || error instanceof ProviderStalledError) {
+        const status = error.status;
+        if (status !== undefined && isTemporarilyUnavailable(status)) return availability(error.headers?.['retry-after']);
+        if (status !== undefined && status !== 200) {
+          return { kind: 'retry', failureKind: 'TRANSPORT', message: 'Algolia error response is inconclusive', retryAfterMs: 0 };
+        }
+        if (error instanceof BodyTooLargeError) {
+          return { kind: 'failure', failureKind: 'RESPONSE_TOO_LARGE', message: 'Algolia response exceeded the limit' };
+        }
+        if (status === 200) {
+          return { kind: 'retry', failureKind: 'AVAILABILITY', message: 'Algolia response was interrupted', retryAfterMs: 0 };
+        }
+      }
       return { kind: 'retry', failureKind: 'TRANSPORT', message: 'Algolia response is unavailable', retryAfterMs: 0 };
     }
   }
+}
+
+function isTemporarilyUnavailable(status: number): boolean {
+  return status === 408 || status === 409 || status === 429 || status >= 500;
+}
+
+function availability(retryAfter: string | string[] | undefined): AlgoliaResponse {
+  return {
+    kind: 'retry', failureKind: 'AVAILABILITY', message: 'Algolia is temporarily unavailable',
+    retryAfterMs: parseRetryAfter(String(retryAfter ?? '')),
+  };
 }

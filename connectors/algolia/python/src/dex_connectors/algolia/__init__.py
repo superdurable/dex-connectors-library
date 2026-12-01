@@ -1,7 +1,18 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Algolia index search and record replacement operations for Dex connector Steps."""
+"""Algolia index and record operations for Dex connector Steps."""
 
+from ._generated.definitions import (
+    DELETE_OBJECT_DEFINITION,
+    DELETED,
+    FOUND,
+    GET_OBJECT_DEFINITION,
+    LIST_INDICES_DEFINITION,
+    LISTED,
+    MISSING,
+    PARTIAL_UPDATE_OBJECT_DEFINITION,
+    UPDATED,
+)
 from .client import (
     CONNECTOR_ID,
     DEFECT,
@@ -15,14 +26,60 @@ from .client import (
     Client,
     Config,
     Credentials,
+    DeleteObjectOperation,
+    GetObjectOperation,
+    ListIndicesOperation,
+    PartialUpdateObjectOperation,
     SaveObjectOperation,
     SearchOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import SavedObject, SaveObjectInput, SearchHit, SearchInput, SearchPage
-from .steps import new_save_object_step, new_search_step
+from .models import (
+    IndexPage,
+    IndexSummary,
+    ListIndicesInput,
+    ObjectInput,
+    ObjectRecord,
+    PartialUpdateObjectInput,
+    SavedObject,
+    SaveObjectInput,
+    SearchHit,
+    SearchInput,
+    SearchPage,
+)
+from .steps import (
+    new_delete_object_step,
+    new_get_object_step,
+    new_list_indices_step,
+    new_partial_update_object_step,
+    new_save_object_step,
+    new_search_step,
+)
 
 __all__ = [
+    "DELETE_OBJECT_DEFINITION",
+    "DELETED",
+    "FOUND",
+    "GET_OBJECT_DEFINITION",
+    "LISTED",
+    "LIST_INDICES_DEFINITION",
+    "MISSING",
+    "PARTIAL_UPDATE_OBJECT_DEFINITION",
+    "UPDATED",
+    "DeleteObjectOperation",
+    "GetObjectOperation",
+    "ListIndicesOperation",
+    "PartialUpdateObjectOperation",
+    "IndexPage",
+    "IndexSummary",
+    "ListIndicesInput",
+    "ObjectInput",
+    "ObjectRecord",
+    "PartialUpdateObjectInput",
+    "new_delete_object_step",
+    "new_get_object_step",
+    "new_list_indices_step",
+    "new_partial_update_object_step",
     "Client",
     "Config",
     "Connection",

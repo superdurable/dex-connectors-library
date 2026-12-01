@@ -440,9 +440,10 @@ func (operation DeleteObjectOperation) Invoke(call sdkgo.Call, input ObjectInput
 		return sdkgo.NewMutationRetry[SavedObject](*algoliaFailure(name, sdkgo.FailureTransport, "Algolia record deletion outcome is unknown"), 0)
 	}
 	var result SavedObject
-	if json.Unmarshal(body, &result) != nil || result.ObjectID != input.ObjectID || result.TaskID <= 0 {
+	if json.Unmarshal(body, &result) != nil || (result.ObjectID != "" && result.ObjectID != input.ObjectID) || result.TaskID <= 0 {
 		return sdkgo.NewMutationRetry[SavedObject](*algoliaFailure(name, sdkgo.FailureProtocol, "Algolia returned an invalid deletion task"), 0)
 	}
+	result.ObjectID = input.ObjectID
 	return sdkgo.NewMutationBranch(DeleteObjectBranchDeleted, result, nil, sdkgo.Receipt{})
 }
 

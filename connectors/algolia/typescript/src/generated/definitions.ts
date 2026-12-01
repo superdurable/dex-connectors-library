@@ -9,6 +9,68 @@ export const ConnectorID = "algolia";
 /** Provider identity for named connections. */
 export const ProviderID = "algolia";
 
+/** Branch IDs for getObject. */
+export const GetObjectBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Algolia returned the record. */
+export const GetObjectBranchFound = GetObjectBranch.Found;
+/** No record has the specified object ID. */
+export const GetObjectBranchMissing = GetObjectBranch.Missing;
+/** Algolia rejected the lookup or key. */
+export const GetObjectBranchProviderRejected = GetObjectBranch.ProviderRejected;
+/** Algolia returned malformed or oversized record data. */
+export const GetObjectBranchInvalidResponse = GetObjectBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetObjectBranchDefect = GetObjectBranch.Defect;
+/** Manifest definition for getObject. */
+export const GetObjectDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getObject" },
+  branches: [
+    { id: "found", description: "Algolia returned the record." },
+    { id: "missing", description: "No record has the specified object ID.", optional: true },
+    { id: "providerRejected", description: "Algolia rejected the lookup or key.", optional: true },
+    { id: "invalidResponse", description: "Algolia returned malformed or oversized record data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getObject. */
+export const GetObjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listIndices. */
+export const ListIndicesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Algolia returned an index page. */
+export const ListIndicesBranchListed = ListIndicesBranch.Listed;
+/** Algolia rejected the listing or key. */
+export const ListIndicesBranchProviderRejected = ListIndicesBranch.ProviderRejected;
+/** Algolia returned malformed or oversized index data. */
+export const ListIndicesBranchInvalidResponse = ListIndicesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListIndicesBranchDefect = ListIndicesBranch.Defect;
+/** Manifest definition for listIndices. */
+export const ListIndicesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listIndices" },
+  branches: [
+    { id: "listed", description: "Algolia returned an index page." },
+    { id: "providerRejected", description: "Algolia rejected the listing or key.", optional: true },
+    { id: "invalidResponse", description: "Algolia returned malformed or oversized index data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listIndices. */
+export const ListIndicesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for search. */
 export const SearchBranch = {
   Searched: "searched",
@@ -63,6 +125,67 @@ export const SaveObjectDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for saveObject. */
 export const SaveObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for partialUpdateObject. */
+export const PartialUpdateObjectBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Algolia queued the attribute update. */
+export const PartialUpdateObjectBranchUpdated = PartialUpdateObjectBranch.Updated;
+/** Algolia rejected the update or key. */
+export const PartialUpdateObjectBranchProviderRejected = PartialUpdateObjectBranch.ProviderRejected;
+/** Algolia returned malformed or oversized task data. */
+export const PartialUpdateObjectBranchInvalidResponse = PartialUpdateObjectBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const PartialUpdateObjectBranchDefect = PartialUpdateObjectBranch.Defect;
+/** Manifest definition for partialUpdateObject. */
+export const PartialUpdateObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "partialUpdateObject" },
+  branches: [
+    { id: "updated", description: "Algolia queued the attribute update." },
+    { id: "providerRejected", description: "Algolia rejected the update or key.", optional: true },
+    { id: "invalidResponse", description: "Algolia returned malformed or oversized task data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for partialUpdateObject. */
+export const PartialUpdateObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteObject. */
+export const DeleteObjectBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Algolia queued the deletion task. */
+export const DeleteObjectBranchDeleted = DeleteObjectBranch.Deleted;
+/** Algolia rejected the deletion or key. */
+export const DeleteObjectBranchProviderRejected = DeleteObjectBranch.ProviderRejected;
+/** Algolia returned malformed or oversized task data. */
+export const DeleteObjectBranchInvalidResponse = DeleteObjectBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteObjectBranchDefect = DeleteObjectBranch.Defect;
+/** Manifest definition for deleteObject. */
+export const DeleteObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteObject" },
+  branches: [
+    { id: "deleted", description: "Algolia queued the deletion task." },
+    { id: "providerRejected", description: "Algolia rejected the deletion or key.", optional: true },
+    { id: "invalidResponse", description: "Algolia returned malformed or oversized task data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteObject. */
+export const DeleteObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

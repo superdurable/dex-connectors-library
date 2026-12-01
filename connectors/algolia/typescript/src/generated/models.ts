@@ -69,6 +69,41 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ObjectInput identifies one record in an Algolia index. */
+export interface ObjectInput {
+  /** IndexName names the existing index. */
+  "indexName": string;
+  /** ObjectID is the record's stable identifier. */
+  "objectID": string;
+}
+/** ObjectRecord contains a record's identifier and optional display name. */
+export interface ObjectRecord {
+  /** ObjectID is the record's stable identifier. */
+  "objectID": string;
+  /** Name is the record's optional display name. */
+  "name"?: string | undefined;
+}
+/** ListIndicesInput selects one bounded index page; zero values select the first default-size page. */
+export interface ListIndicesInput {
+  /** Page is the zero-based page number. */
+  "page": number;
+  /** HitsPerPage is the positive page size, at most 1000; zero uses Algolia's default. */
+  "hitsPerPage"?: number | undefined;
+}
+/** IndexSummary identifies one index and its record count. */
+export interface IndexSummary {
+  /** Name is the index name. */
+  "name": string;
+  /** Entries is the number of indexed records. */
+  "entries": number;
+}
+/** IndexPage contains one page of Algolia index summaries. */
+export interface IndexPage {
+  /** Items are the indices in this page. */
+  "items": Array<IndexSummary> | null;
+  /** NbPages is the provider's total page count. */
+  "nbPages": number;
+}
 /** SearchInput selects an index and search phrase. */
 export interface SearchInput {
   /** IndexName names the Algolia index. */
@@ -108,6 +143,45 @@ export interface SavedObject {
   /** TaskID identifies the queued Algolia indexing task. */
   "taskID": number;
 }
+/** PartialUpdateObjectInput sets selected string attributes on an existing record. */
+export interface PartialUpdateObjectInput {
+  /** IndexName names the existing index. */
+  "indexName": string;
+  /** ObjectID is the record's stable identifier. */
+  "objectID": string;
+  /** Attributes contains absolute string values to set, never increment actions. */
+  "attributes": { [key: string]: string } | null;
+}
+
+/** Runtime validator for ObjectInput. */
+export const ObjectInputSchema = z.strictObject({
+  "indexName": z.string(),
+  "objectID": z.string(),
+}) satisfies z.ZodType<ObjectInput>;
+
+/** Runtime validator for ObjectRecord. */
+export const ObjectRecordSchema = z.strictObject({
+  "objectID": z.string(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<ObjectRecord>;
+
+/** Runtime validator for ListIndicesInput. */
+export const ListIndicesInputSchema = z.strictObject({
+  "page": z.number().int(),
+  "hitsPerPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListIndicesInput>;
+
+/** Runtime validator for IndexSummary. */
+export const IndexSummarySchema = z.strictObject({
+  "name": z.string(),
+  "entries": z.number().int(),
+}) satisfies z.ZodType<IndexSummary>;
+
+/** Runtime validator for IndexPage. */
+export const IndexPageSchema = z.strictObject({
+  "items": z.array(IndexSummarySchema).nullable(),
+  "nbPages": z.number().int(),
+}) satisfies z.ZodType<IndexPage>;
 
 /** Runtime validator for SearchInput. */
 export const SearchInputSchema = z.strictObject({
@@ -140,3 +214,10 @@ export const SavedObjectSchema = z.strictObject({
   "objectID": z.string(),
   "taskID": z.number().int(),
 }) satisfies z.ZodType<SavedObject>;
+
+/** Runtime validator for PartialUpdateObjectInput. */
+export const PartialUpdateObjectInputSchema = z.strictObject({
+  "indexName": z.string(),
+  "objectID": z.string(),
+  "attributes": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<PartialUpdateObjectInput>;

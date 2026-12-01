@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any
+from typing import Any, TypeGuard, TypeVar
 from urllib.parse import quote, urlencode
 
 import httpx
@@ -32,6 +32,7 @@ from dex_connectors.sdk import StepDefaults as StepDefaults
 from dex_connectors.sdk.projectconfig.broker import ConnectionNotSelectedError, CredentialBrokerRejectedError
 from dex_connectors.sdk.projectconfig.storage import ObjectNotFoundError
 from dex_connectors.sdk.providerhttp import (
+    MAX_ERROR_BODY_BYTES,
     BodyTooLargeError,
     ProviderTransportError,
     is_header_safe_credential,
@@ -58,6 +59,21 @@ from ._generated.definitions import (
     DEFECT as DEFECT,
 )
 from ._generated.definitions import (
+    DELETE_OBJECT_DEFINITION,
+    DELETE_OBJECT_OPERATION_ID,
+    DELETED,
+    FOUND,
+    GET_OBJECT_DEFINITION,
+    GET_OBJECT_OPERATION_ID,
+    LIST_INDICES_DEFINITION,
+    LIST_INDICES_OPERATION_ID,
+    LISTED,
+    MISSING,
+    PARTIAL_UPDATE_OBJECT_DEFINITION,
+    PARTIAL_UPDATE_OBJECT_OPERATION_ID,
+    UPDATED,
+)
+from ._generated.definitions import (
     INVALID_RESPONSE as INVALID_RESPONSE,
 )
 from ._generated.definitions import (
@@ -81,7 +97,19 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     SEARCHED as SEARCHED,
 )
-from .models import SavedObject, SaveObjectInput, SearchHit, SearchInput, SearchPage
+from .models import (
+    IndexPage,
+    IndexSummary,
+    ListIndicesInput,
+    ObjectInput,
+    ObjectRecord,
+    PartialUpdateObjectInput,
+    SavedObject,
+    SaveObjectInput,
+    SearchHit,
+    SearchInput,
+    SearchPage,
+)
 
 PUBLIC_HOST_TEMPLATE = "https://algolia.net/1"
 _DEFAULT_TIMEOUT_SECONDS = 15
@@ -130,12 +158,28 @@ class Client:
         """Bind the record replacement Mutation to this client."""
         return SaveObjectOperation(self)
 
+    def get_object(self) -> "GetObjectOperation":
+        """Bind the get object operation to this client."""
+        return GetObjectOperation(self)
+
+    def list_indices(self) -> "ListIndicesOperation":
+        """Bind the list indices operation to this client."""
+        return ListIndicesOperation(self)
+
+    def partial_update_object(self) -> "PartialUpdateObjectOperation":
+        """Bind the partial update object operation to this client."""
+        return PartialUpdateObjectOperation(self)
+
+    def delete_object(self) -> "DeleteObjectOperation":
+        """Bind the delete object operation to this client."""
+        return DeleteObjectOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
 
     async def send(
-        self, call: Call, operation: str, method: str, path: str, body: bytes
+        self, call: Call, operation: str, method: str, path: str, body: bytes | None = None
     ) -> _ProviderReply | Failure | tuple[Failure, float]:
         """Send one request; a tuple means retry, an AUTHENTICATION or LOCAL_DEFECT
         Failure means defect, and any other Failure means invalidResponse."""
@@ -191,15 +235,19 @@ class Client:
                     _failure(operation, FailureKind.AVAILABILITY, "Algolia is temporarily unavailable"),
                     parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC)),
                 )
-            if status != 200:
-                return _ProviderReply(status, b"")
+            limit = self.max_response_bytes if status == 200 else MAX_ERROR_BODY_BYTES
             try:
-                return _ProviderReply(status, await read_bounded_body(response, self.max_response_bytes))
-            except BodyTooLargeError:
-                return _failure(
-                    operation, FailureKind.RESPONSE_TOO_LARGE, "Algolia response exceeded the limit"
-                )
-            except ProviderTransportError:
+                return _ProviderReply(status, await read_bounded_body(response, limit))
+            except (BodyTooLargeError, ProviderTransportError) as error:
+                if status != 200:
+                    return (
+                        _failure(operation, FailureKind.TRANSPORT, "Algolia error response is inconclusive"),
+                        0.0,
+                    )
+                if isinstance(error, BodyTooLargeError):
+                    return _failure(
+                        operation, FailureKind.RESPONSE_TOO_LARGE, "Algolia response exceeded the limit"
+                    )
                 return _failure(operation, FailureKind.AVAILABILITY, "Algolia response was interrupted"), 0.0
         finally:
             await response.aclose()
@@ -290,49 +338,282 @@ class SaveObjectOperation:
             return _mutation_branch(DEFECT, FailureKind.VALIDATION, "objectID belongs in its dedicated field")
         if any(not isinstance(key, str) or not key.strip() for key in input.attributes):
             return _mutation_branch(DEFECT, FailureKind.VALIDATION, "attribute names must be nonblank")
-        try:
-            payload = json.dumps({**input.attributes, "objectID": input.object_id}).encode()
-        except (TypeError, ValueError):
-            payload = b""
-        if not payload or len(payload) > _MAX_RECORD_PAYLOAD_BYTES:
+        payload = _encode_attributes({**input.attributes, "objectID": input.object_id})
+        if payload is None:
             return _mutation_branch(DEFECT, FailureKind.VALIDATION, "record payload is invalid or too large")
-        path = (
-            "/indexes/"
-            + quote(input.index_name, safe=_PATH_SEGMENT_SAFE)
-            + "/"
-            + quote(input.object_id, safe=_PATH_SEGMENT_SAFE)
-        )
+        path = _object_path(input.index_name, input.object_id)
         reply = await self.client.send(call, operation, "PUT", path, payload)
-        if isinstance(reply, tuple):
-            return MutationAttempt.retry(reply[0], reply[1])
-        if isinstance(reply, Failure):
-            if _is_local_failure(reply):
-                return MutationAttempt.branch_result(DEFECT, SavedObject(), Receipt(), reply)
-            # A repeated replacement of the same objectID converges, so an oversized answer retries.
-            return MutationAttempt.retry(reply)
-        if reply.status != 200:
-            if reply.status not in (400, 401, 403, 404, 411, 413, 414, 415, 422):
-                return MutationAttempt.retry(
-                    _failure(
-                        operation,
-                        FailureKind.AVAILABILITY,
-                        f"Algolia answered record replacement with HTTP {reply.status}; outcome unknown",
-                    )
-                )
-            return _mutation_branch(
-                PROVIDER_REJECTED,
+        return _task_attempt(call, reply, operation, input.object_id, SAVED, "record replacement")
+
+
+class GetObjectOperation:
+    """Retrieve the selected record's identity and display name."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Algolia client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest definition."""
+        return GET_OBJECT_DEFINITION
+
+    async def invoke(self, call: Call, input: ObjectInput) -> QueryAttempt[ObjectRecord]:
+        """Retrieve once, selecting missing when Algolia returns HTTP 404."""
+        operation = GET_OBJECT_OPERATION_ID
+        empty = ObjectRecord()
+        if not _is_valid_path_part(input.index_name) or not _is_valid_path_part(input.object_id):
+            failure = _failure(operation, FailureKind.VALIDATION, "indexName and objectID are required")
+            return QueryAttempt.branch_result(DEFECT, empty, Receipt(), failure)
+        reply = await self.client.send(
+            call, operation, "GET", _object_path(input.index_name, input.object_id)
+        )
+        if isinstance(reply, _ProviderReply) and reply.status == 404:
+            return QueryAttempt.branch_result(MISSING, empty, Receipt())
+        if not isinstance(reply, _ProviderReply) or reply.status != 200:
+            return _query_failure(reply, operation, "record retrieval", empty)
+        record = _object_body(reply.body)
+        object_id = record.get("objectID")
+        name = record.get("name")
+        if object_id != input.object_id or (name is not None and not isinstance(name, str)):
+            failure = _failure(operation, FailureKind.PROTOCOL, "Algolia returned an invalid record")
+            return QueryAttempt.branch_result(INVALID_RESPONSE, empty, Receipt(), failure)
+        return QueryAttempt.branch_result(FOUND, ObjectRecord(input.object_id, name or ""), Receipt())
+
+
+class ListIndicesOperation:
+    """List one bounded page of index names and record counts."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Algolia client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest definition."""
+        return LIST_INDICES_DEFINITION
+
+    async def invoke(self, call: Call, input: ListIndicesInput) -> QueryAttempt[IndexPage]:
+        """List one page; zero page size uses Algolia's configured default."""
+        operation = LIST_INDICES_OPERATION_ID
+        empty = IndexPage()
+        if (
+            not _is_nonnegative_int64(input.page)
+            or type(input.hits_per_page) is not int
+            or not 0 <= input.hits_per_page <= _MAX_HITS_PER_PAGE
+        ):
+            failure = _failure(operation, FailureKind.VALIDATION, "page or hitsPerPage is invalid")
+            return QueryAttempt.branch_result(DEFECT, empty, Receipt(), failure)
+        params = {"page": str(input.page)}
+        if input.hits_per_page:
+            params["hitsPerPage"] = str(input.hits_per_page)
+        reply = await self.client.send(
+            call, operation, "GET", "/indexes?" + urlencode(sorted(params.items()))
+        )
+        if not isinstance(reply, _ProviderReply) or reply.status != 200:
+            return _query_failure(reply, operation, "index listing", empty)
+        page = _object_body(reply.body)
+        items = page.get("items")
+        nb_pages = _value_or_default(page.get("nbPages"), 0)
+        if not isinstance(items, list) or not _is_nonnegative_int64(nb_pages):
+            failure = _failure(operation, FailureKind.PROTOCOL, "Algolia returned an invalid index page")
+            return QueryAttempt.branch_result(INVALID_RESPONSE, empty, Receipt(), failure)
+        summaries = []
+        for item in items:
+            name = item.get("name") if isinstance(item, dict) else None
+            entries = _value_or_default(item.get("entries"), 0) if isinstance(item, dict) else 0
+            if not isinstance(name, str) or not name or not _is_nonnegative_int64(entries):
+                failure = _failure(operation, FailureKind.PROTOCOL, "Algolia returned an invalid index")
+                return QueryAttempt.branch_result(INVALID_RESPONSE, empty, Receipt(), failure)
+            summaries.append(IndexSummary(name, entries))
+        return QueryAttempt.branch_result(LISTED, IndexPage(tuple(summaries), nb_pages), Receipt())
+
+
+class PartialUpdateObjectOperation:
+    """Set absolute string attributes on an existing record."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Algolia client is required")
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest definition."""
+        return PARTIAL_UPDATE_OBJECT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: PartialUpdateObjectInput) -> IdempotencyKey:
+        """Use the Dex call identity; setting the same values again is safe."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: PartialUpdateObjectInput) -> MutationAttempt[SavedObject]:
+        """Queue an update without creating a missing record."""
+        operation = PARTIAL_UPDATE_OBJECT_OPERATION_ID
+        attributes = input.attributes
+        if (
+            not _is_valid_path_part(input.index_name)
+            or not _is_valid_path_part(input.object_id)
+            or not attributes
+        ):
+            return _invalid_mutation(operation, "indexName, objectID, and attributes are required")
+        if "objectID" in attributes:
+            return _invalid_mutation(operation, "objectID belongs in its dedicated field")
+        if any(not isinstance(key, str) or not key.strip() for key in attributes):
+            return _invalid_mutation(operation, "attribute names must be nonblank")
+        payload = _encode_attributes(attributes)
+        if payload is None:
+            return _invalid_mutation(operation, "attribute payload is invalid or too large")
+        path = _object_path(input.index_name, input.object_id) + "/partial?createIfNotExists=false"
+        reply = await self.client.send(call, operation, "POST", path, payload)
+        return _task_attempt(call, reply, operation, input.object_id, UPDATED, "attribute update")
+
+
+class DeleteObjectOperation:
+    """Queue removal of a record by its stable object ID."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Algolia client is required")
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest definition."""
+        return DELETE_OBJECT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: ObjectInput) -> IdempotencyKey:
+        """Use the Dex call identity; repeated removal reaches the same final state."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: ObjectInput) -> MutationAttempt[SavedObject]:
+        """Queue deletion once and return the input ID with Algolia's task ID."""
+        operation = DELETE_OBJECT_OPERATION_ID
+        if not _is_valid_path_part(input.index_name) or not _is_valid_path_part(input.object_id):
+            return _invalid_mutation(operation, "indexName and objectID are required")
+        reply = await self.client.send(
+            call, operation, "DELETE", _object_path(input.index_name, input.object_id)
+        )
+        return _task_attempt(call, reply, operation, input.object_id, DELETED, "record deletion")
+
+
+QueryOutput = TypeVar("QueryOutput")
+
+
+def _query_failure(
+    reply: _ProviderReply | Failure | tuple[Failure, float],
+    operation: str,
+    action: str,
+    empty: QueryOutput,
+) -> QueryAttempt[QueryOutput]:
+    if isinstance(reply, tuple):
+        return QueryAttempt.retry(reply[0], reply[1])
+    if isinstance(reply, Failure):
+        branch = DEFECT if _is_local_failure(reply) else INVALID_RESPONSE
+        return QueryAttempt.branch_result(branch, empty, Receipt(), reply)
+    failure = _failure(
+        operation, _rejection_kind(reply.status), f"Algolia rejected {action} with HTTP {reply.status}"
+    )
+    return QueryAttempt.branch_result(PROVIDER_REJECTED, empty, Receipt(), failure)
+
+
+def _task_attempt(
+    call: Call,
+    reply: _ProviderReply | Failure | tuple[Failure, float],
+    operation: str,
+    object_id: str,
+    branch: str,
+    action: str,
+) -> MutationAttempt[SavedObject]:
+    first_attempt = call.context is None or call.context.attempt == 1
+    if isinstance(reply, tuple):
+        return MutationAttempt.retry(reply[0], reply[1])
+    if isinstance(reply, Failure):
+        if first_attempt and _is_local_failure(reply):
+            return MutationAttempt.branch_result(DEFECT, SavedObject(), Receipt(), reply)
+        return MutationAttempt.retry(reply)
+    response = _object_body(reply.body)
+    if reply.status != 200:
+        if first_attempt and _is_definite_refusal(reply.status, response):
+            failure = _failure(
+                operation,
                 _rejection_kind(reply.status),
-                f"Algolia rejected record replacement with HTTP {reply.status}",
+                f"Algolia rejected {action} with HTTP {reply.status}",
             )
-        try:
-            saved = _decode_saved_object(json.loads(reply.body))
-        except (ValueError, TypeError, UnicodeDecodeError):
-            saved = None
-        if saved is None or saved.object_id != input.object_id or saved.task_id <= 0:
+            return MutationAttempt.branch_result(PROVIDER_REJECTED, SavedObject(), Receipt(), failure)
+        if operation == SAVE_OBJECT_OPERATION_ID:
             return MutationAttempt.retry(
-                _failure(operation, FailureKind.PROTOCOL, "Algolia returned an invalid indexing task")
+                _failure(
+                    operation,
+                    FailureKind.AVAILABILITY,
+                    f"Algolia answered record replacement with HTTP {reply.status}; outcome unknown",
+                )
             )
-        return MutationAttempt.branch_result(SAVED, saved, Receipt())
+        return MutationAttempt.retry(
+            _failure(operation, FailureKind.TRANSPORT, f"Algolia {action} outcome is unknown")
+        )
+    response_id = response.get("objectID")
+    task_id = response.get("taskID")
+    is_deletion = operation == DELETE_OBJECT_OPERATION_ID
+    has_matching_id = response_id == object_id or (is_deletion and response_id in (None, ""))
+    if not has_matching_id or not _is_nonnegative_int64(task_id) or task_id == 0:
+        task = "deletion" if is_deletion else "indexing"
+        return MutationAttempt.retry(
+            _failure(operation, FailureKind.PROTOCOL, f"Algolia returned an invalid {task} task")
+        )
+    return MutationAttempt.branch_result(branch, SavedObject(object_id, task_id), Receipt())
+
+
+def _is_definite_refusal(status: int, response: dict[str, Any]) -> bool:
+    message = response.get("message")
+    task_id = _value_or_default(response.get("taskID"), 0)
+    return (
+        status in (400, 401, 403, 404, 411, 413, 414, 415, 422)
+        and isinstance(message, str)
+        and bool(message)
+        and type(response.get("status")) is int
+        and response["status"] == status
+        and type(task_id) is int
+        and task_id == 0
+        and response.get("objectID") in (None, "")
+    )
+
+
+def _invalid_mutation(operation: str, message: str) -> MutationAttempt[SavedObject]:
+    failure = _failure(operation, FailureKind.VALIDATION, message)
+    return MutationAttempt.branch_result(DEFECT, SavedObject(), Receipt(), failure)
+
+
+def _object_path(index_name: str, object_id: str) -> str:
+    return (
+        f"/indexes/{quote(index_name, safe=_PATH_SEGMENT_SAFE)}/{quote(object_id, safe=_PATH_SEGMENT_SAFE)}"
+    )
+
+
+def _encode_attributes(attributes: dict[str, str]) -> bytes | None:
+    if not all(isinstance(value, str) for value in attributes.values()):
+        return None
+    document = json.dumps(attributes, separators=(",", ":"), ensure_ascii=False, sort_keys=True)
+    for character in "<>&\u2028\u2029":
+        document = document.replace(character, f"\\u{ord(character):04x}")
+    try:
+        payload = document.encode()
+    except UnicodeEncodeError:
+        return None
+    return payload if len(payload) <= _MAX_RECORD_PAYLOAD_BYTES else None
+
+
+def _object_body(body: bytes) -> dict[str, Any]:
+    try:
+        document = json.loads(body)
+    except (ValueError, UnicodeDecodeError):
+        return {}
+    return document if isinstance(document, dict) else {}
+
+
+def _value_or_default(value: Any, default: int) -> Any:
+    return default if value is None else value
+
+
+def _is_nonnegative_int64(value: object) -> TypeGuard[int]:
+    return type(value) is int and 0 <= value < 1 << 63
 
 
 def _decode_search_page(document: Any) -> SearchPage:
@@ -353,16 +634,6 @@ def _decode_search_hit(document: Any) -> SearchHit:
     if not isinstance(object_id, str) or not isinstance(name, str):
         raise ValueError
     return SearchHit(object_id, name)
-
-
-def _decode_saved_object(document: Any) -> SavedObject:
-    if not isinstance(document, dict):
-        raise ValueError
-    object_id = document.get("objectID") or ""
-    task_id = document.get("taskID") or 0
-    if not isinstance(object_id, str) or type(task_id) is not int:
-        raise ValueError
-    return SavedObject(object_id, task_id)
 
 
 def _is_valid_path_part(value: object) -> bool:
