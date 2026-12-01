@@ -310,6 +310,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "dex-connectors-sdk",
+ "fastrand",
  "form_urlencoded",
  "mailparse",
  "percent-encoding",

@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
-struct WireEvent {
+pub(crate) struct WireEvent {
     id: Option<String>,
     status: Option<String>,
     summary: Option<String>,
@@ -179,7 +179,7 @@ pub(crate) fn free_busy(body: &[u8], input: &QueryFreeBusyInput) -> Option<Query
     })
 }
 
-fn convert_event(wire: WireEvent, calendar_id: &str) -> Option<Event> {
+pub(crate) fn convert_event(wire: WireEvent, calendar_id: &str) -> Option<Event> {
     let id = wire.id.filter(|id| !id.is_empty())?;
     let status = wire.status.unwrap_or_default();
     let must_validate = status != "cancelled" || wire.start.is_some() || wire.end.is_some();

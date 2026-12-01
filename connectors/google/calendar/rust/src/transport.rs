@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-use crate::{Credentials, credentials::project_credentials};
+use crate::{Credentials, credentials::project_credentials, event_trigger::PollQuota};
 use dex_connectors_sdk as sdk;
 use sdk::{
     Call, CredentialProvider, Failure, FailureKind, Receipt, Rfc3339NanoTimestamp, ValidationError,
@@ -18,6 +18,7 @@ pub(crate) const ID: &str = "google-calendar";
 pub(crate) const PROVIDER: &str = "google";
 const API_ENDPOINT: &str = "https://www.googleapis.com/calendar/v3";
 const DEFAULT_LIMIT: usize = 4 * 1024 * 1024;
+const DEFAULT_POLL_INTERVAL: Duration = Duration::from_secs(30);
 const HTTP_TIMEOUT: Duration = Duration::from_secs(25);
 
 /// Connection-level Google Calendar settings.
@@ -27,6 +28,8 @@ pub struct Config {
     pub endpoint: String,
     /// Complete response body limit in bytes. Zero uses the manifest default.
     pub max_response_bytes: usize,
+    /// Delay between event polls. Zero uses the manifest default and other values must be at least five seconds.
+    pub poll_interval: Duration,
 }
 
 /// A Google Calendar client that resolves current credentials before an operation.
@@ -36,6 +39,8 @@ pub struct Client {
     requests: ProviderHttpClient,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
     refresh: ManifestCredentialRefreshDriver<Credentials>,
+    pub(crate) poll_interval: Duration,
+    pub(crate) poll_quota: PollQuota,
 }
 
 impl Client {
@@ -70,7 +75,15 @@ impl Client {
                         .and_then(|bytes| usize::try_from(bytes).ok())
                         .ok_or("Invalid Google Calendar response limit")?
                 }
-                "pollInterval" => {} // Used by the eventChanged Trigger.
+                "pollInterval" if value.is_null() || value.as_str() == Some("") => {}
+                "pollInterval" => {
+                    config.poll_interval = Duration::from_nanos(
+                        value
+                            .as_i64()
+                            .and_then(|nanos| u64::try_from(nanos).ok())
+                            .ok_or("Invalid Google Calendar poll interval")?,
+                    );
+                }
                 _ => return Err("Unknown Google Calendar setting".into()),
             }
         }
@@ -83,10 +96,15 @@ impl Client {
         config: Config,
         credentials: Arc<dyn CredentialProvider<Credentials>>,
     ) -> Result<Self, ValidationError> {
+        let address_policy = if config.endpoint.starts_with("http://") {
+            AddressPolicy::PrivateNetworkHttp
+        } else {
+            AddressPolicy::PublicHttps
+        };
         Self::with_http_clients(
             config,
             credentials,
-            ProviderHttpClient::new(HTTP_TIMEOUT, AddressPolicy::PublicHttps)?,
+            ProviderHttpClient::new(HTTP_TIMEOUT, address_policy)?,
             ProviderHttpClient::new(HTTP_TIMEOUT, AddressPolicy::PublicHttps)?,
         )
     }
@@ -112,6 +130,16 @@ impl Client {
                 "Google Calendar endpoint must use HTTPS",
             ));
         }
+        let poll_interval = if config.poll_interval.is_zero() {
+            DEFAULT_POLL_INTERVAL
+        } else {
+            config.poll_interval
+        };
+        if poll_interval < Duration::from_secs(5) {
+            return Err(ValidationError::new(
+                "Google Calendar poll interval must be at least five seconds",
+            ));
+        }
         let authorization: Value =
             serde_json::from_str(include_str!("generated_refresh_authorization.json"))
                 .expect("Generated Google Calendar authorization");
@@ -126,6 +154,8 @@ impl Client {
             requests,
             credentials,
             refresh,
+            poll_interval,
+            poll_quota: PollQuota::default(),
             response_limit: if config.max_response_bytes == 0 {
                 DEFAULT_LIMIT
             } else {
@@ -232,13 +262,18 @@ impl Client {
                 failure: None,
                 branch: "",
                 retry_after: 0.0,
+                throttled: false,
+                retry_after_header: String::new(),
             };
         }
-        let (branch, kind, delay) = classify(status, &reason(&content), &retry_after);
+        let reason = reason(&content);
+        let (branch, kind, delay) = classify(status, &reason, &retry_after);
         Response {
             status,
             request_id,
             retry_after: delay,
+            throttled: status == 429 || !reason.is_empty(),
+            retry_after_header: retry_after,
             ..Response::failed(branch, kind)
         }
     }
@@ -375,6 +410,8 @@ pub(crate) struct Response {
     pub(crate) failure: Option<FailureKind>,
     pub(crate) branch: &'static str,
     pub(crate) retry_after: f64,
+    pub(crate) throttled: bool,
+    pub(crate) retry_after_header: String,
     request_id: String,
 }
 
@@ -393,6 +430,8 @@ impl Response {
             failure: Some(failure),
             branch,
             retry_after: 0.0,
+            throttled: false,
+            retry_after_header: String::new(),
             request_id: String::new(),
         }
     }
