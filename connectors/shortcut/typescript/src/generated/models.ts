@@ -82,6 +82,54 @@ export interface StoryMetadata {
   /** Archived reports whether the Story is archived. */
   "archived": boolean;
 }
+/** SearchStoriesInput selects one bounded page from Shortcut's story search. */
+export interface SearchStoriesInput {
+  /** Query is Shortcut search text; it must not be blank. */
+  "query": string;
+  /** Next is the opaque page token returned by a previous search; blank starts at page one. */
+  "next"?: string | undefined;
+  /** PageSize is the number of stories, from 1 to 250; zero uses 25. */
+  "pageSize"?: number | undefined;
+}
+/** SearchStoriesOutput contains one page of small story records. */
+export interface SearchStoriesOutput {
+  /** Stories are the matching story summaries. */
+  "stories": Array<StoryMetadata> | null;
+  /** Next is the opaque token for the next page, or blank at the end. */
+  "next"?: string | undefined;
+  /** Total is Shortcut's reported matching count. */
+  "total": number;
+}
+/** CreateStoryInput supplies the minimum fields for a new Shortcut story. */
+export interface CreateStoryInput {
+  /** Name is the story title, 1 to 512 characters. */
+  "name": string;
+  /** StoryType is feature, bug, or chore. */
+  "storyType": string;
+  /** WorkflowStateID is the positive decimal ID selected in Shortcut's workflow settings. */
+  "workflowStateId": string;
+}
+/** UpdateStoryInput sets absolute fields on one existing story. */
+export interface UpdateStoryInput {
+  /** StoryID is the positive decimal public story ID. */
+  "storyId": string;
+  /** Name replaces the title when supplied; blank leaves it unchanged. */
+  "name"?: string | undefined;
+  /** WorkflowStateID replaces the state when supplied; blank leaves it unchanged. */
+  "workflowStateId"?: string | undefined;
+  /** Archived replaces the archived flag when supplied; nil leaves it unchanged. */
+  "archived"?: boolean | undefined;
+}
+/** DeleteStoryInput identifies a story to delete. */
+export interface DeleteStoryInput {
+  /** StoryID is the positive decimal public story ID. */
+  "storyId": string;
+}
+/** DeleteStoryOutput confirms the deleted public story ID. */
+export interface DeleteStoryOutput {
+  /** StoryID is the deleted story ID. */
+  "storyId": string;
+}
 
 /** Runtime validator for GetStoryInput. */
 export const GetStoryInputSchema = z.strictObject({
@@ -96,3 +144,42 @@ export const StoryMetadataSchema = z.strictObject({
   "workflowStateId": z.string(),
   "archived": z.boolean(),
 }) satisfies z.ZodType<StoryMetadata>;
+
+/** Runtime validator for SearchStoriesInput. */
+export const SearchStoriesInputSchema = z.strictObject({
+  "query": z.string(),
+  "next": z.string().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<SearchStoriesInput>;
+
+/** Runtime validator for SearchStoriesOutput. */
+export const SearchStoriesOutputSchema = z.strictObject({
+  "stories": z.array(StoryMetadataSchema).nullable(),
+  "next": z.string().optional(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<SearchStoriesOutput>;
+
+/** Runtime validator for CreateStoryInput. */
+export const CreateStoryInputSchema = z.strictObject({
+  "name": z.string(),
+  "storyType": z.string(),
+  "workflowStateId": z.string(),
+}) satisfies z.ZodType<CreateStoryInput>;
+
+/** Runtime validator for UpdateStoryInput. */
+export const UpdateStoryInputSchema = z.strictObject({
+  "storyId": z.string(),
+  "name": z.string().optional(),
+  "workflowStateId": z.string().optional(),
+  "archived": z.boolean().optional(),
+}) satisfies z.ZodType<UpdateStoryInput>;
+
+/** Runtime validator for DeleteStoryInput. */
+export const DeleteStoryInputSchema = z.strictObject({
+  "storyId": z.string(),
+}) satisfies z.ZodType<DeleteStoryInput>;
+
+/** Runtime validator for DeleteStoryOutput. */
+export const DeleteStoryOutputSchema = z.strictObject({
+  "storyId": z.string(),
+}) satisfies z.ZodType<DeleteStoryOutput>;

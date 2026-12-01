@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "shortcut";
@@ -41,3 +41,127 @@ export const GetStoryDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getStory. */
 export const GetStoryMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchStories. */
+export const SearchStoriesBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Shortcut returned a story search page. */
+export const SearchStoriesBranchFound = SearchStoriesBranch.Found;
+/** Shortcut rejected the search. */
+export const SearchStoriesBranchProviderRejected = SearchStoriesBranch.ProviderRejected;
+/** Shortcut returned malformed search JSON. */
+export const SearchStoriesBranchInvalidResponse = SearchStoriesBranch.InvalidResponse;
+/** Search input or credentials are invalid. */
+export const SearchStoriesBranchDefect = SearchStoriesBranch.Defect;
+/** Manifest definition for searchStories. */
+export const SearchStoriesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchStories" },
+  branches: [
+    { id: "found", description: "Shortcut returned a story search page." },
+    { id: "providerRejected", description: "Shortcut rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Shortcut returned malformed search JSON.", optional: true },
+    { id: "defect", description: "Search input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchStories. */
+export const SearchStoriesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createStory. */
+export const CreateStoryBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Shortcut created the story. */
+export const CreateStoryBranchCreated = CreateStoryBranch.Created;
+/** Shortcut rejected the create request. */
+export const CreateStoryBranchProviderRejected = CreateStoryBranch.ProviderRejected;
+/** The story create outcome cannot be confirmed. */
+export const CreateStoryBranchUncertain = CreateStoryBranch.Uncertain;
+/** Story input or credentials are invalid. */
+export const CreateStoryBranchDefect = CreateStoryBranch.Defect;
+/** Manifest definition for createStory. */
+export const CreateStoryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createStory" },
+  branches: [
+    { id: "created", description: "Shortcut created the story." },
+    { id: "providerRejected", description: "Shortcut rejected the create request.", optional: true },
+    { id: "uncertain", description: "The story create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Story input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createStory. */
+export const CreateStoryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateStory. */
+export const UpdateStoryBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Shortcut updated the story. */
+export const UpdateStoryBranchUpdated = UpdateStoryBranch.Updated;
+/** Shortcut did not find the story. */
+export const UpdateStoryBranchNotFound = UpdateStoryBranch.NotFound;
+/** Shortcut rejected the update. */
+export const UpdateStoryBranchProviderRejected = UpdateStoryBranch.ProviderRejected;
+/** Shortcut returned malformed story JSON. */
+export const UpdateStoryBranchInvalidResponse = UpdateStoryBranch.InvalidResponse;
+/** Story input or credentials are invalid. */
+export const UpdateStoryBranchDefect = UpdateStoryBranch.Defect;
+/** Manifest definition for updateStory. */
+export const UpdateStoryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateStory" },
+  branches: [
+    { id: "updated", description: "Shortcut updated the story." },
+    { id: "notFound", description: "Shortcut did not find the story.", optional: true },
+    { id: "providerRejected", description: "Shortcut rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Shortcut returned malformed story JSON.", optional: true },
+    { id: "defect", description: "Story input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateStory. */
+export const UpdateStoryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteStory. */
+export const DeleteStoryBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Shortcut deleted the story. */
+export const DeleteStoryBranchDeleted = DeleteStoryBranch.Deleted;
+/** Shortcut did not find the story. */
+export const DeleteStoryBranchNotFound = DeleteStoryBranch.NotFound;
+/** Shortcut rejected the delete. */
+export const DeleteStoryBranchProviderRejected = DeleteStoryBranch.ProviderRejected;
+/** Story ID or credentials are invalid. */
+export const DeleteStoryBranchDefect = DeleteStoryBranch.Defect;
+/** Manifest definition for deleteStory. */
+export const DeleteStoryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteStory" },
+  branches: [
+    { id: "deleted", description: "Shortcut deleted the story." },
+    { id: "notFound", description: "Shortcut did not find the story.", optional: true },
+    { id: "providerRejected", description: "Shortcut rejected the delete.", optional: true },
+    { id: "defect", description: "Story ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteStory. */
+export const DeleteStoryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

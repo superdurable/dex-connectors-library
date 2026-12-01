@@ -11,22 +11,42 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { ShortcutClient } from '../../src/client.js';
-import { newConnection, type StoryMetadata, type Credentials } from '../../src/index.js';
+import { newConnection, type DeleteStoryOutput, type SearchStoriesOutput, type StoryMetadata, type Credentials } from '../../src/index.js';
 import { ConnectionName, StoryInspectionFlow } from '../../examples/story-inspection/flow.js';
+import { StoryLifecycleFlow, StorySearchFlow } from '../../examples/story-inspection/lifecycle.js';
 
-it('retries a provider 503 and persists the story through real Dex', async () => {
+it('runs story reads and mutations through real Dex and retries transient failures', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
   const storyId = '12345';
-  let attempts = 0;
-  const server = createServer((request, response) => {
+  const requests: string[] = [];
+  const bodies: unknown[] = [];
+  const attempts: Record<string, number> = {};
+  const story = { id: 12345, name: 'Example story', story_type: 'chore', workflow_state_id: 678, archived: false };
+  const server = createServer(async (request, response) => {
+    const method = request.method ?? '';
+    const path = request.url ?? '';
     if (request.headers['shortcut-token'] !== 'sample-shortcut-token') { response.writeHead(401).end(); return; }
-    if (request.url !== `/api/v3/stories/${storyId}`) { response.writeHead(404).end(); return; }
-    attempts++;
-    if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
-      id: 12345, name: 'Example story', story_type: 'feature', workflow_state_id: 678, archived: false,
-    }));
+    requests.push(method);
+    const attempt = attempts[method] = (attempts[method] ?? 0) + 1;
+    const answer = (status: number, body: unknown) => response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
+    if (method === 'GET' && path.startsWith('/api/v3/search/stories?')) {
+      answer(200, { data: [story], total: 1 }); return;
+    }
+    if (method === 'GET' && path === '/api/v3/stories/12345') {
+      answer(attempt === 1 ? 503 : 200, story); return;
+    }
+    if (method === 'POST' || method === 'PUT') {
+      const chunks: Buffer[] = [];
+      for await (const chunk of request) chunks.push(Buffer.from(chunk));
+      bodies.push(JSON.parse(Buffer.concat(chunks).toString()) as unknown);
+      if (method === 'POST') { answer(attempt === 1 ? 503 : 201, story); return; }
+      answer(200, { ...story, name: 'Renamed story' }); return;
+    }
+    if (method === 'DELETE' && path === '/api/v3/stories/12345') {
+      answer(attempt === 1 ? 500 : 404, { message: 'not found' }); return;
+    }
+    answer(400, { message: 'unexpected fixture request' });
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -40,7 +60,9 @@ it('retries a provider 503 and persists the story through real Dex', async () =>
   });
   const connection = newConnection(provider, { provider: 'shortcut', name: ConnectionName });
   const flow = new StoryInspectionFlow(connection);
-  const registry = new Registry([flow]);
+  const search = new StorySearchFlow(connection);
+  const lifecycle = new StoryLifecycleFlow(connection);
+  const registry = new Registry([flow, search, lifecycle]);
   const worker = new Worker(registry, cache, { serverAddress: dexAddress });
   const client = new Client(registry, cache, { serverAddress: dexAddress });
   try {
@@ -51,7 +73,23 @@ it('retries a provider 503 and persists the story through real Dex', async () =>
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
     expect(result.singleOutput<StoryMetadata>().storyId).toBe(storyId);
-    expect(attempts).toBe(2);
+    const searchId = `shortcut-search-typescript-${randomUUID()}`;
+    await client.startFlow(search, searchId, { query: 'is:story' });
+    const searchResult = await client.waitForFlow(searchId, 30_000);
+    expect(searchResult.status, searchResult.errorMessage).toBe('completed');
+    expect(searchResult.singleOutput<SearchStoriesOutput>().stories?.map(item => item.storyId)).toEqual([storyId]);
+
+    const lifecycleId = `shortcut-lifecycle-typescript-${randomUUID()}`;
+    await client.startFlow(lifecycle, lifecycleId, { workflowStateId: '678', title: 'Example story', updatedTitle: 'Renamed story' });
+    const lifecycleResult = await client.waitForFlow(lifecycleId, 30_000);
+    expect(lifecycleResult.status, lifecycleResult.errorMessage).toBe('completed');
+    expect(lifecycleResult.singleOutput<DeleteStoryOutput>().storyId).toBe(storyId);
+    expect(requests).toEqual(['GET', 'GET', 'GET', 'POST', 'POST', 'PUT', 'DELETE', 'DELETE']);
+    expect(bodies).toEqual([
+      { name: 'Example story', story_type: 'chore', workflow_state_id: 678 },
+      { name: 'Example story', story_type: 'chore', workflow_state_id: 678 },
+      { name: 'Renamed story' },
+    ]);
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });

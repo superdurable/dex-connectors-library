@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-shortcut",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -52,6 +52,237 @@
         "properties": {
           "storyId": {
             "description": "StoryID is the non-secret decimal ID from a Shortcut Story URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "storyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchStoriesStep",
+      "kind": "query",
+      "operationId": "searchStories",
+      "inputType": "SearchStoriesInput",
+      "description": "Search one bounded page of Shortcut stories by query text.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchStoriesInput selects one bounded page from Shortcut's story search.",
+        "properties": {
+          "next": {
+            "description": "Next is the opaque page token returned by a previous search; blank starts at page one.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the number of stories, from 1 to 250; zero uses 25.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is Shortcut search text; it must not be blank.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateStoryStep",
+      "kind": "mutation",
+      "operationId": "createStory",
+      "inputType": "CreateStoryInput",
+      "description": "Create a Shortcut story in a workflow state.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateStoryInput supplies the minimum fields for a new Shortcut story.",
+        "properties": {
+          "name": {
+            "description": "Name is the story title, 1 to 512 characters.",
+            "type": "string"
+          },
+          "storyType": {
+            "description": "StoryType is feature, bug, or chore.",
+            "type": "string"
+          },
+          "workflowStateId": {
+            "description": "WorkflowStateID is the positive decimal ID selected in Shortcut's workflow settings.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "storyType",
+          "workflowStateId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateStoryStep",
+      "kind": "mutation",
+      "operationId": "updateStory",
+      "inputType": "UpdateStoryInput",
+      "description": "Set absolute story title, workflow state, or archived fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateStoryInput sets absolute fields on one existing story.",
+        "properties": {
+          "archived": {
+            "description": "Archived replaces the archived flag when supplied; nil leaves it unchanged.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name replaces the title when supplied; blank leaves it unchanged.",
+            "type": "string"
+          },
+          "storyId": {
+            "description": "StoryID is the positive decimal public story ID.",
+            "type": "string"
+          },
+          "workflowStateId": {
+            "description": "WorkflowStateID replaces the state when supplied; blank leaves it unchanged.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "storyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteStoryStep",
+      "kind": "mutation",
+      "operationId": "deleteStory",
+      "inputType": "DeleteStoryInput",
+      "description": "Delete a Shortcut story by its public ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteStoryInput identifies a story to delete.",
+        "properties": {
+          "storyId": {
+            "description": "StoryID is the positive decimal public story ID.",
             "type": "string"
           }
         },

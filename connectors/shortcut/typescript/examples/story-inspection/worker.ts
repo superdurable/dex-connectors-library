@@ -7,12 +7,13 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, StoryInspectionFlow } from './flow.js';
+import { StoryLifecycleFlow, StorySearchFlow } from './lifecycle.js';
 
-/** Serve the story inspection Flow with its static project connection. */
+/** Serve the story inspection, search, and lifecycle Flows with its static project connection. */
 export async function runShortcutWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new StoryInspectionFlow(connection)]);
+  const registry = new Registry([new StoryInspectionFlow(connection), new StorySearchFlow(connection), new StoryLifecycleFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-shortcut-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {
