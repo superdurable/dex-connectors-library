@@ -17,7 +17,11 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 
 from ._generated.steps import StepInput as StepInput
 from ._generated.steps import new_capture_event_step as new_capture_event_step
+from ._generated.steps import new_create_alias_step as new_create_alias_step
+from ._generated.steps import new_identify_person_step as new_identify_person_step
 from ._generated.steps import new_list_insights_step as new_list_insights_step
+from ._generated.steps import new_track_page_view_step as new_track_page_view_step
+from ._generated.steps import new_track_screen_view_step as new_track_screen_view_step
 from .connection import Connection as Connection
 from .models import CapturedEvent as CapturedEvent
 from .models import CaptureEventInput as CaptureEventInput

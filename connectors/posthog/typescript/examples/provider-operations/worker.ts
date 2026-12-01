@@ -8,12 +8,13 @@ import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig'
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, EventCaptureFlow } from './event-capture-flow.js';
 import { InsightListFlow } from './insight-list-flow.js';
+import { ProfileActivityFlow } from './profile-activity-flow.js';
 
 /** Run event capture and insight listing with one Dex Web connection. */
 export async function runPostHogWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new EventCaptureFlow(connection), new InsightListFlow(connection)]);
+  const registry = new Registry([new EventCaptureFlow(connection), new InsightListFlow(connection), new ProfileActivityFlow(connection)]);
   const cache = openBlobCache({
     directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-posthog-ts-blobs'),
     maxBytes: 1 << 30,

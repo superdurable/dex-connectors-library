@@ -11,13 +11,13 @@ spec:
   provider: posthog
   languages:
     python:
-      version: v0.2.1
-      operations: [captureEvent, listInsights]
+      version: v0.3.0
+      operations: [captureEvent, createAlias, identifyPerson, listInsights, trackPageView, trackScreenView]
       triggers: []
     typescript:
-      version: v0.2.1
+      version: v0.3.0
       package: '@superdurable/connector-posthog'
-      operations: [captureEvent, listInsights]
+      operations: [captureEvent, createAlias, identifyPerson, listInsights, trackPageView, trackScreenView]
       triggers: []
   codegen:
     go:

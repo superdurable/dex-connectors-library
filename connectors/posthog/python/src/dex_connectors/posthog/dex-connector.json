@@ -4,9 +4,251 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-posthog",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_create_alias_step",
+      "kind": "mutation",
+      "operationId": "createAlias",
+      "inputType": "CreateAliasInput",
+      "description": "Associate an alias with one existing distinct ID through a deduplicated capture event.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "quotaLimited",
+          "field": "quota_limited",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAliasInput associates an alias with an existing distinct ID.",
+        "properties": {
+          "alias": {
+            "description": "Alias is the new identity to associate with the person.",
+            "type": "string"
+          },
+          "distinctId": {
+            "description": "DistinctID is the existing, stable person identity.",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Timestamp is the fixed event time in RFC3339 format.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "alias",
+          "distinctId",
+          "timestamp"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_identify_person_step",
+      "kind": "mutation",
+      "operationId": "identifyPerson",
+      "inputType": "IdentifyPersonInput",
+      "description": "Associate non-secret person properties with one distinct ID through a deduplicated identify event.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "quotaLimited",
+          "field": "quota_limited",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "IdentifyPersonInput associates non-secret properties with a distinct ID.",
+        "properties": {
+          "distinctId": {
+            "description": "DistinctID is the stable person identity.",
+            "type": "string"
+          },
+          "properties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Properties are non-secret values to set on the person profile.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "timestamp": {
+            "description": "Timestamp is the fixed event time in RFC3339 format.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "distinctId",
+          "properties",
+          "timestamp"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_track_page_view_step",
+      "kind": "mutation",
+      "operationId": "trackPageView",
+      "inputType": "TrackPageViewInput",
+      "description": "Capture a page view with its absolute URL through a deduplicated event.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "quotaLimited",
+          "field": "quota_limited",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TrackPageViewInput captures one page view.",
+        "properties": {
+          "distinctId": {
+            "description": "DistinctID is the stable person or anonymous identity.",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Timestamp is the fixed event time in RFC3339 format.",
+            "type": "string"
+          },
+          "url": {
+            "description": "URL is an absolute HTTPS page URL without credentials, query, or fragment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "distinctId",
+          "timestamp",
+          "url"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_track_screen_view_step",
+      "kind": "mutation",
+      "operationId": "trackScreenView",
+      "inputType": "TrackScreenViewInput",
+      "description": "Capture a named screen view through a deduplicated event.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "quotaLimited",
+          "field": "quota_limited",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TrackScreenViewInput captures one named screen view.",
+        "properties": {
+          "distinctId": {
+            "description": "DistinctID is the stable person or anonymous identity.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the screen name shown in PostHog paths.",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Timestamp is the fixed event time in RFC3339 format.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "distinctId",
+          "name",
+          "timestamp"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_capture_event_step",
       "kind": "mutation",

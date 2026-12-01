@@ -2040,6 +2040,132 @@
       },
       "name": "trackScreenView-transportFailure",
       "operation": "trackScreenView"
+    },
+    {
+      "callId": "bafae9ca-9b95-525d-8899-8296b5813577",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accepted": false,
+          "eventId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d4f5ec84-b9b6-f55e-ac30-eb6a7fd024ef",
+      "input": {
+        "distinctId": "member-1",
+        "timestamp": "2026-10-29T00:00:00Z",
+        "url": "https://example.com/pricing?example=value"
+      },
+      "name": "trackPageView-defect-with-query",
+      "operation": "trackPageView"
+    },
+    {
+      "callId": "4fe70ae3-9795-574e-8918-7d8bd60a5ea8",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/i/v0/e/",
+          "requestBody": {
+            "distinct_id": "member-1",
+            "event": "$identify",
+            "properties": {
+              "$set": {
+                "tier": "premium"
+              }
+            },
+            "timestamp": "2026-10-29T00:00:00Z",
+            "token": "phc_synthetic-token",
+            "uuid": "beb7428f-d036-67da-9fcb-574301df7e9a"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "beb7428f-d036-67da-9fcb-574301df7e9a",
+      "input": {
+        "distinctId": "member-1",
+        "properties": {
+          "tier": "premium"
+        },
+        "timestamp": "2026-10-29T00:00:00Z"
+      },
+      "name": "identifyPerson-retries-unconfirmed-refusal",
+      "operation": "identifyPerson"
+    },
+    {
+      "callId": "1a9695cb-acb4-55ed-bb1a-b52a510b88bc",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"Ok\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/i/v0/e/",
+          "requestBody": {
+            "distinct_id": "member-1",
+            "event": "$screen",
+            "properties": {
+              "$screen_name": "Checkout"
+            },
+            "timestamp": "2026-10-29T00:00:00.123456789Z",
+            "token": "phc_synthetic-token",
+            "uuid": "71f5041e-b9f5-f933-3467-b13f454e7724"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "accepted",
+        "failureKind": "",
+        "output": {
+          "accepted": true,
+          "eventId": "71f5041e-b9f5-f933-3467-b13f454e7724"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "71f5041e-b9f5-f933-3467-b13f454e7724",
+      "input": {
+        "distinctId": "member-1",
+        "name": "Checkout",
+        "timestamp": "2026-10-29T01:00:00.123456789+01:00"
+      },
+      "name": "trackScreenView-accepted-with-nanoseconds",
+      "operation": "trackScreenView"
     }
   ],
   "schemaVersion": 1

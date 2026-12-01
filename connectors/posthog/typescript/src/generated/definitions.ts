@@ -9,6 +9,122 @@ export const ConnectorID = "posthog";
 /** Provider identity for named connections. */
 export const ProviderID = "posthog";
 
+/** Branch IDs for createAlias. */
+export const CreateAliasBranch = {
+  Accepted: "accepted",
+  QuotaLimited: "quotaLimited",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** PostHog accepted the alias event for processing. */
+export const CreateAliasBranchAccepted = CreateAliasBranch.Accepted;
+/** PostHog reported an event quota limit. */
+export const CreateAliasBranchQuotaLimited = CreateAliasBranch.QuotaLimited;
+/** PostHog conclusively rejected the alias event. */
+export const CreateAliasBranchProviderRejected = CreateAliasBranch.ProviderRejected;
+/** Alias input or project token is invalid. */
+export const CreateAliasBranchDefect = CreateAliasBranch.Defect;
+/** Manifest definition for createAlias. */
+export const CreateAliasDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAlias" },
+  branches: [
+    { id: "accepted", description: "PostHog accepted the alias event for processing." },
+    { id: "quotaLimited", description: "PostHog reported an event quota limit.", optional: true },
+    { id: "providerRejected", description: "PostHog conclusively rejected the alias event.", optional: true },
+    { id: "defect", description: "Alias input or project token is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for createAlias. */
+export const CreateAliasMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for identifyPerson. */
+export const IdentifyPersonBranch = {
+  Accepted: "accepted",
+  QuotaLimited: "quotaLimited",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** PostHog accepted the identify event for processing. */
+export const IdentifyPersonBranchAccepted = IdentifyPersonBranch.Accepted;
+/** PostHog reported an event quota limit. */
+export const IdentifyPersonBranchQuotaLimited = IdentifyPersonBranch.QuotaLimited;
+/** PostHog conclusively rejected the identify event. */
+export const IdentifyPersonBranchProviderRejected = IdentifyPersonBranch.ProviderRejected;
+/** Person input or project token is invalid. */
+export const IdentifyPersonBranchDefect = IdentifyPersonBranch.Defect;
+/** Manifest definition for identifyPerson. */
+export const IdentifyPersonDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "identifyPerson" },
+  branches: [
+    { id: "accepted", description: "PostHog accepted the identify event for processing." },
+    { id: "quotaLimited", description: "PostHog reported an event quota limit.", optional: true },
+    { id: "providerRejected", description: "PostHog conclusively rejected the identify event.", optional: true },
+    { id: "defect", description: "Person input or project token is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for identifyPerson. */
+export const IdentifyPersonMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for trackPageView. */
+export const TrackPageViewBranch = {
+  Accepted: "accepted",
+  QuotaLimited: "quotaLimited",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** PostHog accepted the page view for processing. */
+export const TrackPageViewBranchAccepted = TrackPageViewBranch.Accepted;
+/** PostHog reported an event quota limit. */
+export const TrackPageViewBranchQuotaLimited = TrackPageViewBranch.QuotaLimited;
+/** PostHog conclusively rejected the page view. */
+export const TrackPageViewBranchProviderRejected = TrackPageViewBranch.ProviderRejected;
+/** Page view input or project token is invalid. */
+export const TrackPageViewBranchDefect = TrackPageViewBranch.Defect;
+/** Manifest definition for trackPageView. */
+export const TrackPageViewDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trackPageView" },
+  branches: [
+    { id: "accepted", description: "PostHog accepted the page view for processing." },
+    { id: "quotaLimited", description: "PostHog reported an event quota limit.", optional: true },
+    { id: "providerRejected", description: "PostHog conclusively rejected the page view.", optional: true },
+    { id: "defect", description: "Page view input or project token is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for trackPageView. */
+export const TrackPageViewMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for trackScreenView. */
+export const TrackScreenViewBranch = {
+  Accepted: "accepted",
+  QuotaLimited: "quotaLimited",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** PostHog accepted the screen view for processing. */
+export const TrackScreenViewBranchAccepted = TrackScreenViewBranch.Accepted;
+/** PostHog reported an event quota limit. */
+export const TrackScreenViewBranchQuotaLimited = TrackScreenViewBranch.QuotaLimited;
+/** PostHog conclusively rejected the screen view. */
+export const TrackScreenViewBranchProviderRejected = TrackScreenViewBranch.ProviderRejected;
+/** Screen view input or project token is invalid. */
+export const TrackScreenViewBranchDefect = TrackScreenViewBranch.Defect;
+/** Manifest definition for trackScreenView. */
+export const TrackScreenViewDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trackScreenView" },
+  branches: [
+    { id: "accepted", description: "PostHog accepted the screen view for processing." },
+    { id: "quotaLimited", description: "PostHog reported an event quota limit.", optional: true },
+    { id: "providerRejected", description: "PostHog conclusively rejected the screen view.", optional: true },
+    { id: "defect", description: "Screen view input or project token is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for trackScreenView. */
+export const TrackScreenViewMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for captureEvent. */
 export const CaptureEventBranch = {
   Accepted: "accepted",

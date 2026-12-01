@@ -4,21 +4,45 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { CaptureEventInput, CapturedEvent, ListInsightsInput, InsightMetadata, InsightsPage } from './models.js';
-import { CaptureEventInputSchema, CapturedEventSchema, ListInsightsInputSchema, InsightMetadataSchema, InsightsPageSchema } from './models.js';
-import { ProviderID, CaptureEventDefinition, ListInsightsDefinition } from './definitions.js';
+import type { CreateAliasInput, CapturedEvent, IdentifyPersonInput, TrackPageViewInput, TrackScreenViewInput, CaptureEventInput, ListInsightsInput, InsightMetadata, InsightsPage } from './models.js';
+import { CreateAliasInputSchema, CapturedEventSchema, IdentifyPersonInputSchema, TrackPageViewInputSchema, TrackScreenViewInputSchema, CaptureEventInputSchema, ListInsightsInputSchema, InsightMetadataSchema, InsightsPageSchema } from './models.js';
+import { ProviderID, CreateAliasDefinition, IdentifyPersonDefinition, TrackPageViewDefinition, TrackScreenViewDefinition, CaptureEventDefinition, ListInsightsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for CaptureEventInput in scripted cases. */
-export const emptyCaptureEventInput: CaptureEventInput = CaptureEventInputSchema.parse({
-  "event": '',
+/** Go zero value for CreateAliasInput in scripted cases. */
+export const emptyCreateAliasInput: CreateAliasInput = CreateAliasInputSchema.parse({
   "distinctId": '',
+  "alias": '',
   "timestamp": '',
 });
 /** Go zero value for CapturedEvent in scripted cases. */
 export const emptyCapturedEvent: CapturedEvent = CapturedEventSchema.parse({
   "eventId": '',
   "accepted": false,
+});
+/** Go zero value for IdentifyPersonInput in scripted cases. */
+export const emptyIdentifyPersonInput: IdentifyPersonInput = IdentifyPersonInputSchema.parse({
+  "distinctId": '',
+  "timestamp": '',
+  "properties": {},
+});
+/** Go zero value for TrackPageViewInput in scripted cases. */
+export const emptyTrackPageViewInput: TrackPageViewInput = TrackPageViewInputSchema.parse({
+  "distinctId": '',
+  "url": '',
+  "timestamp": '',
+});
+/** Go zero value for TrackScreenViewInput in scripted cases. */
+export const emptyTrackScreenViewInput: TrackScreenViewInput = TrackScreenViewInputSchema.parse({
+  "distinctId": '',
+  "name": '',
+  "timestamp": '',
+});
+/** Go zero value for CaptureEventInput in scripted cases. */
+export const emptyCaptureEventInput: CaptureEventInput = CaptureEventInputSchema.parse({
+  "event": '',
+  "distinctId": '',
+  "timestamp": '',
 });
 /** Go zero value for ListInsightsInput in scripted cases. */
 export const emptyListInsightsInput: ListInsightsInput = ListInsightsInputSchema.parse({
@@ -36,6 +60,78 @@ export const emptyInsightsPage: InsightsPage = InsightsPageSchema.parse({
   "offset": 0,
   "limit": 0,
 });
+
+/** Script the accepted branch. */
+export function createAliasAccepted(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("accepted", value, failure); }
+/** Script the quotaLimited branch. */
+export function createAliasQuotaLimited(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("quotaLimited", value, failure); }
+/** Script the providerRejected branch. */
+export function createAliasProviderRejected(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createAliasDefect(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAlias. */
+export function createAliasRetry(failure: Failure, retryAfterMs = 0): Case<CapturedEvent> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario acceptedDefault for createAlias. */
+export function createAliasAcceptedDefault(): Case<CapturedEvent> {
+  const value = CapturedEventSchema.parse({"accepted":true,"eventId":"4b5d3f33-2e21-4c1c-b392-2dae2a74a2ed"});
+  return branchCase("accepted", value);
+}
+/** Default createAlias scenario. */
+export function createAliasDefault(): Case<CapturedEvent> { return createAliasAcceptedDefault(); }
+
+/** Script the accepted branch. */
+export function identifyPersonAccepted(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("accepted", value, failure); }
+/** Script the quotaLimited branch. */
+export function identifyPersonQuotaLimited(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("quotaLimited", value, failure); }
+/** Script the providerRejected branch. */
+export function identifyPersonProviderRejected(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function identifyPersonDefect(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("defect", value, failure); }
+/** Script a safe retry of identifyPerson. */
+export function identifyPersonRetry(failure: Failure, retryAfterMs = 0): Case<CapturedEvent> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario acceptedDefault for identifyPerson. */
+export function identifyPersonAcceptedDefault(): Case<CapturedEvent> {
+  const value = CapturedEventSchema.parse({"accepted":true,"eventId":"4b5d3f33-2e21-4c1c-b392-2dae2a74a2ed"});
+  return branchCase("accepted", value);
+}
+/** Default identifyPerson scenario. */
+export function identifyPersonDefault(): Case<CapturedEvent> { return identifyPersonAcceptedDefault(); }
+
+/** Script the accepted branch. */
+export function trackPageViewAccepted(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("accepted", value, failure); }
+/** Script the quotaLimited branch. */
+export function trackPageViewQuotaLimited(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("quotaLimited", value, failure); }
+/** Script the providerRejected branch. */
+export function trackPageViewProviderRejected(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function trackPageViewDefect(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("defect", value, failure); }
+/** Script a safe retry of trackPageView. */
+export function trackPageViewRetry(failure: Failure, retryAfterMs = 0): Case<CapturedEvent> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario acceptedDefault for trackPageView. */
+export function trackPageViewAcceptedDefault(): Case<CapturedEvent> {
+  const value = CapturedEventSchema.parse({"accepted":true,"eventId":"4b5d3f33-2e21-4c1c-b392-2dae2a74a2ed"});
+  return branchCase("accepted", value);
+}
+/** Default trackPageView scenario. */
+export function trackPageViewDefault(): Case<CapturedEvent> { return trackPageViewAcceptedDefault(); }
+
+/** Script the accepted branch. */
+export function trackScreenViewAccepted(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("accepted", value, failure); }
+/** Script the quotaLimited branch. */
+export function trackScreenViewQuotaLimited(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("quotaLimited", value, failure); }
+/** Script the providerRejected branch. */
+export function trackScreenViewProviderRejected(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function trackScreenViewDefect(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("defect", value, failure); }
+/** Script a safe retry of trackScreenView. */
+export function trackScreenViewRetry(failure: Failure, retryAfterMs = 0): Case<CapturedEvent> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario acceptedDefault for trackScreenView. */
+export function trackScreenViewAcceptedDefault(): Case<CapturedEvent> {
+  const value = CapturedEventSchema.parse({"accepted":true,"eventId":"4b5d3f33-2e21-4c1c-b392-2dae2a74a2ed"});
+  return branchCase("accepted", value);
+}
+/** Default trackScreenView scenario. */
+export function trackScreenViewDefault(): Case<CapturedEvent> { return trackScreenViewAcceptedDefault(); }
 
 /** Script the accepted branch. */
 export function captureEventAccepted(value: CapturedEvent, failure?: Failure): Case<CapturedEvent> { return branchCase("accepted", value, failure); }
@@ -75,20 +171,36 @@ export function listInsightsDefault(): Case<InsightsPage> { return listInsightsL
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createAlias: MockMutation<CreateAliasInput, CapturedEvent>;
+  readonly #identifyPerson: MockMutation<IdentifyPersonInput, CapturedEvent>;
+  readonly #trackPageView: MockMutation<TrackPageViewInput, CapturedEvent>;
+  readonly #trackScreenView: MockMutation<TrackScreenViewInput, CapturedEvent>;
   readonly #captureEvent: MockMutation<CaptureEventInput, CapturedEvent>;
   readonly #listInsights: MockQuery<ListInsightsInput, InsightsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createAlias = newMutation<CreateAliasInput, CapturedEvent>(CreateAliasDefinition).default(createAliasDefault());
+    this.#identifyPerson = newMutation<IdentifyPersonInput, CapturedEvent>(IdentifyPersonDefinition).default(identifyPersonDefault());
+    this.#trackPageView = newMutation<TrackPageViewInput, CapturedEvent>(TrackPageViewDefinition).default(trackPageViewDefault());
+    this.#trackScreenView = newMutation<TrackScreenViewInput, CapturedEvent>(TrackScreenViewDefinition).default(trackScreenViewDefault());
     this.#captureEvent = newMutation<CaptureEventInput, CapturedEvent>(CaptureEventDefinition).default(captureEventDefault());
     this.#listInsights = newQuery<ListInsightsInput, InsightsPage>(ListInsightsDefinition).default(listInsightsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createAlias(): MockMutation<CreateAliasInput, CapturedEvent> { return this.#createAlias; }
+  identifyPerson(): MockMutation<IdentifyPersonInput, CapturedEvent> { return this.#identifyPerson; }
+  trackPageView(): MockMutation<TrackPageViewInput, CapturedEvent> { return this.#trackPageView; }
+  trackScreenView(): MockMutation<TrackScreenViewInput, CapturedEvent> { return this.#trackScreenView; }
   captureEvent(): MockMutation<CaptureEventInput, CapturedEvent> { return this.#captureEvent; }
   listInsights(): MockQuery<ListInsightsInput, InsightsPage> { return this.#listInsights; }
   assertNoFailures(): void {
+    this.#createAlias.assertNoFailures();
+    this.#identifyPerson.assertNoFailures();
+    this.#trackPageView.assertNoFailures();
+    this.#trackScreenView.assertNoFailures();
     this.#captureEvent.assertNoFailures();
     this.#listInsights.assertNoFailures();
   }

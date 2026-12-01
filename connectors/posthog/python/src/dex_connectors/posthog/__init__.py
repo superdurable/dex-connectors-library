@@ -15,14 +15,47 @@ from .client import (
     CaptureEventOperation,
     Client,
     Config,
+    CreateAliasOperation,
     Credentials,
+    IdentifyPersonOperation,
     ListInsightsOperation,
+    TrackPageViewOperation,
+    TrackScreenViewOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import CapturedEvent, CaptureEventInput, InsightMetadata, InsightsPage, ListInsightsInput
-from .steps import new_capture_event_step, new_list_insights_step
+from .models import (
+    CapturedEvent,
+    CaptureEventInput,
+    CreateAliasInput,
+    IdentifyPersonInput,
+    InsightMetadata,
+    InsightsPage,
+    ListInsightsInput,
+    TrackPageViewInput,
+    TrackScreenViewInput,
+)
+from .steps import (
+    new_capture_event_step,
+    new_create_alias_step,
+    new_identify_person_step,
+    new_list_insights_step,
+    new_track_page_view_step,
+    new_track_screen_view_step,
+)
 
 __all__ = [
+    "CreateAliasInput",
+    "CreateAliasOperation",
+    "new_create_alias_step",
+    "IdentifyPersonInput",
+    "IdentifyPersonOperation",
+    "new_identify_person_step",
+    "TrackPageViewInput",
+    "TrackPageViewOperation",
+    "new_track_page_view_step",
+    "TrackScreenViewInput",
+    "TrackScreenViewOperation",
+    "new_track_screen_view_step",
     "ACCEPTED",
     "CAPTURE_EVENT_DEFINITION",
     "CONNECTOR_ID",
