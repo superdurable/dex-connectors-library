@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-twilio-messaging",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
     {
@@ -116,6 +116,157 @@
         "properties": {
           "messageSid": {
             "description": "MessageSID is the SM or MM message SID returned by sendMessage.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "messageSid"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_messages_step",
+      "kind": "query",
+      "operationId": "listMessages",
+      "inputType": "ListMessagesInput",
+      "description": "List one page of account messages filtered by sender or recipient, without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListMessagesInput filters one page of account messages.",
+        "properties": {
+          "from": {
+            "description": "From filters by sender address; blank includes all senders.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is a zero-based page index; zero selects the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize bounds messages per page; zero uses Twilio's default.",
+            "type": "integer"
+          },
+          "to": {
+            "description": "To filters by recipient address; blank includes all recipients.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_message_step",
+      "kind": "mutation",
+      "operationId": "deleteMessage",
+      "inputType": "DeleteMessageInput",
+      "description": "Delete a Twilio message record and associated media; an already absent record is treated as deleted so retries converge.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteMessageInput identifies a message whose record should be deleted.",
+        "properties": {
+          "messageSid": {
+            "description": "MessageSID is the SM or MM message SID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "messageSid"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_redact_message_step",
+      "kind": "mutation",
+      "operationId": "redactMessage",
+      "inputType": "RedactMessageInput",
+      "description": "Replace a Twilio message body with empty text while preserving its metadata.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "redacted",
+          "field": "redacted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RedactMessageInput identifies a message whose stored body should be erased.",
+        "properties": {
+          "messageSid": {
+            "description": "MessageSID is the SM or MM message SID.",
             "type": "string"
           }
         },

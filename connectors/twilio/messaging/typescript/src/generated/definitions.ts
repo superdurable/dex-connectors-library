@@ -72,3 +72,88 @@ export const GetMessageDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getMessage. */
 export const GetMessageMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listMessages. */
+export const ListMessagesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Twilio returned the requested message page. */
+export const ListMessagesBranchListed = ListMessagesBranch.Listed;
+/** Twilio definitively rejected the list request. */
+export const ListMessagesBranchProviderRejected = ListMessagesBranch.ProviderRejected;
+/** Twilio returned an invalid or oversized message page. */
+export const ListMessagesBranchInvalidResponse = ListMessagesBranch.InvalidResponse;
+/** The list filters or connection are invalid. */
+export const ListMessagesBranchDefect = ListMessagesBranch.Defect;
+/** Manifest definition for listMessages. */
+export const ListMessagesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listMessages" },
+  branches: [
+    { id: "listed", description: "Twilio returned the requested message page." },
+    { id: "providerRejected", description: "Twilio definitively rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Twilio returned an invalid or oversized message page.", optional: true },
+    { id: "defect", description: "The list filters or connection are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listMessages. */
+export const ListMessagesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteMessage. */
+export const DeleteMessageBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Twilio deleted the record or it was already absent. */
+export const DeleteMessageBranchDeleted = DeleteMessageBranch.Deleted;
+/** Twilio definitively rejected the deletion. */
+export const DeleteMessageBranchProviderRejected = DeleteMessageBranch.ProviderRejected;
+/** The message SID or connection is invalid. */
+export const DeleteMessageBranchDefect = DeleteMessageBranch.Defect;
+/** Manifest definition for deleteMessage. */
+export const DeleteMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteMessage" },
+  branches: [
+    { id: "deleted", description: "Twilio deleted the record or it was already absent." },
+    { id: "providerRejected", description: "Twilio definitively rejected the deletion.", optional: true },
+    { id: "defect", description: "The message SID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteMessage. */
+export const DeleteMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for redactMessage. */
+export const RedactMessageBranch = {
+  Redacted: "redacted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Twilio erased the stored message body. */
+export const RedactMessageBranchRedacted = RedactMessageBranch.Redacted;
+/** The message does not exist. */
+export const RedactMessageBranchNotFound = RedactMessageBranch.NotFound;
+/** Twilio definitively rejected the redaction. */
+export const RedactMessageBranchProviderRejected = RedactMessageBranch.ProviderRejected;
+/** The message SID or connection is invalid. */
+export const RedactMessageBranchDefect = RedactMessageBranch.Defect;
+/** Manifest definition for redactMessage. */
+export const RedactMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "redactMessage" },
+  branches: [
+    { id: "redacted", description: "Twilio erased the stored message body." },
+    { id: "notFound", description: "The message does not exist.", optional: true },
+    { id: "providerRejected", description: "Twilio definitively rejected the redaction.", optional: true },
+    { id: "defect", description: "The message SID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for redactMessage. */
+export const RedactMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

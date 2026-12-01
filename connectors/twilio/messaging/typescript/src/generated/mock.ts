@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SendMessageInput, Message, GetMessageInput } from './models.js';
-import { SendMessageInputSchema, MessageSchema, GetMessageInputSchema } from './models.js';
-import { ProviderID, ConnectorID, SendMessageDefinition, GetMessageDefinition } from './definitions.js';
+import type { SendMessageInput, Message, GetMessageInput, ListMessagesInput, MessagePage, DeleteMessageInput, DeletedMessage, RedactMessageInput } from './models.js';
+import { SendMessageInputSchema, MessageSchema, GetMessageInputSchema, ListMessagesInputSchema, MessagePageSchema, DeleteMessageInputSchema, DeletedMessageSchema, RedactMessageInputSchema } from './models.js';
+import { ProviderID, ConnectorID, SendMessageDefinition, GetMessageDefinition, ListMessagesDefinition, DeleteMessageDefinition, RedactMessageDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SendMessageInput in scripted cases. */
@@ -23,6 +23,27 @@ export const emptyMessage: Message = MessageSchema.parse({
 });
 /** Go zero value for GetMessageInput in scripted cases. */
 export const emptyGetMessageInput: GetMessageInput = GetMessageInputSchema.parse({
+  "messageSid": '',
+});
+/** Go zero value for ListMessagesInput in scripted cases. */
+export const emptyListMessagesInput: ListMessagesInput = ListMessagesInputSchema.parse({
+});
+/** Go zero value for MessagePage in scripted cases. */
+export const emptyMessagePage: MessagePage = MessagePageSchema.parse({
+  "messages": [],
+  "page": 0,
+  "pageSize": 0,
+});
+/** Go zero value for DeleteMessageInput in scripted cases. */
+export const emptyDeleteMessageInput: DeleteMessageInput = DeleteMessageInputSchema.parse({
+  "messageSid": '',
+});
+/** Go zero value for DeletedMessage in scripted cases. */
+export const emptyDeletedMessage: DeletedMessage = DeletedMessageSchema.parse({
+  "messageSid": '',
+});
+/** Go zero value for RedactMessageInput in scripted cases. */
+export const emptyRedactMessageInput: RedactMessageInput = RedactMessageInputSchema.parse({
   "messageSid": '',
 });
 
@@ -84,23 +105,87 @@ export function getMessageInvalidMessageResponse(): Case<Message> {
   return branchCase("invalidResponse", value, { kind: "PROTOCOL", provider: ConnectorID, operation: "getMessage", message: "Twilio returned an invalid message." });
 }
 
+/** Script the listed branch. */
+export function listMessagesListed(value: MessagePage, failure?: Failure): Case<MessagePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listMessagesProviderRejected(value: MessagePage, failure?: Failure): Case<MessagePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listMessagesInvalidResponse(value: MessagePage, failure?: Failure): Case<MessagePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listMessagesDefect(value: MessagePage, failure?: Failure): Case<MessagePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listMessages. */
+export function listMessagesRetry(failure: Failure, retryAfterMs = 0): Case<MessagePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario recentMessages for listMessages. */
+export function listMessagesRecentMessages(): Case<MessagePage> {
+  const value = MessagePageSchema.parse({"messages":[{"accountSid":"ACmockAccount","createdAt":"2026-09-30T17:04:05Z","direction":"outbound-api","from":"+14155550100","segmentCount":1,"sentAt":"0001-01-01T00:00:00Z","sid":"SMfedcba9876543210fedcba9876543210","status":"delivered","to":"+14155550123","updatedAt":"0001-01-01T00:00:00Z"}],"page":0,"pageSize":50});
+  return branchCase("listed", value);
+}
+/** Default listMessages scenario. */
+export function listMessagesDefault(): Case<MessagePage> { return listMessagesRecentMessages(); }
+
+/** Script the deleted branch. */
+export function deleteMessageDeleted(value: DeletedMessage, failure?: Failure): Case<DeletedMessage> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteMessageProviderRejected(value: DeletedMessage, failure?: Failure): Case<DeletedMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteMessageDefect(value: DeletedMessage, failure?: Failure): Case<DeletedMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteMessage. */
+export function deleteMessageRetry(failure: Failure, retryAfterMs = 0): Case<DeletedMessage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedMessage for deleteMessage. */
+export function deleteMessageDeletedMessage(): Case<DeletedMessage> {
+  const value = DeletedMessageSchema.parse({"messageSid":"SMfedcba9876543210fedcba9876543210"});
+  return branchCase("deleted", value);
+}
+/** Default deleteMessage scenario. */
+export function deleteMessageDefault(): Case<DeletedMessage> { return deleteMessageDeletedMessage(); }
+
+/** Script the redacted branch. */
+export function redactMessageRedacted(value: Message, failure?: Failure): Case<Message> { return branchCase("redacted", value, failure); }
+/** Script the notFound branch. */
+export function redactMessageNotFound(value: Message, failure?: Failure): Case<Message> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function redactMessageProviderRejected(value: Message, failure?: Failure): Case<Message> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function redactMessageDefect(value: Message, failure?: Failure): Case<Message> { return branchCase("defect", value, failure); }
+/** Script a safe retry of redactMessage. */
+export function redactMessageRetry(failure: Failure, retryAfterMs = 0): Case<Message> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario redactedMessage for redactMessage. */
+export function redactMessageRedactedMessage(): Case<Message> {
+  const value = MessageSchema.parse({"accountSid":"ACmockAccount","createdAt":"2026-09-30T17:04:05Z","direction":"outbound-api","from":"+14155550100","segmentCount":1,"sentAt":"0001-01-01T00:00:00Z","sid":"SMfedcba9876543210fedcba9876543210","status":"delivered","to":"+14155550123","updatedAt":"0001-01-01T00:00:00Z"});
+  return branchCase("redacted", value);
+}
+/** Default redactMessage scenario. */
+export function redactMessageDefault(): Case<Message> { return redactMessageRedactedMessage(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #sendMessage: MockMutation<SendMessageInput, Message>;
   readonly #getMessage: MockQuery<GetMessageInput, Message>;
+  readonly #listMessages: MockQuery<ListMessagesInput, MessagePage>;
+  readonly #deleteMessage: MockMutation<DeleteMessageInput, DeletedMessage>;
+  readonly #redactMessage: MockMutation<RedactMessageInput, Message>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#sendMessage = newMutation<SendMessageInput, Message>(SendMessageDefinition).default(sendMessageDefault());
     this.#getMessage = newQuery<GetMessageInput, Message>(GetMessageDefinition).default(getMessageDefault());
+    this.#listMessages = newQuery<ListMessagesInput, MessagePage>(ListMessagesDefinition).default(listMessagesDefault());
+    this.#deleteMessage = newMutation<DeleteMessageInput, DeletedMessage>(DeleteMessageDefinition).default(deleteMessageDefault());
+    this.#redactMessage = newMutation<RedactMessageInput, Message>(RedactMessageDefinition).default(redactMessageDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   sendMessage(): MockMutation<SendMessageInput, Message> { return this.#sendMessage; }
   getMessage(): MockQuery<GetMessageInput, Message> { return this.#getMessage; }
+  listMessages(): MockQuery<ListMessagesInput, MessagePage> { return this.#listMessages; }
+  deleteMessage(): MockMutation<DeleteMessageInput, DeletedMessage> { return this.#deleteMessage; }
+  redactMessage(): MockMutation<RedactMessageInput, Message> { return this.#redactMessage; }
   assertNoFailures(): void {
     this.#sendMessage.assertNoFailures();
     this.#getMessage.assertNoFailures();
+    this.#listMessages.assertNoFailures();
+    this.#deleteMessage.assertNoFailures();
+    this.#redactMessage.assertNoFailures();
   }
 }

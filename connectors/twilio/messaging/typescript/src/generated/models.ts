@@ -180,6 +180,41 @@ export interface GetMessageInput {
   /** MessageSID is the SM or MM message SID returned by sendMessage. */
   "messageSid": string;
 }
+/** ListMessagesInput filters one page of account messages. */
+export interface ListMessagesInput {
+  /** To filters by recipient address; blank includes all recipients. */
+  "to"?: string | undefined;
+  /** From filters by sender address; blank includes all senders. */
+  "from"?: string | undefined;
+  /** PageSize bounds messages per page; zero uses Twilio's default. */
+  "pageSize"?: number | undefined;
+  /** Page is a zero-based page index; zero selects the first page. */
+  "page"?: number | undefined;
+}
+/** MessagePage contains one Twilio message list page without message bodies. */
+export interface MessagePage {
+  /** Messages contains message metadata only. */
+  "messages": Array<Message> | null;
+  /** Page is the zero-based page index returned by Twilio. */
+  "page": number;
+  /** PageSize is Twilio's page size. */
+  "pageSize": number;
+}
+/** DeleteMessageInput identifies a message whose record should be deleted. */
+export interface DeleteMessageInput {
+  /** MessageSID is the SM or MM message SID. */
+  "messageSid": string;
+}
+/** DeletedMessage records which message record was deleted or already absent. */
+export interface DeletedMessage {
+  /** MessageSID is the SM or MM message SID. */
+  "messageSid": string;
+}
+/** RedactMessageInput identifies a message whose stored body should be erased. */
+export interface RedactMessageInput {
+  /** MessageSID is the SM or MM message SID. */
+  "messageSid": string;
+}
 
 /** Runtime validator for SendMessageInput. */
 export const SendMessageInputSchema = z.strictObject({
@@ -212,3 +247,33 @@ export const MessageSchema = z.strictObject({
 export const GetMessageInputSchema = z.strictObject({
   "messageSid": z.string(),
 }) satisfies z.ZodType<GetMessageInput>;
+
+/** Runtime validator for ListMessagesInput. */
+export const ListMessagesInputSchema = z.strictObject({
+  "to": z.string().optional(),
+  "from": z.string().optional(),
+  "pageSize": z.number().int().optional(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListMessagesInput>;
+
+/** Runtime validator for MessagePage. */
+export const MessagePageSchema = z.strictObject({
+  "messages": z.array(MessageSchema).nullable(),
+  "page": z.number().int(),
+  "pageSize": z.number().int(),
+}) satisfies z.ZodType<MessagePage>;
+
+/** Runtime validator for DeleteMessageInput. */
+export const DeleteMessageInputSchema = z.strictObject({
+  "messageSid": z.string(),
+}) satisfies z.ZodType<DeleteMessageInput>;
+
+/** Runtime validator for DeletedMessage. */
+export const DeletedMessageSchema = z.strictObject({
+  "messageSid": z.string(),
+}) satisfies z.ZodType<DeletedMessage>;
+
+/** Runtime validator for RedactMessageInput. */
+export const RedactMessageInputSchema = z.strictObject({
+  "messageSid": z.string(),
+}) satisfies z.ZodType<RedactMessageInput>;

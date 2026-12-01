@@ -20,3 +20,34 @@ DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 DEX_CONNECTOR_CONFIG_FILE=/path/to/conne
 ```
 
 The checked-in `integration_test.py` runs this same Flow through a real Dex Worker and Client with an inert provider stand-in. Live Twilio authorization and delivery remain unverified until the author tests the connection through Dex Web.
+
+## List or remove a test message
+
+The same Worker registers `TwilioMessageListPython` and
+`TwilioMessageMaintenancePython` on `twilio-messaging`. The list Flow returns one
+page of metadata without message bodies. The maintenance Flow blanks the body
+of the selected message and then deletes its record. Use a disposable message
+in a test account for the maintenance Flow.
+
+From `connectors/twilio/messaging/python`, generate both strict FDG 2.0 graphs:
+
+```sh
+for flow in TwilioMessageListPython TwilioMessageMaintenancePython; do
+  dexcli visualize examples/text_message_delivery/maintenance.py --flow "$flow" \
+    --python .venv/bin/python --schema-version 2.0 --json --open=false --out "/tmp/$flow"
+done
+```
+
+With the Worker running, submit the list or replace the sample SID with a disposable message:
+
+```sh
+dexcli flow start twilio-list-python-001 --flow-type TwilioMessageListPython \
+  --start-step-type ListTwilioExampleMessages --input '{"to":"+14155550123","pageSize":3}' --yes
+
+dexcli flow start twilio-maintain-python-001 --flow-type TwilioMessageMaintenancePython \
+  --start-step-type RedactTwilioExampleMessage \
+  --input '{"messageSid":"SMfedcba9876543210fedcba9876543210"}' --yes
+```
+
+The local Dex integration test checks metadata projection and verifies retries
+when redaction returns a different SID or deletion returns an unconfirmed 404.

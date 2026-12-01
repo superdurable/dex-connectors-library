@@ -9,29 +9,41 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, PROVIDER, GET_MESSAGE_DEFINITION, SEND_MESSAGE_DEFINITION
-from ..models import GetMessageInput, Message, SendMessageInput
+from .definitions import CONNECTOR_ID, PROVIDER, DELETE_MESSAGE_DEFINITION, GET_MESSAGE_DEFINITION, LIST_MESSAGES_DEFINITION, REDACT_MESSAGE_DEFINITION, SEND_MESSAGE_DEFINITION
+from ..models import DeleteMessageInput, DeletedMessage, GetMessageInput, ListMessagesInput, Message, MessagePage, RedactMessageInput, SendMessageInput
 
 class Connection:
 
-    __slots__ = ('_send_message', '_get_message', '_client', 'reference')
+    __slots__ = ('_send_message', '_get_message', '_list_messages', '_delete_message', '_redact_message', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         send_message: Mutation[SendMessageInput, Message],
         get_message: Query[GetMessageInput, Message],
+        list_messages: Query[ListMessagesInput, MessagePage],
+        delete_message: Mutation[DeleteMessageInput, DeletedMessage],
+        redact_message: Mutation[RedactMessageInput, Message],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != PROVIDER or send_message is None or get_message is None:
+        if reference.provider != PROVIDER or send_message is None or get_message is None or list_messages is None or delete_message is None or redact_message is None:
             raise ValueError("Twilio Messaging connection provider and operations are required")
         if send_message.definition().operation != SEND_MESSAGE_DEFINITION.operation:
             raise ValueError("Twilio Messaging connection operation identity differs")
         if get_message.definition().operation != GET_MESSAGE_DEFINITION.operation:
             raise ValueError("Twilio Messaging connection operation identity differs")
+        if list_messages.definition().operation != LIST_MESSAGES_DEFINITION.operation:
+            raise ValueError("Twilio Messaging connection operation identity differs")
+        if delete_message.definition().operation != DELETE_MESSAGE_DEFINITION.operation:
+            raise ValueError("Twilio Messaging connection operation identity differs")
+        if redact_message.definition().operation != REDACT_MESSAGE_DEFINITION.operation:
+            raise ValueError("Twilio Messaging connection operation identity differs")
         self.reference = reference
         self._send_message = send_message
         self._get_message = get_message
+        self._list_messages = list_messages
+        self._delete_message = delete_message
+        self._redact_message = redact_message
         self._client = client
 
     def send_message(self) -> Mutation[SendMessageInput, Message]:
@@ -39,6 +51,15 @@ class Connection:
 
     def get_message(self) -> Query[GetMessageInput, Message]:
         return self._get_message
+
+    def list_messages(self) -> Query[ListMessagesInput, MessagePage]:
+        return self._list_messages
+
+    def delete_message(self) -> Mutation[DeleteMessageInput, DeletedMessage]:
+        return self._delete_message
+
+    def redact_message(self) -> Mutation[RedactMessageInput, Message]:
+        return self._redact_message
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +77,7 @@ setattr(Connection, '__module__', 'dex_connectors.twilio_messaging.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Twilio Messaging client is required")
-    return Connection(reference, client.send_message(), client.get_message(), client)
+    return Connection(reference, client.send_message(), client.get_message(), client.list_messages(), client.delete_message(), client.redact_message(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.twilio_messaging.connection')
 
@@ -64,9 +85,12 @@ setattr(new_connection, '__module__', 'dex_connectors.twilio_messaging.connectio
 def new_connection_with_operations(
     send_message: Mutation[SendMessageInput, Message],
     get_message: Query[GetMessageInput, Message],
+    list_messages: Query[ListMessagesInput, MessagePage],
+    delete_message: Mutation[DeleteMessageInput, DeletedMessage],
+    redact_message: Mutation[RedactMessageInput, Message],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, send_message, get_message)
+    return Connection(reference, send_message, get_message, list_messages, delete_message, redact_message)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.twilio_messaging.connection')
 

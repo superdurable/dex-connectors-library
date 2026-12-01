@@ -13,13 +13,17 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.twilio_messaging import new_project_connection
 
 from .flow import CONNECTION_NAME, MessageDeliveryFlow
+from .maintenance import MessageListFlow, MessageMaintenanceFlow
 
 
 async def main() -> None:
     """Serve the message delivery Flow until shutdown."""
     project = await load_from_environment()
     connection = new_project_connection(project, CONNECTION_NAME)
-    registry = dex.Registry([MessageDeliveryFlow(connection)], allow_async_handlers=True)
+    registry = dex.Registry(
+        [MessageDeliveryFlow(connection), MessageListFlow(connection), MessageMaintenanceFlow(connection)],
+        allow_async_handlers=True,
+    )
     cache_directory = os.environ.get(
         "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-twilio-python-blobs")
     )

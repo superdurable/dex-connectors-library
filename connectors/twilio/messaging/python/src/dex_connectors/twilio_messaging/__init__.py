@@ -5,14 +5,31 @@
 from .client import Client, Config, Credentials
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import (
+    DeletedMessage,
+    DeleteMessageInput,
     GetMessageInput,
+    ListMessagesInput,
     Message,
+    MessagePage,
     MessageReceivedEvent,
     MessageReceivedTriggerConfiguration,
+    RedactMessageInput,
     SendMessageInput,
 )
-from .operations import GetMessageOperation, SendMessageOperation
-from .steps import new_get_message_step, new_send_message_step
+from .operations import (
+    DeleteMessageOperation,
+    GetMessageOperation,
+    ListMessagesOperation,
+    RedactMessageOperation,
+    SendMessageOperation,
+)
+from .steps import (
+    new_delete_message_step,
+    new_get_message_step,
+    new_list_messages_step,
+    new_redact_message_step,
+    new_send_message_step,
+)
 from .triggers import (
     INBOUND_MESSAGE_DIRECTION,
     MESSAGE_RECEIVED_TRIGGER_DEFINITION,
@@ -37,6 +54,17 @@ __all__ = [
     "Config",
     "Credentials",
     "Connection",
+    "DeleteMessageInput",
+    "DeletedMessage",
+    "ListMessagesInput",
+    "MessagePage",
+    "RedactMessageInput",
+    "DeleteMessageOperation",
+    "ListMessagesOperation",
+    "RedactMessageOperation",
+    "new_delete_message_step",
+    "new_list_messages_step",
+    "new_redact_message_step",
     "GetMessageInput",
     "GetMessageOperation",
     "Message",

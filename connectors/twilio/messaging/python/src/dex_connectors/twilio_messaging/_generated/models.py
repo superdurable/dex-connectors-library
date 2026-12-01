@@ -4,8 +4,17 @@
 
 from dataclasses import dataclass, field as _dataclass_field
 from datetime import UTC, datetime
+from typing import Any
 
 from .timestamps import parse_go_datetime, validate_go_datetime
+
+def _replace_nil_slices(value: Any, depth: int) -> Any:
+    if value is None:
+        return ()
+    if depth == 1:
+        return tuple(value)
+    return tuple(_replace_nil_slices(item, depth - 1) for item in value)
+
 
 # SendMessageInput describes one message to one recipient.
 @dataclass(frozen=True, slots=True)
@@ -90,6 +99,71 @@ class GetMessageInput:
 
 
 setattr(GetMessageInput, '__module__', 'dex_connectors.twilio_messaging.models')
+
+
+# ListMessagesInput filters one page of account messages.
+@dataclass(frozen=True, slots=True)
+class ListMessagesInput:
+    # To filters by recipient address; blank includes all recipients.
+    to: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # From filters by sender address; blank includes all senders.
+    from_: str = _dataclass_field(default='', metadata={'dex_json_name': 'from', 'dex_json_omit_default': True})
+    # PageSize bounds messages per page; zero uses Twilio's default.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Page is a zero-based page index; zero selects the first page.
+    page: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListMessagesInput, '__module__', 'dex_connectors.twilio_messaging.models')
+
+
+# MessagePage contains one Twilio message list page without message bodies.
+@dataclass(frozen=True, slots=True)
+class MessagePage:
+    # Messages contains message metadata only.
+    messages: tuple[Message, ...] = ()
+    # Page is the zero-based page index returned by Twilio.
+    page: int = 0
+    # PageSize is Twilio's page size.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'messages', _replace_nil_slices(self.messages, 1))
+
+
+MessagePage.__annotations__['messages'] = tuple[Message, ...] | None
+MessagePage.__dataclass_fields__['messages'].type = tuple[Message, ...] | None
+setattr(MessagePage, '__module__', 'dex_connectors.twilio_messaging.models')
+
+
+# DeleteMessageInput identifies a message whose record should be deleted.
+@dataclass(frozen=True, slots=True)
+class DeleteMessageInput:
+    # MessageSID is the SM or MM message SID.
+    message_sid: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageSid'})
+
+
+setattr(DeleteMessageInput, '__module__', 'dex_connectors.twilio_messaging.models')
+
+
+# DeletedMessage records which message record was deleted or already absent.
+@dataclass(frozen=True, slots=True)
+class DeletedMessage:
+    # MessageSID is the SM or MM message SID.
+    message_sid: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageSid'})
+
+
+setattr(DeletedMessage, '__module__', 'dex_connectors.twilio_messaging.models')
+
+
+# RedactMessageInput identifies a message whose stored body should be erased.
+@dataclass(frozen=True, slots=True)
+class RedactMessageInput:
+    # MessageSID is the SM or MM message SID.
+    message_sid: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageSid'})
+
+
+setattr(RedactMessageInput, '__module__', 'dex_connectors.twilio_messaging.models')
 
 
 # MessageReceivedEvent is one inbound message read from the Twilio Messages list.

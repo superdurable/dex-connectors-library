@@ -6,10 +6,9 @@ import { RetryError, runMutation, SecretString, type Call, type Mutation } from 
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type HeartbeatContext, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 import { TwilioClient } from '../src/client.js';
-import { GetMessageInputSchema, SendMessageInputSchema } from '../src/generated/models.js';
+import { DeleteMessageInputSchema, GetMessageInputSchema, ListMessagesInputSchema, RedactMessageInputSchema, SendMessageInputSchema } from '../src/generated/models.js';
 
-const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/twilio/messaging/scenarios.json', import.meta.url))
-  .filter(scenario => scenario.operation === 'sendMessage' || scenario.operation === 'getMessage');
+const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/twilio/messaging/scenarios.json', import.meta.url));
 const connection = { provider: 'twilio', name: 'twilio-test' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeTwilio, '/2010-04-01'));
 
@@ -30,5 +29,8 @@ async function invokeTwilio(scenario: Scenario, recorder: ExchangeRecorder, cont
     { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false }) as Call;
   if (scenario.operation === 'sendMessage') return productionMutation(client.sendMessage(), call, SendMessageInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'getMessage') return client.getMessage().invoke(call, GetMessageInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listMessages') return client.listMessages().invoke(call, ListMessagesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteMessage') return productionMutation(client.deleteMessage(), call, DeleteMessageInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'redactMessage') return productionMutation(client.redactMessage(), call, RedactMessageInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Twilio operation ${scenario.operation}`);
 }

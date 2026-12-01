@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SendMessageInput, Message, GetMessageInput } from './models.js';
+import type { SendMessageInput, Message, GetMessageInput, ListMessagesInput, MessagePage, DeleteMessageInput, DeletedMessage, RedactMessageInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,12 @@ export interface Operations {
   sendMessage(): Mutation<SendMessageInput, Message>;
   /** Invoke getMessage through this connection. */
   getMessage(): Query<GetMessageInput, Message>;
+  /** Invoke listMessages through this connection. */
+  listMessages(): Query<ListMessagesInput, MessagePage>;
+  /** Invoke deleteMessage through this connection. */
+  deleteMessage(): Mutation<DeleteMessageInput, DeletedMessage>;
+  /** Invoke redactMessage through this connection. */
+  redactMessage(): Mutation<RedactMessageInput, Message>;
 }
 
 /** Named connector connection kept outside Flow state. */

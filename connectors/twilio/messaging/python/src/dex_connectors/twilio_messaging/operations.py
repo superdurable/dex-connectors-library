@@ -5,7 +5,8 @@
 import json
 from dataclasses import replace
 from datetime import timedelta
-from urllib.parse import urlsplit
+from typing import Literal, TypeVar
+from urllib.parse import urlencode, urlsplit
 
 from dex_connectors.sdk import (
     Call,
@@ -26,7 +27,13 @@ from dex_connectors.sdk.singledispatch import (
     InsufficientAttemptTimeError,
 )
 
-from ._generated.definitions import GET_MESSAGE_DEFINITION, SEND_MESSAGE_DEFINITION
+from ._generated.definitions import (
+    DELETE_MESSAGE_DEFINITION,
+    GET_MESSAGE_DEFINITION,
+    LIST_MESSAGES_DEFINITION,
+    REDACT_MESSAGE_DEFINITION,
+    SEND_MESSAGE_DEFINITION,
+)
 from .client import (
     _MESSAGE,
     _PHONE,
@@ -36,9 +43,20 @@ from .client import (
     failure,
     is_whatsapp,
     parse_sender,
+    reject_invalid_json_constant,
     rejection,
+    safe_address,
 )
-from .models import GetMessageInput, Message, SendMessageInput
+from .models import (
+    DeletedMessage,
+    DeleteMessageInput,
+    GetMessageInput,
+    ListMessagesInput,
+    Message,
+    MessagePage,
+    RedactMessageInput,
+    SendMessageInput,
+)
 
 # Only these statuses prove Twilio refused a send; other 4xx statuses leave the outcome unknown.
 _DEFINITE_REFUSAL_STATUSES = frozenset({400, 401, 403, 404, 411, 413, 414, 415, 422})
@@ -360,9 +378,11 @@ class SendMessageOperation:
             rejected = replace(requested, error_code=code)
             refusal = rejection("sendMessage", "message", status, code)
             if status == 401:
-                replacement, refresh_failure, is_refresh_failure_transient = (
-                    await self.client.authorization_after_rejection(call)
-                )
+                (
+                    replacement,
+                    refresh_failure,
+                    is_refresh_failure_transient,
+                ) = await self.client.authorization_after_rejection(call)
                 # A readable 401 proves Twilio created nothing, so a new credential or a transient
                 # refresh failure lets the next attempt send again.
                 if (refresh_failure is not None and is_refresh_failure_transient) or (
@@ -654,3 +674,303 @@ class GetMessageOperation:
             receipt,
             failure("getMessage", FailureKind.PROTOCOL, "Twilio returned an unexpected HTTP status"),
         )
+
+
+class ListMessagesOperation:
+    """Read one page of account-scoped message metadata."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Twilio Messages client."""
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated message list contract."""
+        return LIST_MESSAGES_DEFINITION
+
+    async def invoke(self, call: Call, input: ListMessagesInput) -> QueryAttempt[MessagePage]:
+        """Validate the filters and project each message without its body."""
+        operation = "listMessages"
+        empty = MessagePage()
+        if (
+            not _is_page_integer(input.page)
+            or not _is_page_integer(input.page_size)
+            or input.page_size > 1000
+            or any(
+                value and (not value.isascii() or not safe_address(value))
+                for value in (input.to, input.from_)
+            )
+        ):
+            return QueryAttempt.branch_result(
+                "defect",
+                empty,
+                Receipt(),
+                failure(
+                    operation, FailureKind.VALIDATION, "message list filters or page settings are invalid"
+                ),
+            )
+        authorization, issue, is_transient = await self.client.authorization(call, operation)
+        if issue is not None:
+            return (
+                QueryAttempt.retry(issue)
+                if is_transient
+                else QueryAttempt.branch_result("defect", empty, Receipt(), issue)
+            )
+        assert authorization is not None
+        fields = (
+            ("From", input.from_),
+            ("Page", input.page),
+            ("PageSize", input.page_size),
+            ("To", input.to),
+        )
+        query = urlencode([(key, str(value)) for key, value in fields if value])
+        target = self.client.messages_url + ".json" + ("?" + query if query else "")
+        exchange = await self.client.exchange(authorization, "GET", target)
+        if exchange.error == "notBuilt":
+            return QueryAttempt.branch_result(
+                "defect",
+                empty,
+                Receipt(),
+                failure(operation, FailureKind.LOCAL_DEFECT, "message list request could not be built"),
+            )
+        if exchange.error:
+            return QueryAttempt.retry(
+                failure(operation, FailureKind.TRANSPORT, "Twilio message list is temporarily unavailable")
+            )
+        if exchange.status == 429:
+            return QueryAttempt.retry(
+                failure(operation, FailureKind.RATE_LIMIT, "Twilio rate limited the message list"),
+                self.client.retry_after(exchange),
+            )
+        if exchange.status == 408 or exchange.status >= 500:
+            return QueryAttempt.retry(
+                failure(operation, FailureKind.AVAILABILITY, "Twilio message list is temporarily unavailable")
+            )
+        if exchange.status != 200:
+            code = error_code(exchange.body)
+            return QueryAttempt.branch_result(
+                "providerRejected",
+                empty,
+                self.client.receipt(call, exchange, error_code=code),
+                rejection(operation, "message list", exchange.status, code),
+            )
+        if exchange.has_body_read_failed:
+            return QueryAttempt.retry(
+                failure(operation, FailureKind.TRANSPORT, "Twilio message list response was interrupted")
+            )
+        receipt = self.client.receipt(call, exchange)
+        if exchange.is_body_too_large:
+            return QueryAttempt.branch_result(
+                "invalidResponse",
+                empty,
+                receipt,
+                failure(
+                    operation,
+                    FailureKind.RESPONSE_TOO_LARGE,
+                    "Twilio message list exceeds the configured size limit",
+                ),
+            )
+        try:
+            document = json.loads(exchange.body, parse_constant=reject_invalid_json_constant)
+            if not isinstance(document, dict) or not isinstance(document.get("messages"), list):
+                raise ValueError("message list is missing")
+            page = document.get("page")
+            page_size = document.get("page_size")
+            page = 0 if page is None else page
+            page_size = 0 if page_size is None else page_size
+            if not _is_page_integer(page) or not _is_page_integer(page_size):
+                raise ValueError("message list pagination is invalid")
+            messages = tuple(
+                self.client.convert_message_resource(item, authorization) for item in document["messages"]
+            )
+        except ValueError:
+            return QueryAttempt.branch_result(
+                "invalidResponse",
+                empty,
+                receipt,
+                failure(operation, FailureKind.PROTOCOL, "Twilio returned an invalid message list"),
+            )
+        return QueryAttempt.branch_result("listed", MessagePage(messages, page, page_size), receipt)
+
+
+class DeleteMessageOperation:
+    """Delete one stored message and accept a verified absence."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Twilio Messages client."""
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated message deletion contract."""
+        return DELETE_MESSAGE_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, _: DeleteMessageInput) -> IdempotencyKey:
+        """Correlate repeat-safe deletion attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteMessageInput) -> MutationAttempt[DeletedMessage]:
+        """Delete the requested SID and verify the outcome."""
+        operation: Literal["deleteMessage"] = "deleteMessage"
+        empty = DeletedMessage()
+        result = await _message_write(self.client, call, operation, input.message_sid, empty)
+        if isinstance(result, MutationAttempt):
+            return result
+        exchange, _, sid = result
+        is_definite_refusal = _is_definite_message_refusal(exchange)
+        is_empty_confirmation = (
+            exchange.status == 204
+            and not exchange.has_body_read_failed
+            and not exchange.is_body_too_large
+            and not exchange.body
+        )
+        if is_empty_confirmation or (exchange.status == 404 and is_definite_refusal):
+            return MutationAttempt.branch_result(
+                "deleted", DeletedMessage(sid), self.client.receipt(call, exchange, sid)
+            )
+        if is_definite_refusal:
+            code = error_code(exchange.body)
+            return MutationAttempt.branch_result(
+                "providerRejected",
+                empty,
+                self.client.receipt(call, exchange, sid, code),
+                rejection(operation, "message deletion", exchange.status, code),
+            )
+        return MutationAttempt.retry(
+            failure(operation, FailureKind.AVAILABILITY, "Twilio message deletion outcome is unknown")
+        )
+
+
+class RedactMessageOperation:
+    """Replace a stored message body with empty text."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Twilio Messages client."""
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated message redaction contract."""
+        return REDACT_MESSAGE_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, _: RedactMessageInput) -> IdempotencyKey:
+        """Correlate repeat-safe redaction attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: RedactMessageInput) -> MutationAttempt[Message]:
+        """Submit an empty body and validate the response identity."""
+        operation: Literal["redactMessage"] = "redactMessage"
+        empty = Message()
+        result = await _message_write(self.client, call, operation, input.message_sid, empty)
+        if isinstance(result, MutationAttempt):
+            return result
+        exchange, authorization, sid = result
+        if exchange.status != 200:
+            if not _is_definite_message_refusal(exchange):
+                return MutationAttempt.retry(
+                    failure(
+                        operation, FailureKind.AVAILABILITY, "Twilio message redaction outcome is unknown"
+                    )
+                )
+            if exchange.status == 404:
+                return MutationAttempt.branch_result(
+                    "notFound",
+                    empty,
+                    self.client.receipt(call, exchange, sid),
+                    failure(operation, FailureKind.NOT_FOUND, "Twilio has no message with that SID"),
+                )
+            code = error_code(exchange.body)
+            return MutationAttempt.branch_result(
+                "providerRejected",
+                empty,
+                self.client.receipt(call, exchange, sid, code),
+                rejection(operation, "message redaction", exchange.status, code),
+            )
+        if exchange.has_body_read_failed or exchange.is_body_too_large:
+            return MutationAttempt.retry(
+                failure(operation, FailureKind.TRANSPORT, "Twilio message redaction response was interrupted")
+            )
+        try:
+            message = self.client.decode_message(exchange.body, authorization)
+            if message.sid != sid:
+                raise ValueError("message SID differs")
+        except ValueError:
+            return MutationAttempt.retry(
+                failure(operation, FailureKind.PROTOCOL, "Twilio message redaction response was invalid")
+            )
+        return MutationAttempt.branch_result("redacted", message, self.client.receipt(call, exchange, sid))
+
+
+MessageOutput = TypeVar("MessageOutput")
+
+
+async def _message_write(
+    client: Client,
+    call: Call,
+    operation: Literal["deleteMessage", "redactMessage"],
+    message_sid: str,
+    empty: MessageOutput,
+) -> MutationAttempt[MessageOutput] | tuple[Exchange, tuple[str, str], str]:
+    sid = message_sid.strip()
+    if not _MESSAGE.fullmatch(sid):
+        return MutationAttempt.branch_result(
+            "defect",
+            empty,
+            Receipt(),
+            failure(
+                operation,
+                FailureKind.VALIDATION,
+                "message SID must be SM or MM followed by 32 lowercase hexadecimal characters",
+            ),
+        )
+    authorization, issue, is_transient = await client.authorization(call, operation)
+    if issue is not None:
+        return (
+            MutationAttempt.retry(issue)
+            if is_transient
+            else MutationAttempt.branch_result("defect", empty, Receipt(), issue)
+        )
+    assert authorization is not None
+    is_delete = operation == "deleteMessage"
+    action = "deletion" if is_delete else "redaction"
+    method = "DELETE" if is_delete else "POST"
+    form = None if is_delete else [("Body", "")]
+    exchange = await client.exchange(authorization, method, f"{client.messages_url}/{sid}.json", form=form)
+    if exchange.error == "notBuilt":
+        return MutationAttempt.branch_result(
+            "defect",
+            empty,
+            Receipt(),
+            failure(operation, FailureKind.LOCAL_DEFECT, f"message {action} request could not be built"),
+        )
+    if exchange.error:
+        return MutationAttempt.retry(
+            failure(operation, FailureKind.TRANSPORT, f"Twilio message {action} is temporarily unavailable")
+        )
+    if exchange.status == 429:
+        return MutationAttempt.retry(
+            failure(operation, FailureKind.RATE_LIMIT, f"Twilio rate limited message {action}"),
+            client.retry_after(exchange),
+        )
+    if exchange.status == 408 or exchange.status >= 500:
+        return MutationAttempt.retry(
+            failure(
+                operation, FailureKind.AVAILABILITY, f"Twilio message {action} is temporarily unavailable"
+            )
+        )
+    return exchange, authorization, sid
+
+
+def _is_definite_message_refusal(exchange: Exchange) -> bool:
+    if (
+        exchange.is_body_too_large
+        or exchange.has_body_read_failed
+        or exchange.status not in _DEFINITE_REFUSAL_STATUSES
+    ):
+        return False
+    try:
+        value = json.loads(exchange.body, parse_constant=reject_invalid_json_constant)
+    except ValueError:
+        return False
+    return isinstance(value, dict) and set(value) == {"code"} and error_code(exchange.body) in (20003, 20404)
+
+
+def _is_page_integer(value: object) -> bool:
+    return type(value) is int and 0 <= value <= (1 << 63) - 1

@@ -12,13 +12,9 @@ import dex_connectors.twilio_messaging as messaging
 
 ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
-from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
+from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/twilio/messaging/scenarios.json")
-    if scenario["operation"] in {"sendMessage", "getMessage"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/twilio/messaging/scenarios.json")
 CONNECTION = sdk.ConnectionRef("twilio-messaging", "twilio-messaging")
 ACCOUNT = "AC" + "0" * 32
 ADAPTER = PythonOperationAdapter(
