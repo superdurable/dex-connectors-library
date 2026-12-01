@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+use crate::schema_constraints::describe_constraints;
 use dex_connectors_sdk::{
     ValidationError,
-    go_json::to_go_json_string,
     textgen::{ModelIdRule, TextGenerationRequest},
 };
 use serde_json::{Value, json};
@@ -61,7 +61,7 @@ pub fn encode_responses_request(
             .strip_prefix("ft:")
             .is_some_and(|suffix| !suffix.is_empty())
         {
-            describe_fine_tune_constraints(&mut schema)?;
+            describe_constraints(&mut schema, true)?;
         }
         let mut format =
             json!({"type":"json_schema","name":output.name,"schema":schema,"strict":true});
@@ -71,49 +71,6 @@ pub fn encode_responses_request(
         body["text"] = json!({"format":format});
     }
     Ok(body)
-}
-
-fn describe_fine_tune_constraints(schema: &mut Value) -> Result<(), ValidationError> {
-    let Some(node) = schema.as_object_mut() else {
-        return Ok(());
-    };
-    let mut notes = Vec::new();
-    for keyword in [
-        "format",
-        "maxItems",
-        "maxLength",
-        "maximum",
-        "minItems",
-        "minLength",
-        "minimum",
-    ] {
-        if let Some(value) = node.remove(keyword) {
-            let encoded = to_go_json_string(&value)
-                .map_err(|_| ValidationError::new("invalid structured output constraint"))?;
-            notes.push(format!("{keyword}: {encoded}"));
-        }
-    }
-    if !notes.is_empty() {
-        let prior = node
-            .get("description")
-            .and_then(Value::as_str)
-            .filter(|s| !s.is_empty())
-            .map(|s| format!("{s} "))
-            .unwrap_or_default();
-        node.insert(
-            "description".into(),
-            format!("{prior}({})", notes.join(", ")).into(),
-        );
-    }
-    if let Some(properties) = node.get_mut("properties").and_then(Value::as_object_mut) {
-        for child in properties.values_mut() {
-            describe_fine_tune_constraints(child)?;
-        }
-    }
-    if let Some(items) = node.get_mut("items") {
-        describe_fine_tune_constraints(items)?;
-    }
-    Ok(())
 }
 
 enum Temperature {

@@ -119,7 +119,8 @@ public final class ResponsesRequest {
         if (request.structuredOutput != null) {
             StructuredOutput output = request.structuredOutput;
             ObjectNode schema = output.schema.deepCopy();
-            if (model.startsWith("ft:") && model.length() > 3) describeConstraints(schema);
+            if (model.startsWith("ft:") && model.length() > 3)
+                SchemaConstraints.describeConstraints(schema, true);
             ObjectNode format =
                     body.putObject("text")
                             .putObject("format")
@@ -130,32 +131,5 @@ public final class ResponsesRequest {
             if (!output.description.isEmpty()) format.put("description", output.description);
         }
         return body;
-    }
-
-    private static void describeConstraints(ObjectNode schema) {
-        List<String> notes = new ArrayList<>();
-        for (String keyword :
-                Arrays.asList(
-                        "format",
-                        "maxItems",
-                        "maxLength",
-                        "maximum",
-                        "minItems",
-                        "minLength",
-                        "minimum")) {
-            JsonNode value = schema.remove(keyword);
-            if (value != null) notes.add(keyword + ": " + value.toString());
-        }
-        if (!notes.isEmpty()) {
-            String description = schema.path("description").asText("");
-            schema.put(
-                    "description",
-                    (description.isEmpty() ? "" : description + " ")
-                            + "("
-                            + String.join(", ", notes)
-                            + ")");
-        }
-        for (JsonNode child : schema.path("properties")) describeConstraints((ObjectNode) child);
-        if (schema.has("items")) describeConstraints((ObjectNode) schema.get("items"));
     }
 }
