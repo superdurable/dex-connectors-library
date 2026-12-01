@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-meta-ads-insights",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Meta Ads Insights connector for Dex TypeScript applications",
   "repository": {

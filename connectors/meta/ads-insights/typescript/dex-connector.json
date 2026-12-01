@@ -4,9 +4,270 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-meta-ads-insights",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListAdsStep",
+      "kind": "query",
+      "operationId": "listAds",
+      "inputType": "ListMarketingObjectsInput",
+      "description": "List one page of ads in an ad account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListMarketingObjectsInput selects one ad account collection and cursor page.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric ad account ID from Meta Ads Manager, without act_.",
+            "type": "string"
+          },
+          "after": {
+            "description": "After is the opaque cursor from a prior page; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum objects in one page, from 1 to 500; zero uses Meta's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accountId",
+          "after",
+          "limit"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAdSetsStep",
+      "kind": "query",
+      "operationId": "listAdSets",
+      "inputType": "ListMarketingObjectsInput",
+      "description": "List one page of ad sets in an ad account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListMarketingObjectsInput selects one ad account collection and cursor page.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric ad account ID from Meta Ads Manager, without act_.",
+            "type": "string"
+          },
+          "after": {
+            "description": "After is the opaque cursor from a prior page; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum objects in one page, from 1 to 500; zero uses Meta's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accountId",
+          "after",
+          "limit"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCampaignsStep",
+      "kind": "query",
+      "operationId": "listCampaigns",
+      "inputType": "ListMarketingObjectsInput",
+      "description": "List one page of campaigns in an ad account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListMarketingObjectsInput selects one ad account collection and cursor page.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric ad account ID from Meta Ads Manager, without act_.",
+            "type": "string"
+          },
+          "after": {
+            "description": "After is the opaque cursor from a prior page; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum objects in one page, from 1 to 500; zero uses Meta's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accountId",
+          "after",
+          "limit"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetInsightsStep",
+      "kind": "query",
+      "operationId": "getInsights",
+      "inputType": "GetInsightsInput",
+      "description": "Read a page of account, campaign, ad set, or ad performance metrics.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInsightsInput selects one ad object's performance page.",
+        "properties": {
+          "after": {
+            "description": "After is a cursor from a prior InsightsPage; blank starts at the first page.",
+            "type": "string"
+          },
+          "datePreset": {
+            "description": "DatePreset is a Meta date preset such as last_7d; blank uses the provider's reporting window.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum rows in one page, from 1 to 500; zero uses Meta's default.",
+            "type": "integer"
+          },
+          "objectId": {
+            "description": "ObjectID is an ad account ID with act_ prefix, or a numeric campaign, ad set, or ad ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "after",
+          "datePreset",
+          "limit",
+          "objectId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetAdStep",
       "kind": "query",

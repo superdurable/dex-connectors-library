@@ -64,10 +64,14 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetAdInput identifies one Meta Marketing API ad. */
-export interface GetAdInput {
-  /** AdID is the numeric ad ID from Ads Manager. */
-  "adId": string;
+/** ListMarketingObjectsInput selects one ad account collection and cursor page. */
+export interface ListMarketingObjectsInput {
+  /** AccountID is the numeric ad account ID from Meta Ads Manager, without act_. */
+  "accountId": string;
+  /** Limit is the maximum objects in one page, from 1 to 500; zero uses Meta's default. */
+  "limit": number;
+  /** After is the opaque cursor from a prior page; blank starts at the first page. */
+  "after": string;
 }
 /** AdMetadata contains selected ad identity and delivery status fields. */
 export interface AdMetadata {
@@ -80,11 +84,64 @@ export interface AdMetadata {
   /** EffectiveStatus is the actual delivery status after parent and review effects. */
   "effectiveStatus": string;
 }
+/** MarketingObjectsPage contains one collection page and its next cursor. */
+export interface MarketingObjectsPage {
+  /** Objects are the ad, ad set, or campaign metadata in provider order. */
+  "objects": Array<AdMetadata> | null;
+  /** NextCursor is blank when there is no next page. */
+  "nextCursor": string;
+}
+/** GetInsightsInput selects one ad object's performance page. */
+export interface GetInsightsInput {
+  /** ObjectID is an ad account ID with act_ prefix, or a numeric campaign, ad set, or ad ID. */
+  "objectId": string;
+  /** DatePreset is a Meta date preset such as last_7d; blank uses the provider's reporting window. */
+  "datePreset": string;
+  /** Limit is the maximum rows in one page, from 1 to 500; zero uses Meta's default. */
+  "limit": number;
+  /** After is a cursor from a prior InsightsPage; blank starts at the first page. */
+  "after": string;
+}
+/** InsightMetrics contains the basic metrics and IDs in one Meta insights row. */
+export interface InsightMetrics {
+  /** AccountID is the advertising account's numeric ID. */
+  "accountId": string;
+  /** CampaignID is present for campaign and lower-level rows. */
+  "campaignId": string;
+  /** AdSetID is present for ad set and ad rows. */
+  "adSetId": string;
+  /** AdID is present for ad rows. */
+  "adId": string;
+  /** DateStart is the reporting period's first date in YYYY-MM-DD format. */
+  "dateStart": string;
+  /** DateStop is the reporting period's last date in YYYY-MM-DD format. */
+  "dateStop": string;
+  /** Impressions is Meta's decimal text count. */
+  "impressions": string;
+  /** Clicks is Meta's decimal text count. */
+  "clicks": string;
+  /** Spend is Meta's decimal text amount in the ad account currency. */
+  "spend": string;
+}
+/** InsightsPage holds one ordered page and a cursor for a following page. */
+export interface InsightsPage {
+  /** Rows are the metrics returned by Meta. */
+  "rows": Array<InsightMetrics> | null;
+  /** NextCursor is blank when Meta returned no next-page link. */
+  "nextCursor": string;
+}
+/** GetAdInput identifies one Meta Marketing API ad. */
+export interface GetAdInput {
+  /** AdID is the numeric ad ID from Ads Manager. */
+  "adId": string;
+}
 
-/** Runtime validator for GetAdInput. */
-export const GetAdInputSchema = z.strictObject({
-  "adId": z.string(),
-}) satisfies z.ZodType<GetAdInput>;
+/** Runtime validator for ListMarketingObjectsInput. */
+export const ListMarketingObjectsInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "limit": z.number().int(),
+  "after": z.string(),
+}) satisfies z.ZodType<ListMarketingObjectsInput>;
 
 /** Runtime validator for AdMetadata. */
 export const AdMetadataSchema = z.strictObject({
@@ -93,3 +150,41 @@ export const AdMetadataSchema = z.strictObject({
   "status": z.string(),
   "effectiveStatus": z.string(),
 }) satisfies z.ZodType<AdMetadata>;
+
+/** Runtime validator for MarketingObjectsPage. */
+export const MarketingObjectsPageSchema = z.strictObject({
+  "objects": z.array(AdMetadataSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<MarketingObjectsPage>;
+
+/** Runtime validator for GetInsightsInput. */
+export const GetInsightsInputSchema = z.strictObject({
+  "objectId": z.string(),
+  "datePreset": z.string(),
+  "limit": z.number().int(),
+  "after": z.string(),
+}) satisfies z.ZodType<GetInsightsInput>;
+
+/** Runtime validator for InsightMetrics. */
+export const InsightMetricsSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+  "adSetId": z.string(),
+  "adId": z.string(),
+  "dateStart": z.string(),
+  "dateStop": z.string(),
+  "impressions": z.string(),
+  "clicks": z.string(),
+  "spend": z.string(),
+}) satisfies z.ZodType<InsightMetrics>;
+
+/** Runtime validator for InsightsPage. */
+export const InsightsPageSchema = z.strictObject({
+  "rows": z.array(InsightMetricsSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<InsightsPage>;
+
+/** Runtime validator for GetAdInput. */
+export const GetAdInputSchema = z.strictObject({
+  "adId": z.string(),
+}) satisfies z.ZodType<GetAdInput>;

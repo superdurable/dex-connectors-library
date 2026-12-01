@@ -3,11 +3,24 @@
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { GetAdDefinition } from './generated/definitions.js';
-import type { Config, Credentials, GetAdInput, AdMetadata } from './generated/models.js';
+import {
+  GetAdDefinition, GetInsightsDefinition, ListAdSetsDefinition, ListAdsDefinition, ListCampaignsDefinition,
+} from './generated/definitions.js';
+import type {
+  AdMetadata, Config, Credentials, GetAdInput, GetInsightsInput, InsightMetrics, InsightsPage,
+  ListMarketingObjectsInput, MarketingObjectsPage,
+} from './generated/models.js';
 
 const emptyAd = (): AdMetadata => ({ id: '', name: '', status: '', effectiveStatus: '' });
 const numericID = /^[0-9]{1,40}$/;
+const objectID = /^(?:act_)?[0-9]{1,40}$/;
+const datePreset = /^[a-z0-9_]{1,40}$/;
+const cursor = /^[A-Za-z0-9_+=/-]{1,1000}$/;
+const date = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+const count = /^[0-9]+$/;
+const amount = /^[0-9]+(?:\.[0-9]+)?$/;
+const adFields = 'id,name,status,effective_status';
+const insightFields = 'account_id,campaign_id,adset_id,ad_id,date_start,date_stop,impressions,clicks,spend';
 
 /** Optional provider transport for local tests and examples. */
 export interface MetaAdsInsightsClientOptions {
@@ -16,6 +29,7 @@ export interface MetaAdsInsightsClientOptions {
 
 interface ProviderOutcome {
   body?: Uint8Array;
+  document?: unknown;
   branch?: string;
   failure?: Failure;
   retry?: boolean;
@@ -41,6 +55,11 @@ export class MetaAdsInsightsClient {
   }
 
   /** Bind the ad Query. */ getAd(): GetAdOperation { return new GetAdOperation(this); }
+  /** Bind the ads collection Query. */ listAds(): ListAdsOperation { return new ListAdsOperation(this); }
+  /** Bind the ad sets collection Query. */ listAdSets(): ListAdSetsOperation { return new ListAdSetsOperation(this); }
+  /** Bind the campaigns collection Query. */ listCampaigns(): ListCampaignsOperation { return new ListCampaignsOperation(this); }
+  /** Bind the performance insights Query. */ getInsights(): GetInsightsOperation { return new GetInsightsOperation(this); }
+
   /** Fetch one provider response and classify transport and HTTP failures. */
   async exchange(call: Call, operation: string, path: string): Promise<ProviderOutcome> {
     let accessToken: string;
@@ -75,7 +94,10 @@ export class MetaAdsInsightsClient {
     if (status === 404) return { branch: 'notFound', failure: failure(operation, 'NOT_FOUND', 'Meta did not find the resource') };
     if (status !== 200) return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `Meta rejected HTTP ${status}`) };
     if (response.body.length > this.maxResponseBytes) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Meta response exceeded the configured limit') };
-    return { body: response.body };
+    const document = parseJSON(response.body);
+    if (reflectsToken(document, accessToken))
+      return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
+    return { body: response.body, document };
   }
 }
 
@@ -85,13 +107,13 @@ export class GetAdOperation implements Query<GetAdInput, AdMetadata> {
   /** Return the manifest-generated contract. */ definition(): QueryDefinition { return GetAdDefinition; }
   /** Classify ad lookups consistently with Go. */
   async invoke(call: Call, input: GetAdInput): Promise<QueryAttempt<AdMetadata>> {
-    if (!input || typeof input.adId !== 'string' || !numericID.test(input.adId))
+    if (!input || !matches(numericID, input.adId))
       return terminal('getAd', 'defect', 'VALIDATION', 'ad ID is invalid', emptyAd());
-    const query = new URLSearchParams({ fields: 'id,name,status,effective_status' });
+    const query = new URLSearchParams({ fields: adFields });
     const result = await this.client.exchange(call, 'getAd', `/${input.adId}?${query}`);
     if (result.retry) return newQueryRetry(result.failure!, result.retryAfterMs);
     if (result.failure) return newQueryBranch(result.branch!, emptyAd(), {}, result.failure);
-    const ad = projectAd(parseJSON(result.body!), input.adId);
+    const ad = projectAd(result.document, input.adId);
     if (!ad) return invalid('getAd', emptyAd());
     return newQueryBranch('found', ad);
   }
@@ -122,5 +144,152 @@ function decodeGraphError(body: Uint8Array): { isThrottled: boolean; isTransient
   return { isThrottled, isTransient };
 }
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
+function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return undefined; } }
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
+
+abstract class ListMarketingObjectsOperation implements Query<ListMarketingObjectsInput, MarketingObjectsPage> {
+  protected abstract readonly collection: string;
+  protected abstract readonly contract: QueryDefinition;
+
+  /** Bind the Meta client used for each provider attempt. */
+  constructor(private readonly client: MetaAdsInsightsClient) {}
+
+  /** Return the manifest-generated collection Query contract. */
+  definition(): QueryDefinition { return this.contract; }
+
+  /** Return one ordered page and an opaque cursor for the next page. */
+  async invoke(call: Call, input: ListMarketingObjectsInput): Promise<QueryAttempt<MarketingObjectsPage>> {
+    const operation = this.contract.operation.operationId;
+    const empty: MarketingObjectsPage = { objects: [], nextCursor: '' };
+    if (!input || !matches(numericID, input.accountId) || !validLimit(input.limit) || !optionalMatch(cursor, input.after))
+      return terminal(operation, 'defect', 'VALIDATION', 'ad account ID, limit, or cursor is invalid', empty);
+    const query = pageQuery(adFields, input.limit, input.after);
+    const result = await this.client.exchange(call, operation, `/act_${input.accountId}/${this.collection}?${query}`);
+    if (result.retry) return newQueryRetry(result.failure!, result.retryAfterMs);
+    if (result.failure) return newQueryBranch(result.branch!, empty, {}, result.failure);
+    try {
+      const { rows, nextCursor } = readPage(result.document);
+      const objects = rows.map(row => {
+        const identity = row.id;
+        const ad = matches(numericID, identity) ? projectAd(row, identity) : undefined;
+        if (!ad) throw new TypeError('invalid Meta collection metadata');
+        return ad;
+      });
+      return newQueryBranch('listed', { objects, nextCursor });
+    } catch {
+      return invalid(operation, empty);
+    }
+  }
+}
+
+/** Read one page of ads on an account. */
+export class ListAdsOperation extends ListMarketingObjectsOperation {
+  protected readonly collection = 'ads';
+  protected readonly contract = ListAdsDefinition;
+}
+
+/** Read one page of ad sets on an account. */
+export class ListAdSetsOperation extends ListMarketingObjectsOperation {
+  protected readonly collection = 'adsets';
+  protected readonly contract = ListAdSetsDefinition;
+}
+
+/** Read one page of campaigns on an account. */
+export class ListCampaignsOperation extends ListMarketingObjectsOperation {
+  protected readonly collection = 'campaigns';
+  protected readonly contract = ListCampaignsDefinition;
+}
+
+/** Read performance metrics for an account, campaign, ad set, or ad. */
+export class GetInsightsOperation implements Query<GetInsightsInput, InsightsPage> {
+  /** Bind the Meta client used for each provider attempt. */
+  constructor(private readonly client: MetaAdsInsightsClient) {}
+
+  /** Return the manifest-generated insights Query contract. */
+  definition(): QueryDefinition { return GetInsightsDefinition; }
+
+  /** Return one page with decimal metrics kept as their original text. */
+  async invoke(call: Call, input: GetInsightsInput): Promise<QueryAttempt<InsightsPage>> {
+    const operation = 'getInsights';
+    const empty: InsightsPage = { rows: [], nextCursor: '' };
+    if (!input || !matches(objectID, input.objectId) || !validLimit(input.limit) ||
+      !optionalMatch(datePreset, input.datePreset) || !optionalMatch(cursor, input.after))
+      return terminal(operation, 'defect', 'VALIDATION', 'ad object ID, date preset, limit, or cursor is invalid', empty);
+    const query = pageQuery(insightFields, input.limit, input.after);
+    if (input.datePreset) query.set('date_preset', input.datePreset);
+    query.sort();
+    const result = await this.client.exchange(call, operation, `/${input.objectId}/insights?${query}`);
+    if (result.retry) return newQueryRetry(result.failure!, result.retryAfterMs);
+    if (result.failure) return newQueryBranch(result.branch!, empty, {}, result.failure);
+    try {
+      const { rows, nextCursor } = readPage(result.document);
+      return newQueryBranch('listed', { rows: rows.map(readMetrics), nextCursor });
+    } catch {
+      return invalid(operation, empty);
+    }
+  }
+}
+
+function matches(pattern: RegExp, value: unknown): value is string {
+  return typeof value === 'string' && pattern.exec(value)?.[0] === value;
+}
+
+function optionalMatch(pattern: RegExp, value: unknown): boolean { return value === '' || matches(pattern, value); }
+
+function validLimit(limit: number): boolean { return Number.isSafeInteger(limit) && limit >= 0 && limit <= 500; }
+
+function pageQuery(fields: string, limit: number, after: string): URLSearchParams {
+  const query = new URLSearchParams({ fields });
+  if (limit) query.set('limit', String(limit));
+  if (after) query.set('after', after);
+  query.sort();
+  return query;
+}
+
+function readPage(value: unknown): { rows: Record<string, unknown>[]; nextCursor: string } {
+  if (!isObject(value) || !Array.isArray(value.data)) throw new TypeError('invalid Meta page data');
+  const rows = value.data.map(asObject);
+  const paging = value.paging == null ? {} : asObject(value.paging);
+  const cursors = paging.cursors == null ? {} : asObject(paging.cursors);
+  const after = text(cursors.after);
+  if (!text(paging.next)) return { rows, nextCursor: '' };
+  if (!matches(cursor, after)) throw new TypeError('invalid Meta next-page cursor');
+  return { rows, nextCursor: after };
+}
+
+function asObject(value: unknown): Record<string, unknown> {
+  if (!isObject(value)) throw new TypeError('invalid Meta object');
+  return value;
+}
+
+function text(value: unknown): string {
+  if (value == null) return '';
+  if (typeof value !== 'string') throw new TypeError('invalid Meta text field');
+  return value;
+}
+
+function readMetrics(row: Record<string, unknown>): InsightMetrics {
+  const metrics = {
+    accountId: text(row.account_id), campaignId: text(row.campaign_id),
+    adSetId: text(row.adset_id), adId: text(row.ad_id), dateStart: text(row.date_start),
+    dateStop: text(row.date_stop), impressions: text(row.impressions), clicks: text(row.clicks), spend: text(row.spend),
+  };
+  if (!metrics.accountId || !matches(date, metrics.dateStart) || !matches(date, metrics.dateStop) ||
+      !matches(count, metrics.impressions) || !matches(count, metrics.clicks) || !matches(amount, metrics.spend))
+    throw new TypeError('invalid Meta insights metrics');
+  return metrics;
+}
+
+function reflectsToken(document: unknown, token: string): boolean {
+  const values = [document];
+  while (values.length) {
+    const value = values.pop();
+    if (typeof value === 'string' && value.includes(token)) return true;
+    if (Array.isArray(value)) {
+      for (const item of value) values.push(item);
+    } else if (isObject(value)) {
+      for (const item of Object.values(value)) values.push(item);
+    }
+  }
+  return false;
+}

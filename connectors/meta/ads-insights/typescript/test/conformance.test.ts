@@ -5,11 +5,10 @@ import { it } from 'vitest';
 import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { MetaAdsInsightsClient } from '../src/client.js';
-import { GetAdInputSchema } from '../src/generated/models.js';
+import { GetAdInputSchema, GetInsightsInputSchema, ListMarketingObjectsInputSchema } from '../src/generated/models.js';
 import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/meta/ads-insights/scenarios.json', import.meta.url))
-  .filter(scenario => scenario.operation === 'getAd');
+const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/meta/ads-insights/scenarios.json', import.meta.url));
 const connection = { provider: 'meta-ads-insights', name: 'meta-ads-insights' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeMetaAdsInsights, '/v25.0'));
 
@@ -23,6 +22,12 @@ async function invokeMetaAdsInsights(scenario: Scenario, recorder: ExchangeRecor
     id: scenario.callId, connection, operation: { connectorId: 'meta-ads-insights', operationId: scenario.operation },
     reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false,
   };
-  if (scenario.operation === 'getAd') return client.getAd().invoke(call, GetAdInputSchema.parse(scenario.input));
-  throw new Error(`unknown Meta Ads Insights operation ${scenario.operation}`);
+  switch (scenario.operation) {
+    case 'getAd': return client.getAd().invoke(call, GetAdInputSchema.parse(scenario.input));
+    case 'getInsights': return client.getInsights().invoke(call, GetInsightsInputSchema.parse(scenario.input));
+    case 'listAds': return client.listAds().invoke(call, ListMarketingObjectsInputSchema.parse(scenario.input));
+    case 'listAdSets': return client.listAdSets().invoke(call, ListMarketingObjectsInputSchema.parse(scenario.input));
+    case 'listCampaigns': return client.listCampaigns().invoke(call, ListMarketingObjectsInputSchema.parse(scenario.input));
+    default: throw new Error(`unknown Meta Ads Insights operation ${scenario.operation}`);
+  }
 }

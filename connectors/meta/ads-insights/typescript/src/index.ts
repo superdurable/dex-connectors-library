@@ -5,4 +5,7 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { MetaAdsInsightsClient, GetAdOperation, type MetaAdsInsightsClientOptions } from './client.js';
+export {
+  MetaAdsInsightsClient, GetAdOperation, GetInsightsOperation, ListAdSetsOperation,
+  ListAdsOperation, ListCampaignsOperation, type MetaAdsInsightsClientOptions,
+} from './client.js';

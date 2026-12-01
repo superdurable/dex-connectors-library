@@ -1,3 +1,3 @@
 # Meta Ads Insights Python connector
 
-`getAd` reads one Meta Marketing API ad's ID, name, configured status, and effective status through a static Dex `meta-ads-insights` connection. See the [connector guide](../README.md) and the [runnable Python Flow](examples/ad_inspection/README.md). Go-recorded provider scenarios are replayed by `tests/test_conformance.py`. Live Meta authorization remains unverified.
+The package reads ad metadata, lists ads, ad sets, and campaigns, and reads performance metrics through the static Dex `meta-ads-insights` connection. Results include an opaque cursor for the next page when Meta provides one. Impressions, clicks, and spend preserve Meta's original decimal text. Go-recorded scenarios verify all five queries. [Connector setup](../README.md) · [Runnable Python Flows](examples/ad_inspection/README.md)

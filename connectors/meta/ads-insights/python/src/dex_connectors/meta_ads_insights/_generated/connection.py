@@ -9,26 +9,54 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_AD_DEFINITION
-from ..models import AdMetadata, GetAdInput
+from .definitions import CONNECTOR_ID, GET_AD_DEFINITION, GET_INSIGHTS_DEFINITION, LIST_ADS_DEFINITION, LIST_AD_SETS_DEFINITION, LIST_CAMPAIGNS_DEFINITION
+from ..models import AdMetadata, GetAdInput, GetInsightsInput, InsightsPage, ListMarketingObjectsInput, MarketingObjectsPage
 
 class Connection:
 
-    __slots__ = ('_get_ad', '_client', 'reference')
+    __slots__ = ('_list_ads', '_list_ad_sets', '_list_campaigns', '_get_insights', '_get_ad', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_ads: Query[ListMarketingObjectsInput, MarketingObjectsPage],
+        list_ad_sets: Query[ListMarketingObjectsInput, MarketingObjectsPage],
+        list_campaigns: Query[ListMarketingObjectsInput, MarketingObjectsPage],
+        get_insights: Query[GetInsightsInput, InsightsPage],
         get_ad: Query[GetAdInput, AdMetadata],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_ad is None:
+        if reference.provider != CONNECTOR_ID or list_ads is None or list_ad_sets is None or list_campaigns is None or get_insights is None or get_ad is None:
             raise ValueError("Meta Ads Insights connection provider and operations are required")
+        if list_ads.definition().operation != LIST_ADS_DEFINITION.operation:
+            raise ValueError("Meta Ads Insights connection operation identity differs")
+        if list_ad_sets.definition().operation != LIST_AD_SETS_DEFINITION.operation:
+            raise ValueError("Meta Ads Insights connection operation identity differs")
+        if list_campaigns.definition().operation != LIST_CAMPAIGNS_DEFINITION.operation:
+            raise ValueError("Meta Ads Insights connection operation identity differs")
+        if get_insights.definition().operation != GET_INSIGHTS_DEFINITION.operation:
+            raise ValueError("Meta Ads Insights connection operation identity differs")
         if get_ad.definition().operation != GET_AD_DEFINITION.operation:
             raise ValueError("Meta Ads Insights connection operation identity differs")
         self.reference = reference
+        self._list_ads = list_ads
+        self._list_ad_sets = list_ad_sets
+        self._list_campaigns = list_campaigns
+        self._get_insights = get_insights
         self._get_ad = get_ad
         self._client = client
+
+    def list_ads(self) -> Query[ListMarketingObjectsInput, MarketingObjectsPage]:
+        return self._list_ads
+
+    def list_ad_sets(self) -> Query[ListMarketingObjectsInput, MarketingObjectsPage]:
+        return self._list_ad_sets
+
+    def list_campaigns(self) -> Query[ListMarketingObjectsInput, MarketingObjectsPage]:
+        return self._list_campaigns
+
+    def get_insights(self) -> Query[GetInsightsInput, InsightsPage]:
+        return self._get_insights
 
     def get_ad(self) -> Query[GetAdInput, AdMetadata]:
         return self._get_ad
@@ -49,16 +77,20 @@ setattr(Connection, '__module__', 'dex_connectors.meta_ads_insights.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Meta Ads Insights client is required")
-    return Connection(reference, client.get_ad(), client)
+    return Connection(reference, client.list_ads(), client.list_ad_sets(), client.list_campaigns(), client.get_insights(), client.get_ad(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.meta_ads_insights.connection')
 
 
 def new_connection_with_operations(
+    list_ads: Query[ListMarketingObjectsInput, MarketingObjectsPage],
+    list_ad_sets: Query[ListMarketingObjectsInput, MarketingObjectsPage],
+    list_campaigns: Query[ListMarketingObjectsInput, MarketingObjectsPage],
+    get_insights: Query[GetInsightsInput, InsightsPage],
     get_ad: Query[GetAdInput, AdMetadata],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_ad)
+    return Connection(reference, list_ads, list_ad_sets, list_campaigns, get_insights, get_ad)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.meta_ads_insights.connection')
 
