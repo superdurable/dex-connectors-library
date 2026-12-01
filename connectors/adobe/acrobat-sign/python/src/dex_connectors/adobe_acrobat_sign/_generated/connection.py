@@ -5,33 +5,61 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_AGREEMENT_DEFINITION
-from ..models import AgreementStatus, GetAgreementInput
+from .definitions import CONNECTOR_ID, CANCEL_AGREEMENT_DEFINITION, CREATE_AGREEMENT_REMINDER_DEFINITION, GET_AGREEMENT_DEFINITION, LIST_AGREEMENTS_DEFINITION, UPDATE_AGREEMENT_VISIBILITY_DEFINITION
+from ..models import AgreementPage, AgreementStatus, AgreementVisibility, CancelAgreementInput, CancelledAgreement, CreateAgreementReminderInput, CreatedAgreementReminder, GetAgreementInput, ListAgreementsInput, UpdateAgreementVisibilityInput
 
 class Connection:
 
-    __slots__ = ('_get_agreement', '_client', 'reference')
+    __slots__ = ('_cancel_agreement', '_create_agreement_reminder', '_get_agreement', '_list_agreements', '_update_agreement_visibility', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        cancel_agreement: Mutation[CancelAgreementInput, CancelledAgreement],
+        create_agreement_reminder: Mutation[CreateAgreementReminderInput, CreatedAgreementReminder],
         get_agreement: Query[GetAgreementInput, AgreementStatus],
+        list_agreements: Query[ListAgreementsInput, AgreementPage],
+        update_agreement_visibility: Mutation[UpdateAgreementVisibilityInput, AgreementVisibility],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_agreement is None:
+        if reference.provider != CONNECTOR_ID or cancel_agreement is None or create_agreement_reminder is None or get_agreement is None or list_agreements is None or update_agreement_visibility is None:
             raise ValueError("Adobe Acrobat Sign connection provider and operations are required")
+        if cancel_agreement.definition().operation != CANCEL_AGREEMENT_DEFINITION.operation:
+            raise ValueError("Adobe Acrobat Sign connection operation identity differs")
+        if create_agreement_reminder.definition().operation != CREATE_AGREEMENT_REMINDER_DEFINITION.operation:
+            raise ValueError("Adobe Acrobat Sign connection operation identity differs")
         if get_agreement.definition().operation != GET_AGREEMENT_DEFINITION.operation:
             raise ValueError("Adobe Acrobat Sign connection operation identity differs")
+        if list_agreements.definition().operation != LIST_AGREEMENTS_DEFINITION.operation:
+            raise ValueError("Adobe Acrobat Sign connection operation identity differs")
+        if update_agreement_visibility.definition().operation != UPDATE_AGREEMENT_VISIBILITY_DEFINITION.operation:
+            raise ValueError("Adobe Acrobat Sign connection operation identity differs")
         self.reference = reference
+        self._cancel_agreement = cancel_agreement
+        self._create_agreement_reminder = create_agreement_reminder
         self._get_agreement = get_agreement
+        self._list_agreements = list_agreements
+        self._update_agreement_visibility = update_agreement_visibility
         self._client = client
+
+    def cancel_agreement(self) -> Mutation[CancelAgreementInput, CancelledAgreement]:
+        return self._cancel_agreement
+
+    def create_agreement_reminder(self) -> Mutation[CreateAgreementReminderInput, CreatedAgreementReminder]:
+        return self._create_agreement_reminder
 
     def get_agreement(self) -> Query[GetAgreementInput, AgreementStatus]:
         return self._get_agreement
+
+    def list_agreements(self) -> Query[ListAgreementsInput, AgreementPage]:
+        return self._list_agreements
+
+    def update_agreement_visibility(self) -> Mutation[UpdateAgreementVisibilityInput, AgreementVisibility]:
+        return self._update_agreement_visibility
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +77,20 @@ setattr(Connection, '__module__', 'dex_connectors.adobe_acrobat_sign.connection'
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Adobe Acrobat Sign client is required")
-    return Connection(reference, client.get_agreement(), client)
+    return Connection(reference, client.cancel_agreement(), client.create_agreement_reminder(), client.get_agreement(), client.list_agreements(), client.update_agreement_visibility(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.adobe_acrobat_sign.connection')
 
 
 def new_connection_with_operations(
+    cancel_agreement: Mutation[CancelAgreementInput, CancelledAgreement],
+    create_agreement_reminder: Mutation[CreateAgreementReminderInput, CreatedAgreementReminder],
     get_agreement: Query[GetAgreementInput, AgreementStatus],
+    list_agreements: Query[ListAgreementsInput, AgreementPage],
+    update_agreement_visibility: Mutation[UpdateAgreementVisibilityInput, AgreementVisibility],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_agreement)
+    return Connection(reference, cancel_agreement, create_agreement_reminder, get_agreement, list_agreements, update_agreement_visibility)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.adobe_acrobat_sign.connection')
 

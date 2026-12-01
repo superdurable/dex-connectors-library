@@ -64,6 +64,30 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateAgreementReminderInput selects participants in one agreement. */
+export interface CreateAgreementReminderInput {
+  /** AgreementID is the non-secret agreement identifier. */
+  "agreementId": string;
+  /** RecipientParticipantIDs lists one or more participant IDs from Acrobat Sign. */
+  "recipientParticipantIds": Array<string> | null;
+}
+/** CreatedAgreementReminder contains only the new reminder ID. */
+export interface CreatedAgreementReminder {
+  /** ReminderID is the provider-assigned reminder identifier. */
+  "reminderId": string;
+}
+/** CancelAgreementInput selects one agreement to cancel. */
+export interface CancelAgreementInput {
+  /** AgreementID is the non-secret identifier returned by Acrobat Sign. */
+  "agreementId": string;
+}
+/** CancelledAgreement confirms the agreement reached the cancelled state. */
+export interface CancelledAgreement {
+  /** AgreementID identifies the cancelled agreement. */
+  "agreementId": string;
+  /** Status is CANCELLED. */
+  "status": string;
+}
 /** GetAgreementInput selects an agreement by its non-secret ID. */
 export interface GetAgreementInput {
   /** AgreementID is the ID returned when Acrobat Sign creates the agreement. */
@@ -78,6 +102,56 @@ export interface AgreementStatus {
   /** Status is an Acrobat Sign agreement state such as SIGNED. */
   "status": string;
 }
+/** ListAgreementsInput selects one cursor page from the caller's agreement list. */
+export interface ListAgreementsInput {
+  /** Cursor is the opaque nextCursor from a previous page; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** PageSize is the requested item count; zero lets Acrobat Sign select its default. */
+  "pageSize"?: number | undefined;
+}
+/** AgreementPage contains only agreement identity, name, state, and pagination. */
+export interface AgreementPage {
+  /** Agreements contains the returned agreement summaries. */
+  "agreements": Array<AgreementStatus> | null;
+  /** NextCursor selects the next page; blank means there is no next page. */
+  "nextCursor": string;
+}
+/** UpdateAgreementVisibilityInput selects one agreement and an absolute SHOW or HIDE setting. */
+export interface UpdateAgreementVisibilityInput {
+  /** AgreementID is the non-secret ID from an agreement list or creation response. */
+  "agreementId": string;
+  /** Visibility is SHOW or HIDE in the current caller's agreement list. */
+  "visibility": string;
+}
+/** AgreementVisibility confirms the requested list visibility without document content. */
+export interface AgreementVisibility {
+  /** AgreementID is the agreement whose visibility was set. */
+  "agreementId": string;
+  /** Visibility is the requested SHOW or HIDE value. */
+  "visibility": string;
+}
+
+/** Runtime validator for CreateAgreementReminderInput. */
+export const CreateAgreementReminderInputSchema = z.strictObject({
+  "agreementId": z.string(),
+  "recipientParticipantIds": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<CreateAgreementReminderInput>;
+
+/** Runtime validator for CreatedAgreementReminder. */
+export const CreatedAgreementReminderSchema = z.strictObject({
+  "reminderId": z.string(),
+}) satisfies z.ZodType<CreatedAgreementReminder>;
+
+/** Runtime validator for CancelAgreementInput. */
+export const CancelAgreementInputSchema = z.strictObject({
+  "agreementId": z.string(),
+}) satisfies z.ZodType<CancelAgreementInput>;
+
+/** Runtime validator for CancelledAgreement. */
+export const CancelledAgreementSchema = z.strictObject({
+  "agreementId": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<CancelledAgreement>;
 
 /** Runtime validator for GetAgreementInput. */
 export const GetAgreementInputSchema = z.strictObject({
@@ -90,3 +164,27 @@ export const AgreementStatusSchema = z.strictObject({
   "name": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<AgreementStatus>;
+
+/** Runtime validator for ListAgreementsInput. */
+export const ListAgreementsInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListAgreementsInput>;
+
+/** Runtime validator for AgreementPage. */
+export const AgreementPageSchema = z.strictObject({
+  "agreements": z.array(AgreementStatusSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<AgreementPage>;
+
+/** Runtime validator for UpdateAgreementVisibilityInput. */
+export const UpdateAgreementVisibilityInputSchema = z.strictObject({
+  "agreementId": z.string(),
+  "visibility": z.string(),
+}) satisfies z.ZodType<UpdateAgreementVisibilityInput>;
+
+/** Runtime validator for AgreementVisibility. */
+export const AgreementVisibilitySchema = z.strictObject({
+  "agreementId": z.string(),
+  "visibility": z.string(),
+}) satisfies z.ZodType<AgreementVisibility>;

@@ -1,12 +1,126 @@
 {
   "connectorId": "adobe-acrobat-sign",
-  "releaseTag": "connectors/adobe/acrobat-sign/go/v0.2.0",
+  "releaseTag": "connectors/adobe/acrobat-sign/go/v0.2.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-adobe-acrobat-sign",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_create_agreement_reminder_step",
+      "kind": "mutation",
+      "operationId": "createAgreementReminder",
+      "inputType": "CreateAgreementReminderInput",
+      "description": "Schedule one immediate reminder for specified participant IDs with bounded duplicate sends.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAgreementReminderInput selects participants in one agreement.",
+        "properties": {
+          "agreementId": {
+            "description": "AgreementID is the non-secret agreement identifier.",
+            "type": "string"
+          },
+          "recipientParticipantIds": {
+            "description": "RecipientParticipantIDs lists one or more participant IDs from Acrobat Sign.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "agreementId",
+          "recipientParticipantIds"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_cancel_agreement_step",
+      "kind": "mutation",
+      "operationId": "cancelAgreement",
+      "inputType": "CancelAgreementInput",
+      "description": "Cancel an active agreement, reading status first to converge an already-cancelled agreement.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "cancelled",
+          "field": "cancelled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelAgreementInput selects one agreement to cancel.",
+        "properties": {
+          "agreementId": {
+            "description": "AgreementID is the non-secret identifier returned by Acrobat Sign.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agreementId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_agreement_step",
       "kind": "query",
@@ -57,6 +171,115 @@
         },
         "required": [
           "agreementId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_agreements_step",
+      "kind": "query",
+      "operationId": "listAgreements",
+      "inputType": "ListAgreementsInput",
+      "description": "List one cursor page of agreement IDs, names, and statuses without participants or documents.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAgreementsInput selects one cursor page from the caller's agreement list.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque nextCursor from a previous page; blank starts at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the requested item count; zero lets Acrobat Sign select its default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_agreement_visibility_step",
+      "kind": "mutation",
+      "operationId": "updateAgreementVisibility",
+      "inputType": "UpdateAgreementVisibilityInput",
+      "description": "Show or hide one agreement in the caller's agreement list without deleting documents.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAgreementVisibilityInput selects one agreement and an absolute SHOW or HIDE setting.",
+        "properties": {
+          "agreementId": {
+            "description": "AgreementID is the non-secret ID from an agreement list or creation response.",
+            "type": "string"
+          },
+          "visibility": {
+            "description": "Visibility is SHOW or HIDE in the current caller's agreement list.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agreementId",
+          "visibility"
         ],
         "type": "object"
       }

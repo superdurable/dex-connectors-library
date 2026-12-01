@@ -2269,6 +2269,28 @@
       },
       "name": "createAgreementReminder-discoveryUnavailable",
       "operation": "createAgreementReminder"
+    },
+    {
+      "callId": "04890ba4-0e68-5ccd-ac43-27c04ef1bb61",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "agreementId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "04890ba4-0e68-5ccd-ac43-27c04ef1bb61",
+      "input": {
+        "agreementId": ".."
+      },
+      "name": "cancelAgreement-rejects-dot-segment-id",
+      "operation": "cancelAgreement"
     }
   ],
   "schemaVersion": 1

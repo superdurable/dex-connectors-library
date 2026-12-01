@@ -2,13 +2,31 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetAgreementInput, AgreementStatus } from './models.js';
-import { GetAgreementInputSchema, AgreementStatusSchema } from './models.js';
-import { ProviderID, GetAgreementDefinition } from './definitions.js';
+import type { CreateAgreementReminderInput, CreatedAgreementReminder, CancelAgreementInput, CancelledAgreement, GetAgreementInput, AgreementStatus, ListAgreementsInput, AgreementPage, UpdateAgreementVisibilityInput, AgreementVisibility } from './models.js';
+import { CreateAgreementReminderInputSchema, CreatedAgreementReminderSchema, CancelAgreementInputSchema, CancelledAgreementSchema, GetAgreementInputSchema, AgreementStatusSchema, ListAgreementsInputSchema, AgreementPageSchema, UpdateAgreementVisibilityInputSchema, AgreementVisibilitySchema } from './models.js';
+import { ProviderID, CreateAgreementReminderDefinition, CancelAgreementDefinition, GetAgreementDefinition, ListAgreementsDefinition, UpdateAgreementVisibilityDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateAgreementReminderInput in scripted cases. */
+export const emptyCreateAgreementReminderInput: CreateAgreementReminderInput = CreateAgreementReminderInputSchema.parse({
+  "agreementId": '',
+  "recipientParticipantIds": [],
+});
+/** Go zero value for CreatedAgreementReminder in scripted cases. */
+export const emptyCreatedAgreementReminder: CreatedAgreementReminder = CreatedAgreementReminderSchema.parse({
+  "reminderId": '',
+});
+/** Go zero value for CancelAgreementInput in scripted cases. */
+export const emptyCancelAgreementInput: CancelAgreementInput = CancelAgreementInputSchema.parse({
+  "agreementId": '',
+});
+/** Go zero value for CancelledAgreement in scripted cases. */
+export const emptyCancelledAgreement: CancelledAgreement = CancelledAgreementSchema.parse({
+  "agreementId": '',
+  "status": '',
+});
 /** Go zero value for GetAgreementInput in scripted cases. */
 export const emptyGetAgreementInput: GetAgreementInput = GetAgreementInputSchema.parse({
   "agreementId": '',
@@ -19,6 +37,62 @@ export const emptyAgreementStatus: AgreementStatus = AgreementStatusSchema.parse
   "name": '',
   "status": '',
 });
+/** Go zero value for ListAgreementsInput in scripted cases. */
+export const emptyListAgreementsInput: ListAgreementsInput = ListAgreementsInputSchema.parse({
+});
+/** Go zero value for AgreementPage in scripted cases. */
+export const emptyAgreementPage: AgreementPage = AgreementPageSchema.parse({
+  "agreements": [],
+  "nextCursor": '',
+});
+/** Go zero value for UpdateAgreementVisibilityInput in scripted cases. */
+export const emptyUpdateAgreementVisibilityInput: UpdateAgreementVisibilityInput = UpdateAgreementVisibilityInputSchema.parse({
+  "agreementId": '',
+  "visibility": '',
+});
+/** Go zero value for AgreementVisibility in scripted cases. */
+export const emptyAgreementVisibility: AgreementVisibility = AgreementVisibilitySchema.parse({
+  "agreementId": '',
+  "visibility": '',
+});
+
+/** Script the created branch. */
+export function createAgreementReminderCreated(value: CreatedAgreementReminder, failure?: Failure): Case<CreatedAgreementReminder> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createAgreementReminderProviderRejected(value: CreatedAgreementReminder, failure?: Failure): Case<CreatedAgreementReminder> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createAgreementReminderDefect(value: CreatedAgreementReminder, failure?: Failure): Case<CreatedAgreementReminder> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAgreementReminder. */
+export function createAgreementReminderRetry(failure: Failure, retryAfterMs = 0): Case<CreatedAgreementReminder> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createAgreementReminder attempt. */
+export function createAgreementReminderUncertain(value: CreatedAgreementReminder, failure: Failure): Case<CreatedAgreementReminder> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createAgreementReminder. */
+export function createAgreementReminderCreatedDefault(): Case<CreatedAgreementReminder> {
+  const value = CreatedAgreementReminderSchema.parse({"reminderId":"SAMPLE_REMINDER_ID"});
+  return branchCase("created", value);
+}
+/** Default createAgreementReminder scenario. */
+export function createAgreementReminderDefault(): Case<CreatedAgreementReminder> { return createAgreementReminderCreatedDefault(); }
+
+/** Script the cancelled branch. */
+export function cancelAgreementCancelled(value: CancelledAgreement, failure?: Failure): Case<CancelledAgreement> { return branchCase("cancelled", value, failure); }
+/** Script the notFound branch. */
+export function cancelAgreementNotFound(value: CancelledAgreement, failure?: Failure): Case<CancelledAgreement> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelAgreementProviderRejected(value: CancelledAgreement, failure?: Failure): Case<CancelledAgreement> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelAgreementInvalidResponse(value: CancelledAgreement, failure?: Failure): Case<CancelledAgreement> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelAgreementDefect(value: CancelledAgreement, failure?: Failure): Case<CancelledAgreement> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelAgreement. */
+export function cancelAgreementRetry(failure: Failure, retryAfterMs = 0): Case<CancelledAgreement> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario cancelledDefault for cancelAgreement. */
+export function cancelAgreementCancelledDefault(): Case<CancelledAgreement> {
+  const value = CancelledAgreementSchema.parse({"agreementId":"3AAABLblqZNOTREALAGREEMENTID5_BjiH","status":"CANCELLED"});
+  return branchCase("cancelled", value);
+}
+/** Default cancelAgreement scenario. */
+export function cancelAgreementDefault(): Case<CancelledAgreement> { return cancelAgreementCancelledDefault(); }
 
 /** Script the found branch. */
 export function getAgreementFound(value: AgreementStatus, failure?: Failure): Case<AgreementStatus> { return branchCase("found", value, failure); }
@@ -40,19 +114,73 @@ export function getAgreementFoundDefault(): Case<AgreementStatus> {
 /** Default getAgreement scenario. */
 export function getAgreementDefault(): Case<AgreementStatus> { return getAgreementFoundDefault(); }
 
+/** Script the listed branch. */
+export function listAgreementsListed(value: AgreementPage, failure?: Failure): Case<AgreementPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAgreementsProviderRejected(value: AgreementPage, failure?: Failure): Case<AgreementPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAgreementsInvalidResponse(value: AgreementPage, failure?: Failure): Case<AgreementPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAgreementsDefect(value: AgreementPage, failure?: Failure): Case<AgreementPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAgreements. */
+export function listAgreementsRetry(failure: Failure, retryAfterMs = 0): Case<AgreementPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAgreements. */
+export function listAgreementsListedDefault(): Case<AgreementPage> {
+  const value = AgreementPageSchema.parse({"agreements":[{"id":"3AAABLblqZNOTREALAGREEMENTID5_BjiH","name":"Example agreement","status":"SIGNED"}],"nextCursor":""});
+  return branchCase("listed", value);
+}
+/** Default listAgreements scenario. */
+export function listAgreementsDefault(): Case<AgreementPage> { return listAgreementsListedDefault(); }
+
+/** Script the updated branch. */
+export function updateAgreementVisibilityUpdated(value: AgreementVisibility, failure?: Failure): Case<AgreementVisibility> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateAgreementVisibilityNotFound(value: AgreementVisibility, failure?: Failure): Case<AgreementVisibility> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAgreementVisibilityProviderRejected(value: AgreementVisibility, failure?: Failure): Case<AgreementVisibility> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateAgreementVisibilityInvalidResponse(value: AgreementVisibility, failure?: Failure): Case<AgreementVisibility> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateAgreementVisibilityDefect(value: AgreementVisibility, failure?: Failure): Case<AgreementVisibility> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAgreementVisibility. */
+export function updateAgreementVisibilityRetry(failure: Failure, retryAfterMs = 0): Case<AgreementVisibility> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAgreementVisibility. */
+export function updateAgreementVisibilityUpdatedDefault(): Case<AgreementVisibility> {
+  const value = AgreementVisibilitySchema.parse({"agreementId":"3AAABLblqZNOTREALAGREEMENTID5_BjiH","visibility":"SHOW"});
+  return branchCase("updated", value);
+}
+/** Default updateAgreementVisibility scenario. */
+export function updateAgreementVisibilityDefault(): Case<AgreementVisibility> { return updateAgreementVisibilityUpdatedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createAgreementReminder: MockMutation<CreateAgreementReminderInput, CreatedAgreementReminder>;
+  readonly #cancelAgreement: MockMutation<CancelAgreementInput, CancelledAgreement>;
   readonly #getAgreement: MockQuery<GetAgreementInput, AgreementStatus>;
+  readonly #listAgreements: MockQuery<ListAgreementsInput, AgreementPage>;
+  readonly #updateAgreementVisibility: MockMutation<UpdateAgreementVisibilityInput, AgreementVisibility>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createAgreementReminder = newMutation<CreateAgreementReminderInput, CreatedAgreementReminder>(CreateAgreementReminderDefinition).default(createAgreementReminderDefault());
+    this.#cancelAgreement = newMutation<CancelAgreementInput, CancelledAgreement>(CancelAgreementDefinition).default(cancelAgreementDefault());
     this.#getAgreement = newQuery<GetAgreementInput, AgreementStatus>(GetAgreementDefinition).default(getAgreementDefault());
+    this.#listAgreements = newQuery<ListAgreementsInput, AgreementPage>(ListAgreementsDefinition).default(listAgreementsDefault());
+    this.#updateAgreementVisibility = newMutation<UpdateAgreementVisibilityInput, AgreementVisibility>(UpdateAgreementVisibilityDefinition).default(updateAgreementVisibilityDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createAgreementReminder(): MockMutation<CreateAgreementReminderInput, CreatedAgreementReminder> { return this.#createAgreementReminder; }
+  cancelAgreement(): MockMutation<CancelAgreementInput, CancelledAgreement> { return this.#cancelAgreement; }
   getAgreement(): MockQuery<GetAgreementInput, AgreementStatus> { return this.#getAgreement; }
+  listAgreements(): MockQuery<ListAgreementsInput, AgreementPage> { return this.#listAgreements; }
+  updateAgreementVisibility(): MockMutation<UpdateAgreementVisibilityInput, AgreementVisibility> { return this.#updateAgreementVisibility; }
   assertNoFailures(): void {
+    this.#createAgreementReminder.assertNoFailures();
+    this.#cancelAgreement.assertNoFailures();
     this.#getAgreement.assertNoFailures();
+    this.#listAgreements.assertNoFailures();
+    this.#updateAgreementVisibility.assertNoFailures();
   }
 }

@@ -6,19 +6,19 @@ metadata:
   description: Read agreement pages and status, set visibility, cancel active agreements, and create signing reminders through Acrobat Sign REST API v6.
   company: Adobe
   categories: [files-documents]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: adobe-acrobat-sign
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-adobe-acrobat-sign
-      operations: [getAgreement]
+      operations: [cancelAgreement, createAgreementReminder, getAgreement, listAgreements, updateAgreementVisibility]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-adobe-acrobat-sign"
-      operations: [getAgreement]
+      operations: [cancelAgreement, createAgreementReminder, getAgreement, listAgreements, updateAgreementVisibility]
       triggers: []
   codegen:
     go:

@@ -2,15 +2,23 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetAgreementInput, AgreementStatus } from './models.js';
+import type { CreateAgreementReminderInput, CreatedAgreementReminder, CancelAgreementInput, CancelledAgreement, GetAgreementInput, AgreementStatus, ListAgreementsInput, AgreementPage, UpdateAgreementVisibilityInput, AgreementVisibility } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createAgreementReminder through this connection. */
+  createAgreementReminder(): Mutation<CreateAgreementReminderInput, CreatedAgreementReminder>;
+  /** Invoke cancelAgreement through this connection. */
+  cancelAgreement(): Mutation<CancelAgreementInput, CancelledAgreement>;
   /** Invoke getAgreement through this connection. */
   getAgreement(): Query<GetAgreementInput, AgreementStatus>;
+  /** Invoke listAgreements through this connection. */
+  listAgreements(): Query<ListAgreementsInput, AgreementPage>;
+  /** Invoke updateAgreementVisibility through this connection. */
+  updateAgreementVisibility(): Mutation<UpdateAgreementVisibilityInput, AgreementVisibility>;
 }
 
 /** Named connector connection kept outside Flow state. */
