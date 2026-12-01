@@ -8,6 +8,7 @@ import io.superdurable.dexconnectors.sdk.providerhttp.*;
 import io.superdurable.dexconnectors.sdk.textgen.*;
 
 import java.io.IOException;
+import java.time.*;
 import java.util.*;
 
 /** Converts a decoded generateText response into a typed Dex Query branch or retry. */
@@ -104,6 +105,142 @@ public final class GenerationOutcome {
         return result.branch(branch, text, failure);
     }
 
+    /** Dispatch one prepared request, returning its typed outcome or a safe transport retry. */
+    public QueryAttempt<TextGenerationResponse> execute(
+            GenerationExchange exchange,
+            ProviderHttpTransport transport,
+            TextGenerationRequest request,
+            String credential,
+            long maximumBytes,
+            int maximumEventBytes,
+            ResponsesDecoder.DeltaWriter writer) {
+        Result result = new Result(requestedModel, initialReceipt);
+        if (!ProviderHttp.isHeaderSafeCredential(credential))
+            return result.branch(
+                    "defect",
+                    "",
+                    result.failure(
+                            FailureKind.AUTHENTICATION, "connection credentials are invalid"));
+        ProviderHttpResponse response;
+        try {
+            response = exchange.send(transport, credential);
+        } catch (IOException unavailable) {
+            return QueryAttempt.retry(
+                    result.failure(
+                            FailureKind.TRANSPORT,
+                            "provider request failed before a response was received"));
+        }
+        return readResponse(
+                exchange, response, request, credential, maximumBytes, maximumEventBytes, writer);
+    }
+
+    /**
+     * Consume a provider HTTP response, applying its error rules and retry hints before decoding
+     * successes.
+     */
+    public QueryAttempt<TextGenerationResponse> readResponse(
+            GenerationExchange exchange,
+            ProviderHttpResponse response,
+            TextGenerationRequest request,
+            String credential,
+            long maximumBytes,
+            int maximumEventBytes,
+            ResponsesDecoder.DeltaWriter writer) {
+        int status = response.getStatusCode();
+        if (status >= 200 && status < 300)
+            return readSuccess(
+                    exchange,
+                    response,
+                    request,
+                    credential,
+                    maximumBytes,
+                    maximumEventBytes,
+                    writer);
+        String retryAfter = response.getHeaders().first("Retry-After");
+        byte[] body;
+        try {
+            body = response.readPrefix(ProviderHttp.MAX_ERROR_BODY_BYTES);
+        } catch (ProviderTransportException unreadable) {
+            // Status still classifies an unreadable error body.
+            body = new byte[0];
+        }
+        List<String> tokens;
+        Duration delay = Duration.ZERO;
+        switch (exchange.protocol) {
+            case GEMINI:
+                tokens = GeminiGenerateContent.errorTokens(body);
+                delay = GeminiGenerateContent.retryDelay(body);
+                break;
+            case RESPONSES:
+                tokens =
+                        ProviderHttp.readErrorTokens(
+                                body, Arrays.asList("/error/type", "/error/code"));
+                break;
+            case CLAUDE:
+            case MESSAGES_GATEWAY:
+                tokens =
+                        ProviderHttp.readErrorTokens(
+                                body, Arrays.asList("/error/type", "/error/details/error_code"));
+                break;
+            default:
+                tokens =
+                        ProviderHttp.readErrorTokens(
+                                body, Arrays.asList(exchange.protocol.chat.errorPaths()));
+        }
+        if (delay.isZero()) delay = ProviderHttp.parseRetryAfter(retryAfter, Instant.now());
+        return providerError(
+                new Result(requestedModel, initialReceipt),
+                exchange.protocol,
+                status,
+                tokens,
+                credential,
+                delay);
+    }
+
+    private static QueryAttempt<TextGenerationResponse> providerError(
+            Result result,
+            GenerationExchange.Protocol protocol,
+            Integer status,
+            List<String> errorTokens,
+            String credential,
+            Duration delay) {
+        List<String> tokens = new ArrayList<>();
+        for (String token : errorTokens)
+            if (token.matches("[A-Za-z0-9_.:-]{1,64}") && !reveals(token, credential))
+                tokens.add(token);
+        String message =
+                (status == null
+                                ? "provider reported an error inside a 2xx response"
+                                : "provider returned HTTP " + status)
+                        + (tokens.isEmpty() ? "" : " " + String.join(" ", tokens));
+        ErrorOutcome outcome;
+        switch (protocol) {
+            case RESPONSES:
+                outcome = ResponsesDecoder.classifyError(status, tokens);
+                break;
+            case GEMINI:
+                outcome = GeminiGenerateContent.classifyError(status, tokens);
+                break;
+            case CLAUDE:
+            case MESSAGES_GATEWAY:
+                outcome = MessagesDecoder.classifyError(status, tokens);
+                break;
+            default:
+                outcome = protocol.chat.classifyError(status, tokens);
+        }
+        switch (outcome.disposition) {
+            case BLOCKED:
+                result.reason = "contentPolicy";
+                return result.branch("blocked", "", result.failure(outcome.kind, message));
+            case RETRY:
+                return QueryAttempt.retry(result.failure(outcome.kind, message), delay);
+            case PROVIDER_REJECTED:
+                return result.branch("providerRejected", "", result.failure(outcome.kind, message));
+            default:
+                return result.invalid(message);
+        }
+    }
+
     /**
      * Consume a successful HTTP response, forwarding credential-safe text and returning a Dex Query
      * attempt.
@@ -125,40 +262,13 @@ public final class GenerationOutcome {
             safe.finish();
             return complete(exchange.protocol, request, decoded, credential, streamed, writer);
         } catch (ResponsesDecoder.ReportedException reported) {
-            List<String> tokens = new ArrayList<>();
-            for (String token : reported.errorTokens)
-                if (token.matches("[A-Za-z0-9_.:-]{1,64}") && !reveals(token, credential))
-                    tokens.add(token);
-            String message =
-                    "provider reported an error inside a 2xx response"
-                            + (tokens.isEmpty() ? "" : " " + String.join(" ", tokens));
-            ErrorOutcome outcome;
-            switch (exchange.protocol) {
-                case RESPONSES:
-                    outcome = ResponsesDecoder.classifyError(null, tokens);
-                    break;
-                case GEMINI:
-                    outcome = GeminiGenerateContent.classifyError(null, tokens);
-                    break;
-                case CLAUDE:
-                case MESSAGES_GATEWAY:
-                    outcome = MessagesDecoder.classifyError(null, tokens);
-                    break;
-                default:
-                    outcome = exchange.protocol.chat.classifyError(null, tokens);
-            }
-            switch (outcome.disposition) {
-                case BLOCKED:
-                    result.reason = "contentPolicy";
-                    return result.branch("blocked", "", result.failure(outcome.kind, message));
-                case RETRY:
-                    return QueryAttempt.retry(result.failure(outcome.kind, message));
-                case PROVIDER_REJECTED:
-                    return result.branch(
-                            "providerRejected", "", result.failure(outcome.kind, message));
-                default:
-                    return result.invalid(message);
-            }
+            return providerError(
+                    result,
+                    exchange.protocol,
+                    null,
+                    reported.errorTokens,
+                    credential,
+                    Duration.ZERO);
         } catch (BodyTooLargeException | ServerSentEventReader.SizeLimitException oversized) {
             return result.branch(
                     "invalidResponse",

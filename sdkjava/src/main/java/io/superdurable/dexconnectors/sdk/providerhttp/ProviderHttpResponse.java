@@ -92,6 +92,30 @@ public final class ProviderHttpResponse implements Closeable {
     }
 
     /**
+     * Reads the first maximumBytes bytes, discards the remaining body and releases the connection.
+     *
+     * @param maximumBytes maximum bytes to retain; a negative limit reads zero bytes
+     * @return the available prefix of the body
+     * @throws ProviderTransportException if reading fails, with only transport metadata
+     */
+    public byte[] readPrefix(final int maximumBytes) throws ProviderTransportException {
+        final ByteArrayOutputStream contents = new ByteArrayOutputStream();
+        final byte[] buffer = new byte[8192];
+        try {
+            while (contents.size() < maximumBytes) {
+                final int read = body.read(buffer, 0, Math.min(buffer.length, maximumBytes - contents.size()));
+                if (read < 0) break;
+                contents.write(buffer, 0, read);
+            }
+            return contents.toByteArray();
+        } catch (IOException error) {
+            throw new ProviderTransportException(false, statusCode, headers);
+        } finally {
+            close();
+        }
+    }
+
+    /**
      * Reads at most {@code maximumBytes} and closes the response on every path.
      *
      * @param maximumBytes the body limit; a negative value means zero

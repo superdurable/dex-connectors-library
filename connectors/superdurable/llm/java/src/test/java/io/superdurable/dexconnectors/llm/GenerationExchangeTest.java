@@ -226,44 +226,42 @@ class GenerationExchangeTest {
                                 .asText()
                                 .substring("Bearer ".length());
                 count++;
-                if ("before-send".equals(recorded.path("transportFailure").asText())) {
-                    assertTrue(
-                            assertThrows(
-                                            ProviderTransportException.class,
-                                            () -> exchange.send(transport, credential))
-                                    .isProvablyNotSent());
-                    continue;
-                }
-                ProviderHttpResponse response = exchange.send(transport, credential);
-                assertEquals(recorded.required("status").asInt(), response.getStatusCode());
-                if (response.getStatusCode() == 200) {
-                    StringBuilder written = new StringBuilder();
-                    QueryAttempt<TextGenerationResponse> outcome =
-                            new GenerationOutcome(
-                                            recorded.at("/requestBody/model").asText(),
-                                            Receipt.newBuilder().provider("llm").build())
-                                    .readSuccess(
-                                            exchange,
-                                            response,
-                                            input,
-                                            credential,
-                                            65536,
-                                            4096,
-                                            written::append);
-                    assertEquals(scenario.at("/expected/branch").asText(), outcome.getBranch());
-                    assertEquals(
-                            scenario.at("/expected/output"),
-                            JSON.readTree(JSON.writeValueAsBytes(outcome.getValue())));
-                    assertEquals(
-                            outcome.getValue().responseId,
-                            outcome.getReceipt().getProviderObjectId());
-                    assertEquals(outcome.getValue().text, written.toString());
+                StringBuilder written = new StringBuilder();
+                QueryAttempt<TextGenerationResponse> outcome =
+                        new GenerationOutcome(
+                                        recorded.at("/requestBody/model").asText(),
+                                        Receipt.newBuilder().provider("llm").build())
+                                .execute(
+                                        exchange,
+                                        transport,
+                                        input,
+                                        credential,
+                                        65536,
+                                        4096,
+                                        written::append);
+                assertEquals(scenario.at("/expected/retry").asBoolean(), outcome.isRetry());
+                if (outcome.isRetry()) {
                     assertEquals(
                             scenario.at("/expected/failureKind").asText(),
-                            outcome.getFailure() == null
-                                    ? ""
-                                    : JSON.valueToTree(outcome.getFailure().getKind()).asText());
-                } else response.close();
+                            JSON.valueToTree(outcome.getFailure().getKind()).asText());
+                    assertEquals(
+                            scenario.at("/expected/retryAfterMs").asLong(),
+                            outcome.getRetryAfter().toMillis());
+                    assertEquals("", written.toString());
+                    continue;
+                }
+                assertEquals(scenario.at("/expected/branch").asText(), outcome.getBranch());
+                assertEquals(
+                        scenario.at("/expected/output"),
+                        JSON.readTree(JSON.writeValueAsBytes(outcome.getValue())));
+                assertEquals(
+                        outcome.getValue().responseId, outcome.getReceipt().getProviderObjectId());
+                assertEquals(outcome.getValue().text, written.toString());
+                assertEquals(
+                        scenario.at("/expected/failureKind").asText(),
+                        outcome.getFailure() == null
+                                ? ""
+                                : JSON.valueToTree(outcome.getFailure().getKind()).asText());
             }
         }
         assertEquals(20, count);

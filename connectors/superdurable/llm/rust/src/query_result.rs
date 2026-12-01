@@ -133,6 +133,78 @@ impl GenerationOutcome {
         QueryAttempt::branch(branch, self.output, self.receipt, failure)
     }
 
+    /// Dispatch one prepared request and turn its transport, response, or provider failure into a Dex Query attempt.
+    pub fn execute(
+        self,
+        exchange: &crate::exchange::GenerationExchange,
+        client: &dex_connectors_sdk::providerhttp::ProviderHttpClient,
+        request: &TextGenerationRequest,
+        credential: &str,
+        limits: ResponseLimits,
+        writer: impl FnMut(&str) -> Result<(), crate::responses::DecodeError>,
+    ) -> QueryAttempt<TextGenerationResponse> {
+        match exchange.send(client, credential) {
+            Ok(response) => {
+                self.read_response(exchange, response, request, credential, limits, writer)
+            }
+            Err(crate::exchange::ExchangeError::InvalidCredential) => self.reject(
+                "defect",
+                FailureKind::Authentication,
+                "connection credentials are invalid",
+            ),
+            Err(_) => self.retry(
+                FailureKind::Transport,
+                "provider request failed before a response was received",
+            ),
+        }
+    }
+
+    /// Consume an HTTP response, applying provider-specific error rules and retry delays before decoding successes.
+    pub fn read_response(
+        self,
+        exchange: &crate::exchange::GenerationExchange,
+        response: dex_connectors_sdk::providerhttp::ProviderHttpResponse,
+        request: &TextGenerationRequest,
+        credential: &str,
+        limits: ResponseLimits,
+        writer: impl FnMut(&str) -> Result<(), crate::responses::DecodeError>,
+    ) -> QueryAttempt<TextGenerationResponse> {
+        use dex_connectors_sdk::providerhttp::{
+            MAX_ERROR_BODY_BYTES, parse_retry_after, read_error_tokens,
+        };
+        let status = response.status();
+        if (200..300).contains(&status) {
+            return self.read_success(exchange, response, request, credential, limits, writer);
+        }
+        let header_delay = parse_retry_after(
+            response.headers().get("Retry-After").unwrap_or_default(),
+            std::time::SystemTime::now(),
+        );
+        // Status still classifies an unreadable error body.
+        let body = response
+            .read_prefix(MAX_ERROR_BODY_BYTES)
+            .unwrap_or_default();
+        let tokens = match exchange.protocol {
+            Protocol::Gemini => gemini::error_tokens(&body),
+            Protocol::Chat(provider) => read_error_tokens(&body, provider.paths()),
+            Protocol::ChatGateway => read_error_tokens(&body, ChatProvider::Gateway.paths()),
+            Protocol::Responses => read_error_tokens(&body, &["/error/type", "/error/code"]),
+            _ => read_error_tokens(&body, &["/error/type", "/error/details/error_code"]),
+        };
+        let delay = if exchange.protocol == Protocol::Gemini {
+            gemini::retry_delay(&body).as_secs_f64()
+        } else {
+            0.0
+        };
+        self.provider_error(
+            exchange.protocol,
+            Some(status),
+            tokens,
+            credential,
+            if delay > 0.0 { delay } else { header_delay },
+        )
+    }
+
     /// Consume a successful HTTP exchange, delivering credential-safe text and returning its Dex attempt.
     pub fn read_success(
         self,
@@ -144,10 +216,7 @@ impl GenerationOutcome {
         mut writer: impl FnMut(&str) -> Result<(), crate::responses::DecodeError>,
     ) -> QueryAttempt<TextGenerationResponse> {
         use crate::{exchange::ExchangeError, responses::DecodeError};
-        use dex_connectors_sdk::{
-            providerhttp::{EventStreamError, ProviderHttpError},
-            textgen::ErrorOutcome,
-        };
+        use dex_connectors_sdk::providerhttp::{EventStreamError, ProviderHttpError};
         let was_streamed = exchange.is_event_stream(&response);
         let mut pending = String::new();
         let result =
@@ -182,37 +251,7 @@ impl GenerationOutcome {
                 )
             }
             Err(ExchangeError::Decode(DecodeError::Reported(tokens))) => {
-                let safe: Vec<_> = tokens
-                    .into_iter()
-                    .filter(|s| is_provider_token(s) && !reveals(s, credential))
-                    .collect();
-                let outcome = match exchange.protocol {
-                    Protocol::Responses => crate::responses::classify_error(None, &safe),
-                    Protocol::Gemini => crate::gemini::classify_error(None, &safe),
-                    Protocol::Chat(provider) => provider.classify_error(None, &safe),
-                    Protocol::ChatGateway => ErrorOutcome::InvalidResponse,
-                    _ => crate::messages::classify_error(None, &safe),
-                };
-                let message = if safe.is_empty() {
-                    "provider reported an error inside a 2xx response".into()
-                } else {
-                    format!(
-                        "provider reported an error inside a 2xx response {}",
-                        safe.join(" ")
-                    )
-                };
-                match outcome {
-                    ErrorOutcome::InvalidResponse => self.invalid(&message),
-                    ErrorOutcome::Blocked => {
-                        let mut state = self;
-                        state.output.finish_reason = "contentPolicy".into();
-                        state.reject("blocked", FailureKind::ProviderRejection, &message)
-                    }
-                    ErrorOutcome::Retry(kind) => self.retry(kind, &message),
-                    ErrorOutcome::ProviderRejected(kind) => {
-                        self.reject("providerRejected", kind, &message)
-                    }
-                }
+                self.provider_error(exchange.protocol, None, tokens, credential, 0.0)
             }
             Err(ExchangeError::Decode(DecodeError::DeltaWrite)) => self.retry(
                 FailureKind::Availability,
@@ -238,6 +277,47 @@ impl GenerationOutcome {
                 "provider response exceeds the configured size limit",
             ),
             Err(_) => self.invalid("provider response does not match its documented format"),
+        }
+    }
+
+    fn provider_error(
+        self,
+        protocol: Protocol,
+        status: Option<u16>,
+        tokens: Vec<String>,
+        credential: &str,
+        delay: f64,
+    ) -> QueryAttempt<TextGenerationResponse> {
+        use dex_connectors_sdk::textgen::ErrorOutcome;
+        let safe: Vec<_> = tokens
+            .into_iter()
+            .filter(|s| is_provider_token(s) && !reveals(s, credential))
+            .collect();
+        let outcome = match protocol {
+            Protocol::Responses => crate::responses::classify_error(status, &safe),
+            Protocol::Gemini => crate::gemini::classify_error(status, &safe),
+            Protocol::Chat(provider) => provider.classify_error(status, &safe),
+            Protocol::ChatGateway => ChatProvider::Gateway.classify_error(status, &safe),
+            _ => crate::messages::classify_error(status, &safe),
+        };
+        let prefix = status.map_or_else(
+            || "provider reported an error inside a 2xx response".to_owned(),
+            |code| format!("provider returned HTTP {code}"),
+        );
+        let message = if safe.is_empty() {
+            prefix
+        } else {
+            format!("{prefix} {}", safe.join(" "))
+        };
+        match outcome {
+            ErrorOutcome::InvalidResponse => self.invalid(&message),
+            ErrorOutcome::Blocked => {
+                let mut state = self;
+                state.output.finish_reason = "contentPolicy".into();
+                state.reject("blocked", FailureKind::ProviderRejection, &message)
+            }
+            ErrorOutcome::Retry(kind) => QueryAttempt::retry(self.failure(kind, &message), delay),
+            ErrorOutcome::ProviderRejected(kind) => self.reject("providerRejected", kind, &message),
         }
     }
 

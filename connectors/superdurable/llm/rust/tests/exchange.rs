@@ -209,60 +209,66 @@ fn sends_recorded_responses_and_messages_exchanges() {
                 .strip_prefix("Bearer ")
                 .unwrap();
             count += 1;
-            let response = exchange.send(&client, credential);
-            if recorded["transportFailure"] == "before-send" {
-                assert!(
-                    matches!(response,Err(ExchangeError::Http(error)) if error.is_provably_not_sent())
+            use dex_connector_superdurable_llm::query_result::{GenerationOutcome, ResponseLimits};
+            use dex_connectors_sdk::{QueryAttempt, Receipt};
+            let mut written = String::new();
+            let model = recorded["requestBody"]["model"].as_str().unwrap();
+            let outcome = GenerationOutcome::new(
+                model,
+                Receipt {
+                    provider: "llm".into(),
+                    ..Default::default()
+                },
+            )
+            .execute(
+                &exchange,
+                &client,
+                &input,
+                credential,
+                ResponseLimits {
+                    body_bytes: 65536,
+                    event_bytes: 4096,
+                },
+                |text| {
+                    written.push_str(text);
+                    Ok(())
+                },
+            );
+            if let QueryAttempt::Retry {
+                failure,
+                retry_after_seconds,
+            } = outcome
+            {
+                assert_eq!(case["expected"]["retry"], true);
+                assert_eq!(json!(failure.kind), case["expected"]["failureKind"]);
+                assert_eq!(
+                    (retry_after_seconds * 1000.0) as u64,
+                    case["expected"]["retryAfterMs"].as_u64().unwrap()
                 );
+                assert!(written.is_empty());
                 continue;
             }
-            let response = response.unwrap();
+            assert_eq!(case["expected"]["retry"], false);
+            let QueryAttempt::Branch {
+                branch,
+                value,
+                receipt,
+                failure,
+            } = outcome
+            else {
+                panic!("unexpected retry for {}", case["name"])
+            };
+            assert_eq!(branch, case["expected"]["branch"]);
+            assert_eq!(receipt.provider_object_id, value.response_id);
+            assert_eq!(written, value.text);
             assert_eq!(
-                response.status() as u64,
-                recorded["status"].as_u64().unwrap()
+                serde_json::to_value(value).unwrap(),
+                case["expected"]["output"]
             );
-            if response.status() == 200 {
-                use dex_connector_superdurable_llm::query_result::{
-                    GenerationOutcome, ResponseLimits,
-                };
-                use dex_connectors_sdk::{QueryAttempt, Receipt};
-                let mut written = String::new();
-                let model = recorded["requestBody"]["model"].as_str().unwrap();
-                let outcome = GenerationOutcome::new(model, Receipt::default()).read_success(
-                    &exchange,
-                    response,
-                    &input,
-                    credential,
-                    ResponseLimits {
-                        body_bytes: 65536,
-                        event_bytes: 4096,
-                    },
-                    |text| {
-                        written.push_str(text);
-                        Ok(())
-                    },
-                );
-                let QueryAttempt::Branch {
-                    branch,
-                    value,
-                    receipt,
-                    failure,
-                } = outcome
-                else {
-                    panic!("unexpected retry for {}", case["name"])
-                };
-                assert_eq!(branch, case["expected"]["branch"]);
-                assert_eq!(receipt.provider_object_id, value.response_id);
-                assert_eq!(written, value.text);
-                assert_eq!(
-                    serde_json::to_value(value).unwrap(),
-                    case["expected"]["output"]
-                );
-                assert_eq!(
-                    failure.map(|f| json!(f.kind)).unwrap_or(json!("")),
-                    case["expected"]["failureKind"]
-                );
-            }
+            assert_eq!(
+                failure.map(|f| json!(f.kind)).unwrap_or(json!("")),
+                case["expected"]["failureKind"]
+            );
         }
     }
     assert_eq!(count, 20);
