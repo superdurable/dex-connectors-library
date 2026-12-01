@@ -12,6 +12,13 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.pandadoc import new_project_connection
 
+from .documents import (
+    CreateDocumentFlow,
+    DeleteDocumentFlow,
+    ListDocumentsFlow,
+    SendDocumentFlow,
+    UpdateDocumentFlow,
+)
 from .flow import CONNECTION_NAME, DocumentInspectionFlow
 
 
@@ -22,7 +29,17 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([DocumentInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                DocumentInspectionFlow(connection),
+                ListDocumentsFlow(connection),
+                CreateDocumentFlow(connection),
+                UpdateDocumentFlow(connection),
+                SendDocumentFlow(connection),
+                DeleteDocumentFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-pandadoc-document-inspection-blobs"),

@@ -7,3 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { PandaDocClient, GetDocumentOperation, type PandaDocClientOptions } from './client.js';
+export { CreateDocumentOperation, DeleteDocumentOperation, ListDocumentsOperation, SendDocumentOperation, UpdateDocumentOperation } from './documents.js';

@@ -11,14 +11,14 @@ spec:
   provider: pandadoc
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-pandadoc
-      operations: [getDocument]
+      operations: [getDocument, listDocuments, updateDocument, deleteDocument, createDocument, sendDocument]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-pandadoc"
-      operations: [getDocument]
+      operations: [getDocument, listDocuments, updateDocument, deleteDocument, createDocument, sendDocument]
       triggers: []
   codegen:
     go:

@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-pandadoc",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -52,6 +52,310 @@
         "properties": {
           "documentId": {
             "description": "DocumentID is the ID returned by PandaDoc when a document is created.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListDocumentsStep",
+      "kind": "query",
+      "operationId": "listDocuments",
+      "inputType": "ListDocumentsInput",
+      "description": "Search one page of documents by name or reference number.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDocumentsInput selects a page and optional name search.",
+        "properties": {
+          "count": {
+            "description": "Count is the number of documents from 1 to 100; zero selects 50.",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Page starts at 1; zero selects the first page.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query matches a document name or reference number; blank lists all.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateDocumentStep",
+      "kind": "mutation",
+      "operationId": "updateDocument",
+      "inputType": "UpdateDocumentInput",
+      "description": "Replace a draft document's name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateDocumentInput renames one draft document.",
+        "properties": {
+          "documentId": {
+            "description": "DocumentID identifies the draft document.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is its replacement name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteDocumentStep",
+      "kind": "mutation",
+      "operationId": "deleteDocument",
+      "inputType": "DeleteDocumentInput",
+      "description": "Delete a document by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteDocumentInput identifies one document to remove.",
+        "properties": {
+          "documentId": {
+            "description": "DocumentID is the provider document ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateDocumentStep",
+      "kind": "mutation",
+      "operationId": "createDocument",
+      "inputType": "CreateDocumentInput",
+      "description": "Create a document from a template and recipient list.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "DocumentRecipient": {
+            "additionalProperties": false,
+            "description": "DocumentRecipient assigns a recipient to a template role.",
+            "properties": {
+              "email": {
+                "description": "Email is the recipient's address.",
+                "type": "string"
+              },
+              "role": {
+                "description": "Role matches a role in the selected template.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "email",
+              "role"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateDocumentInput creates a document from a workspace template.",
+        "properties": {
+          "name": {
+            "description": "Name is the new document name.",
+            "type": "string"
+          },
+          "recipients": {
+            "description": "Recipients assigns at least one email to the template's roles.",
+            "items": {
+              "$ref": "#/$defs/DocumentRecipient"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "templateId": {
+            "description": "TemplateID is the ID in a PandaDoc template URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "recipients",
+          "templateId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendDocumentStep",
+      "kind": "mutation",
+      "operationId": "sendDocument",
+      "inputType": "SendDocumentInput",
+      "description": "Send a draft document to its recipients.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendDocumentInput sends one draft to its assigned recipients.",
+        "properties": {
+          "documentId": {
+            "description": "DocumentID identifies a draft document.",
+            "type": "string"
+          },
+          "message": {
+            "description": "Message is the optional recipient email message; blank uses PandaDoc's default.",
+            "type": "string"
+          },
+          "silent": {
+            "description": "Silent disables recipient notifications when true.",
+            "type": "boolean"
+          },
+          "subject": {
+            "description": "Subject is the optional recipient email subject; blank uses PandaDoc's default.",
             "type": "string"
           }
         },

@@ -1040,7 +1040,7 @@
       "input": {
         "documentId": "fANp5wW5EwY7AkiTkTGekZ"
       },
-      "name": "deleteDocument-rejected",
+      "name": "deleteDocument-unknown-423",
       "operation": "deleteDocument"
     },
     {
@@ -2026,7 +2026,7 @@
         "silent": true,
         "subject": "Please sign"
       },
-      "name": "sendDocument-success",
+      "name": "sendDocument-unexpected-http-200",
       "operation": "sendDocument"
     },
     {
@@ -2739,7 +2739,7 @@
           "retryAfterMs": 0
         }
       ],
-      "name": "sendDocument-read-back",
+      "name": "sendDocument-bounded-resend",
       "operation": "sendDocument"
     },
     {
@@ -3897,6 +3897,206 @@
       },
       "name": "sendDocument-contradictory-success-retry",
       "operation": "sendDocument"
+    },
+    {
+      "callId": "4010f49c-bcf8-57ca-bc3d-0ee5c1ba899e",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Permission denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/documents/fANp5wW5EwY7AkiTkTGekZ",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "API-Key sample-pandadoc-api-key"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "documentId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4010f49c-bcf8-57ca-bc3d-0ee5c1ba899e",
+      "input": {
+        "documentId": "fANp5wW5EwY7AkiTkTGekZ"
+      },
+      "name": "deleteDocument-definite-refusal",
+      "operation": "deleteDocument"
+    },
+    {
+      "callId": "e66a3c22-5813-52cb-9a7a-4e9bbfb575b3",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/fANp5wW5EwY7AkiTkTGekZ/send",
+          "requestBody": {
+            "message": "Review the agreement.",
+            "silent": true,
+            "subject": "Please sign"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "API-Key sample-pandadoc-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "singleDispatchMarkers": {
+            "e66a3c22-5813-52cb-9a7a-4e9bbfb575b3": {
+              "attempt": 1,
+              "callId": "e66a3c22-5813-52cb-9a7a-4e9bbfb575b3",
+              "sendCount": 1,
+              "state": "claimed"
+            }
+          }
+        },
+        "output": {
+          "documentId": "fANp5wW5EwY7AkiTkTGekZ"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e66a3c22-5813-52cb-9a7a-4e9bbfb575b3",
+      "input": {
+        "documentId": "fANp5wW5EwY7AkiTkTGekZ",
+        "message": "Review the agreement.",
+        "silent": true,
+        "subject": "Please sign"
+      },
+      "name": "sendDocument-sent",
+      "operation": "sendDocument"
+    },
+    {
+      "callId": "c1e4cf0d-96f7-55ce-9f88-dab94a0e5944",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"fANp5wW5EwY7AkiTkTGekZ\",\"name\":\"Example agreement\",\"status\":\"document.uploaded\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents",
+          "requestBody": {
+            "metadata": {
+              "dex_call_id": "c1e4cf0d-96f7-55ce-9f88-dab94a0e5944"
+            },
+            "name": "Example agreement",
+            "recipients": [
+              {
+                "email": "jöhn@example.com",
+                "role": "Signer"
+              }
+            ],
+            "template_uuid": "hryJY9mqYZHjQCYQuSjRQg"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "API-Key sample-pandadoc-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "singleDispatchMarkers": {
+            "c1e4cf0d-96f7-55ce-9f88-dab94a0e5944": {
+              "attempt": 1,
+              "callId": "c1e4cf0d-96f7-55ce-9f88-dab94a0e5944",
+              "sendCount": 1,
+              "state": "claimed"
+            }
+          }
+        },
+        "output": {
+          "id": "fANp5wW5EwY7AkiTkTGekZ",
+          "name": "Example agreement",
+          "status": "document.uploaded"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c1e4cf0d-96f7-55ce-9f88-dab94a0e5944",
+      "input": {
+        "name": "Example agreement",
+        "recipients": [
+          {
+            "email": "jöhn@example.com",
+            "role": "Signer"
+          }
+        ],
+        "templateId": "hryJY9mqYZHjQCYQuSjRQg"
+      },
+      "name": "createDocument-international-recipient",
+      "operation": "createDocument"
+    },
+    {
+      "callId": "c1e4cf0d-96f7-55ce-9f88-dab94a0e5944",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c1e4cf0d-96f7-55ce-9f88-dab94a0e5944",
+      "input": {
+        "name": "Example agreement",
+        "recipients": [
+          {
+            "email": "a@",
+            "role": "Signer"
+          }
+        ],
+        "templateId": "hryJY9mqYZHjQCYQuSjRQg"
+      },
+      "name": "createDocument-bad-recipient",
+      "operation": "createDocument"
     }
   ],
   "schemaVersion": 1
