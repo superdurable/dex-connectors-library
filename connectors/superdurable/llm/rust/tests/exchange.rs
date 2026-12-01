@@ -505,3 +505,74 @@ fn named_connections_prepare_requests_and_honor_regional_limits() {
     assert!(NamedProvider::resolve("openai", "", "", -1).is_err());
     assert!(NamedProvider::resolve("openai-compatible", "", "", 0).is_err());
 }
+
+#[test]
+fn connection_model_picker_checks_canonical_ids_and_context_windows() {
+    use dex_connector_superdurable_llm::named_provider::NamedProvider;
+    let resolve = |provider, model, models: &[&str], windows: &[&str]| {
+        let owned = |items: &[&str]| {
+            items
+                .iter()
+                .map(|item| item.to_string())
+                .collect::<Vec<_>>()
+        };
+        NamedProvider::resolve_with_model_list(
+            provider,
+            "",
+            model,
+            0,
+            &owned(models),
+            &owned(windows),
+        )
+    };
+    resolve(
+        "openai",
+        "",
+        &["gpt-6-sol", "gateway=model"],
+        &["gateway=model= 100000000 "],
+    )
+    .unwrap();
+    let connection = resolve(
+        "gemini",
+        "",
+        &["models/gemini-3.5-flash-lite"],
+        &["gemini-3.5-flash-lite=1"],
+    )
+    .unwrap();
+    let mut override_model = request();
+    override_model.model = "unlisted-model".into();
+    connection.prepare("", &override_model).unwrap();
+    for (models, windows, message) in [
+        (
+            vec!["gpt-6-sol", "sensitive model"],
+            vec![],
+            "models entry 2",
+        ),
+        (vec!["gpt-6-sol", " gpt-6-sol "], vec![], "entry 2 repeats"),
+        (vec!["other"], vec![], "must be one"),
+        (vec![], vec!["other=1"], "entry 1 names"),
+        (vec!["gpt-6-sol"], vec!["gpt-6-sol"], "<model ID>=<tokens>"),
+        (
+            vec!["gpt-6-sol"],
+            vec!["gpt-6-sol=1", "gpt-6-sol=2"],
+            "entry 2 repeats",
+        ),
+        (vec!["model"; 101], vec![], "more than 100"),
+    ] {
+        let error = resolve("openai", "", &models, &windows).err().unwrap();
+        assert!(error.message().contains(message));
+        assert!(!error.message().contains("sensitive model"));
+    }
+    for tokens in ["0", "-1", "1.5", "100000001", "0000000001", "+1", "１"] {
+        assert!(
+            resolve(
+                "openai",
+                "",
+                &["gpt-6-sol"],
+                &[&format!("gpt-6-sol={tokens}")]
+            )
+            .is_err()
+        );
+    }
+    assert!(resolve("gemini", "x", &["models/x", "x"], &[]).is_err());
+}

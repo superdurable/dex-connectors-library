@@ -35,6 +35,19 @@ impl NamedProvider {
         model: &str,
         max_response_bytes: i64,
     ) -> Result<Self, ValidationError> {
+        Self::resolve_with_model_list(provider, region, model, max_response_bytes, &[], &[])
+    }
+
+    /// Resolve a named provider and validate the optional picker entries and their context-window sizes.
+    /// Request-level model overrides remain independent of the picker.
+    pub fn resolve_with_model_list(
+        provider: &str,
+        region: &str,
+        model: &str,
+        max_response_bytes: i64,
+        models: &[String],
+        model_context_window_tokens: &[String],
+    ) -> Result<Self, ValidationError> {
         let (protocol, default_model) = match provider {
             "openai" => (Protocol::Responses, "gpt-6-sol"),
             "anthropic" => (Protocol::Claude, "claude-sonnet-5"),
@@ -77,6 +90,7 @@ impl NamedProvider {
             ModelIdRule::Body
         };
         let model = model_rule.resolve(model, default_model)?;
+        validate_model_list(model_rule, &model, models, model_context_window_tokens)?;
         let (seconds, default_bytes) = if provider == "deepseek" {
             (1170, 64 << 20)
         } else {
@@ -111,4 +125,70 @@ impl NamedProvider {
             input,
         )
     }
+}
+
+pub(crate) fn validate_model_list(
+    rule: ModelIdRule,
+    connection_model: &str,
+    models: &[String],
+    windows: &[String],
+) -> Result<(), ValidationError> {
+    use std::collections::HashSet;
+    if models.len() > 100 {
+        return Err(ValidationError::new(
+            "configuration models holds more than 100 entries",
+        ));
+    }
+    let mut listed = HashSet::new();
+    for (index, entry) in models.iter().enumerate() {
+        let model = rule.resolve(entry, "").map_err(|error| {
+            ValidationError::new(format!(
+                "configuration models entry {}: {}",
+                index + 1,
+                error.message()
+            ))
+        })?;
+        if !listed.insert(model) {
+            return Err(ValidationError::new(format!(
+                "configuration models entry {} repeats an earlier entry",
+                index + 1
+            )));
+        }
+    }
+    if !listed.is_empty() && !listed.contains(connection_model) {
+        return Err(ValidationError::new(
+            "configuration model must be one of the models entries",
+        ));
+    }
+    let mut configured = HashSet::new();
+    for (index, entry) in windows.iter().enumerate() {
+        let invalid = |message: &str| {
+            ValidationError::new(format!(
+                "configuration modelContextWindowTokens entry {} {message}",
+                index + 1
+            ))
+        };
+        let (model, tokens) = entry
+            .rsplit_once('=')
+            .ok_or_else(|| invalid("entry must be written as <model ID>=<tokens>"))?;
+        let model = rule
+            .resolve(model, "")
+            .map_err(|error| invalid(error.message()))?;
+        let tokens = tokens.trim();
+        if tokens.len() > 9
+            || !tokens.bytes().all(|b| b.is_ascii_digit())
+            || !tokens
+                .parse::<u32>()
+                .is_ok_and(|count| (1..=100_000_000).contains(&count))
+        {
+            return Err(invalid("tokens must be a whole number from 1 to 100000000"));
+        }
+        if !listed.contains(&model) {
+            return Err(invalid("names a model that models does not list"));
+        }
+        if !configured.insert(model) {
+            return Err(invalid("repeats an earlier model"));
+        }
+    }
+    Ok(())
 }

@@ -434,4 +434,84 @@ class GenerationExchangeTest {
                 IllegalArgumentException.class,
                 () -> NamedProvider.resolve("openai-compatible", "", "", 0));
     }
+
+    @Test
+    void connectionModelPickerChecksCanonicalIdsAndContextWindows() throws Exception {
+        assertEquals("gpt-6-sol", NamedProvider.resolve("openai", "", "", 0, null, null).model);
+        NamedProvider.resolve(
+                "openai",
+                "",
+                "",
+                0,
+                Arrays.asList("gpt-6-sol", "gateway=model"),
+                Collections.singletonList("gateway=model= 100000000 "));
+        NamedProvider gemini =
+                NamedProvider.resolve(
+                        "gemini",
+                        "",
+                        "",
+                        0,
+                        Collections.singletonList("models/gemini-3.5-flash-lite"),
+                        Collections.singletonList("gemini-3.5-flash-lite=1"));
+        TextGenerationRequest override =
+                JSON.readValue(
+                        "{\"model\":\"unlisted-model\",\"messages\":[{\"role\":\"user\",\"text\":\"hi\"}]}",
+                        TextGenerationRequest.class);
+        gemini.prepare("", override);
+        for (String[][] invalid :
+                new String[][][] {
+                    {{"gpt-6-sol", "sensitive model"}, {}, {"models entry 2"}},
+                    {{"gpt-6-sol", " gpt-6-sol "}, {}, {"entry 2 repeats"}},
+                    {{"other"}, {}, {"must be one"}},
+                    {{}, {"other=1"}, {"entry 1 names"}},
+                    {{"gpt-6-sol"}, {"gpt-6-sol"}, {"<model ID>=<tokens>"}},
+                    {{"gpt-6-sol"}, {"gpt-6-sol=1", "gpt-6-sol=2"}, {"entry 2 repeats"}}
+                }) {
+            String message =
+                    assertThrows(
+                                    IllegalArgumentException.class,
+                                    () ->
+                                            NamedProvider.resolve(
+                                                    "openai",
+                                                    "",
+                                                    "",
+                                                    0,
+                                                    Arrays.asList(invalid[0]),
+                                                    Arrays.asList(invalid[1])))
+                            .getMessage();
+            assertTrue(message.contains(invalid[2][0]));
+            assertFalse(message.contains("sensitive model"));
+        }
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        NamedProvider.resolve(
+                                "openai",
+                                "",
+                                "",
+                                0,
+                                Collections.nCopies(101, "model"),
+                                Collections.emptyList()));
+        for (String tokens : Arrays.asList("0", "-1", "1.5", "100000001", "0000000001", "+1", "１"))
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () ->
+                            NamedProvider.resolve(
+                                    "openai",
+                                    "",
+                                    "",
+                                    0,
+                                    Collections.singletonList("gpt-6-sol"),
+                                    Collections.singletonList("gpt-6-sol=" + tokens)));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        NamedProvider.resolve(
+                                "gemini",
+                                "",
+                                "x",
+                                0,
+                                Arrays.asList("models/x", "x"),
+                                Collections.emptyList()));
+    }
 }

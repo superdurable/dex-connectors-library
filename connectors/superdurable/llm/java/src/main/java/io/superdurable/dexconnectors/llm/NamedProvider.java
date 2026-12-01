@@ -7,6 +7,7 @@ import io.superdurable.dexconnectors.sdk.textgen.ModelIdRule;
 import io.superdurable.dexconnectors.sdk.textgen.TextGenerationRequest;
 
 import java.time.Duration;
+import java.util.*;
 
 /** Regional endpoints and generation defaults for named providers. Holds no credentials. */
 public final class NamedProvider {
@@ -45,6 +46,26 @@ public final class NamedProvider {
      */
     public static NamedProvider resolve(
             String provider, String region, String model, long maxResponseBytes) {
+        return resolve(
+                provider,
+                region,
+                model,
+                maxResponseBytes,
+                Collections.emptyList(),
+                Collections.emptyList());
+    }
+
+    /**
+     * Resolve a named provider and validate optional picker model IDs and token windows. A Step may
+     * still override the model.
+     */
+    public static NamedProvider resolve(
+            String provider,
+            String region,
+            String model,
+            long maxResponseBytes,
+            List<String> models,
+            List<String> modelContextWindowTokens) {
         if (maxResponseBytes < 0)
             throw new IllegalArgumentException("invalid maximum response size");
         GenerationExchange.Protocol protocol;
@@ -93,11 +114,61 @@ public final class NamedProvider {
                 protocol == GenerationExchange.Protocol.GEMINI
                         ? ModelIdRule.PATH_SEGMENT
                         : ModelIdRule.BODY;
+        String connectionModel = modelRule.resolve(model, defaultModel);
+        validateModelList(
+                modelRule,
+                connectionModel,
+                models == null ? Collections.emptyList() : models,
+                modelContextWindowTokens == null
+                        ? Collections.emptyList()
+                        : modelContextWindowTokens);
         return new NamedProvider(
-                protocol,
-                endpoint(provider, region),
-                modelRule.resolve(model, defaultModel),
-                maxResponseBytes);
+                protocol, endpoint(provider, region), connectionModel, maxResponseBytes);
+    }
+
+    static void validateModelList(
+            ModelIdRule rule, String connectionModel, List<String> models, List<String> windows) {
+        if (models.size() > 100)
+            throw new IllegalArgumentException("configuration models holds more than 100 entries");
+        Set<String> listed = new HashSet<>();
+        for (int i = 0; i < models.size(); i++) {
+            String field = "configuration models entry " + (i + 1);
+            String model = listedModel(rule, models.get(i), field);
+            if (!listed.add(model))
+                throw new IllegalArgumentException(field + " repeats an earlier entry");
+        }
+        if (!listed.isEmpty() && !listed.contains(connectionModel))
+            throw new IllegalArgumentException(
+                    "configuration model must be one of the models entries");
+        Set<String> configured = new HashSet<>();
+        for (int i = 0; i < windows.size(); i++) {
+            String field = "configuration modelContextWindowTokens entry " + (i + 1);
+            String entry = windows.get(i);
+            int separator = entry == null ? -1 : entry.lastIndexOf('=');
+            if (separator < 0)
+                throw new IllegalArgumentException(
+                        field + " must be written as <model ID>=<tokens>");
+            String model = listedModel(rule, entry.substring(0, separator), field);
+            String tokens = entry.substring(separator + 1).replaceAll("(?U)^\\s+|\\s+$", "");
+            if (!tokens.matches("[0-9]{1,9}")
+                    || Integer.parseInt(tokens) < 1
+                    || Integer.parseInt(tokens) > 100000000)
+                throw new IllegalArgumentException(
+                        field + " tokens must be a whole number from 1 to 100000000");
+            if (!listed.contains(model))
+                throw new IllegalArgumentException(
+                        field + " names a model that models does not list");
+            if (!configured.add(model))
+                throw new IllegalArgumentException(field + " repeats an earlier model");
+        }
+    }
+
+    private static String listedModel(ModelIdRule rule, String model, String field) {
+        try {
+            return rule.resolve(model, "");
+        } catch (IllegalArgumentException invalid) {
+            throw new IllegalArgumentException(field + ": " + invalid.getMessage());
+        }
     }
 
     private static String endpoint(String provider, String region) {
