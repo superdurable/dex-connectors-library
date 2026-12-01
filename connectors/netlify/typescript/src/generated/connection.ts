@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListSitesInput, SitesPage, ListDeploysInput, DeploysPage } from './models.js';
+import type { ListSitesInput, SitesPage, ListDeploysInput, DeploysPage, GetSiteInput, Site, GetDeployInput, Deploy, DeleteSiteInput, DeletedSite, CancelDeployInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,14 @@ export interface Operations {
   listSites(): Query<ListSitesInput, SitesPage>;
   /** Invoke listDeploys through this connection. */
   listDeploys(): Query<ListDeploysInput, DeploysPage>;
+  /** Invoke getSite through this connection. */
+  getSite(): Query<GetSiteInput, Site>;
+  /** Invoke getDeploy through this connection. */
+  getDeploy(): Query<GetDeployInput, Deploy>;
+  /** Invoke deleteSite through this connection. */
+  deleteSite(): Mutation<DeleteSiteInput, DeletedSite>;
+  /** Invoke cancelDeploy through this connection. */
+  cancelDeploy(): Mutation<CancelDeployInput, Deploy>;
 }
 
 /** Named connector connection kept outside Flow state. */

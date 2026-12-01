@@ -15,9 +15,9 @@ spec:
       operations: [listSites, listDeploys, getSite, getDeploy, deleteSite, cancelDeploy]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-netlify'
-      operations: [listSites, listDeploys]
+      operations: [listSites, listDeploys, getSite, getDeploy, deleteSite, cancelDeploy]
       triggers: []
   codegen:
     go:

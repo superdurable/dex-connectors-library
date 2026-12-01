@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListSitesInput, SitesPage, ListDeploysInput, DeploysPage } from './models.js';
+import type { ListSitesInput, SitesPage, ListDeploysInput, DeploysPage, GetSiteInput, Site, GetDeployInput, Deploy, DeleteSiteInput, DeletedSite, CancelDeployInput } from './models.js';
 
 /** Configuration for the listSites connector Step. */
 export interface ListSitesStepConfig<StepInput, OperationInput = ListSitesInput, OperationOutput = SitesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -59,6 +59,127 @@ export function newListDeploysStep<StepInput, OperationInput = ListDeploysInput,
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listDeploys(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSite connector Step. */
+export interface GetSiteStepConfig<StepInput, OperationInput = GetSiteInput, OperationOutput = Site> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSite(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The site was found. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The site was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSite Step from a named connection. */
+export function newGetSiteStep<StepInput, OperationInput = GetSiteInput, OperationOutput = Site>(configuration: GetSiteStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSite(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getDeploy connector Step. */
+export interface GetDeployStepConfig<StepInput, OperationInput = GetDeployInput, OperationOutput = Deploy> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDeploy(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The deploy was found. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The deploy was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDeploy Step from a named connection. */
+export function newGetDeployStep<StepInput, OperationInput = GetDeployInput, OperationOutput = Deploy>(configuration: GetDeployStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDeploy(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteSite connector Step. */
+export interface DeleteSiteStepConfig<StepInput, OperationInput = DeleteSiteInput, OperationOutput = DeletedSite> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteSite(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The site was deleted. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The site was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** The provider rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteSite Step from a named connection. */
+export function newDeleteSiteStep<StepInput, OperationInput = DeleteSiteInput, OperationOutput = DeletedSite>(configuration: DeleteSiteStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteSite(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelDeploy connector Step. */
+export interface CancelDeployStepConfig<StepInput, OperationInput = CancelDeployInput, OperationOutput = Deploy> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelDeploy(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The deploy was cancelled. */
+  cancelled: StepTarget<MutationResult<OperationOutput>>;
+  /** The deploy was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** The provider rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The provider returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the cancelDeploy Step from a named connection. */
+export function newCancelDeployStep<StepInput, OperationInput = CancelDeployInput, OperationOutput = Deploy>(configuration: CancelDeployStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, cancelled, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelDeploy(), connection: connection.reference, branches: [
+    goToBranch("cancelled", cancelled),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

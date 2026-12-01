@@ -5,3 +5,12 @@ This Flow lists the first page of Netlify sites with the static Dex Web connecti
 Start a Dex stack, set `DEX_FLOW_SERVICE_ADDRESS`, and run `npm run example:lookup` from the TypeScript package. In another terminal, run `npm run example:lookup:start -- examples/netlify-lookup/input.example.json`. The input is an empty JSON object because `listSites` takes no fields.
 
 The integration test runs this same Flow against a real `dexcli dev` service with a local provider stand-in. Live Netlify authorization and provider behavior remain unverified.
+
+The same Worker registers four additional Flows. Start the desired Flow in Dex Web using the static connection named `netlify`.
+
+| Flow type | Input | Result |
+| --- | --- | --- |
+| `NetlifyGetSiteTypeScript` | `siteId` | Site details |
+| `NetlifyGetDeployTypeScript` | `siteId`, `deployId` | Deploy details |
+| `NetlifyDeleteSiteTypeScript` | `siteId` | Deletes that site and returns its ID |
+| `NetlifyCancelDeployTypeScript` | `deployId` | Cancels that deploy and returns the deploy details |
