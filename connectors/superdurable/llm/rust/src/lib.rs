@@ -16,3 +16,6 @@ pub mod messages_request;
 pub mod named_provider;
 pub mod query_result;
 mod schema_constraints;
+mod generated_definitions;
+mod operation;
+pub use operation::{GenerateTextQuery,new_generate_text_step};

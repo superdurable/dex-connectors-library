@@ -96,6 +96,23 @@ public final class GenerationConnection {
             String credential,
             Receipt receipt,
             ResponsesDecoder.DeltaWriter writer) {
+        return invokeWithCredential(request, () -> credential, receipt, writer);
+    }
+
+    interface CurrentCredential<E extends Exception> {
+        String resolve() throws E;
+    }
+
+    String provider() {
+        return provider;
+    }
+
+    <E extends Exception> QueryAttempt<TextGenerationResponse> invokeWithCredential(
+            TextGenerationRequest request,
+            CurrentCredential<E> credentials,
+            Receipt receipt,
+            ResponsesDecoder.DeltaWriter writer)
+            throws E {
         Receipt attemptReceipt = receipt.toBuilder().provider(provider).build();
         String selected;
         try {
@@ -115,6 +132,10 @@ public final class GenerationConnection {
         } catch (IllegalArgumentException invalid) {
             return outcome.defect(FailureKind.VALIDATION, invalid.getMessage());
         }
+        String credential = credentials.resolve();
+        if (credential == null)
+            return outcome.defect(
+                    FailureKind.AUTHENTICATION, "connection credentials are unavailable");
         return outcome.execute(exchange, http, request, credential, maximumBytes, 1 << 20, writer);
     }
 

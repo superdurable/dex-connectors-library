@@ -121,7 +121,29 @@ impl GenerationConnection {
         &self,
         request: &TextGenerationRequest,
         credential: &str,
+        receipt: Receipt,
+        writer: impl FnMut(&str) -> Result<(), DecodeError>,
+    ) -> QueryAttempt<TextGenerationResponse> {
+        self.invoke_with_credential(
+            request,
+            receipt,
+            || Ok(dex_connectors_sdk::SecretString::new(credential)),
+            writer,
+        )
+    }
+
+    pub(crate) fn provider(&self) -> &str {
+        &self.provider
+    }
+
+    pub(crate) fn invoke_with_credential(
+        &self,
+        request: &TextGenerationRequest,
         mut receipt: Receipt,
+        resolve: impl FnOnce() -> Result<
+            dex_connectors_sdk::SecretString,
+            dex_connectors_sdk::CredentialError,
+        >,
         writer: impl FnMut(&str) -> Result<(), DecodeError>,
     ) -> QueryAttempt<TextGenerationResponse> {
         receipt.provider = self.provider.clone();
@@ -153,11 +175,21 @@ impl GenerationConnection {
                 return outcome.reject("defect", FailureKind::Validation, error.message());
             }
         };
+        let credential = match resolve() {
+            Ok(key) => key,
+            Err(_) => {
+                return outcome.reject(
+                    "defect",
+                    FailureKind::Authentication,
+                    "connection credentials are unavailable",
+                );
+            }
+        };
         outcome.execute(
             &exchange,
             &self.http,
             request,
-            credential,
+            credential.reveal(),
             ResponseLimits {
                 body_bytes: self.max_bytes,
                 event_bytes: 1 << 20,

@@ -56,6 +56,22 @@ opens the static `llm` connection, runs a real Dex Worker, and persists text
 deltas. [TypeScript package documentation](typescript/README.md) covers local
 commands and verification.
 
+Java and Rust expose the same `generateText` Query through
+`LlmSteps.newGenerateTextStep` and `new_generate_text_step`. Both
+examples open the project connection named `llm` and return the generated
+text and usage. With the hosted project storage environment configured, launch the
+[Java Worker](java/examples/io/superdurable/dexconnectors/llm/LlmWorker.java)
+with `./gradlew llmWorker` from `java/`. With Dex Web’s local
+`DEX_CONNECTOR_CONFIG_FILE` configured, launch the
+[Rust Worker](rust/examples/generate_text.rs) with
+`cargo run --example generate_text` from `rust/`.
+
+To run the Worker integration tests, start `dexcli dev -open=false` and run
+`./gradlew dexDevTest` from `java/` or
+`cargo test --example generate_text` from `rust/`. Both tests start a
+local provider, return HTTP 503 on the first request, and verify the
+retried request uses a fresh credential and completes the Flow.
+
 ## Connection
 
 An application declares a named `llm` connection in `dex-app.yaml`. On a Dex

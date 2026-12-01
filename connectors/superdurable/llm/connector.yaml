@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: llm
   languages:
+    java: {version: v0.1.0, operations: [generateText], triggers: []}
+    rust: {version: v0.1.0, operations: [generateText], triggers: []}
     python:
       version: v0.2.0
       package: dex-connector-superdurable-llm
