@@ -10,6 +10,7 @@ metadata:
 spec:
   provider: postgresql
   languages:
+    java: {version: v0.1.0, operations: [query], triggers: []}
     rust: {version: v0.1.0, operations: [query, execute, executeNonIdempotent], triggers: []}
     typescript:
       version: v0.2.0
@@ -51,7 +52,7 @@ spec:
         goName: SSLMode
         type: enum
         enum: [require, verify-ca, verify-full, disable]
-        description: "TLS policy using libpq sslmode names. require encrypts but does not verify the server certificate; verify-ca also checks the certificate chain; verify-full also checks that the certificate names the host; disable sends traffic unencrypted and is accepted only for localhost, 127.0.0.1, ::1, or a Unix-socket directory. verify-ca and verify-full trust the Worker's system certificate store, or the PEM bundle named by the Worker's PGSSLROOTCERT environment variable, such as Amazon RDS's bundle from https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem. prefer and allow are not offered because they silently fall back to plaintext. Blank uses the displayed default."
+        description: "TLS policy using libpq sslmode names. require encrypts but does not verify the server certificate; verify-ca also checks the certificate chain; verify-full also checks that the certificate names the host; disable sends traffic unencrypted and is accepted only for localhost, 127.0.0.1, ::1, or a Unix-socket directory. verify-ca and verify-full trust the Worker's system certificate store, or the PEM bundle named by the Worker's PGSSLROOTCERT environment variable, such as the bundle at https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem for Amazon RDS. prefer and allow are not offered because they silently fall back to plaintext. Blank uses the displayed default."
         required: false
         default: require
       - name: connectTimeout
