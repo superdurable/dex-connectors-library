@@ -1,4 +1,49 @@
 {
+  "getPage": {
+    "branches": [
+      {
+        "description": "The page and its bounded content were read.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The page does not exist or is not shared with the connection.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Notion conclusively rejected the page read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Notion returned an invalid or oversized page or block list.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "notion",
+      "operationId": "getPage"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "search": {
     "branches": [
       {

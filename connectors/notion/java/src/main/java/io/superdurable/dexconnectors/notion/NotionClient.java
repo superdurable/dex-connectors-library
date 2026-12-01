@@ -89,6 +89,11 @@ public final class NotionClient {
         return new SearchOperation(this);
     }
 
+    /** Bind the Query that reads page metadata and bounded top-level blocks. */
+    public Query<GetPageInput, GetPageOutput> getPage() {
+        return new GetPageOperation(this);
+    }
+
     Session openRead(Call call) throws RequestFailure, InterruptedException {
         SecretString secret;
         try {
@@ -274,6 +279,10 @@ public final class NotionClient {
             Failure failure = new Failure(kind, ID, operation, "Notion read could not be completed");
             return branch.isEmpty() ? QueryAttempt.retry(failure, delay)
                     : QueryAttempt.branch(terminalBranch, empty, receipt, failure);
+        }
+
+        RequestFailure withReceipt(Receipt replacement) {
+            return branch.isEmpty() ? this : new RequestFailure(branch, kind, replacement, delay);
         }
 
         static RequestFailure invalidInput() {

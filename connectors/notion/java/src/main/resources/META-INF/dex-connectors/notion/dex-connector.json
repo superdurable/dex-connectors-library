@@ -81,6 +81,72 @@
         },
         "type": "object"
       }
+    },
+    {
+      "name": "newGetPageStep",
+      "kind": "query",
+      "operationId": "getPage",
+      "inputType": "GetPageInput",
+      "description": "Read one page's properties and a bounded plain-text rendering of its top-level blocks.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPageInput selects one page.",
+        "properties": {
+          "maxBlocks": {
+            "description": "MaxBlocks bounds the top-level blocks read, 1 to 500; zero reads up to 100.",
+            "type": "integer"
+          },
+          "maxTextCharacters": {
+            "description": "MaxTextCharacters bounds Content.Text, 1 to 100,000 characters; zero keeps up to 20,000.",
+            "type": "integer"
+          },
+          "pageId": {
+            "description": "PageID is the page ID, with or without dashes, or the page's Notion URL.",
+            "type": "string"
+          },
+          "skipContent": {
+            "description": "ShouldSkipContent reads only the page's properties, without its blocks.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pageId"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

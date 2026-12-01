@@ -35,7 +35,7 @@ and response shapes follow it.
 | --- | --- | --- | --- | --- |
 | `search` | Query | `searched` | async | Go, Python, TypeScript, Java, Rust |
 | `queryDatabase` | Query | `queried` | async | Go, Python, TypeScript, Rust |
-| `getPage` | Query | `found` | async | Go, Python, TypeScript |
+| `getPage` | Query | `found` | async | Go, Python, TypeScript, Java, Rust |
 | `createPage` | Mutation | `created` | sync | Go, Python, TypeScript, Rust |
 | `updatePageProperties` | Mutation | `updated` | async | Go, Python, TypeScript, Rust |
 
@@ -524,7 +524,7 @@ cleanup.
 
 ## Java package
 
-The [Java package](java/README.md) supports the `search` Query.
+The [Java package](java/README.md) supports the `search` and `getPage` Queries.
 
 ## Rust package
 

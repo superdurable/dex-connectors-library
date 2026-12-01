@@ -10,18 +10,11 @@ import io.superdurable.dex.Step;
 import io.superdurable.dex.StepDecision;
 import io.superdurable.dex.StepList;
 import io.superdurable.dex.StepOptions;
-import io.superdurable.dexconnectors.sdk.Call;
-import io.superdurable.dexconnectors.sdk.ConnectionRef;
-import io.superdurable.dexconnectors.sdk.ConnectorOperations;
-import io.superdurable.dexconnectors.sdk.ConnectorSteps;
 import io.superdurable.dexconnectors.sdk.Query;
 import io.superdurable.dexconnectors.sdk.QueryResult;
-import io.superdurable.dexconnectors.sdk.RetryException;
-import io.superdurable.dexconnectors.sdk.StepDefaults;
 
 /** Search one page of titles shared with the selected Notion connection. */
 public final class SearchFlow implements Flow<SearchFlow.Request> {
-    static final String CONNECTION_NAME = "notion-workspace";
     private final Query<SearchInput, SearchOutput> operation;
 
     /** Bind the Notion Search when registering this Flow. */
@@ -74,27 +67,14 @@ public final class SearchFlow implements Flow<SearchFlow.Request> {
 
         @Override
         public StepOptions getStepOptions() {
-            StepDefaults defaults = operation.definition().getStepDefaults();
-            return StepOptions.newBuilder().executeMethodTimeout(defaults.getExecuteMethodTimeout())
-                    .executeDurability(defaults.toDexStepDurability())
-                    .executeRetry(defaults.getExecuteRetry().toDexRetryPolicy(0)).build();
+            return NotionExampleReads.stepOptions(operation);
         }
 
         @Override
         public StepDecision execute(Context context, Request input) {
-            Call call = Call.forStep(context, new ConnectionRef("notion", CONNECTION_NAME),
-                    operation.definition().getOperation(), 1);
             SearchInput search = new SearchInput(input.query, input.objectType, input.sortDirection,
                     input.pageSize == null ? 0 : input.pageSize, input.startCursor);
-            QueryResult<SearchOutput> result;
-            try {
-                result = ConnectorOperations.runQuery(operation, call, search);
-            } catch (RetryException retry) {
-                throw ConnectorSteps.throwDexRetry(retry);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("Notion search was interrupted", interrupted);
-            }
+            QueryResult<SearchOutput> result = NotionExampleReads.read(context, operation, search);
             if (!"searched".equals(result.getBranch()))
                 return StepDecision.forceFail("Notion search selected " + result.getBranch());
             return StepDecision.gracefulComplete(result.getValue());

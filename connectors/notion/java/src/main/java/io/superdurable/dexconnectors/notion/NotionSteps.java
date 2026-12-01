@@ -28,11 +28,29 @@ public final class NotionSteps {
         }
     }
 
+    /** Concrete Dex Step input for a completed page read. */
+    public static final class GetPageResult extends QueryResult<GetPageOutput> {
+        /** Restore the chosen branch, page output, and receipt from Dex. */
+        @JsonCreator
+        public GetPageResult(@JsonProperty("branch") String branch, @JsonProperty("value") GetPageOutput value,
+                @JsonProperty("receipt") Receipt receipt, @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
     /** Bind search to a named Notion connection and configure its branch targets. */
     public static <I> QueryStep.ConfigBuilder<I, SearchInput, SearchOutput, SearchResult> newSearchStep(
             String stepType, Class<I> inputType, StepAnnotations annotations, Query<SearchInput, SearchOutput> operation,
             ConnectionRef connection, Function<I, SearchInput> mapInput) {
         if (!NotionClient.ID.equals(connection.getProvider())) throw new IllegalArgumentException("Notion connection provider differs");
         return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, SearchResult::new);
+    }
+
+    /** Bind the getPage Query to a named Notion connection and configure its branch targets. */
+    public static <I> QueryStep.ConfigBuilder<I, GetPageInput, GetPageOutput, GetPageResult> newGetPageStep(
+            String stepType, Class<I> inputType, StepAnnotations annotations, Query<GetPageInput, GetPageOutput> operation,
+            ConnectionRef connection, Function<I, GetPageInput> mapInput) {
+        if (!NotionClient.ID.equals(connection.getProvider())) throw new IllegalArgumentException("Notion connection provider differs");
+        return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, GetPageResult::new);
     }
 }

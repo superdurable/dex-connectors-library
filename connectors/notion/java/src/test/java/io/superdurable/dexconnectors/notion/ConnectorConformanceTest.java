@@ -11,19 +11,23 @@ import io.superdurable.dexconnectors.sdk.QueryAttempt;
 import io.superdurable.dexconnectors.sdk.SecretString;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
 import java.time.Instant;
-import java.util.Collections;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 final class ConnectorConformanceTest extends QueryScenarios {
     static final String FIXTURE = "../../../conformance/connectors/notion/scenarios.json";
 
+    private static final Set<String> OPERATIONS = new HashSet<>(Arrays.asList("search", "getPage"));
+
     ConnectorConformanceTest() {
-        super(FIXTURE, "https://api.notion.com/v1", NotionClient.ID, Collections.singleton("search"),
+        super(FIXTURE, "https://api.notion.com/v1", NotionClient.ID, OPERATIONS,
                 "ntn_test_token_value", "", "");
     }
 
     @Override
     protected boolean includesOperation(String operation) {
-        return "search".equals(operation);
+        return OPERATIONS.contains(operation);
     }
 
     @Override
@@ -31,6 +35,11 @@ final class ConnectorConformanceTest extends QueryScenarios {
             ProviderHttpTransport transport, int limit) throws Exception {
         NotionClient client = new NotionClient(new NotionConfig(null), credentials, transport,
                 () -> Instant.parse("2026-01-02T03:04:05Z"));
-        return client.search().invoke(call, NotionClient.JSON.treeToValue(scenario.required("input"), SearchInput.class));
+        JsonNode input = scenario.required("input");
+        switch (scenario.required("operation").asText()) {
+            case "search": return client.search().invoke(call, NotionClient.JSON.treeToValue(input, SearchInput.class));
+            case "getPage": return client.getPage().invoke(call, NotionClient.JSON.treeToValue(input, GetPageInput.class));
+            default: throw new IllegalArgumentException("Unknown Notion Query");
+        }
     }
 }

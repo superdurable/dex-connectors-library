@@ -87,8 +87,7 @@ final class NotionRecords {
 
     static String pageTitle(JsonNode value) {
         JsonNode properties = object(value);
-        TreeMap<String, JsonNode> ordered = new TreeMap<>();
-        properties.fields().forEachRemaining(entry -> ordered.put(entry.getKey(), entry.getValue()));
+        TreeMap<String, JsonNode> ordered = orderedFields(properties);
         String title = null;
         for (JsonNode raw : ordered.values()) {
             JsonNode property = object(raw);
@@ -96,6 +95,12 @@ final class NotionRecords {
             if (title == null && "title".equals(text(property, "type"))) title = plainText(property.path("title"));
         }
         return empty(title);
+    }
+
+    static TreeMap<String, JsonNode> orderedFields(JsonNode object) {
+        TreeMap<String, JsonNode> fields = new TreeMap<>();
+        object.fields().forEachRemaining(entry -> fields.put(entry.getKey(), entry.getValue()));
+        return fields;
     }
 
     static void validateProperty(JsonNode property) {
@@ -184,7 +189,7 @@ final class NotionRecords {
         return value.booleanValue();
     }
 
-    private static boolean isAbsent(JsonNode value) {
+    static boolean isAbsent(JsonNode value) {
         return value == null || value.isNull() || value.isMissingNode();
     }
 }
