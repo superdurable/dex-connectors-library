@@ -10,11 +10,17 @@ use std::{collections::HashMap, sync::Arc};
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
 
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
 #[test]
-fn replay_go_queries() {
+fn replay_go_operations() {
     let endpoint = "https://api.atlassian.com";
     http_query_operations::replay("confluence", endpoint, |scenario| {
-        if !matches!(scenario.operation_id, "searchPages" | "getPage") {
+        if !matches!(
+            scenario.operation_id,
+            "searchPages" | "getPage" | "addComment"
+        ) {
             return;
         }
         let credentials = StaticCredentialProvider::new(HashMap::from([(
@@ -37,6 +43,13 @@ fn replay_go_queries() {
         match scenario.operation_id {
             "searchPages" => scenario.check(client.search_pages()),
             "getPage" => scenario.check(client.get_page()),
+            "addComment" => mutation_attempts::replay(
+                client.add_comment(),
+                &scenario.call,
+                scenario.document,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
             _ => unreachable!(),
         }
     });

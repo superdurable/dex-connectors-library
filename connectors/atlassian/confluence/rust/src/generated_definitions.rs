@@ -47,3 +47,28 @@ impl GetPage {
         }
     }
 }
+
+pub struct AddComment;
+
+impl AddComment {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"confluence", r"addComment"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"added", r"The comment is on the page, including one an earlier attempt of this Step execution sent.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The page does not exist or the connection cannot view it; nothing was added.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Confluence conclusively rejected the comment, such as an invalid body or missing Add comments permission; nothing was added.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap is reached, Confluence accepted the comment without a usable answer, or the page vanished after a possible send, and the page's comments do not confirm the comment; Confluence has no idempotency key, so it is not sent again automatically.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(120000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}

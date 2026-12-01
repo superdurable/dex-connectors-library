@@ -7,6 +7,7 @@ use sdk::oauthtoken::ManifestCredentialRefreshDriver;
 use sdk::projectconfig::{ConnectionKey, LoadedProject, ProjectConfigError};
 use sdk::providerhttp::{
     self, AddressPolicy, ProviderHttpClient, ProviderHttpError, ProviderHttpRequest,
+    ResponseHeaders,
 };
 use sdk::{Call, CredentialProvider, Failure, FailureKind, QueryAttempt, Receipt, ValidationError};
 use serde_json::Value;
@@ -210,10 +211,14 @@ impl Client {
             .exchange(
                 call,
                 credentials,
-                "/oauth/token/accessible-resources",
-                deadline,
+                Request {
+                    path: "/oauth/token/accessible-resources",
+                    body: None,
+                    deadline,
+                },
             )
-            .map_err(ReadError::for_site)?;
+            .map(Response::read)
+            .map_err(|_| ReadError::transport())?;
         let response = reply.document.map_err(ReadError::for_site)?;
         let document = response
             .as_array()
@@ -264,32 +269,77 @@ impl Client {
         path: &str,
     ) -> Result<Reply, ReadError> {
         let path = format!("/ex/confluence/{}{}", session.cloud_id, path);
-        self.exchange(call, &mut session.credentials, &path, session.deadline)
+        self.exchange(
+            call,
+            &mut session.credentials,
+            Request {
+                path: &path,
+                body: None,
+                deadline: session.deadline,
+            },
+        )
+        .map(Response::read)
+        .map_err(|_| ReadError::transport())
+    }
+
+    pub(crate) fn post(
+        &self,
+        call: &Call<'_>,
+        session: &mut Session,
+        path: &str,
+        body: &[u8],
+        deadline: Instant,
+    ) -> WriteOutcome {
+        let path = format!("/ex/confluence/{}{}", session.cloud_id, path);
+        match self.exchange(
+            call,
+            &mut session.credentials,
+            Request {
+                path: &path,
+                body: Some(body),
+                deadline: deadline.min(session.deadline),
+            },
+        ) {
+            Ok(response) => response.write(),
+            Err(error) if error.is_provably_not_sent() => {
+                WriteOutcome::NotApplied(FailureKind::Transport, 0.0)
+            }
+            Err(_) => WriteOutcome::Ambiguous(FailureKind::Transport, 0.0),
+        }
     }
 
     fn exchange(
         &self,
         call: &Call<'_>,
         credentials: &mut Credentials,
-        path: &str,
-        deadline: Instant,
-    ) -> Result<Reply, ReadError> {
+        request: Request<'_>,
+    ) -> Result<Response, ProviderHttpError> {
         let send = |credentials: &Credentials| {
-            self.http
-                .send_traced_before(
-                    &ProviderHttpRequest::new("GET", format!("{}{path}", self.config.endpoint))
-                        .header("Accept", "application/json")
-                        .header(
-                            "Authorization",
-                            format!("Bearer {}", credentials.access_token.reveal()),
-                        ),
-                    deadline,
-                )
-                .map_err(|_| {
-                    ReadError::Retry(FailureKind::Transport, "Confluence request failed", 0.0)
-                })
+            let method = if request.body.is_some() {
+                "POST"
+            } else {
+                "GET"
+            };
+            let mut outbound = ProviderHttpRequest::new(
+                method,
+                format!("{}{}", self.config.endpoint, request.path),
+            )
+            .header("Accept", "application/json")
+            .header(
+                "Authorization",
+                format!("Bearer {}", credentials.access_token.reveal()),
+            );
+            if let Some(body) = request.body {
+                outbound = outbound
+                    .header("Content-Type", "application/json")
+                    .body(body);
+            }
+            self.http.send_traced_before(&outbound, request.deadline)
         };
-        let mut response = send(credentials)?;
+        let mut response = match send(credentials) {
+            Ok(response) => response,
+            Err(error) => return Response::from_exchange_error(error, credentials),
+        };
         if response.status() == 401
             && let Ok(replacement) = sdk::resolve_credential_after_rejection(
                 self.credentials.as_ref(),
@@ -299,80 +349,157 @@ impl Client {
             && providerhttp::is_header_safe_credential(replacement.access_token.reveal())
         {
             *credentials = replacement;
-            response = send(credentials)?;
+            response = match send(credentials) {
+                Ok(response) => response,
+                Err(error) => return Response::from_exchange_error(error, credentials),
+            };
         }
-        let id = response
-            .headers()
-            .get("Atl-Traceid")
-            .filter(|value| {
-                (1..=128).contains(&value.len())
-                    && value.bytes().all(|b| b.is_ascii_graphic())
-                    && !credentials.contains_secret(value)
+        let status = response.status();
+        let (id, delay) = response_metadata(response.headers(), credentials);
+        let limit = if (200..=299).contains(&status) {
+            self.config.max_response_bytes
+        } else {
+            providerhttp::MAX_ERROR_BODY_BYTES
+        };
+        let body = providerhttp::read_bounded_body(&mut response, limit)
+            .map_err(|error| match error {
+                ProviderHttpError::BodyTooLarge(_) => FailureKind::ResponseTooLarge,
+                _ => FailureKind::Transport,
             })
-            .unwrap_or_default()
-            .to_owned();
-        let document = self.read_response(response, credentials);
-        Ok(Reply { document, id })
+            .and_then(|body| {
+                let text = std::str::from_utf8(&body).map_err(|_| FailureKind::Protocol)?;
+                let document = serde_json::from_str::<Value>(text).ok();
+                if credentials.contains_secret(text)
+                    || document
+                        .as_ref()
+                        .is_some_and(|value| credentials.is_reflected(value))
+                {
+                    return Err(FailureKind::Protocol);
+                }
+                Ok(document)
+            });
+        Ok(Response {
+            status,
+            delay,
+            body,
+            id,
+        })
+    }
+}
+
+struct Request<'a> {
+    path: &'a str,
+    body: Option<&'a [u8]>,
+    deadline: Instant,
+}
+
+struct Response {
+    status: u16,
+    delay: f64,
+    body: Result<Option<Value>, FailureKind>,
+    id: String,
+}
+
+impl Response {
+    fn from_exchange_error(
+        error: ProviderHttpError,
+        credentials: &Credentials,
+    ) -> Result<Self, ProviderHttpError> {
+        let (status, headers, kind) = match &error {
+            ProviderHttpError::Transport(error) => {
+                (error.status, error.headers.as_ref(), FailureKind::Transport)
+            }
+            ProviderHttpError::BodyTooLarge(error) => (
+                Some(error.status),
+                Some(&error.headers),
+                FailureKind::ResponseTooLarge,
+            ),
+            _ => return Err(error),
+        };
+        let Some(status) = status else {
+            return Err(error);
+        };
+        let (id, delay) = headers
+            .map(|headers| response_metadata(headers, credentials))
+            .unwrap_or_default();
+        Ok(Self {
+            status,
+            delay,
+            body: Err(kind),
+            id,
+        })
     }
 
-    fn read_response(
-        &self,
-        mut response: providerhttp::ProviderHttpResponse,
-        credentials: &Credentials,
-    ) -> Result<Value, ReadError> {
-        let status = response.status();
-        let delay = providerhttp::parse_retry_after(
-            response.headers().get("Retry-After").unwrap_or_default(),
-            SystemTime::now(),
-        );
-        match status {
-            200..=299 => {}
-            429 => {
-                return Err(ReadError::Retry(
-                    FailureKind::RateLimit,
-                    "Confluence rate limited the request",
-                    delay,
-                ));
-            }
-            408 | 500.. => {
-                return Err(ReadError::Retry(
-                    FailureKind::Availability,
-                    "Confluence is temporarily unavailable",
-                    delay,
-                ));
-            }
-            _ => {
-                return Err(if (400..500).contains(&status) {
-                    ReadError::Branch(
-                        "providerRejected",
-                        status_kind(status),
-                        "Confluence rejected the request",
-                    )
-                } else {
-                    ReadError::malformed()
-                });
-            }
+    fn read(self) -> Reply {
+        let document = match self.status {
+            200..=299 => match self.body {
+                Ok(Some(body)) => Ok(body),
+                Ok(None) | Err(FailureKind::Protocol) => Err(ReadError::malformed()),
+                Err(FailureKind::Transport) => Err(ReadError::transport()),
+                Err(kind) => Err(ReadError::Branch(
+                    "invalidResponse",
+                    kind,
+                    "Confluence response exceeds the configured limit",
+                )),
+            },
+            429 => Err(ReadError::Retry(
+                FailureKind::RateLimit,
+                "Confluence rate limited the request",
+                self.delay,
+            )),
+            408 | 500.. => Err(ReadError::Retry(
+                FailureKind::Availability,
+                "Confluence is temporarily unavailable",
+                self.delay,
+            )),
+            400..=499 => Err(ReadError::Branch(
+                "providerRejected",
+                status_kind(self.status),
+                "Confluence rejected the request",
+            )),
+            _ => Err(ReadError::malformed()),
+        };
+        Reply {
+            document,
+            id: self.id,
         }
-        let body = providerhttp::read_bounded_body(&mut response, self.config.max_response_bytes)
-            .map_err(|error| match error {
-            ProviderHttpError::BodyTooLarge(_) => ReadError::Branch(
-                "invalidResponse",
-                FailureKind::ResponseTooLarge,
-                "Confluence response exceeds the configured limit",
-            ),
-            _ => ReadError::Retry(
-                FailureKind::Transport,
-                "Confluence response was interrupted",
-                0.0,
-            ),
-        })?;
-        let text = std::str::from_utf8(&body).map_err(|_| ReadError::malformed())?;
-        let document = serde_json::from_str(text).map_err(|_| ReadError::malformed())?;
-        if credentials.contains_secret(text) || credentials.is_reflected(&document) {
-            return Err(ReadError::malformed());
-        }
-        Ok(document)
     }
+
+    fn write(self) -> WriteOutcome {
+        match self.status {
+            200..=299 => WriteOutcome::Accepted(
+                self.body.and_then(|body| body.ok_or(FailureKind::Protocol)),
+                Receipt {
+                    provider_request_id: self.id,
+                    ..Receipt::default()
+                },
+            ),
+            429 => WriteOutcome::NotApplied(FailureKind::RateLimit, self.delay),
+            503 => WriteOutcome::NotApplied(FailureKind::Availability, self.delay),
+            _ if matches!(
+                self.body,
+                Err(FailureKind::Transport | FailureKind::ResponseTooLarge)
+            ) =>
+            {
+                WriteOutcome::Ambiguous(FailureKind::Transport, 0.0)
+            }
+            400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422 => WriteOutcome::Refused(
+                self.status,
+                Receipt {
+                    provider_request_id: self.id,
+                    ..Receipt::default()
+                },
+            ),
+            _ => WriteOutcome::Ambiguous(FailureKind::Availability, self.delay),
+        }
+    }
+}
+
+pub(crate) enum WriteOutcome {
+    Accepted(Result<Value, FailureKind>, Receipt),
+    NotApplied(FailureKind, f64),
+    Refused(u16, Receipt),
+    Ambiguous(FailureKind, f64),
 }
 
 pub(crate) struct Session {
@@ -401,6 +528,14 @@ pub(crate) enum ReadError {
 }
 
 impl ReadError {
+    fn transport() -> Self {
+        Self::Retry(
+            FailureKind::Transport,
+            "Confluence response was interrupted",
+            0.0,
+        )
+    }
+
     pub(crate) fn malformed() -> Self {
         Self::Branch(
             "invalidResponse",
@@ -435,6 +570,23 @@ impl ReadError {
     }
 }
 
+fn response_metadata(headers: &ResponseHeaders, credentials: &Credentials) -> (String, f64) {
+    let id = headers
+        .get("Atl-Traceid")
+        .filter(|value| {
+            (1..=128).contains(&value.len())
+                && value.bytes().all(|byte| byte.is_ascii_graphic())
+                && !credentials.contains_secret(value)
+        })
+        .unwrap_or_default()
+        .to_owned();
+    let delay = providerhttp::parse_retry_after(
+        headers.get("Retry-After").unwrap_or_default(),
+        SystemTime::now(),
+    );
+    (id, delay)
+}
+
 fn endpoint(value: &str) -> Result<String, ValidationError> {
     let value = if value.is_empty() { ENDPOINT } else { value };
     if value.contains('\\') {
@@ -454,7 +606,7 @@ fn is_cloud_id(value: &str) -> bool {
         })
 }
 
-fn status_kind(status: u16) -> FailureKind {
+pub(crate) fn status_kind(status: u16) -> FailureKind {
     match status {
         400 => FailureKind::Validation,
         401 => FailureKind::Authentication,

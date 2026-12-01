@@ -276,6 +276,7 @@ dependencies = [
  "dex-connectors-sdk",
  "form_urlencoded",
  "html-escape",
+ "pulldown-cmark",
  "quick-xml",
  "serde",
  "serde_json",

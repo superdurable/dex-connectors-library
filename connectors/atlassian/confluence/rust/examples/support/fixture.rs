@@ -41,16 +41,20 @@ impl RecordedProvider {
         let mut exchanges = successes[..failure_index].to_vec();
         exchanges.push(refused);
         exchanges.extend_from_slice(successes);
+        exchanges.insert(0, Self::site_lookup());
+        Self::from_exchanges(scenario, exchanges)
+    }
+
+    pub fn site_lookup() -> Value {
         let sites = json!([
             {"id": "11223344-a1b2-4b33-8c44-def123456789", "scopes": ["search:confluence"]},
             {"id": "11223344-a1b2-4b33-8c44-def123456780", "scopes": ["read:jira-work"]}
         ]);
-        exchanges.insert(0, json!({
+        json!({
             "method": "GET", "path": "/oauth/token/accessible-resources",
             "requestHeaders": {"Accept": ["application/json"], "Authorization": ["Bearer confluence-access-token"]},
             "status": 200, "body": sites.to_string()
-        }));
-        Self::from_exchanges(scenario, exchanges)
+        })
     }
 
     pub fn scenario(name: &str) -> Result<Value, Box<dyn Error>> {
