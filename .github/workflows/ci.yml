@@ -586,7 +586,7 @@ jobs:
         with:
           node-version: 24
       - uses: actions/setup-java@v5
-        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql'
+        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql' || matrix.connector == 'connectors/mysql'
         with:
           distribution: temurin
           java-version: '21'
@@ -649,6 +649,9 @@ jobs:
             npm ci --prefix "$CONNECTOR/typescript"
             npm run build --prefix "$CONNECTOR/typescript"
             "$CONNECTOR/typescript/node_modules/.bin/vitest" run test/integration.test.ts --root "$CONNECTOR/typescript"
+          fi
+          if [ "$CONNECTOR" = connectors/mysql ]; then
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test mysqlTest)
           fi
           if [ "$CONNECTOR" = connectors/postgresql ]; then
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test postgresqlTest)
