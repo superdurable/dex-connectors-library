@@ -217,4 +217,4 @@ Install `@superdurable/connector-wecom@0.1.0`. Both Mutation operations are avai
 
 ## Java
 
-The [Java package and Worker example](java/README.md) implement `sendGroupRobotMessage` on the `wecom-robot` connection, including text, markdown, mentions and bounded retries.
+The [Java Worker examples](java/README.md) implement `sendGroupRobotMessage` on `wecom-robot` and `sendApplicationMessage` on `wecom-app`. The application Worker caches access tokens and uses WeCom duplicate checking with a bounded resend window.

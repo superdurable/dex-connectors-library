@@ -56,6 +56,27 @@ class ConnectorConformanceTest extends QueryScenarios {
             java.util.function.IntSupplier attempted,
             java.util.function.IntSupplier sent)
             throws Exception {
+        if ("sendApplicationMessage".equals(scenario.required("operation").asText())) {
+            WeComClient client =
+                    new WeComClient(
+                            c ->
+                                    WeComCredentials.application(
+                                            "ww1a2b3c4d5e6f7a8b",
+                                            "1000002",
+                                            new SecretString("REDACTED_CORP_SECRET")),
+                            "https://qyapi.weixin.qq.com",
+                            transport,
+                            262144);
+            MutationScenarios.replay(
+                    client.sendApplicationMessage(),
+                    call,
+                    WeComClient.JSON.treeToValue(
+                            scenario.required("input"), SendApplicationMessageInput.class),
+                    scenario,
+                    attempted,
+                    sent);
+            return true;
+        }
         if (!"sendGroupRobotMessage".equals(scenario.required("operation").asText())) return false;
         WeComClient client =
                 new WeComClient(

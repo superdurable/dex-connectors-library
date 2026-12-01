@@ -47,10 +47,11 @@ public final class MutationScenarios {
         scenario.path("intermediate").forEach(expectedAttempts::add);
         expectedAttempts.add(scenario.required("expected"));
         assertEquals(scenario.path("attempts").asInt(1), expectedAttempts.size());
+        java.time.Instant firstAttemptAt = java.time.Instant.now();
         for (int index = 0; index < expectedAttempts.size(); index++) {
             JsonNode expected = expectedAttempts.get(index);
             boolean isIntermediate = index + 1 < expectedAttempts.size();
-            RecordedStepAttempt attempt = new RecordedStepAttempt(first + index, prior);
+            RecordedStepAttempt attempt = new RecordedStepAttempt(first + index, prior, firstAttemptAt);
             Call call =
                     Call.create(
                             original.getId(),
@@ -153,7 +154,10 @@ public final class MutationScenarios {
         final JsonNode prior;
         JsonNode written;
 
-        RecordedStepAttempt(int attempt, JsonNode prior) {
+        final java.time.Instant firstAttemptAt;
+
+        RecordedStepAttempt(int attempt, JsonNode prior, java.time.Instant firstAttemptAt) {
+            this.firstAttemptAt = firstAttemptAt;
             this.attempt = attempt;
             this.prior = prior;
         }
@@ -167,6 +171,8 @@ public final class MutationScenarios {
                                 switch (method.getName()) {
                                     case "getAttempt":
                                         return attempt;
+                                    case "getFirstAttemptAt":
+                                        return firstAttemptAt;
                                     case "getAttemptDeadline":
                                         return java.time.Instant.now().plusSeconds(30);
                                     case "getTimeStamp":

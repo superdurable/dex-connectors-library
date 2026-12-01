@@ -8,23 +8,30 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 
 import java.nio.file.Files;
 
-/** Serve the group robot Flow on the named wecom-robot connection. */
+/** Serve one of the two WeCom sender Flows on its named connection. */
 public final class WeComWorker {
     private WeComWorker() {}
 
     /** Start a Worker with the provider connection supplied through its environment. */
     public static void main(String[] args) throws Exception {
         try (HostedProjectStorage storage = HostedProjectStorage.open(System.getenv())) {
-            serve(WeComClient.fromProject(storage.load(), "wecom-robot"));
+            if (args.length == 0)
+                serve(
+                        new SendGroupRobotMessageFlow(
+                                WeComClient.fromProject(storage.load(), "wecom-robot")
+                                        .sendGroupRobotMessage()));
+            else if (args.length == 1 && args[0].equals("application"))
+                serve(
+                        new SendApplicationMessageFlow(
+                                WeComClient.fromProject(storage.load(), "wecom-app")
+                                        .sendApplicationMessage()));
+            else throw new IllegalArgumentException("Expected no arguments or application");
         }
     }
 
-    private static void serve(WeComClient client) throws Exception {
+    private static void serve(Flow<?> flow) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
-        Registry registry =
-                new Registry(
-                        java.util.Arrays.<Flow<?>>asList(
-                                new SendGroupRobotMessageFlow(client.sendGroupRobotMessage())));
+        Registry registry = new Registry(java.util.Collections.singletonList(flow));
         try (BlobCache cache =
                         BlobCache.open(
                                 new BlobCacheConfig(

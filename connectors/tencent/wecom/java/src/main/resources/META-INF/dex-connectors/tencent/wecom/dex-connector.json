@@ -78,6 +78,93 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "newSendApplicationMessageStep",
+      "kind": "mutation",
+      "operationId": "sendApplicationMessage",
+      "inputType": "SendApplicationMessageInput",
+      "description": "Send one text or markdown message from a self-built application to members, departments, or tags. Every attempt sends an identical request with WeCom duplicate checking, which suppresses a repeat for four hours; an unknown outcome sends again up to the send cap, and a retry after that window selects uncertain instead of sending.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendApplicationMessageInput is one message from the connection's self-built application. Choose ToAllMembers, or at least one of ToUserIDs, ToDepartmentIDs, and ToTagIDs.",
+        "properties": {
+          "content": {
+            "description": "Content is the UTF-8 message body of at most 2048 bytes.",
+            "type": "string"
+          },
+          "isConfidential": {
+            "description": "IsConfidential marks a text message as confidential: WeCom blocks forwarding and adds a watermark. Markdown messages cannot set it.",
+            "type": "boolean"
+          },
+          "messageType": {
+            "description": "MessageType is text or markdown.",
+            "enum": [
+              "markdown",
+              "text"
+            ],
+            "type": "string"
+          },
+          "toAllMembers": {
+            "description": "ToAllMembers sends to every member in the application's visible range and excludes the ID lists.",
+            "type": "boolean"
+          },
+          "toDepartmentIds": {
+            "description": "ToDepartmentIDs lists at most 100 decimal department IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "toTagIds": {
+            "description": "ToTagIDs lists at most 100 decimal tag IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "toUserIds": {
+            "description": "ToUserIDs lists at most 1000 member user IDs, as shown in the admin console Contacts > member > Account.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "content",
+          "messageType"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

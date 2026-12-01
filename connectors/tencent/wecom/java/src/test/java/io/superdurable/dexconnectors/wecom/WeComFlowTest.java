@@ -44,6 +44,23 @@ class WeComFlowTest {
         }
     }
 
+    @Test
+    void retrySendApplicationMessage() throws Exception {
+        try (Fixture api = new Fixture("sendApplicationMessage-sent-text")) {
+            SentApplicationMessage value =
+                    read(
+                            new SendApplicationMessageFlow(api.client.sendApplicationMessage()),
+                            WeComClient.JSON.treeToValue(
+                                    api.scenario.required("input"),
+                                    SendApplicationMessageInput.class),
+                            SentApplicationMessage.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    WeComClient.JSON.readTree(WeComClient.JSON.writeValueAsBytes(value)));
+            assertEquals(4, api.sent.get());
+        }
+    }
+
     private <I, O> O read(Flow<I> flow, I input, Class<O> output) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
@@ -85,8 +102,11 @@ class WeComFlowTest {
         final WeComClient client;
 
         final JsonNode scenario;
+        final boolean application;
+        byte[] firstPost;
 
         Fixture(String operation) throws Exception {
+            application = operation.startsWith("sendApplicationMessage");
             String fixture =
                     System.getenv()
                             .getOrDefault(
@@ -106,7 +126,10 @@ class WeComFlowTest {
                     com.sun.net.httpserver.HttpServer.create(
                             new java.net.InetSocketAddress("127.0.0.1", 0), 0);
             String origin = "http://127.0.0.1:" + server.getAddress().getPort();
-            client = WeComClient.fromProject(exampleProject(origin), "wecom-robot");
+            client =
+                    WeComClient.fromProject(
+                            exampleProject(origin, application),
+                            application ? "wecom-app" : "wecom-robot");
             server.createContext("/", this::answer);
             server.start();
         }
@@ -114,8 +137,11 @@ class WeComFlowTest {
         void answer(com.sun.net.httpserver.HttpExchange exchange) throws IOException {
             try {
                 int attempt = sent.incrementAndGet();
-                JsonNode recorded = scenario.required("exchanges").required(0);
-                int status = attempt == 1 ? 503 : recorded.required("status").asInt();
+                JsonNode recorded =
+                        scenario.required("exchanges")
+                                .required(application && attempt % 2 == 0 ? 1 : 0);
+                int status =
+                        !application && attempt == 1 ? 503 : recorded.required("status").asInt();
                 assertEquals(recorded.required("method").asText(), exchange.getRequestMethod());
                 assertEquals(
                         recorded.required("path").asText(), exchange.getRequestURI().getPath());
@@ -125,6 +151,10 @@ class WeComFlowTest {
                     int length;
                     while ((length = exchange.getRequestBody().read(buffer)) != -1)
                         body.write(buffer, 0, length);
+                    if (application) {
+                        if (firstPost == null) firstPost = body.toByteArray();
+                        else assertArrayEquals(firstPost, body.toByteArray());
+                    }
                     assertEquals(
                             recorded.required("requestBody"),
                             WeComClient.JSON.readTree(body.toByteArray()));
@@ -139,10 +169,21 @@ class WeComFlowTest {
                 }
                 assertEquals(
                         recorded.has("query")
-                                ? recorded.get("query")
+                                ? application && attempt == 4
+                                        ? WeComClient.JSON
+                                                .createObjectNode()
+                                                .set(
+                                                        "access_token",
+                                                        WeComClient.JSON
+                                                                .createArrayNode()
+                                                                .add("second-token-private"))
+                                        : recorded.get("query")
                                 : WeComClient.JSON.createObjectNode(),
                         WeComClient.JSON.valueToTree(params));
                 String body = recorded.required("body").asText();
+                if (application && attempt == 2) body = "{\"errcode\":42001}";
+                if (application && attempt == 3)
+                    body = body.replace("REDACTED_ACCESS_TOKEN", "second-token-private");
                 byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 exchange.sendResponseHeaders(status, bytes.length);
                 exchange.getResponseBody().write(bytes);
@@ -156,7 +197,7 @@ class WeComFlowTest {
         }
     }
 
-    static LoadedProject exampleProject(String origin) throws IOException {
+    static LoadedProject exampleProject(String origin, boolean application) throws IOException {
         InMemoryObjectStore objects = new InMemoryObjectStore();
         Scope scope = new Scope("wecom-directory", "preview");
         ObjectMapper json = new ObjectMapper();
@@ -164,16 +205,25 @@ class WeComFlowTest {
                 json.createObjectNode()
                         .put("auth_method", "group-robot")
                         .put("webhook_key", "REDACTED-WEBHOOK-KEY");
+        String method = application ? "application" : "group-robot",
+                name = application ? "wecom-app" : "wecom-robot";
+        if (application)
+            credentials =
+                    json.createObjectNode()
+                            .put("auth_method", method)
+                            .put("corp_id", "ww1a2b3c4d5e6f7a8b")
+                            .put("agent_id", "1000002")
+                            .put("corp_secret", "REDACTED_CORP_SECRET");
         ConnectionStore connections = new ConnectionStore(objects, scope);
         connections.replaceCredential(
-                new ConnectionKey("wecom", "wecom-robot"),
+                new ConnectionKey("wecom", name),
                 0,
-                new CredentialMaterial(credentials, null, "group-robot"));
+                new CredentialMaterial(credentials, null, method));
         ConfigurationStore configs = new ConfigurationStore(objects, scope);
         ConnectionConfiguration entry =
                 new ConnectionConfiguration(
                         "wecom",
-                        "wecom-robot",
+                        name,
                         "github.com/superdurable/dex-connectors-library/connectors/tencent/wecom/go",
                         "wecom",
                         json.createObjectNode()

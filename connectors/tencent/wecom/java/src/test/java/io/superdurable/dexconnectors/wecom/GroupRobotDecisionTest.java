@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import io.superdurable.dex.Context;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.*;
 
@@ -21,50 +20,13 @@ class GroupRobotDecisionTest {
     static final SendGroupRobotMessageInput TEXT =
             new SendGroupRobotMessageInput("text", "部署完成", null, null);
 
-    static final class Attempt {
-        final CallId id = CallId.of(UUID.randomUUID().toString());
-        JsonNode checkpoint;
-        int number;
+    static final class Attempt extends WeComStepAttempts {
         int requests;
         CredentialProvider<WeComCredentials> credentials =
                 call -> WeComCredentials.groupRobot(new SecretString("fixture-robot-key"));
         ProviderHttpTransport transport;
 
         MutationAttempt<SentGroupRobotMessage> invoke(int maxSends) throws Exception {
-            number++;
-            Context context =
-                    (Context)
-                            java.lang.reflect.Proxy.newProxyInstance(
-                                    Context.class.getClassLoader(),
-                                    new Class<?>[] {Context.class},
-                                    (proxy, method, arguments) -> {
-                                        switch (method.getName()) {
-                                            case "hashCode":
-                                                return System.identityHashCode(proxy);
-                                            case "equals":
-                                                return proxy == arguments[0];
-                                            case "getAttempt":
-                                                return number;
-                                            case "getAttemptDeadline":
-                                                return Instant.now().plusSeconds(30);
-                                            case "getTimeStamp":
-                                                return Instant.now();
-                                            case "isCancellationRequested":
-                                                return false;
-                                            case "hasLastHeartbeatValue":
-                                                return checkpoint != null;
-                                            case "getLastHeartbeatValue":
-                                                return WeComClient.JSON.convertValue(
-                                                        checkpoint, (Class<?>) arguments[0]);
-                                            case "recordHeartbeat":
-                                                checkpoint =
-                                                        WeComClient.JSON.valueToTree(arguments[0]);
-                                                return null;
-                                            default:
-                                                throw new UnsupportedOperationException(
-                                                        method.getName());
-                                        }
-                                    });
             WeComClient client =
                     new WeComClient(
                             credentials,
@@ -75,14 +37,7 @@ class GroupRobotDecisionTest {
                             },
                             512);
             return client.sendGroupRobotMessage()
-                    .invoke(
-                            Call.create(
-                                    id,
-                                    new ConnectionRef("wecom", "wecom-robot"),
-                                    new OperationRef("wecom", "sendGroupRobotMessage"),
-                                    context,
-                                    maxSends),
-                            TEXT);
+                    .invoke(next("sendGroupRobotMessage", "wecom-robot", maxSends), TEXT);
         }
 
         void respond(int status, String body) {

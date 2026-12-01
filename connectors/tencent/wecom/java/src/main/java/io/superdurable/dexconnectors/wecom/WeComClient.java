@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.*;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.projectconfig.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.*;
+import io.superdurable.dexconnectors.sdk.singledispatch.*;
 
 import java.io.*;
 import java.time.*;
@@ -22,6 +23,7 @@ public final class WeComClient {
     private final ProviderHttpTransport transport;
     private final String baseUrl;
     private final long byteLimit;
+    final WeComTokenCache tokens = new WeComTokenCache();
 
     /**
      * Bind a configured API root, a caller-owned transport, and a positive response limit in bytes.
@@ -106,6 +108,42 @@ public final class WeComClient {
         return new SendGroupRobotMessageOperation(this);
     }
 
+    /** Send a message from the self-built application to its selected recipients. */
+    public Mutation<SendApplicationMessageInput, SentApplicationMessage> sendApplicationMessage() {
+        return new SendApplicationMessageOperation(this);
+    }
+
+    ProviderHttpRequest tokenRequest(WeComCredentials credentials) {
+        return ProviderHttpRequest.newBuilder(
+                        "GET",
+                        baseUrl
+                                + "/cgi-bin/gettoken?corpid="
+                                + credentials.corpId
+                                + "&corpsecret="
+                                + queryValue(credentials.corpSecret.reveal()))
+                .header("Accept", "application/json")
+                .build();
+    }
+
+    ProviderHttpRequest applicationRequest(String token, byte[] body) {
+        return ProviderHttpRequest.newBuilder(
+                        "POST", baseUrl + "/cgi-bin/message/send?access_token=" + queryValue(token))
+                .header("Accept", "application/json")
+                .header("Content-Type", "application/json")
+                .body(body)
+                .build();
+    }
+
+    private static String queryValue(String value) {
+        try {
+            return java.net.URLEncoder.encode(value, "UTF-8")
+                    .replace("*", "%2A")
+                    .replace("%7E", "~");
+        } catch (UnsupportedEncodingException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
+
     static <T> T definition(String name, Class<T> type) {
         try {
             return JSON.treeToValue(DEFINITIONS.required(name), type);
@@ -129,6 +167,32 @@ public final class WeComClient {
                 .header("Content-Type", "application/json")
                 .body(body)
                 .build();
+    }
+
+    WeComReply dispatch(Fence fence, ProviderHttpRequest request)
+            throws IOException, InterruptedException {
+        return fence.dispatch(
+                deadline -> {
+                    try (ProviderHttpResponse response = send(request)) {
+                        return WeComReply.read(response, byteLimit);
+                    }
+                });
+    }
+
+    static void canResend(Fence fence) {
+        try {
+            fence.recordCanResend();
+        } catch (CheckpointException | DispatchNotAllowedException unavailable) {
+            /* The existing claim still counts as a send. */
+        }
+    }
+
+    static void notSent(Fence fence) {
+        try {
+            fence.recordNotSent();
+        } catch (CheckpointException | DispatchNotAllowedException unavailable) {
+            /* An unwritten checkpoint preserves the previous marker. */
+        }
     }
 
     static Duration retryDelay(ProviderHttpResponse response) {

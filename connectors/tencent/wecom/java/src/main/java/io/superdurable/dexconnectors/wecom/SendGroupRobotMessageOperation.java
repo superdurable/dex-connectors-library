@@ -71,7 +71,7 @@ final class SendGroupRobotMessageOperation
                 | IllegalArgumentException invalid) {
             return local(fence, prior, FailureKind.AUTHENTICATION);
         } catch (IOException | RuntimeException unavailable) {
-            if (!prior) notSent(fence);
+            if (!prior) WeComClient.notSent(fence);
             return retry(
                     FailureKind.AUTHENTICATION,
                     "WeCom credentials temporarily unavailable",
@@ -94,13 +94,7 @@ final class SendGroupRobotMessageOperation
         }
         WeComReply reply;
         try {
-            reply =
-                    fence.dispatch(
-                            deadline -> {
-                                try (ProviderHttpResponse response = client.send(request)) {
-                                    return WeComReply.read(response, client.byteLimit());
-                                }
-                            });
+            reply = client.dispatch(fence, request);
         } catch (DispatchNotAllowedException
                 | CheckpointException
                 | InsufficientAttemptTimeException unavailable) {
@@ -109,7 +103,7 @@ final class SendGroupRobotMessageOperation
             if (error instanceof AddressRefusalException
                     || error instanceof ProviderTransportException
                             && ((ProviderTransportException) error).isProvablyNotSent()) {
-                canResend(fence);
+                WeComClient.canResend(fence);
                 return retry(
                         FailureKind.TRANSPORT,
                         "WeCom was unreachable before posting",
@@ -118,7 +112,7 @@ final class SendGroupRobotMessageOperation
             return unknown(repeat, FailureKind.TRANSPORT, Duration.ZERO);
         }
         if (reply.status == 429 || reply.status == 503) {
-            canResend(fence);
+            WeComClient.canResend(fence);
             return retry(
                     reply.status == 429 ? FailureKind.RATE_LIMIT : FailureKind.AVAILABILITY,
                     "WeCom temporarily refused the post",
@@ -145,7 +139,7 @@ final class SendGroupRobotMessageOperation
         }
         FailureKind kind = WeComReply.failureKind(code);
         if (code == -1 || code == 45009 || code == 45033) {
-            canResend(fence);
+            WeComClient.canResend(fence);
             return retry(
                     kind,
                     "WeCom deferred the post",
@@ -156,7 +150,7 @@ final class SendGroupRobotMessageOperation
             if (code == 60020)
                 reason +=
                         "; add the Dex Worker's public egress IP to the application's 企业可信IP"
-                            + " (Trusted Company IP)";
+                                + " (Trusted Company IP)";
             return refused(fence, prior, kind, reason);
         }
         try {
@@ -175,33 +169,17 @@ final class SendGroupRobotMessageOperation
                 null);
     }
 
-    private static void canResend(Fence fence) {
-        try {
-            fence.recordCanResend();
-        } catch (CheckpointException | DispatchNotAllowedException unavailable) {
-            /* The existing claim still counts as a send. */
-        }
-    }
-
-    private static void notSent(Fence fence) {
-        try {
-            fence.recordNotSent();
-        } catch (CheckpointException | DispatchNotAllowedException unavailable) {
-            /* An unwritten checkpoint preserves the previous marker. */
-        }
-    }
-
     private static MutationAttempt<SentGroupRobotMessage> local(
             Fence fence, boolean prior, FailureKind kind) {
         if (prior) return uncertain(kind, "An earlier post may have succeeded");
-        notSent(fence);
+        WeComClient.notSent(fence);
         return failed("defect", kind, "Invalid WeCom group robot credentials or request");
     }
 
     private static MutationAttempt<SentGroupRobotMessage> refused(
             Fence fence, boolean prior, FailureKind kind, String message) {
         if (prior) return uncertain(kind, message);
-        canResend(fence);
+        WeComClient.canResend(fence);
         return failed("providerRejected", kind, message);
     }
 
