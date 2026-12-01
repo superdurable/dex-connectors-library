@@ -144,37 +144,37 @@ fn issue_query(
 #[derive(Default, Deserialize)]
 #[serde(default)]
 pub(crate) struct IssueRecord {
-    #[serde(rename = "id", deserialize_with = "null_as_default")]
-    _id: i64,
+    #[serde(deserialize_with = "null_as_default")]
+    pub(crate) id: i64,
     #[serde(deserialize_with = "null_as_default")]
     pub(crate) node_id: String,
     #[serde(deserialize_with = "null_as_default")]
     pub(crate) number: i64,
     #[serde(deserialize_with = "null_as_default")]
-    title: String,
+    pub(crate) title: String,
     #[serde(deserialize_with = "null_as_default")]
-    body: String,
+    pub(crate) body: String,
     #[serde(deserialize_with = "null_as_default")]
     pub(crate) state: String,
     #[serde(deserialize_with = "null_as_default")]
     pub(crate) state_reason: String,
     #[serde(deserialize_with = "null_as_default")]
     pub(crate) html_url: String,
-    user: Option<AccountRecord>,
+    pub(crate) user: Option<AccountRecord>,
     #[serde(deserialize_with = "null_as_default")]
-    labels: Vec<LabelRecord>,
+    pub(crate) labels: Vec<LabelRecord>,
     #[serde(deserialize_with = "null_as_default")]
-    assignees: Vec<AccountRecord>,
+    pub(crate) assignees: Vec<AccountRecord>,
     #[serde(deserialize_with = "null_as_default")]
     comments: i64,
-    created_at: Option<Rfc3339NanoTimestamp>,
+    pub(crate) created_at: Option<Rfc3339NanoTimestamp>,
     pub(crate) updated_at: Option<Rfc3339NanoTimestamp>,
     closed_at: Option<Rfc3339NanoTimestamp>,
-    pull_request: Option<PullRequestMarker>,
+    pub(crate) pull_request: Option<PullRequestMarker>,
 }
 
 #[derive(Deserialize)]
-struct PullRequestMarker {}
+pub(crate) struct PullRequestMarker {}
 
 impl IssueRecord {
     fn output(self, body_limit: usize) -> Option<Issue> {

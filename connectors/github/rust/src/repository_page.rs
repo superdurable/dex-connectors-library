@@ -104,6 +104,14 @@ pub(crate) struct LabelRecord {
 }
 
 pub(crate) fn next_page<'a>(headers: impl Iterator<Item = &'a str>, page: i64) -> Option<i64> {
+    let next = link_relation_page(headers, "next")?;
+    (next == 0 || next > page).then_some(next)
+}
+
+pub(crate) fn link_relation_page<'a>(
+    headers: impl Iterator<Item = &'a str>,
+    wanted: &str,
+) -> Option<i64> {
     for mut links in headers {
         while let Some((_, start)) = links.split_once('<') {
             let Some((target, rest)) = start.split_once('>') else {
@@ -119,7 +127,7 @@ pub(crate) fn next_page<'a>(headers: impl Iterator<Item = &'a str>, page: i64) -
             if relation.is_some_and(|value| {
                 value
                     .split_whitespace()
-                    .any(|token| token.eq_ignore_ascii_case("next"))
+                    .any(|token| token.eq_ignore_ascii_case(wanted))
             }) {
                 let url = url::Url::parse("https://api.github.com")
                     .ok()?
@@ -131,7 +139,7 @@ pub(crate) fn next_page<'a>(headers: impl Iterator<Item = &'a str>, page: i64) -
                     .1
                     .parse::<i64>()
                     .ok()?;
-                return (next > page).then_some(next);
+                return (next > 0).then_some(next);
             }
         }
     }

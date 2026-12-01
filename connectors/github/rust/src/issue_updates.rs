@@ -259,15 +259,10 @@ impl ReplaceIssueLabelsOperation {
         input: &ReplaceIssueLabelsInput,
     ) -> Result<(ReplacedIssueLabels, Receipt), RequestFailure> {
         let (owner, name) = repository(&input.owner, &input.repository)?;
-        if input.issue_number <= 0 || input.labels.len() > MAXIMUM_LABELS {
+        if input.issue_number <= 0 {
             return Err(defect());
         }
-        let labels: Vec<_> = input.labels.iter().map(|label| label.trim()).collect();
-        if labels.iter().any(|label| {
-            label.is_empty() || label.chars().count() > 50 || label.chars().any(char::is_control)
-        }) {
-            return Err(defect());
-        }
+        let labels = issue_label_inputs(&input.labels)?;
         let issue_path = format!("/{owner}/{name}/issues/{}", input.issue_number);
         let path = format!("/repos{issue_path}/labels");
         let response = self
@@ -318,6 +313,19 @@ struct SetStateRequest<'a> {
 #[derive(Serialize)]
 struct ReplaceLabelsRequest<'a> {
     labels: Vec<&'a str>,
+}
+
+pub(crate) fn issue_label_inputs(labels: &[String]) -> Result<Vec<&str>, RequestFailure> {
+    if labels.len() > MAXIMUM_LABELS {
+        return Err(defect());
+    }
+    let labels: Vec<_> = labels.iter().map(|label| label.trim()).collect();
+    if labels.iter().any(|label| {
+        label.is_empty() || label.chars().count() > 50 || label.chars().any(char::is_control)
+    }) {
+        return Err(defect());
+    }
+    Ok(labels)
 }
 
 fn invalid_answer() -> RequestFailure {

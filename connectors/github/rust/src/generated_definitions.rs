@@ -179,6 +179,33 @@ impl ListIssues {
     }
 }
 
+pub struct CreateIssue;
+
+impl CreateIssue {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"github", r"createIssue"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"GitHub created the issue, or an earlier attempt of this Step already had and read-back found it.", false),
+                sdk::BranchDefinition::new(r"insufficientScope", r"The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", true),
+                sdk::BranchDefinition::new(r"authorizationRevoked", r"The OAuth grant is invalid or revoked; nothing was created.", true),
+                sdk::BranchDefinition::new(r"notFound", r"The repository was not found or the connection cannot reach it; nothing was created.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the issue, such as a repository with issues disabled or an invalid assignee; nothing was created.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The issue may exist but read-back could not confirm it after the send cap was reached; the Value echoes the requested repository and title for reconciliation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 0, total_duration: Duration::from_nanos(3900000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct SetIssueState;
 
 impl SetIssueState {
@@ -229,6 +256,33 @@ impl ReplaceIssueLabels {
             },
             repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
             max_sends: 0,
+        }
+    }
+}
+
+pub struct CreateIssueComment;
+
+impl CreateIssueComment {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"github", r"createIssueComment"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"GitHub created the comment, or an earlier attempt of this Step already had and read-back found it.", false),
+                sdk::BranchDefinition::new(r"insufficientScope", r"The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", true),
+                sdk::BranchDefinition::new(r"authorizationRevoked", r"The OAuth grant is invalid or revoked; nothing was created.", true),
+                sdk::BranchDefinition::new(r"notFound", r"The repository or issue was not found or the connection cannot reach it; nothing was created.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the comment, such as an issue that was deleted or a body GitHub refuses; nothing was created.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The comment may exist but read-back could not confirm it after the send cap was reached; the Value echoes the requested issue number for reconciliation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 0, total_duration: Duration::from_nanos(3900000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }

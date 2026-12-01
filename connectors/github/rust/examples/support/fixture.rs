@@ -15,13 +15,14 @@ use std::{
     error::Error,
     io::Cursor,
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicUsize, Ordering},
     },
     time::{Duration, SystemTime},
 };
 
 const RECORDING_ORIGIN: &str = "http://127.0.0.1:12345";
+const MARKER_PREFIX: &str = "<!-- dex-connector-call: ";
 
 pub struct RecordedProvider {
     pub input: Value,
@@ -31,7 +32,8 @@ pub struct RecordedProvider {
 }
 
 struct RecordedExchanges {
-    successful: Vec<Value>,
+    exchanges: Vec<Value>,
+    marker: Mutex<Option<(String, String)>>,
     attempts: AtomicUsize,
 }
 
@@ -45,20 +47,33 @@ impl RecordedProvider {
             .iter()
             .find(|row| row["name"] == name)
             .expect("recorded success scenario");
+        let mut exchanges = row["exchanges"].as_array().unwrap().clone();
+        let index = usize::from(name.ends_with("-502-read-back-found"));
+        let mut outage = exchanges[index].clone();
+        outage["status"] = json!(if index == 1 { 502 } else { 503 });
+        outage["headers"] = json!({});
+        outage["body"] = json!("");
+        exchanges.insert(index, outage);
         Ok(Self {
             input: row["input"].clone(),
             expected: row["expected"]["output"].clone(),
             auth_method: if name.ends_with("-repository-method")
                 || matches!(
                     row["operation"].as_str(),
-                    Some("setIssueState" | "replaceIssueLabels")
+                    Some(
+                        "setIssueState"
+                            | "replaceIssueLabels"
+                            | "createIssue"
+                            | "createIssueComment"
+                    )
                 ) {
                 "github-oauth-repository"
             } else {
                 "github-oauth"
             },
             transport: Arc::new(RecordedExchanges {
-                successful: row["exchanges"].as_array().unwrap().clone(),
+                exchanges,
+                marker: Mutex::new(None),
                 attempts: AtomicUsize::new(0),
             }),
         })
@@ -93,7 +108,7 @@ impl RecordedProvider {
     pub fn verify(self) {
         assert_eq!(
             self.transport.attempts.load(Ordering::SeqCst),
-            self.transport.successful.len() + 1
+            self.transport.exchanges.len()
         );
     }
 }
@@ -105,7 +120,7 @@ impl ProviderHttpTransport for RecordedExchanges {
         _: Duration,
     ) -> Result<ProviderHttpResponse, ProviderHttpError> {
         let order = self.attempts.fetch_add(1, Ordering::SeqCst);
-        let exchange = &self.successful[order.saturating_sub(1)];
+        let exchange = &self.exchanges[order];
         assert_eq!(request.method, exchange["method"]);
         let (endpoint, encoded_query) = request.url.split_once('?').unwrap_or((&request.url, ""));
         assert_eq!(
@@ -131,19 +146,10 @@ impl ProviderHttpTransport for RecordedExchanges {
             assert_eq!(json!([value]), exchange["requestHeaders"][name]);
         }
         if let Some(body) = exchange.get("requestBody") {
-            assert_eq!(
-                serde_json::from_slice::<Value>(&request.body).unwrap(),
-                *body
-            );
+            let actual: Value = serde_json::from_slice(&request.body).unwrap();
+            self.check_body(body, &actual);
         } else {
             assert!(request.body.is_empty());
-        }
-        if order == 0 {
-            return Ok(ProviderHttpResponse::new(
-                503,
-                ResponseHeaders::new(vec![]),
-                Box::new(Cursor::new(Vec::<u8>::new())),
-            ));
         }
         let headers = exchange["headers"]
             .as_object()
@@ -151,12 +157,49 @@ impl ProviderHttpTransport for RecordedExchanges {
             .iter()
             .map(|(name, value)| (name.clone(), value.as_str().unwrap().into()))
             .collect();
+        let body = exchange["body"].as_str().unwrap();
+        let replacement = self.marker.lock().unwrap();
+        let body = replacement.as_ref().map_or_else(
+            || body.to_owned(),
+            |(recorded, actual)| body.replace(recorded, actual),
+        );
         Ok(ProviderHttpResponse::new(
             exchange["status"].as_u64().unwrap() as u16,
             ResponseHeaders::new(headers),
-            Box::new(Cursor::new(
-                exchange["body"].as_str().unwrap().as_bytes().to_vec(),
-            )),
+            Box::new(Cursor::new(body.into_bytes())),
         ))
+    }
+}
+
+impl RecordedExchanges {
+    fn check_body(&self, expected: &Value, actual: &Value) {
+        let mut expected = expected.clone();
+        if let Some((prefix, recorded)) = expected["body"]
+            .as_str()
+            .and_then(|body| body.rsplit_once(MARKER_PREFIX))
+        {
+            let (_, marker) = actual["body"]
+                .as_str()
+                .unwrap()
+                .rsplit_once(MARKER_PREFIX)
+                .unwrap();
+            let digest = marker.strip_suffix(" -->").unwrap();
+            assert_eq!(digest.len(), 64);
+            assert!(
+                digest
+                    .bytes()
+                    .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+            );
+            let substitution = (recorded.to_owned(), marker.to_owned());
+            let rewritten = format!("{prefix}{MARKER_PREFIX}{marker}");
+            let mut remembered = self.marker.lock().unwrap();
+            if let Some(previous) = remembered.as_ref() {
+                assert_eq!(previous, &substitution);
+            } else {
+                *remembered = Some(substitution);
+            }
+            expected["body"] = json!(rewritten);
+        }
+        assert_eq!(actual, &expected);
     }
 }

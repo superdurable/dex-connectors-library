@@ -499,12 +499,17 @@ uses the public read-only connection.
 
 ## Rust package
 
-The [Rust package](rust/README.md) implements all seven GitHub Queries for
-profiles, public repositories, merged pull requests, changed files, releases,
-commits, and issues. Each Query has a runnable Flow that verifies retry behavior
+The [Rust package](rust/README.md) implements all seven GitHub Queries and all
+four issue Mutations. Each Query has a runnable Flow that verifies retry behavior
 through a real Dex Worker and recorded GitHub responses. The issue Flow supports
 both OAuth methods.
 
 The Rust `setIssueState` and `replaceIssueLabels` Mutations send one absolute
 update and retry with the same request when GitHub's response leaves the
 outcome unknown. Both require the `github-oauth-repository` method.
+
+The Rust `createIssue` and `createIssueComment` Mutations use a Dex dispatch
+checkpoint and a stable Call ID marker in the Markdown body. When a send may
+have reached GitHub, they look up the saved number or ID, or look for the
+marker's author and body before resending. The runnable creation Flows verify
+recovery through a real Dex Worker with recorded GitHub responses.

@@ -48,20 +48,6 @@ const API_BASE: &str = "http://127.0.0.1:12345";
 fn replay_go_operations() {
     let checked = std::cell::Cell::new(0);
     http_query_operations::replay("github", API_BASE, |scenario| {
-        if !matches!(
-            scenario.operation_id,
-            "getAuthenticatedProfile"
-                | "listPublicRepositories"
-                | "listReleases"
-                | "listMergedPullRequests"
-                | "listPullRequestFiles"
-                | "listCommits"
-                | "listIssues"
-                | "setIssueState"
-                | "replaceIssueLabels"
-        ) {
-            return;
-        }
         let access_token = if scenario.name == "getAuthenticatedProfile-defect" {
             ""
         } else {
@@ -71,7 +57,7 @@ fn replay_go_operations() {
             auth_method: if scenario.name.ends_with("-repository-method")
                 || (matches!(
                     scenario.operation_id,
-                    "setIssueState" | "replaceIssueLabels"
+                    "setIssueState" | "replaceIssueLabels" | "createIssue" | "createIssueComment"
                 ) && !scenario.name.ends_with("-public-method"))
             {
                 "github-oauth-repository".into()
@@ -133,9 +119,23 @@ fn replay_go_operations() {
                 || scenario.request_counts(),
                 http_query_operations::same_json_value,
             ),
+            "createIssue" => mutation_attempts::replay(
+                client.create_issue(),
+                &scenario.call,
+                scenario.document,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
+            "createIssueComment" => mutation_attempts::replay(
+                client.create_issue_comment(),
+                &scenario.call,
+                scenario.document,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
             operation => unreachable!("unexpected GitHub query {operation}"),
         }
         checked.set(checked.get() + 1);
     });
-    assert!(checked.into_inner() >= 155);
+    assert!(checked.into_inner() >= 206);
 }

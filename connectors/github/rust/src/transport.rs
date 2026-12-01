@@ -9,7 +9,7 @@ use dex_connectors_sdk::{
     projectconfig::{ConnectionKey, LoadedProject, ProjectConfigError},
     providerhttp::{
         self, AddressPolicy, ProviderHttpClient, ProviderHttpError, ProviderHttpRequest,
-        ResponseHeaders,
+        ProviderHttpResponse, ResponseHeaders,
     },
 };
 use serde_json::Value;
@@ -17,7 +17,7 @@ use std::{
     collections::{BTreeMap, HashSet},
     error::Error,
     sync::Arc,
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 pub(crate) const ID: &str = "github";
@@ -260,19 +260,62 @@ impl Client {
     ) -> Result<Response, RequestFailure> {
         let first = self.send(keys, method, target, payload)?;
         if first.status == 401
-            && self.credentials.supports_refresh_after_rejection()
-            && let Ok(replacement) = dex_connectors_sdk::resolve_credential_after_rejection(
-                self.credentials.as_ref(),
-                call,
-                &self.refresh,
-            )
-            && replacement.auth_method == keys.auth_method
-            && providerhttp::is_header_safe_credential(replacement.access_token.reveal())
+            && let Some(replacement) = self.replacement_credential(call, keys)
         {
             *keys = replacement;
             return self.send(keys, method, target, payload);
         }
         Ok(first)
+    }
+
+    pub(crate) fn replacement_credential(
+        &self,
+        call: &Call<'_>,
+        current: &Credentials,
+    ) -> Option<Credentials> {
+        if !self.credentials.supports_refresh_after_rejection() {
+            return None;
+        }
+        let replacement = dex_connectors_sdk::resolve_credential_after_rejection(
+            self.credentials.as_ref(),
+            call,
+            &self.refresh,
+        )
+        .ok()?;
+        (replacement.auth_method == current.auth_method
+            && providerhttp::is_header_safe_credential(replacement.access_token.reveal()))
+        .then_some(replacement)
+    }
+
+    pub(crate) fn send_creation(
+        &self,
+        keys: &Credentials,
+        path: &str,
+        payload: &[u8],
+        deadline: Instant,
+    ) -> Result<(Response, bool), ProviderHttpError> {
+        let request = self.request(
+            keys,
+            "POST",
+            &format!("{}{path}", self.endpoint),
+            Some(payload),
+        );
+        match self.requests.send_traced_before(&request, deadline) {
+            Ok(provider) => {
+                let (response, body_failure) =
+                    self.capture_response(keys, provider, FailureKind::Transport);
+                Ok((response, body_failure.is_none()))
+            }
+            Err(ProviderHttpError::Transport(error)) if error.status.is_some() => Ok((
+                Response::new(
+                    error.status.unwrap_or_default(),
+                    error.headers.unwrap_or_default(),
+                    keys,
+                ),
+                false,
+            )),
+            Err(error) => Err(error),
+        }
     }
 
     fn send(
@@ -282,6 +325,36 @@ impl Client {
         target: &str,
         payload: Option<&[u8]>,
     ) -> Result<Response, RequestFailure> {
+        let request = self.request(keys, method, target, payload);
+        let transport_failure = if payload.is_some() {
+            FailureKind::Transport
+        } else {
+            FailureKind::Availability
+        };
+        let provider = self
+            .requests
+            .send_traced(&request)
+            .map_err(|_| RequestFailure::retry(transport_failure, 0.0))?;
+        let (response, failure) = self.capture_response(keys, provider, transport_failure);
+        match failure {
+            Some(FailureKind::ResponseTooLarge) => Err(RequestFailure::branch(
+                "invalidResponse",
+                FailureKind::ResponseTooLarge,
+                response.receipt(),
+            )),
+            Some(FailureKind::Protocol) => Err(RequestFailure::malformed(response.receipt())),
+            Some(kind) => Err(RequestFailure::retry(kind, 0.0)),
+            None => Ok(response),
+        }
+    }
+
+    fn request(
+        &self,
+        keys: &Credentials,
+        method: &str,
+        target: &str,
+        payload: Option<&[u8]>,
+    ) -> ProviderHttpRequest {
         let mut request = ProviderHttpRequest::new(method, target)
             .header("Accept", "application/vnd.github+json")
             .header(
@@ -295,58 +368,31 @@ impl Client {
                 .header("Content-Type", "application/json")
                 .body(payload);
         }
-        let transport_failure = if payload.is_some() {
-            FailureKind::Transport
-        } else {
-            FailureKind::Availability
+        request
+    }
+
+    fn capture_response(
+        &self,
+        keys: &Credentials,
+        mut provider: ProviderHttpResponse,
+        transport_failure: FailureKind,
+    ) -> (Response, Option<FailureKind>) {
+        let mut response = Response::new(provider.status(), provider.headers().clone(), keys);
+        let body = match providerhttp::read_bounded_body(&mut provider, self.limit) {
+            Ok(body) => body,
+            Err(ProviderHttpError::BodyTooLarge(_)) => {
+                return (response, Some(FailureKind::ResponseTooLarge));
+            }
+            Err(_) => return (response, Some(transport_failure)),
         };
-        let mut provider = self
-            .requests
-            .send_traced(&request)
-            .map_err(|_| RequestFailure::retry(transport_failure, 0.0))?;
-        let status = provider.status();
-        let headers = provider.headers().clone();
-        let request_id = ["X-GitHub-Request-Id", "X-Request-Id"]
-            .iter()
-            .filter_map(|name| headers.get(name))
-            .map(str::trim)
-            .find(|value| {
-                !value.is_empty()
-                    && value.len() <= 128
-                    && !keys.reflects(value)
-                    && value
-                        .bytes()
-                        .all(|byte| byte.is_ascii_alphanumeric() || b"-_.:/".contains(&byte))
-            })
-            .unwrap_or_default()
-            .to_owned();
-        let body =
-            providerhttp::read_bounded_body(&mut provider, self.limit).map_err(
-                |error| match error {
-                    ProviderHttpError::BodyTooLarge(_) => RequestFailure::branch(
-                        "invalidResponse",
-                        FailureKind::ResponseTooLarge,
-                        Receipt {
-                            provider_request_id: request_id.clone(),
-                            ..Receipt::default()
-                        },
-                    ),
-                    _ => RequestFailure::retry(transport_failure, 0.0),
-                },
-            )?;
-        let result = Response {
-            status,
-            headers,
-            request_id,
-            body,
-        };
-        if (200..300).contains(&status)
-            && (keys.reflects(&String::from_utf8_lossy(&result.body))
-                || serde_json::from_slice(&result.body).is_ok_and(|value| reflects(&value, keys)))
+        if (200..300).contains(&response.status)
+            && (keys.reflects(&String::from_utf8_lossy(&body))
+                || serde_json::from_slice(&body).is_ok_and(|value| reflects(&value, keys)))
         {
-            return Err(RequestFailure::malformed(result.receipt()));
+            return (response, Some(FailureKind::Protocol));
         }
-        Ok(result)
+        response.body = body;
+        (response, None)
     }
 
     pub(crate) fn classify(
@@ -423,6 +469,29 @@ pub(crate) struct Response {
 }
 
 impl Response {
+    fn new(status: u16, headers: ResponseHeaders, keys: &Credentials) -> Self {
+        let request_id = ["X-GitHub-Request-Id", "X-Request-Id"]
+            .iter()
+            .filter_map(|name| headers.get(name))
+            .map(str::trim)
+            .find(|value| {
+                !value.is_empty()
+                    && value.len() <= 128
+                    && !keys.reflects(value)
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || b"-_.:/".contains(&byte))
+            })
+            .unwrap_or_default()
+            .to_owned();
+        Self {
+            status,
+            headers,
+            request_id,
+            body: Vec::new(),
+        }
+    }
+
     pub(crate) fn header(&self, name: &str) -> &str {
         self.headers.get(name).unwrap_or_default()
     }
@@ -480,10 +549,10 @@ impl Response {
 }
 
 pub(crate) struct RequestFailure {
-    branch: Option<&'static str>,
-    kind: FailureKind,
-    receipt: Box<Receipt>,
-    delay: f64,
+    pub(crate) branch: Option<&'static str>,
+    pub(crate) kind: FailureKind,
+    pub(crate) receipt: Box<Receipt>,
+    pub(crate) delay: f64,
 }
 
 impl RequestFailure {
@@ -542,7 +611,7 @@ impl RequestFailure {
             self.kind,
             ID,
             operation,
-            "GitHub issue update did not complete",
+            "GitHub issue write did not complete",
         );
         match self.branch {
             Some(branch) => {

@@ -590,6 +590,98 @@
       }
     },
     {
+      "name": "new_create_issue_step",
+      "kind": "mutation",
+      "operationId": "createIssue",
+      "inputType": "CreateIssueInput",
+      "description": "Create one issue in a public or private repository with a title, Markdown body, labels, and assignees, on a github-oauth-repository connection. GitHub has no idempotency key, so the body carries a hidden marker derived from the Call ID; after an unknown outcome a retry lists the repository's newest issues by the connection's account and returns the marked issue instead of creating another, and resends only while the send cap allows.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "insufficientScope",
+          "field": "insufficient_scope",
+          "optional": true
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorization_revoked",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateIssueInput describes one issue to create.",
+        "properties": {
+          "assignees": {
+            "description": "Assignees lists up to 10 GitHub logins. GitHub applies assignees only for an account with push access and drops them silently otherwise; CreatedIssue.Assignees lists the assignees applied.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "body": {
+            "description": "Body is the Markdown issue body. The connector appends a hidden HTML comment that marks the issue for read-back, so Body holds at most 65536 characters less that marker; empty sends only the marker.",
+            "type": "string"
+          },
+          "labels": {
+            "description": "Labels names up to 100 labels of 1 through 50 characters. GitHub applies labels only for an account with push access and drops them silently otherwise; CreatedIssue.Labels lists the labels applied.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "owner": {
+            "description": "Owner is the GitHub login that owns the repository. Surrounding whitespace is ignored.",
+            "type": "string"
+          },
+          "repository": {
+            "description": "Repository is the repository name without its owner, such as hello-world.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the issue title, 1 through 256 Unicode characters after surrounding whitespace is trimmed, without line breaks or other control characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner",
+          "repository",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_set_issue_state_step",
       "kind": "mutation",
       "operationId": "setIssueState",
@@ -751,6 +843,85 @@
         "required": [
           "issueNumber",
           "labels",
+          "owner",
+          "repository"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_issue_comment_step",
+      "kind": "mutation",
+      "operationId": "createIssueComment",
+      "inputType": "CreateIssueCommentInput",
+      "description": "Add one Markdown comment to an existing issue in a public or private repository, on a github-oauth-repository connection. GitHub has no idempotency key, so the body carries a hidden marker derived from the Call ID; after an unknown outcome a retry reads the issue's newest comments by the connection's account and returns the marked comment instead of posting another, and resends only while the send cap allows.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "insufficientScope",
+          "field": "insufficient_scope",
+          "optional": true
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorization_revoked",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateIssueCommentInput describes one comment to add to an existing issue.",
+        "properties": {
+          "body": {
+            "description": "Body is the nonblank Markdown comment. The connector appends a hidden HTML comment that marks the comment for read-back, so Body holds at most 65536 characters less that marker.",
+            "type": "string"
+          },
+          "issueNumber": {
+            "description": "IssueNumber is the positive issue number within the repository.",
+            "type": "integer"
+          },
+          "owner": {
+            "description": "Owner is the GitHub login that owns the repository. Surrounding whitespace is ignored.",
+            "type": "string"
+          },
+          "repository": {
+            "description": "Repository is the repository name without its owner, such as hello-world.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "issueNumber",
           "owner",
           "repository"
         ],

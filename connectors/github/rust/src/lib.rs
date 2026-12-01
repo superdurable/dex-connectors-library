@@ -6,6 +6,8 @@
 mod credentials;
 #[rustfmt::skip]
 mod generated_definitions;
+mod issue_creation;
+mod issue_dispatch;
 mod issue_updates;
 mod issues;
 mod models;
@@ -16,6 +18,7 @@ mod repository_page;
 mod transport;
 
 pub use credentials::Credentials;
+pub use issue_creation::*;
 pub use issue_updates::*;
 pub use issues::*;
 pub use models::*;
