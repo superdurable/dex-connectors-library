@@ -10,7 +10,7 @@ metadata:
 spec:
   provider: atlassian
   languages:
-    rust: {version: v0.1.0, operations: [searchPages, getPage, addComment], triggers: []}
+    rust: {version: v0.1.0, operations: [searchPages, getPage, addComment, createPage, updatePage], triggers: []}
     typescript:
       version: v0.2.1
       package: '@superdurable/connector-atlassian-confluence'

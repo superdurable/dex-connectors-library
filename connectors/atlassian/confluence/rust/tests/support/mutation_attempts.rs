@@ -4,10 +4,16 @@
 use dex_connectors_sdk::Call;
 use serde_json::{Value, json};
 
+pub(super) enum RecoveryState {
+    RecordedCheckpoint,
+    AttemptNumber,
+}
+
 pub(super) fn replay<M: dex_connectors_sdk::Mutation>(
     operation: M,
     original: &Call<'_>,
     scenario: &Value,
+    recovery: RecoveryState,
     counts: impl Fn() -> (usize, usize),
     equal_outputs: impl Fn(&Value, &Value) -> bool,
 ) where
@@ -107,6 +113,13 @@ pub(super) fn replay<M: dex_connectors_sdk::Mutation>(
             assert_eq!(count.as_u64().unwrap() as usize, counts().0, "{name}");
         }
         let actual = step.written_heartbeat();
+        if matches!(recovery, RecoveryState::AttemptNumber) {
+            assert!(
+                actual.is_none(),
+                "{name}: page creation relies on the Dex attempt number"
+            );
+            continue;
+        }
         assert_eq!(
             actual.is_some(),
             expected.get("heartbeat").is_some(),

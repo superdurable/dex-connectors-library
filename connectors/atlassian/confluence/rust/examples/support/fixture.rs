@@ -16,7 +16,7 @@ use std::{
     io::Write,
     net::TcpListener,
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicUsize, Ordering},
     },
     thread::JoinHandle,
@@ -32,6 +32,7 @@ pub struct RecordedProvider {
 }
 
 impl RecordedProvider {
+    #[allow(dead_code)]
     pub fn new(name: &str, failure_index: usize) -> Result<Self, Box<dyn Error>> {
         let scenario = Self::scenario(name)?;
         let successes = scenario["exchanges"].as_array().unwrap();
@@ -90,12 +91,14 @@ impl RecordedProvider {
         let calls = Arc::new(AtomicUsize::new(0));
         let observed = calls.clone();
         let (shutdown, stop) = tokio::sync::oneshot::channel();
+        let recorded_version_message = Arc::new(Mutex::new(None));
         let app = Router::new().fallback(
             move |method: Method, uri: Uri, headers: HeaderMap, body: Bytes| {
                 let attempt = observed.fetch_add(1, Ordering::SeqCst);
                 let exchange = exchanges.get(attempt).cloned();
+                let recorded_version_message = Arc::clone(&recorded_version_message);
                 async move {
-                    let Some(exchange) = exchange else {
+                    let Some(mut exchange) = exchange else {
                         return (
                             StatusCode::BAD_REQUEST,
                             "extra Confluence request".to_owned(),
@@ -116,9 +119,12 @@ impl RecordedProvider {
                     }
                     let expected_query =
                         exchange.get("query").cloned().unwrap_or_else(|| json!({}));
-                    let body_matches = match exchange.get("requestBody") {
+                    let mut version_message = recorded_version_message.lock().unwrap();
+                    let body_matches = match exchange.get_mut("requestBody") {
                         Some(expected) => {
-                            serde_json::from_slice::<Value>(&body).as_ref().ok() == Some(expected)
+                            serde_json::from_slice::<Value>(&body).is_ok_and(|actual| {
+                                matches_provider_body(expected, &actual, &mut version_message)
+                            })
                         }
                         None => body.is_empty(),
                     };
@@ -134,9 +140,21 @@ impl RecordedProvider {
                         )
                             .into_response();
                     }
+                    let body = exchange["body"].as_str().unwrap();
+                    let response = if exchange["returnVersionMessage"] == true {
+                        let mut document: Value = serde_json::from_str(body).unwrap();
+                        document["message"] = json!(
+                            version_message
+                                .as_deref()
+                                .expect("recorded version message")
+                        );
+                        document.to_string()
+                    } else {
+                        body.to_owned()
+                    };
                     (
                         StatusCode::from_u16(exchange["status"].as_u64().unwrap() as u16).unwrap(),
-                        exchange["body"].as_str().unwrap().to_owned(),
+                        response,
                     )
                         .into_response()
                 }
@@ -187,6 +205,42 @@ impl RecordedProvider {
     pub fn assert_calls(&self, expected: usize) {
         assert_eq!(self.calls.load(Ordering::SeqCst), expected);
     }
+}
+
+fn matches_provider_body(
+    expected: &mut Value,
+    actual: &Value,
+    recorded_message: &mut Option<String>,
+) -> bool {
+    if let Some(prefix) = expected["version"]["message"]
+        .as_str()
+        .and_then(|message| message.strip_suffix('*'))
+    {
+        let Some(message) = actual["version"]["message"].as_str() else {
+            return false;
+        };
+        let is_valid = message
+            .strip_prefix(prefix)
+            .and_then(|suffix| suffix.strip_suffix(']'))
+            .is_some_and(|marker| {
+                marker.len() == 16
+                    && marker
+                        .bytes()
+                        .all(|byte| byte.is_ascii_digit() || matches!(byte, b'a'..=b'f'))
+            });
+        if !is_valid
+            || recorded_message
+                .as_deref()
+                .is_some_and(|recorded| message != recorded)
+        {
+            return false;
+        }
+        expected["version"]["message"] = json!(message);
+        if *expected == *actual && recorded_message.is_none() {
+            *recorded_message = Some(message.into());
+        }
+    }
+    *expected == *actual
 }
 
 impl Drop for RecordedProvider {

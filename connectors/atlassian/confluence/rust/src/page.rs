@@ -199,13 +199,9 @@ impl<'a> PageRead<'a> {
     }
 
     fn decode(&self, resource: PageWire) -> Option<Page> {
-        let id = resource.id.filter(|id| valid_id(id))?;
-        let space_id = resource.space_id.filter(|id| valid_id(id))?;
-        let title = resource
-            .title
-            .filter(|title| !title.is_empty() && title.chars().count() <= 1020)?;
+        let identity = resource.identity("")?;
         let version = resource.version?;
-        let number = version.number.filter(|number| *number >= 1)?;
+        let created_at = timestamp(resource.created_at);
         let body = resource.body?;
         let blocks = if self.representation == "storage" {
             parse_storage(body.storage?.value.as_deref().unwrap_or(""))?
@@ -214,28 +210,16 @@ impl<'a> PageRead<'a> {
         };
         let (body, is_body_truncated) =
             render_document(&blocks, self.format == "markdown", self.limit);
-        let (site, link) = resource
-            .links
-            .map(|links| {
-                (
-                    links.base.unwrap_or_default(),
-                    links.webui.unwrap_or_default(),
-                )
-            })
-            .unwrap_or_default();
         Some(Page {
-            id,
-            space_id,
-            title,
+            id: identity.id,
+            space_id: identity.space_id,
+            title: identity.title,
             status: resource.status.unwrap_or_default(),
-            parent_page_id: resource
-                .parent_id
-                .filter(|id| valid_id(id))
-                .unwrap_or_default(),
+            parent_page_id: identity.parent_id,
             author_account_id: safe_account_id(resource.author_id),
-            created_at: timestamp(resource.created_at),
+            created_at,
             version: PageVersion {
-                number,
+                number: identity.version_number,
                 author_account_id: safe_account_id(version.author_id),
                 created_at: timestamp(version.created_at),
                 is_minor_edit: version.minor_edit.unwrap_or(false),
@@ -243,14 +227,14 @@ impl<'a> PageRead<'a> {
             body,
             body_format: self.format.into(),
             is_body_truncated,
-            web_url: web_url(&site, &link),
+            web_url: identity.web_url,
         })
     }
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct PageWire {
+pub(crate) struct PageWire {
     id: Option<String>,
     status: Option<String>,
     title: Option<String>,
@@ -264,6 +248,92 @@ struct PageWire {
     links: Option<LinksWire>,
 }
 
+pub(crate) struct PageIdentity {
+    pub(crate) id: String,
+    pub(crate) space_id: String,
+    pub(crate) title: String,
+    pub(crate) parent_id: String,
+    pub(crate) version_number: i64,
+    pub(crate) web_url: String,
+}
+
+impl PageWire {
+    pub(crate) fn identity(&self, site_base: &str) -> Option<PageIdentity> {
+        let id = self.id.as_deref().filter(|value| valid_id(value))?;
+        let space_id = self.space_id.as_deref().filter(|value| valid_id(value))?;
+        let title = self
+            .title
+            .as_deref()
+            .filter(|value| !value.is_empty() && value.chars().count() <= 1020)?;
+        let version_number = self
+            .version
+            .as_ref()?
+            .number
+            .filter(|number| *number >= 1)?;
+        let links = self.links.as_ref();
+        let base = links
+            .and_then(|links| links.base.as_deref())
+            .filter(|base| !base.is_empty())
+            .unwrap_or(site_base);
+        let path = links
+            .and_then(|links| links.webui.as_deref())
+            .unwrap_or_default();
+        Some(PageIdentity {
+            id: id.into(),
+            space_id: space_id.into(),
+            title: title.into(),
+            parent_id: self
+                .parent_id
+                .as_deref()
+                .filter(|value| valid_id(value))
+                .unwrap_or_default()
+                .into(),
+            version_number,
+            web_url: web_url(base, path),
+        })
+    }
+
+    pub(crate) fn created_at(&self) -> Option<Rfc3339NanoTimestamp> {
+        Rfc3339NanoTimestamp::from_wire(self.created_at.as_deref()?).ok()
+    }
+
+    pub(crate) fn version_message(&self) -> &str {
+        self.version
+            .as_ref()
+            .and_then(|version| version.message.as_deref())
+            .unwrap_or_default()
+    }
+
+    pub(crate) fn storage(&self) -> Option<&str> {
+        Some(
+            self.body
+                .as_ref()?
+                .storage
+                .as_ref()?
+                .value
+                .as_deref()
+                .unwrap_or(""),
+        )
+    }
+}
+
+pub(crate) fn is_zero(value: &i64) -> bool {
+    *value == 0
+}
+
+pub(crate) fn validate_title(title: &str) -> Result<(), &'static str> {
+    if title.is_empty() {
+        return Err("title is required");
+    }
+    if title.chars().count() > 255 {
+        return Err("title cannot exceed 255 characters");
+    }
+    if title.bytes().any(|byte| byte < b' ' || byte == 127) {
+        return Err("title must be one line without control characters");
+    }
+    Ok(())
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct VersionWire {
@@ -271,6 +341,7 @@ struct VersionWire {
     created_at: Option<String>,
     author_id: Option<String>,
     minor_edit: Option<bool>,
+    message: Option<String>,
 }
 
 #[derive(Deserialize)]

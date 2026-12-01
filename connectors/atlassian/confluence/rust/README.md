@@ -4,12 +4,27 @@
 | --- | --- |
 | [Search pages](examples/search_pages.rs) | Matching page metadata and the `nextCursor` for another request with the same filter |
 | [Read a page](examples/get_page.rs) | Page metadata, version, and converted body |
+| [Create a page](examples/create_page.rs) | Published page ID, version, and URL |
+| [Update a page](examples/update_page.rs) | Saved page version and whether page history confirmed the update |
 | [Add a footer comment](examples/add_comment.rs) | Comment ID, creation time, and whether reading the page confirmed the write |
 
 `getPage` reads storage XHTML or Atlassian Document Format and returns Markdown
 or plain text. The default output limit is 32,768 Unicode characters. Set
 `maxBodyCharacters` from 1 through 131,072 to change it. `isBodyTruncated`
 indicates that the limit cut the body.
+
+`createPage` publishes Markdown or plain text in a space selected by ID or
+key. Supply a parent page ID to publish below that page. After an ambiguous
+response and before a retry sends another create, the Step looks up the
+exact title in the same space. A matching recent page with the requested
+parent and body confirms creation. Other pages with the title select
+`titleConflict` and return the existing page and version.
+
+`updatePage` replaces the page title and body. Set `nextVersionNumber` to
+the version returned by `getPage` plus one. If the write is unconfirmed, the
+Step reads the current or historical version message for its own marker. If
+another writer saved the requested version, the Step returns `versionConflict`
+with the current version.
 
 `addComment` accepts Markdown or plain text and requires the connection to have
 permission to add comments. After an ambiguous write, the Step reads the
@@ -29,6 +44,8 @@ The checkout supplies the Connector SDK during development.
 ```sh
 cargo run --example search_pages
 cargo run --example get_page
+cargo run --example create_page
+cargo run --example update_page
 cargo run --example add_comment
 ```
 
@@ -41,8 +58,11 @@ cargo test --locked --all-targets --config 'patch.crates-io.dex-connectors-sdk.p
 
 The local Dex integration uses a saved OAuth connection and a loopback Confluence
 service to verify site selection and recovery after HTTP 503 for searches and
-both page body representations. The comment Flow recovers from an ambiguous
+both page body representations. The create Flow verifies space-key lookup
+and one POST when an ambiguous write becomes visible by title during a Dex
+retry. The update Flow verifies the version marker stays stable across retries
+and confirms the edit in page history after a later edit. The comment Flow recovers from an ambiguous
 HTTP 500 through a single read-back and verifies that it sends just one POST.
 The OAuth tests use a fixture token endpoint to
 verify that the project stores a rotated token pair after expiry and preserves
-the saved pair when a 401 does not prove expiry. Live Atlassian consent, the Dex Web site picker, and real search, page, and comment responses remain unverified.
+the saved pair when a 401 does not prove expiry. Live Atlassian consent, the Dex Web site picker, and real search, page reads and writes, and comment responses remain unverified.

@@ -212,6 +212,7 @@ impl Client {
                 call,
                 credentials,
                 Request {
+                    method: "GET",
                     path: "/oauth/token/accessible-resources",
                     body: None,
                     deadline,
@@ -273,6 +274,7 @@ impl Client {
             call,
             &mut session.credentials,
             Request {
+                method: "GET",
                 path: &path,
                 body: None,
                 deadline: session.deadline,
@@ -282,22 +284,25 @@ impl Client {
         .map_err(|_| ReadError::transport())
     }
 
-    pub(crate) fn post(
+    pub(crate) fn write(
         &self,
         call: &Call<'_>,
         session: &mut Session,
+        method: &'static str,
         path: &str,
         body: &[u8],
-        deadline: Instant,
+        deadline: Option<Instant>,
     ) -> WriteOutcome {
         let path = format!("/ex/confluence/{}{}", session.cloud_id, path);
         match self.exchange(
             call,
             &mut session.credentials,
             Request {
+                method,
                 path: &path,
                 body: Some(body),
-                deadline: deadline.min(session.deadline),
+                deadline: deadline
+                    .map_or(session.deadline, |deadline| deadline.min(session.deadline)),
             },
         ) {
             Ok(response) => response.write(),
@@ -315,13 +320,8 @@ impl Client {
         request: Request<'_>,
     ) -> Result<Response, ProviderHttpError> {
         let send = |credentials: &Credentials| {
-            let method = if request.body.is_some() {
-                "POST"
-            } else {
-                "GET"
-            };
             let mut outbound = ProviderHttpRequest::new(
-                method,
+                request.method,
                 format!("{}{}", self.config.endpoint, request.path),
             )
             .header("Accept", "application/json")
@@ -388,6 +388,7 @@ impl Client {
 }
 
 struct Request<'a> {
+    method: &'static str,
     path: &'a str,
     body: Option<&'a [u8]>,
     deadline: Instant,

@@ -13,13 +13,15 @@ mod http_query_operations;
 #[path = "support/mutation_attempts.rs"]
 mod mutation_attempts;
 
+use mutation_attempts::RecoveryState;
+
 #[test]
 fn replay_go_operations() {
     let endpoint = "https://api.atlassian.com";
     http_query_operations::replay("confluence", endpoint, |scenario| {
         if !matches!(
             scenario.operation_id,
-            "searchPages" | "getPage" | "addComment"
+            "searchPages" | "getPage" | "addComment" | "createPage" | "updatePage"
         ) {
             return;
         }
@@ -47,6 +49,23 @@ fn replay_go_operations() {
                 client.add_comment(),
                 &scenario.call,
                 scenario.document,
+                RecoveryState::RecordedCheckpoint,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
+            "createPage" => mutation_attempts::replay(
+                client.create_page(),
+                &scenario.call,
+                scenario.document,
+                RecoveryState::AttemptNumber,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
+            "updatePage" => mutation_attempts::replay(
+                client.update_page(),
+                &scenario.call,
+                scenario.document,
+                RecoveryState::RecordedCheckpoint,
                 || scenario.request_counts(),
                 http_query_operations::same_json_value,
             ),

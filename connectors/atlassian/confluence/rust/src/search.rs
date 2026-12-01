@@ -426,7 +426,7 @@ fn instant(time: &Rfc3339NanoTimestamp) -> Option<DateTime<Utc>> {
     )
 }
 
-fn valid_space_key(value: &str) -> bool {
+pub(crate) fn valid_space_key(value: &str) -> bool {
     let key = value.strip_prefix('~').unwrap_or(value);
     (1..=255).contains(&key.len())
         && key

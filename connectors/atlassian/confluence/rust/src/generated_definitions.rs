@@ -48,6 +48,56 @@ impl GetPage {
     }
 }
 
+pub struct CreatePage;
+
+impl CreatePage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"confluence", r"createPage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"The page exists with the requested title, created by this Step execution, including a create an earlier attempt sent.", false),
+                sdk::BranchDefinition::new(r"titleConflict", r"Another page in the space already has this title, so nothing was created; the Value names that page and its current version.", true),
+                sdk::BranchDefinition::new(r"notFound", r"The space or parent page does not exist or the connection cannot view it; nothing was created.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Confluence conclusively rejected the page, such as an invalid body or missing Add page permission; nothing was created.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct UpdatePage;
+
+impl UpdatePage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"confluence", r"updatePage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"The page is at the requested version with this Step execution's change, including one an earlier attempt sent.", false),
+                sdk::BranchDefinition::new(r"versionConflict", r"The page is no longer at the version before the requested one, because another edit was saved first; nothing was changed and the Value names the current version.", true),
+                sdk::BranchDefinition::new(r"notFound", r"The page does not exist or the connection cannot view it; nothing was changed.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Confluence conclusively rejected the update, such as an invalid body, missing Edit permission, or a space that requires approval before publishing; nothing was changed.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct AddComment;
 
 impl AddComment {

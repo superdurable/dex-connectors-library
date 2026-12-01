@@ -194,12 +194,13 @@ impl Mutation for AddCommentOperation {
         }
         let body = json!({"pageId": requested.page_id, "body": {"representation": "storage", "value": storage}}).to_string();
         let outcome = match fence.dispatch(|deadline| {
-            self.0.post(
+            self.0.write(
                 call,
                 &mut session,
+                "POST",
                 "/wiki/api/v2/footer-comments",
                 body.as_bytes(),
-                deadline,
+                Some(deadline),
             )
         }) {
             Ok(outcome) => outcome,

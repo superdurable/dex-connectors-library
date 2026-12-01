@@ -31,8 +31,8 @@ endpoint.
 
 ## Rust package
 
-The Rust package implements `searchPages`, `getPage`, and `addComment` through
-the Atlassian OAuth gateway. See the [Rust package README](rust/README.md) for runnable Flows.
+The Rust package implements `searchPages`, `getPage`, `createPage`, `updatePage`, and
+`addComment` through the Atlassian OAuth gateway. See the [Rust package README](rust/README.md) for runnable Flows.
 
 ## Python package
 
