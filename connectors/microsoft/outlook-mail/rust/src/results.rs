@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-use crate::{Attachment, EmailAddress, Message, MessageSummary, SearchMessagesOutput, requests};
+use crate::{
+    Attachment, EmailAddress, Message, MessageSummary, SearchMessagesOutput, SentMessage, requests,
+};
 use html5ever::tokenizer::{
     BufferQueue, Token, TokenSink, TokenSinkResult, Tokenizer, states::RawKind,
 };
@@ -33,8 +35,7 @@ struct GraphMessage {
     bcc_recipients: Option<Vec<GraphRecipient>>,
     received_date_time: Option<GraphTime>,
     sent_date_time: Option<GraphTime>,
-    #[serde(rename = "createdDateTime")]
-    _created_date_time: Option<GraphTime>,
+    created_date_time: Option<GraphTime>,
     is_read: Option<bool>,
     is_draft: Option<bool>,
     flag: Option<GraphFlag>,
@@ -331,5 +332,79 @@ impl TokenSink for HtmlText {
             _ => {}
         }
         TokenSinkResult::Continue
+    }
+}
+
+pub(crate) struct Draft {
+    pub(crate) is_draft: bool,
+    pub(crate) message: SentMessage,
+    created_at: Option<chrono::DateTime<chrono::FixedOffset>>,
+}
+
+pub(crate) fn read_draft(body: &[u8]) -> Option<Draft> {
+    draft(serde_json::from_slice(body).ok()?)
+}
+
+pub(crate) fn find_draft(body: &[u8]) -> Option<Option<Draft>> {
+    let envelope: Envelope = serde_json::from_slice(body).ok()?;
+    let mut best: Option<Draft> = None;
+    for item in envelope.value.into_iter().take(10) {
+        let candidate = draft(serde_json::from_value(item).ok()?)?;
+        if best.as_ref().is_none_or(|prior| candidate.precedes(prior)) {
+            best = Some(candidate);
+        }
+    }
+    Some(best)
+}
+
+fn draft(wire: GraphMessage) -> Option<Draft> {
+    if !requests::is_id(&wire.id) {
+        return None;
+    }
+    let recipients = [wire.to_recipients, wire.cc_recipients, wire.bcc_recipients]
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|recipient| recipient.email_address?.address)
+        .filter(|address| !address.is_empty())
+        .collect();
+    Some(Draft {
+        is_draft: wire.is_draft.unwrap_or(false),
+        created_at: wire
+            .created_date_time
+            .as_ref()
+            .and_then(|time| requests::parse_time(&time.0)),
+        message: SentMessage {
+            message_id: wire.id,
+            internet_message_id: wire.internet_message_id.unwrap_or_default(),
+            conversation_id: wire.conversation_id.unwrap_or_default(),
+            subject: wire.subject.unwrap_or_default(),
+            recipients,
+            ..SentMessage::default()
+        },
+    })
+}
+
+impl Draft {
+    pub(crate) fn result(&self, marker: &str, was_already_sent: bool) -> SentMessage {
+        SentMessage {
+            idempotency_marker: marker.into(),
+            was_already_sent,
+            ..self.message.clone()
+        }
+    }
+
+    fn precedes(&self, other: &Self) -> bool {
+        if self.is_draft != other.is_draft {
+            return !self.is_draft;
+        }
+        match (self.created_at, other.created_at) {
+            (None, _) => false,
+            (Some(_), None) => true,
+            (Some(left), Some(right)) if left == right => {
+                self.message.message_id < other.message.message_id
+            }
+            (Some(left), Some(right)) => left < right,
+        }
     }
 }

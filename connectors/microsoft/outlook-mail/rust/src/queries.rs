@@ -158,7 +158,9 @@ fn failed<O: Default>(operation: &str, response: Response, receipt: Receipt) -> 
         "Microsoft Graph request could not be completed",
     );
     let branch = match response.outcome {
-        Outcome::Retry => return QueryAttempt::retry(problem, response.retry_after),
+        Outcome::Retry | Outcome::Ambiguous => {
+            return QueryAttempt::retry(problem, response.retry_after);
+        }
         Outcome::Defect => "defect",
         Outcome::Invalid => "invalidResponse",
         Outcome::MissingItem if operation == GET => "notFound",

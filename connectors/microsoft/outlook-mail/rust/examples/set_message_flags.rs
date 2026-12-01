@@ -111,7 +111,7 @@ fn reads_back_the_change_after_a_provider_503_in_dex() -> Result<(), Box<dyn Err
         },
         serde_json::from_value(fixture.input.clone())?,
     )?;
-    assert_eq!(serde_json::to_value(result)?, fixture.expected);
+    fixture.assert_output(serde_json::to_value(result)?);
     fixture.verify();
     Ok(())
 }

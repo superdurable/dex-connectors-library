@@ -92,7 +92,7 @@ pub fn run_flow_once<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
 pub mod fixture;
 
 pub fn step_options<Input: Value>(defaults: StepDefaults) -> StepOptions<Input> {
-    StepOptions::new()
+    let options = StepOptions::new()
         .execute_method_timeout(defaults.execute_method_timeout)
         .execute_durability(defaults.execute_durability.to_dex_step_durability())
         .execute_retry(
@@ -100,5 +100,10 @@ pub fn step_options<Input: Value>(defaults: StepDefaults) -> StepOptions<Input> 
                 .execute_retry
                 .unwrap_or_else(default_connector_step_execute_retry_policy)
                 .to_dex_retry_policy(),
-        )
+        );
+    if defaults.heartbeat_timeout.is_zero() {
+        options
+    } else {
+        options.heartbeat_timeout(defaults.heartbeat_timeout)
+    }
 }

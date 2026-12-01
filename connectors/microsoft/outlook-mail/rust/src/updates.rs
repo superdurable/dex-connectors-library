@@ -169,7 +169,7 @@ impl Mutation for MoveMessageOperation {
             call,
             "POST",
             &format!("{path}/move"),
-            &json!({"destinationId": moved.destination_folder_id}),
+            Some(&json!({"destinationId": moved.destination_folder_id})),
         );
         if response.outcome == Outcome::MissingItem {
             return MutationAttempt::retry(
@@ -264,7 +264,7 @@ impl Mutation for SetMessageFlagsOperation {
             let receipt = read.receipt(call, &flags.message_id);
             return MutationAttempt::branch("updated", flags, receipt, None);
         }
-        let updated = session.write(call, "PATCH", &path, &Value::Object(changes));
+        let updated = session.write(call, "PATCH", &path, Some(&Value::Object(changes)));
         if updated.outcome != Outcome::Success {
             return terminal(SET_FLAGS, call, &flags.message_id, updated);
         }
@@ -373,8 +373,10 @@ fn terminal<O: Default>(
         response.failure.expect("non-successful Graph response"),
         "Microsoft Graph could not confirm the mailbox change",
     );
-    if matches!(response.outcome, Outcome::Retry | Outcome::Invalid)
-        || response.status != 0 && !is_definite_refusal(response.status)
+    if matches!(
+        response.outcome,
+        Outcome::Retry | Outcome::Invalid | Outcome::Ambiguous
+    ) || response.status != 0 && !is_definite_refusal(response.status)
     {
         return MutationAttempt::retry(problem, response.retry_after);
     }

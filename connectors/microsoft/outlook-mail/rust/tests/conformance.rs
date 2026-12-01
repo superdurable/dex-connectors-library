@@ -74,7 +74,26 @@ fn replay_go_operation_recordings() {
                     );
                     exercised.set(exercised.get() + 1);
                 }
-                "sendMessage" | "replyToMessage" => {}
+                "sendMessage" => {
+                    mutation_attempts::replay(
+                        client.send_message(),
+                        &scenario.call,
+                        scenario.document,
+                        || scenario.request_counts(),
+                        http_query_operations::same_json_value,
+                    );
+                    exercised.set(exercised.get() + 1);
+                }
+                "replyToMessage" => {
+                    mutation_attempts::replay(
+                        client.reply_to_message(),
+                        &scenario.call,
+                        scenario.document,
+                        || scenario.request_counts(),
+                        http_query_operations::same_json_value,
+                    );
+                    exercised.set(exercised.get() + 1);
+                }
                 operation => panic!(
                     "Unexpected Outlook Mail operation {operation} in {}",
                     scenario.name

@@ -4,6 +4,7 @@
 //! Microsoft Graph Outlook Mail operations for Dex Flows.
 
 mod credentials;
+mod delivery;
 #[rustfmt::skip]
 mod generated_definitions;
 mod models;
@@ -14,6 +15,7 @@ mod transport;
 mod updates;
 
 pub use credentials::Credentials;
+pub use delivery::*;
 pub use models::*;
 pub use queries::*;
 pub use transport::{Client, Config};

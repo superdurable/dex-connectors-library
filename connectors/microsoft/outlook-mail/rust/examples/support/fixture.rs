@@ -7,14 +7,21 @@ use dex_connectors_sdk::{
     providerhttp::{AddressPolicy, ProviderHttpClient},
 };
 use serde_json::{Value, json};
-use std::{collections::BTreeMap, error::Error, sync::Arc, thread, time::Duration};
+use std::{
+    collections::BTreeMap,
+    error::Error,
+    sync::{Arc, Mutex},
+    thread,
+    time::Duration,
+};
 use tiny_http::{Response, Server, StatusCode};
 
 const MAILBOX: &str = "support@example.invalid";
 
 pub struct RecordedProviderServer {
     pub input: Value,
-    pub expected: Value,
+    expected: Value,
+    marker: Arc<Mutex<Option<String>>>,
     origin: String,
     is_app_only: bool,
     server: thread::JoinHandle<()>,
@@ -42,6 +49,7 @@ impl RecordedProviderServer {
         let recovery = recovery.map(find);
         let input = fixture["input"].clone();
         let expected = recovery.unwrap_or(fixture)["expected"]["output"].clone();
+        let recorded_marker = expected["idempotencyMarker"].as_str().map(str::to_owned);
         let exchanges = fixture["exchanges"].as_array().unwrap().clone();
         let mut schedule = Vec::new();
         if let Some(recovery) = recovery {
@@ -60,12 +68,16 @@ impl RecordedProviderServer {
                     .cloned()
                     .map(|exchange| (exchange, false)),
             );
+        } else if recorded_marker.is_some() {
+            schedule.extend(exchanges.into_iter().map(|exchange| (exchange, false)));
         } else {
             schedule.push((exchanges[0].clone(), true));
             schedule.extend(exchanges.into_iter().map(|exchange| (exchange, false)));
         }
+        let marker = Arc::new(Mutex::new(None));
+        let accepted_marker = marker.clone();
         let server = thread::spawn(move || {
-            for (exchange, should_retry) in schedule {
+            for (mut exchange, should_retry) in schedule {
                 let mut request = listener
                     .recv_timeout(Duration::from_secs(40))
                     .unwrap()
@@ -76,6 +88,7 @@ impl RecordedProviderServer {
                 );
                 let (path, query) = request.url().split_once('?').unwrap_or((request.url(), ""));
                 let expected_path = exchange["path"].as_str().unwrap();
+                let is_send_action = expected_path.ends_with("/send");
                 if is_app_only {
                     assert_eq!(
                         path,
@@ -93,6 +106,27 @@ impl RecordedProviderServer {
                         .entry(key.into_owned())
                         .or_default()
                         .push(value.into_owned());
+                }
+                if let Some(recorded_marker) = &recorded_marker {
+                    let mut marker = accepted_marker.lock().unwrap();
+                    if marker.is_none() {
+                        let pattern = &received["$filter"][0];
+                        let (_, tail) = pattern
+                            .rsplit_once("ep/value eq '")
+                            .expect("draft marker filter");
+                        let draft_marker = tail.strip_suffix("')").expect("draft marker suffix");
+                        let call_id = draft_marker.strip_prefix("dex-").expect("Dex draft marker");
+                        dex_connectors_sdk::CallId::new(call_id)
+                            .validate()
+                            .expect("Dex Call ID");
+                        *marker = Some(draft_marker.to_owned());
+                    }
+                    if let Some(actual) = marker.as_ref() {
+                        exchange = serde_json::from_str(
+                            &exchange.to_string().replace(recorded_marker, actual),
+                        )
+                        .unwrap();
+                    }
                 }
                 assert_eq!(
                     json!(received),
@@ -116,6 +150,26 @@ impl RecordedProviderServer {
                     let actual: Value = serde_json::from_reader(request.as_reader()).unwrap();
                     assert_eq!(expected, &actual);
                 }
+                if is_send_action {
+                    let length = request
+                        .headers()
+                        .iter()
+                        .find(|header| {
+                            header
+                                .field
+                                .as_str()
+                                .as_str()
+                                .eq_ignore_ascii_case("Content-Length")
+                        })
+                        .expect("send action content length");
+                    assert_eq!(length.value.as_str(), "0");
+                }
+                if exchange["transportFailure"] == "after-send" {
+                    let mut writer = request.into_writer();
+                    writer.write_all(b"HTTP/1.1\r\n").unwrap();
+                    writer.flush().unwrap();
+                    continue;
+                }
                 let status = if should_retry {
                     503
                 } else {
@@ -132,10 +186,19 @@ impl RecordedProviderServer {
         Ok(Self {
             input,
             expected,
+            marker,
             origin,
             is_app_only,
             server,
         })
+    }
+
+    pub fn assert_output(&self, actual: Value) {
+        let mut expected = self.expected.clone();
+        if let Some(marker) = self.marker.lock().unwrap().as_ref() {
+            expected["idempotencyMarker"] = json!(marker);
+        }
+        assert_eq!(actual, expected);
     }
 
     pub fn client(&self) -> Result<Arc<Client>, Box<dyn Error>> {

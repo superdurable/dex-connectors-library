@@ -221,15 +221,16 @@ impl Session<'_> {
         call: &Call<'_>,
         method: &str,
         path: &str,
-        payload: &Value,
+        payload: Option<&Value>,
     ) -> Response {
+        let encoded = payload.map(Value::to_string);
         self.exchange(
             call,
             method,
             path,
             false,
             false,
-            Some(payload.to_string().as_bytes()),
+            encoded.as_deref().map(str::as_bytes),
         )
     }
 
@@ -300,7 +301,22 @@ impl Session<'_> {
         }
         match self.client.requests.send_traced(&request) {
             Ok(response) => Response::classify(response, token, self.client.response_limit),
-            Err(_) => Response::failed(Outcome::Retry, FailureKind::Transport),
+            Err(error) => {
+                let outcome = if error.is_provably_not_sent() {
+                    Outcome::Retry
+                } else {
+                    Outcome::Ambiguous
+                };
+                let mut response = Response::failed(outcome, FailureKind::Transport);
+                if let ProviderHttpError::Transport(error) = error {
+                    response.status = error.status.unwrap_or_default();
+                    response.retry_after = providerhttp::parse_retry_after(
+                        error.retry_after().unwrap_or_default(),
+                        SystemTime::now(),
+                    );
+                }
+                response
+            }
         }
     }
 }
@@ -365,6 +381,7 @@ fn is_guid(value: &str) -> bool {
 pub(crate) enum Outcome {
     Success,
     Retry,
+    Ambiguous,
     Rejected,
     Invalid,
     MissingItem,
@@ -420,7 +437,7 @@ impl Response {
                         Some(FailureKind::ResponseTooLarge),
                         Vec::new(),
                     ),
-                    Err(_) => (Outcome::Retry, Some(FailureKind::Transport), Vec::new()),
+                    Err(_) => (Outcome::Ambiguous, Some(FailureKind::Transport), Vec::new()),
                 };
             return Self {
                 outcome,
@@ -455,14 +472,20 @@ impl Response {
             return Receipt::default();
         }
         Receipt {
-            call_id: call.id.clone(),
-            provider: GRAPH_PROVIDER.into(),
-            observed_at: Rfc3339NanoTimestamp::now_utc(),
-            idempotency_key: call.idempotency_key.clone(),
-            provider_object_id: object_id.into(),
             provider_request_id: self.request_id.clone(),
-            ..Receipt::default()
+            ..object_receipt(call, object_id)
         }
+    }
+}
+
+pub(crate) fn object_receipt(call: &Call<'_>, object_id: &str) -> Receipt {
+    Receipt {
+        call_id: call.id.clone(),
+        provider: GRAPH_PROVIDER.into(),
+        observed_at: Rfc3339NanoTimestamp::now_utc(),
+        idempotency_key: call.idempotency_key.clone(),
+        provider_object_id: object_id.into(),
+        ..Receipt::default()
     }
 }
 
@@ -474,7 +497,7 @@ fn failed_status(status: u16, code: &str) -> (Outcome, FailureKind) {
         409 | 423 => (Outcome::Retry, Kind::Conflict),
         501 => (Outcome::Rejected, Kind::ProviderRejection),
         507 => (Outcome::Rejected, Kind::QuotaExhausted),
-        500.. => (Outcome::Retry, Kind::Availability),
+        500.. => (Outcome::Ambiguous, Kind::Availability),
         401 => (Outcome::Rejected, Kind::Authentication),
         403 if code.contains("Quota") => (Outcome::Rejected, Kind::QuotaExhausted),
         403 => (Outcome::Rejected, Kind::Authorization),

@@ -48,6 +48,55 @@ impl GetMessage {
     }
 }
 
+pub struct SendMessage;
+
+impl SendMessage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"outlook-mail", r"sendMessage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Microsoft Graph accepted the draft for sending, now or in an earlier attempt of this Step execution that this attempt confirmed.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Microsoft Graph conclusively refused the draft or the send, such as a revoked authorization, a mailbox without send permission, or an invalid recipient, so nothing was sent.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap was reached while the draft had still not appeared as sent after a lost answer, so the message may have been sent; the connector does not send it again, and the Result names the draft to inspect.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(90000000000),
+                heartbeat_timeout: Duration::from_nanos(90000000000),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(2000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 8, total_duration: Duration::from_nanos(600000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct ReplyToMessage;
+
+impl ReplyToMessage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"outlook-mail", r"replyToMessage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Microsoft Graph accepted the reply draft for sending, now or in an earlier attempt of this Step execution that this attempt confirmed.", false),
+                sdk::BranchDefinition::new(r"notFound", r"No message with the ID exists in the mailbox, so no reply was drafted or sent.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Microsoft Graph conclusively refused the reply draft or the send, such as a revoked authorization, a mailbox without send permission, or an original without a usable reply address, so nothing was sent.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap was reached while the reply draft had still not appeared as sent after a lost answer, so the reply may have been sent; the connector does not send it again, and the Result names the draft to inspect.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(90000000000),
+                heartbeat_timeout: Duration::from_nanos(90000000000),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(2000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 8, total_duration: Duration::from_nanos(600000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct MoveMessage;
 
 impl MoveMessage {

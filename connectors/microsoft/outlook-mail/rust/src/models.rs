@@ -193,3 +193,63 @@ pub struct Attachment {
 fn is_false(value: &bool) -> bool {
     !value
 }
+
+/// One new plain-text Outlook Mail message.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SendMessageInput {
+    /// Primary recipient addresses. At least one bare address is required.
+    pub to: Vec<String>,
+    /// Bare addresses that receive a copy.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cc: Vec<String>,
+    /// Bare addresses that receive a blind copy.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub bcc: Vec<String>,
+    /// Bare reply addresses. Empty uses the mailbox address.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub reply_to: Vec<String>,
+    /// Single subject line of at most 255 Unicode code points.
+    pub subject: String,
+    /// Plain-text body of at most 512 KiB.
+    pub text: String,
+}
+
+/// A plain-text reply to an existing message.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ReplyToMessageInput {
+    /// Immutable Graph ID of the original message.
+    pub message_id: String,
+    /// Plain-text reply of at most 512 KiB, placed above the quoted original.
+    pub text: String,
+    /// Whether to include the original To and Cc recipients.
+    #[serde(skip_serializing_if = "is_false")]
+    pub is_reply_all: bool,
+}
+
+/// The sent message or the draft to inspect after an uncertain send.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SentMessage {
+    /// Immutable Graph message ID, when known.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub message_id: String,
+    /// Message-ID header, when Graph returned it.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub internet_message_id: String,
+    /// Conversation ID, when Graph returned it.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub conversation_id: String,
+    /// The subject Exchange stored.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub subject: String,
+    /// To, Cc, and Bcc addresses in that order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub recipients: Vec<String>,
+    /// The draft marker derived from the stable Dex Call ID.
+    pub idempotency_marker: String,
+    /// Whether this attempt found a copy sent on an earlier attempt.
+    #[serde(skip_serializing_if = "is_false")]
+    pub was_already_sent: bool,
+}

@@ -14,7 +14,7 @@ The TypeScript package `@superdurable/connector-microsoft-outlook-mail@0.1.1` im
 
 The Java package supports all six operations with delegated Microsoft 365 OAuth and app-only mailbox access. [Java package and runnable Flows](java/README.md)
 
-The Rust package supports `searchMessages`, `getMessage`, `moveMessage`, and `setMessageFlags` with the same delegated and app-only authorization methods. [Rust package and runnable Flows](rust/README.md)
+The Rust package supports all six operations with delegated Microsoft 365 OAuth and app-only mailbox access. [Rust package and runnable Flows](rust/README.md)
 
 > **Verification status: Dex-integrated, not live.** Ran on a real Dex stack, through Dex Web and real-Dex tests, against a local Microsoft Graph stand-in; no Microsoft 365 tenant was used. See
 > [verification status](../../../docs/verification-status.md) for what is and
