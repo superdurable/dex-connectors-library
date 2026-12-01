@@ -314,3 +314,11 @@ The real Dex tests in the example need a running `dexcli dev`:
 ```bash
 DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 go test -p 1 -tags=integration ./examples/form-submission/... -count=1 -v
 ```
+
+## Java
+
+The [Java Worker](java/README.md) supports the outbound `sendEvent` operation on the `webhook-form` connection.
+
+## Rust
+
+The [Rust Worker](rust/README.md) supports the outbound `sendEvent` operation on the `webhook-form` connection.
