@@ -1,12 +1,15 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Supabase PostgREST row selection and upserts with Go-compatible branch classification."""
+"""Supabase PostgREST row operations with Go-compatible branch classification."""
+
+from __future__ import annotations
 
 import json
 import re
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
+from functools import partial
 from typing import Any, TypeVar
 from urllib.parse import urlencode
 
@@ -44,6 +47,12 @@ from dex_connectors.sdk.providerhttp import (
 from dex_connectors.sdk.retry_policy import (
     default_connector_step_execute_retry_policy as default_connector_step_execute_retry_policy,
 )
+from dex_connectors.sdk.singledispatch import (
+    CheckpointError,
+    DecisionKind,
+    Fence,
+    InsufficientAttemptTimeError,
+)
 
 from ._generated.config import (
     Config as Config,
@@ -53,6 +62,12 @@ from ._generated.config import (
 )
 from ._generated.definitions import (
     CONNECTOR_ID as CONNECTOR_ID,
+)
+from ._generated.definitions import (
+    CREATE_ROW_DEFINITION,
+    DELETE_ROW_DEFINITION,
+    GET_ROW_DEFINITION,
+    UPDATE_ROW_DEFINITION,
 )
 from ._generated.definitions import (
     DEFECT as DEFECT,
@@ -81,7 +96,20 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     UPSERTED as UPSERTED,
 )
-from .models import SelectRowsInput, SelectRowsOutput, UpsertRowsInput, UpsertRowsOutput
+from .models import (
+    CreateRowInput,
+    CreateRowOutput,
+    DeleteRowInput,
+    DeleteRowOutput,
+    GetRowInput,
+    GetRowOutput,
+    SelectRowsInput,
+    SelectRowsOutput,
+    UpdateRowInput,
+    UpdateRowOutput,
+    UpsertRowsInput,
+    UpsertRowsOutput,
+)
 
 UPSERT_PREFERENCE = "resolution=merge-duplicates,return=representation"
 _IDENTIFIER = re.compile(r"[A-Za-z0-9_-]+")
@@ -110,6 +138,7 @@ class _Outcome:
     is_retry: bool = False
     retry_after_seconds: float = 0
     status: int = 0
+    refusal_body: bytes = b""
 
     def as_query(self, empty: Output) -> QueryAttempt[Output]:
         if self.is_retry:
@@ -146,13 +175,32 @@ class Client:
             config.timeout_seconds or _DEFAULT_TIMEOUT_SECONDS
         )
 
-    def select_rows(self) -> "SelectRowsOperation":
+    def select_rows(self) -> SelectRowsOperation:
         """Bind the selectRows Query to this client."""
         return SelectRowsOperation(self)
 
-    def upsert_rows(self) -> "UpsertRowsOperation":
+    def upsert_rows(self) -> UpsertRowsOperation:
         """Bind the upsertRows Mutation to this client."""
         return UpsertRowsOperation(self)
+
+    def get_row(self) -> GetRowOperation:
+        """Bind the equality lookup."""
+        return GetRowOperation(self)
+
+    def create_row(self) -> CreateRowOperation:
+        """Bind the fenced insert."""
+        return CreateRowOperation(self)
+
+    def update_row(self) -> UpdateRowOperation:
+        """Bind the absolute update."""
+        return UpdateRowOperation(self)
+
+    def delete_row(self) -> DeleteRowOperation:
+        """Bind the filtered delete."""
+        return DeleteRowOperation(self)
+
+    async def _dispatch_insert(self, call: Call, table: str, body: bytes, _deadline: datetime) -> Any:
+        return await self.send(call, "createRow", "POST", "/" + table, {}, body, (201,))
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -193,7 +241,9 @@ class Client:
         if query:
             address += "?" + urlencode(sorted(query.items()))
         headers = {"Accept": "application/json", "User-Agent": "superdurable-supabase/0.1", "apikey": token}
-        if method == "POST":
+        if operation == "createRow" or method in ("PATCH", "DELETE"):
+            headers["Prefer"] = "return=representation"
+        elif method == "POST":
             headers["Prefer"] = UPSERT_PREFERENCE
         if body is not None:
             headers["Content-Type"] = "application/json"
@@ -210,13 +260,28 @@ class Client:
             if status in (408, 429) or status >= 500:
                 kind = FailureKind.RATE_LIMIT if status == 429 else FailureKind.AVAILABILITY
                 retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-                return _outcome("", operation, kind, "provider is temporarily unavailable", True, retry_after)
+                return replace(
+                    _outcome("", operation, kind, "provider is temporarily unavailable", True, retry_after),
+                    status=status,
+                )
             if status not in success_statuses:
                 kind = _STATUS_KINDS.get(status, FailureKind.PROVIDER_REJECTION)
                 rejected = _outcome(
                     PROVIDER_REJECTED, operation, kind, f"provider rejected the request with HTTP {status}"
                 )
-                return replace(rejected, status=status)
+                refusal_body = b""
+                if operation in _ROW_WRITES:
+                    try:
+                        refusal_body = await read_bounded_body(response, self.max_response_bytes)
+                    except (BodyTooLargeError, ProviderTransportError):
+                        return _outcome(
+                            "",
+                            operation,
+                            FailureKind.PROTOCOL,
+                            "provider rejection body could not be read",
+                            is_retry=True,
+                        )
+                return replace(rejected, status=status, refusal_body=refusal_body)
             try:
                 response_body = await read_bounded_body(response, self.max_response_bytes)
             except BodyTooLargeError:
@@ -421,3 +486,290 @@ def _mutation_failed(branch: str, kind: FailureKind, message: str) -> MutationAt
 
 Config.__doc__ = "Supabase Data API URL and HTTP settings; zero timeout or size limit uses manifest defaults."
 Credentials.__doc__ = "Supabase server-side API key, resolved anew for every provider attempt."
+
+
+class GetRowOperation:
+    """Read at most one row by a column equality filter."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated query contract."""
+        return GET_ROW_DEFINITION
+
+    async def invoke(self, call: Call, input: GetRowInput) -> QueryAttempt[GetRowOutput]:
+        """Read a matching row or classify the missing and malformed results."""
+        operation = "getRow"
+        filter_query = _row_filter(input.table, input.column, input.value)
+        if filter_query is None:
+            return _outcome(DEFECT, operation, FailureKind.VALIDATION, _INVALID_FILTER).as_query(
+                GetRowOutput()
+            )
+        response = await _read_row(self.client, call, operation, input.table, filter_query)
+        if isinstance(response, _Outcome):
+            return response.as_query(GetRowOutput())
+        if response is None:
+            return _outcome("notFound", operation, FailureKind.NOT_FOUND, "row was not found").as_query(
+                GetRowOutput()
+            )
+        return QueryAttempt.branch_result("found", GetRowOutput(response), Receipt())
+
+
+class UpdateRowOperation:
+    """Replace named columns on rows matching a required equality filter."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated absolute update contract."""
+        return UPDATE_ROW_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateRowInput) -> IdempotencyKey:
+        """Use the stable Dex call ID for the replacement."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: UpdateRowInput) -> MutationAttempt[UpdateRowOutput]:
+        """Update matching rows and retry unknown write outcomes."""
+        operation = "updateRow"
+        filter_query = _row_filter(input.table, input.column, input.value)
+        if filter_query is None or not isinstance(input.values, dict) or not input.values:
+            return _outcome(
+                DEFECT,
+                operation,
+                FailureKind.VALIDATION,
+                "table, filter, and replacement values are required",
+            ).as_mutation(UpdateRowOutput())
+        body = _encode_row_values(input.values)
+        if body is None:
+            return _outcome(
+                DEFECT, operation, FailureKind.VALIDATION, "replacement columns or values are invalid"
+            ).as_mutation(UpdateRowOutput())
+        response = await self.client.send(
+            call, operation, "PATCH", "/" + input.table, filter_query, body, (200,)
+        )
+        if isinstance(response, _Outcome):
+            return _row_write_failure(response, UpdateRowOutput())
+        if not isinstance(response, list):
+            return MutationAttempt.retry(
+                _outcome(
+                    "", operation, FailureKind.PROTOCOL, "provider returned an invalid row array"
+                ).failure
+            )
+        return MutationAttempt.branch_result("updated", UpdateRowOutput(response), Receipt())
+
+
+class DeleteRowOperation:
+    """Delete rows by a required equality filter."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated delete contract."""
+        return DELETE_ROW_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteRowInput) -> IdempotencyKey:
+        """Use the stable Dex call ID for the repeat-safe delete."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteRowInput) -> MutationAttempt[DeleteRowOutput]:
+        """Delete matching rows and accept an empty result on a repeated call."""
+        operation = "deleteRow"
+        filter_query = _row_filter(input.table, input.column, input.value)
+        if filter_query is None:
+            return _outcome(DEFECT, operation, FailureKind.VALIDATION, _INVALID_FILTER).as_mutation(
+                DeleteRowOutput()
+            )
+        response = await self.client.send(
+            call, operation, "DELETE", "/" + input.table, filter_query, None, (200,)
+        )
+        if isinstance(response, _Outcome):
+            return _row_write_failure(response, DeleteRowOutput())
+        if not isinstance(response, list):
+            return MutationAttempt.retry(
+                _outcome(
+                    "", operation, FailureKind.PROTOCOL, "provider returned an invalid row array"
+                ).failure
+            )
+        return MutationAttempt.branch_result("deleted", DeleteRowOutput(response), Receipt())
+
+
+class CreateRowOperation:
+    """Insert a row with a durable send cap and read-back by a unique marker."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated fenced insert contract."""
+        return CREATE_ROW_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateRowInput) -> IdempotencyKey:
+        """Identify the Dex call for checkpointing across retries."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CreateRowInput) -> MutationAttempt[CreateRowOutput]:
+        """Insert once per attempt and reconcile an earlier send before resending."""
+        operation = "createRow"
+        filter_query = _row_filter(input.table, input.unique_column, input.unique_value)
+        if filter_query is None or not isinstance(input.values, dict) or not input.values:
+            return _create_defect(
+                FailureKind.VALIDATION, "table, unique column, unique value, and row values are required"
+            )
+        if input.values.get(input.unique_column) != input.unique_value:
+            return _create_defect(FailureKind.VALIDATION, "row must contain the unique string value")
+        body = _encode_row_values(input.values)
+        if body is None:
+            return _create_defect(FailureKind.VALIDATION, "row columns or values are invalid")
+        try:
+            fence = Fence(
+                call, CREATE_ROW_DEFINITION.step_defaults.execute_method_timeout, max_sends=call.max_sends
+            )
+        except ValueError:
+            return _create_defect(FailureKind.LOCAL_DEFECT, "insert checkpoint is unavailable")
+        decision = await fence.decide()
+        if decision.kind == DecisionKind.FAIL_CLOSED:
+            return _create_retry("insert checkpoint is unavailable")
+        if decision.kind != DecisionKind.SEND_ALLOWED:
+            matched = await _read_row(self.client, call, operation, input.table, filter_query)
+            if isinstance(matched, dict) and not _matches_insert(matched, body):
+                matched = _outcome(
+                    "", operation, FailureKind.PROTOCOL, "unique-key row does not match this insert"
+                )
+            if isinstance(matched, _Outcome):
+                if decision.kind == DecisionKind.READ_BACK_REQUIRED:
+                    return _create_uncertain("insert could not be confirmed")
+                return MutationAttempt.retry(matched.failure)
+            if matched is not None:
+                return MutationAttempt.branch_result("created", CreateRowOutput(matched), Receipt())
+            if decision.kind == DecisionKind.READ_BACK_REQUIRED:
+                return _create_uncertain("insert outcome is unknown after the send limit")
+        try:
+            response = await fence.dispatch(partial(self.client._dispatch_insert, call, input.table, body))
+        except (CheckpointError, InsufficientAttemptTimeError):
+            return _create_retry("insert was not dispatched")
+        except TimeoutError:
+            return _create_retry("insert outcome is unknown")
+        if isinstance(response, _Outcome):
+            if response.status in (429, 503):
+                try:
+                    await fence.record_can_resend()
+                except CheckpointError:
+                    return _create_retry("retry checkpoint is unavailable")
+                return MutationAttempt.retry(response.failure, response.retry_after_seconds)
+            if response.is_retry:
+                return _create_retry("insert outcome is unknown")
+            if (
+                response.branch == PROVIDER_REJECTED
+                and decision.prior_send_upper_bound == 0
+                and _is_definite_row_refusal(response)
+            ):
+                try:
+                    await fence.record_can_resend()
+                except CheckpointError:
+                    # The preceding claim stays durable if the resend checkpoint fails.
+                    pass
+                return response.as_mutation(CreateRowOutput())
+            return _create_retry("insert response could not be confirmed")
+        if not isinstance(response, list) or len(response) != 1:
+            return _create_retry("insert response did not contain one row")
+        return MutationAttempt.branch_result("created", CreateRowOutput(response[0]), Receipt())
+
+
+_INVALID_FILTER = "table, filter column, and nonempty value are required"
+_RESERVED_FILTERS = frozenset({"select", "columns", "on_conflict", "order", "limit", "offset", "and", "or"})
+_ROW_WRITES = frozenset({"createRow", "updateRow", "deleteRow"})
+_REFUSAL_STATUSES = frozenset({400, 401, 403, 404, 411, 413, 414, 415, 422})
+
+
+def _row_filter(table: str, column: str, value: str) -> dict[str, str] | None:
+    if (
+        not _is_identifier(table)
+        or not _is_identifier(column)
+        or column in _RESERVED_FILTERS
+        or not value.strip()
+    ):
+        return None
+    return {column: "eq." + value}
+
+
+def _encode_row_values(values: dict[str, Any]) -> bytes | None:
+    if any(not _is_identifier(column) for column in values):
+        return None
+    try:
+        return _dump_json(values).encode()
+    except (TypeError, ValueError):
+        return None
+
+
+async def _read_row(
+    client: Client, call: Call, operation: str, table: str, filter_query: dict[str, str]
+) -> dict[str, Any] | _Outcome | None:
+    response = await client.send(
+        call, operation, "GET", "/" + table, {**filter_query, "select": "*", "limit": "1"}, None, (200,)
+    )
+    if isinstance(response, _Outcome):
+        return response
+    if not isinstance(response, list) or len(response) > 1:
+        return _outcome(
+            INVALID_RESPONSE, operation, FailureKind.PROTOCOL, "provider returned an invalid row array"
+        )
+    if not response:
+        return None
+    if not isinstance(response[0], dict):
+        return _outcome(INVALID_RESPONSE, operation, FailureKind.PROTOCOL, "provider returned an invalid row")
+    return response[0]
+
+
+def _matches_insert(actual: dict[str, Any], expected_body: bytes) -> bool:
+    expected = json.loads(expected_body)
+
+    def go_value(value: Any) -> str:
+        return json.dumps(
+            json.loads(_dump_json(value), parse_int=float),
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+
+    return all(go_value(actual.get(column)) == go_value(value) for column, value in expected.items())
+
+
+def _is_definite_row_refusal(response: _Outcome) -> bool:
+    if response.status not in _REFUSAL_STATUSES:
+        return False
+    try:
+        body = json.loads(response.refusal_body)
+    except ValueError:
+        return False
+    return (
+        isinstance(body, dict)
+        and isinstance(body.get("code"), str)
+        and bool(body["code"])
+        and isinstance(body.get("message"), str)
+        and bool(body["message"])
+        and "data" not in body
+    )
+
+
+def _row_write_failure(response: _Outcome, empty: Output) -> MutationAttempt[Output]:
+    if response.branch == INVALID_RESPONSE or (
+        response.branch == PROVIDER_REJECTED and not _is_definite_row_refusal(response)
+    ):
+        return MutationAttempt.retry(response.failure, response.retry_after_seconds)
+    return response.as_mutation(empty)
+
+
+def _create_defect(kind: FailureKind, message: str) -> MutationAttempt[CreateRowOutput]:
+    return _outcome(DEFECT, "createRow", kind, message).as_mutation(CreateRowOutput())
+
+
+def _create_retry(message: str) -> MutationAttempt[CreateRowOutput]:
+    return MutationAttempt.retry(_outcome("", "createRow", FailureKind.AVAILABILITY, message).failure)
+
+
+def _create_uncertain(message: str) -> MutationAttempt[CreateRowOutput]:
+    return MutationAttempt.uncertain(
+        CreateRowOutput(), _outcome("", "createRow", FailureKind.AVAILABILITY, message).failure, Receipt()
+    )

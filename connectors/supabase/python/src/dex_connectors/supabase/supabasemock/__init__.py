@@ -10,8 +10,18 @@ from dex_connectors.sdk.connectormock import Mutation as Mutation
 from dex_connectors.sdk.connectormock import Query as Query
 
 from .._generated.mock import Mock as Mock
+from .._generated.mock import create_row_created as create_row_created
+from .._generated.mock import create_row_default_create_row as create_row_default_create_row
+from .._generated.mock import create_row_uncertain as create_row_uncertain
+from .._generated.mock import delete_row_default_delete_row as delete_row_default_delete_row
+from .._generated.mock import delete_row_deleted as delete_row_deleted
+from .._generated.mock import get_row_default_get_row as get_row_default_get_row
+from .._generated.mock import get_row_found as get_row_found
+from .._generated.mock import get_row_not_found as get_row_not_found
 from .._generated.mock import select_rows_default_select_rows as _select_rows_default_select_rows
 from .._generated.mock import select_rows_selected as select_rows_selected
+from .._generated.mock import update_row_default_update_row as update_row_default_update_row
+from .._generated.mock import update_row_updated as update_row_updated
 from .._generated.mock import upsert_rows_default_upsert_rows as _upsert_rows_default_upsert_rows
 from .._generated.mock import upsert_rows_upserted as upsert_rows_upserted
 from ..client import CONNECTOR_ID as CONNECTOR_ID
@@ -40,6 +50,16 @@ def upsert_rows_default_answer() -> _Case[_UpsertRowsOutput]:
 
 
 __all__ = [
+    "create_row_created",
+    "create_row_default_create_row",
+    "create_row_uncertain",
+    "delete_row_default_delete_row",
+    "delete_row_deleted",
+    "get_row_default_get_row",
+    "get_row_found",
+    "get_row_not_found",
+    "update_row_default_update_row",
+    "update_row_updated",
     "Mock",
     "select_rows_selected",
     "select_rows_default_answer",

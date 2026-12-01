@@ -186,5 +186,9 @@ func rowFilter(table, column, value string) (string, url.Values, error) {
 	if !identifier.MatchString(table) || !identifier.MatchString(column) || strings.TrimSpace(value) == "" {
 		return "", nil, fmt.Errorf("table, filter column, and nonempty value are required")
 	}
+	switch column {
+	case "select", "columns", "on_conflict", "order", "limit", "offset", "and", "or":
+		return "", nil, fmt.Errorf("filter column is a reserved PostgREST query parameter")
+	}
 	return "/" + table, url.Values{column: {"eq." + value}}, nil
 }

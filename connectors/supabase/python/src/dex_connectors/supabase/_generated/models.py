@@ -66,3 +66,103 @@ class SelectRowsOutput:
 
 
 setattr(SelectRowsOutput, '__module__', 'dex_connectors.supabase.models')
+
+
+# GetRowInput identifies one row by a column equality filter.
+@dataclass(frozen=True, slots=True)
+class GetRowInput:
+    # Table is an exposed table name.
+    table: str = ''
+    # Column is the column used to identify the row.
+    column: str = ''
+    # Value is the nonempty equality value.
+    value: str = ''
+
+
+setattr(GetRowInput, '__module__', 'dex_connectors.supabase.models')
+
+
+# GetRowOutput holds the selected row.
+@dataclass(frozen=True, slots=True)
+class GetRowOutput:
+    # Data is the selected JSON object.
+    data: Any = None
+
+
+setattr(GetRowOutput, '__module__', 'dex_connectors.supabase.models')
+
+
+# UpdateRowInput replaces named columns on rows matching the equality filter.
+@dataclass(frozen=True, slots=True)
+class UpdateRowInput:
+    # Table is an exposed table name.
+    table: str = ''
+    # Column is the equality filter column.
+    column: str = ''
+    # Value is the nonempty equality value.
+    value: str = ''
+    # Values are literal replacement column values; expressions are not evaluated.
+    values: dict[str, Any] | None = None
+
+
+setattr(UpdateRowInput, '__module__', 'dex_connectors.supabase.models')
+
+
+# UpdateRowOutput holds the rows returned after replacement.
+@dataclass(frozen=True, slots=True)
+class UpdateRowOutput:
+    # Data is the JSON row array.
+    data: Any = None
+
+
+setattr(UpdateRowOutput, '__module__', 'dex_connectors.supabase.models')
+
+
+# DeleteRowInput identifies rows to delete by a required equality filter.
+@dataclass(frozen=True, slots=True)
+class DeleteRowInput:
+    # Table is an exposed table name.
+    table: str = ''
+    # Column is the equality filter column.
+    column: str = ''
+    # Value is the nonempty equality value.
+    value: str = ''
+
+
+setattr(DeleteRowInput, '__module__', 'dex_connectors.supabase.models')
+
+
+# DeleteRowOutput holds deleted rows returned by PostgREST.
+@dataclass(frozen=True, slots=True)
+class DeleteRowOutput:
+    # Data is the JSON row array, empty if no row matched.
+    data: Any = None
+
+
+setattr(DeleteRowOutput, '__module__', 'dex_connectors.supabase.models')
+
+
+# CreateRowInput inserts one row with a database-enforced unique string key.
+@dataclass(frozen=True, slots=True)
+class CreateRowInput:
+    # Table is an exposed table name.
+    table: str = ''
+    # UniqueColumn has a database-enforced unique constraint and is present in Values.
+    unique_column: str = _dataclass_field(default='', metadata={'dex_json_name': 'uniqueColumn'})
+    # UniqueValue is this request's unique marker, distinct from other inserts.
+    unique_value: str = _dataclass_field(default='', metadata={'dex_json_name': 'uniqueValue'})
+    # Values are the columns to insert, including UniqueColumn and UniqueValue.
+    values: dict[str, Any] | None = None
+
+
+setattr(CreateRowInput, '__module__', 'dex_connectors.supabase.models')
+
+
+# CreateRowOutput holds the inserted or reconciled row.
+@dataclass(frozen=True, slots=True)
+class CreateRowOutput:
+    # Data is the JSON row object.
+    data: Any = None
+
+
+setattr(CreateRowOutput, '__module__', 'dex_connectors.supabase.models')

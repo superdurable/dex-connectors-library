@@ -1,7 +1,6 @@
 # Supabase connector for TypeScript
 
-Install `@superdurable/connector-supabase@0.1.1`. This package provides the
-`selectRows` Query and `upsertRows` Mutation for Dex TypeScript applications.
+Install `@superdurable/connector-supabase@0.2.0`. This package provides all six Supabase operations for Dex TypeScript applications.
 It exports generated models, operation definitions, named connection helpers,
 Step factories, and manifest mocks.
 
@@ -9,6 +8,10 @@ Step factories, and manifest mocks.
 | --- | --- | --- | --- |
 | `selectRows` | `newSelectRowsStep` | `selected` | `providerRejected`, `invalidResponse`, `defect` |
 | `upsertRows` | `newUpsertRowsStep` | `upserted` | `providerRejected`, `invalidResponse`, `defect` |
+| `getRow` | `newGetRowStep` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `createRow` | `newCreateRowStep` | `created` | `providerRejected`, `defect`, `uncertain` |
+| `updateRow` | `newUpdateRowStep` | `updated` | `providerRejected`, `invalidResponse`, `defect` |
+| `deleteRow` | `newDeleteRowStep` | `deleted` | `providerRejected`, `invalidResponse`, `defect` |
 
 `selectRows` reads one bounded PostgREST page. Its `columns` field is a comma
 separated identifier list; blank selects all columns. Its `limit` ranges from
@@ -29,11 +32,13 @@ configuration guide](../README.md#authorization-and-configuration). The
 byte count; blank uses the manifest defaults. The client resolves the API key
 for each request and sends it only in the `apikey` header.
 
-The runnable [select rows example](examples/select-rows/README.md) uses the
-static `supabase` connection. The generated mock cases are available through
+The runnable [row examples](examples/select-rows/README.md) uses the
+static `supabase` connection. The Worker registers bounded select, single-row lookup, and a disposable row lifecycle. The generated mock cases are available through
 `@superdurable/connector-supabase/mock`.
 
 Run `npm ci`, `npm run check`, and, with a local Dex server address in
 `DEX_FLOW_SERVICE_ADDRESS`, `npm run test:integration`. The conformance suite
 replays Go recorded provider requests and outcomes. Live Supabase authorization
 and provider behavior have not been verified.
+
+Custom connection bindings supply all six operations in v0.2.0. Use the generated mock connection to script any operation.

@@ -13,16 +13,20 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.supabase import new_project_connection
 
 from .flow import CONNECTION_NAME, SampleFlow
+from .lifecycle import RowLifecycleFlow, RowLookupFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and select rows."""
+    """Load the named Dex Web connection and run the Supabase example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([SampleFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [SampleFlow(connection), RowLookupFlow(connection), RowLifecycleFlow(connection)],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-supabase-sample-blobs")
         )

@@ -1,6 +1,6 @@
 # Supabase connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/supabase/go@v0.3.0`.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/supabase/go@v0.3.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/supabase`.
 
@@ -18,10 +18,9 @@ Official documentation used for the endpoint, authentication, and response contr
 - [https://supabase.com/docs/guides/getting-started/api-keys](https://supabase.com/docs/guides/getting-started/api-keys)
 - [https://docs.postgrest.org/en/v14/references/api/tables_views.html](https://docs.postgrest.org/en/v14/references/api/tables_views.html)
 
-The TypeScript package is [`@superdurable/connector-supabase`](typescript/README.md), with a [runnable select rows Flow](typescript/examples/select-rows/README.md).
+The [Python package](python/README.md) and [TypeScript package](typescript/README.md) support all six operations from v0.2.0. The [Python examples](python/examples/sample_supabase/flow.py) and [TypeScript examples](typescript/examples/select-rows/README.md) use the same named connection for a bounded read, single-row lookup, and disposable row lifecycle.
 
-The Python package is [`dex-connector-supabase`](python/README.md), imported as
-`dex_connectors.supabase`.
+The single-row operations reject PostgREST control parameters as filter columns before dispatch. Use ordinary table column names in equality filters. The insert marker must also contain a nonblank value so it can be used for read-back. See the [PostgREST query parameter parser](https://github.com/PostgREST/postgrest/blob/main/src/library/PostgREST/ApiRequest/QueryParams.hs).
 
 ## Authorization and configuration
 

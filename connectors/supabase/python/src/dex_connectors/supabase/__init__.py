@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Supabase table row selection and upsert operations for Dex connector Steps."""
+"""Supabase table row operations for Dex connector Steps."""
 
 from .client import (
     CONNECTOR_ID,
@@ -14,15 +14,55 @@ from .client import (
     UPSERTED,
     Client,
     Config,
+    CreateRowOperation,
     Credentials,
+    DeleteRowOperation,
+    GetRowOperation,
     SelectRowsOperation,
+    UpdateRowOperation,
     UpsertRowsOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import SelectRowsInput, SelectRowsOutput, UpsertRowsInput, UpsertRowsOutput
-from .steps import new_select_rows_step, new_upsert_rows_step
+from .models import (
+    CreateRowInput,
+    CreateRowOutput,
+    DeleteRowInput,
+    DeleteRowOutput,
+    GetRowInput,
+    GetRowOutput,
+    SelectRowsInput,
+    SelectRowsOutput,
+    UpdateRowInput,
+    UpdateRowOutput,
+    UpsertRowsInput,
+    UpsertRowsOutput,
+)
+from .steps import (
+    new_create_row_step,
+    new_delete_row_step,
+    new_get_row_step,
+    new_select_rows_step,
+    new_update_row_step,
+    new_upsert_rows_step,
+)
 
 __all__ = [
+    "CreateRowInput",
+    "CreateRowOutput",
+    "DeleteRowInput",
+    "DeleteRowOutput",
+    "GetRowInput",
+    "GetRowOutput",
+    "UpdateRowInput",
+    "UpdateRowOutput",
+    "new_create_row_step",
+    "new_delete_row_step",
+    "new_get_row_step",
+    "new_update_row_step",
+    "CreateRowOperation",
+    "DeleteRowOperation",
+    "GetRowOperation",
+    "UpdateRowOperation",
     "Client",
     "Config",
     "Connection",

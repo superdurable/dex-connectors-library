@@ -94,6 +94,66 @@ export interface UpsertRowsOutput {
   /** Data is the JSON row array returned after the merge. */
   "data": unknown | null;
 }
+/** GetRowInput identifies one row by a column equality filter. */
+export interface GetRowInput {
+  /** Table is an exposed table name. */
+  "table": string;
+  /** Column is the column used to identify the row. */
+  "column": string;
+  /** Value is the nonempty equality value. */
+  "value": string;
+}
+/** GetRowOutput holds the selected row. */
+export interface GetRowOutput {
+  /** Data is the selected JSON object. */
+  "data": unknown | null;
+}
+/** UpdateRowInput replaces named columns on rows matching the equality filter. */
+export interface UpdateRowInput {
+  /** Table is an exposed table name. */
+  "table": string;
+  /** Column is the equality filter column. */
+  "column": string;
+  /** Value is the nonempty equality value. */
+  "value": string;
+  /** Values are literal replacement column values; expressions are not evaluated. */
+  "values": { [key: string]: unknown | null } | null;
+}
+/** UpdateRowOutput holds the rows returned after replacement. */
+export interface UpdateRowOutput {
+  /** Data is the JSON row array. */
+  "data": unknown | null;
+}
+/** DeleteRowInput identifies rows to delete by a required equality filter. */
+export interface DeleteRowInput {
+  /** Table is an exposed table name. */
+  "table": string;
+  /** Column is the equality filter column. */
+  "column": string;
+  /** Value is the nonempty equality value. */
+  "value": string;
+}
+/** DeleteRowOutput holds deleted rows returned by PostgREST. */
+export interface DeleteRowOutput {
+  /** Data is the JSON row array, empty if no row matched. */
+  "data": unknown | null;
+}
+/** CreateRowInput inserts one row with a database-enforced unique string key. */
+export interface CreateRowInput {
+  /** Table is an exposed table name. */
+  "table": string;
+  /** UniqueColumn has a database-enforced unique constraint and is present in Values. */
+  "uniqueColumn": string;
+  /** UniqueValue is this request's unique marker, distinct from other inserts. */
+  "uniqueValue": string;
+  /** Values are the columns to insert, including UniqueColumn and UniqueValue. */
+  "values": { [key: string]: unknown | null } | null;
+}
+/** CreateRowOutput holds the inserted or reconciled row. */
+export interface CreateRowOutput {
+  /** Data is the JSON row object. */
+  "data": unknown | null;
+}
 
 /** Runtime validator for SelectRowsInput. */
 export const SelectRowsInputSchema = z.strictObject({
@@ -119,3 +179,53 @@ export const UpsertRowsInputSchema = z.strictObject({
 export const UpsertRowsOutputSchema = z.strictObject({
   "data": z.unknown().nullable(),
 }) satisfies z.ZodType<UpsertRowsOutput>;
+
+/** Runtime validator for GetRowInput. */
+export const GetRowInputSchema = z.strictObject({
+  "table": z.string(),
+  "column": z.string(),
+  "value": z.string(),
+}) satisfies z.ZodType<GetRowInput>;
+
+/** Runtime validator for GetRowOutput. */
+export const GetRowOutputSchema = z.strictObject({
+  "data": z.unknown().nullable(),
+}) satisfies z.ZodType<GetRowOutput>;
+
+/** Runtime validator for UpdateRowInput. */
+export const UpdateRowInputSchema = z.strictObject({
+  "table": z.string(),
+  "column": z.string(),
+  "value": z.string(),
+  "values": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<UpdateRowInput>;
+
+/** Runtime validator for UpdateRowOutput. */
+export const UpdateRowOutputSchema = z.strictObject({
+  "data": z.unknown().nullable(),
+}) satisfies z.ZodType<UpdateRowOutput>;
+
+/** Runtime validator for DeleteRowInput. */
+export const DeleteRowInputSchema = z.strictObject({
+  "table": z.string(),
+  "column": z.string(),
+  "value": z.string(),
+}) satisfies z.ZodType<DeleteRowInput>;
+
+/** Runtime validator for DeleteRowOutput. */
+export const DeleteRowOutputSchema = z.strictObject({
+  "data": z.unknown().nullable(),
+}) satisfies z.ZodType<DeleteRowOutput>;
+
+/** Runtime validator for CreateRowInput. */
+export const CreateRowInputSchema = z.strictObject({
+  "table": z.string(),
+  "uniqueColumn": z.string(),
+  "uniqueValue": z.string(),
+  "values": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<CreateRowInput>;
+
+/** Runtime validator for CreateRowOutput. */
+export const CreateRowOutputSchema = z.strictObject({
+  "data": z.unknown().nullable(),
+}) satisfies z.ZodType<CreateRowOutput>;

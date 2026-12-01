@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SelectRowsInput, SelectRowsOutput, UpsertRowsInput, UpsertRowsOutput } from './models.js';
-import { SelectRowsInputSchema, SelectRowsOutputSchema, UpsertRowsInputSchema, UpsertRowsOutputSchema } from './models.js';
-import { ProviderID, SelectRowsDefinition, UpsertRowsDefinition } from './definitions.js';
+import type { SelectRowsInput, SelectRowsOutput, UpsertRowsInput, UpsertRowsOutput, GetRowInput, GetRowOutput, UpdateRowInput, UpdateRowOutput, DeleteRowInput, DeleteRowOutput, CreateRowInput, CreateRowOutput } from './models.js';
+import { SelectRowsInputSchema, SelectRowsOutputSchema, UpsertRowsInputSchema, UpsertRowsOutputSchema, GetRowInputSchema, GetRowOutputSchema, UpdateRowInputSchema, UpdateRowOutputSchema, DeleteRowInputSchema, DeleteRowOutputSchema, CreateRowInputSchema, CreateRowOutputSchema } from './models.js';
+import { ProviderID, SelectRowsDefinition, UpsertRowsDefinition, GetRowDefinition, UpdateRowDefinition, DeleteRowDefinition, CreateRowDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SelectRowsInput in scripted cases. */
@@ -25,6 +25,48 @@ export const emptyUpsertRowsInput: UpsertRowsInput = UpsertRowsInputSchema.parse
 });
 /** Go zero value for UpsertRowsOutput in scripted cases. */
 export const emptyUpsertRowsOutput: UpsertRowsOutput = UpsertRowsOutputSchema.parse({
+  "data": null,
+});
+/** Go zero value for GetRowInput in scripted cases. */
+export const emptyGetRowInput: GetRowInput = GetRowInputSchema.parse({
+  "table": '',
+  "column": '',
+  "value": '',
+});
+/** Go zero value for GetRowOutput in scripted cases. */
+export const emptyGetRowOutput: GetRowOutput = GetRowOutputSchema.parse({
+  "data": null,
+});
+/** Go zero value for UpdateRowInput in scripted cases. */
+export const emptyUpdateRowInput: UpdateRowInput = UpdateRowInputSchema.parse({
+  "table": '',
+  "column": '',
+  "value": '',
+  "values": {},
+});
+/** Go zero value for UpdateRowOutput in scripted cases. */
+export const emptyUpdateRowOutput: UpdateRowOutput = UpdateRowOutputSchema.parse({
+  "data": null,
+});
+/** Go zero value for DeleteRowInput in scripted cases. */
+export const emptyDeleteRowInput: DeleteRowInput = DeleteRowInputSchema.parse({
+  "table": '',
+  "column": '',
+  "value": '',
+});
+/** Go zero value for DeleteRowOutput in scripted cases. */
+export const emptyDeleteRowOutput: DeleteRowOutput = DeleteRowOutputSchema.parse({
+  "data": null,
+});
+/** Go zero value for CreateRowInput in scripted cases. */
+export const emptyCreateRowInput: CreateRowInput = CreateRowInputSchema.parse({
+  "table": '',
+  "uniqueColumn": '',
+  "uniqueValue": '',
+  "values": {},
+});
+/** Go zero value for CreateRowOutput in scripted cases. */
+export const emptyCreateRowOutput: CreateRowOutput = CreateRowOutputSchema.parse({
   "data": null,
 });
 
@@ -64,23 +106,113 @@ export function upsertRowsDefaultUpsertRows(): Case<UpsertRowsOutput> {
 /** Default upsertRows scenario. */
 export function upsertRowsDefault(): Case<UpsertRowsOutput> { return upsertRowsDefaultUpsertRows(); }
 
+/** Script the found branch. */
+export function getRowFound(value: GetRowOutput, failure?: Failure): Case<GetRowOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getRowNotFound(value: GetRowOutput, failure?: Failure): Case<GetRowOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getRowProviderRejected(value: GetRowOutput, failure?: Failure): Case<GetRowOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getRowInvalidResponse(value: GetRowOutput, failure?: Failure): Case<GetRowOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getRowDefect(value: GetRowOutput, failure?: Failure): Case<GetRowOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getRow. */
+export function getRowRetry(failure: Failure, retryAfterMs = 0): Case<GetRowOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultGetRow for getRow. */
+export function getRowDefaultGetRow(): Case<GetRowOutput> {
+  const value = GetRowOutputSchema.parse({"data":{"id":1,"name":"Meridian"}});
+  return branchCase("found", value);
+}
+/** Default getRow scenario. */
+export function getRowDefault(): Case<GetRowOutput> { return getRowDefaultGetRow(); }
+
+/** Script the updated branch. */
+export function updateRowUpdated(value: UpdateRowOutput, failure?: Failure): Case<UpdateRowOutput> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateRowProviderRejected(value: UpdateRowOutput, failure?: Failure): Case<UpdateRowOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateRowInvalidResponse(value: UpdateRowOutput, failure?: Failure): Case<UpdateRowOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateRowDefect(value: UpdateRowOutput, failure?: Failure): Case<UpdateRowOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateRow. */
+export function updateRowRetry(failure: Failure, retryAfterMs = 0): Case<UpdateRowOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultUpdateRow for updateRow. */
+export function updateRowDefaultUpdateRow(): Case<UpdateRowOutput> {
+  const value = UpdateRowOutputSchema.parse({"data":[{"id":1,"name":"Meridian"}]});
+  return branchCase("updated", value);
+}
+/** Default updateRow scenario. */
+export function updateRowDefault(): Case<UpdateRowOutput> { return updateRowDefaultUpdateRow(); }
+
+/** Script the deleted branch. */
+export function deleteRowDeleted(value: DeleteRowOutput, failure?: Failure): Case<DeleteRowOutput> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteRowProviderRejected(value: DeleteRowOutput, failure?: Failure): Case<DeleteRowOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteRowInvalidResponse(value: DeleteRowOutput, failure?: Failure): Case<DeleteRowOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteRowDefect(value: DeleteRowOutput, failure?: Failure): Case<DeleteRowOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteRow. */
+export function deleteRowRetry(failure: Failure, retryAfterMs = 0): Case<DeleteRowOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultDeleteRow for deleteRow. */
+export function deleteRowDefaultDeleteRow(): Case<DeleteRowOutput> {
+  const value = DeleteRowOutputSchema.parse({"data":[{"id":1,"name":"Meridian"}]});
+  return branchCase("deleted", value);
+}
+/** Default deleteRow scenario. */
+export function deleteRowDefault(): Case<DeleteRowOutput> { return deleteRowDefaultDeleteRow(); }
+
+/** Script the created branch. */
+export function createRowCreated(value: CreateRowOutput, failure?: Failure): Case<CreateRowOutput> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createRowProviderRejected(value: CreateRowOutput, failure?: Failure): Case<CreateRowOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createRowDefect(value: CreateRowOutput, failure?: Failure): Case<CreateRowOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createRow. */
+export function createRowRetry(failure: Failure, retryAfterMs = 0): Case<CreateRowOutput> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createRow attempt. */
+export function createRowUncertain(value: CreateRowOutput, failure: Failure): Case<CreateRowOutput> { return uncertainCase(value, failure); }
+/** Manifest scenario defaultCreateRow for createRow. */
+export function createRowDefaultCreateRow(): Case<CreateRowOutput> {
+  const value = CreateRowOutputSchema.parse({"data":{"external_key":"meridian","id":1,"name":"Meridian"}});
+  return branchCase("created", value);
+}
+/** Default createRow scenario. */
+export function createRowDefault(): Case<CreateRowOutput> { return createRowDefaultCreateRow(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #selectRows: MockQuery<SelectRowsInput, SelectRowsOutput>;
   readonly #upsertRows: MockMutation<UpsertRowsInput, UpsertRowsOutput>;
+  readonly #getRow: MockQuery<GetRowInput, GetRowOutput>;
+  readonly #updateRow: MockMutation<UpdateRowInput, UpdateRowOutput>;
+  readonly #deleteRow: MockMutation<DeleteRowInput, DeleteRowOutput>;
+  readonly #createRow: MockMutation<CreateRowInput, CreateRowOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#selectRows = newQuery<SelectRowsInput, SelectRowsOutput>(SelectRowsDefinition).default(selectRowsDefault());
     this.#upsertRows = newMutation<UpsertRowsInput, UpsertRowsOutput>(UpsertRowsDefinition).default(upsertRowsDefault());
+    this.#getRow = newQuery<GetRowInput, GetRowOutput>(GetRowDefinition).default(getRowDefault());
+    this.#updateRow = newMutation<UpdateRowInput, UpdateRowOutput>(UpdateRowDefinition).default(updateRowDefault());
+    this.#deleteRow = newMutation<DeleteRowInput, DeleteRowOutput>(DeleteRowDefinition).default(deleteRowDefault());
+    this.#createRow = newMutation<CreateRowInput, CreateRowOutput>(CreateRowDefinition).default(createRowDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   selectRows(): MockQuery<SelectRowsInput, SelectRowsOutput> { return this.#selectRows; }
   upsertRows(): MockMutation<UpsertRowsInput, UpsertRowsOutput> { return this.#upsertRows; }
+  getRow(): MockQuery<GetRowInput, GetRowOutput> { return this.#getRow; }
+  updateRow(): MockMutation<UpdateRowInput, UpdateRowOutput> { return this.#updateRow; }
+  deleteRow(): MockMutation<DeleteRowInput, DeleteRowOutput> { return this.#deleteRow; }
+  createRow(): MockMutation<CreateRowInput, CreateRowOutput> { return this.#createRow; }
   assertNoFailures(): void {
     this.#selectRows.assertNoFailures();
     this.#upsertRows.assertNoFailures();
+    this.#getRow.assertNoFailures();
+    this.#updateRow.assertNoFailures();
+    this.#deleteRow.assertNoFailures();
+    this.#createRow.assertNoFailures();
   }
 }

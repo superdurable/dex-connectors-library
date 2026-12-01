@@ -48,7 +48,7 @@ func (CreateRowOperation) IdempotencyKey(callID sdkgo.CallID, _ CreateRowInput) 
 
 // Invoke inserts once per attempt and reconciles prior attempts by the unique marker.
 func (operation CreateRowOperation) Invoke(call sdkgo.Call, input CreateRowInput) sdkgo.MutationAttempt[CreateRowOutput] {
-	if !identifier.MatchString(input.Table) || !identifier.MatchString(input.UniqueColumn) || input.UniqueValue == "" || len(input.Values) == 0 {
+	if _, _, err := rowFilter(input.Table, input.UniqueColumn, input.UniqueValue); err != nil || len(input.Values) == 0 {
 		return createRowFailure(CreateRowBranchDefect, sdkgo.FailureValidation, "table, unique column, unique value, and row values are required")
 	}
 	for column := range input.Values {

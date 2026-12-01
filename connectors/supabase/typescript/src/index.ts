@@ -7,4 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { SupabaseClient, type SupabaseClientOptions, type SupabaseRequestSender } from './client.js';
-export { SelectRowsOperation, UpsertRowsOperation } from './operations.js';
+export { CreateRowOperation, DeleteRowOperation, GetRowOperation, SelectRowsOperation, UpdateRowOperation, UpsertRowsOperation } from './operations.js';
