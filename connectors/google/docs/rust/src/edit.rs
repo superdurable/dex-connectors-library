@@ -233,7 +233,7 @@ impl Edit<'_> {
     }
 }
 
-fn valid_text(text: &str, limit: usize) -> bool {
+pub(super) fn valid_text(text: &str, limit: usize) -> bool {
     text.len() <= limit
         && !text
             .chars()

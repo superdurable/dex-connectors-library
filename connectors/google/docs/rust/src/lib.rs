@@ -5,6 +5,8 @@
 mod credentials;
 mod document;
 mod edit;
+mod drive;
+pub use drive::{CreateDocumentInput, CreateDocumentOutput, CreatedDocument};
 mod exchange;
 mod guarded_write;
 pub use edit::{

@@ -5,7 +5,7 @@ use serde::{Deserialize, Deserializer};
 use std::collections::HashMap;
 
 // Google can return explicit null for an omitted resource field.
-fn null_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+pub(super) fn null_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
 where
     D: Deserializer<'de>,
     T: Deserialize<'de> + Default,
