@@ -1,0 +1,87 @@
+{
+  "getMessage": {
+    "branches": [
+      {
+        "description": "The message was read.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No message with the ID exists in the mailbox, for example because it was deleted or moved to an archive mailbox.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Microsoft Graph conclusively rejected the read, such as a revoked authorization or a mailbox the app may not read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Microsoft Graph returned a malformed or oversized message or attachment list.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "outlook-mail",
+      "operationId": "getMessage"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchMessages": {
+    "branches": [
+      {
+        "description": "Microsoft Graph returned one page of matching summaries, newest first; it may be empty.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "Microsoft Graph conclusively rejected the search, such as a revoked authorization, a folder that does not exist, a mailbox the app may not read, or a filter it does not accept.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Microsoft Graph returned a malformed or oversized page, or a next-page link outside graph.microsoft.com.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "outlook-mail",
+      "operationId": "searchMessages"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

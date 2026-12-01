@@ -135,6 +135,9 @@ public abstract class QueryScenarios {
     /** Return the expected provider origin for the recorded path. */
     protected String requestOrigin(String path) { return origin; }
 
+    /** Return the recorded field values for a header represented as one string by the Java SDK. */
+    protected List<String> recordedHeaderValues(String name, String value) { return Collections.singletonList(value); }
+
     private final class RecordedProvider implements ProviderHttpTransport {
         final JsonNode exchanges;
         int attempted;
@@ -156,7 +159,7 @@ public abstract class QueryScenarios {
             Map<String, List<String>> parameters = decodedParameters(url.length == 2 ? url[1] : "");
             assertEquals(exchange.has("query") ? exchange.get("query") : JSON.createObjectNode(), JSON.valueToTree(parameters));
             Map<String, List<String>> headers = new LinkedHashMap<>();
-            request.getHeaders().forEach((name, value) -> headers.put(name, Collections.singletonList(value)));
+            request.getHeaders().forEach((name, value) -> headers.put(name, recordedHeaderValues(name, value)));
             JsonNode multipart = exchange.path("requestBody").get("$multipart");
             String mediaType = exchange.at("/requestHeaders/Content-Type/0").asText();
             if (multipart != null && ("multipart/form-data".equals(mediaType) || "multipart/related".equals(mediaType))) {

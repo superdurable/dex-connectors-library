@@ -147,7 +147,7 @@ final class MessageRequests {
         }
     }
 
-    private static boolean isBareAddress(String value) {
+    static boolean isBareAddress(String value) {
         int separator = value.indexOf('@');
         if (separator <= 0 || !ADDRESS_PART.matcher(value.substring(0, separator)).matches()) return false;
         String domain = value.substring(separator + 1);
