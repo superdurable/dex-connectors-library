@@ -184,12 +184,12 @@ fn read_rows(
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
-struct QueryPage {
+pub(crate) struct QueryPage {
     #[serde(deserialize_with = "from_null")]
-    results: Vec<PageRecord>,
-    next_cursor: Option<String>,
+    pub(crate) results: Vec<PageRecord>,
+    pub(crate) next_cursor: Option<String>,
     #[serde(deserialize_with = "from_null")]
-    has_more: bool,
+    pub(crate) has_more: bool,
     request_status: Option<RequestStatus>,
 }
 

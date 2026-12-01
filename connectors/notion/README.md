@@ -41,7 +41,7 @@ and response shapes follow it.
 
 | Trigger | Source | Languages |
 | --- | --- | --- |
-| `databaseRowChanged` | `POST /v1/data_sources/{id}/query` by `last_edited_time` | Go, Python, TypeScript |
+| `databaseRowChanged` | `POST /v1/data_sources/{id}/query` by `last_edited_time` | Go, Python, TypeScript, Rust |
 
 Since `2025-09-03`, a Notion database is a container for one or more data
 sources, and a database row is a page whose parent is a data source.
@@ -524,7 +524,7 @@ cleanup.
 
 ## Rust package
 
-The [Rust package](rust/README.md) supports search, database queries, page reads, page creation, and page property updates.
+The [Rust package](rust/README.md) supports all five operations and the `databaseRowChanged` Trigger.
 The page read includes typed properties and bounded top-level block rendering
 when requested. Both Queries have runnable Flows that verify retry behavior
 through a real Dex Worker using recorded Notion API responses.

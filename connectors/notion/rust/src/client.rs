@@ -21,7 +21,7 @@ use std::{
 pub(crate) const ID: &str = "notion";
 const API_BASE: &str = "https://api.notion.com";
 const VERSION: &str = "2026-03-11";
-const READ_TIMEOUT: Duration = Duration::from_secs(20);
+pub(crate) const READ_TIMEOUT: Duration = Duration::from_secs(20);
 const READ_DEADLINE: Duration = Duration::from_secs(25);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(60);
 const WRITE_DEADLINE: Duration = Duration::from_secs(85);
@@ -52,6 +52,8 @@ pub struct Credentials {
 pub struct Client {
     endpoint: String,
     response_limit: usize,
+    pub(crate) poll_interval: Duration,
+    pub(crate) poll_page_size: usize,
     http: ProviderHttpClient,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
     now: fn() -> SystemTime,
@@ -91,6 +93,16 @@ impl Client {
                 4 << 20
             } else {
                 config.max_response_bytes
+            },
+            poll_interval: if config.poll_interval.is_zero() {
+                Duration::from_secs(30)
+            } else {
+                config.poll_interval
+            },
+            poll_page_size: if config.poll_page_size == 0 {
+                100
+            } else {
+                config.poll_page_size
             },
             http,
             credentials,
@@ -234,7 +246,7 @@ impl ProviderSession<'_> {
             .map_err(|failure| failure.with_object_id(page_id))
     }
 
-    fn send(
+    pub(crate) fn send(
         &self,
         method: &str,
         path: &str,
@@ -335,7 +347,7 @@ impl ProviderSession<'_> {
         Ok((Response::new(status, headers, body, token), problem))
     }
 
-    fn classify_read(
+    pub(crate) fn classify_read(
         &self,
         response: Response,
         problem: Option<FailureKind>,
@@ -538,6 +550,10 @@ impl OperationFailure {
     pub(crate) fn for_page(mut self, receipt: Receipt) -> Self {
         self.receipt = Box::new(receipt);
         self
+    }
+
+    pub(crate) fn retry_after(&self, kind: FailureKind) -> Option<f64> {
+        (self.is_retry() && self.kind == kind).then_some(self.delay)
     }
 
     pub(crate) fn is_retry(&self) -> bool {

@@ -733,6 +733,16 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "define_database_row_changed_trigger_binding",
+      "kind": "trigger",
+      "triggerName": "databaseRowChanged",
+      "fields": {
+        "connectionName": "connection_name",
+        "bindingName": "binding_name",
+        "configurationUI": "configuration_ui"
+      }
     }
   ]
 }
