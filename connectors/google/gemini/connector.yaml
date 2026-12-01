@@ -10,6 +10,7 @@ metadata:
 spec:
   provider: google
   languages:
+    java: {version: v0.1.0, package: io.superdurable:dex-connector-google-gemini, operations: [listFileSearchStores, getFileSearchStore], triggers: []}
     rust: {version: v0.1.0, package: dex-connector-google-gemini, operations: [generateContent, listFileSearchStores, getFileSearchStore, createFileSearchStore, deleteFileSearchStore], triggers: []}
     python:
       version: v0.2.0

@@ -75,7 +75,8 @@ def language_conformance_commands(language: str, package: Path) -> tuple[list[tu
         return ([(["npm", "ci", "--prefix", str(package)], ROOT), (["npm", "run", "build", "--prefix", str(package)], ROOT)],
                 ([str(package / "node_modules/.bin/vitest"), "run", "test/conformance.test.ts"], package))
     if language == "java":
-        return ([], (["./gradlew", "--no-daemon", "--info", "test", "--rerun", "--tests", "*ConnectorConformanceTest"], package))
+        return ([], (["./gradlew", "--include-build", str(ROOT / "sdkjava"), "--no-daemon", "--info",
+                      "test", "--rerun", "--tests", "*ConnectorConformanceTest"], package))
     if language == "rust":
         command = ["cargo", "test", "--locked", "--test", "conformance"]
         lockfile = package / "Cargo.lock"

@@ -24,6 +24,10 @@ go get github.com/superdurable/dex-connectors-library/connectors/google/gemini/g
 The Python package is [`dex-connector-google-gemini`](python/README.md), imported as
 `dex_connectors.google_gemini`.
 
+## Java
+
+The [Java package](java/README.md) provides typed File Search list and lookup Steps and runnable Worker examples.
+
 ## Rust
 
 The [Rust package](rust/README.md) provides typed Steps for content generation and all four File Search store operations. The [generation example](rust/examples/generate_summary.rs) summarizes text using the model configured on the connection. Its [example Flow](rust/examples/inspect_store.rs) reads the first store from the requested page. A [second example](rust/examples/temporary_store.rs) creates an empty store and deletes it.

@@ -552,7 +552,8 @@ class PackagesWithoutScenariosTest(unittest.TestCase):
         runner.parent.mkdir(parents=True)
         runner.write_text("class ConnectorConformanceTest {}\n")
         self.assertTrue(connector_conformance.has_language_conformance_runner("java", package))
-        self.assertEqual(([], (["./gradlew", "--no-daemon", "--info", "test", "--rerun",
+        self.assertEqual(([], (["./gradlew", "--include-build", str(connector_conformance.ROOT / "sdkjava"),
+                               "--no-daemon", "--info", "test", "--rerun",
                                "--tests", "*ConnectorConformanceTest"], package)),
                          connector_conformance.language_conformance_commands("java", package))
         rust = self.root / "connectors/acme/rust-only/rust"

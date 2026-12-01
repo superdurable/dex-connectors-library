@@ -1,0 +1,87 @@
+{
+  "getFileSearchStore": {
+    "branches": [
+      {
+        "description": "Gemini returned the store.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No store has that name.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Gemini conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Gemini returned malformed or oversized store JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local store name or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "gemini",
+      "operationId": "getFileSearchStore"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listFileSearchStores": {
+    "branches": [
+      {
+        "description": "Gemini returned the requested File Search stores page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Gemini conclusively rejected the listing.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Gemini returned malformed or oversized store JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local page input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "gemini",
+      "operationId": "listFileSearchStores"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
