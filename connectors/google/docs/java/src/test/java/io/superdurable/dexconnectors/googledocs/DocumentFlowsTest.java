@@ -70,9 +70,15 @@ class DocumentFlowsTest {
             ReplaceDocumentTextInput.class,
             DocumentEditOutput.class,
             api.select("replaceDocumentText"));
+        verify(
+            client,
+            CreateDocumentFlow.class.cast(flows.get(CreateDocumentFlow.class)),
+            CreateDocumentInput.class,
+            CreateDocumentOutput.class,
+            api.select("createDocument"));
       }
       serving.get(30, TimeUnit.SECONDS);
-      assertEquals(7, api.requests.get());
+      assertEquals(10, api.requests.get());
       assertNull(api.unexpected.get());
     }
   }
@@ -105,7 +111,8 @@ class DocumentFlowsTest {
         new CredentialMaterial(
             material, Rfc3339NanoTimestamp.fromInstant(Instant.now().plusSeconds(3600)), "oauth2"));
     ConfigurationStore configs = new ConfigurationStore(objects, scope);
-    ObjectNode settings = JSON.createObjectNode().put("docsEndpoint", origin);
+    ObjectNode settings =
+        JSON.createObjectNode().put("docsEndpoint", origin).put("driveEndpoint", origin);
     configs.writeConfiguration(
         0,
         Configuration.newBuilder(scope, 1)
@@ -120,6 +127,7 @@ class DocumentFlowsTest {
   private static final class ResourceApi implements AutoCloseable {
     final Map<String, JsonNode> scenarios = new HashMap<>();
     volatile JsonNode expected;
+    String driveKey;
     final AtomicInteger attempt = new AtomicInteger();
     final AtomicInteger requests = new AtomicInteger();
     final AtomicReference<String> unexpected = new AtomicReference<>();
@@ -134,10 +142,10 @@ class DocumentFlowsTest {
                       "../../../../conformance/connectors/google/docs/scenarios.json"));
       for (JsonNode scenario : JSON.readTree(fixture.toFile()).required("scenarios")) {
         String name = scenario.required("operation").asText();
-        if (Arrays.asList("get_read", "append_appended", "replace_replaced")
+        if (Arrays.asList("get_read", "append_appended", "replace_replaced", "create_created")
             .contains(scenario.path("name").asText())) scenarios.put(name, scenario);
       }
-      assertEquals(3, scenarios.size());
+      assertEquals(4, scenarios.size());
       server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
       server.createContext("/", this::respond);
       server.start();
@@ -164,6 +172,28 @@ class DocumentFlowsTest {
         paragraph.put("endIndex", 1 + text.length());
         sequence.add(reread.put("body", doc.toString()));
         ((ObjectNode) scenario.at("/expected/output")).put("wasAlreadyApplied", true);
+      }
+      if (operation.equals("createDocument")) {
+        // Drive accepted a metadata-only create. Lookup confirms it after a truncated reply.
+        ((ObjectNode) scenario.path("input")).put("initialText", "");
+        ObjectNode write = (ObjectNode) sequence.get(1);
+        ObjectNode stored = (ObjectNode) JSON.readTree(write.path("body").asText());
+        ObjectNode confirmation = first.deepCopy();
+        ObjectNode list = JSON.createObjectNode();
+        list.putArray("files").add(stored);
+        sequence.add(confirmation.put("body", list.toString()));
+        write.put("path", "/drive/v3/files").put("body", "{");
+        ((ObjectNode) write.path("query")).remove("uploadType");
+        ((ObjectNode) write.path("requestHeaders"))
+            .putArray("Content-Type")
+            .add("application/json; charset=UTF-8");
+        ObjectNode metadata =
+            (ObjectNode)
+                JSON.readTree(
+                    Base64.getDecoder()
+                        .decode(write.at("/requestBody/$multipart/0/bodyBase64").asText()));
+        write.set("requestBody", metadata);
+        driveKey = null;
       }
       attempt.set(0);
       expected = sequence;
@@ -192,6 +222,24 @@ class DocumentFlowsTest {
               .computeIfAbsent(URLDecoder.decode(kv[0], "UTF-8"), k -> new ArrayList<>())
               .add(URLDecoder.decode(kv[1], "UTF-8"));
         }
+      if (path.equals("/drive/v3/files") && query.containsKey("q")) {
+        String expr = query.get("q").get(0);
+        java.util.regex.Matcher match =
+            java.util.regex.Pattern.compile(
+                    "appProperties has \\{ key='dexIdempotencyKey' and value='([0-9A-Fa-f-]{36})'"
+                        + " \\}")
+                .matcher(expr);
+        if (match.matches()) {
+          String key = match.group(1);
+          if (driveKey == null) driveKey = key;
+          valid &= driveKey.equals(key);
+          ((ObjectNode) response.path("query"))
+              .putArray("q")
+              .add("appProperties has { key='dexIdempotencyKey' and value='" + driveKey + "' }");
+        } else valid = false;
+      }
+      if (response.at("/requestBody/appProperties").isObject())
+        ((ObjectNode) response.at("/requestBody/appProperties")).put("dexIdempotencyKey", driveKey);
       valid &=
           JSON.valueToTree(query)
               .equals(response.has("query") ? response.get("query") : JSON.createObjectNode());

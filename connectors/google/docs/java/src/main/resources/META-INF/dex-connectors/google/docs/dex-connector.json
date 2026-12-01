@@ -75,6 +75,76 @@
       }
     },
     {
+      "name": "newCreateDocumentStep",
+      "kind": "mutation",
+      "operationId": "createDocument",
+      "inputType": "CreateDocumentInput",
+      "description": "Create one Google Doc from a title and optional plain-text or Markdown text in an optional Drive folder. Google offers no idempotency key, so the single-dispatch fence requires sync durability to persist its heartbeat across attempts; a private Drive app property supports read-back before every resend, and an unconfirmed create is resent only up to the send cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDocumentInput describes one new Google Doc.",
+        "properties": {
+          "initialText": {
+            "description": "InitialText is the document's first content; blank creates an empty document.",
+            "type": "string"
+          },
+          "initialTextFormat": {
+            "description": "InitialTextFormat is plainText or markdown; blank imports plain text. Markdown asks Drive's Markdown import to create headings, lists, and tables.",
+            "enum": [
+              "markdown",
+              "plainText"
+            ],
+            "type": "string"
+          },
+          "parentFolderId": {
+            "description": "ParentFolderID is the destination Drive folder ID; blank creates the document in the My Drive root of the connection's account.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the new document's title; it must not be blank or contain line breaks.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newReplaceDocumentTextStep",
       "kind": "mutation",
       "operationId": "replaceDocumentText",

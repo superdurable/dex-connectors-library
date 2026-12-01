@@ -29,6 +29,56 @@ class RejectedTokenTest {
     checkRecovery(200, FRESH, true, "invalidResponse");
   }
 
+  @Test
+  void driveCreateSendsOnceAndLeavesRefreshToTheNextDecision() throws Exception {
+    List<String> observed = new ArrayList<>();
+    RejectedCredentialRefreshingProvider<DocsCredentials> credentials =
+        new RejectedCredentialRefreshingProvider<DocsCredentials>() {
+          public DocsCredentials resolve(Call call) {
+            return token(OLD);
+          }
+
+          public DocsCredentials resolveAfterRejection(
+              Call call, CredentialRefreshDriver<DocsCredentials> driver) {
+            observed.add("refresh");
+            return token(FRESH);
+          }
+        };
+    DocsClient client =
+        new DocsClient(
+            "https://docs.example",
+            "https://drive.example",
+            0,
+            0,
+            credentials,
+            request -> {
+              assertTrue(request.getUrl().startsWith("https://drive.example/drive/v3/files?"));
+              observed.add(request.getMethod());
+              return ProviderHttpResponse.buffered(401, ProviderHttpHeaders.EMPTY, new byte[0]);
+            });
+    Call call =
+        Call.create(
+            CallId.of("61a2326b-dea4-5c92-987e-58e7d98bc451"),
+            new ConnectionRef("google", "google-docs-policies"),
+            new OperationRef("google-docs", "createDocument"),
+            null,
+            1);
+    DocsClient.DocumentSession session = client.openSession(call);
+    DriveCreateRequest request =
+        DriveCreateRequest.encode(new CreateDocumentInput("Doc", "", "", ""), "key");
+    assertEquals(
+        401, session.createDriveFile(request, java.time.Instant.now().plusSeconds(5)).status);
+    assertEquals(Collections.singletonList("POST"), observed);
+    assertTrue(session.refreshRejectedCredential());
+    assertEquals(Arrays.asList("POST", "refresh"), observed);
+    ProviderTransportException expired =
+        assertThrows(
+            ProviderTransportException.class,
+            () -> session.createDriveFile(request, java.time.Instant.EPOCH));
+    assertTrue(expired.isProvablyNotSent());
+    assertEquals(2, observed.size());
+  }
+
   private static void checkRecovery(
       int secondStatus, String title, boolean canRefresh, String branch) throws Exception {
     List<String> headers = new ArrayList<>();

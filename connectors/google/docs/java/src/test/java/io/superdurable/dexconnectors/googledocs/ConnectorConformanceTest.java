@@ -17,7 +17,9 @@ class ConnectorConformanceTest extends QueryScenarios {
         "../../../../conformance/connectors/google/docs/scenarios.json",
         "https://docs.googleapis.com",
         "google-docs",
-        new HashSet<>(Arrays.asList("getDocumentText", "appendText", "replaceDocumentText")),
+        new HashSet<>(
+            Arrays.asList(
+                "getDocumentText", "appendText", "replaceDocumentText", "createDocument")),
         "docs-token-SENTINEL",
         "",
         "");
@@ -57,6 +59,15 @@ class ConnectorConformanceTest extends QueryScenarios {
     DocsClient client = client(credentials, transport);
     JsonNode input = scenario.required("input");
     switch (scenario.path("operation").asText()) {
+      case "createDocument":
+        io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+            client.createDocument(),
+            call,
+            JSON.treeToValue(input, CreateDocumentInput.class),
+            scenario,
+            attempted,
+            sent);
+        return true;
       case "appendText":
         io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
             client.appendText(),
@@ -81,7 +92,9 @@ class ConnectorConformanceTest extends QueryScenarios {
   }
 
   @Override
-  protected boolean includesOperation(String op) {
-    return !"createDocument".equals(op);
+  protected String requestOrigin(String path) {
+    return path.startsWith("/v1/documents")
+        ? "https://docs.googleapis.com"
+        : "https://www.googleapis.com";
   }
 }

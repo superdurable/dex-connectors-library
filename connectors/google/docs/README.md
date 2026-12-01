@@ -31,6 +31,10 @@ Configure the `google-docs-policies` connection in Dex Web. From `java/`, run
 `./gradlew --include-build ../../../../sdkjava docsWorker` with the Dex project
 environment configured. Start `JavaGoogleDocsGetDocumentText` with a
 `documentId` and an optional `format` of `markdown` or `plainText`.
+The [creation Flow](java/examples/io/superdurable/dexconnectors/googledocs/CreateDocumentFlow.java),
+`JavaGoogleDocsCreateDocument`, accepts a title, optional Drive folder ID, and
+initial plain text or Markdown. It looks up the stable call ID in Drive before
+creating a file and reads back accepted writes when the reply is incomplete.
 The same Worker serves `JavaGoogleDocsAppendText` and
 `JavaGoogleDocsReplaceDocumentText`. Both take a document ID and the required
 revision from the read result. The [append Flow](java/examples/io/superdurable/dexconnectors/googledocs/AppendTextFlow.java)

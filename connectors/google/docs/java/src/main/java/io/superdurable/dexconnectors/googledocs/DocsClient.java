@@ -19,7 +19,8 @@ public final class DocsClient {
   private static final JsonNode DEFINITIONS = resource("operation-definitions.json");
   private static final JsonNode AUTH = resource("refresh-authorization.json");
   private static final String ORIGIN = "https://docs.googleapis.com";
-  private final String endpoint;
+  private static final String DRIVE_ORIGIN = "https://www.googleapis.com";
+  private final String endpoint, driveEndpoint;
   private final long limit;
   private final int textLimit;
   private final ProviderHttpTransport transport;
@@ -36,6 +37,21 @@ public final class DocsClient {
       int maxTextBytes,
       CredentialProvider<DocsCredentials> credentials,
       ProviderHttpTransport transport) {
+    this(endpoint, DRIVE_ORIGIN, maxResponseBytes, maxTextBytes, credentials, transport);
+  }
+
+  /**
+   * Use independently configured Docs and Drive origins with a shared Google credential provider.
+   */
+  public DocsClient(
+      String endpoint,
+      String driveEndpoint,
+      long maxResponseBytes,
+      int maxTextBytes,
+      CredentialProvider<DocsCredentials> credentials,
+      ProviderHttpTransport transport) {
+    this.driveEndpoint =
+        ProviderHttp.validateBaseUrl(driveEndpoint.isEmpty() ? DRIVE_ORIGIN : driveEndpoint);
     this.endpoint =
         ProviderHttp.validateBaseUrl(endpoint.isEmpty() ? ORIGIN : endpoint) + "/v1/documents";
     if (maxResponseBytes < 0 || maxTextBytes < 0 || maxTextBytes > 4194304)
@@ -64,7 +80,7 @@ public final class DocsClient {
             .orElseThrow(() -> new IllegalArgumentException("Google Docs connection is missing"));
     if (!"google".equals(config.getProvider()))
       throw new IllegalArgumentException("Google Docs provider differs");
-    String endpoint = ORIGIN;
+    String endpoint = ORIGIN, driveEndpoint = DRIVE_ORIGIN;
     long limit = 0;
     int size = 0;
     Iterator<Map.Entry<String, JsonNode>> fields = config.getConfiguration().fields();
@@ -74,7 +90,7 @@ public final class DocsClient {
       switch (field.getKey()) {
         case "driveEndpoint":
           if (!value.isTextual()) throw new IllegalArgumentException("Invalid Drive endpoint");
-          if (!value.textValue().isEmpty()) ProviderHttp.validateBaseUrl(value.textValue());
+          if (!value.textValue().isEmpty()) driveEndpoint = value.textValue();
           break;
         case "docsEndpoint":
           if (!value.isTextual()) throw new IllegalArgumentException("Invalid Docs endpoint");
@@ -93,11 +109,13 @@ public final class DocsClient {
       }
     }
     AddressPolicy policy =
-        endpoint.regionMatches(true, 0, "http://", 0, 7)
+        (endpoint.regionMatches(true, 0, "http://", 0, 7)
+                || driveEndpoint.regionMatches(true, 0, "http://", 0, 7))
             ? AddressPolicy.PRIVATE_NETWORK_HTTP
             : AddressPolicy.PUBLIC_HTTPS;
     return new DocsClient(
         endpoint,
+        driveEndpoint,
         limit,
         size,
         DocsCredentials.fromProject(project, name),
@@ -140,6 +158,11 @@ public final class DocsClient {
     } catch (IOException invalid) {
       throw new IllegalStateException("invalid Google Docs mutation definition", invalid);
     }
+  }
+
+  /** Create a Google document with duplicate detection across Dex attempts. */
+  public Mutation<CreateDocumentInput, CreateDocumentOutput> createDocument() {
+    return new CreateDocumentOperation(this, mutationDefinition("createDocument"), textLimit);
   }
 
   /** Bind the revision-guarded appendText operation to this Google Docs connection. */
@@ -294,48 +317,86 @@ public final class DocsClient {
     }
 
     Exchange send(String path, byte[] payload) throws IOException, InterruptedException {
-      for (int attempt = 0; ; attempt++) {
-        ProviderHttpRequest.Builder request =
-            ProviderHttpRequest.newBuilder(payload == null ? "GET" : "POST", endpoint + path)
-                .header("Authorization", "Bearer " + keys.accessToken.reveal());
-        if (payload != null)
-          request.header("Content-Type", "application/json; charset=UTF-8").body(payload);
-        Exchange result;
-        try (ProviderHttpResponse response = transport.send(request.build())) {
-          int status = response.getStatusCode();
-          String requestId = response.getHeaders().first("X-Goog-Request-Id");
-          if (requestId == null || requestId.isEmpty())
-            requestId = response.getHeaders().first("X-Request-Id");
-          if (requestId == null
-              || keys.containsSecret(requestId)
-              || initial.containsSecret(requestId)) requestId = "";
-          byte[] body;
-          try {
-            body =
-                response.readBoundedBody(
-                    status >= 200 && status < 300 ? limit : ProviderHttp.MAX_ERROR_BODY_BYTES);
-          } catch (BodyTooLargeException tooLarge) {
-            body = null;
-          }
-          result =
-              new Exchange(
-                  status,
-                  body,
-                  requestId,
-                  ProviderHttp.parseRetryAfter(
-                      response.getHeaders().first("Retry-After"), Instant.now()));
-        }
-        if (result.status != 401
-            || attempt != 0
-            || !(credentials instanceof RejectedCredentialRefreshingProvider)) return result;
+      return sendWithRefresh(endpoint + path, payload, "application/json; charset=UTF-8", null);
+    }
+
+    Exchange readDrive(String path, Instant attemptEnd) throws IOException, InterruptedException {
+      Duration remaining = Duration.between(Instant.now(), attemptEnd);
+      long reserveMillis = Math.max(1, Math.min(1000, remaining.toMillis() / 10));
+      return sendWithRefresh(
+          driveEndpoint + path, null, null, attemptEnd.minusMillis(reserveMillis));
+    }
+
+    Exchange createDriveFile(DriveCreateRequest upload, Instant deadline)
+        throws IOException, InterruptedException {
+      Duration remaining = Duration.between(Instant.now(), deadline);
+      if (remaining.isNegative() || remaining.isZero())
+        throw new ProviderTransportException(true, null, ProviderHttpHeaders.EMPTY);
+      return sendOnce(driveEndpoint + upload.path, upload.body, upload.contentType, remaining);
+    }
+
+    private Exchange sendWithRefresh(String url, byte[] payload, String type, Instant deadline)
+        throws IOException, InterruptedException {
+      Exchange first = sendOnce(url, payload, type, timeout(deadline));
+      if (first.status != 401 || !(credentials instanceof RejectedCredentialRefreshingProvider))
+        return first;
+      try {
+        if (!refreshRejectedCredential()) return first;
+      } catch (IOException | RuntimeException unavailable) {
+        return first;
+      }
+      return sendOnce(url, payload, type, timeout(deadline));
+    }
+
+    private Duration timeout(Instant deadline) throws IOException {
+      if (deadline == null) return null;
+      Duration remaining = Duration.between(Instant.now(), deadline);
+      if (remaining.isNegative() || remaining.isZero())
+        throw new ProviderTransportException(true, null, ProviderHttpHeaders.EMPTY);
+      return remaining.compareTo(Duration.ofSeconds(25)) > 0 ? Duration.ofSeconds(25) : remaining;
+    }
+
+    boolean refreshRejectedCredential() throws IOException, InterruptedException {
+      if (!(credentials instanceof RejectedCredentialRefreshingProvider)) return false;
+      DocsCredentials fresh =
+          Credentials.resolveCredentialAfterRejection(credentials, call, refresh);
+      if (fresh == null || !fresh.canRead()) return false;
+      keys = fresh;
+      return true;
+    }
+
+    private Exchange sendOnce(String url, byte[] payload, String contentType, Duration timeout)
+        throws IOException, InterruptedException {
+      ProviderHttpRequest.Builder request =
+          ProviderHttpRequest.newBuilder(payload == null ? "GET" : "POST", url)
+              .header("Authorization", "Bearer " + keys.accessToken.reveal())
+              .timeout(timeout);
+      if (payload != null) request.header("Content-Type", contentType).body(payload);
+      try (ProviderHttpResponse response = transport.send(request.build())) {
+        int status = response.getStatusCode();
+        ProviderHttpHeaders headers = response.getHeaders();
+        String requestId = headers.first("X-Goog-Request-Id");
+        if (requestId == null || requestId.isEmpty()) requestId = headers.first("X-Request-Id");
+        if (requestId == null
+            || keys.containsSecret(requestId)
+            || initial.containsSecret(requestId)) requestId = "";
+        byte[] body;
         try {
-          DocsCredentials fresh =
-              Credentials.resolveCredentialAfterRejection(credentials, call, refresh);
-          if (fresh == null || !fresh.canRead()) return result;
-          keys = fresh;
-        } catch (IOException | RuntimeException unavailable) {
-          return result;
+          body =
+              response.readBoundedBody(
+                  status >= 200 && status < 300 ? limit : ProviderHttp.MAX_ERROR_BODY_BYTES);
+        } catch (BodyTooLargeException large) {
+          body = null;
+        } catch (IOException unreadable) {
+          throw new ProviderTransportException(false, status, headers);
         }
+        return new Exchange(
+            status,
+            body,
+            requestId,
+            ProviderHttp.parseRetryAfter(headers.first("Retry-After"), Instant.now()));
+      } catch (AddressRefusalException refused) {
+        throw new ProviderTransportException(true, null, ProviderHttpHeaders.EMPTY);
       }
     }
   }

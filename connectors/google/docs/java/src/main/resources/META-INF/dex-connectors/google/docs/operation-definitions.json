@@ -51,6 +51,53 @@
       "heartbeatTimeout": 0
     }
   },
+  "createDocument": {
+    "branches": [
+      {
+        "description": "Google created the document or returned the one an earlier attempt of the same Step execution created.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Google conclusively rejected the creation or the duplicate lookup, such as a missing parent folder; no document was created.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned an invalid or oversized duplicate-lookup response before the creation was sent.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "A creation may have been sent and cannot be confirmed: the duplicate lookup found nothing when the send cap was reached, including after Google accepted it with an unusable response that carries no file ID, Google refused a resend, or the connection needed reauthorization after a possible send; the document may exist, and the connector sends nothing after selecting this branch.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "google-docs",
+      "operationId": "createDocument"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 5,
+        "MaximumInterval": 60000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "getDocumentText": {
     "branches": [
       {

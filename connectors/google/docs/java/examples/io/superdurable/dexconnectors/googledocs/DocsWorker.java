@@ -36,6 +36,7 @@ public final class DocsWorker {
     return java.util.Arrays.asList(
         new GetDocumentTextFlow(client.getDocumentText()),
         new AppendTextFlow(client.appendText()),
+        new CreateDocumentFlow(client.createDocument()),
         new ReplaceDocumentTextFlow(client.replaceDocumentText()));
   }
 }
