@@ -41,7 +41,7 @@ func serve(directory string) error {
 	if err != nil {
 		return err
 	}
-	ledger := fixtureLedger{refunds: make(map[string]refund), totals: make(map[string]int64), deadlockPending: true}
+	ledger := fixtureLedger{refunds: make(map[string]refund), totals: make(map[string]int64), deadlockedDates: make(map[string]bool)}
 	server, err := scriptedtds.Start(scriptedtds.Options{
 		Password: "fixture-password", Encryption: scriptedtds.EncryptionOn, TLS: authority.ServerTLS,
 	}, scriptedtds.Script{Execute: ledger.execute})
@@ -69,7 +69,7 @@ type fixtureLedger struct {
 	mu              sync.Mutex
 	refunds         map[string]refund
 	totals          map[string]int64
-	deadlockPending bool
+	deadlockedDates map[string]bool
 }
 
 var refundColumns = []scriptedtds.Column{
@@ -176,13 +176,13 @@ func (ledger *fixtureLedger) insertRefund(parameters []scriptedtds.Parameter) sc
 	defer ledger.mu.Unlock()
 	out := scriptedtds.Execution{Columns: refundColumns}
 	if existing, ok := ledger.refunds[order]; ok {
-		if strings.HasPrefix(order, "sql-server-java-retry-") && existing.idempotencyKey != key {
+		if hasLostRefundCommit(order) && existing.idempotencyKey != key {
 			return rejected(102, "idempotency key changed across retry")
 		}
 		return out
 	}
 	out.Rows = [][]any{{int64(9007199254740994), amount}}
-	if strings.HasPrefix(order, "sql-server-java-retry-") {
+	if hasLostRefundCommit(order) {
 		out.CommitAction = scriptedtds.CommitThenDropConnection
 	}
 	out.OnCommit = func() {
@@ -193,6 +193,10 @@ func (ledger *fixtureLedger) insertRefund(parameters []scriptedtds.Parameter) sc
 	return out
 }
 
+func hasLostRefundCommit(order string) bool {
+	return strings.HasPrefix(order, "sql-server-java-retry-") || strings.HasPrefix(order, "sql-server-rust-retry-")
+}
+
 func (ledger *fixtureLedger) addToDailyTotal(parameters []scriptedtds.Parameter) scriptedtds.Execution {
 	if len(parameters) != 2 || parameters[1].Text != "17.00" {
 		return rejected(102, "daily total bindings do not match")
@@ -200,12 +204,12 @@ func (ledger *fixtureLedger) addToDailyTotal(parameters []scriptedtds.Parameter)
 	date := parameters[0].Text
 	out := scriptedtds.Execution{RowsAffected: 1}
 	switch date {
-	case "2026-12-02":
+	case "2026-12-02", "2026-12-04":
 		out.CommitAction = scriptedtds.CommitThenDropConnection
-	case "2026-12-03":
+	case "2026-12-03", "2026-12-05":
 		ledger.mu.Lock()
-		if ledger.deadlockPending {
-			ledger.deadlockPending = false
+		if !ledger.deadlockedDates[date] {
+			ledger.deadlockedDates[date] = true
 			out.CommitAction = scriptedtds.RejectCommitWithDeadlock
 		}
 		ledger.mu.Unlock()

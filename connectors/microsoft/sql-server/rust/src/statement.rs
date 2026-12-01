@@ -70,23 +70,50 @@ const DENIED: &[&str] = &[
 
 impl BoundStatement {
     pub(crate) fn query(sql: &str, values: &[Value]) -> Result<Self, DatabaseFailure> {
-        Self::bind(sql, values, &["SELECT", "WITH"])
+        Self::bind(sql, values, None, &["SELECT", "WITH"])
     }
 
-    fn bind(sql: &str, values: &[Value], allowed: &[&str]) -> Result<Self, DatabaseFailure> {
+    pub(crate) fn write(
+        sql: &str,
+        values: &[Value],
+        key: Option<&str>,
+    ) -> Result<Self, DatabaseFailure> {
+        if key == Some("") {
+            return Err(invalid(
+                "SQL Server idempotency placeholder needs a stable Call ID",
+            ));
+        }
+        Self::bind(
+            sql,
+            values,
+            key,
+            &["INSERT", "UPDATE", "DELETE", "MERGE", "WITH"],
+        )
+    }
+
+    fn bind(
+        sql: &str,
+        values: &[Value],
+        key: Option<&str>,
+        allowed: &[&str],
+    ) -> Result<Self, DatabaseFailure> {
         if sql.len() > 1 << 20 || sql.contains('\0') {
             return Err(invalid(
                 "SQL Server statement must have no NUL and fit in 1 MiB",
             ));
         }
-        if values.len() > 2098 {
+        let parameter_count = values.len() + usize::from(key.is_some());
+        if parameter_count > 2098 {
             return Err(invalid("SQL Server accepts at most 2098 bind values"));
         }
-        validate_tokens(&tokens(sql)?, values.len(), allowed)?;
+        validate_tokens(&tokens(sql)?, parameter_count, allowed)?;
         let mut bytes = 0;
-        let mut parameters = Vec::with_capacity(values.len());
-        for (index, value) in values.iter().enumerate() {
-            let (value, size) = encode_parameter(value);
+        let mut parameters = Vec::with_capacity(parameter_count);
+        let typed_values = values
+            .iter()
+            .map(encode_parameter)
+            .chain(key.map(|key| encode_text(key.to_owned())));
+        for (index, (value, size)) in typed_values.enumerate() {
             bytes += size;
             if bytes > 16 << 20 {
                 return Err(invalid("SQL Server parameters exceed 16 MiB"));

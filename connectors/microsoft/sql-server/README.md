@@ -59,10 +59,11 @@ TDS server. CI also runs the examples against a SQL Server service container.
 
 ## Rust crate
 
-The [Rust crate](rust/README.md) provides the read-only `query` operation
-using Microsoft's TDS driver and a runnable refund lookup Flow. The example
-runs on real Dex with an encrypted scripted TDS server. CI also runs the
-query suite and example against a SQL Server service container.
+The [Rust crate](rust/README.md) provides `query`, `execute`, and
+`executeNonIdempotent` using Microsoft's TDS driver. Its refund lookup,
+repeat-safe insert, and fenced adjustment examples run on real Dex with
+an encrypted scripted TDS server. CI also runs them against a SQL Server
+service container.
 
 ## Company directory
 
