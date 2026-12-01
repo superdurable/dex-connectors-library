@@ -43,6 +43,10 @@ release; see [Not in this release](#not-in-this-release).
 
 Install `@superdurable/connector-atlassian-trello@0.2.1` for TypeScript Flows. It implements all five operations listed above with the same branches and non-idempotent create and comment checkpoint behavior, and the `cardChanged` Trigger. The [runnable approved board Flow](typescript/examples/approved-board-cards/README.md) uses the static `trello-approved-board` connection, and the [card-changed Flow](typescript/examples/card-changed/README.md) is started by `cardChanged`. The package replays Go-recorded provider scenarios, and Go-generated fixtures check the Trigger's requests, cursor tokens, and events byte for byte; live Trello behavior for TypeScript remains unverified.
 
+## Rust package
+
+The Rust package implements `getCard` and `listCards`. The [Rust package README](rust/README.md) links the runnable Flows and describes their verification.
+
 ## Authentication
 
 A connection holds two secrets: the API key of a Trello app and a user token
