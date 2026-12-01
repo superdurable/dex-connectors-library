@@ -62,6 +62,50 @@
       }
     },
     {
+      "name": "newDeleteMessageStep",
+      "kind": "mutation",
+      "operationId": "deleteMessage",
+      "inputType": "DeleteMessageInput",
+      "description": "Delete an outbound message while Hootsuite permits deletion.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteMessageInput identifies one message to delete.",
+        "properties": {
+          "id": {
+            "description": "ID is the decimal message ID returned by scheduling or listing.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListSocialProfilesStep",
       "kind": "query",
       "operationId": "listSocialProfiles",
@@ -160,6 +204,65 @@
         "required": [
           "endTime",
           "startTime"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSchedulePostStep",
+      "kind": "mutation",
+      "operationId": "schedulePost",
+      "inputType": "SchedulePostInput",
+      "description": "Schedule a text message on one social profile. An unknown outcome resends up to the send cap, so Planner may show a duplicate; inspect Planner if the outcome is uncertain.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "scheduled",
+          "field": "scheduled",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SchedulePostInput schedules one text message on one social profile.",
+        "properties": {
+          "scheduledSendTime": {
+            "description": "ScheduledSendTime is an ISO-8601 UTC instant ending in Z.",
+            "type": "string"
+          },
+          "socialProfileId": {
+            "description": "SocialProfileID is a stable ID returned by listSocialProfiles.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the message body; Hootsuite applies network-specific length restrictions.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheduledSendTime",
+          "socialProfileId",
+          "text"
         ],
         "type": "object"
       }

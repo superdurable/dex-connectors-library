@@ -127,6 +127,75 @@ public final class HootsuiteSteps {
                 ListSocialProfilesResult::new);
     }
 
+    /** Routed Hootsuite deleteMessage result. */
+    public static final class DeleteMessageResult extends MutationResult<DeletedMessage> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public DeleteMessageResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedMessage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind deleteMessage to the supplied Hootsuite connection and application Step identity. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, DeleteMessageInput, DeletedMessage, DeleteMessageResult>
+                    newDeleteMessageStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteMessageInput, DeletedMessage> mutation,
+                            ConnectionRef connection,
+                            Function<I, DeleteMessageInput> mapInput) {
+        requireProvider(connection);
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                mutation,
+                connection,
+                mapInput,
+                DeleteMessageResult::new);
+    }
+
+    /** Routed Hootsuite schedulePost result. */
+    public static final class SchedulePostResult extends MutationResult<ScheduledPostReceipt> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public SchedulePostResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ScheduledPostReceipt value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind schedulePost to the supplied Hootsuite connection and application Step identity. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, SchedulePostInput, ScheduledPostReceipt, SchedulePostResult>
+                    newSchedulePostStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<SchedulePostInput, ScheduledPostReceipt> mutation,
+                            ConnectionRef connection,
+                            Function<I, SchedulePostInput> mapInput) {
+        requireProvider(connection);
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                mutation,
+                connection,
+                mapInput,
+                SchedulePostResult::new);
+    }
+
     private static void requireProvider(ConnectionRef connection) {
         if (!"hootsuite".equals(connection.getProvider()))
             throw new IllegalArgumentException("Hootsuite connection provider differs");

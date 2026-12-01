@@ -8,7 +8,7 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 
 import java.nio.file.Files;
 
-/** Serve Hootsuite queries through the hootsuite project connection. */
+/** Serve Hootsuite operations through the hootsuite project connection. */
 public final class HootsuiteWorker {
     private HootsuiteWorker() {}
 
@@ -40,6 +40,8 @@ public final class HootsuiteWorker {
         return java.util.Arrays.<Flow<?>>asList(
                 new GetMessageFlow(client.getMessage()),
                 new ListScheduledPostsFlow(client.listScheduledPosts()),
-                new ListSocialProfilesFlow(client.listSocialProfiles()));
+                new ListSocialProfilesFlow(client.listSocialProfiles()),
+                new DeleteMessageFlow(client.deleteMessage()),
+                new SchedulePostFlow(client.schedulePost()));
     }
 }

@@ -16,9 +16,10 @@ import java.time.*;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 import java.util.regex.Pattern;
 
-/** Bind Hootsuite reads to a caller-owned transport and renewable OAuth credential source. */
+/** Bind Hootsuite operations to a caller-owned transport and renewable OAuth credential source. */
 public final class HootsuiteClient {
     static final ObjectMapper JSON =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
@@ -204,6 +205,16 @@ public final class HootsuiteClient {
                 (input, body) -> socialProfiles(body));
     }
 
+    /** Bind the repeat-safe outbound message deletion to this connection. */
+    public Mutation<DeleteMessageInput, DeletedMessage> deleteMessage() {
+        return new DeleteMessageOperation(this);
+    }
+
+    /** Bind text scheduling with a durable dispatch checkpoint and send cap. */
+    public Mutation<SchedulePostInput, ScheduledPostReceipt> schedulePost() {
+        return new SchedulePostOperation(this);
+    }
+
     private final class ResourceQuery<I, O> implements Query<I, O> {
         private final String operation;
         private final String successBranch;
@@ -249,11 +260,7 @@ public final class HootsuiteClient {
             HootsuiteCredentials keys;
             try {
                 keys = resolveCredentials(call);
-            } catch (ReauthorizationRequiredException
-                    | CredentialBrokerRejectedException
-                    | ConnectionNotSelectedException
-                    | ObjectNotFoundException
-                    | IllegalArgumentException terminal) {
+            } catch (ReauthorizationRequiredException terminal) {
                 return branch(
                         "defect", FailureKind.AUTHENTICATION, "Invalid Hootsuite credentials");
             } catch (IOException unavailable) {
@@ -262,19 +269,10 @@ public final class HootsuiteClient {
                         "Hootsuite credential resolution failed",
                         Duration.ZERO);
             }
-            try (ProviderHttpResponse response =
-                    transport.send(request("GET", path, keys).build())) {
-                int status = response.getStatusCode();
-                byte[] body = null;
-                FailureKind readError = null;
-                try {
-                    body = response.readBoundedBody(maximumBytes);
-                } catch (BodyTooLargeException tooLarge) {
-                    readError = FailureKind.RESPONSE_TOO_LARGE;
-                } catch (IOException interrupted) {
-                    readError = FailureKind.TRANSPORT;
-                }
-                if (body != null && keys.containsSecret(new String(body, StandardCharsets.UTF_8)))
+            try {
+                Exchange exchange = exchange(request("GET", path, keys).build());
+                int status = exchange.status;
+                if (exchange.reflectsCredential(keys))
                     return branch(
                             "defect",
                             FailureKind.AUTHENTICATION,
@@ -283,8 +281,7 @@ public final class HootsuiteClient {
                     return retry(
                             status == 429 ? FailureKind.RATE_LIMIT : FailureKind.AVAILABILITY,
                             "Hootsuite temporarily unavailable",
-                            ProviderHttp.parseRetryAfter(
-                                    response.getHeaders().first("Retry-After"), Instant.now()));
+                            exchange.delay);
                 if (status == 404 && "getMessage".equals(operation))
                     return branch(
                             "notFound",
@@ -295,15 +292,18 @@ public final class HootsuiteClient {
                             "providerRejected",
                             FailureKind.PROVIDER_REJECTION,
                             "Hootsuite rejected HTTP " + status);
-                if (readError == FailureKind.RESPONSE_TOO_LARGE)
+                if (exchange.readError == FailureKind.RESPONSE_TOO_LARGE)
                     return branch(
                             "invalidResponse",
-                            readError,
+                            exchange.readError,
                             "Hootsuite response exceeds the configured limit");
-                if (readError != null)
-                    return retry(readError, "Hootsuite response was interrupted", Duration.ZERO);
+                if (exchange.readError != null)
+                    return retry(
+                            exchange.readError,
+                            "Hootsuite response was interrupted",
+                            Duration.ZERO);
                 try {
-                    JsonNode document = JSON.readTree(body);
+                    JsonNode document = JSON.readTree(exchange.body);
                     if (document == null || !document.isObject())
                         throw new IllegalArgumentException();
                     if (containsSecret(document, keys))
@@ -337,19 +337,88 @@ public final class HootsuiteClient {
         }
     }
 
-    private HootsuiteCredentials resolveCredentials(Call call)
-            throws IOException, InterruptedException {
-        HootsuiteCredentials keys = Credentials.resolveCredential(credentials, call, refresh);
+    HootsuiteCredentials resolveCredentials(Call call) throws IOException, InterruptedException {
+        HootsuiteCredentials keys;
+        try {
+            keys = Credentials.resolveCredential(credentials, call, refresh);
+        } catch (CredentialBrokerRejectedException
+                | ConnectionNotSelectedException
+                | ObjectNotFoundException
+                | IllegalArgumentException terminal) {
+            throw new ReauthorizationRequiredException();
+        }
         if (keys == null || !keys.hasAccess()) throw new ReauthorizationRequiredException();
         return keys;
     }
 
-    private ProviderHttpRequest.Builder request(
-            String method, String path, HootsuiteCredentials keys) {
+    ProviderHttpRequest.Builder request(String method, String path, HootsuiteCredentials keys) {
         return ProviderHttpRequest.newBuilder(method, endpoint + path)
                 .header("Authorization", "Bearer " + keys.accessToken.reveal())
                 .header("Accept", "application/json")
                 .header("User-Agent", "Dex Connector (https://superdurable.io)");
+    }
+
+    Exchange exchange(ProviderHttpRequest request) throws IOException, InterruptedException {
+        return exchange(request, status -> false);
+    }
+
+    Exchange exchange(ProviderHttpRequest request, IntPredicate skipBody)
+            throws IOException, InterruptedException {
+        ProviderHttpResponse response = transport.send(request);
+        int status = response.getStatusCode();
+        Duration delay =
+                ProviderHttp.parseRetryAfter(
+                        response.getHeaders().first("Retry-After"), Instant.now());
+        if (skipBody.test(status)) {
+            response.close();
+            return new Exchange(status, delay, null, null);
+        }
+        try {
+            return new Exchange(status, delay, response.readBoundedBody(maximumBytes), null);
+        } catch (BodyTooLargeException tooLarge) {
+            return new Exchange(status, delay, null, FailureKind.RESPONSE_TOO_LARGE);
+        } catch (IOException interrupted) {
+            return new Exchange(status, delay, null, FailureKind.TRANSPORT);
+        }
+    }
+
+    static MutationDefinition mutationDefinition(String operation) {
+        try {
+            MutationDefinition definition =
+                    JSON.treeToValue(DEFINITIONS.required(operation), MutationDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException malformed) {
+            throw new IllegalStateException("Invalid Hootsuite Mutation definition", malformed);
+        }
+    }
+
+    static final class Exchange {
+        final int status;
+        final Duration delay;
+        final byte[] body;
+        final FailureKind readError;
+
+        Exchange(int status, Duration delay, byte[] body, FailureKind readError) {
+            this.status = status;
+            this.delay = delay;
+            this.body = body;
+            this.readError = readError;
+        }
+
+        boolean reflectsCredential(HootsuiteCredentials keys) {
+            return body != null && keys.containsSecret(new String(body, StandardCharsets.UTF_8));
+        }
+
+        JsonNode objectBody() {
+            if (body == null) return null;
+            try {
+                JsonNode document = JSON.readTree(body);
+                return document != null && document.isObject() ? document : null;
+            } catch (IOException invalid) {
+                return null;
+            }
+        }
     }
 
     private static final Pattern MESSAGE_ID = Pattern.compile("[0-9]{1,40}");
@@ -357,7 +426,7 @@ public final class HootsuiteClient {
             Pattern.compile(
                     "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{1,2}:[0-9]{2}:[0-9]{2}(?:[.,][0-9]+)?Z");
 
-    private static String messageId(String value) {
+    static String messageId(String value) {
         if (!MESSAGE_ID.matcher(value).matches())
             throw new IllegalArgumentException("Hootsuite message ID must be decimal");
         return value;
@@ -380,7 +449,7 @@ public final class HootsuiteClient {
         return "/v1/messages?" + ProviderHttp.encodeQueryValues(query);
     }
 
-    private static Instant utcTime(String value) {
+    static Instant utcTime(String value) {
         if (!UTC_TIMESTAMP.matcher(value).matches())
             throw new IllegalArgumentException("Expected an RFC 3339 UTC time");
         String timestamp = value.replace(',', '.');
@@ -458,7 +527,7 @@ public final class HootsuiteClient {
         return data;
     }
 
-    private static JsonNode optionalObject(JsonNode object, String field) {
+    static JsonNode optionalObject(JsonNode object, String field) {
         JsonNode value = object.path(field);
         if (!value.isNull() && !value.isMissingNode() && !value.isObject())
             throw new IllegalArgumentException("Hootsuite field must be an object");
@@ -471,7 +540,7 @@ public final class HootsuiteClient {
         return value;
     }
 
-    private static String optionalString(JsonNode object, String field) {
+    static String optionalString(JsonNode object, String field) {
         JsonNode value = object.path(field);
         if (value.isNull() || value.isMissingNode()) return "";
         if (!value.isTextual()) throw new IllegalArgumentException("Hootsuite field must be text");

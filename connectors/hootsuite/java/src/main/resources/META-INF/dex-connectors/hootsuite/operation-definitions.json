@@ -1,4 +1,41 @@
 {
+  "deleteMessage": {
+    "branches": [
+      {
+        "description": "The message is absent after the delete request.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "Hootsuite refused deletion in the current message state.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local message ID or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "hootsuite",
+      "operationId": "deleteMessage"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "getMessage": {
     "branches": [
       {
@@ -113,6 +150,48 @@
     },
     "stepDefaults": {
       "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "schedulePost": {
+    "branches": [
+      {
+        "description": "Hootsuite accepted the scheduled message and returned its ID.",
+        "id": "scheduled",
+        "optional": false
+      },
+      {
+        "description": "Hootsuite definitively rejected the schedule request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Hootsuite may have scheduled the message, but the send cap was reached or Hootsuite returned a message ID without a complete confirmation; inspect Planner before resending.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local post input, credentials, or dispatch fence is invalid before any send.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "hootsuite",
+      "operationId": "schedulePost"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
       "executeMethodTimeout": 30000000000,
       "executeRetry": {
         "BackoffCoefficient": 2,

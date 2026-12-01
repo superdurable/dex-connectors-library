@@ -27,22 +27,31 @@ class HootsuiteWorkerTest {
     @TempDir Path directory;
 
     @Test
-    void refreshesOnceAndAllQueriesRetryAndReturnRecordedMetadata() throws Exception {
+    void refreshesOnceRetriesAllOperationsAndStopsAtTheSchedulingCap() throws Exception {
         String fixture =
                 System.getenv()
                         .getOrDefault(
                                 "CONNECTOR_CONFORMANCE_FIXTURE",
                                 "../../../conformance/connectors/hootsuite/scenarios.json");
         Map<String, JsonNode> rows = new LinkedHashMap<>();
+        JsonNode cappedScenario = null;
         for (JsonNode row :
                 HootsuiteClient.JSON.readTree(Paths.get(fixture).toFile()).required("scenarios")) {
             String op = row.required("operation").asText(),
                     branch = row.required("expected").required("branch").asText();
-            if (branch.equals("found") || branch.equals("listed")) {
+            if ("schedulePost-uncertain".equals(row.required("name").asText())) {
+                cappedScenario = row;
+            }
+            if (branch.equals("found")
+                    || branch.equals("listed")
+                    || "deleteMessage-deleted".equals(row.path("name").asText())
+                    || "schedulePost-unknownOutcomeResendThenScheduled"
+                            .equals(row.path("name").asText())) {
                 rows.putIfAbsent(op, row);
             }
         }
-        assertEquals(3, rows.size());
+        assertEquals(5, rows.size());
+        assertNotNull(cappedScenario);
         RecordedCatalog catalog = new RecordedCatalog(rows);
         LoadedProject project = project();
         HootsuiteClient provider = HootsuiteClient.fromProject(project, "hootsuite", catalog);
@@ -86,10 +95,36 @@ class HootsuiteWorkerTest {
                         ListSocialProfilesFlow.Request.class,
                         rows.get("listSocialProfiles"),
                         SocialProfilesPage.class);
+                check(
+                        client,
+                        registered(flows, DeleteMessageFlow.class),
+                        DeleteMessageFlow.Request.class,
+                        rows.get("deleteMessage"),
+                        DeletedMessage.class);
+                check(
+                        client,
+                        registered(flows, SchedulePostFlow.class),
+                        SchedulePostFlow.Request.class,
+                        rows.get("schedulePost"),
+                        ScheduledPostReceipt.class);
+                catalog.addScenario(cappedScenario);
+                SchedulePostFlow schedule = registered(flows, SchedulePostFlow.class);
+                String cappedFlowId = "hootsuite-capped-" + UUID.randomUUID();
+                client.startFlow(
+                        schedule,
+                        cappedFlowId,
+                        HootsuiteClient.JSON.treeToValue(
+                                cappedScenario.required("input"), SchedulePostFlow.Request.class));
+                FlowResult capped = client.waitForFlow(cappedFlowId, Duration.ofSeconds(40));
+                assertEquals(FlowStatus.FAILED, capped.getStatus());
+                assertTrue(
+                        String.valueOf(capped.getErrorMessage()).contains("uncertain"),
+                        capped.getErrorMessage());
             }
             serving.get(30, TimeUnit.SECONDS);
         }
-        assertEquals(6, catalog.requests);
+        assertEquals(10 + cappedScenario.at("/expected/requestCount").asInt(), catalog.requests);
+        assertTrue(catalog.responses.values().stream().allMatch(Deque::isEmpty));
         assertEquals(1, catalog.refreshRequests);
         ObjectNode stored =
                 project.getConnections()
@@ -122,30 +157,41 @@ class HootsuiteWorkerTest {
     }
 
     private static final class RecordedCatalog implements ProviderHttpTransport {
-        final Map<String, JsonNode> responses = new HashMap<>();
-        final Set<String> attempted = new HashSet<>();
+        final Map<String, Deque<JsonNode>> responses = new HashMap<>();
         int requests;
         int refreshRequests;
 
         RecordedCatalog(Map<String, JsonNode> rows) {
-            for (JsonNode row : rows.values()) {
-                JsonNode exchange = row.required("exchanges").get(0);
-                Map<String, List<String>> params = new HashMap<>();
-                exchange.path("query")
-                        .fields()
-                        .forEachRemaining(
-                                field ->
-                                        params.put(
-                                                field.getKey(),
-                                                Collections.singletonList(
-                                                        field.getValue().get(0).asText())));
-                String query = ProviderHttp.encodeQueryValues(params);
-                responses.put(
-                        "https://platform.hootsuite.com"
-                                + exchange.required("path").asText()
-                                + (query.isEmpty() ? "" : "?" + query),
-                        exchange);
+            rows.values().forEach(this::addScenario);
+        }
+
+        synchronized void addScenario(JsonNode row) {
+            JsonNode exchange = row.required("exchanges").get(0);
+            Map<String, List<String>> params = new HashMap<>();
+            exchange.path("query")
+                    .fields()
+                    .forEachRemaining(
+                            field ->
+                                    params.put(
+                                            field.getKey(),
+                                            Collections.singletonList(
+                                                    field.getValue().get(0).asText())));
+            String query = ProviderHttp.encodeQueryValues(params);
+            String key =
+                    exchange.required("method").asText()
+                            + " https://platform.hootsuite.com"
+                            + exchange.required("path").asText()
+                            + (query.isEmpty() ? "" : "?" + query);
+            Deque<JsonNode> replies = new ArrayDeque<>();
+            if (row.required("exchanges").size() == 1) {
+                ObjectNode unavailable = exchange.deepCopy();
+                unavailable.put("status", 503);
+                unavailable.put("body", "{}");
+                replies.add(unavailable);
             }
+            row.required("exchanges").forEach(replies::add);
+            Deque<JsonNode> previous = responses.put(key, replies);
+            assertTrue(previous == null || previous.isEmpty(), "Previous fixture was not consumed");
         }
 
         public synchronized ProviderHttpResponse send(ProviderHttpRequest request)
@@ -167,15 +213,24 @@ class HootsuiteWorkerTest {
                         200, null, HootsuiteClient.JSON.writeValueAsBytes(replacement));
             }
             requests++;
-            assertEquals("GET", request.getMethod());
+            String key = request.getMethod() + " " + request.getUrl();
+            Deque<JsonNode> replies = responses.get(key);
+            assertNotNull(replies, key);
+            JsonNode exchange = replies.pollFirst();
+            assertNotNull(exchange, key);
             assertEquals("Bearer test-hootsuite-token", request.getHeaders().get("Authorization"));
-            JsonNode exchange = responses.get(request.getUrl());
-            assertNotNull(exchange, request.getUrl());
-            if (attempted.add(request.getUrl())) {
-                return ProviderHttpResponse.buffered(503, null, new byte[0]);
+            if (exchange.has("requestBody")) {
+                assertEquals(
+                        exchange.required("requestBody"),
+                        HootsuiteClient.JSON.readTree(request.getBody()));
+                assertEquals(
+                        exchange.at("/requestHeaders/Content-Type/0").asText(),
+                        request.getHeaders().get("Content-Type"));
             }
             return ProviderHttpResponse.buffered(
-                    200, null, exchange.required("body").asText().getBytes(StandardCharsets.UTF_8));
+                    exchange.required("status").asInt(),
+                    null,
+                    exchange.required("body").asText().getBytes(StandardCharsets.UTF_8));
         }
     }
 
