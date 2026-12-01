@@ -1,0 +1,221 @@
+{
+  "connectorId": "github",
+  "releaseTag": "connectors/github/go/v0.25.1",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-github",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newGetAuthenticatedProfileStep",
+      "kind": "query",
+      "operationId": "getAuthenticatedProfile",
+      "inputType": "GetAuthenticatedProfileInput",
+      "description": "Read the authenticated account and its primary verified email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "profileLoaded",
+          "field": "profileLoaded",
+          "optional": false
+        },
+        {
+          "id": "verifiedEmailRequired",
+          "field": "verifiedEmailRequired",
+          "optional": true
+        },
+        {
+          "id": "insufficientScope",
+          "field": "insufficientScope",
+          "optional": true
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAuthenticatedProfileInput contains the provider request fields for get authenticated profile.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPublicRepositoriesStep",
+      "kind": "query",
+      "operationId": "listPublicRepositories",
+      "inputType": "ListPublicRepositoriesInput",
+      "description": "List a bounded, recent-first set of public repositories owned by one login.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "repositoriesLoaded",
+          "field": "repositoriesLoaded",
+          "optional": false
+        },
+        {
+          "id": "insufficientScope",
+          "field": "insufficientScope",
+          "optional": true
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPublicRepositoriesInput contains the provider request fields for list public repositories.",
+        "properties": {
+          "limit": {
+            "description": "Limit specifies limit for list public repositories input.",
+            "type": "integer"
+          },
+          "login": {
+            "description": "Login specifies login for list public repositories input.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "login"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListReleasesStep",
+      "kind": "query",
+      "operationId": "listReleases",
+      "inputType": "ListReleasesInput",
+      "description": "List one bounded page of repository releases with publication dates, notes, draft and prerelease flags, and a next-page cursor. GitHub does not support a publication-date filter; callers filter PublishedAt and follow pagination without assuming publication order.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "insufficientScope",
+          "field": "insufficientScope",
+          "optional": true
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListReleasesInput selects a single bounded page; date filtering is performed by the caller.",
+        "properties": {
+          "maxBodyCharacters": {
+            "description": "MaxBodyCharacters bounds each release's notes to 1 through 16384 Unicode characters. Zero selects 4000.",
+            "type": "integer"
+          },
+          "owner": {
+            "description": "Owner is the GitHub login that owns the repository. Surrounding whitespace is ignored.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is one-based. Zero selects 1.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 100. Zero selects 30.",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "Repository is the repository name without its owner.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner",
+          "repository"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

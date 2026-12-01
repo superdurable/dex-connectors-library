@@ -1,0 +1,172 @@
+{
+  "getAuthenticatedProfile": {
+    "branches": [
+      {
+        "description": "The authenticated profile and primary verified email were loaded.",
+        "id": "profileLoaded",
+        "optional": false
+      },
+      {
+        "description": "A primary verified email was not available.",
+        "id": "verifiedEmailRequired",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant does not match the required scopes.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The authenticated account was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the profile query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "GitHub returned an invalid or oversized profile response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "github",
+      "operationId": "getAuthenticatedProfile"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listPublicRepositories": {
+    "branches": [
+      {
+        "description": "Public repositories were loaded and bounded.",
+        "id": "repositoriesLoaded",
+        "optional": false
+      },
+      {
+        "description": "The OAuth grant does not match the required scopes.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The requested GitHub account was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the repository query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "GitHub returned an invalid or oversized repository response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "github",
+      "operationId": "listPublicRepositories"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listReleases": {
+    "branches": [
+      {
+        "description": "One bounded page of releases was loaded, possibly empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The OAuth grant does not match the required scopes.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The repository was not found or is inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the releases query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "GitHub returned an invalid or oversized releases response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "github",
+      "operationId": "listReleases"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3900000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
