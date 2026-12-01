@@ -10,6 +10,8 @@ const READ_KEYWORDS: &[&str] = &[
     "SELECT", "WITH", "TABLE", "VALUES", "SHOW", "EXPLAIN", "DESCRIBE", "DESC",
 ];
 
+const WRITE_KEYWORDS: &[&str] = &["INSERT", "UPDATE", "DELETE", "REPLACE", "WITH"];
+
 pub(crate) struct BoundStatement<'a> {
     pub(crate) sql: &'a str,
     pub(crate) values: Params,
@@ -18,19 +20,37 @@ pub(crate) struct BoundStatement<'a> {
 
 impl<'a> BoundStatement<'a> {
     pub(crate) fn query(sql: &'a str, parameters: &[Value]) -> Result<Self, DatabaseFailure> {
+        Self::bind(sql, parameters, READ_KEYWORDS, None)
+    }
+
+    pub(crate) fn write(
+        sql: &'a str,
+        parameters: &[Value],
+        key: Option<&str>,
+    ) -> Result<Self, DatabaseFailure> {
+        Self::bind(sql, parameters, WRITE_KEYWORDS, key)
+    }
+
+    fn bind(
+        sql: &'a str,
+        parameters: &[Value],
+        keywords: &[&str],
+        key: Option<&str>,
+    ) -> Result<Self, DatabaseFailure> {
         if sql.len() > 1 << 20
             || sql.contains('\0')
-            || !READ_KEYWORDS.contains(&leading_keyword(sql).as_str())
+            || !keywords.contains(&leading_keyword(sql).as_str())
         {
             return Err(validation(
                 "MySQL requires one supported SQL statement of at most 1 MiB",
             ));
         }
-        if parameters.len() > u16::MAX as usize {
+        let count = parameters.len() + usize::from(key.is_some());
+        if count > u16::MAX as usize {
             return Err(validation("MySQL supports at most 65535 bind values"));
         }
-        let mut bytes = 0;
-        let mut values = Vec::with_capacity(parameters.len());
+        let mut bytes = key.map_or(0, str::len);
+        let mut values = Vec::with_capacity(count);
         for parameter in parameters {
             let value = match parameter {
                 Value::Null => MySqlValue::NULL,
@@ -53,9 +73,12 @@ impl<'a> BoundStatement<'a> {
             }
             values.push(value);
         }
+        if let Some(key) = key {
+            values.push(MySqlValue::Bytes(key.as_bytes().to_vec()));
+        }
         Ok(Self {
             sql,
-            parameter_count: values.len(),
+            parameter_count: count,
             values: Params::Positional(values),
         })
     }

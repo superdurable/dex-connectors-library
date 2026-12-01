@@ -14,7 +14,7 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-pub fn refund_lookup() -> Result<(Arc<Client>, String), Box<dyn Error>> {
+pub fn refund_fixture(port_override: Option<u16>) -> Result<(Arc<Client>, String), Box<dyn Error>> {
     let host = setting("HOST")?;
     let port: u16 = setting("PORT")?.parse()?;
     let database = setting("DATABASE")?;
@@ -67,7 +67,7 @@ pub fn refund_lookup() -> Result<(Arc<Client>, String), Box<dyn Error>> {
         "github.com/superdurable/dex-connectors-library/connectors/mysql/go",
         "mysql",
         serde_json::from_value(json!({
-            "host": host, "port": port, "database": database, "user": user, "sslMode": ssl_mode,
+            "host": host, "port": port_override.unwrap_or(port), "database": database, "user": user, "sslMode": ssl_mode,
             "statementTimeout": Duration::from_secs(2).as_nanos() as u64,
         }))?,
     );

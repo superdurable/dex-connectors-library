@@ -11,7 +11,7 @@ spec:
   provider: mysql
   languages:
     java: {version: v0.1.0, operations: [query, execute, executeNonIdempotent], triggers: []}
-    rust: {version: v0.1.0, operations: [query], triggers: []}
+    rust: {version: v0.1.0, operations: [query, execute, executeNonIdempotent], triggers: []}
     python:
       version: v0.2.0
       package: dex-connector-mysql

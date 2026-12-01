@@ -1,10 +1,17 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-use crate::{Config, RowSet, SslMode, failure::DatabaseFailure, statement::BoundStatement, values};
+use crate::{
+    Config, RowSet, SslMode, StatementExecution, failure::DatabaseFailure,
+    statement::BoundStatement, values,
+};
 use dex_connectors_sdk::FailureKind;
 use mysql_async::{Conn, DriverError, Error, OptsBuilder, SslOpts, prelude::Queryable};
-use std::{env, fs, net::IpAddr, time::Duration};
+use std::{
+    env, fs,
+    net::IpAddr,
+    time::{Duration, Instant},
+};
 
 const PINNED_SQL_MODE: &str = "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION";
 const MAXIMUM_PACKET_BYTES: usize = (17 << 20) + (64 << 10);
@@ -13,6 +20,41 @@ pub(crate) struct Session {
     connection: Conn,
     connection_id: u64,
     server_version: String,
+}
+
+pub(crate) enum CommitFailure {
+    RolledBack(DatabaseFailure),
+    Unknown(DatabaseFailure),
+}
+
+pub(crate) fn on_database_thread<T: Send>(
+    run: impl FnOnce(tokio::runtime::Runtime) -> T + Send,
+) -> Result<T, DatabaseFailure> {
+    // Dex can call a synchronous Step from a Tokio thread.
+    std::thread::scope(|scope| {
+        let unavailable = |_| {
+            DatabaseFailure::retry(
+                FailureKind::Availability,
+                "MySQL database executor is unavailable",
+            )
+        };
+        let task = std::thread::Builder::new()
+            .name("mysql-operation".into())
+            .spawn_scoped(scope, move || {
+                let executor = tokio::runtime::Builder::new_current_thread()
+                    .enable_all()
+                    .build()
+                    .map_err(unavailable)?;
+                Ok(run(executor))
+            })
+            .map_err(unavailable)?;
+        task.join()
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    })
+}
+
+pub(crate) fn call_budget(config: &Config) -> Duration {
+    config.connect_timeout + config.statement_timeout + Duration::from_secs(5)
 }
 
 impl Session {
@@ -68,10 +110,93 @@ impl Session {
         settings: &Config,
         statement: BoundStatement<'_>,
     ) -> Result<RowSet, DatabaseFailure> {
-        self.connection
-            .query_drop("START TRANSACTION READ ONLY")
+        self.begin(true).await?;
+        self.run_statement(settings, statement).await
+    }
+
+    pub(crate) async fn write(
+        &mut self,
+        settings: &Config,
+        statement: BoundStatement<'_>,
+        max_rows_affected: Option<i64>,
+    ) -> Result<StatementExecution, DatabaseFailure> {
+        self.begin(false).await?;
+        let rows = self.run_statement(settings, statement).await?;
+        if rows.truncated {
+            return Err(DatabaseFailure::limit(
+                FailureKind::ResponseTooLarge,
+                "MySQL rolled back because RETURNING rows exceeded maxRows or maxResponseBytes",
+            ));
+        }
+        let (affected, id, warnings) = self
+            .connection
+            .query_first::<(i64, u64, i64), _>(
+                "SELECT ROW_COUNT(), LAST_INSERT_ID(), @@warning_count",
+            )
             .await
-            .map_err(statement_failure)?;
+            .map_err(statement_failure)?
+            .ok_or_else(DatabaseFailure::protocol)?;
+        if affected < -1 || warnings < 0 {
+            return Err(DatabaseFailure::protocol());
+        }
+        let affected = if affected == -1 {
+            rows.rows.len() as i64
+        } else {
+            affected
+        };
+        if max_rows_affected.is_some_and(|limit| affected > limit) {
+            return Err(DatabaseFailure::limit(
+                FailureKind::Conflict,
+                "MySQL rolled back because the statement exceeded maxRowsAffected",
+            ));
+        }
+        Ok(StatementExecution {
+            rows_affected: affected,
+            last_insert_id: id.to_string(),
+            warning_count: warnings,
+            columns: rows.columns,
+            rows: rows.rows,
+        })
+    }
+
+    pub(crate) async fn commit(&mut self, deadline: Instant) -> Result<(), CommitFailure> {
+        if Instant::now() >= deadline {
+            return Err(CommitFailure::RolledBack(DatabaseFailure::retry(
+                FailureKind::Transport,
+                "MySQL call ended before COMMIT was sent",
+            )));
+        }
+        match tokio::time::timeout_at(deadline.into(), self.connection.query_drop("COMMIT")).await {
+            Ok(Ok(())) => Ok(()),
+            Ok(Err(error)) if DatabaseFailure::proves_rollback(&error) => {
+                Err(CommitFailure::RolledBack(statement_failure(error)))
+            }
+            Ok(Err(error)) => Err(CommitFailure::Unknown(DatabaseFailure::commit_unknown(
+                Some(&error),
+            ))),
+            Err(_) => Err(CommitFailure::Unknown(DatabaseFailure::commit_unknown(
+                None,
+            ))),
+        }
+    }
+
+    async fn begin(&mut self, read_only: bool) -> Result<(), DatabaseFailure> {
+        let statement = if read_only {
+            "START TRANSACTION READ ONLY"
+        } else {
+            "START TRANSACTION"
+        };
+        self.connection
+            .query_drop(statement)
+            .await
+            .map_err(statement_failure)
+    }
+
+    async fn run_statement(
+        &mut self,
+        settings: &Config,
+        statement: BoundStatement<'_>,
+    ) -> Result<RowSet, DatabaseFailure> {
         let prepared = self
             .connection
             .prep(statement.sql)

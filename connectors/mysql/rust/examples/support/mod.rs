@@ -2,13 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 use dex_connectors_sdk::dex_sdk::{
-    BlobCache, BlobCacheConfig, Context, Flow, HandlerError, HandlerResult, Registry, StepOptions,
-    Value, Worker, WorkerOptions,
+    BlobCache, BlobCacheConfig, Flow, Registry, StepOptions, Value, Worker, WorkerOptions,
 };
-use dex_connectors_sdk::{
-    ConnectionRef, Query, QueryResult, StepAttempt, StepDefaults,
-    default_connector_step_execute_retry_policy, dex_retry_error, run_query,
-};
+use dex_connectors_sdk::{StepDefaults, default_connector_step_execute_retry_policy};
 #[cfg(test)]
 use dex_connectors_sdk::{
     ValidationError,
@@ -45,6 +41,23 @@ pub fn read_once<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     new_flow: impl Fn() -> Result<F, ValidationError>,
     input: F::StartInput,
 ) -> Result<O, Box<dyn Error>> {
+    let result = run_once(new_flow, input)?;
+    if result.status() != FlowStatus::Completed {
+        return Err(format!(
+            "MySQL Flow ended with {:?}: {}",
+            result.status(),
+            result.error_message().unwrap_or("no reported error")
+        )
+        .into());
+    }
+    Ok(result.single_output::<O>()?)
+}
+
+#[cfg(test)]
+pub fn run_once<F: Flow + 'static>(
+    new_flow: impl Fn() -> Result<F, ValidationError>,
+    input: F::StartInput,
+) -> Result<dex_connectors_sdk::dex_sdk::FlowResult, Box<dyn Error>> {
     let registry = Registry::new().register(new_flow()?)?;
     let directory = tempfile::tempdir()?;
     let cache = Arc::new(BlobCache::open(BlobCacheConfig::new(
@@ -66,7 +79,7 @@ pub fn read_once<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     )?;
     let running_worker = worker.clone();
     let thread = std::thread::spawn(move || running_worker.start());
-    let verification = (|| -> Result<O, Box<dyn Error>> {
+    let verification = (|| -> Result<_, Box<dyn Error>> {
         tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()?
@@ -81,10 +94,7 @@ pub fn read_once<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
         );
         client.start_flow(&flow, &flow_id, input)?;
         let result = client.wait_for_flow_with_timeout(&flow_id, Duration::from_secs(30))?;
-        if result.status() != FlowStatus::Completed {
-            return Err(format!("MySQL Flow ended with {:?}", result.status()).into());
-        }
-        Ok(result.single_output::<O>()?)
+        Ok(result)
     })();
     worker.stop();
     thread.join().expect("Worker thread")?;
@@ -95,12 +105,8 @@ pub fn read_once<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
 #[cfg(test)]
 pub mod fixture;
 
-pub(crate) fn query_options<Input: Value>(operation: &impl Query) -> StepOptions<Input> {
-    step_options(operation.definition().step_defaults)
-}
-
 pub(crate) fn step_options<Input: Value>(defaults: StepDefaults) -> StepOptions<Input> {
-    StepOptions::new()
+    let options = StepOptions::new()
         .execute_method_timeout(defaults.execute_method_timeout)
         .execute_durability(defaults.execute_durability.to_dex_step_durability())
         .execute_retry(
@@ -108,23 +114,10 @@ pub(crate) fn step_options<Input: Value>(defaults: StepDefaults) -> StepOptions<
                 .execute_retry
                 .unwrap_or_else(default_connector_step_execute_retry_policy)
                 .to_dex_retry_policy(),
-        )
-}
-
-pub(crate) fn query<Q: Query>(
-    operation: &Q,
-    context: &mut Context,
-    connection_name: &str,
-    input: Q::Input,
-) -> HandlerResult<QueryResult<Option<Q::Output>>> {
-    let attempt = StepAttempt::new(context);
-    let call = attempt
-        .new_call(
-            ConnectionRef::new("mysql", connection_name),
-            operation.definition().operation,
-        )
-        .map_err(HandlerError::from_error)?;
-    run_query(operation, &call, &input)
-        .into_result()
-        .map_err(|retry| dex_retry_error(&retry))
+        );
+    if defaults.heartbeat_timeout.is_zero() {
+        options
+    } else {
+        options.heartbeat_timeout(defaults.heartbeat_timeout)
+    }
 }

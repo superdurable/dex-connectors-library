@@ -653,6 +653,8 @@ jobs:
           if [ "$CONNECTOR" = connectors/mysql ]; then
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test mysqlTest)
             (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test query_rows -- --include-ignored)
+            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test execute_statements)
+            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test execute_statements repeat_safe_upsert -- --ignored)
           fi
           if [ "$CONNECTOR" = connectors/postgresql ]; then
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test postgresqlTest)
@@ -699,7 +701,7 @@ jobs:
             fi
           fi
 
-      - name: Verify Java RETURNING and Rust queries on MariaDB
+      - name: Verify MySQL connector operations on MariaDB
         if: matrix.connector == 'connectors/mysql'
         env:
           MYSQL_CONNECTOR_TEST_HOST: 127.0.0.1
@@ -721,6 +723,7 @@ jobs:
           export MYSQL_CONNECTOR_TEST_PORT="${published_address##*:}"
           (cd connectors/mysql/java && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" mariaDbTest)
           (cd connectors/mysql/rust && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test query_rows -- --ignored)
+          (cd connectors/mysql/rust && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test execute_statements maria_db_returning -- --ignored)
 
       - name: Run native database example Workers against Dex
         if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/mysql'

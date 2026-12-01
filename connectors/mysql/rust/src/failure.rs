@@ -25,6 +25,29 @@ impl DatabaseFailure {
         )
     }
 
+    pub(crate) fn limit(kind: FailureKind, message: &str) -> Self {
+        Self::new(Some("limitExceeded"), kind, message.into())
+    }
+
+    pub(crate) fn proves_rollback(error: &Error) -> bool {
+        matches!(error, Error::Server(server) if matches!(server.code, 1205 | 1213)
+            || server.state == "40001" || server.state.starts_with("23"))
+    }
+
+    pub(crate) fn commit_unknown(error: Option<&Error>) -> Self {
+        let mut failure = Self::retry(
+            FailureKind::Transport,
+            "MySQL did not confirm the COMMIT outcome",
+        );
+        if let Some(Error::Server(server)) = error {
+            let classified = Self::from_server(server);
+            failure.kind = FailureKind::Availability;
+            failure.sql_state = classified.sql_state;
+            failure.error_number = classified.error_number;
+        }
+        failure
+    }
+
     pub(crate) fn retry(kind: FailureKind, message: &str) -> Self {
         Self::new(None, kind, message.into())
     }

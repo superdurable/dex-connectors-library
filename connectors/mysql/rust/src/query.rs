@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    Client, Column, failure::DatabaseFailure, generated_definitions::QueryRows, session::Session,
+    Client, Column,
+    failure::DatabaseFailure,
+    generated_definitions::QueryRows,
+    session::{Session, call_budget, on_database_thread},
     statement::BoundStatement,
 };
 use dex_connectors_sdk::{
@@ -11,7 +14,7 @@ use dex_connectors_sdk::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use std::{sync::Arc, thread, time::Duration};
+use std::sync::Arc;
 
 const OPERATION: &str = "query";
 
@@ -78,26 +81,10 @@ impl Query for QueryRowsOperation {
             Ok(credentials) => credentials,
             Err(error) => return failed_attempt(call, None, error),
         };
-        // A synchronous Step may be invoked on a Tokio thread.
-        thread::scope(|scope| {
-            let task = thread::Builder::new()
-                .name("mysql-query".into())
-                .spawn_scoped(scope, || {
-                    let Ok(executor) = tokio::runtime::Builder::new_current_thread()
-                        .enable_all()
-                        .build()
-                    else {
-                        return worker_failure(call);
-                    };
-                    executor.block_on(self.read(call, credentials.password.reveal(), statement))
-                });
-            match task {
-                Ok(task) => task
-                    .join()
-                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic)),
-                Err(_) => worker_failure(call),
-            }
+        on_database_thread(|executor| {
+            executor.block_on(self.read(call, credentials.password.reveal(), statement))
         })
+        .unwrap_or_else(|error| failed_attempt(call, None, error))
     }
 }
 
@@ -109,7 +96,7 @@ impl QueryRowsOperation {
         statement: BoundStatement<'_>,
     ) -> QueryAttempt<RowSet> {
         let settings = &self.0.config;
-        let bound = settings.connect_timeout + settings.statement_timeout + Duration::from_secs(5);
+        let bound = call_budget(settings);
         let start = async {
             let mut session = match Session::connect(settings, password).await {
                 Ok(session) => session,
@@ -119,7 +106,7 @@ impl QueryRowsOperation {
                 Ok(output) if output.truncated => QueryAttempt::branch(
                     "truncated",
                     output,
-                    receipt(call, Some(&session)),
+                    receipt(call, Some(&session), None),
                     Some(Failure::new(
                         FailureKind::ResponseTooLarge,
                         "mysql",
@@ -127,9 +114,12 @@ impl QueryRowsOperation {
                         "The statement exceeded maxRows or maxResponseBytes",
                     )),
                 ),
-                Ok(output) => {
-                    QueryAttempt::branch("completed", output, receipt(call, Some(&session)), None)
-                }
+                Ok(output) => QueryAttempt::branch(
+                    "completed",
+                    output,
+                    receipt(call, Some(&session), None),
+                    None,
+                ),
                 Err(error) => failed_attempt(call, Some(&session), error),
             }
         };
@@ -145,17 +135,6 @@ impl QueryRowsOperation {
     }
 }
 
-fn worker_failure(call: &Call<'_>) -> QueryAttempt<RowSet> {
-    failed_attempt(
-        call,
-        None,
-        DatabaseFailure::retry(
-            FailureKind::Availability,
-            "MySQL query executor is unavailable",
-        ),
-    )
-}
-
 fn failed_attempt(
     call: &Call<'_>,
     session: Option<&Session>,
@@ -164,15 +143,7 @@ fn failed_attempt(
     match error.branch {
         None => QueryAttempt::retry(error.into_sdk(OPERATION), 0.0),
         Some(branch) => {
-            let mut receipt = receipt(call, session);
-            if let Some(state) = &error.sql_state {
-                receipt.metadata.insert("sqlState".into(), state.clone());
-            }
-            if let Some(number) = error.error_number {
-                receipt
-                    .metadata
-                    .insert("errorNumber".into(), number.to_string());
-            }
+            let receipt = receipt(call, session, Some(&error));
             QueryAttempt::branch(
                 branch,
                 RowSet::default(),
@@ -183,8 +154,12 @@ fn failed_attempt(
     }
 }
 
-pub(crate) fn receipt(call: &Call<'_>, session: Option<&Session>) -> Receipt {
-    Receipt {
+pub(crate) fn receipt(
+    call: &Call<'_>,
+    session: Option<&Session>,
+    failure: Option<&DatabaseFailure>,
+) -> Receipt {
+    let mut receipt = Receipt {
         call_id: call.id.clone(),
         idempotency_key: call.idempotency_key.clone(),
         provider: "mysql".into(),
@@ -194,5 +169,16 @@ pub(crate) fn receipt(call: &Call<'_>, session: Option<&Session>) -> Receipt {
             .flat_map(Session::receipt_metadata)
             .collect(),
         ..Receipt::default()
+    };
+    if let Some(failure) = failure {
+        if let Some(state) = &failure.sql_state {
+            receipt.metadata.insert("sqlState".into(), state.clone());
+        }
+        if let Some(number) = failure.error_number {
+            receipt
+                .metadata
+                .insert("errorNumber".into(), number.to_string());
+        }
     }
+    receipt
 }

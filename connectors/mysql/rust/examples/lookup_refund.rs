@@ -5,7 +5,10 @@ mod support;
 
 use dex_connector_mysql::{Client, QueryRowsInput, QueryRowsOperation};
 use dex_connectors_sdk::dex_sdk::{
-    Context, Flow, HandlerResult, Step, StepDecision, StepList, StepOptions,
+    Context, Flow, HandlerError, HandlerResult, Step, StepDecision, StepList, StepOptions,
+};
+use dex_connectors_sdk::{
+    ConnectionRef, Query, QueryResult, StepAttempt, dex_retry_error, run_query,
 };
 use serde::{Deserialize, Serialize};
 use std::{error::Error, sync::Arc};
@@ -28,11 +31,11 @@ impl Step for ReadRefund {
     type Input = RefundLookup;
 
     fn options(&self) -> StepOptions<Self::Input> {
-        support::query_options(&self.operation)
+        support::step_options(self.operation.definition().step_defaults)
     }
 
     fn execute(&self, context: &mut Context, input: Self::Input) -> HandlerResult<StepDecision> {
-        let result = support::query(
+        let result = query(
             &self.operation,
             context,
             CONNECTION_NAME,
@@ -78,12 +81,30 @@ fn main() -> Result<(), Box<dyn Error>> {
     })
 }
 
+pub(crate) fn query<Q: Query>(
+    operation: &Q,
+    context: &mut Context,
+    connection_name: &str,
+    input: Q::Input,
+) -> HandlerResult<QueryResult<Option<Q::Output>>> {
+    let attempt = StepAttempt::new(context);
+    let call = attempt
+        .new_call(
+            ConnectionRef::new("mysql", connection_name),
+            operation.definition().operation,
+        )
+        .map_err(HandlerError::from_error)?;
+    run_query(operation, &call, &input)
+        .into_result()
+        .map_err(|retry| dex_retry_error(&retry))
+}
+
 #[test]
 #[ignore = "requires a local Dex server and a native MySQL fixture"]
 fn reads_a_seeded_refund_in_dex() -> Result<(), Box<dyn Error>> {
     use dex_connector_mysql::RowSet;
 
-    let (client, order_id) = support::fixture::refund_lookup()?;
+    let (client, order_id) = support::fixture::refund_fixture(None)?;
     let output: RowSet = support::read_once(
         || {
             Ok(LookupRefundFlow {
