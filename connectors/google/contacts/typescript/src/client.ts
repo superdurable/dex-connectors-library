@@ -7,7 +7,7 @@ import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFou
 import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
-import { CreateContactOperation, GetContactOperation, ListContactsOperation } from './operations.js';
+import { CreateContactOperation, DeleteContactOperation, GetContactOperation, GetContactRevisionOperation, ListContactsOperation, UpdateContactOperation } from './operations.js';
 
 /** Injectable provider transport and OAuth refresh dependencies. */
 export interface ContactsClientOptions {
@@ -53,6 +53,13 @@ export class ContactsClient {
   /** Bind the contact Query. */ getContact(): GetContactOperation { return new GetContactOperation(this); }
   /** Bind the contact-creation Mutation. */ createContact(): CreateContactOperation { return new CreateContactOperation(this); }
 
+  /** Bind the source revision Query. */
+  getContactRevision(): GetContactRevisionOperation { return new GetContactRevisionOperation(this); }
+  /** Bind the guarded contact replacement. */
+  updateContact(): UpdateContactOperation { return new UpdateContactOperation(this); }
+  /** Bind the repeat-safe contact deletion. */
+  deleteContact(): DeleteContactOperation { return new DeleteContactOperation(this); }
+
   /** Resolve one safe bearer token without persisting it in Flow state. */
   async resolveToken(call: Call): Promise<{ token: string; error?: ContactsExchange['error'] }> {
     try {
@@ -66,7 +73,7 @@ export class ContactsClient {
   }
 
   /** Send one bounded provider request without leaking credentials or response bodies. */
-  async request(call: Call, path: string, options: { method?: 'GET' | 'POST'; body?: Uint8Array; token?: string; signal?: AbortSignal } = {}): Promise<ContactsExchange> {
+  async request(call: Call, path: string, options: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: Uint8Array; token?: string; signal?: AbortSignal } = {}): Promise<ContactsExchange> {
     const authorization = options.token === undefined ? await this.resolveToken(call) : { token: options.token };
     if (authorization.error) return failedExchange(authorization.error);
     const token = authorization.token;

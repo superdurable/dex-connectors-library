@@ -31,7 +31,17 @@ from dex_connectors.sdk.singledispatch import (
 
 from ._generated import definitions
 from .client import Client, Exchange
-from .models import Contact, ContactsPage, CreateContactInput, GetContactInput, ListContactsInput
+from .models import (
+    Contact,
+    ContactRevision,
+    ContactsPage,
+    CreateContactInput,
+    DeleteContactInput,
+    DeletedContact,
+    GetContactInput,
+    ListContactsInput,
+    UpdateContactInput,
+)
 
 Output = TypeVar("Output")
 _RESOURCE_NAME = re.compile(r"people/[A-Za-z0-9_-]{1,128}\Z")
@@ -255,7 +265,7 @@ class CreateContactOperation:
         A definite refusal is never resent, and uncertain is selected only at
         the send cap or when an earlier send may have created the contact.
         """
-        if not self._valid_input(input):
+        if not _valid_contact_fields(input):
             return self._failure("defect", FailureKind.VALIDATION, "contact name or email is invalid")
         body: dict[str, Any] = {"names": [{"givenName": input.given_name}]}
         if input.family_name:
@@ -376,9 +386,7 @@ class CreateContactOperation:
             )
         # A refusal whose body cannot be read safely might hide a resource name, so its outcome is unknown.
         if exchange.status in _DEFINITE_REFUSAL_STATUSES and not exchange.error:
-            return await self._reject_or_select_uncertain(
-                fence, has_possible_earlier_send, exchange.status
-            )
+            return await self._reject_or_select_uncertain(fence, has_possible_earlier_send, exchange.status)
         return self._resend_or_select_uncertain(
             can_resend_unknown_outcome,
             FailureKind.AVAILABILITY,
@@ -462,20 +470,6 @@ class CreateContactOperation:
         return self._failure("defect", kind, message)
 
     @staticmethod
-    def _valid_input(input: CreateContactInput) -> bool:
-        values = (input.given_name, input.family_name, input.email_address)
-        try:
-            lengths = tuple(len(value.encode()) for value in values)
-        except UnicodeEncodeError:
-            return False
-        if not input.given_name.strip() or lengths[0] > 256 or lengths[1] > 256 or lengths[2] > 320:
-            return False
-        email = input.email_address
-        return not (
-            "\r" in email or "\n" in email or (email and ("@" not in email or " " in email or "\t" in email))
-        )
-
-    @staticmethod
     def _failure(branch: str, kind: FailureKind, message: str) -> MutationAttempt[Contact]:
         return MutationAttempt.branch_result(
             branch, Contact(), Receipt(), _failure("createContact", kind, message)
@@ -488,3 +482,341 @@ class CreateContactOperation:
     @staticmethod
     def _uncertain(kind: FailureKind, message: str) -> MutationAttempt[Contact]:
         return MutationAttempt.uncertain(Contact(), _failure("createContact", kind, message), Receipt())
+
+
+_PERSON_REVISION_FIELDS = "names,emailAddresses,metadata"
+_PERSON_WRITE_FIELDS = "names,emailAddresses"
+
+
+class GetContactRevisionOperation:
+    """Read the CONTACT source revision required for a guarded update."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the People API client."""
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated revision Query contract."""
+        return definitions.GET_CONTACT_REVISION_DEFINITION
+
+    async def invoke(self, call: Call, input: GetContactInput) -> QueryAttempt[ContactRevision]:
+        """Project the matching contact and its source etag."""
+        operation = "getContactRevision"
+        empty = ContactRevision()
+        if not _RESOURCE_NAME.fullmatch(input.resource_name):
+            return _branch(
+                operation, "defect", FailureKind.VALIDATION, "contact resource name is invalid", empty
+            )
+        exchange = await self.client.request(call, _revision_path(input.resource_name))
+        if exchange.status == 404 and not exchange.error:
+            return _branch(
+                operation, "notFound", FailureKind.PROVIDER_REJECTION, "contact was not found", empty
+            )
+        failed = _read_failure(operation, exchange, empty)
+        if failed is not None:
+            return failed
+        person = _write_contact_person(exchange.body)
+        contact = _contact(person)
+        if person is None or contact is None or contact.resource_name != input.resource_name:
+            return _branch(
+                operation,
+                "invalidResponse",
+                FailureKind.PROTOCOL,
+                "Google returned the wrong contact resource",
+                empty,
+            )
+        sources = (person.get("metadata") or {}).get("sources") or []
+        for source in sources:
+            if source and source.get("type") == "CONTACT" and _valid_etag(source.get("etag")):
+                return QueryAttempt.branch_result(
+                    "found",
+                    ContactRevision(
+                        contact.resource_name, contact.display_name, contact.email_address, source["etag"]
+                    ),
+                    Receipt(),
+                )
+        return _branch(
+            operation,
+            "invalidResponse",
+            FailureKind.PROTOCOL,
+            "Google returned no usable contact source etag",
+            empty,
+        )
+
+
+class UpdateContactOperation:
+    """Replace the name and email only at a matching CONTACT source revision."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the People API client."""
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated update Mutation contract."""
+        return definitions.UPDATE_CONTACT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, _: UpdateContactInput) -> IdempotencyKey:
+        """Correlate the guarded update across retries."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: UpdateContactInput) -> MutationAttempt[Contact]:
+        """Replace contact fields and read back when Google reports a stale revision."""
+        operation = "updateContact"
+        empty = Contact()
+        if (
+            not _RESOURCE_NAME.fullmatch(input.resource_name)
+            or not _valid_etag(input.etag)
+            or not _valid_contact_fields(input)
+        ):
+            return _write_failure(
+                operation, "defect", empty, FailureKind.VALIDATION, "contact update input is invalid"
+            )
+        name = {"givenName": input.given_name}
+        if input.family_name:
+            name["familyName"] = input.family_name
+        payload = {
+            "resourceName": input.resource_name,
+            "metadata": {"sources": [{"type": "CONTACT", "etag": input.etag}]},
+            "names": [name],
+            "emailAddresses": [{"value": input.email_address}] if input.email_address else [],
+        }
+        query = urlencode({"personFields": _PERSON_WRITE_FIELDS, "updatePersonFields": _PERSON_WRITE_FIELDS})
+        exchange = await self.client.request(
+            call,
+            f"/v1/{input.resource_name}:updateContact?{query}",
+            method="PATCH",
+            body=json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode(),
+        )
+        if exchange.error == "credential":
+            return _write_credential_failure(operation, "update", exchange, empty)
+        if exchange.status == 404 and not exchange.error and _is_definite_write_refusal(exchange):
+            return _write_failure(
+                operation, "notFound", empty, FailureKind.PROVIDER_REJECTION, "contact was not found"
+            )
+        if exchange.status == 412 or (exchange.status == 400 and b"failedPrecondition" in exchange.body):
+            return await self._confirm_update(call, input)
+        if exchange.error or exchange.status in (429, 408) or exchange.status >= 500:
+            return _write_retry(
+                operation,
+                FailureKind.AVAILABILITY,
+                "Google Contacts update is temporarily unavailable",
+                exchange.retry_after,
+            )
+        if exchange.status != 200:
+            if not _is_definite_write_refusal(exchange):
+                return _write_retry(
+                    operation,
+                    FailureKind.AVAILABILITY,
+                    "contact response does not prove refusal",
+                    exchange.retry_after,
+                )
+            return _write_failure(
+                operation,
+                "providerRejected",
+                empty,
+                FailureKind.PROVIDER_REJECTION,
+                f"Google rejected HTTP {exchange.status}",
+            )
+        contact = _contact(_write_contact_person(exchange.body))
+        if contact is None or contact.resource_name != input.resource_name:
+            return _write_retry(operation, FailureKind.PROTOCOL, "Google returned an invalid updated contact")
+        return MutationAttempt.branch_result("updated", contact, Receipt())
+
+    async def _confirm_update(self, call: Call, input: UpdateContactInput) -> MutationAttempt[Contact]:
+        operation = "updateContact"
+        exchange = await self.client.request(call, _revision_path(input.resource_name))
+        if exchange.error or exchange.status != 200:
+            return _write_retry(
+                operation,
+                FailureKind.AVAILABILITY,
+                "contact revision could not be confirmed",
+                exchange.retry_after,
+            )
+        person = _write_contact_person(exchange.body)
+        contact = _contact(person)
+        if person is None or contact is None or contact.resource_name != input.resource_name:
+            return _write_retry(
+                operation, FailureKind.PROTOCOL, "Google returned an invalid contact revision"
+            )
+        names = person.get("names") or []
+        if names:
+            name = names[0] or {}
+            if (
+                (name.get("givenName") or "") == input.given_name
+                and (name.get("familyName") or "") == input.family_name
+                and contact.email_address == input.email_address
+            ):
+                return MutationAttempt.branch_result("updated", contact, Receipt())
+        return _write_retry(operation, FailureKind.AVAILABILITY, "contact update could not be confirmed")
+
+
+class DeleteContactOperation:
+    """Delete a contact and treat a confirmed absence as completion."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the People API client."""
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated deletion Mutation contract."""
+        return definitions.DELETE_CONTACT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, _: DeleteContactInput) -> IdempotencyKey:
+        """Correlate repeated deletions through one Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteContactInput) -> MutationAttempt[DeletedContact]:
+        """Delete by resource name and verify Google's confirmation."""
+        operation = "deleteContact"
+        empty = DeletedContact()
+        if not _RESOURCE_NAME.fullmatch(input.resource_name):
+            return _write_failure(
+                operation, "defect", empty, FailureKind.VALIDATION, "contact resource name is invalid"
+            )
+        exchange = await self.client.request(
+            call, f"/v1/{input.resource_name}:deleteContact", method="DELETE"
+        )
+        if exchange.error == "credential":
+            return _write_credential_failure(operation, "deletion", exchange, empty)
+        if exchange.error:
+            return _write_retry(operation, FailureKind.TRANSPORT, "contact deletion response failed")
+        result = DeletedContact(input.resource_name)
+        if exchange.status == 204:
+            return MutationAttempt.branch_result("deleted", result, Receipt())
+        if exchange.status == 200:
+            try:
+                confirmation = json.loads(exchange.body)
+            except ValueError:
+                confirmation = False
+            if confirmation is None or confirmation == {}:
+                return MutationAttempt.branch_result("deleted", result, Receipt())
+            return _write_retry(
+                operation, FailureKind.PROTOCOL, "Google returned an unconfirmed deletion response"
+            )
+        if exchange.status == 429:
+            return _write_retry(
+                operation, FailureKind.RATE_LIMIT, "Google rate limited the deletion", exchange.retry_after
+            )
+        if exchange.status == 408 or exchange.status >= 500:
+            return _write_retry(
+                operation,
+                FailureKind.AVAILABILITY,
+                "contact deletion is temporarily unavailable",
+                exchange.retry_after,
+            )
+        is_definite_refusal = _is_definite_write_refusal(exchange)
+        if exchange.status == 404 and is_definite_refusal:
+            return MutationAttempt.branch_result("deleted", result, Receipt())
+        if not is_definite_refusal:
+            evidence = "absence" if exchange.status == 404 else "refusal"
+            return _write_retry(
+                operation,
+                FailureKind.AVAILABILITY,
+                f"contact deletion response does not prove {evidence}",
+                exchange.retry_after,
+            )
+        return _write_failure(
+            operation,
+            "providerRejected",
+            empty,
+            FailureKind.PROVIDER_REJECTION,
+            f"Google rejected HTTP {exchange.status}",
+        )
+
+
+def _revision_path(resource_name: str) -> str:
+    return "/v1/" + resource_name + "?" + urlencode({"personFields": _PERSON_REVISION_FIELDS})
+
+
+def _valid_contact_fields(input: CreateContactInput | UpdateContactInput) -> bool:
+    values = (input.given_name, input.family_name, input.email_address)
+    try:
+        lengths = tuple(len(value.encode()) for value in values)
+    except UnicodeEncodeError:
+        return False
+    if not input.given_name.strip() or lengths[0] > 256 or lengths[1] > 256 or lengths[2] > 320:
+        return False
+    email = input.email_address
+    return not (
+        "\r" in email or "\n" in email or (email and ("@" not in email or " " in email or "\t" in email))
+    )
+
+
+def _valid_etag(value: object) -> bool:
+    try:
+        return isinstance(value, str) and 0 < len(value.encode()) <= 1024
+    except UnicodeEncodeError:
+        return False
+
+
+def _write_contact_person(body: bytes) -> dict[str, Any] | None:
+    person = _document(body)
+    if person is None:
+        return None
+    metadata = person.get("metadata")
+    if metadata is not None and not isinstance(metadata, dict):
+        return None
+    if not _valid_string_fields(person.get("names"), ("givenName", "familyName")):
+        return None
+    if not _valid_string_fields(metadata.get("sources") if metadata else None, ("type", "etag")):
+        return None
+    return person
+
+
+def _valid_string_fields(values: Any, keys: tuple[str, ...]) -> bool:
+    if values is None:
+        return True
+    return isinstance(values, list) and all(
+        item is None
+        or (
+            isinstance(item, dict)
+            and all(item.get(key) is None or isinstance(item[key], str) for key in keys)
+        )
+        for item in values
+    )
+
+
+def _is_definite_write_refusal(exchange: Exchange) -> bool:
+    envelope = _document(exchange.body)
+    if (
+        exchange.status not in _DEFINITE_REFUSAL_STATUSES
+        or envelope is None
+        or envelope.get("resourceName") is not None
+    ):
+        return False
+    error = envelope.get("error")
+    return (
+        isinstance(error, dict)
+        and type(error.get("code")) is int
+        and error["code"] == exchange.status
+        and isinstance(error.get("message"), str)
+        and bool(error["message"])
+        and isinstance(error.get("status"), str)
+        and bool(error["status"])
+    )
+
+
+def _write_credential_failure(
+    operation: str, action: str, exchange: Exchange, empty: Output
+) -> MutationAttempt[Output]:
+    if exchange.status:
+        return _write_retry(
+            operation, FailureKind.AVAILABILITY, f"contact {action} response cannot be confirmed"
+        )
+    return _write_failure(
+        operation,
+        "defect",
+        empty,
+        FailureKind.AUTHENTICATION,
+        "connection credentials are unavailable or invalid",
+    )
+
+
+def _write_failure(
+    operation: str, branch: str, empty: Output, kind: FailureKind, message: str
+) -> MutationAttempt[Output]:
+    return MutationAttempt.branch_result(branch, empty, Receipt(), _failure(operation, kind, message))
+
+
+def _write_retry(operation: str, kind: FailureKind, message: str, delay: float = 0) -> MutationAttempt[Any]:
+    return MutationAttempt.retry(_failure(operation, kind, message), delay)

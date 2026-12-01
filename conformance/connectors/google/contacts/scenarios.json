@@ -2901,6 +2901,182 @@
       },
       "name": "deleteContact-transportFailure",
       "operation": "deleteContact"
+    },
+    {
+      "callId": "da597d30-32a9-5db0-872e-ccf5127fcfae",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/v1/people/c123:updateContact",
+          "query": {
+            "personFields": [
+              "names,emailAddresses"
+            ],
+            "updatePersonFields": [
+              "names,emailAddresses"
+            ]
+          },
+          "requestBody": {
+            "emailAddresses": [],
+            "metadata": {
+              "sources": [
+                {
+                  "etag": "etag-1",
+                  "type": "CONTACT"
+                }
+              ]
+            },
+            "names": [
+              {
+                "givenName": "Ada"
+              }
+            ],
+            "resourceName": "people/c123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-contacts-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 412
+        },
+        {
+          "body": "{\"resourceName\":\"people/c123\",\"names\":[{\"displayName\":\"Ada\",\"givenName\":\"Ada\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/people/c123",
+          "query": {
+            "personFields": [
+              "names,emailAddresses,metadata"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-contacts-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "displayName": "Ada",
+          "emailAddress": "",
+          "resourceName": "people/c123"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "da597d30-32a9-5db0-872e-ccf5127fcfae",
+      "input": {
+        "etag": "etag-1",
+        "givenName": "Ada",
+        "resourceName": "people/c123"
+      },
+      "name": "updateContact-staleRevision-confirmed",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "4bc8b1ec-c909-5eb3-b2b3-5f8e99045617",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"message\":\"Contact not found\",\"status\":\"NOT_FOUND\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/people/c123:deleteContact",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-contacts-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "resourceName": "people/c123"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4bc8b1ec-c909-5eb3-b2b3-5f8e99045617",
+      "input": {
+        "resourceName": "people/c123"
+      },
+      "name": "deleteContact-already-absent",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "4bc8b1ec-c909-5eb3-b2b3-5f8e99045617",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/people/c123:deleteContact",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-contacts-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4bc8b1ec-c909-5eb3-b2b3-5f8e99045617",
+      "input": {
+        "resourceName": "people/c123"
+      },
+      "name": "deleteContact-unconfirmed-absence",
+      "operation": "deleteContact"
     }
   ],
   "schemaVersion": 1

@@ -5,17 +5,23 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListContactsInput, ContactsPage, GetContactInput, Contact, CreateContactInput } from './models.js';
+import type { GetContactInput, ContactRevision, ListContactsInput, ContactsPage, Contact, CreateContactInput, UpdateContactInput, DeleteContactInput, DeletedContact } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getContactRevision through this connection. */
+  getContactRevision(): Query<GetContactInput, ContactRevision>;
   /** Invoke listContacts through this connection. */
   listContacts(): Query<ListContactsInput, ContactsPage>;
   /** Invoke getContact through this connection. */
   getContact(): Query<GetContactInput, Contact>;
   /** Invoke createContact through this connection. */
   createContact(): Mutation<CreateContactInput, Contact>;
+  /** Invoke updateContact through this connection. */
+  updateContact(): Mutation<UpdateContactInput, Contact>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, DeletedContact>;
 }
 
 /** Named connector connection kept outside Flow state. */

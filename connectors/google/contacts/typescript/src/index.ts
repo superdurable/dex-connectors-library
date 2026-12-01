@@ -7,4 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { ContactsClient, type ContactsClientOptions } from './client.js';
-export { CreateContactOperation, GetContactOperation, ListContactsOperation } from './operations.js';
+export { CreateContactOperation, DeleteContactOperation, GetContactOperation, GetContactRevisionOperation, ListContactsOperation, UpdateContactOperation } from './operations.js';

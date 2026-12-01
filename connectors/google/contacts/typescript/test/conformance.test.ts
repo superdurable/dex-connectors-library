@@ -6,9 +6,9 @@ import { RetryError, runMutation, SecretString, StaticCredentialProvider, type C
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, scenarioCall, type ExchangeRecorder, type HeartbeatContext, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 import { ContactsClient } from '../src/client.js';
-import { CreateContactInputSchema, GetContactInputSchema, ListContactsInputSchema } from '../src/generated/models.js';
+import { CreateContactInputSchema, DeleteContactInputSchema, GetContactInputSchema, ListContactsInputSchema, UpdateContactInputSchema } from '../src/generated/models.js';
 
-const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/google/contacts/scenarios.json', import.meta.url)).filter(scenario => ['listContacts', 'getContact', 'createContact'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/google/contacts/scenarios.json', import.meta.url));
 const connection = { provider: 'google-contacts', name: 'google-contacts' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeContacts));
 
@@ -30,6 +30,9 @@ async function invokeContacts(scenario: Scenario, recorder: ExchangeRecorder, co
     case 'listContacts': return client.listContacts().invoke(call, ListContactsInputSchema.parse(scenario.input));
     case 'getContact': return client.getContact().invoke(call, GetContactInputSchema.parse(scenario.input));
     case 'createContact': return productionMutation(client.createContact(), call, CreateContactInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'getContactRevision': return client.getContactRevision().invoke(call, GetContactInputSchema.parse(scenario.input));
+    case 'updateContact': return productionMutation(client.updateContact(), call, UpdateContactInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'deleteContact': return productionMutation(client.deleteContact(), call, DeleteContactInputSchema.parse(scenario.input), scenario.idempotencyKey!);
     default: throw new Error(`unsupported Contacts operation ${scenario.operation}`);
   }
 }

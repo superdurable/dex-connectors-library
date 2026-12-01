@@ -3,8 +3,8 @@
 
 import { definitionMaxSends, newMutationBranch, newMutationRetry, newMutationUncertain, newQueryBranch, newQueryRetry, type Call, type Failure, type Mutation, type MutationAttempt, type MutationDefinition, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { CheckpointError, InsufficientTimeError, newFence, type Fence } from '@superdurable/connectors-sdk/singledispatch';
-import { CreateContactDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
-import type { Contact, ContactsPage, CreateContactInput, GetContactInput, ListContactsInput } from './generated/models.js';
+import { CreateContactDefinition, DeleteContactDefinition, GetContactDefinition, GetContactRevisionDefinition, ListContactsDefinition, UpdateContactDefinition } from './generated/definitions.js';
+import type { Contact, ContactRevision, ContactsPage, CreateContactInput, DeleteContactInput, DeletedContact, GetContactInput, ListContactsInput, UpdateContactInput } from './generated/models.js';
 import type { ContactsClient, ContactsExchange } from './client.js';
 
 const resourcePattern = /^people\/[A-Za-z0-9_-]{1,128}$/;
@@ -76,7 +76,7 @@ export class CreateContactOperation implements Mutation<CreateContactInput, Cont
    */
   async invoke(call: Call, input: CreateContactInput): Promise<MutationAttempt<Contact>> {
     const empty = emptyContact();
-    if (!validCreateInput(input)) return mutationBranch('defect', empty, 'VALIDATION', 'contact name or email is invalid');
+    if (!validContactFields(input)) return mutationBranch('defect', empty, 'VALIDATION', 'contact name or email is invalid');
     const person: { names: Array<{ givenName: string; familyName?: string }>; emailAddresses?: Array<{ value: string }> } = {
       names: [{ givenName: input.givenName, ...(input.familyName ? { familyName: input.familyName } : {}) }],
     };
@@ -219,7 +219,7 @@ function projectContact(value: unknown): Contact | undefined {
 }
 function validResourceName(value: unknown): value is string { return typeof value === 'string' && resourcePattern.test(value); }
 function validPageToken(value: unknown): value is string { return typeof value === 'string' && Buffer.byteLength(value) <= 4096 && !/[\r\n]/.test(value); }
-function validCreateInput(input: CreateContactInput): boolean {
+function validContactFields(input: CreateContactInput): boolean {
   if (!input) return false;
   const { givenName, familyName = '', emailAddress = '' } = input;
   if (typeof givenName !== 'string' || typeof familyName !== 'string' || typeof emailAddress !== 'string') return false;
@@ -253,3 +253,180 @@ function encodeQueryValues(values: Record<string, readonly string[]>): string {
 }
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
+
+const revisionFields = 'names,emailAddresses,metadata';
+const replacementFields = 'names,emailAddresses';
+
+/** Read the CONTACT source revision required for a guarded update. */
+export class GetContactRevisionOperation implements Query<GetContactInput, ContactRevision> {
+  /** Bind the People API client. */
+  constructor(private readonly client: ContactsClient) {}
+  /** Return the generated revision Query contract. */
+  definition(): QueryDefinition { return GetContactRevisionDefinition; }
+  /** Project the matching contact and its source etag. */
+  async invoke(call: Call, input: GetContactInput): Promise<QueryAttempt<ContactRevision>> {
+    const operation = 'getContactRevision';
+    const empty = { ...emptyContact(), etag: '' };
+    if (!input || !validResourceName(input.resourceName))
+      return queryBranch(operation, 'defect', empty, 'VALIDATION', 'contact resource name is invalid');
+    const exchange = await this.client.request(call, revisionPath(input.resourceName));
+    if (exchange.status === 404 && !exchange.error)
+      return queryBranch(operation, 'notFound', empty, 'PROVIDER_REJECTION', 'contact was not found');
+    const failed = classifyRead(operation, exchange, empty);
+    if (failed) return failed;
+    const person = parseWritePerson(exchange.body);
+    const contact = projectContact(person);
+    if (!person || !contact || contact.resourceName !== input.resourceName)
+      return queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', 'Google returned the wrong contact resource');
+    const metadata = isObject(person.metadata) ? person.metadata : {};
+    const sources = Array.isArray(metadata.sources) ? metadata.sources : [];
+    for (const source of sources) {
+      if (isObject(source) && source.type === 'CONTACT' && validEtag(source.etag))
+        return newQueryBranch('found', { ...contact, etag: source.etag });
+    }
+    return queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', 'Google returned no usable contact source etag');
+  }
+}
+
+/** Replace the name and email only at a matching CONTACT source revision. */
+export class UpdateContactOperation implements Mutation<UpdateContactInput, Contact> {
+  /** Bind the People API client. */
+  constructor(private readonly client: ContactsClient) {}
+  /** Return the generated update Mutation contract. */
+  definition(): MutationDefinition { return UpdateContactDefinition; }
+  /** Correlate the guarded update across retries. */
+  idempotencyKey(callId: string): string { return callId; }
+
+  /** Replace contact fields and read back when Google reports a stale revision. */
+  async invoke(call: Call, input: UpdateContactInput): Promise<MutationAttempt<Contact>> {
+    const operation = 'updateContact';
+    const empty = emptyContact();
+    if (!input || !validResourceName(input.resourceName) || !validEtag(input.etag) || !validContactFields(input))
+      return writeBranch(operation, 'defect', empty, 'VALIDATION', 'contact update input is invalid');
+    const body = Buffer.from(JSON.stringify({
+      resourceName: input.resourceName,
+      metadata: { sources: [{ type: 'CONTACT', etag: input.etag }] },
+      names: [{ givenName: input.givenName, ...(input.familyName ? { familyName: input.familyName } : {}) }],
+      emailAddresses: input.emailAddress ? [{ value: input.emailAddress }] : [],
+    }));
+    const query = encodeQueryValues({ personFields: [replacementFields], updatePersonFields: [replacementFields] });
+    const exchange = await this.client.request(call, `/v1/${input.resourceName}:updateContact?${query}`, { method: 'PATCH', body });
+    if (exchange.error === 'credential') return writeCredentialFailure(operation, 'update', exchange, empty);
+    if (exchange.status === 404 && !exchange.error && isDefiniteWriteRefusal(exchange))
+      return writeBranch(operation, 'notFound', empty, 'PROVIDER_REJECTION', 'contact was not found');
+    if (exchange.status === 412 || (exchange.status === 400 && Buffer.from(exchange.body).includes('failedPrecondition')))
+      return this.confirmUpdate(call, input);
+    if (exchange.error || exchange.status === 429 || exchange.status === 408 || exchange.status >= 500)
+      return writeRetry(operation, 'AVAILABILITY', 'Google Contacts update is temporarily unavailable', exchange.retryAfterMs);
+    if (exchange.status !== 200) {
+      if (!isDefiniteWriteRefusal(exchange))
+        return writeRetry(operation, 'AVAILABILITY', 'contact response does not prove refusal', exchange.retryAfterMs);
+      return writeBranch(operation, 'providerRejected', empty, 'PROVIDER_REJECTION', `Google rejected HTTP ${exchange.status}`);
+    }
+    const contact = projectContact(parseWritePerson(exchange.body));
+    if (!contact || contact.resourceName !== input.resourceName)
+      return writeRetry(operation, 'PROTOCOL', 'Google returned an invalid updated contact');
+    return newMutationBranch('updated', contact);
+  }
+
+  private async confirmUpdate(call: Call, input: UpdateContactInput): Promise<MutationAttempt<Contact>> {
+    const operation = 'updateContact';
+    const exchange = await this.client.request(call, revisionPath(input.resourceName));
+    if (exchange.error || exchange.status !== 200)
+      return writeRetry(operation, 'AVAILABILITY', 'contact revision could not be confirmed', exchange.retryAfterMs);
+    const person = parseWritePerson(exchange.body);
+    const contact = projectContact(person);
+    if (!person || !contact || contact.resourceName !== input.resourceName)
+      return writeRetry(operation, 'PROTOCOL', 'Google returned an invalid contact revision');
+    const name: unknown = Array.isArray(person.names) ? person.names[0] : undefined;
+    if (isObject(name) && name.givenName === input.givenName &&
+        (name.familyName ?? '') === (input.familyName ?? '') && contact.emailAddress === (input.emailAddress ?? ''))
+      return newMutationBranch('updated', contact);
+    return writeRetry(operation, 'AVAILABILITY', 'contact update could not be confirmed');
+  }
+}
+
+/** Delete a contact and treat a confirmed absence as completion. */
+export class DeleteContactOperation implements Mutation<DeleteContactInput, DeletedContact> {
+  /** Bind the People API client. */
+  constructor(private readonly client: ContactsClient) {}
+  /** Return the generated deletion Mutation contract. */
+  definition(): MutationDefinition { return DeleteContactDefinition; }
+  /** Correlate repeated deletions through one Dex Call ID. */
+  idempotencyKey(callId: string): string { return callId; }
+
+  /** Delete by resource name and verify Google's confirmation. */
+  async invoke(call: Call, input: DeleteContactInput): Promise<MutationAttempt<DeletedContact>> {
+    const operation = 'deleteContact';
+    const empty = { resourceName: '' };
+    if (!input || !validResourceName(input.resourceName))
+      return writeBranch(operation, 'defect', empty, 'VALIDATION', 'contact resource name is invalid');
+    const exchange = await this.client.request(call, `/v1/${input.resourceName}:deleteContact`, { method: 'DELETE' });
+    if (exchange.error === 'credential') return writeCredentialFailure(operation, 'deletion', exchange, empty);
+    if (exchange.error) return writeRetry(operation, 'TRANSPORT', 'contact deletion response failed');
+    const result = { resourceName: input.resourceName };
+    if (exchange.status === 204) return newMutationBranch('deleted', result);
+    if (exchange.status === 200) {
+      const confirmation = parseJSON(exchange.body);
+      if (confirmation === null || (isObject(confirmation) && Object.keys(confirmation).length === 0))
+        return newMutationBranch('deleted', result);
+      return writeRetry(operation, 'PROTOCOL', 'Google returned an unconfirmed deletion response');
+    }
+    if (exchange.status === 429)
+      return writeRetry(operation, 'RATE_LIMIT', 'Google rate limited the deletion', exchange.retryAfterMs);
+    if (exchange.status === 408 || exchange.status >= 500)
+      return writeRetry(operation, 'AVAILABILITY', 'contact deletion is temporarily unavailable', exchange.retryAfterMs);
+    const isDefiniteRefusal = isDefiniteWriteRefusal(exchange);
+    if (exchange.status === 404 && isDefiniteRefusal) return newMutationBranch('deleted', result);
+    if (!isDefiniteRefusal) {
+      const evidence = exchange.status === 404 ? 'absence' : 'refusal';
+      return writeRetry(operation, 'AVAILABILITY', `contact deletion response does not prove ${evidence}`, exchange.retryAfterMs);
+    }
+    return writeBranch(operation, 'providerRejected', empty, 'PROVIDER_REJECTION', `Google rejected HTTP ${exchange.status}`);
+  }
+}
+
+function revisionPath(resourceName: string): string {
+  const query = encodeQueryValues({ personFields: [revisionFields] });
+  return `/v1/${resourceName}?${query}`;
+}
+
+function validEtag(value: unknown): value is string {
+  return typeof value === 'string' && value !== '' && Buffer.byteLength(value) <= 1024 && Buffer.from(value).toString('utf8') === value;
+}
+
+function parseWritePerson(body: Uint8Array): Record<string, unknown> | undefined {
+  const person = parseJSON(body);
+  if (!isObject(person) || (person.metadata != null && !isObject(person.metadata))) return undefined;
+  const metadata = isObject(person.metadata) ? person.metadata : {};
+  if (!validStringFields(person.names, ['givenName', 'familyName']) || !validStringFields(metadata.sources, ['type', 'etag']))
+    return undefined;
+  return person;
+}
+
+function validStringFields(value: unknown, keys: readonly string[]): boolean {
+  return value == null || (Array.isArray(value) && value.every(
+    (item: unknown) => item === null || (isObject(item) && keys.every(key => item[key] == null || typeof item[key] === 'string')),
+  ));
+}
+
+function isDefiniteWriteRefusal(exchange: ContactsExchange): boolean {
+  if (!definiteRefusalStatuses.has(exchange.status)) return false;
+  const envelope = parseJSON(exchange.body);
+  if (!isObject(envelope) || envelope.resourceName != null || !isObject(envelope.error)) return false;
+  const { code, message, status } = envelope.error;
+  return code === exchange.status && typeof message === 'string' && message !== '' && typeof status === 'string' && status !== '';
+}
+
+function writeCredentialFailure<Output>(operation: string, action: string, exchange: ContactsExchange, empty: Output): MutationAttempt<Output> {
+  if (exchange.status) return writeRetry(operation, 'AVAILABILITY', `contact ${action} response cannot be confirmed`);
+  return writeBranch(operation, 'defect', empty, 'AUTHENTICATION', 'connection credentials are unavailable or invalid');
+}
+
+function writeBranch<Output>(operation: string, branch: string, empty: Output, kind: Failure['kind'], message: string): MutationAttempt<Output> {
+  return newMutationBranch(branch, empty, {}, failure(operation, kind, message));
+}
+
+function writeRetry<Output>(operation: string, kind: Failure['kind'], message: string, delay = 0): MutationAttempt<Output> {
+  return newMutationRetry(failure(operation, kind, message), delay);
+}

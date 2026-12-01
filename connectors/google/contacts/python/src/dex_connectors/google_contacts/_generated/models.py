@@ -78,3 +78,57 @@ class CreateContactInput:
 
 
 setattr(CreateContactInput, '__module__', 'dex_connectors.google_contacts.models')
+
+
+# ContactRevision contains a contact and the source etag required for guarded updates.
+@dataclass(frozen=True, slots=True)
+class ContactRevision:
+    # ResourceName is the People API identity returned by listContacts.
+    resource_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'resourceName'})
+    # DisplayName is the first returned display name, if any.
+    display_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'displayName'})
+    # EmailAddress is the first returned email address, if any.
+    email_address: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailAddress'})
+    # Etag is the opaque contact source revision to pass to updateContact.
+    etag: str = ''
+
+
+setattr(ContactRevision, '__module__', 'dex_connectors.google_contacts.models')
+
+
+# UpdateContactInput replaces a contact's name and email at a known revision.
+@dataclass(frozen=True, slots=True)
+class UpdateContactInput:
+    # ResourceName is the people/{id} identity returned by listContacts.
+    resource_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'resourceName'})
+    # Etag is the opaque source etag returned by getContactRevision.
+    etag: str = ''
+    # GivenName is the new nonempty given name.
+    given_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'givenName'})
+    # FamilyName is the optional new family name; blank clears it.
+    family_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'familyName', 'dex_json_omit_default': True})
+    # EmailAddress is the optional new address; blank removes the contact email.
+    email_address: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailAddress', 'dex_json_omit_default': True})
+
+
+setattr(UpdateContactInput, '__module__', 'dex_connectors.google_contacts.models')
+
+
+# DeleteContactInput selects one People API contact to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteContactInput:
+    # ResourceName is the people/{id} identity returned by listContacts.
+    resource_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'resourceName'})
+
+
+setattr(DeleteContactInput, '__module__', 'dex_connectors.google_contacts.models')
+
+
+# DeletedContact identifies an absent contact.
+@dataclass(frozen=True, slots=True)
+class DeletedContact:
+    # ResourceName is the now-absent contact identity.
+    resource_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'resourceName'})
+
+
+setattr(DeletedContact, '__module__', 'dex_connectors.google_contacts.models')

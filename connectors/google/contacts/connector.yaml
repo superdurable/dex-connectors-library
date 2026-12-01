@@ -11,12 +11,12 @@ spec:
   provider: google-contacts
   languages:
     python:
-      version: v0.2.1
-      operations: [listContacts, getContact, createContact]
+      version: v0.3.0
+      operations: [listContacts, getContact, createContact, getContactRevision, updateContact, deleteContact]
       triggers: []
     typescript:
-      version: v0.2.1
-      operations: [listContacts, getContact, createContact]
+      version: v0.3.0
+      operations: [listContacts, getContact, createContact, getContactRevision, updateContact, deleteContact]
       triggers: []
   codegen:
     go:
