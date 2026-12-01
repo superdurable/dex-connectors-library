@@ -108,3 +108,43 @@ impl Writer {
         }
     }
 }
+
+pub(crate) fn document_from_text(text: &str) -> Result<Value, &'static str> {
+    use regex::Regex;
+    use serde_json::json;
+    use std::sync::LazyLock;
+
+    static PARAGRAPH_SEPARATOR: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\n[ \t]*\n+").unwrap());
+
+    if text.trim().is_empty() {
+        return Err("Jira body is required");
+    }
+    if text.chars().count() > MAXIMUM_CHARACTERS {
+        return Err("Jira body cannot exceed 32767 characters");
+    }
+    if text
+        .chars()
+        .any(|character| character < ' ' && !matches!(character, '\n' | '\r' | '\t'))
+    {
+        return Err("Jira body cannot contain control characters");
+    }
+    let lines = text.replace("\r\n", "\n").replace('\r', "\n");
+    let paragraphs: Vec<_> = PARAGRAPH_SEPARATOR
+        .split(lines.trim_matches('\n'))
+        .filter(|paragraph| !paragraph.is_empty())
+        .map(|paragraph| {
+            let mut nodes = Vec::new();
+            for (index, line) in paragraph.split('\n').enumerate() {
+                if index != 0 {
+                    nodes.push(json!({"type": "hardBreak"}));
+                }
+                if !line.is_empty() {
+                    nodes.push(json!({"type": "text", "text": line}));
+                }
+            }
+            json!({"type": "paragraph", "content": nodes})
+        })
+        .collect();
+    Ok(json!({"type": "doc", "version": 1, "content": paragraphs}))
+}

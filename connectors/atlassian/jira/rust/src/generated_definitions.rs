@@ -47,3 +47,28 @@ impl GetIssue {
         }
     }
 }
+
+pub struct AddComment;
+
+impl AddComment {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"jira", r"addComment"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"added", r"Jira added the comment and returned its ID.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The issue does not exist or the connection cannot browse it; nothing was added.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Jira conclusively rejected the comment, such as missing Add comments permission or the per-issue comment limit; nothing was added.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap is reached, or Jira accepted the comment without a usable comment reference, and read-back could not confirm the comment; it may exist and must not be added again automatically.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(120000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}

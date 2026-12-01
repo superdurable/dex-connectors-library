@@ -267,7 +267,7 @@ impl SearchPage {
     }
 }
 
-fn check_provider(provider: &str) -> Result<(), ValidationError> {
+pub(crate) fn check_provider(provider: &str) -> Result<(), ValidationError> {
     if provider != "atlassian" {
         return Err(ValidationError::new("Jira connection provider differs"));
     }
@@ -278,7 +278,7 @@ fn defect(message: &'static str) -> ReadError {
     ReadError::Branch("defect", FailureKind::Validation, message)
 }
 
-fn call_receipt(call: &Call<'_>) -> Receipt {
+pub(crate) fn call_receipt(call: &Call<'_>) -> Receipt {
     Receipt {
         call_id: call.id.clone(),
         idempotency_key: call.idempotency_key.clone(),

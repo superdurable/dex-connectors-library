@@ -16,11 +16,13 @@ use std::{
     io::Write,
     net::TcpListener,
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicUsize, Ordering},
     },
     thread::JoinHandle,
 };
+
+pub const CALL_PROPERTY_PLACEHOLDER: &str = "<runtime Jira Call ID hash>";
 
 pub struct RecordedProvider {
     scenario: Value,
@@ -32,6 +34,7 @@ pub struct RecordedProvider {
 }
 
 impl RecordedProvider {
+    #[allow(dead_code)]
     pub fn new(name: &str) -> Result<Self, Box<dyn Error>> {
         let scenario = Self::scenario(name)?;
         let successful = scenario["exchanges"][0].clone();
@@ -92,10 +95,12 @@ impl RecordedProvider {
         let calls = Arc::new(AtomicUsize::new(0));
         let observed = calls.clone();
         let (shutdown, stop) = tokio::sync::oneshot::channel();
+        let call_property = Arc::new(Mutex::new(None::<String>));
         let app = Router::new().fallback(
             move |method: Method, uri: Uri, headers: HeaderMap, body: Bytes| {
                 let attempt = observed.fetch_add(1, Ordering::SeqCst);
                 let exchange = exchanges.get(attempt).cloned();
+                let call_property = call_property.clone();
                 async move {
                     let Some(exchange) = exchange else {
                         return (StatusCode::BAD_REQUEST, "extra Jira request".to_owned())
@@ -115,9 +120,9 @@ impl RecordedProvider {
                     }
                     let expected_query =
                         exchange.get("query").cloned().unwrap_or_else(|| json!({}));
+                    let mut observed_property = call_property.lock().unwrap();
                     let body_matches = match exchange.get("requestBody") {
-                        Some(expected) => serde_json::from_slice::<Value>(&body)
-                            .is_ok_and(|actual| actual == *expected),
+                        Some(expected) => matches_body(expected, &body, &mut observed_property),
                         None => body.is_empty(),
                     };
                     let path = exchange["path"].as_str().unwrap();
@@ -129,6 +134,7 @@ impl RecordedProvider {
                     if method.as_str() != exchange["method"].as_str().unwrap()
                         || uri.path() != expected_path
                         || !headers_match
+                        || headers.contains_key("idempotency-key")
                         || !body_matches
                         || json!(query) != expected_query
                     {
@@ -138,9 +144,18 @@ impl RecordedProvider {
                         )
                             .into_response();
                     }
+                    let mut response = exchange["body"].as_str().unwrap().to_owned();
+                    if response.contains(CALL_PROPERTY_PLACEHOLDER) {
+                        response = response.replace(
+                            CALL_PROPERTY_PLACEHOLDER,
+                            observed_property
+                                .as_deref()
+                                .expect("missing sent Jira Call ID hash"),
+                        );
+                    }
                     (
                         StatusCode::from_u16(exchange["status"].as_u64().unwrap() as u16).unwrap(),
-                        exchange["body"].as_str().unwrap().to_owned(),
+                        response,
                     )
                         .into_response()
                 }
@@ -191,6 +206,28 @@ impl RecordedProvider {
     pub fn assert_calls(&self, expected: usize) {
         assert_eq!(self.calls.load(Ordering::SeqCst), expected);
     }
+}
+
+fn matches_body(expected: &Value, body: &[u8], call_property: &mut Option<String>) -> bool {
+    let Ok(mut actual) = serde_json::from_slice::<Value>(body) else {
+        return false;
+    };
+    if expected["properties"][0]["value"] == CALL_PROPERTY_PLACEHOLDER {
+        let Some(property) = actual.pointer_mut("/properties/0/value") else {
+            return false;
+        };
+        let Some(value) = property.as_str() else {
+            return false;
+        };
+        if value.len() != 64 || !value.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return false;
+        }
+        if call_property.get_or_insert_with(|| value.to_owned()) != value {
+            return false;
+        }
+        *property = CALL_PROPERTY_PLACEHOLDER.into();
+    }
+    actual == *expected
 }
 
 impl Drop for RecordedProvider {

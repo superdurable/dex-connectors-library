@@ -6,8 +6,8 @@ use dex_connectors_sdk::dex_sdk::{
     Value, Worker, WorkerOptions,
 };
 use dex_connectors_sdk::{
-    ConnectionRef, Query, QueryResult, StepAttempt, default_connector_step_execute_retry_policy,
-    dex_retry_error, run_query,
+    ConnectionRef, Query, QueryResult, StepAttempt, StepDefaults,
+    default_connector_step_execute_retry_policy, dex_retry_error, run_query,
 };
 #[cfg(test)]
 use dex_connectors_sdk::{
@@ -96,7 +96,10 @@ pub fn read_once<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
 pub mod fixture;
 
 pub(crate) fn query_options<Input: Value>(operation: &impl Query) -> StepOptions<Input> {
-    let defaults = operation.definition().step_defaults;
+    step_options(operation.definition().step_defaults)
+}
+
+pub(crate) fn step_options<Input: Value>(defaults: StepDefaults) -> StepOptions<Input> {
     StepOptions::new()
         .execute_method_timeout(defaults.execute_method_timeout)
         .execute_durability(defaults.execute_durability.to_dex_step_durability())

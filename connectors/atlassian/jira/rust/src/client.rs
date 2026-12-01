@@ -204,6 +204,7 @@ impl Client {
                     path: "/oauth/token/accessible-resources",
                     body: None,
                     deadline,
+                    refresh_unauthorized: true,
                 },
             )
             .map(Response::read)
@@ -258,7 +259,23 @@ impl Client {
         path: &str,
         body: Option<&[u8]>,
     ) -> Result<Reply, ReadError> {
+        self.exchange_site(call, session, method, path, body, None)
+            .map(Response::read)
+            .map_err(|_| ReadError::transport())
+    }
+
+    pub(crate) fn exchange_site(
+        &self,
+        call: &Call<'_>,
+        session: &mut Session,
+        method: &'static str,
+        path: &str,
+        body: Option<&[u8]>,
+        dispatch_deadline: Option<Instant>,
+    ) -> Result<Response, ProviderHttpError> {
         let path = format!("/ex/jira/{}/rest/api/3{path}", session.cloud_id);
+        let deadline =
+            dispatch_deadline.map_or(session.deadline, |deadline| deadline.min(session.deadline));
         self.exchange(
             call,
             &mut session.credentials,
@@ -266,11 +283,25 @@ impl Client {
                 method,
                 path: &path,
                 body,
-                deadline: session.deadline,
+                deadline,
+                refresh_unauthorized: dispatch_deadline.is_none(),
             },
         )
-        .map(Response::read)
-        .map_err(|_| ReadError::transport())
+    }
+
+    pub(crate) fn refresh_rejected(&self, call: &Call<'_>, session: &mut Session) -> bool {
+        self.refresh_credentials(call, &mut session.credentials)
+    }
+
+    fn refresh_credentials(&self, call: &Call<'_>, credentials: &mut Credentials) -> bool {
+        if let Ok(replacement) =
+            sdk::resolve_credential_after_rejection(self.credentials.as_ref(), call, &self.refresh)
+            && providerhttp::is_header_safe_credential(replacement.access_token.reveal())
+        {
+            *credentials = replacement;
+            return true;
+        }
+        false
     }
 
     fn exchange(
@@ -301,14 +332,9 @@ impl Client {
             Err(error) => return Response::from_exchange_error(error, credentials),
         };
         if response.status() == 401
-            && let Ok(replacement) = sdk::resolve_credential_after_rejection(
-                self.credentials.as_ref(),
-                call,
-                &self.refresh,
-            )
-            && providerhttp::is_header_safe_credential(replacement.access_token.reveal())
+            && request.refresh_unauthorized
+            && self.refresh_credentials(call, credentials)
         {
-            *credentials = replacement;
             response = match send(credentials) {
                 Ok(response) => response,
                 Err(error) => return Response::from_exchange_error(error, credentials),
@@ -352,13 +378,14 @@ struct Request<'a> {
     path: &'a str,
     body: Option<&'a [u8]>,
     deadline: Instant,
+    refresh_unauthorized: bool,
 }
 
-struct Response {
-    status: u16,
-    delay: f64,
-    body: Result<Option<Value>, FailureKind>,
-    id: String,
+pub(crate) struct Response {
+    pub(crate) status: u16,
+    pub(crate) delay: f64,
+    pub(crate) body: Result<Option<Value>, FailureKind>,
+    pub(crate) id: String,
 }
 
 impl Response {

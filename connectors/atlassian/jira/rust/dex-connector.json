@@ -205,6 +205,65 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "new_add_comment_step",
+      "kind": "mutation",
+      "operationId": "addComment",
+      "inputType": "AddCommentInput",
+      "description": "Add one plain-text comment, converted to Atlassian Document Format, to an issue. A synchronous single-dispatch fence counts each send, and an unknown outcome is read back by a Call ID property before a resend within the send cap.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AddCommentInput describes one comment on one issue.",
+        "properties": {
+          "body": {
+            "description": "Body is plain text of at most 32767 characters. Blank lines separate paragraphs and other line breaks are kept; the text is never read as markup.",
+            "type": "string"
+          },
+          "issueIdOrKey": {
+            "description": "IssueIDOrKey is an issue key such as OPS-441 or a numeric issue ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "issueIdOrKey"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

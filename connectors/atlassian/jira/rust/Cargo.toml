@@ -14,6 +14,7 @@ form_urlencoded = "1"
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = "0.10"
 
 [dev-dependencies]
 axum = "0.8"

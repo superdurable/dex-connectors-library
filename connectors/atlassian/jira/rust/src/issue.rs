@@ -12,10 +12,11 @@ use std::{
     sync::LazyLock,
 };
 
-static NUMERIC_ID: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[1-9][0-9]{0,17}$").unwrap());
+pub(crate) static NUMERIC_ID: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[1-9][0-9]{0,17}$").unwrap());
 static ISSUE_KEY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z][A-Za-z0-9_]*-[1-9][0-9]{0,17}$").unwrap());
-static FIELD_ID: LazyLock<Regex> =
+pub(crate) static FIELD_ID: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$").unwrap());
 const STANDARD_FIELDS: &[&str] = &[
     "summary",
@@ -269,7 +270,7 @@ pub(crate) fn requested_fields(
     Ok(requested)
 }
 
-fn jira_time(value: Option<&str>) -> Option<Rfc3339NanoTimestamp> {
+pub(crate) fn jira_time(value: Option<&str>) -> Option<Rfc3339NanoTimestamp> {
     let value = value.unwrap_or_default();
     if value.is_empty() {
         return Some(Rfc3339NanoTimestamp::default());

@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Search and read Jira Cloud issues from Dex Flows.
+//! Work with Jira Cloud issues and comments from Dex Flows.
 
+mod add_comment;
 mod adf;
 mod client;
 mod credentials;
@@ -12,6 +13,9 @@ mod issue;
 mod jql;
 mod queries;
 
+pub use add_comment::{
+    AddCommentInput, AddCommentOperation, AddCommentOutput, new_add_comment_step,
+};
 pub use client::{Client, Config};
 pub use credentials::Credentials;
 pub use issue::{

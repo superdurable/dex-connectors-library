@@ -8,12 +8,18 @@ use std::{collections::HashMap, sync::Arc};
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
 
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
 #[test]
-fn replays_go_read_scenarios() {
+fn replays_go_operation_scenarios() {
     let origin =
         "https://api.atlassian.com/ex/jira/e8593910-abe3-4b2e-8a84-b790ff56a2db/rest/api/3";
     http_query_operations::replay("jira", origin, |scenario| {
-        if !matches!(scenario.operation_id, "getIssue" | "searchIssues") {
+        if !matches!(
+            scenario.operation_id,
+            "getIssue" | "searchIssues" | "addComment"
+        ) {
             return;
         }
         let provider = StaticCredentialProvider::new(HashMap::from([(
@@ -36,6 +42,13 @@ fn replays_go_read_scenarios() {
         match scenario.operation_id {
             "getIssue" => scenario.check(client.get_issue()),
             "searchIssues" => scenario.check(client.search_issues()),
+            "addComment" => mutation_attempts::replay(
+                client.add_comment(),
+                &scenario.call,
+                scenario.document,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
             _ => unreachable!(),
         }
     });

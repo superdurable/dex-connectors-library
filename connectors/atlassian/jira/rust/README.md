@@ -4,11 +4,17 @@
 | --- | --- | --- |
 | `getIssue` | `new_get_issue_step` | An issue by key or numeric ID, its plain-text description, and requested extra fields |
 | `searchIssues` | `new_search_issues_step` | One page of issues, the exact JQL, and the next-page token when present |
+| `addComment` | `new_add_comment_step` | The stored comment ID, author account ID when available, and creation time |
 
 Build bounded searches with `IssueSearchFilter`, or provide application-owned
 JQL and use `quote_jql_string` for values. Use the same query and page
 settings with the returned token. Newly written issues can take time to
 appear in search.
+
+Comment bodies accept plain text up to 32767 characters. Blank lines start
+paragraphs. The Mutation looks for its Call ID property before resending
+a comment with an unknown outcome. Handle `uncertain` without automatically
+creating a new comment because the original may already exist.
 
 ## Run the examples
 
@@ -26,28 +32,32 @@ reads the OAuth credential from the connection at call time.
 ```bash
 cargo run --example get_issue
 cargo run --example search_issues
+cargo run --example add_comment
 ```
 
-Start `RustJiraGetIssue` with `{"issueIdOrKey":"OPS-43"}`, or start
-`RustJiraSearchIssues` with `{"jql":"project = OPS ORDER BY created DESC","pageSize":25}`.
-The runnable [issue lookup](examples/get_issue.rs) and
-[search](examples/search_issues.rs) use the same connection.
+Start a Flow with one of these inputs.
 
-Generate the Flow Definition Graph 2.0 from either example source.
+- `RustJiraGetIssue` takes `{"issueIdOrKey":"OPS-43"}`.
+- `RustJiraSearchIssues` takes `{"jql":"project = OPS ORDER BY created DESC","pageSize":25}`.
+- `RustJiraAddComment` takes `{"issueIdOrKey":"OPS-43","body":"Triage started."}`. The authorized user needs permission to add comments on the issue.
+
+Generate the Flow Definition Graph 2.0 from each example source.
 
 ```bash
 dexcli visualize examples/get_issue.rs --language rust --flow RustJiraGetIssue --schema-version 2.0 --open=false --json --out -
 dexcli visualize examples/search_issues.rs --language rust --flow RustJiraSearchIssues --schema-version 2.0 --open=false --json --out -
+dexcli visualize examples/add_comment.rs --language rust --flow RustJiraAddComment --schema-version 2.0 --open=false --json --out -
 ```
 
 ## Verification
 
 The conformance test replays Go's recorded provider requests, branches,
-outputs, and retries for both operations. The example tests run a real Dex
+outputs, retries, and comment checkpoints. The example tests run a real Dex
 Worker against a local HTTP fixture seeded with the Go responses. They check
-site selection and successful results after a provider 503.
+site selection, query recovery after a provider 503, and confirmation of
+an earlier comment send across Dex attempts.'
 
 ```bash
 cargo test --locked --test conformance
-DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 cargo test --locked --example get_issue --example search_issues -- --include-ignored
+DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 cargo test --locked --example get_issue --example search_issues --example add_comment -- --include-ignored
 ```

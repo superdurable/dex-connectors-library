@@ -70,10 +70,11 @@ unverified.
 
 ## Rust package
 
-The [Rust package](rust/README.md) supports `getIssue` and `searchIssues`.
-Its runnable [issue lookup](rust/examples/get_issue.rs) and
-[search](rust/examples/search_issues.rs) use the static `jira` connection.
-Their tests run on a real Dex Worker with the Go-recorded Jira responses.
+The [Rust package](rust/README.md) supports `getIssue`, `searchIssues`, and
+`addComment`. Its runnable [issue lookup](rust/examples/get_issue.rs),
+[search](rust/examples/search_issues.rs), and
+[comment](rust/examples/add_comment.rs) use the static `jira` connection.
+Their tests run on a real Dex Worker with a local Jira HTTP fixture.
 
 ## Atlassian setup
 
