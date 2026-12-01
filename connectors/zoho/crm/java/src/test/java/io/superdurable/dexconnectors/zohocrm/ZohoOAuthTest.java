@@ -29,7 +29,7 @@ class ZohoOAuthTest {
         LoadedProject project = ZohoProjectFixture.project("zoho-eu-oauth", "https://developer.zohoapis.eu");
         AtomicInteger requests = new AtomicInteger();
         AtomicInteger refreshes = new AtomicInteger();
-        ZohoCrmClient client = ZohoCrmClient.fromProject(project, ZohoExampleQueries.CONNECTION_NAME, "",
+        ZohoCrmClient client = ZohoCrmClient.fromProject(project, ZohoExampleOperations.CONNECTION_NAME, "",
                 request -> {
                     if (requests.incrementAndGet() == 1) {
                         assertEquals("https://developer.zohoapis.eu/crm/v8/Deals/123", request.getUrl());
@@ -63,7 +63,7 @@ class ZohoOAuthTest {
     @Test
     void rejectsStoredApiDomainInDifferentDataCenterBeforeSendingCredentials() throws Exception {
         LoadedProject project = ZohoProjectFixture.project("zoho-eu-oauth", "https://www.zohoapis.com");
-        ZohoCrmClient client = ZohoCrmClient.fromProject(project, ZohoExampleQueries.CONNECTION_NAME, "",
+        ZohoCrmClient client = ZohoCrmClient.fromProject(project, ZohoExampleOperations.CONNECTION_NAME, "",
                 request -> { throw new AssertionError("Unexpected Zoho API request"); },
                 request -> { throw new AssertionError("Unexpected OAuth request"); });
         QueryAttempt<ZohoRecord> result = client.getRecord().invoke(call(), new GetRecordInput("Deals", "123", null));
@@ -74,7 +74,7 @@ class ZohoOAuthTest {
     @Test
     void scopeMismatchDoesNotRefresh() throws Exception {
         LoadedProject project = ZohoProjectFixture.project("zoho-us-oauth", "https://www.zohoapis.com");
-        ZohoCrmClient client = ZohoCrmClient.fromProject(project, ZohoExampleQueries.CONNECTION_NAME, "",
+        ZohoCrmClient client = ZohoCrmClient.fromProject(project, ZohoExampleOperations.CONNECTION_NAME, "",
                 request -> response(401, "{\"code\":\"OAUTH_SCOPE_MISMATCH\"}"),
                 request -> { throw new AssertionError("Unexpected OAuth request"); });
         QueryAttempt<ZohoRecord> result = client.getRecord().invoke(call(), new GetRecordInput("Deals", "123", null));
@@ -85,7 +85,7 @@ class ZohoOAuthTest {
     @Test
     void keepsProviderRejectionForAnUnexpiredToken() throws Exception {
         LoadedProject project = ZohoProjectFixture.project("zoho-us-oauth", "https://www.zohoapis.com");
-        ZohoCrmClient client = ZohoCrmClient.fromProject(project, ZohoExampleQueries.CONNECTION_NAME, "",
+        ZohoCrmClient client = ZohoCrmClient.fromProject(project, ZohoExampleOperations.CONNECTION_NAME, "",
                 request -> response(401, "{\"code\":\"INVALID_TOKEN\"}"),
                 request -> { throw new AssertionError("Unexpected OAuth request"); });
         QueryAttempt<ZohoRecord> result = client.getRecord().invoke(call(), new GetRecordInput("Deals", "123", null));
@@ -98,7 +98,7 @@ class ZohoOAuthTest {
     }
 
     private static Call call() {
-        return Call.create(CallId.of("b41d1102-baa4-41dc-8e50-a574b38d863f"), new ConnectionRef("zoho", ZohoExampleQueries.CONNECTION_NAME),
+        return Call.create(CallId.of("b41d1102-baa4-41dc-8e50-a574b38d863f"), new ConnectionRef("zoho", ZohoExampleOperations.CONNECTION_NAME),
                 new OperationRef("zoho-crm", "getRecord"), null, 1);
     }
 }

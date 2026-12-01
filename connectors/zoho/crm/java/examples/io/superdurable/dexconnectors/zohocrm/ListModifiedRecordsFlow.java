@@ -71,12 +71,12 @@ public final class ListModifiedRecordsFlow implements Flow<ListModifiedRecordsFl
 
         @Override
         public StepOptions getStepOptions() {
-            return ZohoExampleQueries.stepOptions(operation);
+            return ZohoExampleOperations.stepOptions(operation.definition().getStepDefaults());
         }
 
         @Override
         public StepDecision execute(Context context, Request input) {
-            QueryResult<ListModifiedRecordsOutput> result = ZohoExampleQueries.read(
+            QueryResult<ListModifiedRecordsOutput> result = ZohoExampleOperations.read(
                     context, operation, new ListModifiedRecordsInput(input.module, input.fields, input.modifiedSince, input.cursor, input.limit));
             if (!"listed".equals(result.getBranch())) {
                 return StepDecision.forceFail("Zoho CRM listModifiedRecords selected " + result.getBranch());

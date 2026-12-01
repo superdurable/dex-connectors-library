@@ -65,12 +65,12 @@ public final class FindRecordsFlow implements Flow<FindRecordsFlow.Request> {
 
         @Override
         public StepOptions getStepOptions() {
-            return ZohoExampleQueries.stepOptions(operation);
+            return ZohoExampleOperations.stepOptions(operation.definition().getStepDefaults());
         }
 
         @Override
         public StepDecision execute(Context context, Request input) {
-            QueryResult<FindRecordsOutput> result = ZohoExampleQueries.read(
+            QueryResult<FindRecordsOutput> result = ZohoExampleOperations.read(
                     context, operation, new FindRecordsInput("Contacts", java.util.Collections.singletonList("Email"),
                     java.util.Collections.singletonList(new RecordCondition("Email", "=",
                             new CoqlValue("text", input.email, null, false))),

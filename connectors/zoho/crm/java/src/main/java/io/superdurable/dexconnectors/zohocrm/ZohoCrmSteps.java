@@ -8,6 +8,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.superdurable.dexconnectors.sdk.ConnectionRef;
 import io.superdurable.dexconnectors.sdk.Failure;
 import io.superdurable.dexconnectors.sdk.Query;
+import io.superdurable.dexconnectors.sdk.Mutation;
+import io.superdurable.dexconnectors.sdk.MutationResult;
+import io.superdurable.dexconnectors.sdk.MutationStep;
 import io.superdurable.dexconnectors.sdk.QueryResult;
 import io.superdurable.dexconnectors.sdk.QueryStep;
 import io.superdurable.dexconnectors.sdk.Receipt;
@@ -184,6 +187,92 @@ public final class ZohoCrmSteps {
         @JsonCreator
         public ListModuleFieldsResult(@JsonProperty("branch") String branch,
                 @JsonProperty("value") ListModuleFieldsOutput value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Build a UpsertRecord Step with its manifest branches and timing defaults.
+     *
+     * @param <Input> the Dex Step input type
+     * @param stepType the stable Dex Step type name
+     * @param inputType the Step input class
+     * @param annotations the Step group and explanation
+     * @param operation the bound Zoho CRM mutation
+     * @param connection the Zoho CRM connection used by this Step
+     * @param mapInput the mapping from Step input to mutation input
+     * @return the builder used to wire the required success branch
+     * @throws IllegalArgumentException if the connection is for another provider
+     */
+    public static <Input> MutationStep.ConfigBuilder<Input, UpsertRecordInput, UpsertRecordOutput, UpsertRecordResult>
+            newUpsertRecordStep(String stepType, Class<Input> inputType, StepAnnotations annotations,
+                    Mutation<UpsertRecordInput, UpsertRecordOutput> operation, ConnectionRef connection,
+                    Function<Input, UpsertRecordInput> mapInput) {
+        if (!"zoho".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Zoho CRM connection provider differs");
+        }
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput,
+                UpsertRecordResult::new);
+    }
+
+    /** Typed Dex result from UpsertRecord. */
+    public static final class UpsertRecordResult extends MutationResult<UpsertRecordOutput> {
+        /**
+         * Reconstruct the recorded mutation result.
+         *
+         * @param branch the selected branch name
+         * @param value the output carried by that branch
+         * @param receipt the mutation receipt
+         * @param failure the failure, or null for a successful result
+         */
+        @JsonCreator
+        public UpsertRecordResult(@JsonProperty("branch") String branch,
+                @JsonProperty("value") UpsertRecordOutput value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Build a UpdateRecord Step with its manifest branches and timing defaults.
+     *
+     * @param <Input> the Dex Step input type
+     * @param stepType the stable Dex Step type name
+     * @param inputType the Step input class
+     * @param annotations the Step group and explanation
+     * @param operation the bound Zoho CRM mutation
+     * @param connection the Zoho CRM connection used by this Step
+     * @param mapInput the mapping from Step input to mutation input
+     * @return the builder used to wire the required success branch
+     * @throws IllegalArgumentException if the connection is for another provider
+     */
+    public static <Input> MutationStep.ConfigBuilder<Input, UpdateRecordInput, UpdateRecordOutput, UpdateRecordResult>
+            newUpdateRecordStep(String stepType, Class<Input> inputType, StepAnnotations annotations,
+                    Mutation<UpdateRecordInput, UpdateRecordOutput> operation, ConnectionRef connection,
+                    Function<Input, UpdateRecordInput> mapInput) {
+        if (!"zoho".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Zoho CRM connection provider differs");
+        }
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput,
+                UpdateRecordResult::new);
+    }
+
+    /** Typed Dex result from UpdateRecord. */
+    public static final class UpdateRecordResult extends MutationResult<UpdateRecordOutput> {
+        /**
+         * Reconstruct the recorded mutation result.
+         *
+         * @param branch the selected branch name
+         * @param value the output carried by that branch
+         * @param receipt the mutation receipt
+         * @param failure the failure, or null for a successful result
+         */
+        @JsonCreator
+        public UpdateRecordResult(@JsonProperty("branch") String branch,
+                @JsonProperty("value") UpdateRecordOutput value,
                 @JsonProperty("receipt") Receipt receipt,
                 @JsonProperty("failure") Failure failure) {
             super(branch, value, receipt, failure);

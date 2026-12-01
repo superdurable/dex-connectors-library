@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.time.Instant;
 
 final class ZohoProjectFixture {
-    static final ConnectionKey KEY = new ConnectionKey("zoho-crm", ZohoExampleQueries.CONNECTION_NAME);
+    static final ConnectionKey KEY = new ConnectionKey("zoho-crm", ZohoExampleOperations.CONNECTION_NAME);
 
     private ZohoProjectFixture() {}
 
@@ -35,7 +35,7 @@ final class ZohoProjectFixture {
         new ConnectionStore(objects, scope).replaceCredential(KEY, 0, new CredentialMaterial(
                 credentials, Rfc3339NanoTimestamp.fromInstant(Instant.now().plusSeconds(3_600)), method));
         ConfigurationStore store = new ConfigurationStore(objects, scope);
-        ConnectionConfiguration entry = new ConnectionConfiguration("zoho-crm", ZohoExampleQueries.CONNECTION_NAME,
+        ConnectionConfiguration entry = new ConnectionConfiguration("zoho-crm", ZohoExampleOperations.CONNECTION_NAME,
                 "github.com/superdurable/dex-connectors-library/connectors/zoho/crm/go", "zoho",
                 RecordResults.JSON.createObjectNode(), method, "");
         Configuration installed = store.writeConfiguration(0,

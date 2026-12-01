@@ -65,12 +65,12 @@ public final class GetRecordFlow implements Flow<GetRecordFlow.Request> {
 
         @Override
         public StepOptions getStepOptions() {
-            return ZohoExampleQueries.stepOptions(operation);
+            return ZohoExampleOperations.stepOptions(operation.definition().getStepDefaults());
         }
 
         @Override
         public StepDecision execute(Context context, Request input) {
-            QueryResult<ZohoRecord> result = ZohoExampleQueries.read(
+            QueryResult<ZohoRecord> result = ZohoExampleOperations.read(
                     context, operation, new GetRecordInput(input.module, input.recordId, input.fields));
             if (!"found".equals(result.getBranch())) {
                 return StepDecision.forceFail("Zoho CRM getRecord selected " + result.getBranch());

@@ -9,6 +9,8 @@ import io.superdurable.dexconnectors.sdk.CredentialProvider;
 import io.superdurable.dexconnectors.sdk.CredentialRefreshDriver;
 import io.superdurable.dexconnectors.sdk.Credentials;
 import io.superdurable.dexconnectors.sdk.FailureKind;
+import io.superdurable.dexconnectors.sdk.Mutation;
+import io.superdurable.dexconnectors.sdk.MutationDefinition;
 import io.superdurable.dexconnectors.sdk.Query;
 import io.superdurable.dexconnectors.sdk.QueryDefinition;
 import io.superdurable.dexconnectors.sdk.ReauthorizationRequiredException;
@@ -140,7 +142,35 @@ public final class ZohoCrmClient {
         return ZohoQueries.fields(this);
     }
 
+    /**
+     * Bind the upsert Mutation, which matches the input's duplicate-check values.
+     *
+     * @return the bound Mutation
+     */
+    public Mutation<UpsertRecordInput, UpsertRecordOutput> upsertRecord() {
+        return ZohoMutations.upsert(this);
+    }
+
+    /**
+     * Bind the update Mutation, which applies absolute field values to one record.
+     *
+     * @return the bound Mutation
+     */
+    public Mutation<UpdateRecordInput, UpdateRecordOutput> updateRecord() {
+        return ZohoMutations.update(this);
+    }
+
     CrmResponse exchange(Call call, String method, String path, byte[] payload) throws InterruptedException {
+        return exchange(call, method, path, payload, false, false);
+    }
+
+    CrmResponse exchangeWrite(Call call, String method, String path, byte[] payload, boolean resendDuplicate)
+            throws InterruptedException {
+        return exchange(call, method, path, payload, true, resendDuplicate);
+    }
+
+    private CrmResponse exchange(Call call, String method, String path, byte[] payload,
+            boolean isWrite, boolean resendDuplicate) throws InterruptedException {
         long start = System.nanoTime();
         final ZohoCredentials original;
         try {
@@ -158,14 +188,29 @@ public final class ZohoCrmClient {
         } catch (IllegalArgumentException malformed) {
             return CrmResponse.failed("defect", FailureKind.AUTHENTICATION);
         }
-        CrmResponse response = send(original, start, endpoint, method, path, payload);
+        Session session = new Session(original, endpoint, start);
+        CrmResponse response = sendWithRefresh(call, session, method, path, payload);
+        if (!isWrite) return response;
+        response = response.withWriteError();
+        if (resendDuplicate && "providerRejected".equals(response.failureBranch)
+                && "DUPLICATE_DATA".equals(response.error.code)) {
+            return sendWithRefresh(call, session, method, path, payload).withWriteError();
+        }
+        return response;
+    }
+
+    private CrmResponse sendWithRefresh(Call call, Session session, String method, String path, byte[] payload)
+            throws InterruptedException {
+        CrmResponse response = send(session.material, session.start, session.endpoint, method, path, payload);
         if (response.status != 401 || "OAUTH_SCOPE_MISMATCH".equals(response.error.code)
                 || !(credentials instanceof RejectedCredentialRefreshingProvider)
-                || remaining(start).compareTo(REFRESH_TIMEOUT) <= 0) return response;
+                || remaining(session.start).compareTo(REFRESH_TIMEOUT) <= 0) return response;
         try {
             ZohoCredentials updated = Credentials.resolveCredentialAfterRejection(credentials, call, refresh);
-            if (updated != null && authorizationMethod(updated).equals(authorizationMethod(original))) {
-                return send(updated, start, authorizedEndpoint(updated), method, path, payload);
+            if (updated != null && authorizationMethod(updated).equals(authorizationMethod(session.material))) {
+                session.endpoint = authorizedEndpoint(updated);
+                session.material = updated;
+                return send(updated, session.start, session.endpoint, method, path, payload);
             }
         } catch (ReauthorizationRequiredException | RejectedCredentialNotRefreshedException
                 | IllegalArgumentException | IOException failedRefresh) {
@@ -237,6 +282,28 @@ public final class ZohoCrmClient {
             return definition;
         } catch (IOException malformed) {
             throw new IllegalStateException("Invalid Zoho CRM operation definition", malformed);
+        }
+    }
+
+    static MutationDefinition mutationDefinition(String operation) {
+        try {
+            MutationDefinition definition = RecordResults.JSON.treeToValue(DEFINITIONS.required(operation), MutationDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException malformed) {
+            throw new IllegalStateException("Invalid Zoho CRM mutation definition", malformed);
+        }
+    }
+
+    private static final class Session {
+        private ZohoCredentials material;
+        private String endpoint;
+        private final long start;
+
+        private Session(ZohoCredentials material, String endpoint, long start) {
+            this.material = material;
+            this.endpoint = endpoint;
+            this.start = start;
         }
     }
 

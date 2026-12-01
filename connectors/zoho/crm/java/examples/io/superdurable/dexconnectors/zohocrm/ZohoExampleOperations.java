@@ -10,17 +10,18 @@ import io.superdurable.dexconnectors.sdk.ConnectionRef;
 import io.superdurable.dexconnectors.sdk.ConnectorOperations;
 import io.superdurable.dexconnectors.sdk.ConnectorSteps;
 import io.superdurable.dexconnectors.sdk.Query;
+import io.superdurable.dexconnectors.sdk.Mutation;
+import io.superdurable.dexconnectors.sdk.MutationResult;
 import io.superdurable.dexconnectors.sdk.QueryResult;
 import io.superdurable.dexconnectors.sdk.RetryException;
 import io.superdurable.dexconnectors.sdk.StepDefaults;
 
-final class ZohoExampleQueries {
+final class ZohoExampleOperations {
     static final String CONNECTION_NAME = "zoho-crm-sales";
 
-    private ZohoExampleQueries() {}
+    private ZohoExampleOperations() {}
 
-    static StepOptions stepOptions(Query<?, ?> operation) {
-        StepDefaults defaults = operation.definition().getStepDefaults();
+    static StepOptions stepOptions(StepDefaults defaults) {
         return StepOptions.newBuilder()
                 .executeMethodTimeout(defaults.getExecuteMethodTimeout())
                 .executeDurability(defaults.toDexStepDurability())
@@ -38,6 +39,19 @@ final class ZohoExampleQueries {
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Zoho CRM query was interrupted", error);
+        }
+    }
+
+    static <I, O> MutationResult<O> write(Context context, Mutation<I, O> operation, I input) {
+        Call call = Call.forStep(context, new ConnectionRef("zoho", CONNECTION_NAME),
+                operation.definition().getOperation(), operation.definition().getMaxSends());
+        try {
+            return ConnectorOperations.runMutation(operation, call, input);
+        } catch (RetryException error) {
+            throw ConnectorSteps.throwDexRetry(error);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Zoho CRM mutation was interrupted", error);
         }
     }
 }

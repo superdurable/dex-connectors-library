@@ -59,12 +59,12 @@ public final class ListModuleFieldsFlow implements Flow<ListModuleFieldsFlow.Req
 
         @Override
         public StepOptions getStepOptions() {
-            return ZohoExampleQueries.stepOptions(operation);
+            return ZohoExampleOperations.stepOptions(operation.definition().getStepDefaults());
         }
 
         @Override
         public StepDecision execute(Context context, Request input) {
-            QueryResult<ListModuleFieldsOutput> result = ZohoExampleQueries.read(
+            QueryResult<ListModuleFieldsOutput> result = ZohoExampleOperations.read(
                     context, operation, new ListModuleFieldsInput(input.module));
             if (!"listed".equals(result.getBranch())) {
                 return StepDecision.forceFail("Zoho CRM listModuleFields selected " + result.getBranch());

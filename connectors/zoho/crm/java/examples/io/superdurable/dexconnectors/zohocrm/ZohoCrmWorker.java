@@ -16,7 +16,7 @@ public final class ZohoCrmWorker {
     /** Start a Worker with the provider connection supplied through its environment. */
     public static void main(String[] args) throws Exception {
         try (HostedProjectStorage storage = HostedProjectStorage.open(System.getenv())) {
-            serve(ZohoCrmClient.fromProject(storage.load(), ZohoExampleQueries.CONNECTION_NAME));
+            serve(ZohoCrmClient.fromProject(storage.load(), ZohoExampleOperations.CONNECTION_NAME));
         }
     }
 
@@ -28,7 +28,9 @@ public final class ZohoCrmWorker {
                                 new FindRecordsFlow(client.findRecords()),
                                 new GetRecordFlow(client.getRecord()),
                                 new ListModifiedRecordsFlow(client.listModifiedRecords()),
-                                new ListModuleFieldsFlow(client.listModuleFields())));
+                                new ListModuleFieldsFlow(client.listModuleFields()),
+                                new UpsertRecordFlow(client.upsertRecord()),
+                                new UpdateRecordFlow(client.updateRecord())));
         try (BlobCache cache =
                         BlobCache.open(
                                 new BlobCacheConfig(

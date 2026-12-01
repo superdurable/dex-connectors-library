@@ -60,6 +60,30 @@ class ZohoCrmFlowTest {
                 ListModuleFieldsOutput.class);
     }
 
+    @Test
+    void retriesUpsertRecord() throws Exception {
+        verifyExample("upsertRecord-success", client -> new UpsertRecordFlow(client.upsertRecord()),
+                input -> {
+                    UpsertRecordFlow.Request request = new UpsertRecordFlow.Request();
+                    request.email = input.requiredAt("/fields/Email").textValue();
+                    request.lastName = input.requiredAt("/fields/Last_Name").textValue();
+                    request.triggers = Collections.singletonList(input.requiredAt("/triggers/0").textValue());
+                    return request;
+                }, UpsertRecordOutput.class);
+    }
+
+    @Test
+    void retriesUpdateRecord() throws Exception {
+        verifyExample("updateRecord-success", client -> new UpdateRecordFlow(client.updateRecord()),
+                input -> {
+                    UpdateRecordFlow.Request request = new UpdateRecordFlow.Request();
+                    request.recordId = input.required("recordId").textValue();
+                    request.stage = input.requiredAt("/fields/Stage").textValue();
+                    request.triggers = Collections.singletonList(input.requiredAt("/triggers/0").textValue());
+                    return request;
+                }, UpdateRecordOutput.class);
+    }
+
     private interface InputDecoder<I> {
         I read(JsonNode input) throws IOException;
     }
@@ -138,7 +162,7 @@ class ZohoCrmFlowTest {
             String origin = "http://127.0.0.1:" + server.getAddress().getPort() + "/crm/v8";
             client = ZohoCrmClient.fromProject(
                     ZohoProjectFixture.project("zoho-us-oauth", "https://www.zohoapis.com"),
-                    ZohoExampleQueries.CONNECTION_NAME, origin,
+                    ZohoExampleOperations.CONNECTION_NAME, origin,
                     new ProviderHttpClient(Duration.ofSeconds(10), AddressPolicy.PRIVATE_NETWORK_HTTP),
                     request -> { throw new AssertionError("Unexpected token exchange"); });
             server.createContext("/", this::answer);

@@ -15,6 +15,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.regex.Pattern;
+import java.util.Collections;
+import java.util.List;
 
 final class CrmResponse {
     private static final Pattern ERROR_CODE = Pattern.compile("[A-Z][A-Z0-9_]{0,63}");
@@ -28,12 +30,16 @@ final class CrmResponse {
     final ErrorSummary error;
 
     CrmResponse(int status, ProviderHttpHeaders headers, byte[] body) {
+        this(status, headers, body, status >= 300 ? describeError(body) : null);
+    }
+
+    private CrmResponse(int status, ProviderHttpHeaders headers, byte[] body, ErrorSummary rejected) {
         this.status = status;
         this.headers = headers;
         this.body = body;
-        this.error = status >= 300 ? describeError(body) : ErrorSummary.EMPTY;
+        this.error = rejected == null ? ErrorSummary.EMPTY : rejected;
         this.retryAfter = ProviderHttp.parseRetryAfter(headers.first("Retry-After"), Instant.now());
-        this.failure = classify(status, error);
+        this.failure = rejected == null ? null : classify(status, rejected);
         this.failureBranch = isRetryableStatus(status) ? "" : "providerRejected";
     }
 
@@ -49,6 +55,22 @@ final class CrmResponse {
 
     static CrmResponse failed(String branch, FailureKind kind) {
         return new CrmResponse(branch, kind);
+    }
+
+    CrmResponse withWriteError() {
+        if (failure != null) return this;
+        try {
+            JsonNode document = RecordResults.JSON.readTree(body);
+            JsonNode data = document == null ? null : document.path("data");
+            if (data != null && data.isArray() && data.size() == 1
+                    && "error".equals(data.get(0).path("status").textValue())) {
+                return new CrmResponse(status, headers, body, ErrorSummary.from(data.get(0)));
+            }
+        } catch (IOException malformed) {
+            // The write decoder will treat the outcome as unconfirmed.
+            return this;
+        }
+        return this;
     }
 
     Receipt receipt(Call call, String recordId) {
@@ -84,7 +106,6 @@ final class CrmResponse {
     }
 
     private static FailureKind classify(int status, ErrorSummary error) {
-        if (status >= 200 && status < 300) return null;
         if (status == 429) return FailureKind.RATE_LIMIT;
         if (status == 408 || status >= 500) return FailureKind.AVAILABILITY;
         if (status >= 300 && status < 400) return FailureKind.PROTOCOL;
@@ -94,7 +115,7 @@ final class CrmResponse {
             return FailureKind.AUTHORIZATION;
         if ("DUPLICATE_DATA".equals(error.code)) return FailureKind.CONFLICT;
         if (status == 404 || error.isInvalidRecordId()) return FailureKind.NOT_FOUND;
-        if (status == 400 || status == 422) return FailureKind.VALIDATION;
+        if (status == 400 || status == 422 || status >= 200 && status < 300) return FailureKind.VALIDATION;
         return FailureKind.PROVIDER_REJECTION;
     }
 
@@ -114,14 +135,16 @@ final class CrmResponse {
     }
 
     static final class ErrorSummary {
-        private static final ErrorSummary EMPTY = new ErrorSummary("", "", false);
+        private static final ErrorSummary EMPTY = new ErrorSummary("", "", "", false);
         final String code;
         private final String field;
+        private final String duplicateRecordId;
         private final boolean hasId;
 
-        private ErrorSummary(String code, String field, boolean hasId) {
+        private ErrorSummary(String code, String field, String duplicateRecordId, boolean hasId) {
             this.code = code;
             this.field = field;
+            this.duplicateRecordId = duplicateRecordId;
             this.hasId = hasId;
         }
 
@@ -131,8 +154,14 @@ final class CrmResponse {
             JsonNode detail = error.path("details");
             String field = detail.path("api_name").asText("");
             JsonNode id = detail.path("id");
+            String duplicate = detail.path("duplicate_record").path("id").textValue();
             return new ErrorSummary(code, CoqlQueries.isFieldPath(field) ? field : "",
-                    !id.isMissingNode() && !id.isNull());
+                    CoqlQueries.isRecordId(duplicate) ? duplicate : "", !id.isMissingNode() && !id.isNull());
+        }
+
+        List<ProviderError> providerErrors() {
+            return code.isEmpty() ? Collections.emptyList()
+                    : Collections.singletonList(new ProviderError(code, field, duplicateRecordId));
         }
 
         boolean isInvalidRecordId() {
