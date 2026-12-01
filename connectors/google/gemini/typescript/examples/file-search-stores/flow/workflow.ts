@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 import { StepList, StepRef, goTo, gracefulComplete, type Context, type Flow, type Step, type StepDecision } from '@superdurable/dex';
-import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetFileSearchStoreStep, newListFileSearchStoresStep, type Connection, type FileSearchStore, type FileSearchStoresPage, type ListFileSearchStoresInput } from '@superdurable/connector-google-gemini';
+import type { MutationResult, QueryResult } from '@superdurable/connectors-sdk';
+import { newCreateFileSearchStoreStep, newDeleteFileSearchStoreStep, type CreateFileSearchStoreInput, type DeleteFileSearchStoreOutput, newGetFileSearchStoreStep, newListFileSearchStoresStep, type Connection, type FileSearchStore, type FileSearchStoresPage, type ListFileSearchStoresInput } from '@superdurable/connector-google-gemini';
 
-/** Project connection used by this read-only Worker. */
+/** Project connection used by the File Search Worker. */
 export const ConnectionName = 'gemini-file-search';
 
 /** Read the first store from the requested page, returning null on an empty page. */
@@ -53,4 +53,38 @@ class SelectStore implements Step<QueryResult<FileSearchStoresPage>> {
 class ReturnStore implements Step<QueryResult<FileSearchStore>> {
   getStepType() { return 'ReturnGeminiStore'; }
   execute(_context: Context, result: QueryResult<FileSearchStore>): StepDecision { return gracefulComplete(result.value); }
+}
+
+/** Create an empty store and remove the resource returned by Gemini. */
+export class TemporaryFileSearchStoreFlow implements Flow<CreateFileSearchStoreInput> {
+  constructor(private readonly connection: Connection) {}
+  getFlowType() { return 'TemporaryGeminiFileSearchStore'; }
+  getPersistenceSchema() { return {}; }
+  getSteps() {
+    const complete = new ReturnDeletedStore();
+    // dex:group group-id:stores group-label:"Gemini File Search"
+    // dex:explanation text:"Delete the newly created empty store."
+    const remove = newDeleteFileSearchStoreStep({
+      annotations: { groupId: 'stores', groupLabel: 'Gemini File Search', explanation: 'Delete the newly created store.' },
+      stepType: 'DeleteTemporaryStore', connection: this.connection, connectionName: ConnectionName,
+      mapToOperationInput: (result: MutationResult<FileSearchStore>) => ({ name: result.value.name }), deleted: complete,
+    });
+    // dex:group group-id:stores group-label:"Gemini File Search"
+    // dex:explanation text:"Create an empty store with the requested display name."
+    const create = newCreateFileSearchStoreStep({
+      annotations: { groupId: 'stores', groupLabel: 'Gemini File Search', explanation: 'Create an empty File Search store.' },
+      stepType: 'CreateTemporaryStore', connection: this.connection, connectionName: ConnectionName,
+      mapToOperationInput: (input: CreateFileSearchStoreInput) => input, created: remove,
+    });
+    return StepList.startStep(create).otherSteps(remove, complete);
+  }
+}
+
+// dex:group group-id:stores group-label:"Gemini File Search"
+// dex:explanation text:"Return the deleted store name."
+class ReturnDeletedStore implements Step<MutationResult<DeleteFileSearchStoreOutput>> {
+  getStepType() { return 'ReturnDeletedStore'; }
+  execute(_context: Context, result: MutationResult<DeleteFileSearchStoreOutput>): StepDecision {
+    return gracefulComplete(result.value);
+  }
 }

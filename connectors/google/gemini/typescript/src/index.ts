@@ -8,4 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { GeminiClient, type GeminiClientOptions, type GeminiRequestSender } from './client.js';
 export { GenerateContentOperation } from './operations.js';
-export { ListFileSearchStoresOperation, GetFileSearchStoreOperation } from './file-search-stores.js';
+export { CreateFileSearchStoreOperation, DeleteFileSearchStoreOperation, ListFileSearchStoresOperation, GetFileSearchStoreOperation } from './file-search-stores.js';

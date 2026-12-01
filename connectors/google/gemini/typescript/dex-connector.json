@@ -112,6 +112,107 @@
       }
     },
     {
+      "name": "newCreateFileSearchStoreStep",
+      "kind": "mutation",
+      "operationId": "createFileSearchStore",
+      "inputType": "CreateFileSearchStoreInput",
+      "description": "Create a File Search store with a display name and optional embedding model.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateFileSearchStoreInput describes the store to create.",
+        "properties": {
+          "displayName": {
+            "description": "DisplayName is a nonempty human-readable name of at most 512 characters.",
+            "type": "string"
+          },
+          "embeddingModel": {
+            "description": "EmbeddingModel is optional and has the form models/{model-id}.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "displayName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteFileSearchStoreStep",
+      "kind": "mutation",
+      "operationId": "deleteFileSearchStore",
+      "inputType": "DeleteFileSearchStoreInput",
+      "description": "Delete a File Search store by its resource name, optionally deleting its documents.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteFileSearchStoreInput identifies a store and whether to delete its documents.",
+        "properties": {
+          "force": {
+            "description": "Force also deletes the store's documents when true.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is the provider resource name of the store.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGenerateContentStep",
       "kind": "query",
       "operationId": "generateContent",

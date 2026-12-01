@@ -94,6 +94,25 @@ export interface GetFileSearchStoreInput {
   /** Name is a name such as fileSearchStores/my-store-abc123. */
   "name": string;
 }
+/** CreateFileSearchStoreInput describes the store to create. */
+export interface CreateFileSearchStoreInput {
+  /** DisplayName is a nonempty human-readable name of at most 512 characters. */
+  "displayName": string;
+  /** EmbeddingModel is optional and has the form models/{model-id}. */
+  "embeddingModel"?: string | undefined;
+}
+/** DeleteFileSearchStoreInput identifies a store and whether to delete its documents. */
+export interface DeleteFileSearchStoreInput {
+  /** Name is the provider resource name of the store. */
+  "name": string;
+  /** Force also deletes the store's documents when true. */
+  "force"?: boolean | undefined;
+}
+/** DeleteFileSearchStoreOutput confirms which store was deleted. */
+export interface DeleteFileSearchStoreOutput {
+  /** Name is the requested store name. */
+  "name": string;
+}
 /** Part is one text part of a Content. */
 export interface Part {
   /** Text is the part text. It must not be empty. */
@@ -203,6 +222,23 @@ export const FileSearchStoresPageSchema = z.strictObject({
 export const GetFileSearchStoreInputSchema = z.strictObject({
   "name": z.string(),
 }) satisfies z.ZodType<GetFileSearchStoreInput>;
+
+/** Runtime validator for CreateFileSearchStoreInput. */
+export const CreateFileSearchStoreInputSchema = z.strictObject({
+  "displayName": z.string(),
+  "embeddingModel": z.string().optional(),
+}) satisfies z.ZodType<CreateFileSearchStoreInput>;
+
+/** Runtime validator for DeleteFileSearchStoreInput. */
+export const DeleteFileSearchStoreInputSchema = z.strictObject({
+  "name": z.string(),
+  "force": z.boolean().optional(),
+}) satisfies z.ZodType<DeleteFileSearchStoreInput>;
+
+/** Runtime validator for DeleteFileSearchStoreOutput. */
+export const DeleteFileSearchStoreOutputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<DeleteFileSearchStoreOutput>;
 
 /** Runtime validator for Part. */
 export const PartSchema = z.strictObject({

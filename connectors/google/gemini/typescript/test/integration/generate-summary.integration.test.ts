@@ -12,13 +12,14 @@ import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { GeminiClient } from '../../src/client.js';
 import { newConnection, type GenerateContentResponse } from '../../src/index.js';
-import { ConnectionName as StoreConnectionName, InspectFileSearchStoreFlow } from '../../examples/file-search-stores/flow/workflow.js';
+import { ConnectionName as StoreConnectionName, InspectFileSearchStoreFlow, TemporaryFileSearchStoreFlow } from '../../examples/file-search-stores/flow/workflow.js';
 import { ConnectionName, GenerateSummaryFlow } from '../../examples/generate-summary/flow/workflow.js';
 
 it('generates through real Dex and fails an unwired rejection', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev server');
   const requests: string[] = [];
+  let deleteAttempts = 0;
   const server = createServer((request, response) => {
     requests.push(`${request.method} ${request.url}`);
     if (request.headers['x-goog-api-key'] !== 'AIzaSENTINEL-test-key_0123456789') { response.writeHead(401).end(); return; }
@@ -29,9 +30,19 @@ it('generates through real Dex and fails an unwired rejection', async () => {
       else response.writeHead(404).end();
       return;
     }
+    if (request.method === 'DELETE' && request.url === '/v1beta/fileSearchStores/temporary') {
+      deleteAttempts++;
+      response.writeHead(deleteAttempts === 1 ? 503 : 204).end();
+      return;
+    }
     const chunks: Buffer[] = [];
     request.on('data', (chunk: Buffer) => chunks.push(chunk));
     request.on('end', () => {
+      if (request.url === '/v1beta/fileSearchStores') {
+        const input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        response.writeHead(201).end(JSON.stringify({ name: 'fileSearchStores/temporary', displayName: input.displayName }));
+        return;
+      }
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { contents: Array<{ parts: Array<{ text: string }> }> };
       response.setHeader('Content-Type', 'application/json');
       if (body.contents[0]?.parts[0]?.text === 'REJECT') {
@@ -52,7 +63,8 @@ it('generates through real Dex and fails an unwired rejection', async () => {
   });
   const flow = new GenerateSummaryFlow(newConnection(provider, { provider: 'google', name: ConnectionName }));
   const stores = new InspectFileSearchStoreFlow(newConnection(provider, { provider: 'google', name: StoreConnectionName }));
-  const registry = new Registry([flow, stores]);
+  const temporary = new TemporaryFileSearchStoreFlow(newConnection(provider, { provider: 'google', name: StoreConnectionName }));
+  const registry = new Registry([flow, stores, temporary]);
   const worker = new Worker(registry, cache, { serverAddress: dexAddress });
   const client = new Client(registry, cache, { serverAddress: dexAddress });
   try {
@@ -75,6 +87,12 @@ it('generates through real Dex and fails an unwired rejection', async () => {
     expect(found.status, found.errorMessage).toBe('completed');
     expect(found.singleOutput()).toEqual({ name: 'fileSearchStores/docs', displayName: 'Team docs' });
     expect(requests.slice(2)).toEqual(['GET /v1beta/fileSearchStores?pageSize=1','GET /v1beta/fileSearchStores/docs']);
+    const temporaryId = `gemini-temporary-${randomUUID()}`;
+    await client.startFlow(temporary, temporaryId, { displayName: 'Temporary' });
+    const deleted = await client.waitForFlow(temporaryId, 60_000);
+    expect(deleted.status, deleted.errorMessage).toBe('completed');
+    expect(deleted.singleOutput()).toEqual({ name: 'fileSearchStores/temporary' });
+    expect(requests.slice(4)).toEqual(['POST /v1beta/fileSearchStores', 'DELETE /v1beta/fileSearchStores/temporary', 'DELETE /v1beta/fileSearchStores/temporary']);
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });

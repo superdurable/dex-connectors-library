@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListFileSearchStoresInput, FileSearchStoresPage, GetFileSearchStoreInput, FileSearchStore, GenerateContentRequest, GenerateContentResponse } from './models.js';
+import type { ListFileSearchStoresInput, FileSearchStoresPage, GetFileSearchStoreInput, FileSearchStore, CreateFileSearchStoreInput, DeleteFileSearchStoreInput, DeleteFileSearchStoreOutput, GenerateContentRequest, GenerateContentResponse } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,10 @@ export interface Operations {
   listFileSearchStores(): Query<ListFileSearchStoresInput, FileSearchStoresPage>;
   /** Invoke getFileSearchStore through this connection. */
   getFileSearchStore(): Query<GetFileSearchStoreInput, FileSearchStore>;
+  /** Invoke createFileSearchStore through this connection. */
+  createFileSearchStore(): Mutation<CreateFileSearchStoreInput, FileSearchStore>;
+  /** Invoke deleteFileSearchStore through this connection. */
+  deleteFileSearchStore(): Mutation<DeleteFileSearchStoreInput, DeleteFileSearchStoreOutput>;
   /** Invoke generateContent through this connection. */
   generateContent(): Query<GenerateContentRequest, GenerateContentResponse>;
 }

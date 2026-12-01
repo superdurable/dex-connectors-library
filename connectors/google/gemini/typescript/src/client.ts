@@ -4,7 +4,7 @@
 import { isHeaderSafeCredential, MaxErrorBodyBytes, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { SecretString, type Call, type CredentialProvider, type ReceiptDraft } from '@superdurable/connectors-sdk';
 import type { Config, Credentials } from './generated/models.js';
-import { ListFileSearchStoresOperation, GetFileSearchStoreOperation } from './file-search-stores.js';
+import { CreateFileSearchStoreOperation, DeleteFileSearchStoreOperation, ListFileSearchStoresOperation, GetFileSearchStoreOperation } from './file-search-stores.js';
 import { GenerateContentOperation } from './operations.js';
 
 const defaultEndpoint = 'https://generativelanguage.googleapis.com/v1beta';
@@ -67,9 +67,26 @@ export class GeminiClient {
     return this.sendRequest(call, 'GET', path);
   }
 
-  private async sendRequest(call: Call, method: 'GET' | 'POST', path: string, body?: Uint8Array): Promise<ProviderResponse> {
+  /** Bind the bounded-dispatch store creation Mutation. */
+  createFileSearchStore() { return new CreateFileSearchStoreOperation(this); }
+
+  /** Bind the repeat-safe store deletion Mutation. */
+  deleteFileSearchStore() { return new DeleteFileSearchStoreOperation(this); }
+
+  /** Send one creation request within the Dex dispatch window. */
+  createStore(call: Call, body: Uint8Array, signal: AbortSignal) {
+    return this.sendRequest(call, 'POST', '/fileSearchStores', body, signal);
+  }
+
+  /** Send one deletion to the specified File Search resource. */
+  deleteStore(call: Call, name: string, force: boolean) {
+    if (!/^fileSearchStores\/[a-z0-9-]{1,40}$/.test(name) || /[\r\n]/.test(name)) throw new TypeError('Invalid store name');
+    return this.sendRequest(call, 'DELETE', '/' + name + (force ? '?force=true' : ''));
+  }
+
+  private async sendRequest(call: Call, method: 'GET' | 'POST' | 'DELETE', path: string, body?: Uint8Array, signal = call.context.cancellationSignal): Promise<ProviderResponse> {
     let credentials: Credentials;
-    try { credentials = await this.credentials.resolve(call, call.context.cancellationSignal); }
+    try { credentials = await this.credentials.resolve(call, signal); }
     catch { throw new GeminiCredentialError('Gemini credentials are unavailable'); }
     if (!(credentials.apiKey instanceof SecretString) || !isHeaderSafeCredential(credentials.apiKey.reveal())) throw new GeminiCredentialError('Gemini credentials are invalid');
     const request: ProviderRequest = {
@@ -77,7 +94,7 @@ export class GeminiClient {
       headers: { 'x-goog-api-key': credentials.apiKey.reveal(), ...(body ? { 'Content-Type': 'application/json' } : {}), Accept: 'application/json' },
       ...(body ? { body } : {}), maxResponseBytes: Math.max(this.maxResponseBytes, MaxErrorBodyBytes), timeoutMs: 270_000,
       addressPolicy: this.endpoint.startsWith('http:') ? 'privateNetworkHTTP' : 'publicHTTPS',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     return this.send(request);
   }

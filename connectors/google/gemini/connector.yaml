@@ -17,7 +17,7 @@ spec:
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-google-gemini'
-      operations: [generateContent, listFileSearchStores, getFileSearchStore]
+      operations: [generateContent, listFileSearchStores, getFileSearchStore, createFileSearchStore, deleteFileSearchStore]
       triggers: []
   codegen:
     go:

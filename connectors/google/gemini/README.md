@@ -26,7 +26,7 @@ The Python package is [`dex-connector-google-gemini`](python/README.md), importe
 
 ## TypeScript
 
-The independent [`@superdurable/connector-google-gemini`](typescript/README.md) package implements the native `generateContent` Query at v0.1.0. Its [generate-summary example](typescript/examples/generate-summary/flow/workflow.ts) runs as a Dex TypeScript Flow with the static `gemini-summary` Connection. The package has no Trigger.
+The independent [`@superdurable/connector-google-gemini`](typescript/README.md) package implements content generation and File Search store creation, listing, lookup, and deletion. Its [generate-summary example](typescript/examples/generate-summary/flow/workflow.ts) runs as a Dex TypeScript Flow with the static `gemini-summary` Connection. The package has no Trigger.
 
 ## Connection
 
@@ -88,7 +88,7 @@ Go adds `NewListFileSearchStoresStep`, `NewGetFileSearchStoreStep`,
 `NewCreateFileSearchStoreStep`, and `NewDeleteFileSearchStoreStep`. The
 [`StoreInventoryFlow`](go/examples/generate-summary/flow/store_inventory.go) is
 a runnable example of listing one page and returning its `nextPageToken`.
-Python and TypeScript currently implement only `generateContent`.
+Python currently implements only `generateContent`. TypeScript also implements all four File Search operations.
 
 `listFileSearchStores` accepts an optional page size from 1 to 20 and the
 previous page token. `getFileSearchStore` and `deleteFileSearchStore` accept a
