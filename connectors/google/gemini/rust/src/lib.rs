@@ -1,12 +1,14 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Gemini File Search store Queries and their native Dex Step factories.
+//! Gemini File Search store operations and their native Dex Step factories.
 
 #[rustfmt::skip]
 mod generated_definitions;
 mod stores;
+mod writes;
 pub use stores::*;
+pub use writes::*;
 
 use dex_connectors_sdk as sdk;
 use sdk::providerhttp::{self, AddressPolicy, ProviderHttpClient};
@@ -131,6 +133,14 @@ impl Client {
             credentials,
             http,
         })
+    }
+    /// Create a File Search store with bounded sends.
+    pub fn create_file_search_store(self: &Arc<Self>) -> CreateFileSearchStoreOperation {
+        CreateFileSearchStoreOperation(self.clone())
+    }
+    /// Delete a store, optionally including its documents.
+    pub fn delete_file_search_store(self: &Arc<Self>) -> DeleteFileSearchStoreOperation {
+        DeleteFileSearchStoreOperation(self.clone())
     }
     /// List a page of stores on this connection.
     pub fn list_file_search_stores(self: &Arc<Self>) -> ListFileSearchStoresOperation {

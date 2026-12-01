@@ -26,7 +26,7 @@ The Python package is [`dex-connector-google-gemini`](python/README.md), importe
 
 ## Rust
 
-The [Rust package](rust/README.md) provides typed Steps for listing File Search stores and reading one by resource name. Its [example Flow](rust/examples/inspect_store.rs) reads the first store from the requested page.
+The [Rust package](rust/README.md) provides typed Steps for listing, reading, creating, and deleting File Search stores. Its [example Flow](rust/examples/inspect_store.rs) reads the first store from the requested page. A [second example](rust/examples/temporary_store.rs) creates an empty store and deletes it.
 
 ## TypeScript
 

@@ -58,7 +58,7 @@ pub struct GetFileSearchStoreInput {
     pub name: String,
 }
 
-fn valid_name(name: &str) -> bool {
+pub(crate) fn valid_name(name: &str) -> bool {
     name.strip_prefix("fileSearchStores/").is_some_and(|id| {
         (1..=40).contains(&id.len())
             && id
@@ -96,23 +96,35 @@ impl StoreError {
 }
 
 impl Client {
+    pub(crate) fn store_request(
+        &self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+    ) -> Result<ProviderHttpRequest, FailureKind> {
+        let credential = self
+            .credentials
+            .resolve(call)
+            .map_err(|_| FailureKind::Authentication)?;
+        let key = credential.api_key.reveal();
+        if key.is_empty() || !key.bytes().all(|b| (33..=126).contains(&b)) {
+            return Err(FailureKind::Authentication);
+        }
+        Ok(
+            ProviderHttpRequest::new(method, format!("{}{path}", self.endpoint))
+                .header("Accept", "application/json")
+                .header("X-Goog-Api-Key", key),
+        )
+    }
     fn read_store_json<T: serde::de::DeserializeOwned>(
         &self,
         call: &Call<'_>,
         path: &str,
         lookup: bool,
     ) -> Result<T, StoreError> {
-        let credential = self
-            .credentials
-            .resolve(call)
-            .map_err(|_| StoreError::Branch("defect", FailureKind::Authentication))?;
-        let key = credential.api_key.reveal();
-        if key.is_empty() || !key.bytes().all(|b| (33..=126).contains(&b)) {
-            return Err(StoreError::Branch("defect", FailureKind::Authentication));
-        }
-        let request = ProviderHttpRequest::new("GET", format!("{}{path}", self.endpoint))
-            .header("Accept", "application/json")
-            .header("X-Goog-Api-Key", key);
+        let request = self
+            .store_request(call, "GET", path)
+            .map_err(|kind| StoreError::Branch("defect", kind))?;
         let mut response = self
             .http
             .send_traced(&request)

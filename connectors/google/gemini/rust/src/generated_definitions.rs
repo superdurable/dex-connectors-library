@@ -47,3 +47,50 @@ impl GetFileSearchStore {
         }
     }
 }
+
+pub struct CreateFileSearchStore;
+
+impl CreateFileSearchStore {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"gemini", r"createFileSearchStore"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Gemini created or read back the store.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Gemini conclusively rejected the create.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"A prior create may have succeeded but read-back could not confirm it after the send cap.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local store input, credentials, or checkpoint are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct DeleteFileSearchStore;
+
+impl DeleteFileSearchStore {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"gemini", r"deleteFileSearchStore"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"Gemini deleted the store or it was already absent.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Gemini conclusively rejected the delete.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local store name or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}

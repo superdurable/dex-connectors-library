@@ -1307,7 +1307,7 @@
       "operation": "deleteFileSearchStore"
     },
     {
-      "callId": "gemini-generated",
+      "callId": "99159b9f-d8fc-5d24-9de0-f3abdc8a89bf",
       "exchanges": [
         {
           "body": "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"thinking\",\"thought\":true},{\"text\":\"{\\\"headline\\\":\\\"Launch\\\"}\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":4,\"candidatesTokenCount\":3,\"thoughtsTokenCount\":1,\"cachedContentTokenCount\":1,\"totalTokenCount\":8},\"modelVersion\":\"gemini-2.5-flash\",\"responseId\":\"resp-123\"}",
@@ -1415,7 +1415,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-truncated",
+      "callId": "bafdef30-4904-55be-8646-ced35899d7ef",
       "exchanges": [
         {
           "body": "{\"candidates\":[{\"finishReason\":\"MAX_TOKENS\",\"content\":{\"parts\":[{\"text\":\"Partial\"}]}}],\"responseId\":\"resp-truncated\"}",
@@ -1522,7 +1522,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-blocked",
+      "callId": "c05fe0b1-a23c-51d9-87e1-798c195064b1",
       "exchanges": [
         {
           "body": "{\"promptFeedback\":{\"blockReason\":\"SAFETY\"},\"responseId\":\"resp-blocked\"}",
@@ -1629,7 +1629,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-invalid-response",
+      "callId": "2141358f-3e25-5f10-b160-56cf6d72501a",
       "exchanges": [
         {
           "body": "{\"candidates\":[]}",
@@ -1734,7 +1734,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-rejected",
+      "callId": "5fad01d2-d986-5f24-b3ae-43a430a03165",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"INVALID_ARGUMENT\"}}",
@@ -1839,7 +1839,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-defect",
+      "callId": "ff7892d8-f8a4-582d-8f66-537c5306fa1d",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -1889,7 +1889,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-retry-429",
+      "callId": "cd7e42e8-b2fa-53ca-aac9-dda99ff4eb9f",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"RESOURCE_EXHAUSTED\"}}",
@@ -1984,7 +1984,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-retry-503",
+      "callId": "4eb30172-3919-58d1-8e7a-a58d622b8f50",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"UNAVAILABLE\"}}",
@@ -2079,7 +2079,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-transport",
+      "callId": "ddbddce3-fafb-5902-ad9c-7d5c3fca14da",
       "exchanges": [
         {
           "keyMode": "absent",
