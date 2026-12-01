@@ -1,0 +1,53 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    api "io.superdurable:dex-connectors-sdk:${dexConnectorsSdkVersion}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+}
+
+publishing {
+    publications {
+        connector(MavenPublication) {
+            from components.java
+            pom {
+                name = project.name
+                description = providers.provider {
+                    'Typed Zoho CRM record queries and response models for Dex.'
+                }
+                url = 'https://github.com/superdurable/dex-connectors-library'
+                licenses { license { name = 'MIT'; url = 'https://opensource.org/licenses/MIT' } }
+                developers { developer { name = 'Super Durable' } }
+                scm {
+                    url = 'https://github.com/superdurable/dex-connectors-library'
+                    connection = 'scm:git:https://github.com/superdurable/dex-connectors-library.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/superdurable/dex-connectors-library.git'
+                }
+            }
+        }
+    }
+}
+
+def fixture = file('../../../../conformance/connectors/zoho/crm/scenarios.json')
+
+test {
+    inputs.file(providers.environmentVariable('CONNECTOR_CONFORMANCE_FIXTURE').orElse(fixture.absolutePath))
+    useJUnitPlatform()
+}
