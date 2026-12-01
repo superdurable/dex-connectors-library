@@ -1485,7 +1485,7 @@
       "operation": "schedulePost"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [
         {
           "body": "{\"data\":{\"id\":\"4138476039\",\"state\":\"SCHEDULED\",\"socialProfile\":{\"id\":\"115185509\"},\"scheduledSendTime\":\"2026-11-15T14:00:00Z\"}}",
@@ -1528,7 +1528,7 @@
       "operation": "getMessage"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [
         {
           "body": "{\"errors\":[{\"message\":\"denied\"}]}",
@@ -1570,7 +1570,7 @@
       "operation": "getMessage"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [
         {
           "body": "{\"data\":{\"id\":\"4138476039\",\"state\":\"SCHEDULED\",\"socialProfile\":{\"id\":\"115185509\"},\"scheduledSendTime\":\"2026-11-15T14:00:00Z\"}}",
@@ -1613,7 +1613,7 @@
       "operation": "getMessage"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -1635,7 +1635,7 @@
       "operation": "getMessage"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [
         {
           "body": "{}",
@@ -1674,7 +1674,7 @@
       "operation": "getMessage"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [
         {
           "body": "{}",
@@ -1711,7 +1711,7 @@
       "operation": "getMessage"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1746,7 +1746,7 @@
       "operation": "getMessage"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [
         {
           "body": "{\"errors\":[{\"message\":\"denied\"}]}",
@@ -2084,7 +2084,7 @@
       "operation": "deleteMessage"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [
         {
           "body": "{\"data\":{\"id\":\"1\",\"state\":\"SENT\",\"socialProfile\":{\"id\":\"2\"}}}",
@@ -2126,7 +2126,7 @@
       "operation": "getMessage"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [
         {
           "body": "{\"data\":{\"id\":\"4138476039\",\"state\":\"SENT\",\"socialProfile\":[]}}",
@@ -2168,7 +2168,7 @@
       "operation": "getMessage"
     },
     {
-      "callId": "GET-MESSAGE-CALL-ID",
+      "callId": "7c857209-4043-538c-9a90-4c825ef3667b",
       "exchanges": [
         {
           "body": "{}",

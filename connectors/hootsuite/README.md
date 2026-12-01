@@ -4,6 +4,8 @@ The Go connector lists social profiles, reads scheduled posts, and schedules tex
 
 The [Python package](python/README.md) and [TypeScript package](typescript/README.md) implement all five operations, including message lookup and deletion. Both packages include runnable Flows for listing profiles, reading a message, and deleting a message. All three languages are checked against the Go-recorded provider scenarios.
 
+The [Rust crate](rust/README.md) provides the three read operations and runnable Flows.
+
 ## Connection setup
 
 Create or select an app in the [Hootsuite Developer Portal](https://developer.hootsuite.com/) under **My Apps**. REST API access may require Hootsuite approval. Register the redirect URI displayed by Dex Web, then enter the app's Client ID and Client Secret in the Dex Web connection. Authorize with the `offline` scope so Dex can refresh the token. The authorizing Hootsuite user must be able to access the desired social profiles.
