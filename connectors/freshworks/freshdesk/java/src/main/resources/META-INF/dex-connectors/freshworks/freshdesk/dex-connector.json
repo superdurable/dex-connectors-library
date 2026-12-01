@@ -1,0 +1,158 @@
+{
+  "connectorId": "freshdesk",
+  "releaseTag": "connectors/freshworks/freshdesk/go/v0.24.1",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-freshworks-freshdesk",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newSearchTicketsStep",
+      "kind": "query",
+      "operationId": "searchTickets",
+      "inputType": "SearchTicketsInput",
+      "description": "Filter tickets by Freshdesk status, priority, tag, update date, and requester email with Freshdesk's filter query, returning one page of at most 30 tickets.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchTicketsInput selects tickets with typed filters that the connector turns into one Freshdesk filter query. Different filters narrow each other; several statuses, priorities, or tags match any of them. At least one of Statuses, Priorities, Tags, or UpdatedSinceDate is required, because Freshdesk's filter query needs a condition and has no requester field.",
+        "properties": {
+          "page": {
+            "description": "Page is 1 to MaxSearchPage; zero reads the first page.",
+            "type": "integer"
+          },
+          "priorities": {
+            "description": "Priorities matches tickets with any of these Freshdesk priorities. Empty matches every priority.",
+            "items": {
+              "enum": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "requesterEmail": {
+            "description": "RequesterEmail keeps only tickets requested by the contact with this email address, such as jane@example.com. The connector looks the contact up first and filters each page itself, so a page can hold fewer than SearchPageSize tickets, even none, while NextPage is set. Blank keeps every requester.",
+            "type": "string"
+          },
+          "statuses": {
+            "description": "Statuses matches tickets in any of these Freshdesk statuses, including custom ones. Empty matches every status.",
+            "items": {
+              "enum": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "tags": {
+            "description": "Tags matches tickets carrying any of these tags.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "updatedSinceDate": {
+            "description": "UpdatedSinceDate matches tickets updated on or after this UTC calendar date, written YYYY-MM-DD. Freshdesk's filter query compares dates, not instants. Blank applies no time filter.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTicketStep",
+      "kind": "query",
+      "operationId": "getTicket",
+      "inputType": "GetTicketInput",
+      "description": "Read one ticket by ID with its requester and a bounded list of its first conversations.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTicketInput names one ticket and how many of its first conversations to return.",
+        "properties": {
+          "conversationLimit": {
+            "description": "ConversationLimit is 1 to MaxConversationLimit; zero uses DefaultConversationLimit.",
+            "type": "integer"
+          },
+          "ticketId": {
+            "description": "TicketID is the Freshdesk ticket ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ticketId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

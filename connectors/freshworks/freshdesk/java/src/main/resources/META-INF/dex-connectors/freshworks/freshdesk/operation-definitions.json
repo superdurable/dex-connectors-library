@@ -1,0 +1,87 @@
+{
+  "getTicket": {
+    "branches": [
+      {
+        "description": "The ticket and its first conversations were read.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The ticket does not exist or is not visible to the connection's agent.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Freshdesk conclusively rejected the ticket read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Freshdesk returned an invalid or oversized ticket or conversation page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "freshdesk",
+      "operationId": "getTicket"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchTickets": {
+    "branches": [
+      {
+        "description": "One page of matching tickets was returned; it may be empty.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "Freshdesk conclusively rejected the search, such as invalid credentials, a missing permission, or an unknown status.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Freshdesk returned an invalid or oversized contact list or search page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "freshdesk",
+      "operationId": "searchTickets"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
