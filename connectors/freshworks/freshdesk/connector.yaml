@@ -13,6 +13,7 @@ spec:
     go:
       package: freshdesk
   languages:
+    rust: {version: v0.1.0, operations: [getTicket, searchTickets], triggers: []}
     python:
       version: v0.2.1
       package: dex-connector-freshworks-freshdesk
