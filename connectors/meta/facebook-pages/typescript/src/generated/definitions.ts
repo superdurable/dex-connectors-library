@@ -9,6 +9,74 @@ export const ConnectorID = "facebook-pages";
 /** Provider identity for named connections. */
 export const ProviderID = "facebook-pages";
 
+/** Branch IDs for updatePost. */
+export const UpdatePostBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Meta confirmed the post update. */
+export const UpdatePostBranchUpdated = UpdatePostBranch.Updated;
+/** The post is missing or inaccessible. */
+export const UpdatePostBranchNotFound = UpdatePostBranch.NotFound;
+/** Meta definitively rejected the update. */
+export const UpdatePostBranchProviderRejected = UpdatePostBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdatePostBranchInvalidResponse = UpdatePostBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdatePostBranchDefect = UpdatePostBranch.Defect;
+/** Manifest definition for updatePost. */
+export const UpdatePostDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePost" },
+  branches: [
+    { id: "updated", description: "Meta confirmed the post update." },
+    { id: "notFound", description: "The post is missing or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Meta definitively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePost. */
+export const UpdatePostMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deletePost. */
+export const DeletePostBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Meta confirmed the post deletion. */
+export const DeletePostBranchDeleted = DeletePostBranch.Deleted;
+/** The post is already missing or inaccessible. */
+export const DeletePostBranchNotFound = DeletePostBranch.NotFound;
+/** Meta definitively rejected deletion. */
+export const DeletePostBranchProviderRejected = DeletePostBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeletePostBranchInvalidResponse = DeletePostBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeletePostBranchDefect = DeletePostBranch.Defect;
+/** Manifest definition for deletePost. */
+export const DeletePostDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePost" },
+  branches: [
+    { id: "deleted", description: "Meta confirmed the post deletion." },
+    { id: "notFound", description: "The post is already missing or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Meta definitively rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePost. */
+export const DeletePostMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listPosts. */
 export const ListPostsBranch = {
   Listed: "listed",

@@ -5,7 +5,75 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListPostsInput, PagePostsPage, GetPostInput, PagePostMetadata, PublishTextPostInput, PublishedPost } from './models.js';
+import type { UpdatePostInput, ChangedPost, DeletePostInput, ListPostsInput, PagePostsPage, GetPostInput, PagePostMetadata, PublishTextPostInput, PublishedPost } from './models.js';
+
+/** Configuration for the updatePost connector Step. */
+export interface UpdatePostStepConfig<StepInput, OperationInput = UpdatePostInput, OperationOutput = ChangedPost> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updatePost(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Meta confirmed the post update. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The post is missing or inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Meta definitively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updatePost Step from a named connection. */
+export function newUpdatePostStep<StepInput, OperationInput = UpdatePostInput, OperationOutput = ChangedPost>(configuration: UpdatePostStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updatePost(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deletePost connector Step. */
+export interface DeletePostStepConfig<StepInput, OperationInput = DeletePostInput, OperationOutput = ChangedPost> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePost(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Meta confirmed the post deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The post is already missing or inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Meta definitively rejected deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePost Step from a named connection. */
+export function newDeletePostStep<StepInput, OperationInput = DeletePostInput, OperationOutput = ChangedPost>(configuration: DeletePostStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePost(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listPosts connector Step. */
 export interface ListPostsStepConfig<StepInput, OperationInput = ListPostsInput, OperationOutput = PagePostsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

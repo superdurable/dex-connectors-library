@@ -5,8 +5,8 @@ import { ReauthorizationRequiredError, SecretString, definitionMaxSends, newMuta
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, ProviderStalledError, ProviderTransportError, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { CheckpointError, DispatchNotAllowedError, InsufficientTimeError, newFence } from '@superdurable/connectors-sdk/singledispatch';
-import { GetPostDefinition, ListPostsDefinition, PublishTextPostDefinition } from './generated/definitions.js';
-import { isCredentialMaterialError, type Config, type Credentials, type GetPostInput, type ListPostsInput, type PagePostMetadata, type PagePostsPage, type PublishedPost, type PublishTextPostInput } from './generated/models.js';
+import { DeletePostDefinition, GetPostDefinition, ListPostsDefinition, PublishTextPostDefinition, UpdatePostDefinition } from './generated/definitions.js';
+import { isCredentialMaterialError, type ChangedPost, type Config, type DeletePostInput, type Credentials, type GetPostInput, type ListPostsInput, type PagePostMetadata, type PagePostsPage, type PublishedPost, type PublishTextPostInput, type UpdatePostInput } from './generated/models.js';
 
 const emptyPage = (): PagePostsPage => ({ posts: [], nextCursor: '' });
 const emptyPost = (): PagePostMetadata => ({ id: '', message: '', createdTime: '', permalinkUrl: '' });
@@ -50,6 +50,11 @@ export class FacebookPagesClient {
   /** Bind the Page publishing Mutation. */ publishTextPost(): PublishTextPostOperation {
     return new PublishTextPostOperation((call, input) => this.publishTextPostAttempt(call, input));
   }
+
+  /** Bind the absolute message replacement. */
+  updatePost(): UpdatePostOperation { return new UpdatePostOperation(this); }
+  /** Bind the post deletion. */
+  deletePost(): DeletePostOperation { return new DeletePostOperation(this); }
 
   private async publishTextPostAttempt(call: Call, input: PublishTextPostInput): Promise<MutationAttempt<PublishedPost>> {
     const operation = 'publishTextPost';
@@ -145,34 +150,46 @@ export class FacebookPagesClient {
   }
 
   /** Fetch one provider response and classify transport and HTTP failures. */
-  async exchange(call: Call, operation: string, path: string): Promise<ProviderOutcome> {
+  async exchange(call: Call, operation: string, path: string, postChange?: { method: 'POST'; message: string } | { method: 'DELETE' }): Promise<ProviderOutcome> {
     let accessToken: string;
     try {
       const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
       accessToken = resolved.pageAccessToken instanceof SecretString ? resolved.pageAccessToken.reveal() : '';
     } catch (error) {
-      if (!isTerminalCredentialError(error)) return { retry: true, failure: failure(operation, 'AVAILABILITY', 'connection credentials are temporarily unavailable') };
+      if (!postChange && !isTerminalCredentialError(error)) return { retry: true, failure: failure(operation, 'AVAILABILITY', 'connection credentials are temporarily unavailable') };
       return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
     }
     if (!accessToken || !isHeaderSafeCredential(accessToken)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
+    const form = postChange?.method === 'POST' ? Buffer.from(new URLSearchParams({ message: postChange.message }).toString()) : undefined;
     const request: ProviderRequest = {
-      url: `${this.baseUrl}${path}`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}`, 'User-Agent': 'Dex Connector (https://superdurable.io)' },
+      url: `${this.baseUrl}${path}`, method: postChange?.method ?? 'GET',
+      headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}`, 'User-Agent': 'Dex Connector (https://superdurable.io)',
+        ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}) },
+      ...(form ? { body: form } : {}),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,
     };
     let response: ProviderResponse;
+    let bodyIssue: Failure['kind'] | undefined;
     try { response = await this.sendRequest(request); }
     catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-        if (response.status === 200) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Meta response exceeded the configured limit') };
+        bodyIssue = 'RESPONSE_TOO_LARGE';
+        if (!postChange && response.status === 200) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Meta response exceeded the configured limit') };
+      } else if (postChange && (error instanceof ProviderTransportError || error instanceof ProviderStalledError) && error.status !== undefined) {
+        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+        bodyIssue = 'TRANSPORT';
       } else return { retry: true, failure: failure(operation, 'TRANSPORT', 'Meta request failed') };
     }
     const status = response.status;
     const retryAfter = parseRetryAfter(headerValue(response.headers['retry-after']));
     if (Buffer.from(response.body).includes(accessToken)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
+    if (postChange) {
+      if (response.body.length > this.maxResponseBytes) bodyIssue = 'RESPONSE_TOO_LARGE';
+      return classifyPostChange(operation, response, retryAfter, postChange.method === 'DELETE', bodyIssue);
+    }
     if (status === 429) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'RATE_LIMIT', 'Meta rate limited the request') };
     if (status === 408 || status >= 500) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'AVAILABILITY', 'Meta is temporarily unavailable') };
     const graphError = status >= 400 ? decodeGraphError(response.body) : undefined;
@@ -256,7 +273,7 @@ function failure(operation: string, kind: Failure['kind'], message: string): Fai
 function terminal<Output>(operation: string, branch: string, kind: Failure['kind'], message: string, empty: Output): QueryAttempt<Output> { return newQueryBranch(branch, empty, {}, failure(operation, kind, message)); }
 function invalid<Output>(operation: string, empty: Output): QueryAttempt<Output> { return terminal(operation, 'invalidResponse', 'PROTOCOL', 'Meta returned invalid JSON', empty); }
 /** Decode Meta's Graph API error envelope; undefined means the body is not one. */
-function decodeGraphError(body: Uint8Array): { isThrottled: boolean; isTransient: boolean } | undefined {
+function decodeGraphError(body: Uint8Array): { code: number; isThrottled: boolean; isTransient: boolean } | undefined {
   const document = parseJSON(body);
   if (!isObject(document) || !isObject(document.error)) return undefined;
   const code = document.error.code ?? 0;
@@ -265,7 +282,7 @@ function decodeGraphError(body: Uint8Array): { isThrottled: boolean; isTransient
   const numericCode = code as number;
   // Meta documents these rate-limit codes, which Graph returns with HTTP 4xx.
   const isThrottled = [4, 17, 32, 341, 613].includes(numericCode) || (numericCode >= 80_000 && numericCode <= 80_014);
-  return { isThrottled, isTransient };
+  return { code: numericCode, isThrottled, isTransient };
 }
 // Only these statuses prove Meta refused a post; other 4xx statuses leave the outcome unknown.
 const definiteRefusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
@@ -298,3 +315,76 @@ function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.f
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
 /** Match only the Fence's pre-send AggregateError: too little time, and the notSent checkpoint failed. */
 function isFenceInsufficientTimeAggregateError(error: unknown): boolean { return error instanceof AggregateError && error.errors.some(cause => cause instanceof InsufficientTimeError); }
+
+/** Replace the complete message of a Facebook Page post. */
+export class UpdatePostOperation implements Mutation<UpdatePostInput, ChangedPost> {
+  /** Bind the Page client. */
+  constructor(private readonly client: FacebookPagesClient) {}
+  /** Return the generated replacement contract. */
+  definition(): MutationDefinition { return UpdatePostDefinition; }
+  /** Correlate repeat-safe updates through one Dex Call ID. */
+  idempotencyKey(callId: CallID): string { return callId; }
+  /** Validate the ID and UTF-8 message before replacing the text. */
+  async invoke(call: Call, input: UpdatePostInput): Promise<MutationAttempt<ChangedPost>> {
+    const operation = 'updatePost';
+    if (!postID.test(input.postId) || !input.message.trim()
+        || Buffer.from(input.message).toString('utf8') !== input.message || Buffer.byteLength(input.message) > 65_536) {
+      return newMutationBranch('defect', { postId: '' }, {}, failure(operation, 'VALIDATION', 'post ID or message is invalid'));
+    }
+    const outcome = await this.client.exchange(call, operation, `/${input.postId}`, { method: 'POST', message: input.message });
+    return postChangeAttempt(outcome, 'updated', input.postId);
+  }
+}
+
+/** Delete one Facebook Page post by its Graph API identity. */
+export class DeletePostOperation implements Mutation<DeletePostInput, ChangedPost> {
+  /** Bind the Page client. */
+  constructor(private readonly client: FacebookPagesClient) {}
+  /** Return the generated deletion contract. */
+  definition(): MutationDefinition { return DeletePostDefinition; }
+  /** Correlate repeat-safe deletions through one Dex Call ID. */
+  idempotencyKey(callId: CallID): string { return callId; }
+  /** Validate the ID and delete the post. */
+  async invoke(call: Call, input: DeletePostInput): Promise<MutationAttempt<ChangedPost>> {
+    const operation = 'deletePost';
+    if (!postID.test(input.postId)) {
+      return newMutationBranch('defect', { postId: '' }, {}, failure(operation, 'VALIDATION', 'post ID is invalid'));
+    }
+    const outcome = await this.client.exchange(call, operation, `/${input.postId}`, { method: 'DELETE' });
+    return postChangeAttempt(outcome, 'deleted', input.postId);
+  }
+}
+
+function postChangeAttempt(outcome: ProviderOutcome, success: string, postId: string): MutationAttempt<ChangedPost> {
+  if (outcome.retry && outcome.failure) return newMutationRetry(outcome.failure, outcome.retryAfterMs);
+  if (outcome.branch) return newMutationBranch(outcome.branch, { postId: '' }, {}, outcome.failure);
+  return newMutationBranch(success, { postId });
+}
+
+function classifyPostChange(
+  operation: string, response: ProviderResponse, retryAfterMs: number, allowEmpty: boolean, bodyIssue?: Failure['kind'],
+): ProviderOutcome {
+  const { status, body } = response;
+  if (status === 429) return postChangeRetry(operation, 'RATE_LIMIT', 'Meta rate limited the post change', retryAfterMs);
+  if (status === 408 || status >= 500) return postChangeRetry(operation, 'AVAILABILITY', 'Meta post change outcome is not confirmed', retryAfterMs);
+  if (status < 200 || status >= 300) {
+    const graphError = status >= 400 && !bodyIssue ? decodeGraphError(body) : undefined;
+    if (graphError?.isThrottled) return postChangeRetry(operation, 'RATE_LIMIT', 'Meta rate limited the post change', retryAfterMs);
+    if (graphError?.isTransient) return postChangeRetry(operation, 'AVAILABILITY', 'Meta reported a transient error', retryAfterMs);
+    if (graphError?.code && definiteRefusalStatuses.has(status)) {
+      if (status === 404) return { branch: 'notFound', failure: failure(operation, 'NOT_FOUND', 'Meta did not find the post') };
+      return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `Meta rejected HTTP ${status}`) };
+    }
+    return postChangeRetry(operation, 'TRANSPORT', 'Meta post change outcome is unknown', retryAfterMs);
+  }
+  if (bodyIssue === 'RESPONSE_TOO_LARGE') return postChangeRetry(operation, bodyIssue, 'Meta write response exceeded the configured limit');
+  if (bodyIssue) return postChangeRetry(operation, bodyIssue, 'Meta response was interrupted');
+  if (allowEmpty && status === 204 && body.length === 0) return {};
+  const decoded = parseJSON(body);
+  if (!isObject(decoded) || decoded.success !== true) return postChangeRetry(operation, 'PROTOCOL', 'Meta write response did not confirm the result');
+  return {};
+}
+
+function postChangeRetry(operation: string, kind: Failure['kind'], message: string, retryAfterMs = 0): ProviderOutcome {
+  return { retry: true, failure: failure(operation, kind, message), retryAfterMs };
+}

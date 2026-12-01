@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import GetPostInput, ListPostsInput, PagePostMetadata, PagePostsPage, PublishTextPostInput, PublishedPost
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_POST_DEFINITION, INVALID_RESPONSE, LISTED, LIST_POSTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, PUBLISHED, PUBLISH_TEXT_POST_DEFINITION, UNCERTAIN
+from ..models import ChangedPost, DeletePostInput, GetPostInput, ListPostsInput, PagePostMetadata, PagePostsPage, PublishTextPostInput, PublishedPost, UpdatePostInput
+from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_POST_DEFINITION, FOUND, GET_POST_DEFINITION, INVALID_RESPONSE, LISTED, LIST_POSTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, PUBLISHED, PUBLISH_TEXT_POST_DEFINITION, UNCERTAIN, UPDATED, UPDATE_POST_DEFINITION
 
 def list_posts_listed(value: PagePostsPage, failure: Failure | None = None) -> Case[PagePostsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -111,6 +111,76 @@ def publish_text_post_published_default() -> Case[PublishedPost]:
 
 setattr(publish_text_post_published_default, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
 
+def update_post_updated(value: ChangedPost, failure: Failure | None = None) -> Case[ChangedPost]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_post_updated, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def update_post_not_found(value: ChangedPost, failure: Failure | None = None) -> Case[ChangedPost]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_post_not_found, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def update_post_provider_rejected(value: ChangedPost, failure: Failure | None = None) -> Case[ChangedPost]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_post_provider_rejected, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def update_post_invalid_response(value: ChangedPost, failure: Failure | None = None) -> Case[ChangedPost]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_post_invalid_response, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def update_post_defect(value: ChangedPost, failure: Failure | None = None) -> Case[ChangedPost]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_post_defect, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def update_post_retry(failure: Failure, after_seconds: float = 0) -> Case[ChangedPost]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_post_retry, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def update_post_updated_default() -> Case[ChangedPost]:
+    return Case.branch_result(UPDATED, ChangedPost(post_id='123456789_987654321'))
+
+setattr(update_post_updated_default, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def delete_post_deleted(value: ChangedPost, failure: Failure | None = None) -> Case[ChangedPost]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_post_deleted, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def delete_post_not_found(value: ChangedPost, failure: Failure | None = None) -> Case[ChangedPost]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_post_not_found, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def delete_post_provider_rejected(value: ChangedPost, failure: Failure | None = None) -> Case[ChangedPost]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_post_provider_rejected, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def delete_post_invalid_response(value: ChangedPost, failure: Failure | None = None) -> Case[ChangedPost]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(delete_post_invalid_response, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def delete_post_defect(value: ChangedPost, failure: Failure | None = None) -> Case[ChangedPost]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_post_defect, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def delete_post_retry(failure: Failure, after_seconds: float = 0) -> Case[ChangedPost]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_post_retry, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
+def delete_post_deleted_default() -> Case[ChangedPost]:
+    return Case.branch_result(DELETED, ChangedPost(post_id='123456789_987654321'))
+
+setattr(delete_post_deleted_default, '__module__', "dex_connectors.meta_facebook_pages.facebookpagesmock")
+
 
 class Mock:
 
@@ -121,10 +191,16 @@ class Mock:
         self.get_post_script.default(get_post_found_default())
         self.publish_text_post_script: Mutation[PublishTextPostInput, PublishedPost] = Mutation(PUBLISH_TEXT_POST_DEFINITION)
         self.publish_text_post_script.default(publish_text_post_published_default())
+        self.update_post_script: Mutation[UpdatePostInput, ChangedPost] = Mutation(UPDATE_POST_DEFINITION)
+        self.update_post_script.default(update_post_updated_default())
+        self.delete_post_script: Mutation[DeletePostInput, ChangedPost] = Mutation(DELETE_POST_DEFINITION)
+        self.delete_post_script.default(delete_post_deleted_default())
         self._connection = new_connection_with_operations(
             list_posts=self.list_posts_script,
             get_post=self.get_post_script,
             publish_text_post=self.publish_text_post_script,
+            update_post=self.update_post_script,
+            delete_post=self.delete_post_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -155,4 +231,18 @@ __all__ = [
     "publish_text_post_defect",
     "publish_text_post_retry",
     "publish_text_post_published_default",
+    "update_post_updated",
+    "update_post_not_found",
+    "update_post_provider_rejected",
+    "update_post_invalid_response",
+    "update_post_defect",
+    "update_post_retry",
+    "update_post_updated_default",
+    "delete_post_deleted",
+    "delete_post_not_found",
+    "delete_post_provider_rejected",
+    "delete_post_invalid_response",
+    "delete_post_defect",
+    "delete_post_retry",
+    "delete_post_deleted_default",
 ]

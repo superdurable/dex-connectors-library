@@ -64,6 +64,23 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** UpdatePostInput replaces the plain-text message of one Page post. */
+export interface UpdatePostInput {
+  /** PostID is the numeric or PageID_PostID Graph API identifier. */
+  "postId": string;
+  /** Message is the complete replacement text, not an appended fragment. */
+  "message": string;
+}
+/** ChangedPost identifies the Page post Meta changed. */
+export interface ChangedPost {
+  /** PostID is the requested stable post ID. */
+  "postId": string;
+}
+/** DeletePostInput identifies one Page post to delete. */
+export interface DeletePostInput {
+  /** PostID is the numeric or PageID_PostID Graph API identifier. */
+  "postId": string;
+}
 /** ListPostsInput selects a Facebook Page and an optional feed cursor. */
 export interface ListPostsInput {
   /** PageID is the numeric Page ID from Meta Business Suite. */
@@ -106,6 +123,22 @@ export interface PublishedPost {
   /** PostID is Meta's PageID_PostID identifier. */
   "postId": string;
 }
+
+/** Runtime validator for UpdatePostInput. */
+export const UpdatePostInputSchema = z.strictObject({
+  "postId": z.string(),
+  "message": z.string(),
+}) satisfies z.ZodType<UpdatePostInput>;
+
+/** Runtime validator for ChangedPost. */
+export const ChangedPostSchema = z.strictObject({
+  "postId": z.string(),
+}) satisfies z.ZodType<ChangedPost>;
+
+/** Runtime validator for DeletePostInput. */
+export const DeletePostInputSchema = z.strictObject({
+  "postId": z.string(),
+}) satisfies z.ZodType<DeletePostInput>;
 
 /** Runtime validator for ListPostsInput. */
 export const ListPostsInputSchema = z.strictObject({

@@ -4,9 +4,122 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-meta-facebook-pages",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newUpdatePostStep",
+      "kind": "mutation",
+      "operationId": "updatePost",
+      "inputType": "UpdatePostInput",
+      "description": "Replace the message text of one Page post.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePostInput replaces the plain-text message of one Page post.",
+        "properties": {
+          "message": {
+            "description": "Message is the complete replacement text, not an appended fragment.",
+            "type": "string"
+          },
+          "postId": {
+            "description": "PostID is the numeric or PageID_PostID Graph API identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "postId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeletePostStep",
+      "kind": "mutation",
+      "operationId": "deletePost",
+      "inputType": "DeletePostInput",
+      "description": "Delete one Page post when Meta grants API deletion to the app.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeletePostInput identifies one Page post to delete.",
+        "properties": {
+          "postId": {
+            "description": "PostID is the numeric or PageID_PostID Graph API identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "postId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListPostsStep",
       "kind": "query",

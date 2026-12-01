@@ -11,12 +11,12 @@ spec:
   provider: facebook-pages
   languages:
     python:
-      version: v0.1.1
-      operations: [listPosts, getPost, publishTextPost]
+      version: v0.2.0
+      operations: [listPosts, getPost, publishTextPost, updatePost, deletePost]
       triggers: []
     typescript:
-      version: v0.1.1
-      operations: [listPosts, getPost, publishTextPost]
+      version: v0.2.0
+      operations: [listPosts, getPost, publishTextPost, updatePost, deletePost]
       triggers: []
   codegen:
     go:
