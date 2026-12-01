@@ -5,33 +5,49 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_DEPLOYS_DEFINITION, LIST_SITES_DEFINITION
-from ..models import DeploysPage, ListDeploysInput, ListSitesInput, SitesPage
+from .definitions import CONNECTOR_ID, CANCEL_DEPLOY_DEFINITION, DELETE_SITE_DEFINITION, GET_DEPLOY_DEFINITION, GET_SITE_DEFINITION, LIST_DEPLOYS_DEFINITION, LIST_SITES_DEFINITION
+from ..models import CancelDeployInput, DeleteSiteInput, DeletedSite, Deploy, DeploysPage, GetDeployInput, GetSiteInput, ListDeploysInput, ListSitesInput, Site, SitesPage
 
 class Connection:
 
-    __slots__ = ('_list_sites', '_list_deploys', '_client', 'reference')
+    __slots__ = ('_list_sites', '_list_deploys', '_get_site', '_get_deploy', '_delete_site', '_cancel_deploy', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_sites: Query[ListSitesInput, SitesPage],
         list_deploys: Query[ListDeploysInput, DeploysPage],
+        get_site: Query[GetSiteInput, Site],
+        get_deploy: Query[GetDeployInput, Deploy],
+        delete_site: Mutation[DeleteSiteInput, DeletedSite],
+        cancel_deploy: Mutation[CancelDeployInput, Deploy],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_sites is None or list_deploys is None:
+        if reference.provider != CONNECTOR_ID or list_sites is None or list_deploys is None or get_site is None or get_deploy is None or delete_site is None or cancel_deploy is None:
             raise ValueError("Netlify connection provider and operations are required")
         if list_sites.definition().operation != LIST_SITES_DEFINITION.operation:
             raise ValueError("Netlify connection operation identity differs")
         if list_deploys.definition().operation != LIST_DEPLOYS_DEFINITION.operation:
             raise ValueError("Netlify connection operation identity differs")
+        if get_site.definition().operation != GET_SITE_DEFINITION.operation:
+            raise ValueError("Netlify connection operation identity differs")
+        if get_deploy.definition().operation != GET_DEPLOY_DEFINITION.operation:
+            raise ValueError("Netlify connection operation identity differs")
+        if delete_site.definition().operation != DELETE_SITE_DEFINITION.operation:
+            raise ValueError("Netlify connection operation identity differs")
+        if cancel_deploy.definition().operation != CANCEL_DEPLOY_DEFINITION.operation:
+            raise ValueError("Netlify connection operation identity differs")
         self.reference = reference
         self._list_sites = list_sites
         self._list_deploys = list_deploys
+        self._get_site = get_site
+        self._get_deploy = get_deploy
+        self._delete_site = delete_site
+        self._cancel_deploy = cancel_deploy
         self._client = client
 
     def list_sites(self) -> Query[ListSitesInput, SitesPage]:
@@ -39,6 +55,18 @@ class Connection:
 
     def list_deploys(self) -> Query[ListDeploysInput, DeploysPage]:
         return self._list_deploys
+
+    def get_site(self) -> Query[GetSiteInput, Site]:
+        return self._get_site
+
+    def get_deploy(self) -> Query[GetDeployInput, Deploy]:
+        return self._get_deploy
+
+    def delete_site(self) -> Mutation[DeleteSiteInput, DeletedSite]:
+        return self._delete_site
+
+    def cancel_deploy(self) -> Mutation[CancelDeployInput, Deploy]:
+        return self._cancel_deploy
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +84,7 @@ setattr(Connection, '__module__', 'dex_connectors.netlify.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Netlify client is required")
-    return Connection(reference, client.list_sites(), client.list_deploys(), client)
+    return Connection(reference, client.list_sites(), client.list_deploys(), client.get_site(), client.get_deploy(), client.delete_site(), client.cancel_deploy(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.netlify.connection')
 
@@ -64,9 +92,13 @@ setattr(new_connection, '__module__', 'dex_connectors.netlify.connection')
 def new_connection_with_operations(
     list_sites: Query[ListSitesInput, SitesPage],
     list_deploys: Query[ListDeploysInput, DeploysPage],
+    get_site: Query[GetSiteInput, Site],
+    get_deploy: Query[GetDeployInput, Deploy],
+    delete_site: Mutation[DeleteSiteInput, DeletedSite],
+    cancel_deploy: Mutation[CancelDeployInput, Deploy],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_sites, list_deploys)
+    return Connection(reference, list_sites, list_deploys, get_site, get_deploy, delete_site, cancel_deploy)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.netlify.connection')
 

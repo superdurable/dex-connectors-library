@@ -9,7 +9,7 @@ The `netlify` Go module exposes typed Dex Steps for Netlify. Its [runnable looku
 The TypeScript package is [`@superdurable/connector-netlify`](typescript/README.md). Its [runnable site lookup](typescript/examples/netlify-lookup/README.md) uses the static `netlify` connection and a real Dex Worker and Client integration test.
 
 The Python package is [`dex-connector-netlify`](python/README.md), imported as
-`dex_connectors.netlify`.
+`dex_connectors.netlify`. It provides all six operations below.
 
 ## Operations
 

@@ -2,10 +2,15 @@
 # SPDX-License-Identifier: MIT
 """Public model names backed by Go-derived generated dataclasses."""
 
+from ._generated.models import CancelDeployInput as CancelDeployInput
+from ._generated.models import DeletedSite as DeletedSite
+from ._generated.models import DeleteSiteInput as DeleteSiteInput
 from ._generated.models import (
     Deploy as Deploy,
 )
 from ._generated.models import DeploysPage as DeploysPage
+from ._generated.models import GetDeployInput as GetDeployInput
+from ._generated.models import GetSiteInput as GetSiteInput
 from ._generated.models import (
     ListDeploysInput as ListDeploysInput,
 )

@@ -15,6 +15,10 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_cancel_deploy_step as new_cancel_deploy_step
+from ._generated.steps import new_delete_site_step as new_delete_site_step
+from ._generated.steps import new_get_deploy_step as new_get_deploy_step
+from ._generated.steps import new_get_site_step as new_get_site_step
 from ._generated.steps import (
     new_list_deploys_step as new_list_deploys_step,
 )

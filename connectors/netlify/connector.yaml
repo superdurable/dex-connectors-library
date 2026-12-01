@@ -11,8 +11,8 @@ spec:
   provider: netlify
   languages:
     python:
-      version: v0.1.0
-      operations: [listSites, listDeploys]
+      version: v0.2.0
+      operations: [listSites, listDeploys, getSite, getDeploy, deleteSite, cancelDeploy]
       triggers: []
     typescript:
       version: v0.1.0

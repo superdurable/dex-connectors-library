@@ -21,7 +21,7 @@ mkdir -p /tmp/close-release
 go run ./cmd/connectorctl release-artifact \
   --manifest connectors/close/connector.yaml \
   --module-path github.com/superdurable/dex-connectors-library/connectors/close/go \
-  --version v0.3.0 --tag connectors/close/go/v0.3.0 \
+  --version v0.3.1 --tag connectors/close/go/v0.3.1 \
   --source-sha "$(git rev-parse HEAD)" \
   --output /tmp/close-release/connector-release.json \
   --digest-output /tmp/close-release/connector-release.json.sha256

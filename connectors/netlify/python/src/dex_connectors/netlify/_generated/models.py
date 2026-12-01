@@ -92,3 +92,55 @@ class DeploysPage:
 DeploysPage.__annotations__['deploys'] = tuple[Deploy, ...] | None
 DeploysPage.__dataclass_fields__['deploys'].type = tuple[Deploy, ...] | None
 setattr(DeploysPage, '__module__', 'dex_connectors.netlify.models')
+
+
+# GetSiteInput identifies one Netlify site by Project ID or accepted domain.
+@dataclass(frozen=True, slots=True)
+class GetSiteInput:
+    # SiteID is the Project ID or accepted site domain.
+    site_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'siteId'})
+
+
+setattr(GetSiteInput, '__module__', 'dex_connectors.netlify.models')
+
+
+# GetDeployInput identifies one deploy within a Netlify site.
+@dataclass(frozen=True, slots=True)
+class GetDeployInput:
+    # SiteID is the Project ID or accepted site domain.
+    site_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'siteId'})
+    # DeployID is the deploy identifier from a deploy listing.
+    deploy_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'deployId'})
+
+
+setattr(GetDeployInput, '__module__', 'dex_connectors.netlify.models')
+
+
+# DeleteSiteInput identifies the site to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteSiteInput:
+    # SiteID is the Netlify Project ID.
+    site_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'siteId'})
+
+
+setattr(DeleteSiteInput, '__module__', 'dex_connectors.netlify.models')
+
+
+# DeletedSite identifies the site removed by Netlify.
+@dataclass(frozen=True, slots=True)
+class DeletedSite:
+    # SiteID is the Netlify Project ID.
+    site_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'siteId'})
+
+
+setattr(DeletedSite, '__module__', 'dex_connectors.netlify.models')
+
+
+# CancelDeployInput identifies the deploy to cancel.
+@dataclass(frozen=True, slots=True)
+class CancelDeployInput:
+    # DeployID is the deploy identifier from a deploy listing.
+    deploy_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'deployId'})
+
+
+setattr(CancelDeployInput, '__module__', 'dex_connectors.netlify.models')
