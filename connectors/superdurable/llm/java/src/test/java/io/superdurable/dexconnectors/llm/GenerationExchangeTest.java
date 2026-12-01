@@ -514,4 +514,88 @@ class GenerationExchangeTest {
                                 Arrays.asList("models/x", "x"),
                                 Collections.emptyList()));
     }
+
+    @Test
+    void configuredGatewaysSendToTheSelectedProtocolRoot() throws Exception {
+        for (String[] route :
+                new String[][] {
+                    {"openai-compatible", "", "/custom/v1", "/custom/v1/chat/completions"},
+                    {"openai-compatible", "responses", "/custom/v1", "/custom/v1/responses"},
+                    {"anthropic-compatible", "", "/custom", "/custom/v1/messages"}
+                }) {
+            HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            CompletableFuture<String> received = new CompletableFuture<>();
+            server.createContext(
+                    route[3],
+                    exchange -> {
+                        try {
+                            received.complete(
+                                    JSON.readTree(exchange.getRequestBody())
+                                            .required("model")
+                                            .asText());
+                            exchange.sendResponseHeaders(204, -1);
+                        } catch (Exception error) {
+                            received.completeExceptionally(error);
+                        } finally {
+                            exchange.close();
+                        }
+                    });
+            server.start();
+            try {
+                Gateway gateway =
+                        Gateway.resolve(
+                                route[0],
+                                " http://127.0.0.1:"
+                                        + server.getAddress().getPort()
+                                        + route[2]
+                                        + "/ ",
+                                " gateway=model ",
+                                route[1],
+                                Collections.singletonList("gateway=model"),
+                                Collections.singletonList("gateway=model=20"));
+                ProviderHttpClient client = gateway.httpClient();
+                assertEquals(AddressPolicy.LOOPBACK_ONLY, client.getAddressPolicy());
+                try (ProviderHttpResponse response =
+                        gateway.prepare(input()).send(client, "test")) {
+                    assertEquals(204, response.getStatusCode());
+                }
+                assertEquals("gateway=model", received.get(5, TimeUnit.SECONDS));
+            } finally {
+                server.stop(0);
+            }
+        }
+    }
+
+    @Test
+    void gatewayConfigurationRejectsInvalidRootsAndLimitsLoopbackDials() {
+        for (String[] entry :
+                new String[][] {
+                    {"openai-compatible", "https://example.test", "x", ""},
+                    {"anthropic-compatible", "https://example.test/v1", "x", ""},
+                    {"anthropic-compatible", "https://example.test/messages", "x", ""},
+                    {"anthropic-compatible", "https://example.test", "x", "responses"},
+                    {"openai-compatible", "https://example.test/v1", "", ""},
+                    {"openai-compatible", "http://example.test/v1", "x", ""},
+                    {"openai-compatible", "https://10.0.0.1/v1", "x", ""},
+                    {"openai-compatible", "https://[fd00:ec2::254]/v1", "x", ""},
+                    {"openai-compatible", "https://example.test/v1?key=sentinel", "x", ""}
+                }) {
+            IllegalArgumentException error =
+                    assertThrows(
+                            IllegalArgumentException.class,
+                            () ->
+                                    Gateway.resolve(
+                                            entry[0], entry[1], entry[2], entry[3], null, null));
+            assertFalse(error.getMessage().contains("sentinel"));
+        }
+        assertEquals(
+                AddressPolicy.PUBLIC_HTTPS,
+                Gateway.resolve("anthropic-compatible", "https://example.test", "x", "", null, null)
+                        .httpClient()
+                        .getAddressPolicy());
+        for (String address : Arrays.asList("8.8.8.8", "10.0.0.1", "::", "169.254.169.254"))
+            assertFalse(
+                    ProviderHttp.addressRefusalReason(address, "https", AddressPolicy.LOOPBACK_ONLY)
+                            .isEmpty());
+    }
 }

@@ -13,3 +13,4 @@ serde_json = { version = "1", features = ["arbitrary_precision"] }
 serde = { version = "1", features = ["derive"] }
 mime = "0.3"
 regex = "1"
+url = "2"

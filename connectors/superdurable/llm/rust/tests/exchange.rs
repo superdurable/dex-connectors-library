@@ -576,3 +576,137 @@ fn connection_model_picker_checks_canonical_ids_and_context_windows() {
     }
     assert!(resolve("gemini", "x", &["models/x", "x"], &[]).is_err());
 }
+
+#[test]
+fn configured_gateways_send_to_the_selected_protocol_root() {
+    use dex_connector_superdurable_llm::gateway::Gateway;
+    for (provider, api, root, path) in [
+        (
+            "openai-compatible",
+            "",
+            "/custom/v1",
+            "/custom/v1/chat/completions",
+        ),
+        (
+            "openai-compatible",
+            "responses",
+            "/custom/v1",
+            "/custom/v1/responses",
+        ),
+        ("anthropic-compatible", "", "/custom", "/custom/v1/messages"),
+    ] {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!(" http://{}{root}/ ", listener.local_addr().unwrap());
+        let gateway = Gateway::resolve(
+            provider,
+            &url,
+            " gateway=model ",
+            api,
+            &["gateway=model".into()],
+            &["gateway=model=20".into()],
+        )
+        .unwrap();
+        let peer = thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            let mut reader = BufReader::new(&mut socket);
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            assert_eq!(line, format!("POST {path} HTTP/1.1\r\n"));
+            let mut length = None;
+            loop {
+                line.clear();
+                assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+                if line == "\r\n" {
+                    break;
+                }
+                let (key, value) = line.split_once(':').unwrap();
+                if key.eq_ignore_ascii_case("content-length") {
+                    length = Some(value.trim().parse::<usize>().unwrap());
+                }
+            }
+            let mut body = vec![0; length.unwrap()];
+            reader.read_exact(&mut body).unwrap();
+            assert_eq!(
+                serde_json::from_slice::<Value>(&body).unwrap()["model"],
+                "gateway=model"
+            );
+            socket
+                .write_all(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")
+                .unwrap();
+        });
+        let client = gateway.http_client().unwrap();
+        assert_eq!(client.address_policy(), Some(AddressPolicy::LoopbackOnly));
+        assert_eq!(
+            gateway
+                .prepare(&request())
+                .unwrap()
+                .send(&client, "test")
+                .unwrap()
+                .status(),
+            204
+        );
+        peer.join().unwrap();
+    }
+}
+
+#[test]
+fn gateway_configuration_rejects_invalid_roots_and_limits_loopback_dials() {
+    use dex_connector_superdurable_llm::gateway::Gateway;
+    use dex_connectors_sdk::providerhttp::address_refusal_reason;
+    for (provider, url, model, api) in [
+        ("openai-compatible", "https://example.test", "x", ""),
+        ("anthropic-compatible", "https://example.test/v1", "x", ""),
+        (
+            "anthropic-compatible",
+            "https://example.test/messages",
+            "x",
+            "",
+        ),
+        (
+            "anthropic-compatible",
+            "https://example.test",
+            "x",
+            "responses",
+        ),
+        ("openai-compatible", "https://example.test/v1", "", ""),
+        ("openai-compatible", "http://example.test/v1", "x", ""),
+        ("openai-compatible", "https://10.0.0.1/v1", "x", ""),
+        ("openai-compatible", "https://[fd00:ec2::254]/v1", "x", ""),
+        (
+            "openai-compatible",
+            "https://example.test/v1?key=sentinel",
+            "x",
+            "",
+        ),
+    ] {
+        let error = Gateway::resolve(provider, url, model, api, &[], &[])
+            .err()
+            .unwrap();
+        assert!(!error.message().contains("sentinel"));
+    }
+    assert_eq!(
+        Gateway::resolve(
+            "anthropic-compatible",
+            "https://example.test",
+            "x",
+            "",
+            &[],
+            &[]
+        )
+        .unwrap()
+        .http_client()
+        .unwrap()
+        .address_policy(),
+        Some(AddressPolicy::PublicHttps)
+    );
+    for address in ["8.8.8.8", "10.0.0.1", "::", "169.254.169.254"] {
+        assert!(
+            address_refusal_reason(
+                address.parse().unwrap(),
+                "https",
+                AddressPolicy::LoopbackOnly
+            )
+            .is_some()
+        );
+    }
+}
