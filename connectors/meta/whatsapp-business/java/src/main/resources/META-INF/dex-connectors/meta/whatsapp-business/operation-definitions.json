@@ -1,0 +1,47 @@
+{
+  "listPhoneNumbers": {
+    "branches": [
+      {
+        "description": "Meta returned one phone-number page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The WABA is missing or inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Meta conclusively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meta returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "whatsapp-business",
+      "operationId": "listPhoneNumbers"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

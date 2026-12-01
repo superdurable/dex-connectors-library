@@ -1,0 +1,69 @@
+{
+  "connectorId": "whatsapp-business",
+  "releaseTag": "connectors/meta/whatsapp-business/go/v0.1.1",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-meta-whatsapp-business",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newListPhoneNumbersStep",
+      "kind": "query",
+      "operationId": "listPhoneNumbers",
+      "inputType": "ListPhoneNumbersInput",
+      "description": "Read one page of phone-number IDs and display names for a WhatsApp Business Account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPhoneNumbersInput selects one WhatsApp Business Account and an optional page cursor.",
+        "properties": {
+          "after": {
+            "description": "After is the opaque cursor from a prior PhoneNumbersPage; blank reads the first page.",
+            "type": "string"
+          },
+          "businessAccountId": {
+            "description": "BusinessAccountID is the numeric WABA ID in Meta Business Settings.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessAccountId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
