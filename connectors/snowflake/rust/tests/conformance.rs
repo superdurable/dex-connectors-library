@@ -8,6 +8,7 @@ use dex_connectors_sdk::{SecretString, StaticCredentialProvider};
 use serde_json::Value;
 use std::{collections::HashMap, sync::Arc};
 
+// Snowflake checks the actual JWT before comparing the recorded headers.
 #[allow(dead_code)]
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
@@ -37,9 +38,6 @@ fn replay_go_recordings() {
         "https://myorg-analytics.snowflakecomputing.com",
         check_content,
         |scenario| {
-            if !matches!(scenario.operation_id, "cancelStatement" | "submitStatement") {
-                return;
-            }
             let credential = if scenario.name == "submit-key-pair-jwt" {
                 Credentials::key_pair(
                     "dex_service".into(),
@@ -62,6 +60,7 @@ fn replay_go_recordings() {
                         role: "DEX_REPORTING".into(),
                         database: "ANALYTICS".into(),
                         schema: "BILLING".into(),
+                        max_rows: 1,
                         ..Config::default()
                     },
                     credentials,
@@ -72,7 +71,8 @@ fn replay_go_recordings() {
             match scenario.operation_id {
                 "submitStatement" => check_mutation(&scenario, client.submit_statement()),
                 "cancelStatement" => check_mutation(&scenario, client.cancel_statement()),
-                _ => unreachable!(),
+                "getStatementResult" => scenario.check(client.get_statement_result()),
+                _ => panic!("unknown Snowflake operation"),
             }
         },
     );

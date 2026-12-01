@@ -6,6 +6,9 @@
 mod bindings;
 mod cancellation;
 mod credentials;
+mod result;
+mod result_partition;
+mod result_values;
 mod submission;
 #[rustfmt::skip]
 mod generated_definitions;
@@ -13,6 +16,7 @@ mod generated_definitions;
 pub use bindings::{StatementParameter, TypedParameter};
 pub use cancellation::*;
 pub use credentials::Credentials;
+pub use result::*;
 pub use submission::*;
 
 use dex_connectors_sdk as sdk;
@@ -163,6 +167,11 @@ impl Client {
     /// Bind asynchronous submission of a parameterized SQL statement.
     pub fn submit_statement(self: &Arc<Self>) -> SubmitStatementOperation {
         SubmitStatementOperation(self.clone())
+    }
+
+    /// Bind one read of a statement status or result partition.
+    pub fn get_statement_result(self: &Arc<Self>) -> GetStatementResultOperation {
+        GetStatementResultOperation(self.clone())
     }
 
     /// Bind cancellation of a previously submitted statement.

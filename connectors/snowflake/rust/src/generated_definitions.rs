@@ -26,6 +26,30 @@ impl SubmitStatement {
     }
 }
 
+pub struct GetStatementResult;
+
+impl GetStatementResult {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"snowflake", r"getStatementResult"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"completed", r"The statement finished successfully; the Result holds its columns, partition count, total row count, and every row of the requested partition, possibly none, within maxRows and maxResponseBytes.", false),
+                sdk::BranchDefinition::new(r"running", r"The statement is still queued or running; wait on a durable Timer and read it again.", true),
+                sdk::BranchDefinition::new(r"truncated", r"The statement finished, but the requested partition holds more rows or bytes than maxRows or maxResponseBytes allow; the Result holds only the rows that fit.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"The statement failed, was canceled, or exceeded statementTimeoutSeconds, or Snowflake refused the request, such as bad credentials or an unknown statement handle; the Receipt carries Snowflake's code and SQLSTATE.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Snowflake returned a response or value the connector cannot decode under its documented type mapping.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, credentials, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
 pub struct CancelStatement;
 
 impl CancelStatement {

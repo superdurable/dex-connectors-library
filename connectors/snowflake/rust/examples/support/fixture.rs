@@ -34,6 +34,7 @@ impl RecordApi {
         let fixture_name = match operation {
             "cancelStatement" => "cancel-accepted",
             "submitStatement" => "submit-accepted",
+            "getStatementResult" => "result-completed",
             _ => return Err("unknown Snowflake example operation".into()),
         };
         let scenario = fixtures["scenarios"]
@@ -41,7 +42,7 @@ impl RecordApi {
             .unwrap()
             .iter()
             .find(|row| row["operation"] == operation && row["name"] == fixture_name)
-            .ok_or("missing cancellation fixture")?
+            .ok_or("missing operation fixture")?
             .clone();
         let expected = scenario["exchanges"][0].clone();
         let server = thread::spawn(move || {
@@ -70,26 +71,30 @@ impl RecordApi {
                         "missing request header {name}"
                     );
                 }
-                let (path, query) = request.url().split_once('?').expect("statement query");
+                let (path, query) = request.url().split_once('?').unwrap_or((request.url(), ""));
                 assert_eq!(path, expected["path"]);
-                let mut parameters: std::collections::BTreeMap<_, _> =
-                    form_urlencoded::parse(query.as_bytes()).collect();
-                let query = parameters.remove("requestId").expect("request ID");
-                if operation == "submitStatement" {
-                    assert_eq!(parameters.remove("async").as_deref(), Some("true"));
-                    assert_eq!(parameters.remove("retry").as_deref(), Some("true"));
-                }
-                assert!(parameters.is_empty());
-                if index == 0 {
-                    dex_connectors_sdk::CallId::new(query.as_ref())
-                        .validate()
-                        .unwrap();
-                    key = query.into_owned();
+                if operation == "getStatementResult" {
+                    assert!(query.is_empty());
                 } else {
-                    assert_eq!(query, key);
+                    let mut parameters: std::collections::BTreeMap<_, _> =
+                        form_urlencoded::parse(query.as_bytes()).collect();
+                    let query = parameters.remove("requestId").expect("request ID");
+                    if operation == "submitStatement" {
+                        assert_eq!(parameters.remove("async").as_deref(), Some("true"));
+                        assert_eq!(parameters.remove("retry").as_deref(), Some("true"));
+                    }
+                    assert!(parameters.is_empty());
+                    if index == 0 {
+                        dex_connectors_sdk::CallId::new(query.as_ref())
+                            .validate()
+                            .unwrap();
+                        key = query.into_owned();
+                    } else {
+                        assert_eq!(query, key);
+                    }
+                    let actual: Value = serde_json::from_reader(request.as_reader()).unwrap();
+                    assert_eq!(actual, expected["requestBody"]);
                 }
-                let actual: Value = serde_json::from_reader(request.as_reader()).unwrap();
-                assert_eq!(actual, expected["requestBody"]);
                 let body = if index == 0 {
                     "{}"
                 } else if operation == "cancelStatement" {
