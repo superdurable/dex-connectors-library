@@ -42,8 +42,6 @@ final class JiraIssueWire {
         if (!NUMERIC_ID.matcher(id).matches() || !ISSUE_KEY.matcher(key).matches())
             throw new IllegalArgumentException("Invalid Jira issue identity");
         JsonNode fields = object(resource.path("fields"));
-        JsonNode status = object(fields.path("status"));
-        JsonNode category = object(status.path("statusCategory"));
         JsonNode issueType = object(fields.path("issuetype"));
         JsonNode project = object(fields.path("project"));
         JsonNode priority = fields.path("priority");
@@ -53,7 +51,7 @@ final class JiraIssueWire {
         Map<String, JsonNode> extra = new LinkedHashMap<>();
         for (String field : additionalFields) if (fields.has(field)) extra.put(field, fields.get(field));
         return new Issue(id, key, text(fields.path("summary")),
-                new Issue.Status(text(status.path("id")), text(status.path("name")), text(category.path("key"))),
+                readStatus(fields.path("status")),
                 new Issue.TypeReference(text(issueType.path("id")), text(issueType.path("name")), bool(issueType.path("subtask"))),
                 new Issue.ProjectReference(text(project.path("id")), text(project.path("key")), text(project.path("name"))),
                 account(fields.path("assignee")), account(fields.path("reporter")), priorityReference,
@@ -69,6 +67,34 @@ final class JiraIssueWire {
         List<Issue> issues = new ArrayList<>();
         for (JsonNode resource : array(page.path("issues"))) issues.add(read(resource, additionalFields, false));
         return new SearchIssuesOutput(jql, issues, token);
+    }
+
+    static boolean isDefiniteWriteRefusal(int status) {
+        switch (status) {
+            case 400: case 401: case 403: case 404: case 411: case 413: case 414: case 415: case 422:
+                return true;
+            default: return false;
+        }
+    }
+
+    static List<String> rejectedFields(JsonNode body) {
+        JsonNode errors = body == null ? null : body.path("errors");
+        if (errors == null || !errors.isObject()) return Collections.emptyList();
+        List<String> fields = new ArrayList<>();
+        java.util.Iterator<java.util.Map.Entry<String, JsonNode>> entries = errors.fields();
+        while (entries.hasNext()) {
+            java.util.Map.Entry<String, JsonNode> entry = entries.next();
+            if (!entry.getValue().isTextual() && !entry.getValue().isNull()) return Collections.emptyList();
+            if (JiraIssueWire.FIELD_ID.matcher(entry.getKey()).matches()) fields.add(entry.getKey());
+        }
+        Collections.sort(fields);
+        return fields.subList(0, Math.min(fields.size(), 20));
+    }
+
+    static Issue.Status readStatus(JsonNode resource) {
+        JsonNode status = object(resource);
+        JsonNode category = object(status.path("statusCategory"));
+        return new Issue.Status(text(status.path("id")), text(status.path("name")), text(category.path("key")));
     }
 
     static List<String> requestedFields(List<String> additional, boolean includesDescription) {

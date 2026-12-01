@@ -12,7 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -131,10 +130,10 @@ abstract class JiraFencedMutation<Input, Output> implements Mutation<Input, Outp
         if (status == 429 || status == 503)
             return retryAfterRefusal(fence, JiraClient.statusKind(status),
                     "Jira " + subject + " is temporarily unavailable", response.retryAfter);
-        if (response.bodyFailure == null && isRefusal(status)) {
+        if (response.bodyFailure == null && JiraIssueWire.isDefiniteWriteRefusal(status)) {
             if (status == 401 && readBack.session.refreshRejected())
                 return retryAfterRefusal(fence, FailureKind.AUTHENTICATION, "Jira access token was refreshed", Duration.ZERO);
-            List<String> fields = status == 404 ? Collections.emptyList() : rejectedFields(response.document);
+            List<String> fields = status == 404 ? Collections.emptyList() : JiraIssueWire.rejectedFields(response.document);
             if (priorSends == 0 && !recordCanResend(fence)) return checkpointRetry(Duration.ZERO);
             String message = "Jira rejected the " + subject + " with HTTP " + status;
             if (!fields.isEmpty()) message += " (fields: " + String.join(", ", fields) + ")";
@@ -218,28 +217,6 @@ abstract class JiraFencedMutation<Input, Output> implements Mutation<Input, Outp
             Value requested, Failure reason, Receipt receipt) {
         return hasPriorSend ? MutationAttempt.uncertain(requested, reason, receipt)
                 : MutationAttempt.branch(branch, requested, receipt, reason);
-    }
-
-    private static boolean isRefusal(int status) {
-        switch (status) {
-            case 400: case 401: case 403: case 404: case 411: case 413: case 414: case 415: case 422:
-                return true;
-            default: return false;
-        }
-    }
-
-    private static List<String> rejectedFields(JsonNode body) {
-        JsonNode errors = body == null ? null : body.path("errors");
-        if (errors == null || !errors.isObject()) return Collections.emptyList();
-        List<String> fields = new ArrayList<>();
-        java.util.Iterator<java.util.Map.Entry<String, JsonNode>> entries = errors.fields();
-        while (entries.hasNext()) {
-            java.util.Map.Entry<String, JsonNode> entry = entries.next();
-            if (!entry.getValue().isTextual() && !entry.getValue().isNull()) return Collections.emptyList();
-            if (JiraIssueWire.FIELD_ID.matcher(entry.getKey()).matches()) fields.add(entry.getKey());
-        }
-        Collections.sort(fields);
-        return fields.subList(0, Math.min(fields.size(), 20));
     }
 
     private static String callMarker(String callId) {

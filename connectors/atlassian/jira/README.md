@@ -71,9 +71,10 @@ unverified.
 ## Java package
 
 The [Java package](java/README.md) supports `getIssue`, `searchIssues`,
-`createIssue`, and `addComment`. The runnable examples use the same `jira`
-connection. A real Dex Worker test covers site selection, read retries,
-and recovery of earlier writes against a local Jira API fixture.
+`createIssue`, `addComment`, and `transitionIssue`. The runnable examples
+use the same `jira` connection. A real Dex Worker test covers site selection,
+read retries, and recovery of earlier writes and transitions against a
+local Jira API fixture.
 
 ## Rust package
 

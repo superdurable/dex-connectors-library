@@ -116,7 +116,7 @@ public final class MutationScenarios {
                     assertTrue(attempt.written.isNull(), "the heartbeat must be cleared");
                 } else if (recorded.has("singleDispatchMarkers")) {
                     assertEquals(recorded, attempt.written);
-                } else if (!recorded.has("callId")) {
+                } else if (!recorded.has("callId") || !attempt.written.has("singleDispatchMarkers")) {
                     assertTrue(recorded.equals(MutationScenarios::compareValues, attempt.written));
                 } else {
                     JsonNode entries = attempt.written.required("singleDispatchMarkers");

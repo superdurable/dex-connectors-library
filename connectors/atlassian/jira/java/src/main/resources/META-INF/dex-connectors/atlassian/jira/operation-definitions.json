@@ -172,5 +172,57 @@
       },
       "heartbeatTimeout": 0
     }
+  },
+  "transitionIssue": {
+    "branches": [
+      {
+        "description": "The issue is in the transition's destination status, including when it already was.",
+        "id": "transitioned",
+        "optional": false
+      },
+      {
+        "description": "The issue does not exist or the connection cannot browse it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "No available transition from the issue's current status matches the request, or several do, or on a retry the issue is in neither the recorded source nor destination status; the Value lists the current status and the available transitions.",
+        "id": "transitionUnavailable",
+        "optional": true
+      },
+      {
+        "description": "Jira conclusively rejected the transition, such as a required transition screen field or missing permission.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "No longer selected. An invalid or oversized issue or transition list proves nothing about the issue, so the Step retries; the branch stays declared for compatibility.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "jira",
+      "operationId": "transitionIssue"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
   }
 }

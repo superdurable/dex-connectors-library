@@ -121,6 +121,43 @@ public final class JiraSteps {
         return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, CreateIssueResult::new);
     }
 
+    /** The routed transitionIssue result. */
+    public static final class TransitionIssueResult extends MutationResult<TransitionIssueOutput> {
+        /**
+         * Restore the routed result from Dex.
+         *
+         * @param branch selected operation branch
+         * @param value decoded operation output
+         * @param receipt provider observation associated with the call
+         * @param failure classified failure when the branch carries one
+         */
+        @JsonCreator
+        public TransitionIssueResult(@JsonProperty("branch") String branch, @JsonProperty("value") TransitionIssueOutput value,
+                @JsonProperty("receipt") Receipt receipt, @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Bind the transitionIssue mutation to an application Step and Atlassian connection.
+     *
+     * @param <Input> application Step input type
+     * @param stepType stable application Step name
+     * @param inputType application Step input class
+     * @param annotations Flow Definition metadata
+     * @param operation Jira Mutation bound to a client
+     * @param connection named Atlassian connection
+     * @param mapInput maps application input to the Jira request
+     * @return a builder for the Step's result branches and overrides
+     */
+    public static <Input> MutationStep.ConfigBuilder<Input, TransitionIssueInput, TransitionIssueOutput, TransitionIssueResult>
+            newTransitionIssueStep(String stepType, Class<Input> inputType, StepAnnotations annotations,
+                    Mutation<TransitionIssueInput, TransitionIssueOutput> operation, ConnectionRef connection,
+                    Function<Input, TransitionIssueInput> mapInput) {
+        if (!"atlassian".equals(connection.getProvider())) throw new IllegalArgumentException("Jira provider differs");
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, TransitionIssueResult::new);
+    }
+
     /** The routed addComment result. */
     public static final class AddCommentResult extends MutationResult<AddCommentOutput> {
         /**

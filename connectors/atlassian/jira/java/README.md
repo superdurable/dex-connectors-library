@@ -6,6 +6,7 @@
 | `searchIssues` | `JiraSteps.newSearchIssuesStep` | One page of issues with the exact JQL and an optional next-page token |
 | `createIssue` | `JiraSteps.newCreateIssueStep` | The new Jira issue key and numeric ID |
 | `addComment` | `JiraSteps.newAddCommentStep` | The new comment ID, author when available, and creation time |
+| `transitionIssue` | `JiraSteps.newTransitionIssueStep` | The issue's previous and resulting statuses and the selected workflow transition |
 
 `JiraClient` uses Atlassian OAuth credentials from the Dex connection.
 A blank `cloudId` selects the only Jira site in the grant. Select the site in
@@ -19,9 +20,17 @@ next-page token. Jira search can lag behind a recent issue update.
 
 For creation, use one project key or ID and one issue type name or ID.
 Descriptions and comments accept plain text up to 32767 characters. Blank
-lines separate paragraphs. Each Mutation checks the Jira Call ID property
+lines separate paragraphs. Creation and comment Mutations check the Jira Call ID property
 before resending an unknown write. Handle `uncertain` without starting a new
 write because Jira may already have applied the original request.
+
+Select a workflow transition by ID, name, or destination status. Every
+selector you supply must match the same transition. The Step checkpoints the
+transition and both status IDs before writing. A retry succeeds when Jira
+already shows the destination, or repeats the recorded transition if it is
+still available from the recorded source. Moving to another status selects
+`transitionUnavailable`. Supply a resolution only when Jira's transition
+screen accepts one.
 
 ## Run the examples
 
@@ -42,6 +51,7 @@ Start a Flow with one of these inputs.
 - `JavaJiraSearchIssues` takes `{"jql":"project = OPS ORDER BY created DESC","pageSize":25}`.
 - `JavaJiraCreateIssue` takes `{"projectKey":"OPS","issueTypeName":"Task","summary":"Fire panel wiring"}`. The authorized user needs permission to create issues in the project.
 - `JavaJiraAddComment` takes `{"issueIdOrKey":"OPS-43","body":"Triage started."}`. The authorized user needs permission to add comments.
+- `JavaJiraTransitionIssue` takes `{"issueIdOrKey":"OPS-43","destinationStatusName":"In Progress"}`. The authorized user needs permission to transition the issue.
 
 Generate the Flow Definition Graph 2.0 for each example.
 
@@ -50,6 +60,7 @@ dexcli visualize examples/io/superdurable/dexconnectors/jira/GetIssueFlow.java -
 dexcli visualize examples/io/superdurable/dexconnectors/jira/SearchIssuesFlow.java --language java --flow JavaJiraSearchIssues --schema-version 2.0 --open=false --json --out -
 dexcli visualize examples/io/superdurable/dexconnectors/jira/CreateIssueFlow.java --language java --flow JavaJiraCreateIssue --schema-version 2.0 --open=false --json --out -
 dexcli visualize examples/io/superdurable/dexconnectors/jira/AddCommentFlow.java --language java --flow JavaJiraAddComment --schema-version 2.0 --open=false --json --out -
+dexcli visualize examples/io/superdurable/dexconnectors/jira/TransitionIssueFlow.java --language java --flow JavaJiraTransitionIssue --schema-version 2.0 --open=false --json --out -
 ```
 
 ## Verification
@@ -58,7 +69,9 @@ The Go conformance fixtures cover request content, outputs, failure branches,
 retries, and write checkpoints. The integration test runs the examples against
 a Dex Server and a local Jira HTTP fixture. It verifies that the Worker
 recovers an accepted issue from its recorded numeric ID and finds a previously
-sent comment after an HTTP 500 without repeating either write.
+sent comment after an HTTP 500 without repeating either write. It also
+reproduces an ambiguous transition response followed by an issue read from
+the destination or a third status.
 
 ```bash
 ./gradlew --include-build ../../../../sdkjava test

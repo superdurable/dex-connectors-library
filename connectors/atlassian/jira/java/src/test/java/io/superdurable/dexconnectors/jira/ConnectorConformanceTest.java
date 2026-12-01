@@ -22,7 +22,7 @@ class ConnectorConformanceTest extends QueryScenarios {
     static final String CLOUD = "e8593910-abe3-4b2e-8a84-b790ff56a2db";
     static final String FIXTURE = "../../../../conformance/connectors/atlassian/jira/scenarios.json";
     private static final String ENDPOINT = "https://api.atlassian.com";
-    private static final Set<String> OPERATIONS = new HashSet<>(Arrays.asList("searchIssues", "getIssue", "createIssue", "addComment"));
+    private static final Set<String> OPERATIONS = new HashSet<>(Arrays.asList("searchIssues", "getIssue", "createIssue", "addComment", "transitionIssue"));
 
     ConnectorConformanceTest() {
         super(FIXTURE, ENDPOINT + "/ex/jira/" + CLOUD + "/rest/api/3", "jira", OPERATIONS, ACCESS, "", "");
@@ -46,6 +46,10 @@ class ConnectorConformanceTest extends QueryScenarios {
             case "addComment":
                 MutationScenarios.replay(client.addComment(), call, JiraClient.JSON.treeToValue(input, AddCommentInput.class),
                         scenario, attempted, sent, started);
+                return true;
+            case "transitionIssue":
+                MutationScenarios.replay(client.transitionIssue(), call,
+                        JiraClient.JSON.treeToValue(input, TransitionIssueInput.class), scenario, attempted, sent, started);
                 return true;
             default:
                 return false;

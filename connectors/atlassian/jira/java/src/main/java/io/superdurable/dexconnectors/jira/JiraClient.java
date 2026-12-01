@@ -161,6 +161,15 @@ public final class JiraClient {
         return new JiraAddComment(this);
     }
 
+    /**
+     * Bind a workflow transition to this Jira connection.
+     *
+     * @return the Mutation that checkpoints the chosen source and destination before applying it
+     */
+    public Mutation<TransitionIssueInput, TransitionIssueOutput> transitionIssue() {
+        return new JiraTransitionIssue(this);
+    }
+
     Session openSession(Call call) throws ReadFailure, InterruptedException {
         JiraCredentials credential;
         try {

@@ -36,12 +36,17 @@ class JiraWorkerTest {
         JsonNode issue = scenarios.get("get_found");
         JsonNode create = scenarios.get("create_created");
         JsonNode comment = scenarios.get("comment_added");
+        JsonNode transition = scenarios.get("transition_transitioned");
+        JsonNode destination = scenarios.get("transition_retry_in_recorded_destination_sends_nothing");
+        JsonNode movedElsewhere = scenarios.get("transition_retry_moved_elsewhere_is_unavailable");
         Queue<JsonNode> exchanges = new ConcurrentLinkedQueue<>();
         exchanges.add(siteLookup());
         enqueueWithRetry(exchanges, search);
         enqueueWithRetry(exchanges, issue);
         enqueueCreate(exchanges, create);
         enqueueComment(exchanges, comment, scenarios.get("comment_unknown_resends"));
+        enqueueTransition(exchanges, transition, destination);
+        enqueueTransition(exchanges, transition, movedElsewhere);
         Map<String, String> markers = new ConcurrentHashMap<>();
 
         AtomicReference<Throwable> failure = new AtomicReference<>();
@@ -86,6 +91,17 @@ class JiraWorkerTest {
                             CreateIssueOutput.class, create);
                     check(client, registered(flows, AddCommentFlow.class), AddCommentFlow.CommentRequest.class,
                             AddCommentOutput.class, comment);
+                    TransitionIssueFlow transitionFlow = registered(flows, TransitionIssueFlow.class);
+                    ObjectNode recovered = destination.deepCopy();
+                    recovered.set("input", transition.required("input"));
+                    check(client, transitionFlow, TransitionIssueFlow.TransitionRequest.class,
+                            TransitionIssueOutput.class, recovered);
+                    String movedFlowId = "jira-" + UUID.randomUUID();
+                    client.startFlow(transitionFlow, movedFlowId, JiraClient.JSON.treeToValue(
+                            transition.required("input"), TransitionIssueFlow.TransitionRequest.class));
+                    FlowResult moved = client.waitForFlow(movedFlowId, Duration.ofSeconds(25));
+                    assertEquals(FlowStatus.FAILED, moved.getStatus(), moved.getErrorMessage());
+                    assertTrue(moved.getErrorMessage().contains("transitionUnavailable"), moved.getErrorMessage());
                 }
                 serving.get(20, TimeUnit.SECONDS);
             }
@@ -167,6 +183,14 @@ class JiraWorkerTest {
         response.putArray("comments").add(stored);
         ObjectNode recovered = missing.deepCopy();
         queue.add(recovered.put("body", response.toString()).put("restoreMarker", "comment"));
+    }
+
+    private static void enqueueTransition(Queue<JsonNode> queue, JsonNode start, JsonNode readBack) {
+        JsonNode steps = start.required("exchanges");
+        queue.add(steps.get(0));
+        ObjectNode unknown = steps.get(1).deepCopy();
+        queue.add(unknown.put("status", 500).put("body", "{}"));
+        queue.add(readBack.required("exchanges").get(0));
     }
 
     private static void respond(HttpExchange request, JsonNode exchange, Map<String, String> markers) throws IOException {

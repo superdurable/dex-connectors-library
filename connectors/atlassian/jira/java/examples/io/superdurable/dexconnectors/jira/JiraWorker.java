@@ -34,6 +34,7 @@ public final class JiraWorker {
   static List<Flow<?>> registeredFlows(JiraClient client) {
     return java.util.Arrays.asList(
         new SearchIssuesFlow(client.searchIssues()), new GetIssueFlow(client.getIssue()),
-        new CreateIssueFlow(client.createIssue()), new AddCommentFlow(client.addComment()));
+        new CreateIssueFlow(client.createIssue()), new AddCommentFlow(client.addComment()),
+        new TransitionIssueFlow(client.transitionIssue()));
   }
 }
