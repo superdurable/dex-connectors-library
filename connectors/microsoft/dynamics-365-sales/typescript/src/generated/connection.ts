@@ -2,13 +2,23 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { FindContactInput, Contact } from './models.js';
+import type { ListAccountsInput, Accounts, GetAccountInput, Account, CreateAccountInput, UpdateAccountInput, DeleteAccountInput, AccountDeletion, FindContactInput, Contact } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listAccounts through this connection. */
+  listAccounts(): Query<ListAccountsInput, Accounts>;
+  /** Invoke getAccount through this connection. */
+  getAccount(): Query<GetAccountInput, Account>;
+  /** Invoke createAccount through this connection. */
+  createAccount(): Mutation<CreateAccountInput, Account>;
+  /** Invoke updateAccount through this connection. */
+  updateAccount(): Mutation<UpdateAccountInput, Account>;
+  /** Invoke deleteAccount through this connection. */
+  deleteAccount(): Mutation<DeleteAccountInput, AccountDeletion>;
   /** Invoke findContact through this connection. */
   findContact(): Query<FindContactInput, Contact>;
 }

@@ -177,7 +177,7 @@ func (operation GetAccountOperation) Invoke(call sdkgo.Call, input GetAccountInp
 	if errors.Is(response.err, errCredential) {
 		return accountQueryBranch(GetAccountBranchDefect, Account{}, "getAccount", sdkgo.FailureAuthentication, "client credentials are unavailable")
 	}
-	if response.status == http.StatusNotFound {
+	if response.status == http.StatusNotFound && !response.isTokenResponse {
 		return sdkgo.NewQueryBranch(GetAccountBranchMissing, Account{}, nil, sdkgo.Receipt{})
 	}
 	if response.status != http.StatusOK {
@@ -214,7 +214,7 @@ func (operation CreateAccountOperation) Invoke(call sdkgo.Call, input CreateAcco
 	if response.err != nil {
 		return sdkgo.NewMutationRetry[Account](accountFailure("createAccount", sdkgo.FailureProtocol, "Microsoft account response is unreadable"), 0)
 	}
-	if response.status == http.StatusPreconditionFailed {
+	if response.status == http.StatusPreconditionFailed && !response.isTokenResponse {
 		readBack := operation.client.requestDataverse(call, http.MethodGet, accountPath(account.AccountID)+"?$select=accountid,name", nil, "", nil)
 		if kind, retry := accountRetryKind(readBack); retry {
 			return sdkgo.NewMutationRetry[Account](accountFailure("createAccount", kind, "Microsoft account confirmation is temporarily unavailable"), readBack.retryAfter)
@@ -225,7 +225,7 @@ func (operation CreateAccountOperation) Invoke(call sdkgo.Call, input CreateAcco
 		}
 		return sdkgo.NewMutationRetry[Account](accountFailure("createAccount", sdkgo.FailureConflict, "Dataverse account creation remains unconfirmed"), 0)
 	}
-	if response.status != http.StatusNoContent && response.status != http.StatusCreated {
+	if response.isTokenResponse || (response.status != http.StatusNoContent && response.status != http.StatusCreated) {
 		if !isDefiniteDataverseRefusal(response) {
 			return sdkgo.NewMutationRetry[Account](accountFailure("createAccount", sdkgo.FailureProviderRejection, "Microsoft account creation outcome is unknown"), 0)
 		}
@@ -254,7 +254,7 @@ func (operation UpdateAccountOperation) Invoke(call sdkgo.Call, input UpdateAcco
 	if response.status == http.StatusNotFound && isDefiniteDataverseRefusal(response) {
 		return sdkgo.NewMutationBranch(UpdateAccountBranchMissing, Account{}, nil, sdkgo.Receipt{})
 	}
-	if response.status != http.StatusNoContent {
+	if response.isTokenResponse || response.status != http.StatusNoContent {
 		if !isDefiniteDataverseRefusal(response) {
 			return sdkgo.NewMutationRetry[Account](accountFailure("updateAccount", sdkgo.FailureProviderRejection, "Microsoft account update outcome is unknown"), 0)
 		}
@@ -281,7 +281,7 @@ func (operation DeleteAccountOperation) Invoke(call sdkgo.Call, input DeleteAcco
 	if response.err != nil {
 		return sdkgo.NewMutationRetry[AccountDeletion](accountFailure("deleteAccount", sdkgo.FailureProtocol, "Microsoft account deletion response is unreadable"), 0)
 	}
-	if response.status == http.StatusNoContent || response.status == http.StatusNotFound {
+	if !response.isTokenResponse && (response.status == http.StatusNoContent || response.status == http.StatusNotFound) {
 		return sdkgo.NewMutationBranch(DeleteAccountBranchDeleted, AccountDeletion{Deleted: true}, nil, sdkgo.Receipt{})
 	}
 	if !isDefiniteDataverseRefusal(response) {
@@ -291,7 +291,7 @@ func (operation DeleteAccountOperation) Invoke(call sdkgo.Call, input DeleteAcco
 }
 
 func isDefiniteDataverseRefusal(response providerResponse) bool {
-	if response.err != nil || len(providerhttp.ReadErrorTokens(response.body, []string{"/error/code"})) == 0 {
+	if response.isTokenResponse || response.err != nil || len(providerhttp.ReadErrorTokens(response.body, []string{"/error/code"})) == 0 {
 		return false
 	}
 	switch response.status {

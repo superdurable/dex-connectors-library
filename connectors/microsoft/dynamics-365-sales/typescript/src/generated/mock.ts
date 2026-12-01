@@ -2,13 +2,47 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { FindContactInput, Contact } from './models.js';
-import { FindContactInputSchema, ContactSchema } from './models.js';
-import { ProviderID, FindContactDefinition } from './definitions.js';
+import type { ListAccountsInput, Account, Accounts, GetAccountInput, CreateAccountInput, UpdateAccountInput, DeleteAccountInput, AccountDeletion, FindContactInput, Contact } from './models.js';
+import { ListAccountsInputSchema, AccountSchema, AccountsSchema, GetAccountInputSchema, CreateAccountInputSchema, UpdateAccountInputSchema, DeleteAccountInputSchema, AccountDeletionSchema, FindContactInputSchema, ContactSchema } from './models.js';
+import { ProviderID, ListAccountsDefinition, GetAccountDefinition, CreateAccountDefinition, UpdateAccountDefinition, DeleteAccountDefinition, FindContactDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListAccountsInput in scripted cases. */
+export const emptyListAccountsInput: ListAccountsInput = ListAccountsInputSchema.parse({
+  "top": 0,
+});
+/** Go zero value for Account in scripted cases. */
+export const emptyAccount: Account = AccountSchema.parse({
+  "accountId": '',
+  "name": '',
+});
+/** Go zero value for Accounts in scripted cases. */
+export const emptyAccounts: Accounts = AccountsSchema.parse({
+  "accounts": [],
+});
+/** Go zero value for GetAccountInput in scripted cases. */
+export const emptyGetAccountInput: GetAccountInput = GetAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for CreateAccountInput in scripted cases. */
+export const emptyCreateAccountInput: CreateAccountInput = CreateAccountInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for UpdateAccountInput in scripted cases. */
+export const emptyUpdateAccountInput: UpdateAccountInput = UpdateAccountInputSchema.parse({
+  "accountId": '',
+  "name": '',
+});
+/** Go zero value for DeleteAccountInput in scripted cases. */
+export const emptyDeleteAccountInput: DeleteAccountInput = DeleteAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for AccountDeletion in scripted cases. */
+export const emptyAccountDeletion: AccountDeletion = AccountDeletionSchema.parse({
+  "deleted": false,
+});
 /** Go zero value for FindContactInput in scripted cases. */
 export const emptyFindContactInput: FindContactInput = FindContactInputSchema.parse({
   "emailAddress": '',
@@ -19,6 +53,96 @@ export const emptyContact: Contact = ContactSchema.parse({
   "fullName": '',
   "emailAddress": '',
 });
+
+/** Script the listed branch. */
+export function listAccountsListed(value: Accounts, failure?: Failure): Case<Accounts> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAccountsProviderRejected(value: Accounts, failure?: Failure): Case<Accounts> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAccountsInvalidResponse(value: Accounts, failure?: Failure): Case<Accounts> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAccountsDefect(value: Accounts, failure?: Failure): Case<Accounts> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAccounts. */
+export function listAccountsRetry(failure: Failure, retryAfterMs = 0): Case<Accounts> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAccounts. */
+export function listAccountsListedDefault(): Case<Accounts> {
+  const value = AccountsSchema.parse({"accounts":[{"accountId":"00000000-0000-0000-0000-000000000001","name":"Example"}]});
+  return branchCase("listed", value);
+}
+/** Default listAccounts scenario. */
+export function listAccountsDefault(): Case<Accounts> { return listAccountsListedDefault(); }
+
+/** Script the found branch. */
+export function getAccountFound(value: Account, failure?: Failure): Case<Account> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function getAccountMissing(value: Account, failure?: Failure): Case<Account> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function getAccountProviderRejected(value: Account, failure?: Failure): Case<Account> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAccountInvalidResponse(value: Account, failure?: Failure): Case<Account> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAccountDefect(value: Account, failure?: Failure): Case<Account> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAccount. */
+export function getAccountRetry(failure: Failure, retryAfterMs = 0): Case<Account> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAccount. */
+export function getAccountFoundDefault(): Case<Account> {
+  const value = AccountSchema.parse({"accountId":"00000000-0000-0000-0000-000000000001","name":"Example"});
+  return branchCase("found", value);
+}
+/** Default getAccount scenario. */
+export function getAccountDefault(): Case<Account> { return getAccountFoundDefault(); }
+
+/** Script the created branch. */
+export function createAccountCreated(value: Account, failure?: Failure): Case<Account> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createAccountProviderRejected(value: Account, failure?: Failure): Case<Account> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createAccountInvalidResponse(value: Account, failure?: Failure): Case<Account> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createAccountDefect(value: Account, failure?: Failure): Case<Account> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAccount. */
+export function createAccountRetry(failure: Failure, retryAfterMs = 0): Case<Account> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createAccount. */
+export function createAccountCreatedDefault(): Case<Account> {
+  const value = AccountSchema.parse({"accountId":"00000000-0000-0000-0000-000000000001","name":"Example"});
+  return branchCase("created", value);
+}
+/** Default createAccount scenario. */
+export function createAccountDefault(): Case<Account> { return createAccountCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAccountUpdated(value: Account, failure?: Failure): Case<Account> { return branchCase("updated", value, failure); }
+/** Script the missing branch. */
+export function updateAccountMissing(value: Account, failure?: Failure): Case<Account> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAccountProviderRejected(value: Account, failure?: Failure): Case<Account> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateAccountDefect(value: Account, failure?: Failure): Case<Account> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAccount. */
+export function updateAccountRetry(failure: Failure, retryAfterMs = 0): Case<Account> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAccount. */
+export function updateAccountUpdatedDefault(): Case<Account> {
+  const value = AccountSchema.parse({"accountId":"00000000-0000-0000-0000-000000000001","name":"Example"});
+  return branchCase("updated", value);
+}
+/** Default updateAccount scenario. */
+export function updateAccountDefault(): Case<Account> { return updateAccountUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteAccountDeleted(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAccountProviderRejected(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteAccountDefect(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAccount. */
+export function deleteAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAccount. */
+export function deleteAccountDeletedDefault(): Case<AccountDeletion> {
+  const value = AccountDeletionSchema.parse({"deleted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteAccount scenario. */
+export function deleteAccountDefault(): Case<AccountDeletion> { return deleteAccountDeletedDefault(); }
 
 /** Script the found branch. */
 export function findContactFound(value: Contact, failure?: Failure): Case<Contact> { return branchCase("found", value, failure); }
@@ -44,17 +168,37 @@ export function findContactDefault(): Case<Contact> { return findContactFoundDef
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listAccounts: MockQuery<ListAccountsInput, Accounts>;
+  readonly #getAccount: MockQuery<GetAccountInput, Account>;
+  readonly #createAccount: MockMutation<CreateAccountInput, Account>;
+  readonly #updateAccount: MockMutation<UpdateAccountInput, Account>;
+  readonly #deleteAccount: MockMutation<DeleteAccountInput, AccountDeletion>;
   readonly #findContact: MockQuery<FindContactInput, Contact>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listAccounts = newQuery<ListAccountsInput, Accounts>(ListAccountsDefinition).default(listAccountsDefault());
+    this.#getAccount = newQuery<GetAccountInput, Account>(GetAccountDefinition).default(getAccountDefault());
+    this.#createAccount = newMutation<CreateAccountInput, Account>(CreateAccountDefinition).default(createAccountDefault());
+    this.#updateAccount = newMutation<UpdateAccountInput, Account>(UpdateAccountDefinition).default(updateAccountDefault());
+    this.#deleteAccount = newMutation<DeleteAccountInput, AccountDeletion>(DeleteAccountDefinition).default(deleteAccountDefault());
     this.#findContact = newQuery<FindContactInput, Contact>(FindContactDefinition).default(findContactDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listAccounts(): MockQuery<ListAccountsInput, Accounts> { return this.#listAccounts; }
+  getAccount(): MockQuery<GetAccountInput, Account> { return this.#getAccount; }
+  createAccount(): MockMutation<CreateAccountInput, Account> { return this.#createAccount; }
+  updateAccount(): MockMutation<UpdateAccountInput, Account> { return this.#updateAccount; }
+  deleteAccount(): MockMutation<DeleteAccountInput, AccountDeletion> { return this.#deleteAccount; }
   findContact(): MockQuery<FindContactInput, Contact> { return this.#findContact; }
   assertNoFailures(): void {
+    this.#listAccounts.assertNoFailures();
+    this.#getAccount.assertNoFailures();
+    this.#createAccount.assertNoFailures();
+    this.#updateAccount.assertNoFailures();
+    this.#deleteAccount.assertNoFailures();
     this.#findContact.assertNoFailures();
   }
 }

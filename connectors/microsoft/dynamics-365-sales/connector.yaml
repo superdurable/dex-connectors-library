@@ -6,19 +6,19 @@ metadata:
   description: Find Dataverse contacts and manage Dynamics 365 Sales accounts.
   company: Microsoft
   categories: [crm-sales]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: microsoft-dynamics-365-sales
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-microsoft-dynamics-365-sales
-      operations: [findContact]
+      operations: [findContact, listAccounts, getAccount, createAccount, updateAccount, deleteAccount]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-microsoft-dynamics-365-sales'
-      operations: [findContact]
+      operations: [findContact, listAccounts, getAccount, createAccount, updateAccount, deleteAccount]
       triggers: []
   codegen:
     go:
@@ -72,7 +72,7 @@ spec:
       inputType: ListAccountsInput
       outputType: Accounts
       kind: query
-      description: List a bounded set of account identities ordered by name.
+      description: List a bounded set of account identities ordered by ID.
       idempotency: none
       authorization: required
       execution: {executeMethodTimeout: 30s, durability: async, repeatOnUnknown: safe}

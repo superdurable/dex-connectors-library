@@ -7,12 +7,20 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, ContactFlow } from './flow.js';
+import { ListAccountsFlow, GetAccountFlow, CreateAccountFlow, UpdateAccountFlow, DeleteAccountFlow } from './accounts.js';
 
 /** Serve the contact lookup Flow with its static project connection. */
 export async function runMicrosoftDynamics365SalesWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new ContactFlow(connection)]);
+  const registry = new Registry([
+    new ContactFlow(connection),
+    new ListAccountsFlow(connection),
+    new GetAccountFlow(connection),
+    new CreateAccountFlow(connection),
+    new UpdateAccountFlow(connection),
+    new DeleteAccountFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-dynamics365sales-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

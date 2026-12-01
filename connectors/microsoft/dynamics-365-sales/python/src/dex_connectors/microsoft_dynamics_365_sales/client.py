@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 from urllib.parse import urlencode, urlparse
 
 import httpx
@@ -36,6 +37,15 @@ from ._generated.config import Credentials as Credentials
 from ._generated.definitions import FIND_CONTACT_DEFINITION
 from .models import Contact, FindContactInput
 
+if TYPE_CHECKING:
+    from .accounts import (
+        CreateAccountOperation,
+        DeleteAccountOperation,
+        GetAccountOperation,
+        ListAccountsOperation,
+        UpdateAccountOperation,
+    )
+
 _UUID = re.compile(r"^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$")
 _EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
@@ -48,6 +58,7 @@ class _Exchange:
     body: bytes = b""
     retry_after: float = 0
     error: str = ""
+    is_token_response: bool = False
 
 
 def _failure(kind: FailureKind, message: str) -> Failure:
@@ -110,6 +121,36 @@ class Client:
         """Bind the findContact Query to this client."""
         return FindContactOperation(self)
 
+    def list_accounts(self) -> ListAccountsOperation:
+        """Bind the list accounts operation."""
+        from .accounts import ListAccountsOperation
+
+        return ListAccountsOperation(self)
+
+    def get_account(self) -> GetAccountOperation:
+        """Bind the get account operation."""
+        from .accounts import GetAccountOperation
+
+        return GetAccountOperation(self)
+
+    def create_account(self) -> CreateAccountOperation:
+        """Bind the create account operation."""
+        from .accounts import CreateAccountOperation
+
+        return CreateAccountOperation(self)
+
+    def update_account(self) -> UpdateAccountOperation:
+        """Bind the update account operation."""
+        from .accounts import UpdateAccountOperation
+
+        return UpdateAccountOperation(self)
+
+    def delete_account(self) -> DeleteAccountOperation:
+        """Bind the delete account operation."""
+        from .accounts import DeleteAccountOperation
+
+        return DeleteAccountOperation(self)
+
     async def aclose(self) -> None:
         """Close an owned transport after Worker shutdown."""
         if self._owns_client:
@@ -135,7 +176,15 @@ class Client:
         finally:
             await response.aclose()
 
-    async def _query_contacts(self, call: Call, email_address: str) -> _Exchange:
+    async def _request_dataverse(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        *,
+        body: str | None = None,
+        condition: dict[str, str] | None = None,
+    ) -> _Exchange:
         try:
             credentials = await self.credentials.resolve(call)
             client_secret = credentials.client_secret.reveal()
@@ -158,7 +207,7 @@ class Client:
             body=form,
         )
         if token.status != 200 or token.error:
-            return token
+            return replace(token, is_token_response=True)
         try:
             token_data = json.loads(token.body)
             access_token = token_data["access_token"]
@@ -166,6 +215,20 @@ class Client:
                 raise ValueError("invalid token")
         except (ValueError, KeyError, TypeError, AttributeError):
             return _Exchange(status=200, error="invalid_token")
+        return await self._send(
+            method,
+            self.environment_url + path,
+            body=body,
+            headers={
+                "Authorization": "Bearer " + access_token,
+                "Accept": "application/json",
+                "OData-Version": "4.0",
+                "OData-MaxVersion": "4.0",
+                **(condition or {}),
+            },
+        )
+
+    async def _query_contacts(self, call: Call, email_address: str) -> _Exchange:
         quoted_email = email_address.replace("'", "''")
         query = urlencode(
             {
@@ -174,16 +237,7 @@ class Client:
                 "$top": "2",
             }
         )
-        return await self._send(
-            "GET",
-            self.environment_url + "/api/data/v9.2/contacts?" + query,
-            headers={
-                "Authorization": "Bearer " + access_token,
-                "Accept": "application/json",
-                "OData-Version": "4.0",
-                "OData-MaxVersion": "4.0",
-            },
-        )
+        return await self._request_dataverse(call, "GET", "/api/data/v9.2/contacts?" + query)
 
 
 class FindContactOperation:
