@@ -3,13 +3,17 @@
 
 //! Snowflake SQL API operations for Dex Flows.
 
+mod bindings;
 mod cancellation;
 mod credentials;
+mod submission;
 #[rustfmt::skip]
 mod generated_definitions;
 
+pub use bindings::{StatementParameter, TypedParameter};
 pub use cancellation::*;
 pub use credentials::Credentials;
+pub use submission::*;
 
 use dex_connectors_sdk as sdk;
 use sdk::projectconfig::{
@@ -47,6 +51,7 @@ pub struct Config {
 
 /// Client binding with call-time credentials and an account-scoped endpoint.
 pub struct Client {
+    config: Config,
     endpoint: String,
     jwt_account: String,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
@@ -147,11 +152,17 @@ impl Client {
             }
         }
         Ok(Self {
+            config,
             endpoint,
             jwt_account,
             credentials,
             http,
         })
+    }
+
+    /// Bind asynchronous submission of a parameterized SQL statement.
+    pub fn submit_statement(self: &Arc<Self>) -> SubmitStatementOperation {
+        SubmitStatementOperation(self.clone())
     }
 
     /// Bind cancellation of a previously submitted statement.

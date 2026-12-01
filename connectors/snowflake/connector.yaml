@@ -21,7 +21,7 @@ spec:
       triggers: []
     rust:
       version: v0.1.0
-      operations: [cancelStatement]
+      operations: [submitStatement, cancelStatement]
       triggers: []
     typescript:
       package: '@superdurable/connector-snowflake'

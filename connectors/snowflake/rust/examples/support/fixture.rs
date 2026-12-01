@@ -25,23 +25,35 @@ impl RecordApi {
         let config = json!({"schemaVersion":"connectors.dex.dev/local-connections/v1alpha1","connections":[{
             "connectorId":"snowflake","connectionName":"snowflake","provider":"snowflake",
             "modulePath":"github.com/superdurable/dex-connectors-library/connectors/snowflake/go",
-            "configuration":{"accountIdentifier":"myorg-analytics"},
+            "configuration":{"accountIdentifier":"myorg-analytics","warehouse":"REPORTING_WH","role":"DEX_REPORTING","database":"ANALYTICS","schema":"BILLING"},
             "credentials":{"auth_method":"programmatic-access-token","programmatic_access_token":"pat-secret-value-0123456789"}
         }]});
         settings.write_all(&serde_json::to_vec(&config)?)?;
         let fixtures: Value =
             serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
+        let fixture_name = match operation {
+            "cancelStatement" => "cancel-accepted",
+            "submitStatement" => "submit-accepted",
+            _ => return Err("unknown Snowflake example operation".into()),
+        };
         let scenario = fixtures["scenarios"]
             .as_array()
             .unwrap()
             .iter()
-            .find(|row| row["operation"] == operation && row["name"] == "cancel-accepted")
+            .find(|row| row["operation"] == operation && row["name"] == fixture_name)
             .ok_or("missing cancellation fixture")?
             .clone();
         let expected = scenario["exchanges"][0].clone();
         let server = thread::spawn(move || {
             let mut key = String::new();
-            for (index, status) in [503, 422].into_iter().enumerate() {
+            for index in 0..2 {
+                let status = if index == 0 {
+                    503
+                } else if operation == "cancelStatement" {
+                    422
+                } else {
+                    expected["status"].as_u64().unwrap() as u16
+                };
                 let mut request = listener
                     .recv_timeout(Duration::from_secs(35))
                     .unwrap()
@@ -58,14 +70,21 @@ impl RecordApi {
                         "missing request header {name}"
                     );
                 }
-                let (path, query) = request
-                    .url()
-                    .split_once("?requestId=")
-                    .expect("cancellation query");
+                let (path, query) = request.url().split_once('?').expect("statement query");
                 assert_eq!(path, expected["path"]);
+                let mut parameters: std::collections::BTreeMap<_, _> =
+                    form_urlencoded::parse(query.as_bytes()).collect();
+                let query = parameters.remove("requestId").expect("request ID");
+                if operation == "submitStatement" {
+                    assert_eq!(parameters.remove("async").as_deref(), Some("true"));
+                    assert_eq!(parameters.remove("retry").as_deref(), Some("true"));
+                }
+                assert!(parameters.is_empty());
                 if index == 0 {
-                    dex_connectors_sdk::CallId::new(query).validate().unwrap();
-                    key = query.into();
+                    dex_connectors_sdk::CallId::new(query.as_ref())
+                        .validate()
+                        .unwrap();
+                    key = query.into_owned();
                 } else {
                     assert_eq!(query, key);
                 }
@@ -73,8 +92,10 @@ impl RecordApi {
                 assert_eq!(actual, expected["requestBody"]);
                 let body = if index == 0 {
                     "{}"
-                } else {
+                } else if operation == "cancelStatement" {
                     r#"{"code":"000604","sqlState":"57014"}"#
+                } else {
+                    expected["body"].as_str().unwrap()
                 };
                 request
                     .respond(Response::from_string(body).with_status_code(StatusCode(status)))

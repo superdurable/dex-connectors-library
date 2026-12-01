@@ -8,6 +8,55 @@
   },
   "factories": [
     {
+      "name": "new_submit_statement_step",
+      "kind": "mutation",
+      "operationId": "submitStatement",
+      "inputType": "SubmitStatementInput",
+      "description": "Submit one parameterized SQL statement for asynchronous execution and return its statement handle without waiting for it to finish.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "submitted",
+          "field": "submitted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SubmitStatementInput is one parameterized SQL statement.",
+        "properties": {
+          "parameters": {
+            "description": "Parameters binds each ? placeholder in order, outside string literals, quoted identifiers, and comments. Each value is nil for SQL NULL, a string (TEXT), bool (BOOLEAN), integer (FIXED), finite float (REAL), json.Number (FIXED for integers, otherwise TEXT), json.RawMessage (TEXT; wrap the placeholder in PARSE_JSON), []byte (BINARY), or time.Time (TIMESTAMP_TZ). Cast a placeholder when the type matters, such as ?::NUMBER(12,2).",
+            "items": {},
+            "type": "array"
+          },
+          "statement": {
+            "description": "Statement is one SQL statement written as a constant in application code, such as \"SELECT COUNT(*) AS EVENT_COUNT FROM USAGE_EVENTS WHERE ACCOUNT_ID = ?\". Values belong in Parameters: the connector never formats them into SQL text, and it cannot detect a statement built by concatenating untrusted input. Snowflake runs exactly one statement per request, so several statements, BEGIN, COMMIT, USE, and ALTER SESSION are rejected by Snowflake.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_cancel_statement_step",
       "kind": "mutation",
       "operationId": "cancelStatement",

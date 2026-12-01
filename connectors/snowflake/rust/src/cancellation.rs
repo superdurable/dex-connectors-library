@@ -83,24 +83,13 @@ impl Mutation for CancelStatementOperation {
             }
         };
 
-        let status = response.status();
-        let delay = providerhttp::parse_retry_after(
-            response.headers().get("Retry-After").unwrap_or(""),
-            SystemTime::now(),
-        );
-        let body = response.read_prefix((1 << 20) + 1);
-        let complete = body.as_ref().is_ok_and(|bytes| bytes.len() <= 1 << 20);
-        let details = body
-            .ok()
-            .and_then(|bytes| {
-                serde_json::from_slice::<Status>(&bytes[..bytes.len().min(1 << 20)]).ok()
-            })
-            .unwrap_or_default();
-        let receipt = details.receipt(call, handle);
+        let outcome = WriteResponse::read(response);
+        let receipt = outcome.details.receipt(call, handle);
+        let status = outcome.status;
         if status == 200
             || (status == 422
-                && complete
-                && details.code.as_deref() != Some("000709")
+                && outcome.complete
+                && outcome.details.code() != Some("000709")
                 && call.attempt().unwrap_or(1) > 1)
         {
             return MutationAttempt::branch(
@@ -112,24 +101,7 @@ impl Mutation for CancelStatementOperation {
                 None,
             );
         }
-        let message = details.message(status);
-        if matches!(status, 429 | 500 | 502 | 503 | 504) {
-            let kind = if status == 429 {
-                FailureKind::RateLimit
-            } else {
-                FailureKind::Availability
-            };
-            return MutationAttempt::retry(failure(kind, &message), delay);
-        }
-        if complete && matches!(status, 400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422) {
-            return MutationAttempt::branch(
-                "providerRejected",
-                StatementCancellation::default(),
-                receipt,
-                Some(failure(details.failure_kind(status), &message)),
-            );
-        }
-        MutationAttempt::retry(failure(FailureKind::Availability, &message), 0.0)
+        outcome.failure(call, OPERATION, StatementCancellation::default(), handle)
     }
 }
 
@@ -159,8 +131,73 @@ pub(crate) fn valid_handle(handle: &str) -> bool {
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(crate) struct Status {
-    code: Option<String>,
-    sql_state: Option<String>,
+    pub(crate) code: Option<String>,
+    pub(crate) sql_state: Option<String>,
+    pub(crate) statement_handle: Option<String>,
+    pub(crate) created_on: Option<i64>,
+}
+
+pub(crate) struct WriteResponse {
+    status: u16,
+    complete: bool,
+    delay: f64,
+    pub(crate) details: Status,
+}
+
+impl WriteResponse {
+    pub(crate) fn read(response: dex_connectors_sdk::providerhttp::ProviderHttpResponse) -> Self {
+        let status = response.status();
+        let delay = providerhttp::parse_retry_after(
+            response.headers().get("Retry-After").unwrap_or(""),
+            SystemTime::now(),
+        );
+        const LIMIT: usize = 1 << 20;
+        let body = response.read_prefix(LIMIT + 1);
+        let complete = body.as_ref().is_ok_and(|bytes| bytes.len() <= LIMIT);
+        let details = body
+            .ok()
+            .and_then(|bytes| serde_json::from_slice(&bytes[..bytes.len().min(LIMIT)]).ok())
+            .unwrap_or_default();
+        Self {
+            status,
+            complete,
+            delay,
+            details,
+        }
+    }
+
+    pub(crate) fn failure<O>(
+        self,
+        call: &Call<'_>,
+        operation: &str,
+        empty: O,
+        handle: &str,
+    ) -> MutationAttempt<O> {
+        let message = self.details.message(self.status);
+        let failure = |kind| Failure::new(kind, "snowflake", operation, &message);
+        if matches!(self.status, 429 | 500 | 502 | 503 | 504) {
+            let kind = if self.status == 429 {
+                FailureKind::RateLimit
+            } else {
+                FailureKind::Availability
+            };
+            return MutationAttempt::retry(failure(kind), self.delay);
+        }
+        if self.complete
+            && matches!(
+                self.status,
+                400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422
+            )
+        {
+            return MutationAttempt::branch(
+                "providerRejected",
+                empty,
+                self.details.receipt(call, handle),
+                Some(failure(self.details.failure_kind(self.status))),
+            );
+        }
+        MutationAttempt::retry(failure(FailureKind::Availability), 0.0)
+    }
 }
 
 impl Status {

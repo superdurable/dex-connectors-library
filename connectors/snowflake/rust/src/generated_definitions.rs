@@ -3,6 +3,29 @@
 use dex_connectors_sdk as sdk;
 use std::time::Duration;
 
+pub struct SubmitStatement;
+
+impl SubmitStatement {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"snowflake", r"submitStatement"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"submitted", r"Snowflake accepted the statement and returned its handle; it may still be running. Read its status and rows with getStatementResult after a durable Timer.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Snowflake conclusively refused the request or the statement, such as bad credentials, a missing warehouse or privilege, a SQL compilation error, or a binding mismatch; nothing ran.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, credentials, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct CancelStatement;
 
 impl CancelStatement {

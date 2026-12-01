@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 The [Java package](java/README.md) provides statement submission, result reads, and cancellation Steps with runnable Flows.
 
-The [Rust package](rust/README.md) provides the cancellation Step and a runnable Flow.
+The [Rust package](rust/README.md) provides submission and cancellation Steps with runnable Flows.
 
 The [TypeScript package](typescript/README.md), `@superdurable/connector-snowflake`,
 provides the same three operations for Dex TypeScript Flows. Its runnable
