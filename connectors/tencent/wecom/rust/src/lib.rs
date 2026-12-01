@@ -4,6 +4,8 @@
 //! WeCom group robot messaging for Dex Flows.
 #[rustfmt::skip]
 mod generated_definitions;
+mod application_message;
+pub use application_message::SendApplicationMessageInput;
 mod credentials;
 mod fields;
 mod reply;
