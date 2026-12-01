@@ -1,0 +1,78 @@
+{
+  "connectorId": "google-docs",
+  "releaseTag": "connectors/google/docs/go/v0.24.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-google-docs",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_get_document_text_step",
+      "kind": "query",
+      "operationId": "getDocumentText",
+      "inputType": "GetDocumentTextInput",
+      "description": "Read the first tab of one document, without pending suggestions, as bounded Markdown or plain text with its title and revision ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "read",
+          "field": "read",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "tooLarge",
+          "field": "too_large",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDocumentTextInput identifies the document whose first tab is read.",
+        "properties": {
+          "documentId": {
+            "description": "DocumentID is the Google Docs document ID, the part of a docs.google.com/document/d/{documentId}/edit link after /d/.",
+            "type": "string"
+          },
+          "format": {
+            "description": "Format is markdown or plainText; blank renders Markdown.",
+            "enum": [
+              "markdown",
+              "plainText"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -23,6 +23,15 @@ Flow read. It exposes operation-specific Dex Step factories:
 The connector never deletes, shares, or moves documents, and this release has
 no Triggers.
 
+## Rust
+
+The Rust package implements `getDocumentText`. The [document read Flow](rust/examples/get_document_text.rs)
+uses the `google-docs-policies` connection and returns the first tab as Markdown
+or plain text. With the Dex project environment configured, run
+`cargo run --example get_document_text` from `rust/` and start
+`RustGoogleDocsGetDocumentText` with a `documentId` and optional `format`.
+This Flow was verified on a local Dex server against a Google HTTP stand-in.
+
 ## Java
 
 The [Java read example](java/examples/io/superdurable/dexconnectors/googledocs/GetDocumentTextFlow.java)

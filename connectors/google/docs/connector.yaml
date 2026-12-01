@@ -10,6 +10,7 @@ metadata:
 spec:
   provider: google
   languages:
+    rust: {version: v0.1.0, operations: [getDocumentText], triggers: []}
     java: {version: v0.1.0, operations: [getDocumentText, createDocument, replaceDocumentText, appendText], triggers: []}
     python:
       version: v0.1.1
