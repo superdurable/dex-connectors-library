@@ -57,6 +57,13 @@ JDBC driver for typed bind values, bounded results, and transactional writes.
 The examples exercise these operations on real Dex with an encrypted scripted
 TDS server. CI also runs the examples against a SQL Server service container.
 
+## Rust crate
+
+The [Rust crate](rust/README.md) provides the read-only `query` operation
+using Microsoft's TDS driver and a runnable refund lookup Flow. The example
+runs on real Dex with an encrypted scripted TDS server. CI also runs the
+query suite and example against a SQL Server service container.
+
 ## Company directory
 
 The connector lives at `connectors/microsoft/sql-server` with company `Microsoft`, beside the other

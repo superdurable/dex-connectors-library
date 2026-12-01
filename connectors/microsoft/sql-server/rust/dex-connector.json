@@ -1,0 +1,70 @@
+{
+  "connectorId": "microsoft-sql-server",
+  "releaseTag": "connectors/microsoft/sql-server/go/v0.24.0",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-microsoft-sql-server",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_query_step",
+      "kind": "query",
+      "operationId": "query",
+      "inputType": "QueryRowsInput",
+      "description": "Run one parameterized SELECT in a transaction that is always rolled back and return its bounded rows.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "completed",
+          "field": "completed",
+          "optional": false
+        },
+        {
+          "id": "truncated",
+          "field": "truncated",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "QueryRowsInput is one parameterized read statement.",
+        "properties": {
+          "parameters": {
+            "description": "Parameters binds @p1 through @pN in order. Each value is nil for SQL NULL, a string, bool, integer, float, json.Number, json.RawMessage, []byte for binary data, or time.Time, and is sent as a typed sp_executesql parameter. Pass exact decimals as strings or json.Number and CAST them in the statement when the comparison type matters.",
+            "items": {},
+            "type": "array"
+          },
+          "statement": {
+            "description": "Statement is one SQL statement written as a constant in application code, such as \"SELECT id, plan FROM dbo.subscriptions WHERE account_email = @p1\". Values belong in Parameters: the connector never formats them into SQL text, and it cannot detect a statement built by concatenating untrusted input. Only statements that start with SELECT or WITH are accepted, and the statement must return one result set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

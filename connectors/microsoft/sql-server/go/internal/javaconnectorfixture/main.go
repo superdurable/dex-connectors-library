@@ -87,11 +87,14 @@ func (ledger *fixtureLedger) execute(statement scriptedtds.Statement) scriptedtd
 		return rejected(102, "missing transaction")
 	}
 	// JDBC binds the inner SQL, declarations, and values in an outer sp_executesql RPC.
-	if !jdbcExecute.MatchString(statement.SQL) || len(statement.Parameters) < 2 {
-		return rejected(102, "expected JDBC sp_executesql wrapper")
+	sql, parameters := statement.SQL, statement.Parameters
+	if jdbcExecute.MatchString(sql) {
+		if len(parameters) < 2 {
+			return rejected(102, "expected JDBC sp_executesql wrapper")
+		}
+		sql, parameters = parameters[0].Text, parameters[2:]
 	}
-	sql := strings.ToUpper(strings.TrimSpace(statement.Parameters[0].Text))
-	parameters := statement.Parameters[2:]
+	sql = strings.ToUpper(strings.TrimSpace(sql))
 	switch {
 	case strings.Contains(sql, "FIXTURE_MISSING"):
 		return rejected(208, "synthetic provider diagnostic")
@@ -102,6 +105,19 @@ func (ledger *fixtureLedger) execute(statement scriptedtds.Statement) scriptedtd
 	case strings.Contains(sql, "FIXTURE_EXTRA"):
 		return scriptedtds.Execution{Columns: []scriptedtds.Column{{Name: "n", Type: scriptedtds.TypeInt}},
 			Rows: [][]any{{int64(1)}}, ExtraResultSet: true}
+	case strings.Contains(sql, "FIXTURE_EXACT_TYPES"):
+		return scriptedtds.Execution{
+			Columns: []scriptedtds.Column{
+				{Name: "amount", Type: scriptedtds.TypeMoney},
+				{Name: "moment", Type: scriptedtds.TypeDateTimeOffset},
+			},
+			Rows: [][]any{{"922337203685477.5807", "2026-12-01T12:01:02.1200001+05:30"}},
+		}
+	case strings.Contains(sql, "FIXTURE_PLP"):
+		return scriptedtds.Execution{
+			Columns: []scriptedtds.Column{{Name: "payload", Type: scriptedtds.TypeNVarCharMax}},
+			Rows:    [][]any{{"cash 💵"}, {strings.Repeat("x", 65536)}},
+		}
 	case strings.Contains(sql, "FIXTURE_LARGE") && strings.HasPrefix(sql, "UPDATE"):
 		return scriptedtds.Execution{Columns: []scriptedtds.Column{{Name: "payload", Type: scriptedtds.TypeNVarChar}},
 			Rows: [][]any{{"1"}, {"2"}, {"3"}}}

@@ -595,7 +595,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: dtolnay/rust-toolchain@stable
-        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql' || matrix.connector == 'connectors/mysql'
+        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql' || matrix.connector == 'connectors/mysql' || matrix.connector == 'connectors/microsoft/sql-server'
       - name: Run native-driver integration suites
         env:
           CONNECTOR: ${{ matrix.connector }}
@@ -672,6 +672,9 @@ jobs:
           fi
           if [ "$CONNECTOR" = connectors/microsoft/sql-server ]; then
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test sqlServerTest)
+            rust_sdk_patch="patch.crates-io.dex-connectors-sdk.path=\"$GITHUB_WORKSPACE/sdkrust\""
+            (cd "$CONNECTOR/rust" && cargo test --locked --config "$rust_sdk_patch" --test query_rows)
+            (cd "$CONNECTOR/rust" && cargo test --locked --config "$rust_sdk_patch" --test query_rows decodes_native_values_and_caps_plp_before_reading_the_entire_value -- --ignored)
             tls_directory="$(mktemp -d)"
             openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
               -keyout "$tls_directory/server.key" -out "$tls_directory/server.crt" \
@@ -705,6 +708,9 @@ jobs:
               "$CONNECTOR/typescript/node_modules/.bin/vitest" run test/integration.test.ts --root "$CONNECTOR/typescript"
             fi
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" sqlServerTest)
+            cat /etc/ssl/certs/ca-certificates.crt "$SQLSERVER_TLS_CA_FILE" > "$tls_directory/ca-bundle.pem"
+            export SSL_CERT_FILE="$tls_directory/ca-bundle.pem"
+            (cd "$CONNECTOR/rust" && cargo test --locked --config "$rust_sdk_patch" --test query_rows decodes_native_values_and_caps_plp_before_reading_the_entire_value -- --ignored)
             docker exec -i "$database_container" /opt/mssql-tools18/bin/sqlcmd -b -C -S localhost \
               -U sa -P "$SQLSERVER_CONNECTOR_TEST_PASSWORD" -d "$SQLSERVER_CONNECTOR_TEST_DATABASE" \
               < "$CONNECTOR/java/examples/test-ledger.sql"
@@ -730,6 +736,7 @@ jobs:
             done
             (echo > /dev/tcp/127.0.0.1/19881) 2>/dev/null
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" dexDevTest)
+            (cd "$CONNECTOR/rust" && cargo test --locked --config "$rust_sdk_patch" --example lookup_refund -- --ignored)
             java_tds_directory="$(mktemp -d)"
             (cd "$CONNECTOR/go" && GOWORK=off go build -o "$java_tds_directory/tds-fixture" ./internal/javaconnectorfixture)
             "$java_tds_directory/tds-fixture" -directory "$java_tds_directory" &
@@ -743,6 +750,8 @@ jobs:
             export SQLSERVER_CONNECTOR_TEST_PORT SQLSERVER_CONNECTOR_TEST_DATABASE=fixture SQLSERVER_CONNECTOR_TEST_USER=fixture
             export SQLSERVER_CONNECTOR_TEST_PASSWORD=fixture-password SQLSERVER_SSL_CA="$java_tds_directory/ca.pem"
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" tdsTest tdsDexDevTest)
+            export SQLSERVER_CONNECTOR_TEST_ENCRYPT=trust-server-certificate
+            (cd "$CONNECTOR/rust" && cargo test --locked --config "$rust_sdk_patch" --test query_rows runs_parameters_and_classifies_tds_responses -- --ignored)
           fi
 
       - name: Verify MySQL connector operations on MariaDB

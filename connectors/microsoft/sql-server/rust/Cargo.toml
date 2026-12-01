@@ -1,0 +1,21 @@
+[package]
+name = "dex-connector-microsoft-sql-server"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT"
+description = "Microsoft SQL Server operations for Dex Flows"
+repository = "https://github.com/superdurable/dex-connectors-library"
+
+[dependencies]
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+dex-connectors-sdk = "=0.1.0"
+mssql-tds = { version = "=0.5.0", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+tokio = { version = "1", features = ["rt", "net", "time"] }
+
+[dev-dependencies]
+tempfile = "3"
+uuid = { version = "1", features = ["v4"] }
