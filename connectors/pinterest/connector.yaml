@@ -10,6 +10,7 @@ metadata:
 spec:
   provider: pinterest
   languages:
+    java: {version: v0.1.0, operations: [getBoard, getPin, listBoards, listBoardPins, listBoardSections, listBoardSectionPins, listPins], triggers: []}
     rust: {version: v0.1.0, operations: [getBoard, getPin, listBoards, listBoardPins, listBoardSections, listBoardSectionPins, listPins], triggers: []}
     python:
       version: v0.2.0
