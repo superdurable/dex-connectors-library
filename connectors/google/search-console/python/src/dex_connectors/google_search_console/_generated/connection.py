@@ -11,27 +11,62 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_SITES_DEFINITION
+from .definitions import CONNECTOR_ID, GET_SITEMAP_DEFINITION, GET_SITE_DEFINITION, INSPECT_URL_DEFINITION, LIST_SITEMAPS_DEFINITION, LIST_SITES_DEFINITION, QUERY_SEARCH_ANALYTICS_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import ListSitesInput, SitesPage
+from ..models import GetSiteInput, GetSitemapInput, InspectURLInput, ListSitemapsInput, ListSitesInput, QuerySearchAnalyticsInput, SearchAnalyticsResult, Site, Sitemap, SitemapsPage, SitesPage, URLInspectionResult
 
 class Connection:
 
-    __slots__ = ('_list_sites', '_client', 'reference')
+    __slots__ = ('_get_site', '_query_search_analytics', '_list_sitemaps', '_get_sitemap', '_inspect_url', '_list_sites', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        get_site: Query[GetSiteInput, Site],
+        query_search_analytics: Query[QuerySearchAnalyticsInput, SearchAnalyticsResult],
+        list_sitemaps: Query[ListSitemapsInput, SitemapsPage],
+        get_sitemap: Query[GetSitemapInput, Sitemap],
+        inspect_url: Query[InspectURLInput, URLInspectionResult],
         list_sites: Query[ListSitesInput, SitesPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_sites is None:
+        if reference.provider != CONNECTOR_ID or get_site is None or query_search_analytics is None or list_sitemaps is None or get_sitemap is None or inspect_url is None or list_sites is None:
             raise ValueError("Google Search Console connection provider and operations are required")
+        if get_site.definition().operation != GET_SITE_DEFINITION.operation:
+            raise ValueError("Google Search Console connection operation identity differs")
+        if query_search_analytics.definition().operation != QUERY_SEARCH_ANALYTICS_DEFINITION.operation:
+            raise ValueError("Google Search Console connection operation identity differs")
+        if list_sitemaps.definition().operation != LIST_SITEMAPS_DEFINITION.operation:
+            raise ValueError("Google Search Console connection operation identity differs")
+        if get_sitemap.definition().operation != GET_SITEMAP_DEFINITION.operation:
+            raise ValueError("Google Search Console connection operation identity differs")
+        if inspect_url.definition().operation != INSPECT_URL_DEFINITION.operation:
+            raise ValueError("Google Search Console connection operation identity differs")
         if list_sites.definition().operation != LIST_SITES_DEFINITION.operation:
             raise ValueError("Google Search Console connection operation identity differs")
         self.reference = reference
+        self._get_site = get_site
+        self._query_search_analytics = query_search_analytics
+        self._list_sitemaps = list_sitemaps
+        self._get_sitemap = get_sitemap
+        self._inspect_url = inspect_url
         self._list_sites = list_sites
         self._client = client
+
+    def get_site(self) -> Query[GetSiteInput, Site]:
+        return self._get_site
+
+    def query_search_analytics(self) -> Query[QuerySearchAnalyticsInput, SearchAnalyticsResult]:
+        return self._query_search_analytics
+
+    def list_sitemaps(self) -> Query[ListSitemapsInput, SitemapsPage]:
+        return self._list_sitemaps
+
+    def get_sitemap(self) -> Query[GetSitemapInput, Sitemap]:
+        return self._get_sitemap
+
+    def inspect_url(self) -> Query[InspectURLInput, URLInspectionResult]:
+        return self._inspect_url
 
     def list_sites(self) -> Query[ListSitesInput, SitesPage]:
         return self._list_sites
@@ -52,16 +87,21 @@ setattr(Connection, '__module__', 'dex_connectors.google_search_console.connecti
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Google Search Console client is required")
-    return Connection(reference, client.list_sites(), client)
+    return Connection(reference, client.get_site(), client.query_search_analytics(), client.list_sitemaps(), client.get_sitemap(), client.inspect_url(), client.list_sites(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.google_search_console.connection')
 
 
 def new_connection_with_operations(
+    get_site: Query[GetSiteInput, Site],
+    query_search_analytics: Query[QuerySearchAnalyticsInput, SearchAnalyticsResult],
+    list_sitemaps: Query[ListSitemapsInput, SitemapsPage],
+    get_sitemap: Query[GetSitemapInput, Sitemap],
+    inspect_url: Query[InspectURLInput, URLInspectionResult],
     list_sites: Query[ListSitesInput, SitesPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_sites)
+    return Connection(reference, get_site, query_search_analytics, list_sitemaps, get_sitemap, inspect_url, list_sites)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.google_search_console.connection')
 

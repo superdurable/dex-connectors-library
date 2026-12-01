@@ -11,8 +11,8 @@ spec:
   provider: google-search-console
   languages:
     python:
-      version: v0.1.0
-      operations: [listSites]
+      version: v0.2.0
+      operations: [getSite, querySearchAnalytics, listSitemaps, getSitemap, inspectURL, listSites]
       triggers: []
     typescript:
       version: v0.1.0
