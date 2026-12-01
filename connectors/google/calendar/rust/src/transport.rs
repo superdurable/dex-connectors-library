@@ -141,31 +141,27 @@ impl Client {
         path: &str,
         body: Option<&[u8]>,
     ) -> Response {
+        match self.session(call) {
+            Ok(mut session) => session.request(call, method, path, body, ""),
+            Err(response) => response,
+        }
+        .with_availability_for_transport()
+    }
+
+    pub(crate) fn session(&self, call: &Call<'_>) -> Result<Session<'_>, Response> {
         let material = match sdk::resolve_credential(self.credentials.as_ref(), call, &self.refresh)
         {
             Ok(material) if material.can_read() => material,
-            Ok(_) => return Response::failed("defect", FailureKind::Authentication),
+            Ok(_) => return Err(Response::failed("defect", FailureKind::Authentication)),
             Err(error) if terminal_credentials(error.as_ref()) => {
-                return Response::failed("defect", FailureKind::Authentication);
+                return Err(Response::failed("defect", FailureKind::Authentication));
             }
-            Err(_) => return Response::failed("", FailureKind::Authentication),
+            Err(_) => return Err(Response::failed("", FailureKind::Authentication)),
         };
-        let first = self.send(&material, method, path, body);
-        if first.status == 401
-            && first.branch != "invalidResponse"
-            && self.credentials.supports_refresh_after_rejection()
-            && let Ok(updated) = sdk::resolve_credential_after_rejection(
-                self.credentials.as_ref(),
-                call,
-                &self.refresh,
-            )
-            && updated.can_read()
-            && sdk::oauthtoken::ManifestCredential::auth_method_id(&updated)
-                == sdk::oauthtoken::ManifestCredential::auth_method_id(&material)
-        {
-            return self.send(&updated, method, path, body);
-        }
-        first
+        Ok(Session {
+            client: self,
+            material,
+        })
     }
 
     fn send(
@@ -174,6 +170,7 @@ impl Client {
         method: &str,
         path: &str,
         body: Option<&[u8]>,
+        etag: &str,
     ) -> Response {
         let mut request = ProviderHttpRequest::new(method, format!("{}{path}", self.endpoint))
             .header(
@@ -186,8 +183,11 @@ impl Client {
                 .header("Content-Type", "application/json")
                 .body(body);
         }
+        if !etag.is_empty() {
+            request = request.header("If-Match", etag);
+        }
         let Ok(mut response) = self.requests.send_traced(&request) else {
-            return Response::failed("", FailureKind::Availability);
+            return Response::failed("", FailureKind::Transport);
         };
         let status = response.status();
         let request_id = ["X-Goog-Request-Id", "X-Request-Id"]
@@ -215,7 +215,7 @@ impl Client {
                     ..Response::failed("invalidResponse", FailureKind::ResponseTooLarge)
                 };
             }
-            Err(_) => return Response::failed("", FailureKind::Availability),
+            Err(_) => return Response::failed("", FailureKind::Transport),
         };
         if contains_secret(&content, material) {
             return Response {
@@ -241,6 +241,40 @@ impl Client {
             retry_after: delay,
             ..Response::failed(branch, kind)
         }
+    }
+}
+
+pub(crate) struct Session<'a> {
+    client: &'a Client,
+    material: Credentials,
+}
+
+impl Session<'_> {
+    pub(crate) fn request(
+        &mut self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+        body: Option<&[u8]>,
+        etag: &str,
+    ) -> Response {
+        let first = self.client.send(&self.material, method, path, body, etag);
+        if first.status == 401
+            && first.branch != "invalidResponse"
+            && self.client.credentials.supports_refresh_after_rejection()
+            && let Ok(updated) = sdk::resolve_credential_after_rejection(
+                self.client.credentials.as_ref(),
+                call,
+                &self.client.refresh,
+            )
+            && updated.can_read()
+            && sdk::oauthtoken::ManifestCredential::auth_method_id(&updated)
+                == sdk::oauthtoken::ManifestCredential::auth_method_id(&self.material)
+        {
+            self.material = updated;
+            return self.client.send(&self.material, method, path, body, etag);
+        }
+        first
     }
 }
 
@@ -345,6 +379,13 @@ pub(crate) struct Response {
 }
 
 impl Response {
+    pub(crate) fn with_availability_for_transport(mut self) -> Self {
+        if self.failure == Some(FailureKind::Transport) {
+            self.failure = Some(FailureKind::Availability);
+        }
+        self
+    }
+
     fn failed(branch: &'static str, failure: FailureKind) -> Self {
         Self {
             status: 0,

@@ -34,7 +34,7 @@ It also exposes one Trigger:
 | Capability | Kind | Languages |
 | --- | --- | --- |
 | `listEvents`, `getEvent`, `queryFreeBusy` | Operations | Go, TypeScript, Python, Rust |
-| `createEvent`, `updateEvent` | Operations | Go, TypeScript, Python |
+| `createEvent`, `updateEvent` | Operations | Go, TypeScript, Python, Rust |
 | `eventChanged` | Trigger | Go, TypeScript, Python |
 
 ## Python package
@@ -43,7 +43,7 @@ The Python package `dex-connector-google-calendar==0.2.1` implements the same fi
 
 ## Rust package
 
-The Rust package supports `listEvents`, `getEvent`, and `queryFreeBusy` through Google OAuth and Workspace domain-wide delegation. [Rust package and runnable Flows](rust/README.md)
+The Rust package supports all five Calendar operations through Google OAuth and Workspace domain-wide delegation. [Rust package and runnable Flows](rust/README.md)
 
 ## Scopes
 

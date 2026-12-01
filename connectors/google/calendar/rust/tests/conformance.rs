@@ -8,8 +8,11 @@ use std::{cell::Cell, collections::HashMap, sync::Arc};
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
 
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
 #[test]
-fn replay_google_calendar_reads() {
+fn replay_google_calendar_operations() {
     let executed = Cell::new(0);
     http_query_operations::replay(
         "google-calendar",
@@ -35,7 +38,20 @@ fn replay_google_calendar_reads() {
                 "listEvents" => scenario.check(client.list_events()),
                 "getEvent" => scenario.check(client.get_event()),
                 "queryFreeBusy" => scenario.check(client.query_free_busy()),
-                "createEvent" | "updateEvent" => return,
+                "createEvent" => mutation_attempts::replay(
+                    client.create_event(),
+                    &scenario.call,
+                    scenario.document,
+                    || scenario.request_counts(),
+                    http_query_operations::same_json_value,
+                ),
+                "updateEvent" => mutation_attempts::replay(
+                    client.update_event(),
+                    &scenario.call,
+                    scenario.document,
+                    || scenario.request_counts(),
+                    http_query_operations::same_json_value,
+                ),
                 operation => panic!(
                     "Unexpected Google Calendar operation {operation} in {}",
                     scenario.name

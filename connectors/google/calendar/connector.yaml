@@ -13,7 +13,7 @@ spec:
     rust:
       version: v0.1.0
       package: dex-connector-google-calendar
-      operations: [listEvents, getEvent, queryFreeBusy]
+      operations: [listEvents, getEvent, createEvent, updateEvent, queryFreeBusy]
       triggers: []
     typescript:
       version: v0.2.1

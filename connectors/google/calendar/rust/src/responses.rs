@@ -269,7 +269,7 @@ fn fallback(value: Option<String>, default: &str) -> String {
         .unwrap_or_else(|| default.into())
 }
 
-fn valid_boundary(boundary: &EventDateTime) -> bool {
+pub(crate) fn valid_boundary(boundary: &EventDateTime) -> bool {
     match (boundary.date.is_empty(), boundary.date_time.is_empty()) {
         (false, true) => {
             boundary.date.len() == 10
@@ -280,7 +280,7 @@ fn valid_boundary(boundary: &EventDateTime) -> bool {
     }
 }
 
-fn parse_instant(value: &str) -> Option<DateTime<FixedOffset>> {
+pub(crate) fn parse_instant(value: &str) -> Option<DateTime<FixedOffset>> {
     let bytes = value.as_bytes();
     if bytes.get(10) != Some(&b'T')
         || !matches!(bytes.get(17), Some(b'0'..=b'5'))

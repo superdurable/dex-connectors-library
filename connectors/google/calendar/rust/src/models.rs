@@ -254,3 +254,79 @@ pub struct FreeBusyError {
 fn is_zero(value: &i64) -> bool {
     *value == 0
 }
+
+/// A guest invited to a Calendar event.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct EventAttendeeInput {
+    /// One bare email address without a display name.
+    pub email: String,
+    /// Whether attendance is optional.
+    pub is_optional: bool,
+}
+
+/// Create a timed or all-day event under a stable Google event ID.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateEventInput {
+    /// A writable calendar selected in Connections, or `primary`.
+    pub calendar_id: String,
+    /// Lowercase base32hex event ID. Blank derives it from the Call ID.
+    pub event_id: String,
+    /// Required event title.
+    pub summary: String,
+    /// Optional event description.
+    pub description: String,
+    /// Inclusive start boundary.
+    pub start: EventDateTime,
+    /// Exclusive end boundary, using the same date or time form as start.
+    pub end: EventDateTime,
+    /// Guest addresses and optional attendance flags.
+    pub attendees: Vec<EventAttendeeInput>,
+    /// Ask Google to attach a Google Meet conference.
+    pub request_conference: bool,
+    /// Guest notification mode. Blank sends no updates.
+    pub send_updates: String,
+}
+
+/// Result of inserting or locating an event by its stable ID.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateEventOutput {
+    /// Event returned by Google.
+    pub event: Event,
+    /// Whether the event already existed when read.
+    pub was_already_created: bool,
+}
+
+/// Replace selected fields of an existing Calendar event.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateEventInput {
+    /// Calendar holding the event, or `primary`.
+    pub calendar_id: String,
+    /// Event ID, including those of expanded recurring instances.
+    pub event_id: String,
+    /// Replace the title with a nonblank value when supplied.
+    pub summary: Option<String>,
+    /// Replace the description when supplied. Empty clears it.
+    pub description: Option<String>,
+    /// Inclusive start boundary. Set together with end.
+    pub start: Option<EventDateTime>,
+    /// Exclusive end boundary. Set together with start.
+    pub end: Option<EventDateTime>,
+    /// Replace every guest. An empty list removes all guests.
+    pub attendees: Option<Vec<EventAttendeeInput>>,
+    /// Guest notification mode. Blank sends no updates.
+    pub send_updates: String,
+}
+
+/// Result of applying or confirming a Calendar event patch.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateEventOutput {
+    /// Event holding the requested fields.
+    pub event: Event,
+    /// Whether the read found all requested values and skipped the patch.
+    pub was_already_applied: bool,
+}

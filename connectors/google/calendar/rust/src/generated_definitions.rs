@@ -49,6 +49,56 @@ impl GetEvent {
     }
 }
 
+pub struct CreateEvent;
+
+impl CreateEvent {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"google-calendar", r"createEvent"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"The event exists under the stable event ID.", false),
+                sdk::BranchDefinition::new(r"conflict", r"The stable event ID belongs to a deleted event or to one the connection cannot read.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Google conclusively rejected the event.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Google returned an invalid or oversized event response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct UpdateEvent;
+
+impl UpdateEvent {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"google-calendar", r"updateEvent"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"The event holds the requested values.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The calendar or event does not exist or is not visible to the connection.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Google conclusively rejected the event change.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Google returned an invalid or oversized event response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct QueryFreeBusy;
 
 impl QueryFreeBusy {

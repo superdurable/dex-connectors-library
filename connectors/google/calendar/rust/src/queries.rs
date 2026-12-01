@@ -121,11 +121,7 @@ impl Query for GetEventOperation {
         {
             return defect(GET);
         }
-        let mut path = format!(
-            "{}/events/{}",
-            calendar_path(&input.calendar_id),
-            utf8_percent_encode(&input.event_id, PATH_SEGMENT)
-        );
+        let mut path = event_path(&input.calendar_id, &input.event_id);
         if !input.time_zone.is_empty() {
             let mut parameters = form_urlencoded::Serializer::new(String::new());
             parameters.append_pair("timeZone", &input.time_zone);
@@ -237,7 +233,7 @@ pub fn new_query_free_busy_step<I>(
     QueryStep::new(config)
 }
 
-fn require_provider(provider: &str) -> Result<(), ValidationError> {
+pub(crate) fn require_provider(provider: &str) -> Result<(), ValidationError> {
     if provider == PROVIDER {
         Ok(())
     } else {
@@ -247,11 +243,19 @@ fn require_provider(provider: &str) -> Result<(), ValidationError> {
     }
 }
 
-fn calendar_path(id: &str) -> String {
+pub(crate) fn calendar_path(id: &str) -> String {
     format!("/calendars/{}", utf8_percent_encode(id, PATH_SEGMENT))
 }
 
-fn valid_identifier(id: &str) -> bool {
+pub(crate) fn event_path(calendar: &str, event: &str) -> String {
+    format!(
+        "{}/events/{}",
+        calendar_path(calendar),
+        utf8_percent_encode(event, PATH_SEGMENT)
+    )
+}
+
+pub(crate) fn valid_identifier(id: &str) -> bool {
     !id.is_empty() && id.trim() == id
 }
 

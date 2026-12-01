@@ -19,11 +19,15 @@ pub struct RecordedProviderServer {
 
 impl RecordedProviderServer {
     pub fn start(operation: &str) -> Result<Self, Box<dyn Error>> {
+        let name = match operation {
+            "createEvent" => "createEvent-lost-insert-retry".into(),
+            "updateEvent" => "updateEvent-lost-patch-retry".into(),
+            _ => format!("{operation}-success"),
+        };
         let listener = Server::http("127.0.0.1:0").map_err(|error| error.to_string())?;
         let origin = format!("http://{}/calendar/v3", listener.server_addr());
         let recordings: Value =
             serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
-        let name = format!("{operation}-success");
         let fixture = recordings["scenarios"]
             .as_array()
             .unwrap()
@@ -32,9 +36,14 @@ impl RecordedProviderServer {
             .expect("Google Calendar success recording");
         let input = fixture["input"].clone();
         let expected = fixture["expected"]["output"].clone();
-        let exchange = fixture["exchanges"][0].clone();
+        let mut exchanges = fixture["exchanges"].as_array().unwrap().clone();
+        if exchanges.len() == 1 {
+            let mut unavailable = exchanges[0].clone();
+            unavailable["status"] = json!(503);
+            exchanges.insert(0, unavailable);
+        }
         let server = thread::spawn(move || {
-            for attempt in 1..=2 {
+            for exchange in exchanges {
                 let mut request = listener
                     .recv_timeout(Duration::from_secs(40))
                     .unwrap()
@@ -71,10 +80,11 @@ impl RecordedProviderServer {
                     let body: Value = serde_json::from_reader(request.as_reader()).unwrap();
                     assert_eq!(&body, expected);
                 }
-                let status = if attempt == 1 { 503 } else { 200 };
+                // A 503 after the write exercises the same recovery as a lost response.
+                let status = exchange["status"].as_u64().unwrap_or(503) as u16;
                 request
                     .respond(
-                        Response::from_string(exchange["body"].as_str().unwrap())
+                        Response::from_string(exchange["body"].as_str().unwrap_or_default())
                             .with_status_code(StatusCode(status)),
                     )
                     .unwrap();

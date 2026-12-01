@@ -78,7 +78,12 @@ pub fn run_flow_once<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
         client.start_flow(&flow, &flow_id, input)?;
         let result = client.wait_for_flow_with_timeout(&flow_id, Duration::from_secs(15))?;
         if result.status() != FlowStatus::Completed {
-            return Err("Google Calendar Flow did not complete".into());
+            return Err(format!(
+                "Google Calendar Flow {:?}: {}",
+                result.status(),
+                result.error_message().unwrap_or_default()
+            )
+            .into());
         }
         Ok(result.single_output::<O>()?)
     })();
