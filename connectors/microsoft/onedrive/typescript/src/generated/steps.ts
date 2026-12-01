@@ -5,7 +5,131 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SearchFilesInput, SearchFilesOutput, GetFileInput, DriveItem, ReadFileTextInput, ReadFileTextOutput, UploadFileInput, UploadFileOutput, CreateFolderInput, CreateFolderOutput } from './models.js';
+import type { DeleteItemInput, DeleteItemOutput, RenameItemInput, RenameItemOutput, MoveItemInput, MoveItemOutput, CopyFileInput, CopyFileOutput, SearchFilesInput, SearchFilesOutput, GetFileInput, DriveItem, ReadFileTextInput, ReadFileTextOutput, UploadFileInput, UploadFileOutput, CreateFolderInput, CreateFolderOutput } from './models.js';
+
+/** Configuration for the deleteItem connector Step. */
+export interface DeleteItemStepConfig<StepInput, OperationInput = DeleteItemInput, OperationOutput = DeleteItemOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteItem(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The item is absent from the drive. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph rejected deletion of the item. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteItem Step from a named connection. */
+export function newDeleteItemStep<StepInput, OperationInput = DeleteItemInput, OperationOutput = DeleteItemOutput>(configuration: DeleteItemStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteItem(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the renameItem connector Step. */
+export interface RenameItemStepConfig<StepInput, OperationInput = RenameItemInput, OperationOutput = RenameItemOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ renameItem(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The item has the requested name. */
+  renamed: StepTarget<MutationResult<OperationOutput>>;
+  /** The item was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph rejected the rename. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the renameItem Step from a named connection. */
+export function newRenameItemStep<StepInput, OperationInput = RenameItemInput, OperationOutput = RenameItemOutput>(configuration: RenameItemStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, renamed, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.renameItem(), connection: connection.reference, branches: [
+    goToBranch("renamed", renamed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the moveItem connector Step. */
+export interface MoveItemStepConfig<StepInput, OperationInput = MoveItemInput, OperationOutput = MoveItemOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ moveItem(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The item is in the requested parent folder. */
+  moved: StepTarget<MutationResult<OperationOutput>>;
+  /** The item or parent folder was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph rejected the move. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the moveItem Step from a named connection. */
+export function newMoveItemStep<StepInput, OperationInput = MoveItemInput, OperationOutput = MoveItemOutput>(configuration: MoveItemStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, moved, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.moveItem(), connection: connection.reference, branches: [
+    goToBranch("moved", moved),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the copyFile connector Step. */
+export interface CopyFileStepConfig<StepInput, OperationInput = CopyFileInput, OperationOutput = CopyFileOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ copyFile(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Graph accepted the copy job. */
+  queued: StepTarget<MutationResult<OperationOutput>>;
+  /** The destination path existed before the first send. */
+  nameConflict?: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph rejected the copy. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph returned invalid destination metadata. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached and the copy cannot be uniquely confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the copyFile Step from a named connection. */
+export function newCopyFileStep<StepInput, OperationInput = CopyFileInput, OperationOutput = CopyFileOutput>(configuration: CopyFileStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, queued, nameConflict, providerRejected, invalidResponse, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.copyFile(), connection: connection.reference, branches: [
+    goToBranch("queued", queued),
+    ...(nameConflict ? [goToBranch("nameConflict", nameConflict)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the searchFiles connector Step. */
 export interface SearchFilesStepConfig<StepInput, OperationInput = SearchFilesInput, OperationOutput = SearchFilesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -122,11 +246,14 @@ export interface UploadFileStepConfig<StepInput, OperationInput = UploadFileInpu
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, connection configuration, or connector definition is invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the uploadFile Step from a named connection. */
 export function newUploadFileStep<StepInput, OperationInput = UploadFileInput, OperationOutput = UploadFileOutput>(configuration: UploadFileStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, uploaded, alreadyExists, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, uploaded, alreadyExists, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.uploadFile(), connection: connection.reference, branches: [
     goToBranch("uploaded", uploaded),
@@ -153,11 +280,14 @@ export interface CreateFolderStepConfig<StepInput, OperationInput = CreateFolder
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, connection configuration, or connector definition is invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the createFolder Step from a named connection. */
 export function newCreateFolderStep<StepInput, OperationInput = CreateFolderInput, OperationOutput = CreateFolderOutput>(configuration: CreateFolderStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, created, nameConflict, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, nameConflict, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.createFolder(), connection: connection.reference, branches: [
     goToBranch("created", created),

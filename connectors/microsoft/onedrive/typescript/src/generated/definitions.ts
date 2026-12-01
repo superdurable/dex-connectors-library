@@ -9,6 +9,131 @@ export const ConnectorID = "microsoft-onedrive";
 /** Provider identity for named connections. */
 export const ProviderID = "microsoft";
 
+/** Branch IDs for deleteItem. */
+export const DeleteItemBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The item is absent from the drive. */
+export const DeleteItemBranchDeleted = DeleteItemBranch.Deleted;
+/** Graph rejected deletion of the item. */
+export const DeleteItemBranchProviderRejected = DeleteItemBranch.ProviderRejected;
+/** The input or connection is invalid. */
+export const DeleteItemBranchDefect = DeleteItemBranch.Defect;
+/** Manifest definition for deleteItem. */
+export const DeleteItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteItem" },
+  branches: [
+    { id: "deleted", description: "The item is absent from the drive." },
+    { id: "providerRejected", description: "Graph rejected deletion of the item.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteItem. */
+export const DeleteItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for renameItem. */
+export const RenameItemBranch = {
+  Renamed: "renamed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The item has the requested name. */
+export const RenameItemBranchRenamed = RenameItemBranch.Renamed;
+/** The item was not found. */
+export const RenameItemBranchNotFound = RenameItemBranch.NotFound;
+/** Graph rejected the rename. */
+export const RenameItemBranchProviderRejected = RenameItemBranch.ProviderRejected;
+/** The input or connection is invalid. */
+export const RenameItemBranchDefect = RenameItemBranch.Defect;
+/** Manifest definition for renameItem. */
+export const RenameItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "renameItem" },
+  branches: [
+    { id: "renamed", description: "The item has the requested name." },
+    { id: "notFound", description: "The item was not found.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the rename.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for renameItem. */
+export const RenameItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for moveItem. */
+export const MoveItemBranch = {
+  Moved: "moved",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The item is in the requested parent folder. */
+export const MoveItemBranchMoved = MoveItemBranch.Moved;
+/** The item or parent folder was not found. */
+export const MoveItemBranchNotFound = MoveItemBranch.NotFound;
+/** Graph rejected the move. */
+export const MoveItemBranchProviderRejected = MoveItemBranch.ProviderRejected;
+/** The input or connection is invalid. */
+export const MoveItemBranchDefect = MoveItemBranch.Defect;
+/** Manifest definition for moveItem. */
+export const MoveItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "moveItem" },
+  branches: [
+    { id: "moved", description: "The item is in the requested parent folder." },
+    { id: "notFound", description: "The item or parent folder was not found.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the move.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for moveItem. */
+export const MoveItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for copyFile. */
+export const CopyFileBranch = {
+  Queued: "queued",
+  NameConflict: "nameConflict",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Graph accepted the copy job. */
+export const CopyFileBranchQueued = CopyFileBranch.Queued;
+/** The destination path existed before the first send. */
+export const CopyFileBranchNameConflict = CopyFileBranch.NameConflict;
+/** Graph rejected the copy. */
+export const CopyFileBranchProviderRejected = CopyFileBranch.ProviderRejected;
+/** Graph returned invalid destination metadata. */
+export const CopyFileBranchInvalidResponse = CopyFileBranch.InvalidResponse;
+/** The send cap was reached and the copy cannot be uniquely confirmed. */
+export const CopyFileBranchUncertain = CopyFileBranch.Uncertain;
+/** The input or connection is invalid. */
+export const CopyFileBranchDefect = CopyFileBranch.Defect;
+/** Manifest definition for copyFile. */
+export const CopyFileDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "copyFile" },
+  branches: [
+    { id: "queued", description: "Graph accepted the copy job." },
+    { id: "nameConflict", description: "The destination path existed before the first send.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the copy.", optional: true },
+    { id: "invalidResponse", description: "Graph returned invalid destination metadata.", optional: true },
+    { id: "uncertain", description: "The send cap was reached and the copy cannot be uniquely confirmed.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for copyFile. */
+export const CopyFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for searchFiles. */
 export const SearchFilesBranch = {
   Found: "found",
@@ -145,6 +270,7 @@ export const UploadFileDefinition: MutationDefinition = {
     { id: "defect", description: "Local input, connection configuration, or connector definition is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for uploadFile. */
 export const UploadFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -178,6 +304,7 @@ export const CreateFolderDefinition: MutationDefinition = {
     { id: "defect", description: "Local input, connection configuration, or connector definition is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for createFolder. */
 export const CreateFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

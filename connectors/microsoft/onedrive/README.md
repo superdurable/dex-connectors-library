@@ -332,9 +332,9 @@ for push delivery.
 
 ## Example
 
-The [Python package](python/README.md) implements all five operations with
+The [Python package](python/README.md) implements all nine operations with
 generated delegated OAuth refresh and app-only token minting. Its
-[getFile example](python/examples/get_file) runs through a real Dex Worker and
+[file examples](python/examples/get_file) run through a real Dex Worker and
 Client with the static `onedrive-files` connection. The Python conformance
 suite replays the Go-recorded Graph requests and outcomes. Live Microsoft
 authorization has not been verified for the Python port.
@@ -347,9 +347,9 @@ ensures a copy folder in a destination folder, copies the text into it with
 
 ## TypeScript
 
-The [TypeScript package](typescript/README.md) implements all five operations
-with Connector SDK 0.7.0 and generated OAuth and app-only credential refresh.
-Its [get-file Flow](typescript/examples/get-file/README.md) uses the static
+The [TypeScript package](typescript/README.md) implements all nine operations
+with Connector SDK 0.12.0 and generated OAuth and app-only credential refresh.
+Its [file examples](typescript/examples/get-file/README.md) use the static
 `onedrive-files` connection. Run `npm run check` in `typescript/`, then
 `DEX_FLOW_SERVICE_ADDRESS=<dex-address> npm run test:integration` against Dex
 development server. Live Microsoft authorization remains unverified.

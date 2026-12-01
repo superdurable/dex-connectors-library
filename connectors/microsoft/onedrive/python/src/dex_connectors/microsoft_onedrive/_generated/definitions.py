@@ -9,6 +9,7 @@ from dex_connectors.sdk import (
     MutationDefinition,
     OperationRef,
     QueryDefinition,
+    RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
     default_connector_step_execute_retry_policy,
@@ -21,16 +22,25 @@ GET_FILE_OPERATION_ID = "getFile"
 READ_FILE_TEXT_OPERATION_ID = "readFileText"
 UPLOAD_FILE_OPERATION_ID = "uploadFile"
 CREATE_FOLDER_OPERATION_ID = "createFolder"
+DELETE_ITEM_OPERATION_ID = "deleteItem"
+RENAME_ITEM_OPERATION_ID = "renameItem"
+MOVE_ITEM_OPERATION_ID = "moveItem"
+COPY_FILE_OPERATION_ID = "copyFile"
 ALREADY_EXISTS = "alreadyExists"
 CREATED = "created"
 DEFECT = "defect"
+DELETED = "deleted"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
+MOVED = "moved"
 NAME_CONFLICT = "nameConflict"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+QUEUED = "queued"
 READ = "read"
+RENAMED = "renamed"
 TOO_LARGE = "tooLarge"
+UNCERTAIN = "uncertain"
 UNSUPPORTED_CONTENT = "unsupportedContent"
 UPLOADED = "uploaded"
 
@@ -98,6 +108,7 @@ UPLOAD_FILE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 CREATE_FOLDER_DEFINITION = MutationDefinition(
@@ -114,4 +125,71 @@ CREATE_FOLDER_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+DELETE_ITEM_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_ITEM_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "The item is absent from the drive.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Graph rejected deletion of the item.", True),
+        BranchDefinition(DEFECT, "The input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+RENAME_ITEM_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, RENAME_ITEM_OPERATION_ID),
+    (
+        BranchDefinition(RENAMED, "The item has the requested name.", False),
+        BranchDefinition(NOT_FOUND, "The item was not found.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Graph rejected the rename.", True),
+        BranchDefinition(DEFECT, "The input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+MOVE_ITEM_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, MOVE_ITEM_OPERATION_ID),
+    (
+        BranchDefinition(MOVED, "The item is in the requested parent folder.", False),
+        BranchDefinition(NOT_FOUND, "The item or parent folder was not found.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Graph rejected the move.", True),
+        BranchDefinition(DEFECT, "The input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+COPY_FILE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, COPY_FILE_OPERATION_ID),
+    (
+        BranchDefinition(QUEUED, "Graph accepted the copy job.", False),
+        BranchDefinition(NAME_CONFLICT, "The destination path existed before the first send.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Graph rejected the copy.", True),
+        BranchDefinition(INVALID_RESPONSE, "Graph returned invalid destination metadata.", True),
+        BranchDefinition(UNCERTAIN, "The send cap was reached and the copy cannot be uniquely confirmed.", True),
+        BranchDefinition(DEFECT, "The input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )

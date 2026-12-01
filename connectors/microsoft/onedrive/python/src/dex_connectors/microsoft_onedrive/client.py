@@ -53,9 +53,13 @@ _TERMINAL_CREDENTIAL_ERRORS = (
 
 if TYPE_CHECKING:
     from .operations import (
+        CopyFileOperation,
         CreateFolderOperation,
+        DeleteItemOperation,
         GetFileOperation,
+        MoveItemOperation,
         ReadFileTextOperation,
+        RenameItemOperation,
         SearchFilesOperation,
         UploadFileOperation,
     )
@@ -304,6 +308,30 @@ class Client:
         from .operations import CreateFolderOperation
 
         return CreateFolderOperation(self)
+
+    def delete_item(self) -> "DeleteItemOperation":
+        """Bind the delete item Mutation."""
+        from .operations import DeleteItemOperation
+
+        return DeleteItemOperation(self)
+
+    def rename_item(self) -> "RenameItemOperation":
+        """Bind the rename item Mutation."""
+        from .operations import RenameItemOperation
+
+        return RenameItemOperation(self)
+
+    def move_item(self) -> "MoveItemOperation":
+        """Bind the move item Mutation."""
+        from .operations import MoveItemOperation
+
+        return MoveItemOperation(self)
+
+    def copy_file(self) -> "CopyFileOperation":
+        """Bind the copy file Mutation."""
+        from .operations import CopyFileOperation
+
+        return CopyFileOperation(self)
 
     async def resolve_credentials(
         self, call: Call, operation: str, drive_id: str

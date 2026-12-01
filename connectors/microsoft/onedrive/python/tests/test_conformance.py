@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay, static_credentials  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/microsoft/onedrive/scenarios.json")
-    if scenario["operation"] in {"searchFiles", "getFile", "readFileText", "uploadFile", "createFolder"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/microsoft/onedrive/scenarios.json")
 CONNECTION = sdk.ConnectionRef("microsoft", "onedrive-files")
 ADAPTER = PythonOperationAdapter(
     "microsoft-onedrive",
@@ -31,6 +27,7 @@ ADAPTER = PythonOperationAdapter(
         ),
         http_client,
     ),
+    with_context=True,
 )
 
 

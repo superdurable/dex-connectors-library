@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry, zeroReceipt, type Call, type CallID, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
+import { definitionMaxSends, newMutationBranch, newMutationRetry, newMutationUncertain, newQueryBranch, newQueryRetry, zeroReceipt, type Call, type CallID, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
+import { CheckpointError, InsufficientTimeError, newFence, type Fence } from '@superdurable/connectors-sdk/singledispatch';
 import { parseRetryAfter, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { CreateFolderBranch, CreateFolderDefinition, GetFileBranch, GetFileDefinition, ReadFileTextBranch, ReadFileTextDefinition, SearchFilesBranch, SearchFilesDefinition, UploadFileBranch, UploadFileDefinition } from './generated/definitions.js';
-import type { CreateFolderInput, CreateFolderOutput, Credentials, DriveItem, FileSummary, GetFileInput, ReadFileTextInput, ReadFileTextOutput, SearchFilesInput, SearchFilesOutput, UploadFileInput, UploadFileOutput } from './generated/models.js';
+import { CopyFileBranch, CopyFileDefinition, DeleteItemBranch, DeleteItemDefinition, MoveItemBranch, MoveItemDefinition, RenameItemBranch, RenameItemDefinition, CreateFolderBranch, CreateFolderDefinition, GetFileBranch, GetFileDefinition, ReadFileTextBranch, ReadFileTextDefinition, SearchFilesBranch, SearchFilesDefinition, UploadFileBranch, UploadFileDefinition } from './generated/definitions.js';
+import type { CopyFileInput, CopyFileOutput, DeleteItemInput, DeleteItemOutput, MoveItemInput, MoveItemOutput, RenameItemInput, RenameItemOutput, CreateFolderInput, CreateFolderOutput, Credentials, DriveItem, FileSummary, GetFileInput, ReadFileTextInput, ReadFileTextOutput, SearchFilesInput, SearchFilesOutput, UploadFileInput, UploadFileOutput } from './generated/models.js';
 import { decodeItem, decodeJSON, errorCodes, failure, header, itemFields, odataQuery, pathEscape, retryableStatus, searchFields, statusFailureKind, textFields, validateIDs, validateName, type Exchange, type OneDriveClient } from './client.js';
 import { computeQuickXorHash } from './quick_xor_hash.js';
 
@@ -309,4 +310,226 @@ export class CreateFolderOperation implements Mutation<CreateFolderInput, Create
     const itemReceipt = this.client.receipt(exchange, item.id);
     return item.isFolder ? newMutationBranch(CreateFolderBranch.Created, { folder: item, isExistingFolder: true }, itemReceipt) : newMutationBranch(CreateFolderBranch.NameConflict, { folder: item }, itemReceipt, failure(operation, 'CONFLICT', 'a file already has this name'));
   }
+}
+
+/** Move a file or folder to the recycle bin. */
+export class DeleteItemOperation implements Mutation<DeleteItemInput, DeleteItemOutput> {
+  /** Bind the Graph client. */ constructor(private readonly client: OneDriveClient) {}
+  /** Return the generated deletion contract. */ definition() { return DeleteItemDefinition; }
+  /** Derive the receipt key from the stable call ID. */ idempotencyKey(callID: CallID): string { return callID; }
+  /** Delete the item and accept an already absent item. */
+  async invoke(call: Call, input: DeleteItemInput): Promise<MutationAttempt<DeleteItemOutput>> {
+    const operation = 'deleteItem';
+    const zero = { itemId: '' };
+    const { itemId, driveId = '' } = input;
+    try { validateItemTarget(driveId, itemId); }
+    catch (error) { return itemDefect(operation, zero, (error as Error).message); }
+    const { credentials, failure: credentialFailure, isRetryable } = await this.client.resolveCredentials(call, operation, driveId);
+    if (!credentials) return itemCredentialFailure(zero, credentialFailure, isRetryable);
+    const exchange = await this.client.send(call, credentials, 'DELETE', this.client.itemURL(driveId, itemId));
+    const received = this.client.receipt(exchange, itemId);
+    if (!exchange.error && (exchange.status === 204 || exchange.status === 404))
+      return newMutationBranch(DeleteItemBranch.Deleted, { itemId }, received);
+    return itemWriteFailure(this.client, operation, exchange, zero, received, false);
+  }
+}
+
+/** Replace one file or folder's name with the specified value. */
+export class RenameItemOperation implements Mutation<RenameItemInput, RenameItemOutput> {
+  /** Bind the Graph client. */ constructor(private readonly client: OneDriveClient) {}
+  /** Return the generated rename contract. */ definition() { return RenameItemDefinition; }
+  /** Derive the receipt key from the stable call ID. */ idempotencyKey(callID: CallID): string { return callID; }
+  /** Send an absolute name update. */
+  async invoke(call: Call, input: RenameItemInput): Promise<MutationAttempt<RenameItemOutput>> {
+    const operation = 'renameItem';
+    const { itemId, name, driveId = '' } = input;
+    const zero = { item: zeroItem() };
+    try { validateItemTarget(driveId, itemId); validateName(name, false); }
+    catch (error) { return itemDefect(operation, zero, (error as Error).message); }
+    return invokeItemPatch(this.client, call, operation, driveId, itemId, { name }, RenameItemBranch.Renamed);
+  }
+}
+
+/** Replace one file or folder's parent within its drive. */
+export class MoveItemOperation implements Mutation<MoveItemInput, MoveItemOutput> {
+  /** Bind the Graph client. */ constructor(private readonly client: OneDriveClient) {}
+  /** Return the generated move contract. */ definition() { return MoveItemDefinition; }
+  /** Derive the receipt key from the stable call ID. */ idempotencyKey(callID: CallID): string { return callID; }
+  /** Send an absolute parent update. */
+  async invoke(call: Call, input: MoveItemInput): Promise<MutationAttempt<MoveItemOutput>> {
+    const operation = 'moveItem';
+    const { itemId, parentFolderId, driveId = '' } = input;
+    const zero = { item: zeroItem() };
+    try {
+      validateItemTarget(driveId, itemId);
+      validateIDs(driveId, parentFolderId);
+      if (!parentFolderId || parentFolderId === itemId) throw new TypeError('item ID or destination folder ID is invalid');
+    } catch (error) { return itemDefect(operation, zero, (error as Error).message); }
+    return invokeItemPatch(this.client, call, operation, driveId, itemId, { parentReference: { id: parentFolderId } }, MoveItemBranch.Moved);
+  }
+}
+
+/** Queue an asynchronous copy, checking the destination before dispatch. */
+export class CopyFileOperation implements Mutation<CopyFileInput, CopyFileOutput> {
+  /** Bind the Graph client. */ constructor(private readonly client: OneDriveClient) {}
+  /** Return the generated copy contract. */ definition() { return CopyFileDefinition; }
+  /** Derive the checkpoint key from the stable call ID. */ idempotencyKey(callID: CallID): string { return callID; }
+  /** Queue a copy or report uncertainty when the send cap is reached. */
+  async invoke(call: Call, input: CopyFileInput): Promise<MutationAttempt<CopyFileOutput>> {
+    const operation = 'copyFile';
+    const zero = emptyCopy();
+    const { driveId = '', itemId, destinationDriveId = '', destinationFolderId, name } = input;
+    try {
+      validateItemTarget(driveId, itemId);
+      validateIDs(destinationDriveId, destinationFolderId);
+      validateName(name, false);
+      if (!destinationFolderId || (driveId === destinationDriveId && itemId === destinationFolderId))
+        throw new TypeError('source or destination is invalid');
+    } catch (error) { return itemDefect(operation, zero, (error as Error).message); }
+
+    let fence: Fence;
+    const maxSends = call.maxSendsOverride ?? definitionMaxSends(CopyFileDefinition);
+    try { fence = newFence(call, CopyFileDefinition.stepDefaults.executeMethodTimeoutMs ?? 30_000, { maxSends }); }
+    catch { return newMutationBranch(CopyFileBranch.Defect, zero, zeroReceipt(), failure(operation, 'LOCAL_DEFECT', 'copy dispatch checkpoint is invalid')); }
+    const decision = fence.decide();
+    if (decision.kind === 'failClosed') return newMutationRetry(failure(operation, 'LOCAL_DEFECT', 'copy dispatch checkpoint could not be read'));
+    const priorSends = decision.priorSendUpperBound ?? 0;
+
+    const resolved = await this.client.resolveCredentials(call, operation, driveId);
+    if (!resolved.credentials) return itemCredentialFailure(zero, resolved.failure, resolved.isRetryable || priorSends > 0);
+    const output = { ...(destinationDriveId && { destinationDriveId }), destinationFolderId, name };
+    if (!destinationDriveId && resolved.credentials.authMethodId === 'microsoft-app-only') {
+      if (priorSends && decision.kind === 'readBackRequired')
+        return uncertainCopy(output, 'copy destination cannot be read after authorization changed');
+      const reason = failure(operation, 'VALIDATION', 'destinationDriveId is required with app-only authorization');
+      return priorSends ? newMutationRetry(reason) : newMutationBranch(CopyFileBranch.Defect, zero, zeroReceipt(), reason);
+    }
+
+    const target = this.client.childURL(destinationDriveId, destinationFolderId, name) + '?' + odataQuery(['$select', itemFields]);
+    const read = await this.client.send(call, resolved.credentials, 'GET', target);
+    const destinationFailure = this.destinationOutcome(name, read, priorSends);
+    if (destinationFailure) return destinationFailure;
+    if (decision.kind === 'readBackRequired') return uncertainCopy(output, 'copy destination cannot be uniquely confirmed after the send cap');
+
+    const parentReference = { id: destinationFolderId, ...(destinationDriveId && { driveId: destinationDriveId }) };
+    const body = itemPayload({ name, parentReference });
+    const source = this.client.itemURL(driveId, itemId) + '/copy';
+    const send = this.sendCopy.bind(this, call, read.credentials ?? resolved.credentials, source, body);
+    let exchange: Exchange;
+    try { exchange = await fence.dispatch(send); }
+    catch (error) {
+      if (error instanceof CheckpointError || error instanceof InsufficientTimeError ||
+          error instanceof AggregateError && error.errors.some(cause => cause instanceof InsufficientTimeError))
+        return newMutationRetry(failure(operation, 'TRANSPORT', 'copy send outcome is unknown'));
+      throw error;
+    }
+    return this.copyResponse(itemId, exchange, fence, priorSends, output);
+  }
+
+  private destinationOutcome(name: string, exchange: Exchange, priorSends: number): MutationAttempt<CopyFileOutput> | undefined {
+    const operation = 'copyFile';
+    const outcome = this.client.failedRead(operation, exchange, {
+      notFound: CopyFileBranch.NameConflict, providerRejected: CopyFileBranch.ProviderRejected,
+      invalidResponse: CopyFileBranch.InvalidResponse, defect: CopyFileBranch.Defect,
+    });
+    if (outcome) {
+      if (outcome.branch === CopyFileBranch.NameConflict) return undefined;
+      if (priorSends || !outcome.branch) return newMutationRetry(outcome.failure, priorSends ? 0 : outcome.retryAfterMs);
+      return newMutationBranch(outcome.branch, emptyCopy(), outcome.receipt, outcome.failure);
+    }
+    try {
+      const item = resultItem(exchange);
+      if (item.name !== name || item.isFolder) throw new TypeError('unexpected copy destination');
+    } catch {
+      const reason = failure(operation, 'PROTOCOL', 'provider returned invalid copy destination metadata');
+      if (priorSends) return newMutationRetry(reason);
+      return newMutationBranch(CopyFileBranch.InvalidResponse, emptyCopy(), this.client.receipt(exchange), reason);
+    }
+    if (priorSends === 0) {
+      const reason = failure(operation, 'CONFLICT', 'destination name already exists');
+      return newMutationBranch(CopyFileBranch.NameConflict, emptyCopy(), zeroReceipt(), reason);
+    }
+    return undefined;
+  }
+
+  private sendCopy(call: Call, credentials: Credentials, source: string, body: Uint8Array, signal: AbortSignal): Promise<Exchange> {
+    return this.client.send(call, credentials, 'POST', source, { body, contentType: 'application/json', signal });
+  }
+
+  private async copyResponse(itemId: string, exchange: Exchange, fence: Fence, priorSends: number, output: CopyFileOutput): Promise<MutationAttempt<CopyFileOutput>> {
+    const operation = 'copyFile';
+    if (exchange.error === 'defect')
+      return newMutationBranch(CopyFileBranch.Defect, emptyCopy(), zeroReceipt(), failure(operation, 'LOCAL_DEFECT', 'provider request could not be built'));
+    if (exchange.error) return newMutationRetry(failure(operation, 'TRANSPORT', 'copy send outcome is unknown'));
+    const received = this.client.receipt(exchange, itemId);
+    if (exchange.status === 202) return newMutationBranch(CopyFileBranch.Queued, { ...output, isQueued: true }, received);
+    const { status } = exchange;
+    const codes = errorCodes(exchange.body);
+    const kind = statusFailureKind(status, codes);
+    const isRejectedBeforeAcceptance = status === 429 || status === 503;
+    if (!isRejectedBeforeAcceptance && (priorSends || retryableStatus(status, codes) || !isDefiniteItemRefusal(status, codes)))
+      return newMutationRetry(failure(operation, kind, 'copy outcome is unknown'));
+    try { await fence.recordCanResend(); }
+    catch (error) {
+      if (!(error instanceof CheckpointError)) throw error;
+      return newMutationRetry(failure(operation, 'AVAILABILITY', 'copy rejection checkpoint could not be recorded'));
+    }
+    if (isRejectedBeforeAcceptance)
+      return newMutationRetry(failure(operation, kind, 'provider temporarily rejected the copy'), retryDelay(exchange.headers, this.client));
+    return newMutationBranch(CopyFileBranch.ProviderRejected, emptyCopy(), received, failure(operation, kind, 'provider rejected the copy'));
+  }
+}
+
+function emptyCopy(): CopyFileOutput { return { destinationFolderId: '', name: '' }; }
+function uncertainCopy(output: CopyFileOutput, message: string): MutationAttempt<CopyFileOutput> {
+  return newMutationUncertain(output, failure('copyFile', 'TRANSPORT', message));
+}
+function validateItemTarget(driveId: string, itemId: string): void {
+  validateIDs(driveId, itemId);
+  if (!itemId || itemId === 'root') throw new TypeError('itemId must identify a file or folder other than root');
+}
+function itemDefect<Output>(operation: string, zero: Output, message: string): MutationAttempt<Output> {
+  return newMutationBranch('defect', zero, zeroReceipt(), failure(operation, 'VALIDATION', message));
+}
+function itemCredentialFailure<Output>(zero: Output, reason?: Failure, isRetryable?: boolean): MutationAttempt<Output> {
+  return isRetryable && reason ? newMutationRetry(reason) : newMutationBranch('defect', zero, zeroReceipt(), reason);
+}
+function itemPayload(payload: object): Uint8Array { return Buffer.from(JSON.stringify(payload)); }
+
+async function invokeItemPatch(
+  client: OneDriveClient, call: Call, operation: string, driveId: string, itemId: string, payload: object, branch: string,
+): Promise<MutationAttempt<{ item: DriveItem }>> {
+  const zero = { item: zeroItem() };
+  const { credentials, failure: credentialFailure, isRetryable } = await client.resolveCredentials(call, operation, driveId);
+  if (!credentials) return itemCredentialFailure(zero, credentialFailure, isRetryable);
+  const exchange = await client.send(call, credentials, 'PATCH', client.itemURL(driveId, itemId),
+    { body: itemPayload(payload), contentType: 'application/json' });
+  const received = client.receipt(exchange, itemId);
+  if (!exchange.error && exchange.status === 200) {
+    try {
+      const item = resultItem(exchange);
+      if (item.id !== itemId) throw new TypeError('unexpected item ID');
+      return newMutationBranch(branch, { item }, received);
+    } catch { return newMutationRetry(failure(operation, 'PROTOCOL', 'item update response is invalid')); }
+  }
+  return itemWriteFailure(client, operation, exchange, zero, received, true);
+}
+
+function itemWriteFailure<Output>(
+  client: OneDriveClient, operation: string, exchange: Exchange, zero: Output, received: ReceiptDraft, hasNotFound: boolean,
+): MutationAttempt<Output> {
+  if (exchange.error === 'defect') return newMutationBranch('defect', zero, received, failure(operation, 'LOCAL_DEFECT', 'provider request could not be built'));
+  if (exchange.error) return newMutationRetry(failure(operation, 'TRANSPORT', 'item write outcome is unknown'));
+  const { status } = exchange;
+  const codes = errorCodes(exchange.body);
+  const kind = statusFailureKind(status, codes);
+  if (retryableStatus(status, codes))
+    return newMutationRetry(failure(operation, kind, 'provider temporarily rejected item write'), retryDelay(exchange.headers, client));
+  if (!isDefiniteItemRefusal(status, codes)) return newMutationRetry(failure(operation, kind, 'item write outcome is unknown'));
+  if (hasNotFound && status === 404)
+    return newMutationBranch('notFound', zero, received, failure(operation, 'NOT_FOUND', 'item or destination folder was not found'));
+  return newMutationBranch('providerRejected', zero, received, failure(operation, kind, 'provider rejected item write'));
+}
+function isDefiniteItemRefusal(status: number, codes: readonly string[]): boolean {
+  return codes.length > 0 && [400, 401, 403, 404, 411, 413, 414, 415, 422].includes(status);
 }

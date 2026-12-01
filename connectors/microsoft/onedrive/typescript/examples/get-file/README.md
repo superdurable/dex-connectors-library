@@ -1,4 +1,4 @@
-# Read one OneDrive file
+# Read and manage OneDrive items
 
 `GetFileFlow` uses the static `onedrive-files` connection to return file or folder metadata. Configure that connection in Dex Web using the [OneDrive authorization guide](../../../README.md). Its `found` branch completes the Flow; optional error branches fail it. Credentials never enter the Flow input or output.
 
@@ -14,3 +14,7 @@ dexcli visualize flow/workflow.ts --language typescript --schema-version 2.0 --l
 ```
 
 Live Microsoft authorization has not been exercised.
+
+The Worker also registers four [item management Flows](items.ts). Use the source drive and item IDs to queue a copy to a unique name in an existing folder. The queued result confirms acceptance. Rename and move take an existing item ID and set its name or parent. Delete sends an item to the recycle bin and succeeds if it is already absent. The integration test uses sample inputs to run each Flow against a local Graph stand-in. With `DEX_FLOW_SERVICE_ADDRESS` set, run `npm run test:integration`.
+
+Generate the copy Flow graph with `dexcli visualize items.ts --flow OneDriveCopyFileTypeScript --schema-version 2.0 --lint app --json --out - --open=false`.

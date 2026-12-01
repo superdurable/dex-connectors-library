@@ -7,7 +7,7 @@ import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFou
 import { BodyTooLargeError, isHeaderSafeCredential, MaxErrorBodyBytes, parseRetryAfter, ProviderTransportError, readErrorTokens, sendProviderRequest, validateBaseURL, type ProviderHTTPClient, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import { DriveItemSchema, isCredentialMaterialError, type Config, type Credentials, type DriveItem, type ItemIdentity } from './generated/models.js';
-import { CreateFolderOperation, GetFileOperation, ReadFileTextOperation, SearchFilesOperation, UploadFileOperation } from './operations.js';
+import { CopyFileOperation, DeleteItemOperation, MoveItemOperation, RenameItemOperation, CreateFolderOperation, GetFileOperation, ReadFileTextOperation, SearchFilesOperation, UploadFileOperation } from './operations.js';
 
 /** Report a credential failure no later attempt resolves without a person. */
 function isTerminalCredentialError(error: unknown): boolean {
@@ -85,6 +85,14 @@ export class OneDriveClient {
   /** Return the bound uploadFile Mutation. */ uploadFile(): UploadFileOperation { return new UploadFileOperation(this); }
   /** Return the bound createFolder Mutation. */ createFolder(): CreateFolderOperation { return new CreateFolderOperation(this); }
 
+  /** Bind the deleteItem Mutation. */ deleteItem(): DeleteItemOperation { return new DeleteItemOperation(this); }
+
+  /** Bind the renameItem Mutation. */ renameItem(): RenameItemOperation { return new RenameItemOperation(this); }
+
+  /** Bind the moveItem Mutation. */ moveItem(): MoveItemOperation { return new MoveItemOperation(this); }
+
+  /** Bind the copyFile Mutation. */ copyFile(): CopyFileOperation { return new CopyFileOperation(this); }
+
   /**
    * Resolve generated token grants and enforce app-only drive IDs. `isRetryable` marks a credential failure
    * other than reauthorization, a missing or unselected connection, a broker refusal, or invalid material.
@@ -116,7 +124,7 @@ export class OneDriveClient {
   }
 
   /** Send a bounded request, repeating one 401 only after coordinated refresh. */
-  async send(call: Call, credentials: Credentials, method: string, target: string, options: { body?: Uint8Array; contentType?: string; limit?: number; raw?: boolean; preauthenticated?: boolean } = {}): Promise<Exchange> {
+  async send(call: Call, credentials: Credentials, method: string, target: string, options: { body?: Uint8Array; contentType?: string; limit?: number; raw?: boolean; preauthenticated?: boolean; signal?: AbortSignal } = {}): Promise<Exchange> {
     for (let attempt = 0; attempt < 2; attempt++) {
       let status = 0;
       let headers: ProviderResponse['headers'] = {};
@@ -125,7 +133,7 @@ export class OneDriveClient {
         headers: { ...(!options.preauthenticated ? { Authorization: 'Bearer ' + (credentials.accessToken?.reveal() ?? '') } : {}), ...(!options.raw ? { Accept: 'application/json' } : {}), ...(options.contentType ? { 'Content-Type': options.contentType } : {}) },
         maxResponseBytes: Math.max(options.limit ?? this.maxResponseBytes, MaxErrorBodyBytes),
         addressPolicy: this.origin.protocol === 'http:' ? 'privateNetworkHTTP' : 'publicHTTPS',
-        timeoutMs: 25_000, signal: call.context.cancellationSignal,
+        timeoutMs: 25_000, signal: options.signal ?? call.context.cancellationSignal,
         onResponseChunk: (_chunk, observedStatus, observedHeaders) => { status = observedStatus; headers = observedHeaders; },
         ...(options.body !== undefined ? { body: options.body } : {}),
       };

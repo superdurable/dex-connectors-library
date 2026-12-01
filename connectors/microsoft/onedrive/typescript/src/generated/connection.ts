@@ -5,11 +5,19 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { SearchFilesInput, SearchFilesOutput, GetFileInput, DriveItem, ReadFileTextInput, ReadFileTextOutput, UploadFileInput, UploadFileOutput, CreateFolderInput, CreateFolderOutput } from './models.js';
+import type { DeleteItemInput, DeleteItemOutput, RenameItemInput, RenameItemOutput, MoveItemInput, MoveItemOutput, CopyFileInput, CopyFileOutput, SearchFilesInput, SearchFilesOutput, GetFileInput, DriveItem, ReadFileTextInput, ReadFileTextOutput, UploadFileInput, UploadFileOutput, CreateFolderInput, CreateFolderOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke deleteItem through this connection. */
+  deleteItem(): Mutation<DeleteItemInput, DeleteItemOutput>;
+  /** Invoke renameItem through this connection. */
+  renameItem(): Mutation<RenameItemInput, RenameItemOutput>;
+  /** Invoke moveItem through this connection. */
+  moveItem(): Mutation<MoveItemInput, MoveItemOutput>;
+  /** Invoke copyFile through this connection. */
+  copyFile(): Mutation<CopyFileInput, CopyFileOutput>;
   /** Invoke searchFiles through this connection. */
   searchFiles(): Query<SearchFilesInput, SearchFilesOutput>;
   /** Invoke getFile through this connection. */
