@@ -4,8 +4,8 @@
 //! Read Google Docs first-tab text in Dex Steps.
 mod credentials;
 mod document;
-mod edit;
 mod drive;
+mod edit;
 pub use drive::{CreateDocumentInput, CreateDocumentOutput, CreatedDocument};
 mod exchange;
 mod guarded_write;
@@ -38,6 +38,8 @@ use std::{
 pub struct Config {
     /// API root before /v1. Empty selects Google's public endpoint.
     pub docs_endpoint: String,
+    /// Drive API root before /drive and /upload. Empty uses www.googleapis.com.
+    pub drive_endpoint: String,
     /// Successful response size limit in bytes, default 8 MiB.
     pub max_response_bytes: usize,
     /// Rendered UTF-8 text limit, up to 4 MiB, default 1 MiB.
@@ -47,6 +49,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             docs_endpoint: "https://docs.googleapis.com".into(),
+            drive_endpoint: "https://www.googleapis.com".into(),
             max_response_bytes: 8388608,
             max_text_bytes: 1048576,
         }
@@ -60,6 +63,7 @@ pub struct DocsClient {
 }
 struct Connection {
     endpoint: String,
+    drive_endpoint: String,
     max_response_bytes: usize,
     max_text_bytes: usize,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
@@ -96,10 +100,7 @@ impl DocsClient {
                         usize::try_from(value.as_u64().ok_or("invalid Google Docs text limit")?)?
                 }
                 "driveEndpoint" => {
-                    let endpoint = value.as_str().ok_or("invalid Drive endpoint")?;
-                    if !endpoint.is_empty() {
-                        validate_base_url(endpoint)?;
-                    }
+                    config.drive_endpoint = value.as_str().ok_or("invalid Drive endpoint")?.into();
                 }
                 _ => return Err("unknown Google Docs configuration setting".into()),
             }
@@ -114,11 +115,13 @@ impl DocsClient {
         config: Config,
         credentials: Arc<dyn CredentialProvider<Credentials>>,
     ) -> Result<Self, ValidationError> {
-        let policy = if config
-            .docs_endpoint
-            .get(..7)
-            .is_some_and(|v| v.eq_ignore_ascii_case("http://"))
-        {
+        let policy = if [&config.docs_endpoint, &config.drive_endpoint]
+            .iter()
+            .any(|endpoint| {
+                endpoint
+                    .get(..7)
+                    .is_some_and(|scheme| scheme.eq_ignore_ascii_case("http://"))
+            }) {
             AddressPolicy::PrivateNetworkHttp
         } else {
             AddressPolicy::PublicHttps
@@ -141,6 +144,11 @@ impl DocsClient {
         } else {
             &config.docs_endpoint
         })?;
+        let drive_endpoint = validate_base_url(if config.drive_endpoint.is_empty() {
+            &defaults.drive_endpoint
+        } else {
+            &config.drive_endpoint
+        })?;
         let text_limit = if config.max_text_bytes == 0 {
             defaults.max_text_bytes
         } else {
@@ -160,6 +168,7 @@ impl DocsClient {
         Ok(Self {
             connection: Arc::new(Connection {
                 endpoint: format!("{endpoint}/v1/documents"),
+                drive_endpoint,
                 max_text_bytes: text_limit,
                 max_response_bytes: if config.max_response_bytes == 0 {
                     defaults.max_response_bytes

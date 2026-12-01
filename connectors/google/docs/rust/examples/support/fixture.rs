@@ -163,7 +163,7 @@ impl RecordedProvider {
             },
         )?;
         let settings = serde_json::from_value(
-            json!({"docsEndpoint":self.base_url,"maxTextBytes":1048576,"maxResponseBytes":1048576}),
+            json!({"docsEndpoint":self.base_url,"driveEndpoint":self.base_url,"maxTextBytes":1048576,"maxResponseBytes":1048576}),
         )?;
         let entry = ConnectionConfiguration::new(
             "google-docs",

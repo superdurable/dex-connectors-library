@@ -86,69 +86,206 @@ impl Session<'_> {
         path: &str,
         payload: Option<&[u8]>,
     ) -> Result<Exchange, FailureKind> {
-        for attempt in 0..2 {
-            let keys = self.credentials.last().expect("session has credentials");
-            let mut request = ProviderHttpRequest::new(
-                if payload.is_some() { "POST" } else { "GET" },
-                format!("{}{path}", self.connection.endpoint),
+        let url = format!("{}{path}", self.connection.endpoint);
+        self.send_with_refresh(
+            call,
+            &url,
+            payload.map(|bytes| ("application/json; charset=UTF-8", bytes)),
+            None,
+        )
+    }
+
+    pub fn read_drive(
+        &mut self,
+        call: &Call<'_>,
+        path: &str,
+        deadline: std::time::Instant,
+    ) -> Result<Exchange, FailureKind> {
+        let url = format!("{}{path}", self.connection.drive_endpoint);
+        self.send_with_refresh(call, &url, None, Some(deadline))
+    }
+
+    pub fn create_drive_file(
+        &self,
+        upload: &drive::Upload,
+        deadline: std::time::Instant,
+    ) -> Result<Exchange, ProviderHttpError> {
+        self.send_once(
+            &format!("{}{}", self.connection.drive_endpoint, upload.path),
+            Some((&upload.content_type, &upload.body)),
+            Some(deadline),
+        )
+    }
+
+    pub fn refresh_after_rejection(&mut self, call: &Call<'_>) -> bool {
+        if self
+            .connection
+            .credentials
+            .supports_refresh_after_rejection()
+            && let Ok(keys) = sdk::resolve_credential_after_rejection(
+                &*self.connection.credentials,
+                call,
+                &self.connection.refresh,
             )
-            .header(
+            && keys.can_read()
+        {
+            self.credentials.push(keys);
+            return true;
+        }
+        false
+    }
+
+    fn send_with_refresh(
+        &mut self,
+        call: &Call<'_>,
+        url: &str,
+        payload: Option<(&str, &[u8])>,
+        deadline: Option<std::time::Instant>,
+    ) -> Result<Exchange, FailureKind> {
+        let first = self
+            .send_once(url, payload, deadline)
+            .map_err(|_| FailureKind::Transport)?;
+        if first.status == 401 && self.refresh_after_rejection(call) {
+            return self
+                .send_once(url, payload, deadline)
+                .map_err(|_| FailureKind::Transport);
+        }
+        Ok(first)
+    }
+
+    fn send_once(
+        &self,
+        url: &str,
+        payload: Option<(&str, &[u8])>,
+        deadline: Option<std::time::Instant>,
+    ) -> Result<Exchange, ProviderHttpError> {
+        let keys = self.credentials.last().expect("session has credentials");
+        let mut request =
+            ProviderHttpRequest::new(if payload.is_some() { "POST" } else { "GET" }, url).header(
                 "Authorization",
                 format!("Bearer {}", keys.access_token.reveal()),
             );
-            if let Some(bytes) = payload {
-                request = request
-                    .header("Content-Type", "application/json; charset=UTF-8")
-                    .body(bytes);
-            }
-            let mut response = self
-                .connection
-                .http
-                .send_traced(&request)
-                .map_err(|_| FailureKind::Transport)?;
-            let status = response.status();
-            let headers = response.headers();
-            let delay =
-                parse_retry_after(headers.get("Retry-After").unwrap_or(""), SystemTime::now());
-            let request_id = headers
-                .get("X-Goog-Request-Id")
-                .filter(|s| !s.is_empty())
-                .or_else(|| headers.get("X-Request-Id"))
-                .unwrap_or("")
-                .to_owned();
-            let limit = if (200..300).contains(&status) {
-                self.connection.max_response_bytes
-            } else {
-                sdk::providerhttp::MAX_ERROR_BODY_BYTES
-            };
-            let body = match read_bounded_body(&mut response, limit) {
-                Ok(bytes) => Some(bytes),
-                Err(ProviderHttpError::BodyTooLarge(_)) => None,
-                Err(_) => return Err(FailureKind::Transport),
-            };
-            if status == 401
-                && attempt == 0
-                && self
-                    .connection
-                    .credentials
-                    .supports_refresh_after_rejection()
-                && let Ok(fresh) = sdk::resolve_credential_after_rejection(
-                    &*self.connection.credentials,
-                    call,
-                    &self.connection.refresh,
-                )
-                && fresh.can_read()
-            {
-                self.credentials.push(fresh);
-                continue;
-            }
-            return Ok(Exchange {
-                status,
-                body,
-                request_id,
-                delay,
-            });
+        if let Some((content_type, bytes)) = payload {
+            request = request.header("Content-Type", content_type).body(bytes);
         }
-        unreachable!("refresh is attempted once per request")
+        let mut response = match deadline {
+            Some(limit) => self.connection.http.send_traced_before(&request, limit)?,
+            None => self.connection.http.send_traced(&request)?,
+        };
+        let status = response.status();
+        let headers = response.headers();
+        let delay = parse_retry_after(headers.get("Retry-After").unwrap_or(""), SystemTime::now());
+        let request_id = headers
+            .get("X-Goog-Request-Id")
+            .filter(|s| !s.is_empty())
+            .or_else(|| headers.get("X-Request-Id"))
+            .unwrap_or("")
+            .to_owned();
+        let limit = if (200..300).contains(&status) {
+            self.connection.max_response_bytes
+        } else {
+            sdk::providerhttp::MAX_ERROR_BODY_BYTES
+        };
+        let body = match read_bounded_body(&mut response, limit) {
+            Ok(bytes) => Some(bytes),
+            Err(ProviderHttpError::BodyTooLarge(_)) => None,
+            Err(error) => return Err(error),
+        };
+        Ok(Exchange {
+            status,
+            body,
+            request_id,
+            delay,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sdk::providerhttp::{ProviderHttpResponse, ProviderHttpTransport, ResponseHeaders};
+    use sdk::{CallId, ConnectionRef, OperationRef, SecretString, StaticCredentialProvider};
+    use std::{collections::HashMap, sync::Mutex, time::Instant};
+
+    #[derive(Default)]
+    struct DriveTransport(Mutex<Vec<(String, String)>>);
+    impl ProviderHttpTransport for DriveTransport {
+        fn send(
+            &self,
+            request: &ProviderHttpRequest,
+            _: Duration,
+        ) -> Result<ProviderHttpResponse, ProviderHttpError> {
+            self.0
+                .lock()
+                .unwrap()
+                .push((request.method.clone(), request.url.clone()));
+            Ok(ProviderHttpResponse::new(
+                401,
+                ResponseHeaders::new(vec![]),
+                Box::new(std::io::empty()),
+            ))
+        }
+    }
+    #[test]
+    fn drive_dispatch_respects_endpoint_and_expired_deadline() {
+        let transport = Arc::new(DriveTransport::default());
+        let connection = ConnectionRef::new("google", "docs");
+        let client = DocsClient::with_http_client(
+            Config {
+                drive_endpoint: "https://drive.example.test".into(),
+                ..Default::default()
+            },
+            Arc::new(StaticCredentialProvider::new(HashMap::from([(
+                connection.clone(),
+                Credentials {
+                    access_token: SecretString::new("test-token"),
+                    ..Default::default()
+                },
+            )]))),
+            ProviderHttpClient::with_transport(transport.clone(), Duration::from_secs(25)).unwrap(),
+        )
+        .unwrap();
+        let call = Call::new(
+            CallId::new("61a2326b-dea4-5c92-987e-58e7d98bc451"),
+            connection,
+            OperationRef::new("google-docs", "createDocument"),
+        )
+        .unwrap();
+        let upload = drive::Upload::encode(
+            &CreateDocumentInput {
+                title: "Sample".into(),
+                ..Default::default()
+            },
+            "test-key",
+        );
+        let mut session = client.connection.session(&call).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        assert_eq!(
+            session
+                .read_drive(&call, "/drive/v3/files", deadline)
+                .unwrap()
+                .status,
+            401
+        );
+        assert!(
+            matches!(session.create_drive_file(&upload,Instant::now()),Err(error) if error.is_provably_not_sent())
+        );
+        assert_eq!(
+            session.create_drive_file(&upload, deadline).unwrap().status,
+            401
+        );
+        assert_eq!(
+            *transport.0.lock().unwrap(),
+            vec![
+                (
+                    "GET".into(),
+                    "https://drive.example.test/drive/v3/files".into()
+                ),
+                (
+                    "POST".into(),
+                    format!("https://drive.example.test{}", upload.path)
+                )
+            ]
+        );
     }
 }
