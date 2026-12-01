@@ -71,10 +71,10 @@ unverified.
 ## Java package
 
 The [Java package](java/README.md) supports `getIssue`, `searchIssues`,
-`createIssue`, `addComment`, and `transitionIssue`. The runnable examples
-use the same `jira` connection. A real Dex Worker test covers site selection,
-read retries, and recovery of earlier writes and transitions against a
-local Jira API fixture.
+`createIssue`, `addComment`, `transitionIssue`, and the `issueChanged`
+polling Trigger. Its examples use the same `jira` connection. The Trigger
+stores its cursor and delivery inbox in the project and establishes a
+baseline without starting Flows for existing issues.
 
 ## Rust package
 

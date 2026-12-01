@@ -19,12 +19,19 @@ final class JiraTestProject {
 
     JiraTestProject(String endpoint, String cloudId, ObjectNode credentials, Instant expiry)
             throws IOException {
+        this(endpoint, cloudId, credentials, expiry, 0, null);
+    }
+
+    JiraTestProject(String endpoint, String cloudId, ObjectNode credentials, Instant expiry,
+            long pollInterval, ObjectNode triggerBinding) throws IOException {
         ObjectNode settings = JiraClient.JSON.createObjectNode().put("endpoint", endpoint);
         if (!cloudId.isEmpty()) settings.put("cloudId", cloudId);
+        if (pollInterval != 0) settings.put("pollInterval", pollInterval);
         ConnectionConfiguration connection =
                 new ConnectionConfiguration("jira", "jira", MODULE, "atlassian", settings);
         ConfigurationStore configurations = new ConfigurationStore(storage, scope);
         Configuration.Builder configuration = Configuration.newBuilder(scope, 1).addConnection(connection);
+        if (triggerBinding != null) configuration.addTriggerBinding(triggerBinding);
         Configuration saved = configurations.writeConfiguration(0, configuration.build()).getConfiguration();
         snapshot = configurations.freezeConfiguration(saved.getRevision());
         new ConnectionStore(storage, scope).replaceCredential(KEY, 0,

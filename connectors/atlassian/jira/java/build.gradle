@@ -75,6 +75,7 @@ tasks.register(workerClass.uncapitalize(), JavaExec) {
 test {
     inputs.file(providers.environmentVariable('CONNECTOR_CONFORMANCE_FIXTURE')
             .orElse(new File(conformanceDir, "connectors/${connectorPath}/scenarios.json").absolutePath))
+    inputs.file('../python/tests/fixtures/go-issue-change-cases.json')
     useJUnitPlatform { excludeTags 'dex-dev' }
 }
 tasks.register('dexDevTest', Test) {
@@ -82,4 +83,9 @@ tasks.register('dexDevTest', Test) {
     outputs.upToDateWhen { false }
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
+}
+
+tasks.register('jiraIssueChangedWorker', JavaExec) {
+    classpath = sourceSets.example.runtimeClasspath
+    mainClass = 'io.superdurable.dexconnectors.jira.IssueChangedFlow'
 }

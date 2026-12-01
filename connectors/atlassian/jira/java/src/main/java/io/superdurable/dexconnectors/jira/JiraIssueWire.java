@@ -28,7 +28,7 @@ final class JiraIssueWire {
     static final Pattern FIELD_ID = Pattern.compile("[A-Za-z][A-Za-z0-9_.-]{0,63}");
     private static final Pattern EDGE_SPACE = Pattern.compile(
             "^[\\p{Z}\\t\\n\\x0B\\f\\r\\x85]+|[\\p{Z}\\t\\n\\x0B\\f\\r\\x85]+$");
-    private static final List<String> STANDARD_FIELDS = Collections.unmodifiableList(Arrays.asList(
+    static final List<String> STANDARD_FIELDS = Collections.unmodifiableList(Arrays.asList(
             "summary", "status", "issuetype", "project", "assignee", "reporter", "priority", "labels", "created", "updated"));
     static final Issue EMPTY_ISSUE = new Issue("", "", "", null, null, null,
             null, null, null, null, "", false, null, null, null);

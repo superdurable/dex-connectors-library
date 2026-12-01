@@ -33,6 +33,7 @@ public final class JiraClient {
             .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
     private static final String ENDPOINT = "https://api.atlassian.com";
     private static final Duration DEFAULT_POLL_INTERVAL = Duration.ofSeconds(30);
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(20);
     private static final Duration ATTEMPT_BUDGET = Duration.ofSeconds(25);
     private static final Pattern CLOUD_ID = Pattern.compile("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
     private static final JsonNode DEFINITIONS = resource("operation-definitions.json");
@@ -47,6 +48,7 @@ public final class JiraClient {
     private final Object siteLock = new Object();
     private String resolvedCloudId = "";
     final Duration pollInterval;
+    final JiraPollQuota pollQuota = new JiraPollQuota();
 
     /**
      * Bind a gateway and credential source, optionally with a site UUID. Blank selects the only
@@ -122,7 +124,7 @@ public final class JiraClient {
                 ? AddressPolicy.PRIVATE_NETWORK_HTTP : AddressPolicy.PUBLIC_HTTPS;
         return new JiraClient(endpoint, cloudId, maxResponseBytes, pollInterval,
                 JiraCredentials.fromProject(project, connectionName),
-                new ProviderHttpClient(Duration.ofSeconds(20), policy));
+                new ProviderHttpClient(REQUEST_TIMEOUT, policy));
     }
 
     /**
@@ -171,6 +173,14 @@ public final class JiraClient {
     }
 
     Session openSession(Call call) throws ReadFailure, InterruptedException {
+        return authenticate(call, false);
+    }
+
+    Session openPollSession(Call call) throws ReadFailure, InterruptedException {
+        return authenticate(call, true);
+    }
+
+    private Session authenticate(Call call, boolean isPoll) throws ReadFailure, InterruptedException {
         JiraCredentials credential;
         try {
             credential = Credentials.resolveCredential(credentialProvider, call, refresh);
@@ -182,9 +192,15 @@ public final class JiraClient {
         }
         if (credential == null || !credential.isAccessTokenValid())
             throw ReadFailure.defect(FailureKind.AUTHENTICATION, "Jira access token is invalid");
-        Session session = new Session(call, credential);
+        Session session = new Session(call, credential, isPoll ? null : Instant.now().plus(ATTEMPT_BUDGET));
         session.site = resolveSite(session);
         return session;
+    }
+
+    boolean needsSiteLookup() {
+        synchronized (siteLock) {
+            return cloudId.isEmpty() && resolvedCloudId.isEmpty();
+        }
     }
 
     private String resolveSite(Session session) throws ReadFailure, InterruptedException {
@@ -196,7 +212,7 @@ public final class JiraClient {
     }
 
     private String lookUpSite(Session session) throws ReadFailure, InterruptedException {
-        Exchange reply = session.exchange("GET", endpoint + "/oauth/token/accessible-resources", null, session.deadline);
+        Exchange reply = session.exchange("GET", endpoint + "/oauth/token/accessible-resources", null, session.requestDeadline());
         if (reply.status == 0) {
             throw ReadFailure.retry(FailureKind.TRANSPORT, "Atlassian site lookup is temporarily unavailable", Duration.ZERO);
         }
@@ -238,13 +254,14 @@ public final class JiraClient {
     final class Session {
         private final Call call;
         private final JiraCredentials initial;
-        private final Instant deadline = Instant.now().plus(ATTEMPT_BUDGET);
+        private final Instant executeDeadline;
         private JiraCredentials credential;
         private String site;
 
-        Session(Call call, JiraCredentials credential) {
+        Session(Call call, JiraCredentials credential, Instant executeDeadline) {
             this.call = call;
             this.credential = this.initial = credential;
+            this.executeDeadline = executeDeadline;
         }
 
         String cloudId() {
@@ -252,12 +269,17 @@ public final class JiraClient {
         }
 
         Exchange read(String method, String path, byte[] body) throws InterruptedException {
-            return exchange(method, endpoint + "/ex/jira/" + site + "/rest/api/3" + path, body, deadline);
+            return exchange(method, endpoint + "/ex/jira/" + site + "/rest/api/3" + path, body, requestDeadline());
         }
 
         Exchange write(String path, byte[] body, Instant dispatchDeadline) throws InterruptedException {
+            Instant deadline = requestDeadline();
             Instant end = dispatchDeadline.isBefore(deadline) ? dispatchDeadline : deadline;
             return send("POST", endpoint + "/ex/jira/" + site + "/rest/api/3" + path, body, end);
+        }
+
+        private Instant requestDeadline() {
+            return executeDeadline == null ? Instant.now().plus(REQUEST_TIMEOUT) : executeDeadline;
         }
 
         Receipt receipt(Exchange response, String objectId) {
@@ -341,7 +363,11 @@ public final class JiraClient {
                     break;
                 }
             }
-            return new Exchange(status, trace, ProviderHttp.parseRetryAfter(headers.first("Retry-After"), Instant.now()));
+            String retryAfter = headers.first("Retry-After");
+            Exchange response = new Exchange(status, trace, ProviderHttp.parseRetryAfter(retryAfter, Instant.now()));
+            response.providerDate = headers.first("Date");
+            response.hasRetryAfter = retryAfter != null && !retryAfter.isEmpty();
+            return response;
         }
 
         private boolean containsSecret(String text) {
@@ -366,6 +392,8 @@ public final class JiraClient {
         final int status;
         final String requestId;
         final Duration retryAfter;
+        String providerDate;
+        boolean hasRetryAfter;
         JsonNode document;
         FailureKind bodyFailure;
         boolean isProvablyNotSent;
