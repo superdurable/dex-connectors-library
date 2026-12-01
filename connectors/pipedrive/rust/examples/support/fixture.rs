@@ -25,6 +25,7 @@ use tempfile::NamedTempFile;
 
 pub struct RecordedProvider {
     scenario: Value,
+    expected_calls: usize,
     calls: Arc<AtomicUsize>,
     connection: NamedTempFile,
     shutdown: Option<tokio::sync::oneshot::Sender<()>>,
@@ -41,16 +42,31 @@ impl RecordedProvider {
         failure: StatusCode,
         fail_count: usize,
     ) -> Result<Self, Box<dyn Error>> {
+        let scenario = Self::scenario(name)?;
+        let successes = scenario["exchanges"].as_array().unwrap();
+        let mut refused = successes[0].clone();
+        refused["status"] = json!(failure.as_u16());
+        refused["body"] = json!("");
+        let mut exchanges = vec![refused; fail_count];
+        exchanges.extend_from_slice(successes);
+        Self::from_exchanges(scenario, exchanges)
+    }
+
+    pub fn scenario(name: &str) -> Result<Value, Box<dyn Error>> {
         let fixtures: Value = serde_json::from_str(include_str!(
             "../../../../../conformance/connectors/pipedrive/scenarios.json"
         ))?;
-        let scenario = fixtures["scenarios"]
+        Ok(fixtures["scenarios"]
             .as_array()
             .unwrap()
             .iter()
             .find(|row| row["name"] == name)
             .ok_or("Pipedrive fixture missing")?
-            .clone();
+            .clone())
+    }
+
+    pub fn from_exchanges(scenario: Value, exchanges: Vec<Value>) -> Result<Self, Box<dyn Error>> {
+        let expected_calls = exchanges.len();
         let listener = TcpListener::bind(("127.0.0.1", 0))?;
         listener.set_nonblocking(true)?;
         let endpoint = format!("http://{}", listener.local_addr()?);
@@ -69,13 +85,19 @@ impl RecordedProvider {
         }))?)?;
         let calls = Arc::new(AtomicUsize::new(0));
         let observed = calls.clone();
-        let exchange = scenario["exchanges"][0].clone();
         let (shutdown, stop) = tokio::sync::oneshot::channel();
         let app = Router::new().fallback(
             move |method: Method, uri: Uri, headers: HeaderMap, body: Bytes| {
                 let attempt = observed.fetch_add(1, Ordering::SeqCst);
-                let exchange = exchange.clone();
+                let exchange = exchanges.get(attempt).cloned();
                 async move {
+                    let Some(exchange) = exchange else {
+                        return (
+                            StatusCode::BAD_REQUEST,
+                            "extra Pipedrive request".to_owned(),
+                        )
+                            .into_response();
+                    };
                     let expected_headers = exchange["requestHeaders"].as_object().unwrap();
                     let headers_match = expected_headers.iter().all(|(name, value)| {
                         headers.get(name).and_then(|value| value.to_str().ok()) == value[0].as_str()
@@ -108,9 +130,6 @@ impl RecordedProvider {
                         )
                             .into_response();
                     }
-                    if attempt < fail_count {
-                        return (failure, String::new()).into_response();
-                    }
                     (
                         StatusCode::from_u16(exchange["status"].as_u64().unwrap() as u16).unwrap(),
                         exchange["body"].as_str().unwrap().to_owned(),
@@ -135,6 +154,7 @@ impl RecordedProvider {
         });
         Ok(Self {
             scenario,
+            expected_calls,
             calls,
             connection,
             shutdown: Some(shutdown),
@@ -152,7 +172,7 @@ impl RecordedProvider {
     }
 
     pub fn verify(&self, output: impl serde::Serialize) {
-        self.assert_calls(2);
+        self.assert_calls(self.expected_calls);
         assert_eq!(
             serde_json::to_value(output).unwrap(),
             self.scenario["expected"]["output"]

@@ -10,6 +10,7 @@ mod generated_definitions;
 mod queries;
 mod records;
 mod transport;
+mod upsert;
 mod writes;
 
 pub use create::*;
@@ -18,4 +19,5 @@ pub use generated_definitions::*;
 pub use queries::*;
 pub use records::{CRMObject, ObjectPage};
 pub use transport::{Client, Config};
+pub use upsert::*;
 pub use writes::*;

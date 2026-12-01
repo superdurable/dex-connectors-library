@@ -275,6 +275,7 @@ dependencies = [
  "chrono",
  "dex-connectors-sdk",
  "form_urlencoded",
+ "regex",
  "serde",
  "serde_json",
  "tempfile",

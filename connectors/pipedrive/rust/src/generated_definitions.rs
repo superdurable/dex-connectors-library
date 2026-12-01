@@ -70,6 +70,32 @@ impl ListObjects {
     }
 }
 
+pub struct UpsertObject;
+
+impl UpsertObject {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"pipedrive", r"upsertObject"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"upserted", r"Pipedrive created the record or updated the one record that carries the identity value.", false),
+                sdk::BranchDefinition::new(r"multipleMatches", r"More than one record carries the identity value before any create of this Step was sent, so the connector changed nothing; the Result lists their IDs.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Pipedrive conclusively rejected the search or the write, such as an invalid field value, a revoked token, or a missing scope; nothing was created.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Pipedrive returned an invalid or oversized search page or updated record.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Creates sent up to the Step's send cap were not confirmed, or Pipedrive refused a create after an earlier possible one, and identity read-back finds no record, finds several records, or cannot complete; the record may exist, so the connector does not create it again.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(120000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct CreateObject;
 
 impl CreateObject {

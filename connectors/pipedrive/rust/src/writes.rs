@@ -122,6 +122,14 @@ pub(crate) fn write_body(
     fields: &WriteFields,
     custom_fields: &WriteFields,
 ) -> Result<Vec<u8>, &'static str> {
+    validate_write_fields(fields, custom_fields)?;
+    encode_write_body(fields, custom_fields, None)
+}
+
+pub(crate) fn validate_write_fields(
+    fields: &WriteFields,
+    custom_fields: &WriteFields,
+) -> Result<(), &'static str> {
     if fields.len() + custom_fields.len() > 100 {
         return Err("at most 100 field values can be written");
     }
@@ -141,10 +149,21 @@ pub(crate) fn write_body(
     {
         return Err("a field value exceeds 65536 bytes");
     }
+    Ok(())
+}
+
+pub(crate) fn encode_write_body<'a>(
+    fields: &'a WriteFields,
+    custom_fields: &WriteFields,
+    identity: Option<(&'a str, &'a RawValue)>,
+) -> Result<Vec<u8>, &'static str> {
     let mut body: BTreeMap<&str, &RawValue> = fields
         .iter()
         .map(|(key, value)| (key.as_str(), value.as_ref()))
         .collect();
+    if let Some((name, value)) = identity {
+        body.insert(name, value);
+    }
     let custom = if custom_fields.is_empty() {
         None
     } else {

@@ -156,12 +156,25 @@ impl Client {
         body: Option<&[u8]>,
     ) -> Result<Exchange, Rejection> {
         let deadline = Instant::now() + Duration::from_secs(25);
-        let credentials = self.resolve(call)?;
-        let first = self.exchange_once(&credentials, method, path, body, deadline)?;
+        let mut credentials = self.resolve(call)?;
+        self.exchange_with_credentials(call, &mut credentials, method, path, body, deadline)
+    }
+
+    pub(crate) fn exchange_with_credentials(
+        &self,
+        call: &Call<'_>,
+        credentials: &mut Credentials,
+        method: &str,
+        path: &str,
+        body: Option<&[u8]>,
+        deadline: Instant,
+    ) -> Result<Exchange, Rejection> {
+        let first = self.exchange_once(credentials, method, path, body, deadline)?;
         if first.status == 401
-            && let Some(renewed) = self.renew(call, &credentials)
+            && let Some(renewed) = self.renew(call, credentials)
         {
-            return self.exchange_once(&renewed, method, path, body, deadline);
+            *credentials = renewed;
+            return self.exchange_once(credentials, method, path, body, deadline);
         }
         Ok(first)
     }

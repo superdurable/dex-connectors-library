@@ -57,6 +57,13 @@ fn replay_go_recordings() {
                 || scenario.request_counts(),
                 http_query_operations::same_json_value,
             ),
+            "upsertObject" => mutation_attempts::replay(
+                client.upsert_object(),
+                &scenario.call,
+                scenario.document,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
             operation => panic!("Unexpected operation {operation} in {}", scenario.name),
         }
     });
