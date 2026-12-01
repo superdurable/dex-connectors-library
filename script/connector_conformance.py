@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -76,7 +77,16 @@ def language_conformance_commands(language: str, package: Path) -> tuple[list[tu
     if language == "java":
         return ([], (["./gradlew", "--no-daemon", "--info", "test", "--rerun", "--tests", "*ConnectorConformanceTest"], package))
     if language == "rust":
-        return ([], (["cargo", "test", "--locked", "--test", "conformance"], package))
+        command = ["cargo", "test", "--locked", "--test", "conformance"]
+        lockfile = package / "Cargo.lock"
+        if lockfile.is_file():
+            with lockfile.open("rb") as stream:
+                dependencies = tomllib.load(stream)["package"]
+            if any(dependency["name"] == "dex-connectors-sdk" and "source" not in dependency
+                   for dependency in dependencies):
+                # Unreleased SDK builds have a path dependency in Cargo.lock.
+                command.extend(["--config", "patch.crates-io.dex-connectors-sdk.path=" + json.dumps(str(ROOT / "sdkrust"))])
+        return ([], (command, package))
     raise ValueError(f"unsupported conformance language: {language}")
 
 

@@ -1,0 +1,115 @@
+{
+  "connectorId": "gemini",
+  "releaseTag": "connectors/google/gemini/go/v0.24.0",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-google-gemini",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_list_file_search_stores_step",
+      "kind": "query",
+      "operationId": "listFileSearchStores",
+      "inputType": "ListFileSearchStoresInput",
+      "description": "List one page of File Search stores owned by the API key's project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFileSearchStoresInput requests one bounded page of stores.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is the desired number of stores; zero uses the provider default.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the cursor returned by a previous page; blank starts at the beginning.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_file_search_store_step",
+      "kind": "query",
+      "operationId": "getFileSearchStore",
+      "inputType": "GetFileSearchStoreInput",
+      "description": "Get one File Search store by its resource name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFileSearchStoreInput identifies one store by its provider resource name.",
+        "properties": {
+          "name": {
+            "description": "Name is a name such as fileSearchStores/my-store-abc123.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

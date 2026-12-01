@@ -558,6 +558,11 @@ class PackagesWithoutScenariosTest(unittest.TestCase):
         rust = self.root / "connectors/acme/rust-only/rust"
         self.assertEqual(([], (["cargo", "test", "--locked", "--test", "conformance"], rust)),
                          connector_conformance.language_conformance_commands("rust", rust))
+        lockfile = rust / "Cargo.lock"
+        for source in ('', 'source = "registry+https://github.com/rust-lang/crates.io-index"'):
+            lockfile.write_text(f'[[package]]\nname = "dex-connectors-sdk"\nversion = "0.1.0"\n{source}\n')
+            _, (command, _) = connector_conformance.language_conformance_commands("rust", rust)
+            self.assertEqual("--config" in command, not source)
         with patch.object(connector_conformance, "ROOT", self.root):
             self.assertEqual([("rust", rust)], connector_conformance.language_packages(self.root / "connectors/acme/rust-only"))
 

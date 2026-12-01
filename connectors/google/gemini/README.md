@@ -24,6 +24,10 @@ go get github.com/superdurable/dex-connectors-library/connectors/google/gemini/g
 The Python package is [`dex-connector-google-gemini`](python/README.md), imported as
 `dex_connectors.google_gemini`.
 
+## Rust
+
+The [Rust package](rust/README.md) provides typed Steps for listing File Search stores and reading one by resource name. Its [example Flow](rust/examples/inspect_store.rs) reads the first store from the requested page.
+
 ## TypeScript
 
 The independent [`@superdurable/connector-google-gemini`](typescript/README.md) package implements content generation and File Search store creation, listing, lookup, and deletion. Its [generate-summary example](typescript/examples/generate-summary/flow/workflow.ts) runs as a Dex TypeScript Flow with the static `gemini-summary` Connection. The package has no Trigger.
