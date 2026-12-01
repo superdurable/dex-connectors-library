@@ -1,12 +1,12 @@
 # Microsoft To Do connector
 
-The Go, Python, and TypeScript packages read the signed-in person's To Do task lists, tasks, and linked resources through Microsoft Graph v1.0. Collection queries follow Graph pagination, up to 20 pages and 2,000 items, and reject an untrusted next-page host. Requests use the `Tasks.Read` delegated permission. A transient Graph response or transport failure asks Dex to retry; an inaccessible resource selects `notFound`.
+The Go, Python, TypeScript, Java, and Rust packages read the signed-in person's To Do task lists, tasks, and linked resources through Microsoft Graph v1.0. Collection queries follow Graph pagination, up to 20 pages and 2,000 items, and reject an untrusted next-page host. Requests use the `Tasks.Read` delegated permission. A transient Graph response or transport failure asks Dex to retry; an inaccessible resource selects `notFound`.
 
 ## Connection
 
 In Dex Web **Connections**, create `microsoft-todo` and follow the manifest's Microsoft Entra registration guide. The registration must support organizational accounts and have a Web redirect URI exactly matching the one Dex Web displays. Grant delegated Microsoft Graph `Tasks.Read` and `offline_access`, then enter the Application (client) ID and one-time client secret Value and authorize the account. Dex refreshes access tokens and stores the rotating refresh token. Leave `maxResponseBytes` blank for its displayed default.
 
-All three packages implement the six queries below. The [Go example](go/examples/task-inspection/README.md), [Python example](python/examples/task_inspection/README.md), and [TypeScript example](typescript/examples/task-inspection/README.md) are runnable Dex Workers. The Go-recorded [conformance scenarios](../../../conformance/connectors/microsoft/todo/scenarios.json) verify provider requests, outputs, and retry decisions for each implemented operation.
+All five packages implement the six queries below. The [Go example](go/examples/task-inspection/README.md), [Python example](python/examples/task_inspection/README.md), [TypeScript example](typescript/examples/task-inspection/README.md), [Java examples](java/README.md), and [Rust examples](rust/README.md) include runnable Dex Workers. The Go-recorded [conformance scenarios](../../../conformance/connectors/microsoft/todo/scenarios.json) verify provider requests, outputs, and retry decisions for each implemented operation.
 
 The connection uses `Tasks.Read`. Graph requires `Tasks.ReadWrite` for list, task, and linked-resource writes, so adding those operations would require a connection-breaking scope change. Personal Microsoft accounts and national-cloud Graph endpoints are not configured by this release.
 
