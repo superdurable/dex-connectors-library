@@ -5,10 +5,10 @@ import { it } from 'vitest';
 import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { PinterestClient } from '../src/client.js';
-import { ListPinsInputSchema } from '../src/generated/models.js';
+import * as models from '../src/generated/models.js';
 import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/pinterest/scenarios.json', import.meta.url)).filter(scenario => scenario.operation === 'listPins');
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/pinterest/scenarios.json', import.meta.url));
 const connection = { provider: 'pinterest', name: 'pinterest' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokePinterest, ''));
 
@@ -26,6 +26,12 @@ async function invokePinterest(scenario: Scenario, recorder: ExchangeRecorder) {
     id: scenario.callId, connection, operation: { connectorId: 'pinterest', operationId: scenario.operation },
     reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false,
   };
-  if (scenario.operation === 'listPins') return client.listPins().invoke(call, ListPinsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getBoard') return client.getBoard().invoke(call, models.GetBoardInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getPin') return client.getPin().invoke(call, models.GetPinInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listBoards') return client.listBoards().invoke(call, models.ListBoardsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listBoardPins') return client.listBoardPins().invoke(call, models.ListBoardPinsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listBoardSections') return client.listBoardSections().invoke(call, models.ListBoardSectionsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listBoardSectionPins') return client.listBoardSectionPins().invoke(call, models.ListBoardSectionPinsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listPins') return client.listPins().invoke(call, models.ListPinsInputSchema.parse(scenario.input));
   throw new Error(`unknown Pinterest operation ${scenario.operation}`);
 }

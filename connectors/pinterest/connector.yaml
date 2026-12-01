@@ -15,9 +15,9 @@ spec:
       operations: [getBoard, getPin, listBoards, listBoardPins, listBoardSections, listBoardSectionPins, listPins]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-pinterest'
-      operations: [listPins]
+      operations: [getBoard, getPin, listBoards, listBoardPins, listBoardSections, listBoardSectionPins, listPins]
       triggers: []
   codegen:
     go:

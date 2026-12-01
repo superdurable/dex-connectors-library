@@ -5,7 +5,181 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListPinsInput, PinsPage } from './models.js';
+import type { GetBoardInput, Board, GetPinInput, Pin, ListBoardsInput, BoardsPage, ListBoardPinsInput, PinsPage, ListBoardSectionsInput, BoardSectionsPage, ListBoardSectionPinsInput, ListPinsInput } from './models.js';
+
+/** Configuration for the getBoard connector Step. */
+export interface GetBoardStepConfig<StepInput, OperationInput = GetBoardInput, OperationOutput = Board> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getBoard(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Pinterest returned the board. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest did not find the board. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest returned malformed or oversized board JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local board ID or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getBoard Step from a named connection. */
+export function newGetBoardStep<StepInput, OperationInput = GetBoardInput, OperationOutput = Board>(configuration: GetBoardStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getBoard(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPin connector Step. */
+export interface GetPinStepConfig<StepInput, OperationInput = GetPinInput, OperationOutput = Pin> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPin(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Pinterest returned the Pin. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest did not find the Pin. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest returned malformed or oversized Pin JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local Pin ID or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPin Step from a named connection. */
+export function newGetPinStep<StepInput, OperationInput = GetPinInput, OperationOutput = Pin>(configuration: GetPinStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPin(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listBoards connector Step. */
+export interface ListBoardsStepConfig<StepInput, OperationInput = ListBoardsInput, OperationOutput = BoardsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listBoards(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Pinterest returned the selected board page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest returned malformed or oversized board JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local page input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listBoards Step from a named connection. */
+export function newListBoardsStep<StepInput, OperationInput = ListBoardsInput, OperationOutput = BoardsPage>(configuration: ListBoardsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listBoards(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listBoardPins connector Step. */
+export interface ListBoardPinsStepConfig<StepInput, OperationInput = ListBoardPinsInput, OperationOutput = PinsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listBoardPins(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Pinterest returned the selected board Pin page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest returned malformed or oversized Pin JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local board ID or page input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listBoardPins Step from a named connection. */
+export function newListBoardPinsStep<StepInput, OperationInput = ListBoardPinsInput, OperationOutput = PinsPage>(configuration: ListBoardPinsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listBoardPins(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listBoardSections connector Step. */
+export interface ListBoardSectionsStepConfig<StepInput, OperationInput = ListBoardSectionsInput, OperationOutput = BoardSectionsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listBoardSections(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Pinterest returned the selected board section page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest returned malformed or oversized section JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local board ID or page input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listBoardSections Step from a named connection. */
+export function newListBoardSectionsStep<StepInput, OperationInput = ListBoardSectionsInput, OperationOutput = BoardSectionsPage>(configuration: ListBoardSectionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listBoardSections(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listBoardSectionPins connector Step. */
+export interface ListBoardSectionPinsStepConfig<StepInput, OperationInput = ListBoardSectionPinsInput, OperationOutput = PinsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listBoardSectionPins(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Pinterest returned the selected section Pin page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinterest returned malformed or oversized Pin JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local board or section ID or page input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listBoardSectionPins Step from a named connection. */
+export function newListBoardSectionPinsStep<StepInput, OperationInput = ListBoardSectionPinsInput, OperationOutput = PinsPage>(configuration: ListBoardSectionPinsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listBoardSectionPins(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listPins connector Step. */
 export interface ListPinsStepConfig<StepInput, OperationInput = ListPinsInput, OperationOutput = PinsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

@@ -4,13 +4,23 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListPinsInput, Pin, PinsPage } from './models.js';
-import { ListPinsInputSchema, PinSchema, PinsPageSchema } from './models.js';
-import { ProviderID, ListPinsDefinition } from './definitions.js';
+import type { GetBoardInput, Board, GetPinInput, Pin, ListBoardsInput, BoardsPage, ListBoardPinsInput, PinsPage, ListBoardSectionsInput, BoardSection, BoardSectionsPage, ListBoardSectionPinsInput, ListPinsInput } from './models.js';
+import { GetBoardInputSchema, BoardSchema, GetPinInputSchema, PinSchema, ListBoardsInputSchema, BoardsPageSchema, ListBoardPinsInputSchema, PinsPageSchema, ListBoardSectionsInputSchema, BoardSectionSchema, BoardSectionsPageSchema, ListBoardSectionPinsInputSchema, ListPinsInputSchema } from './models.js';
+import { ProviderID, GetBoardDefinition, GetPinDefinition, ListBoardsDefinition, ListBoardPinsDefinition, ListBoardSectionsDefinition, ListBoardSectionPinsDefinition, ListPinsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListPinsInput in scripted cases. */
-export const emptyListPinsInput: ListPinsInput = ListPinsInputSchema.parse({
+/** Go zero value for GetBoardInput in scripted cases. */
+export const emptyGetBoardInput: GetBoardInput = GetBoardInputSchema.parse({
+  "boardId": '',
+});
+/** Go zero value for Board in scripted cases. */
+export const emptyBoard: Board = BoardSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for GetPinInput in scripted cases. */
+export const emptyGetPinInput: GetPinInput = GetPinInputSchema.parse({
+  "pinId": '',
 });
 /** Go zero value for Pin in scripted cases. */
 export const emptyPin: Pin = PinSchema.parse({
@@ -18,11 +28,157 @@ export const emptyPin: Pin = PinSchema.parse({
   "boardId": '',
   "title": '',
 });
+/** Go zero value for ListBoardsInput in scripted cases. */
+export const emptyListBoardsInput: ListBoardsInput = ListBoardsInputSchema.parse({
+});
+/** Go zero value for BoardsPage in scripted cases. */
+export const emptyBoardsPage: BoardsPage = BoardsPageSchema.parse({
+  "boards": [],
+  "nextBookmark": '',
+});
+/** Go zero value for ListBoardPinsInput in scripted cases. */
+export const emptyListBoardPinsInput: ListBoardPinsInput = ListBoardPinsInputSchema.parse({
+  "boardId": '',
+});
 /** Go zero value for PinsPage in scripted cases. */
 export const emptyPinsPage: PinsPage = PinsPageSchema.parse({
   "pins": [],
   "nextBookmark": '',
 });
+/** Go zero value for ListBoardSectionsInput in scripted cases. */
+export const emptyListBoardSectionsInput: ListBoardSectionsInput = ListBoardSectionsInputSchema.parse({
+  "boardId": '',
+});
+/** Go zero value for BoardSection in scripted cases. */
+export const emptyBoardSection: BoardSection = BoardSectionSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for BoardSectionsPage in scripted cases. */
+export const emptyBoardSectionsPage: BoardSectionsPage = BoardSectionsPageSchema.parse({
+  "sections": [],
+  "nextBookmark": '',
+});
+/** Go zero value for ListBoardSectionPinsInput in scripted cases. */
+export const emptyListBoardSectionPinsInput: ListBoardSectionPinsInput = ListBoardSectionPinsInputSchema.parse({
+  "boardId": '',
+  "sectionId": '',
+});
+/** Go zero value for ListPinsInput in scripted cases. */
+export const emptyListPinsInput: ListPinsInput = ListPinsInputSchema.parse({
+});
+
+/** Script the found branch. */
+export function getBoardFound(value: Board, failure?: Failure): Case<Board> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getBoardNotFound(value: Board, failure?: Failure): Case<Board> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getBoardProviderRejected(value: Board, failure?: Failure): Case<Board> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getBoardInvalidResponse(value: Board, failure?: Failure): Case<Board> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getBoardDefect(value: Board, failure?: Failure): Case<Board> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getBoard. */
+export function getBoardRetry(failure: Failure, retryAfterMs = 0): Case<Board> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getBoard. */
+export function getBoardFoundDefault(): Case<Board> {
+  const value = BoardSchema.parse({"id":"987654321","name":"Example Board"});
+  return branchCase("found", value);
+}
+/** Default getBoard scenario. */
+export function getBoardDefault(): Case<Board> { return getBoardFoundDefault(); }
+
+/** Script the found branch. */
+export function getPinFound(value: Pin, failure?: Failure): Case<Pin> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPinNotFound(value: Pin, failure?: Failure): Case<Pin> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPinProviderRejected(value: Pin, failure?: Failure): Case<Pin> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPinInvalidResponse(value: Pin, failure?: Failure): Case<Pin> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPinDefect(value: Pin, failure?: Failure): Case<Pin> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPin. */
+export function getPinRetry(failure: Failure, retryAfterMs = 0): Case<Pin> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPin. */
+export function getPinFoundDefault(): Case<Pin> {
+  const value = PinSchema.parse({"boardId":"987654321","id":"123456789","title":"Example Pin"});
+  return branchCase("found", value);
+}
+/** Default getPin scenario. */
+export function getPinDefault(): Case<Pin> { return getPinFoundDefault(); }
+
+/** Script the listed branch. */
+export function listBoardsListed(value: BoardsPage, failure?: Failure): Case<BoardsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBoardsProviderRejected(value: BoardsPage, failure?: Failure): Case<BoardsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBoardsInvalidResponse(value: BoardsPage, failure?: Failure): Case<BoardsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBoardsDefect(value: BoardsPage, failure?: Failure): Case<BoardsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBoards. */
+export function listBoardsRetry(failure: Failure, retryAfterMs = 0): Case<BoardsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listBoards. */
+export function listBoardsListedDefault(): Case<BoardsPage> {
+  const value = BoardsPageSchema.parse({"boards":[{"id":"987654321","name":"Example Board"}],"nextBookmark":""});
+  return branchCase("listed", value);
+}
+/** Default listBoards scenario. */
+export function listBoardsDefault(): Case<BoardsPage> { return listBoardsListedDefault(); }
+
+/** Script the listed branch. */
+export function listBoardPinsListed(value: PinsPage, failure?: Failure): Case<PinsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBoardPinsProviderRejected(value: PinsPage, failure?: Failure): Case<PinsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBoardPinsInvalidResponse(value: PinsPage, failure?: Failure): Case<PinsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBoardPinsDefect(value: PinsPage, failure?: Failure): Case<PinsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBoardPins. */
+export function listBoardPinsRetry(failure: Failure, retryAfterMs = 0): Case<PinsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listBoardPins. */
+export function listBoardPinsListedDefault(): Case<PinsPage> {
+  const value = PinsPageSchema.parse({"nextBookmark":"","pins":[{"boardId":"987654321","id":"123456789","title":"Example Pin"}]});
+  return branchCase("listed", value);
+}
+/** Default listBoardPins scenario. */
+export function listBoardPinsDefault(): Case<PinsPage> { return listBoardPinsListedDefault(); }
+
+/** Script the listed branch. */
+export function listBoardSectionsListed(value: BoardSectionsPage, failure?: Failure): Case<BoardSectionsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBoardSectionsProviderRejected(value: BoardSectionsPage, failure?: Failure): Case<BoardSectionsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBoardSectionsInvalidResponse(value: BoardSectionsPage, failure?: Failure): Case<BoardSectionsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBoardSectionsDefect(value: BoardSectionsPage, failure?: Failure): Case<BoardSectionsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBoardSections. */
+export function listBoardSectionsRetry(failure: Failure, retryAfterMs = 0): Case<BoardSectionsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listBoardSections. */
+export function listBoardSectionsListedDefault(): Case<BoardSectionsPage> {
+  const value = BoardSectionsPageSchema.parse({"nextBookmark":"","sections":[{"id":"112233445","name":"Saved Ideas"}]});
+  return branchCase("listed", value);
+}
+/** Default listBoardSections scenario. */
+export function listBoardSectionsDefault(): Case<BoardSectionsPage> { return listBoardSectionsListedDefault(); }
+
+/** Script the listed branch. */
+export function listBoardSectionPinsListed(value: PinsPage, failure?: Failure): Case<PinsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBoardSectionPinsProviderRejected(value: PinsPage, failure?: Failure): Case<PinsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBoardSectionPinsInvalidResponse(value: PinsPage, failure?: Failure): Case<PinsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBoardSectionPinsDefect(value: PinsPage, failure?: Failure): Case<PinsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBoardSectionPins. */
+export function listBoardSectionPinsRetry(failure: Failure, retryAfterMs = 0): Case<PinsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listBoardSectionPins. */
+export function listBoardSectionPinsListedDefault(): Case<PinsPage> {
+  const value = PinsPageSchema.parse({"nextBookmark":"","pins":[{"boardId":"987654321","id":"123456789","title":"Example Pin"}]});
+  return branchCase("listed", value);
+}
+/** Default listBoardSectionPins scenario. */
+export function listBoardSectionPinsDefault(): Case<PinsPage> { return listBoardSectionPinsListedDefault(); }
 
 /** Script the listed branch. */
 export function listPinsListed(value: PinsPage, failure?: Failure): Case<PinsPage> { return branchCase("listed", value, failure); }
@@ -44,17 +200,41 @@ export function listPinsDefault(): Case<PinsPage> { return listPinsListedDefault
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getBoard: MockQuery<GetBoardInput, Board>;
+  readonly #getPin: MockQuery<GetPinInput, Pin>;
+  readonly #listBoards: MockQuery<ListBoardsInput, BoardsPage>;
+  readonly #listBoardPins: MockQuery<ListBoardPinsInput, PinsPage>;
+  readonly #listBoardSections: MockQuery<ListBoardSectionsInput, BoardSectionsPage>;
+  readonly #listBoardSectionPins: MockQuery<ListBoardSectionPinsInput, PinsPage>;
   readonly #listPins: MockQuery<ListPinsInput, PinsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getBoard = newQuery<GetBoardInput, Board>(GetBoardDefinition).default(getBoardDefault());
+    this.#getPin = newQuery<GetPinInput, Pin>(GetPinDefinition).default(getPinDefault());
+    this.#listBoards = newQuery<ListBoardsInput, BoardsPage>(ListBoardsDefinition).default(listBoardsDefault());
+    this.#listBoardPins = newQuery<ListBoardPinsInput, PinsPage>(ListBoardPinsDefinition).default(listBoardPinsDefault());
+    this.#listBoardSections = newQuery<ListBoardSectionsInput, BoardSectionsPage>(ListBoardSectionsDefinition).default(listBoardSectionsDefault());
+    this.#listBoardSectionPins = newQuery<ListBoardSectionPinsInput, PinsPage>(ListBoardSectionPinsDefinition).default(listBoardSectionPinsDefault());
     this.#listPins = newQuery<ListPinsInput, PinsPage>(ListPinsDefinition).default(listPinsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getBoard(): MockQuery<GetBoardInput, Board> { return this.#getBoard; }
+  getPin(): MockQuery<GetPinInput, Pin> { return this.#getPin; }
+  listBoards(): MockQuery<ListBoardsInput, BoardsPage> { return this.#listBoards; }
+  listBoardPins(): MockQuery<ListBoardPinsInput, PinsPage> { return this.#listBoardPins; }
+  listBoardSections(): MockQuery<ListBoardSectionsInput, BoardSectionsPage> { return this.#listBoardSections; }
+  listBoardSectionPins(): MockQuery<ListBoardSectionPinsInput, PinsPage> { return this.#listBoardSectionPins; }
   listPins(): MockQuery<ListPinsInput, PinsPage> { return this.#listPins; }
   assertNoFailures(): void {
+    this.#getBoard.assertNoFailures();
+    this.#getPin.assertNoFailures();
+    this.#listBoards.assertNoFailures();
+    this.#listBoardPins.assertNoFailures();
+    this.#listBoardSections.assertNoFailures();
+    this.#listBoardSectionPins.assertNoFailures();
     this.#listPins.assertNoFailures();
   }
 }

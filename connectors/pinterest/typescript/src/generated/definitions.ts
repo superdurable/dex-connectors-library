@@ -9,6 +9,188 @@ export const ConnectorID = "pinterest";
 /** Provider identity for named connections. */
 export const ProviderID = "pinterest";
 
+/** Branch IDs for getBoard. */
+export const GetBoardBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pinterest returned the board. */
+export const GetBoardBranchFound = GetBoardBranch.Found;
+/** Pinterest did not find the board. */
+export const GetBoardBranchNotFound = GetBoardBranch.NotFound;
+/** Pinterest conclusively rejected the read. */
+export const GetBoardBranchProviderRejected = GetBoardBranch.ProviderRejected;
+/** Pinterest returned malformed or oversized board JSON. */
+export const GetBoardBranchInvalidResponse = GetBoardBranch.InvalidResponse;
+/** Local board ID or connection credentials are invalid. */
+export const GetBoardBranchDefect = GetBoardBranch.Defect;
+/** Manifest definition for getBoard. */
+export const GetBoardDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getBoard" },
+  branches: [
+    { id: "found", description: "Pinterest returned the board." },
+    { id: "notFound", description: "Pinterest did not find the board.", optional: true },
+    { id: "providerRejected", description: "Pinterest conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Pinterest returned malformed or oversized board JSON.", optional: true },
+    { id: "defect", description: "Local board ID or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getBoard. */
+export const GetBoardMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPin. */
+export const GetPinBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pinterest returned the Pin. */
+export const GetPinBranchFound = GetPinBranch.Found;
+/** Pinterest did not find the Pin. */
+export const GetPinBranchNotFound = GetPinBranch.NotFound;
+/** Pinterest conclusively rejected the read. */
+export const GetPinBranchProviderRejected = GetPinBranch.ProviderRejected;
+/** Pinterest returned malformed or oversized Pin JSON. */
+export const GetPinBranchInvalidResponse = GetPinBranch.InvalidResponse;
+/** Local Pin ID or connection credentials are invalid. */
+export const GetPinBranchDefect = GetPinBranch.Defect;
+/** Manifest definition for getPin. */
+export const GetPinDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPin" },
+  branches: [
+    { id: "found", description: "Pinterest returned the Pin." },
+    { id: "notFound", description: "Pinterest did not find the Pin.", optional: true },
+    { id: "providerRejected", description: "Pinterest conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Pinterest returned malformed or oversized Pin JSON.", optional: true },
+    { id: "defect", description: "Local Pin ID or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPin. */
+export const GetPinMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listBoards. */
+export const ListBoardsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pinterest returned the selected board page. */
+export const ListBoardsBranchListed = ListBoardsBranch.Listed;
+/** Pinterest conclusively rejected the read. */
+export const ListBoardsBranchProviderRejected = ListBoardsBranch.ProviderRejected;
+/** Pinterest returned malformed or oversized board JSON. */
+export const ListBoardsBranchInvalidResponse = ListBoardsBranch.InvalidResponse;
+/** Local page input or connection credentials are invalid. */
+export const ListBoardsBranchDefect = ListBoardsBranch.Defect;
+/** Manifest definition for listBoards. */
+export const ListBoardsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBoards" },
+  branches: [
+    { id: "listed", description: "Pinterest returned the selected board page." },
+    { id: "providerRejected", description: "Pinterest conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Pinterest returned malformed or oversized board JSON.", optional: true },
+    { id: "defect", description: "Local page input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBoards. */
+export const ListBoardsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listBoardPins. */
+export const ListBoardPinsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pinterest returned the selected board Pin page. */
+export const ListBoardPinsBranchListed = ListBoardPinsBranch.Listed;
+/** Pinterest conclusively rejected the read. */
+export const ListBoardPinsBranchProviderRejected = ListBoardPinsBranch.ProviderRejected;
+/** Pinterest returned malformed or oversized Pin JSON. */
+export const ListBoardPinsBranchInvalidResponse = ListBoardPinsBranch.InvalidResponse;
+/** Local board ID or page input or connection credentials are invalid. */
+export const ListBoardPinsBranchDefect = ListBoardPinsBranch.Defect;
+/** Manifest definition for listBoardPins. */
+export const ListBoardPinsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBoardPins" },
+  branches: [
+    { id: "listed", description: "Pinterest returned the selected board Pin page." },
+    { id: "providerRejected", description: "Pinterest conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Pinterest returned malformed or oversized Pin JSON.", optional: true },
+    { id: "defect", description: "Local board ID or page input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBoardPins. */
+export const ListBoardPinsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listBoardSections. */
+export const ListBoardSectionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pinterest returned the selected board section page. */
+export const ListBoardSectionsBranchListed = ListBoardSectionsBranch.Listed;
+/** Pinterest conclusively rejected the read. */
+export const ListBoardSectionsBranchProviderRejected = ListBoardSectionsBranch.ProviderRejected;
+/** Pinterest returned malformed or oversized section JSON. */
+export const ListBoardSectionsBranchInvalidResponse = ListBoardSectionsBranch.InvalidResponse;
+/** Local board ID or page input or connection credentials are invalid. */
+export const ListBoardSectionsBranchDefect = ListBoardSectionsBranch.Defect;
+/** Manifest definition for listBoardSections. */
+export const ListBoardSectionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBoardSections" },
+  branches: [
+    { id: "listed", description: "Pinterest returned the selected board section page." },
+    { id: "providerRejected", description: "Pinterest conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Pinterest returned malformed or oversized section JSON.", optional: true },
+    { id: "defect", description: "Local board ID or page input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBoardSections. */
+export const ListBoardSectionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listBoardSectionPins. */
+export const ListBoardSectionPinsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pinterest returned the selected section Pin page. */
+export const ListBoardSectionPinsBranchListed = ListBoardSectionPinsBranch.Listed;
+/** Pinterest conclusively rejected the read. */
+export const ListBoardSectionPinsBranchProviderRejected = ListBoardSectionPinsBranch.ProviderRejected;
+/** Pinterest returned malformed or oversized Pin JSON. */
+export const ListBoardSectionPinsBranchInvalidResponse = ListBoardSectionPinsBranch.InvalidResponse;
+/** Local board or section ID or page input or connection credentials are invalid. */
+export const ListBoardSectionPinsBranchDefect = ListBoardSectionPinsBranch.Defect;
+/** Manifest definition for listBoardSectionPins. */
+export const ListBoardSectionPinsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBoardSectionPins" },
+  branches: [
+    { id: "listed", description: "Pinterest returned the selected section Pin page." },
+    { id: "providerRejected", description: "Pinterest conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Pinterest returned malformed or oversized Pin JSON.", optional: true },
+    { id: "defect", description: "Local board or section ID or page input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBoardSectionPins. */
+export const ListBoardSectionPinsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listPins. */
 export const ListPinsBranch = {
   Listed: "listed",
