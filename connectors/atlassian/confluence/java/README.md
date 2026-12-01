@@ -7,6 +7,7 @@
 | [Create a page](examples/io/superdurable/dexconnectors/confluence/CreatePageFlow.java) | Published page ID, version, and URL |
 | [Update a page](examples/io/superdurable/dexconnectors/confluence/UpdatePageFlow.java) | Saved page version and read-back confirmation |
 | [Add a footer comment](examples/io/superdurable/dexconnectors/confluence/AddCommentFlow.java) | Comment ID, creation time, and read-back confirmation |
+| [Watch page changes](examples/io/superdurable/dexconnectors/confluence/PageChangedFlow.java) | A Flow for each observed page version after the first baseline |
 
 `searchPages` builds CQL from typed filters. Use `PageSearchFilter.quoteCqlString`
 when interpolating external values into a caller-built clause.
@@ -34,6 +35,18 @@ From the Java package directory, run the Worker against the workspace SDK.
 ./gradlew --include-build ../../../../sdkjava confluenceWorker
 ```
 
+The `pageChanged` example uses the `watched-page-changes` project binding.
+Choose **Watched space** in Dex Web to save the space ID, key, and display
+name. Leave it blank to watch every space the connection can view. A new
+binding records a baseline. A restarted Worker restores its cursor and
+pending deliveries. Changing the site or space records a new baseline.
+The Trigger uses a ten-minute lookback and keeps one observed version per
+recently changed page. Run its Worker from the Java package directory.
+
+```sh
+./gradlew --include-build ../../../../sdkjava confluencePageChangedWorker
+```
+
 With `DEX_FLOW_SERVICE_ADDRESS` pointing at a local Dex server, run the Go
 scenario replay, OAuth tests, and Worker integration.
 
@@ -47,5 +60,8 @@ Document Format reads. The write examples verify that a title lookup recovers
 a create after retry, that the requested update can be confirmed after a later
 edit, and that reading recent comments avoids a duplicate POST. The credential
 tests verify token rotation and persistence and preservation of a still-valid
-credential after HTTP 401. Live OAuth consent, the Dex Web picker against a real
-site, and real page and comment writes remain unverified.
+credential after HTTP 401. The Trigger test verifies restart with a saved
+cursor, pagination after HTTP 429 and an expired cursor, and suppression of
+baseline pages and stale versions. Live Atlassian consent, the Dex Web pickers
+against a connected site, and real Confluence page changes and writes remain
+unverified.

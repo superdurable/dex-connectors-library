@@ -87,3 +87,8 @@ tasks.register('dexDevTest', Test) {
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
 }
+
+tasks.register('confluencePageChangedWorker', JavaExec) {
+    classpath = sourceSets.example.runtimeClasspath
+    mainClass = 'io.superdurable.dexconnectors.confluence.PageChangedFlow'
+}

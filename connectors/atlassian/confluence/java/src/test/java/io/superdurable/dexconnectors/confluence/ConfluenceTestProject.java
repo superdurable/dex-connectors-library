@@ -19,13 +19,20 @@ final class ConfluenceTestProject {
 
     ConfluenceTestProject(String endpoint, String cloudId, ObjectNode credentials, Instant expiry)
             throws IOException {
+        this(endpoint, cloudId, credentials, expiry, 0, null);
+    }
+
+    ConfluenceTestProject(String endpoint, String cloudId, ObjectNode credentials, Instant expiry,
+            long pollInterval, ObjectNode triggerBinding) throws IOException {
         ObjectNode settings = ConfluenceClient.JSON.createObjectNode().put("endpoint", endpoint);
         if (!cloudId.isEmpty()) settings.put("cloudId", cloudId);
+        if (pollInterval != 0) settings.put("pollInterval", pollInterval);
         ConnectionConfiguration connection =
                 new ConnectionConfiguration("confluence", "confluence", MODULE, "atlassian", settings);
         ConfigurationStore configurations = new ConfigurationStore(storage, scope);
-        Configuration saved = configurations.writeConfiguration(0,
-                Configuration.newBuilder(scope, 1).addConnection(connection).build()).getConfiguration();
+        Configuration.Builder configuration = Configuration.newBuilder(scope, 1).addConnection(connection);
+        if (triggerBinding != null) configuration.addTriggerBinding(triggerBinding);
+        Configuration saved = configurations.writeConfiguration(0, configuration.build()).getConfiguration();
         snapshot = configurations.freezeConfiguration(saved.getRevision());
         new ConnectionStore(storage, scope).replaceCredential(KEY, 0,
                 new CredentialMaterial(credentials, Rfc3339NanoTimestamp.fromInstant(expiry), "oauth2"));

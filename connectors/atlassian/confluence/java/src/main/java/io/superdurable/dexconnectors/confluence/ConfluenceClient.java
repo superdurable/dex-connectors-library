@@ -30,6 +30,7 @@ import java.util.regex.Pattern;
 public final class ConfluenceClient {
     static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private static final String ENDPOINT = "https://api.atlassian.com";
+    private static final Duration DEFAULT_POLL_INTERVAL = Duration.ofMinutes(1);
     private static final Duration ATTEMPT_BUDGET = Duration.ofSeconds(25);
     private static final Pattern CLOUD_ID = Pattern.compile("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
     private static final JsonNode DEFINITIONS = resource("operation-definitions.json");
@@ -42,6 +43,8 @@ public final class ConfluenceClient {
     private final ManifestCredentialRefreshDriver<ConfluenceCredentials> refresh;
     private final Object siteLock = new Object();
     private String cloudId;
+    final Duration pollInterval;
+    final ConfluencePollQuota pollQuota = new ConfluencePollQuota();
 
     /**
      * Bind a gateway and credential source, optionally with a site UUID. Blank selects the only
@@ -49,6 +52,12 @@ public final class ConfluenceClient {
      */
     public ConfluenceClient(String endpoint, String cloudId, long maxResponseBytes,
             CredentialProvider<ConfluenceCredentials> credentialProvider, ProviderHttpTransport transport) {
+        this(endpoint, cloudId, maxResponseBytes, DEFAULT_POLL_INTERVAL, credentialProvider, transport);
+    }
+
+    private ConfluenceClient(String endpoint, String cloudId, long maxResponseBytes, Duration pollInterval,
+            CredentialProvider<ConfluenceCredentials> credentialProvider, ProviderHttpTransport transport) {
+        this.pollInterval = pollInterval;
         this.endpoint = validateEndpoint(endpoint);
         this.cloudId = cloudId.trim().toLowerCase(Locale.ROOT);
         if (!this.cloudId.isEmpty() && !CLOUD_ID.matcher(this.cloudId).matches())
@@ -72,6 +81,7 @@ public final class ConfluenceClient {
         String endpoint = ENDPOINT;
         String cloudId = "";
         long maxResponseBytes = 0;
+        Duration pollInterval = DEFAULT_POLL_INTERVAL;
         Iterator<Map.Entry<String, JsonNode>> fields = config.getConfiguration().fields();
         while (fields.hasNext()) {
             Map.Entry<String, JsonNode> field = fields.next();
@@ -89,13 +99,14 @@ public final class ConfluenceClient {
                     if (!value.isIntegralNumber() || !value.canConvertToLong()
                             || (value.longValue() != 0 && value.longValue() < 10_000_000_000L))
                         throw new IllegalArgumentException("Invalid Confluence pollInterval");
+                    if (value.longValue() != 0) pollInterval = Duration.ofNanos(value.longValue());
                     break;
                 default: throw new IllegalArgumentException("Unknown Confluence setting");
             }
         }
         AddressPolicy policy = validateEndpoint(endpoint).startsWith("http://")
                 ? AddressPolicy.PRIVATE_NETWORK_HTTP : AddressPolicy.PUBLIC_HTTPS;
-        return new ConfluenceClient(endpoint, cloudId, maxResponseBytes,
+        return new ConfluenceClient(endpoint, cloudId, maxResponseBytes, pollInterval,
                 ConfluenceCredentials.fromProject(project, connectionName),
                 new ProviderHttpClient(Duration.ofSeconds(20), policy));
     }
@@ -142,6 +153,12 @@ public final class ConfluenceClient {
         return session;
     }
 
+    boolean needsSiteLookup() {
+        synchronized (siteLock) {
+            return cloudId.isEmpty();
+        }
+    }
+
     private String resolveSite(Session session) throws ReadFailure, InterruptedException {
         synchronized (siteLock) {
             if (!cloudId.isEmpty()) return cloudId;
@@ -184,6 +201,10 @@ public final class ConfluenceClient {
         Session(Call call, ConfluenceCredentials credential) {
             this.call = call;
             this.credential = this.initial = credential;
+        }
+
+        String cloudId() {
+            return site;
         }
 
         Exchange get(String path) throws ReadFailure, InterruptedException {

@@ -37,8 +37,8 @@ The Rust package implements `searchPages`, `getPage`, `createPage`, `updatePage`
 ## Java package
 
 The Java package implements `searchPages`, `getPage`, `createPage`, `updatePage`,
-and `addComment` through the Atlassian OAuth gateway. The [Java package
-README](java/README.md) links to the runnable Flows.
+`addComment`, and the `pageChanged` Trigger through the Atlassian OAuth
+gateway. The [Java package README](java/README.md) links to the runnable Flows.
 
 ## Python package
 
