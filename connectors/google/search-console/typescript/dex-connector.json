@@ -145,6 +145,123 @@
       }
     },
     {
+      "name": "newListSitemapsStep",
+      "kind": "query",
+      "operationId": "listSitemaps",
+      "inputType": "ListSitemapsInput",
+      "description": "List sitemaps submitted for a property.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSitemapsInput selects a property's sitemaps.",
+        "properties": {
+          "siteUrl": {
+            "description": "SiteURL is the exact Search Console property identifier.",
+            "type": "string"
+          },
+          "sitemapIndex": {
+            "description": "SitemapIndex optionally filters to children of this sitemap index URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteUrl"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSitemapStep",
+      "kind": "query",
+      "operationId": "getSitemap",
+      "inputType": "GetSitemapInput",
+      "description": "Read submission and error status for one sitemap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSitemapInput selects one submitted sitemap.",
+        "properties": {
+          "feedPath": {
+            "description": "FeedPath is the full submitted sitemap URL.",
+            "type": "string"
+          },
+          "siteUrl": {
+            "description": "SiteURL is the exact Search Console property identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feedPath",
+          "siteUrl"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newInspectURLStep",
       "kind": "query",
       "operationId": "inspectURL",

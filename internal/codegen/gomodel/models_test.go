@@ -69,6 +69,9 @@ func TestLoadJSONFieldRules(t *testing.T) {
 	if fields["nullableMap"].Type.Elem == nil || !fields["nullableMap"].Type.Elem.Nullable {
 		t.Error("nullable map values lost")
 	}
+	if fields["count"].Type.Name != "encoding/json.Number" || !fields["count"].Optional {
+		t.Errorf("json.Number identity or omission lost: %+v", fields["count"])
+	}
 	if fields["mode"].Type.Kind != Enum || len(fields["mode"].Type.EnumValues) != 2 {
 		t.Error("string enum lost")
 	}

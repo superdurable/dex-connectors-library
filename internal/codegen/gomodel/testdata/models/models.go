@@ -68,6 +68,7 @@ type Parent struct {
 	} `json:"inline"`
 	When  time.Time       `json:"when"`
 	Bytes []byte          `json:"bytes"`
+	Count json.Number     `json:"count,omitempty"`
 	Raw   json.RawMessage `json:"raw"`
 }
 

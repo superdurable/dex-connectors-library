@@ -80,7 +80,7 @@ func GenerateTypeScriptFromPackage(manifest schema.Manifest, connectorPackage *g
 	for _, name := range manifest.Spec.Languages.TypeScript.ExactIntegerModels {
 		index := slices.IndexFunc(graph.Models, func(model gomodel.Model) bool { return model.Name == name })
 		if index < 0 || !slices.ContainsFunc(graph.Models[index].Fields, typeScriptFieldContainsSignedInteger) {
-			return nil, fmt.Errorf("exactIntegerModels: %s must be a generated model containing Go int or int64 fields", name)
+			return nil, fmt.Errorf("exactIntegerModels: %s must be a generated model containing Go int, int64, or integer-valued json.Number fields", name)
 		}
 	}
 	files := make(map[string][]byte)
@@ -352,7 +352,8 @@ func typeScriptFieldContainsSignedInteger(field gomodel.Field) bool {
 	for value.Elem != nil {
 		value = *value.Elem
 	}
-	return value.Kind == gomodel.Int || value.Kind == gomodel.Int64
+	kind := typeScriptNumericKind(value, true)
+	return kind == gomodel.Int || kind == gomodel.Int64
 }
 
 func typeScriptExactIntegerModels(manifest schema.Manifest) []string {
@@ -363,9 +364,16 @@ func typeScriptExactIntegerModels(manifest schema.Manifest) []string {
 	return declaration.ExactIntegerModels
 }
 
+func typeScriptNumericKind(value gomodel.Type, exactIntegers bool) gomodel.Kind {
+	if exactIntegers && value.Name == "encoding/json.Number" {
+		return gomodel.Int64
+	}
+	return value.Kind
+}
+
 func typeScriptType(value gomodel.Type, exactIntegers bool) string {
 	var result string
-	switch value.Kind {
+	switch typeScriptNumericKind(value, exactIntegers) {
 	case gomodel.String, gomodel.Time, gomodel.Bytes:
 		result = "string"
 	case gomodel.Bool:
@@ -420,7 +428,7 @@ func typeScriptJSDoc(comment string) string {
 
 func typeScriptSchema(value gomodel.Type, exactIntegers bool) string {
 	var result string
-	switch value.Kind {
+	switch typeScriptNumericKind(value, exactIntegers) {
 	case gomodel.String:
 		result = "z.string()"
 	case gomodel.Bool:

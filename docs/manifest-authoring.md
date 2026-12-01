@@ -126,7 +126,9 @@ circular import.
 TypeScript packages can list Go model names in
 `spec.languages.typescript.exactIntegerModels` when an integer may exceed the
 JavaScript safe range. Their `int` and `int64` fields, including fields in
-arrays or maps, use `SignedInteger`. Select each nested record that owns an
+arrays or maps, use `SignedInteger`. The same selection treats `encoding/json.Number`
+fields as signed 64-bit integers. Select such a model only if its provider
+operations validate that every one of those fields contains an integer in range. Select each nested record that owns an
 integer field. The generated `exactIntegerJSONCodec` preserves integer tokens
 through receiving Steps, Attributes and client reads. See the runnable
 [Resend request log Flow](../connectors/resend/typescript/examples/resource-queries/get-log.ts).

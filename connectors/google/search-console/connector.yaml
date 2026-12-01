@@ -16,7 +16,8 @@ spec:
       triggers: []
     typescript:
       version: v0.2.0
-      operations: [getSite, querySearchAnalytics, inspectURL, listSites]
+      exactIntegerModels: [Sitemap]
+      operations: [getSite, querySearchAnalytics, listSitemaps, getSitemap, inspectURL, listSites]
       triggers: []
   codegen:
     go:

@@ -333,6 +333,23 @@ func TestTypeScriptExactIntegerModelsPreserveNestedAndNullableIntegerTypes(t *te
 	}
 }
 
+func TestTypeScriptIntegerValuedJSONNumber(t *testing.T) {
+	field := gomodel.Field{Name: "warnings", Optional: true, Type: gomodel.Type{Kind: gomodel.String, Name: "encoding/json.Number"}}
+	if !typeScriptFieldContainsSignedInteger(field) {
+		t.Fatal("integer-valued json.Number does not qualify for exactIntegerModels")
+	}
+	models := []gomodel.Model{{Name: "Sitemap", Fields: []gomodel.Field{field}}}
+	manifest := schema.Manifest{Spec: schema.Spec{Languages: &schema.Languages{
+		TypeScript: &schema.LanguagePackage{ExactIntegerModels: []string{"Sitemap"}},
+	}}}
+	source := string(generateTypeScriptModels(manifest, models))
+	for _, contract := range []string{`"warnings"?: SignedInteger | undefined`, `"warnings": signedIntegerSchema.optional()`} {
+		if !strings.Contains(source, contract) {
+			t.Errorf("missing generated contract %q", contract)
+		}
+	}
+}
+
 func TestTypeScriptModelsKeepRequiredFieldsAndLimitLazyToCycles(t *testing.T) {
 	models := []gomodel.Model{
 		{Name: "Plain", Fields: []gomodel.Field{{Name: "id", Type: gomodel.Type{Kind: gomodel.String}}, {Name: "status", Type: gomodel.Type{Kind: gomodel.Enum, EnumBase: gomodel.String, EnumValues: []string{"open", "closed"}}}}},

@@ -12,6 +12,8 @@ import {
 } from '@superdurable/connectors-sdk';
 import type { SearchConsoleClient } from './client.js';
 import {
+  GetSitemapDefinition,
+  ListSitemapsDefinition,
   GetSiteDefinition,
   InspectURLDefinition,
   QuerySearchAnalyticsDefinition,
@@ -19,6 +21,7 @@ import {
 import type {
   GetSiteInput,
   Site,
+  ListSitemapsInput, GetSitemapInput, Sitemap, SitemapsPage,
   InspectURLInput,
   IndexStatusResult,
   URLInspectionResult,
@@ -26,6 +29,8 @@ import type {
   SearchAnalyticsRow,
   SearchAnalyticsResult,
 } from './models.js';
+
+import { parseJSONNumberTokens, parseExactIntegerJSON, decodeSignedInteger } from './models.js';
 
 interface ReadRequest {
   path: string;
@@ -64,10 +69,12 @@ function sitePath(site: string): string {
     (!/^sc-domain:[a-z0-9][a-z0-9.-]{1,252}$/i.test(site) && !(site.endsWith('/') && validURL(site)))
   )
     throw new TypeError('Invalid property URL');
-  const escaped = encodeURIComponent(site)
+  return '/webmasters/v3/sites/' + escapePathSegment(site);
+}
+function escapePathSegment(value: string): string {
+  return encodeURIComponent(value)
     .replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase())
     .replace(/%(?:3A|24|26|3D|2B|40)/gi, (c) => decodeURIComponent(c));
-  return '/webmasters/v3/sites/' + escaped;
 }
 function validDate(day: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
@@ -82,6 +89,7 @@ abstract class SearchConsoleRead<I, O> implements Query<I, O> {
   protected abstract request(input: I): ReadRequest;
   protected abstract decode(input: I, document: Document): O;
   protected abstract empty(): O;
+  protected parseDocument(body: string): unknown { return JSON.parse(body); }
 
   /** Execute one bounded read, respecting Google's retry delay and the manifest branches. */
   async invoke(call: Call, input: I): Promise<QueryAttempt<O>> {
@@ -119,7 +127,7 @@ abstract class SearchConsoleRead<I, O> implements Query<I, O> {
     try {
       return newQueryBranch(
         this.success,
-        this.decode(input, object(JSON.parse(Buffer.from(exchange.body).toString('utf8')))),
+        this.decode(input, object(this.parseDocument(Buffer.from(exchange.body).toString('utf8')))),
       );
     } catch {
       return failed('invalidResponse', 'PROTOCOL', 'Invalid Search Console response');
@@ -269,5 +277,67 @@ export class QuerySearchAnalyticsOperation extends SearchConsoleRead<
     });
     const responseAggregationType = text(document.responseAggregationType);
     return { rows, ...(responseAggregationType ? { responseAggregationType } : {}) };
+  }
+}
+
+function decodeSitemap(value: unknown): Sitemap {
+  const row = object(value);
+  const path = text(row.path);
+  if (!validURL(path)) throw new TypeError('Invalid sitemap URL');
+  const sitemap: Sitemap = { path };
+  for (const key of ['type', 'lastSubmitted', 'lastDownloaded'] as const) {
+    const field = text(row[key]);
+    if (field) sitemap[key] = field;
+  }
+  for (const key of ['isPending', 'isSitemapsIndex'] as const) {
+    const field = row[key];
+    if (field != null && typeof field !== 'boolean') throw new TypeError('Invalid sitemap flag');
+    if (field) sitemap[key] = true;
+  }
+  for (const key of ['errors', 'warnings'] as const) {
+    const field = row[key];
+    if (field == null) continue;
+    const token = typeof field === 'string' ? field : JSON.stringify(field);
+    if (!/^(?:-?0|[1-9][0-9]{0,18})$/.test(token)) throw new TypeError('Invalid sitemap count');
+    sitemap[key] = decodeSignedInteger(parseExactIntegerJSON(token));
+  }
+  return sitemap;
+}
+
+/** List sitemaps submitted for a property or sitemap index. */
+export class ListSitemapsOperation extends SearchConsoleRead<ListSitemapsInput, SitemapsPage> {
+  protected readonly success = 'listed';
+  /** Return the manifest Query definition. */
+  definition() { return ListSitemapsDefinition; }
+  protected parseDocument(body: string) { return parseJSONNumberTokens(body); }
+  protected empty() { return { sitemaps: [] }; }
+  protected request(input: ListSitemapsInput) {
+    const path = sitePath(input.siteUrl) + '/sitemaps';
+    if (!input.sitemapIndex) return { path };
+    if (!validURL(input.sitemapIndex)) throw new TypeError('Invalid sitemap index');
+    return { path: path + '?' + new URLSearchParams({sitemapIndex: input.sitemapIndex}) };
+  }
+  protected decode(_input: ListSitemapsInput, document: Document) {
+    const entries = document.sitemap ?? [];
+    if (!Array.isArray(entries) || entries.length > 10000) throw new TypeError('Invalid sitemap list');
+    return { sitemaps: entries.map(decodeSitemap) };
+  }
+}
+
+/** Read processing metadata for one submitted sitemap. */
+export class GetSitemapOperation extends SearchConsoleRead<GetSitemapInput, Sitemap> {
+  protected readonly success = 'found';
+  /** Return the manifest Query definition. */
+  definition() { return GetSitemapDefinition; }
+  protected parseDocument(body: string) { return parseJSONNumberTokens(body); }
+  protected empty() { return { path: '' }; }
+  protected request(input: GetSitemapInput) {
+    if (!validURL(input.feedPath)) throw new TypeError('Invalid sitemap URL');
+    return { path: sitePath(input.siteUrl) + '/sitemaps/' + escapePathSegment(input.feedPath) };
+  }
+  protected decode(input: GetSitemapInput, document: Document) {
+    const sitemap = decodeSitemap(document);
+    if (sitemap.path !== input.feedPath) throw new TypeError('Unexpected sitemap URL');
+    return sitemap;
   }
 }

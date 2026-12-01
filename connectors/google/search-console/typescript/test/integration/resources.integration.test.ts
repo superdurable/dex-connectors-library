@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Client, Registry, Worker, openBlobCache, type Flow } from '@superdurable/dex';
+import { Attribute, Client, Registry, Worker, openBlobCache, type Flow } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import {
@@ -16,12 +16,17 @@ import {
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import {
   SearchConsoleClient,
+  exactIntegerJSONCodec, parseExactIntegerJSON,
   newConnection,
   type Connection,
+  GetSitemapInputSchema,
+  ListSitemapsInputSchema,
   GetSiteInputSchema,
   QuerySearchAnalyticsInputSchema,
   InspectURLInputSchema,
 } from '../../src/index.js';
+import { GetSitemapFlow } from '../../examples/sites/getSitemap.js';
+import { ListSitemapsFlow } from '../../examples/sites/listSitemaps.js';
 import { GetSiteFlow } from '../../examples/sites/getSite.js';
 import { QuerySearchAnalyticsFlow } from '../../examples/sites/querySearchAnalytics.js';
 import { InspectURLFlow } from '../../examples/sites/inspectURL.js';
@@ -42,6 +47,8 @@ function bindExample<I>(
 }
 
 const flows = {
+  getSitemap: bindExample(GetSitemapFlow, GetSitemapInputSchema),
+  listSitemaps: bindExample(ListSitemapsFlow, ListSitemapsInputSchema),
   getSite: bindExample(GetSiteFlow, GetSiteInputSchema),
   querySearchAnalytics: bindExample(QuerySearchAnalyticsFlow, QuerySearchAnalyticsInputSchema),
   inspectURL: bindExample(InspectURLFlow, InspectURLInputSchema),
@@ -53,7 +60,14 @@ it.each(Object.entries(flows))(
     if (!address) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running Dex service');
     const scenario = scenarios.find((row) => row.name === operation + '-success');
     if (!scenario) throw new Error('missing successful Go recording');
-    const recorder = new ExchangeRecorder(scenario, '');
+    const sitemap = operation === 'getSitemap' || operation === 'listSitemaps';
+    const providerScenario = structuredClone(scenario);
+    if (sitemap) {
+      const exchange = providerScenario.exchanges[0]!;
+      exchange.body = exchange.body!.replace('"errors":"2"', '"errors":9223372036854775807')
+        .replace('"warnings":"1"', '"warnings":"9007199254740993"');
+    }
+    const recorder = new ExchangeRecorder(providerScenario, '');
     const provider = new SearchConsoleClient(
       { baseUrl: 'https://sites.example', inspectionBaseUrl: 'https://inspect.example' },
       {
@@ -86,7 +100,18 @@ it.each(Object.entries(flows))(
       await start(client, id, scenario.input);
       const result = await client.waitForFlow(id, 30000);
       expect(result.status, result.errorMessage).toBe('completed');
-      expect(result.singleOutput()).toEqual(scenario.expected.output);
+      const expected = JSON.stringify(scenario.expected.output);
+      const output = result.singleOutput(exactIntegerJSONCodec());
+      expect(output).toEqual(parseExactIntegerJSON(sitemap
+        ? expected.replace('"errors":2', '"errors":9223372036854775807').replace('"warnings":1', '"warnings":9007199254740993')
+        : expected));
+      if (sitemap) {
+        const attribute = flow.getPersistenceSchema?.().attributes?.[0];
+        if (!(attribute instanceof Attribute)) throw new Error('missing registered sitemap Attribute');
+        const [stored] = await client.getAttributes(id, attribute);
+        expect(stored).toEqual(output);
+        expect(JSON.stringify(stored)).toContain('"errors":9223372036854775807');
+      }
       recorder.finish();
     } finally {
       await client.close();

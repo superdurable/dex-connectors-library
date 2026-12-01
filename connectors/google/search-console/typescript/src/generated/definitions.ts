@@ -75,6 +75,72 @@ export const QuerySearchAnalyticsDefinition: QueryDefinition = {
 /** Manifest metadata for querySearchAnalytics. */
 export const QuerySearchAnalyticsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for listSitemaps. */
+export const ListSitemapsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the sitemaps. */
+export const ListSitemapsBranchListed = ListSitemapsBranch.Listed;
+/** The property is not accessible. */
+export const ListSitemapsBranchNotFound = ListSitemapsBranch.NotFound;
+/** Google conclusively rejected the list. */
+export const ListSitemapsBranchProviderRejected = ListSitemapsBranch.ProviderRejected;
+/** Google returned malformed sitemap JSON. */
+export const ListSitemapsBranchInvalidResponse = ListSitemapsBranch.InvalidResponse;
+/** Local property URL or credentials are invalid. */
+export const ListSitemapsBranchDefect = ListSitemapsBranch.Defect;
+/** Manifest definition for listSitemaps. */
+export const ListSitemapsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSitemaps" },
+  branches: [
+    { id: "listed", description: "Google returned the sitemaps." },
+    { id: "notFound", description: "The property is not accessible.", optional: true },
+    { id: "providerRejected", description: "Google conclusively rejected the list.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed sitemap JSON.", optional: true },
+    { id: "defect", description: "Local property URL or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSitemaps. */
+export const ListSitemapsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSitemap. */
+export const GetSitemapBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the sitemap. */
+export const GetSitemapBranchFound = GetSitemapBranch.Found;
+/** The sitemap is not submitted. */
+export const GetSitemapBranchNotFound = GetSitemapBranch.NotFound;
+/** Google conclusively rejected the read. */
+export const GetSitemapBranchProviderRejected = GetSitemapBranch.ProviderRejected;
+/** Google returned malformed sitemap JSON. */
+export const GetSitemapBranchInvalidResponse = GetSitemapBranch.InvalidResponse;
+/** Local property or sitemap URL or credentials are invalid. */
+export const GetSitemapBranchDefect = GetSitemapBranch.Defect;
+/** Manifest definition for getSitemap. */
+export const GetSitemapDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSitemap" },
+  branches: [
+    { id: "found", description: "Google returned the sitemap." },
+    { id: "notFound", description: "The sitemap is not submitted.", optional: true },
+    { id: "providerRejected", description: "Google conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed sitemap JSON.", optional: true },
+    { id: "defect", description: "Local property or sitemap URL or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSitemap. */
+export const GetSitemapMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for inspectURL. */
 export const InspectURLBranch = {
   Inspected: "inspected",

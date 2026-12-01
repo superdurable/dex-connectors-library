@@ -5,7 +5,7 @@
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetSiteInput, Site, QuerySearchAnalyticsInput, SearchAnalyticsResult, InspectURLInput, URLInspectionResult, ListSitesInput, SitesPage } from './models.js';
+import type { GetSiteInput, Site, QuerySearchAnalyticsInput, SearchAnalyticsResult, ListSitemapsInput, SitemapsPage, GetSitemapInput, Sitemap, InspectURLInput, URLInspectionResult, ListSitesInput, SitesPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -14,6 +14,10 @@ export interface Operations {
   getSite(): Query<GetSiteInput, Site>;
   /** Invoke querySearchAnalytics through this connection. */
   querySearchAnalytics(): Query<QuerySearchAnalyticsInput, SearchAnalyticsResult>;
+  /** Invoke listSitemaps through this connection. */
+  listSitemaps(): Query<ListSitemapsInput, SitemapsPage>;
+  /** Invoke getSitemap through this connection. */
+  getSitemap(): Query<GetSitemapInput, Sitemap>;
   /** Invoke inspectURL through this connection. */
   inspectURL(): Query<InspectURLInput, URLInspectionResult>;
   /** Invoke listSites through this connection. */

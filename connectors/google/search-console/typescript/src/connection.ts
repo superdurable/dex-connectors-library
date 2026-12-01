@@ -20,6 +20,8 @@ export function newConnectionWithOperations(
   if (!operations || typeof operations.listSites !== 'function')
     throw new TypeError('SearchConsole listSites operation is required');
   if (
+    typeof operations.listSitemaps === 'function' &&
+    typeof operations.getSitemap === 'function' &&
     typeof operations.getSite === 'function' &&
     typeof operations.querySearchAnalytics === 'function' &&
     typeof operations.inspectURL === 'function'
@@ -29,6 +31,8 @@ export function newConnectionWithOperations(
     throw new TypeError(name + ' is not bound to this SearchConsole connection');
   }
   return new Connection(reference, {
+    listSitemaps: () => operations.listSitemaps?.() ?? missing('listSitemaps'),
+    getSitemap: () => operations.getSitemap?.() ?? missing('getSitemap'),
     listSites: () => operations.listSites(),
     getSite: () => operations.getSite?.() ?? missing('getSite'),
     querySearchAnalytics: () => operations.querySearchAnalytics?.() ?? missing('querySearchAnalytics'),

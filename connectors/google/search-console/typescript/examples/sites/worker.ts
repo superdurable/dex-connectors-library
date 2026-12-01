@@ -8,6 +8,8 @@ import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig'
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, SitesFlow } from './flow.js';
 
+import { GetSitemapFlow } from './getSitemap.js';
+import { ListSitemapsFlow } from './listSitemaps.js';
 import { GetSiteFlow } from './getSite.js';
 import { QuerySearchAnalyticsFlow } from './querySearchAnalytics.js';
 import { InspectURLFlow } from './inspectURL.js';
@@ -17,6 +19,8 @@ export async function runSearchConsoleWorker(signal: AbortSignal): Promise<void>
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
   const registry = new Registry([new SitesFlow(connection),
+    new GetSitemapFlow(connection),
+    new ListSitemapsFlow(connection),
     new GetSiteFlow(connection),
     new QuerySearchAnalyticsFlow(connection),
     new InspectURLFlow(connection),

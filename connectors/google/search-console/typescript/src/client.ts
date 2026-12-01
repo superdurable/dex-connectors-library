@@ -8,7 +8,7 @@ import { ListSitesDefinition } from './generated/definitions.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials, ListSitesInput, Site, SitesPage } from './generated/models.js';
 
-import { GetSiteOperation, QuerySearchAnalyticsOperation, InspectURLOperation } from "./reads.js";
+import { GetSitemapOperation, ListSitemapsOperation, GetSiteOperation, QuerySearchAnalyticsOperation, InspectURLOperation } from "./reads.js";
 
 const emptySites = (): SitesPage => ({ sites: [] });
 const validPermissions = new Set(['siteOwner', 'siteFullUser', 'siteRestrictedUser', 'siteUnverifiedUser']);
@@ -60,6 +60,12 @@ export class SearchConsoleClient {
 
   /** Read search traffic grouped by the requested dimensions. */
   querySearchAnalytics():QuerySearchAnalyticsOperation {return new QuerySearchAnalyticsOperation(this);}
+
+  /** Read the processing metadata for one sitemap. */
+  getSitemap(): GetSitemapOperation { return new GetSitemapOperation(this); }
+
+  /** List submitted sitemaps for a property or index. */
+  listSitemaps(): ListSitemapsOperation { return new ListSitemapsOperation(this); }
 
   /** Read the indexing status of a page. */
   inspectURL():InspectURLOperation {return new InspectURLOperation(this);}

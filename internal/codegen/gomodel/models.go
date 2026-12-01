@@ -434,6 +434,9 @@ func (modelLoader *loader) describeType(modelType types.Type, syntheticName stri
 		if named.Obj().Pkg() != nil && named.Obj().Pkg().Path() == "time" && named.Obj().Name() == "Time" {
 			return Type{Kind: Time}, nil
 		}
+		if named.Obj().Pkg() != nil && named.Obj().Pkg().Path() == "encoding/json" && named.Obj().Name() == "Number" {
+			return Type{Kind: String, Name: "encoding/json.Number"}, nil
+		}
 		if isRawJSONMessage(named) {
 			return Type{Kind: Unknown, Nullable: true}, nil
 		}

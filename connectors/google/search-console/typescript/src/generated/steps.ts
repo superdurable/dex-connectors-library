@@ -5,7 +5,7 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetSiteInput, Site, QuerySearchAnalyticsInput, SearchAnalyticsResult, InspectURLInput, URLInspectionResult, ListSitesInput, SitesPage } from './models.js';
+import type { GetSiteInput, Site, QuerySearchAnalyticsInput, SearchAnalyticsResult, ListSitemapsInput, SitemapsPage, GetSitemapInput, Sitemap, InspectURLInput, URLInspectionResult, ListSitesInput, SitesPage } from './models.js';
 
 /** Configuration for the getSite connector Step. */
 export interface GetSiteStepConfig<StepInput, OperationInput = GetSiteInput, OperationOutput = Site> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -62,6 +62,68 @@ export function newQuerySearchAnalyticsStep<StepInput, OperationInput = QuerySea
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.querySearchAnalytics(), connection: connection.reference, branches: [
     goToBranch("queried", queried),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSitemaps connector Step. */
+export interface ListSitemapsStepConfig<StepInput, OperationInput = ListSitemapsInput, OperationOutput = SitemapsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSitemaps(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google returned the sitemaps. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The property is not accessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google conclusively rejected the list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google returned malformed sitemap JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local property URL or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSitemaps Step from a named connection. */
+export function newListSitemapsStep<StepInput, OperationInput = ListSitemapsInput, OperationOutput = SitemapsPage>(configuration: ListSitemapsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSitemaps(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSitemap connector Step. */
+export interface GetSitemapStepConfig<StepInput, OperationInput = GetSitemapInput, OperationOutput = Sitemap> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSitemap(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google returned the sitemap. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The sitemap is not submitted. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google returned malformed sitemap JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local property or sitemap URL or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSitemap Step from a named connection. */
+export function newGetSitemapStep<StepInput, OperationInput = GetSitemapInput, OperationOutput = Sitemap>(configuration: GetSitemapStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSitemap(), connection: connection.reference, branches: [
+    goToBranch("found", found),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
