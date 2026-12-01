@@ -1,0 +1,210 @@
+{
+  "connectorId": "jira",
+  "releaseTag": "connectors/atlassian/jira/go/v0.25.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-atlassian-jira",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_search_issues_step",
+      "kind": "query",
+      "operationId": "searchIssues",
+      "inputType": "SearchIssuesInput",
+      "description": "Search one bounded page of issues with a typed, connector-escaped filter or a caller-built bounded JQL query, continuing with the enhanced search nextPageToken.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "IssueSearchFilter": {
+            "additionalProperties": false,
+            "description": "IssueSearchFilter is a typed search that the connector turns into escaped JQL, so no caller text can change the query's structure. Every set field adds one clause, and clauses are joined with AND. At least one clause is required because Jira accepts only bounded queries.",
+            "properties": {
+              "assigneeAccountIds": {
+                "description": "AssigneeAccountIDs limits the search to issues assigned to these Atlassian account IDs.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "includesUnassigned": {
+                "description": "IncludesUnassigned also matches unassigned issues; alone it matches only unassigned issues.",
+                "type": "boolean"
+              },
+              "issueTypeNames": {
+                "description": "IssueTypeNames limits the search to these issue type names, such as Task or Bug.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "labels": {
+                "description": "Labels matches issues that carry at least one of these labels.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "order": {
+                "description": "Order selects the result order; blank uses IssueSearchOrderCreatedDescending.",
+                "enum": [
+                  "createdAscending",
+                  "createdDescending",
+                  "updatedDescending"
+                ],
+                "type": "string"
+              },
+              "projectKeys": {
+                "description": "ProjectKeys limits the search to these project keys, such as OPS.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "statusCategories": {
+                "description": "StatusCategories limits the search to these status categories: new, indeterminate, or done.",
+                "items": {
+                  "enum": [
+                    "done",
+                    "indeterminate",
+                    "new"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "statusNames": {
+                "description": "StatusNames limits the search to these workflow status names, such as In Review.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "summaryPhrase": {
+                "description": "SummaryPhrase matches issues whose summary contains this phrase as Jira's text search tokenizes it. Text search ignores case and punctuation, so compare the returned summaries for an exact match.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "SearchIssuesInput selects one page of issues. Set exactly one of Filter and JQL.",
+        "properties": {
+          "additionalFields": {
+            "description": "AdditionalFields lists up to 20 more field IDs to return raw, such as customfield_10020 or duedate.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "filter": {
+            "$ref": "#/$defs/IssueSearchFilter",
+            "description": "Filter is a typed search the connector escapes into bounded JQL. Prefer it to JQL."
+          },
+          "jql": {
+            "description": "JQL is a caller-built bounded query, such as project = \"OPS\" ORDER BY created DESC. Quote every value that came from outside the application with QuoteJQLString.",
+            "type": "string"
+          },
+          "nextPageToken": {
+            "description": "NextPageToken continues a previous search with the same query; blank reads the first page. Jira expires a token after seven days.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the number of issues to request, 1 to 100; zero requests 50. Jira may return fewer.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_issue_step",
+      "kind": "query",
+      "operationId": "getIssue",
+      "inputType": "GetIssueInput",
+      "description": "Read one issue by key or ID with its standard fields, plain-text description, and any requested additional fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetIssueInput identifies one issue.",
+        "properties": {
+          "additionalFields": {
+            "description": "AdditionalFields lists up to 20 more field IDs to return raw, such as customfield_10020 or duedate.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "issueIdOrKey": {
+            "description": "IssueIDOrKey is an issue key such as OPS-441 or a numeric issue ID. Jira also finds a moved issue by its old key and returns its current key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issueIdOrKey"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

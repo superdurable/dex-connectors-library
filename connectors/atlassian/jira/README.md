@@ -68,6 +68,13 @@ TypeScript. A real Dex integration test uses a local Jira stand-in. Live
 Atlassian authorization, site selection, and provider API behavior remain
 unverified.
 
+## Rust package
+
+The [Rust package](rust/README.md) supports `getIssue` and `searchIssues`.
+Its runnable [issue lookup](rust/examples/get_issue.rs) and
+[search](rust/examples/search_issues.rs) use the static `jira` connection.
+Their tests run on a real Dex Worker with the Go-recorded Jira responses.
+
 ## Atlassian setup
 
 Create one OAuth 2.0 (3LO) app at
