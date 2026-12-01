@@ -573,6 +573,7 @@ class GmailProvider:
         query: dict[str, str | list[str]] | None = None,
         payload: bytes | None = None,
         observed_statuses: list[int] | None = None,
+        error_body_limit: int | None = None,
     ) -> tuple[GmailHTTPResult, Credentials]:
         """Send once, bounded by providerhttp, then retry one rejected token if supported.
 
@@ -606,8 +607,11 @@ class GmailProvider:
                     continue
             if observed_statuses is not None:
                 observed_statuses.append(response.status_code)
+            maximum_bytes = self.max_response_bytes
+            if error_body_limit is not None and not 200 <= response.status_code < 300:
+                maximum_bytes = error_body_limit
             try:
-                body = await read_bounded_body(response, self.max_response_bytes)
+                body = await read_bounded_body(response, maximum_bytes)
             except BodyTooLargeError as error:
                 raise GmailResponseTooLarge(response.status_code, response.headers) from error
             except ProviderTransportError as error:

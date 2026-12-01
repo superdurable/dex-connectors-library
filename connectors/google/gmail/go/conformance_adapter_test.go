@@ -15,9 +15,13 @@ import (
 const conformanceEndpointPath, conformanceFixturePathPrefix = "/gmail/v1", "/gmail/v1"
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
-	client, err := gmail.New(gmail.Config{Endpoint: endpoint}, sdkgo.StaticCredentialProvider[gmail.Credentials]{
+	credentials := sdkgo.StaticCredentialProvider[gmail.Credentials]{
 		gmailConnection: {AccessToken: sdkgo.NewSecretString("gmail-token"), PrimaryEmail: "owner@example.com"},
-	}, gmail.WithHTTPClient(transport))
+	}
+	if scenario.Name == "listLabels-credential-unavailable" {
+		credentials = sdkgo.StaticCredentialProvider[gmail.Credentials]{}
+	}
+	client, err := gmail.New(gmail.Config{Endpoint: endpoint}, credentials, gmail.WithHTTPClient(transport))
 	require.NoError(t, err)
 	context := newGmailDexContext("conformance")
 	prior := conformancePriorAttempt(t, scenario.PriorHeartbeat, func(raw []byte) { context.lastHeartbeat = raw })

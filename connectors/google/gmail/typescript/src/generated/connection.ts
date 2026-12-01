@@ -5,11 +5,21 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetMessageInput, Message, SendMessageInput, SendMessageOutput, ReplyToMessageInput } from './models.js';
+import type { ListMessagesInput, MessagesPage, ListThreadsInput, ThreadsPage, GetThreadInput, Thread, ListLabelsInput, LabelsList, GetLabelInput, Label, GetMessageInput, Message, SendMessageInput, SendMessageOutput, ReplyToMessageInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listMessages through this connection. */
+  listMessages(): Query<ListMessagesInput, MessagesPage>;
+  /** Invoke listThreads through this connection. */
+  listThreads(): Query<ListThreadsInput, ThreadsPage>;
+  /** Invoke getThread through this connection. */
+  getThread(): Query<GetThreadInput, Thread>;
+  /** Invoke listLabels through this connection. */
+  listLabels(): Query<ListLabelsInput, LabelsList>;
+  /** Invoke getLabel through this connection. */
+  getLabel(): Query<GetLabelInput, Label>;
   /** Invoke getMessage through this connection. */
   getMessage(): Query<GetMessageInput, Message>;
   /** Invoke sendMessage through this connection. */

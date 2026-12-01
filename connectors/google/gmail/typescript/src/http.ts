@@ -85,7 +85,7 @@ export class GmailHTTPClient {
   }
 
   /** Send one authenticated request, refreshing at most once after a 401. */
-  async request(call: Call, credentials: Credentials, method: string, pathAndQuery: string, body?: Uint8Array, signal?: AbortSignal): Promise<{ response: ProviderResponse; credentials: Credentials }> {
+  async request(call: Call, credentials: Credentials, method: string, pathAndQuery: string, body?: Uint8Array, signal?: AbortSignal, errorBodyLimit?: number): Promise<{ response: ProviderResponse; credentials: Credentials }> {
     let currentCredentials = credentials;
     for (let attempt = 0; attempt < 2; attempt++) {
       const token = currentCredentials.accessToken.reveal();
@@ -93,7 +93,7 @@ export class GmailHTTPClient {
       const request: ProviderRequest = {
         url: `${this.#settings.endpoint}${pathAndQuery}`, method,
         headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
-        maxResponseBytes: this.#settings.maxResponseBytes, addressPolicy: this.#settings.addressPolicy,
+        maxResponseBytes: this.#settings.maxResponseBytes, ...(errorBodyLimit === undefined ? {} : { maxErrorResponseBytes: errorBodyLimit }), addressPolicy: this.#settings.addressPolicy,
         timeoutMs: 25_000, ...(body ? { body } : {}), ...(signal ? { signal } : {}),
       };
       let response: ProviderResponse;

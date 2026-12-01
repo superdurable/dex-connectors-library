@@ -10,18 +10,37 @@ from .definitions import (
     REPLY_TO_MESSAGE_DEFINITION,
     SEND_MESSAGE_DEFINITION,
 )
+from .mailbox import (
+    GetLabelOperation,
+    GetThreadOperation,
+    ListLabelsOperation,
+    ListMessagesOperation,
+    ListThreadsOperation,
+)
 from .models import (
     Config,
     Credentials,
+    GetLabelInput,
     GetMessageInput,
+    GetThreadInput,
+    Label,
+    LabelsList,
+    ListLabelsInput,
+    ListMessagesInput,
+    ListThreadsInput,
     Message,
     MessageEvent,
+    MessageIdentity,
     MessageMatcher,
     MessageReceivedTriggerConfiguration,
+    MessagesPage,
     ReplyReceivedTriggerConfiguration,
     ReplyToMessageInput,
     SendMessageInput,
     SendMessageOutput,
+    Thread,
+    ThreadIdentity,
+    ThreadsPage,
 )
 from .operations import GetMessageOperation, ReplyToMessageOperation, SendMessageOperation
 from .project import new_project_connection, new_project_provider
@@ -29,7 +48,12 @@ from .project_credentials import decode_credentials, encode_credentials
 from .provider import GmailProvider
 from .refresh import CredentialRefreshDriver
 from .steps import (
+    new_get_label_step,
     new_get_message_step,
+    new_get_thread_step,
+    new_list_labels_step,
+    new_list_messages_step,
+    new_list_threads_step,
     new_reply_to_message_step,
     new_send_message_step,
 )
@@ -56,6 +80,28 @@ from .triggers import (
 )
 
 __all__ = [
+    "MessageIdentity",
+    "ThreadIdentity",
+    "Label",
+    "LabelsList",
+    "MessagesPage",
+    "ThreadsPage",
+    "ListMessagesInput",
+    "ListThreadsInput",
+    "GetThreadInput",
+    "ListLabelsInput",
+    "GetLabelInput",
+    "Thread",
+    "ListMessagesOperation",
+    "ListThreadsOperation",
+    "GetThreadOperation",
+    "ListLabelsOperation",
+    "GetLabelOperation",
+    "new_list_messages_step",
+    "new_list_threads_step",
+    "new_get_thread_step",
+    "new_list_labels_step",
+    "new_get_label_step",
     "CONNECTOR_ID",
     "PROVIDER",
     "Config",

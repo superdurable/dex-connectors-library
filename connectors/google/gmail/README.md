@@ -1,31 +1,31 @@
 # Gmail Connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/google/gmail/go@v0.30.0`.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/google/gmail/go@v0.30.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/google/gmail`.
 
-## TypeScript (v0.6.0)
+## TypeScript (v0.7.0)
 
-Install `@superdurable/connector-google-gmail` with `@superdurable/dex`. The [TypeScript README](typescript/README.md) covers OAuth and Workspace connection setup, the `gmail-inbox` static connection name, the runnable Worker and Client examples, and real Dex tests. The TypeScript package implements `getMessage`, `sendMessage`, and `replyToMessage`, and from 0.3.0 the `messageReceived` and `replyReceived` Triggers at parity with Go: one ordered poller per connection, durable project inboxes, and roots delivered before replies. The [thread reply example](typescript/examples/thread-reply/README.md) mirrors the Go `thread-reply` example. Its manifest-derived npm marker lets Dex CLI render the examples as strict TypeScript FDG 2.0 graphs.
+Install `@superdurable/connector-google-gmail` with `@superdurable/dex`. The [TypeScript README](typescript/README.md) covers OAuth and Workspace connection setup, the `gmail-inbox` static connection name, the runnable Worker and Client examples, and real Dex tests. The TypeScript package implements all eight operations and the `messageReceived` and `replyReceived` Triggers at parity with Go: one ordered poller per connection, durable project inboxes, and roots delivered before replies. The [thread reply example](typescript/examples/thread-reply/README.md) mirrors the Go `thread-reply` example. Its manifest-derived npm marker lets Dex CLI render the examples as strict TypeScript FDG 2.0 graphs.
 
 | Capability | Go | Python | TypeScript |
 | --- | --- | --- | --- |
 | `getMessage`, `sendMessage`, `replyToMessage` | yes | yes | yes |
-| `listMessages`, `listThreads`, `getThread`, `listLabels`, `getLabel` | yes | no | no |
+| `listMessages`, `listThreads`, `getThread`, `listLabels`, `getLabel` | yes | yes | yes |
 | `messageReceived`, `replyReceived` Triggers | yes | yes, from 0.3.0 | yes, from 0.3.0 |
 
 The Gmail Connector receives root messages and replies, reads and searches
 messages, threads, and labels, and sends new messages or replies from the
 verified primary address.
 
-From Go v0.29.0, the `listMessages` and `listThreads` Queries accept Gmail search syntax,
+The `listMessages` and `listThreads` Queries accept Gmail search syntax,
 label IDs, a page token, an optional 1–500 result limit, and an option to
 include Spam and Trash. They return IDs and a next token; call `getMessage` or
 `getThread` for full content. `getThread` decodes its messages. `listLabels`
 returns the mailbox's labels, and `getLabel` returns one label with message and
 thread counts. All five Queries are safe to repeat and use the existing
 `gmail.readonly` scope. The [search Flow](go/examples/thread-reply/flow/search_mailbox.go)
-shows `listMessages` with the existing `gmail-inbox` connection.
+shows `listMessages` with the existing `gmail-inbox` connection. The Python and TypeScript examples exercise all five mailbox queries.
 
 These additions do not add Dex Web operation configuration fields. The
 example accepts the search query and page limit as Flow input.

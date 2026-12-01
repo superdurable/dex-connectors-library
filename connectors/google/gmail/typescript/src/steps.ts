@@ -67,3 +67,6 @@ export function newReplyToMessageStep<StepInput>(configuration: ReplyToMessageSt
   requireGmailConnection(configuration.connection, configuration.connectionName);
   return newGeneratedReplyToMessageStep<StepInput, ReplyToMessageInput, SendMessageOutput>(configuration);
 }
+
+export { newListMessagesStep, newListThreadsStep, newGetThreadStep, newListLabelsStep, newGetLabelStep } from './generated/steps.js';
+export type { ListMessagesStepConfig, ListThreadsStepConfig, GetThreadStepConfig, ListLabelsStepConfig, GetLabelStepConfig } from './generated/steps.js';

@@ -11,12 +11,20 @@ import { newProjectConnection } from '@superdurable/connector-google-gmail';
 import { ConnectionName, GmailReadFlow } from './read-flow.js';
 import { GmailSendFlow } from './send-flow.js';
 import { GmailReplyFlow } from './reply-flow.js';
+import { MailboxMessageSearchFlow, MailboxThreadSearchFlow, MailboxThreadReadFlow, MailboxLabelListFlow, MailboxLabelReadFlow } from './mailbox-flows.js';
 
 /** Start one real Dex Worker with the Gmail connection named in the example Flow. */
 export async function runGmailExampleWorker(): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new GmailReadFlow(connection), new GmailSendFlow(connection), new GmailReplyFlow(connection)]);
+  const registry = new Registry([
+    new GmailReadFlow(connection), new GmailSendFlow(connection), new GmailReplyFlow(connection),
+    new MailboxMessageSearchFlow(connection),
+    new MailboxThreadSearchFlow(connection),
+    new MailboxThreadReadFlow(connection),
+    new MailboxLabelListFlow(connection),
+    new MailboxLabelReadFlow(connection),
+  ]);
   const cacheDirectory = await mkdtemp(join(tmpdir(), 'gmail-example-cache-'));
   const cache = openBlobCache({ directory: cacheDirectory, maxBytes: 64 * 1024 * 1024 });
   try {

@@ -18,6 +18,11 @@ from dex_connectors.sdk import MutationStepConfig as MutationStepConfig
 from dex_connectors.sdk import QueryStepConfig as QueryStepConfig
 
 from ._generated import steps as _generated_steps
+from ._generated.steps import new_get_label_step as new_get_label_step
+from ._generated.steps import new_get_thread_step as new_get_thread_step
+from ._generated.steps import new_list_labels_step as new_list_labels_step
+from ._generated.steps import new_list_messages_step as new_list_messages_step
+from ._generated.steps import new_list_threads_step as new_list_threads_step
 from .connection import Connection
 from .models import GetMessageInput, Message, ReplyToMessageInput, SendMessageInput, SendMessageOutput
 

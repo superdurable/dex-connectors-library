@@ -6,7 +6,7 @@ Install the connector in a Dex application:
 npm install @superdurable/connector-google-gmail @superdurable/dex
 ```
 
-This package provides typed `getMessage`, `sendMessage`, and `replyToMessage` operations. Its operation identities, branches, retry policy, authorization fields, and mock cases mirror [the manifest](https://github.com/superdurable/dex-connectors-library/blob/main/connectors/google/gmail/connector.yaml). From 0.3.0 it also provides the `messageReceived` and `replyReceived` Triggers and their shared, ordered runner, at parity with the Go connector.
+This package provides all eight typed Gmail operations, including the five mailbox queries in v0.7.0. Its operation identities, branches, retry policy, authorization fields, and mock cases mirror [the manifest](https://github.com/superdurable/dex-connectors-library/blob/main/connectors/google/gmail/connector.yaml). From 0.3.0 it also provides the `messageReceived` and `replyReceived` Triggers and their shared, ordered runner, at parity with the Go connector.
 
 The checked-in `src/generated/` contracts come from `connector.yaml` and the
 Go operation structs. Run `go run ./cmd/connectorctl generate --lang typescript connectors/google/gmail/connector.yaml` from the repository root after either source changes. `src/models.ts` keeps credential requirements specific to Google OAuth and Workspace delegation, plus the public non-null send recipient arrays. `src/steps.ts` delegates to generated factories while requiring `GmailConnection` at compile time; `src/mock/index.ts` re-exports matching generated scenarios and validates send scenarios against the public result type. `src/project.ts` keeps the refresh codec and public connection constructor.
@@ -62,3 +62,39 @@ Run `npm run example:worker` after configuring the named connection, then `npm r
 Dex CLI v1.28.0 rendered all three example Flows as valid FDG 2.0 graphs with no diagnostics. The published package includes the manifest-derived `dex-connector.json` marker, which supplies connector identity, named branches, and Dex Web connection configuration metadata.
 
 Flows that route from a local Step into a connector Step need Dex CLI v1.28.1 for strict FDG visualization ([issue #362](https://github.com/superdurable/dex-connectors-library/issues/362)). The three examples here start at connector Steps and pass with v1.28.0.
+
+## Read-only mailbox examples
+
+The mailbox Flows use the `gmail-inbox` connection with the existing Gmail
+read-only grant. Use IDs and continuation tokens from the connected mailbox.
+
+| Flow type | Example input |
+| --- | --- |
+| `GmailMailboxMessageSearch` | `{"query":"is:unread","labelIds":["INBOX"],"maxResults":20}` |
+| `GmailMailboxThreadSearch` | `{"query":"is:unread","maxResults":20}` |
+| `GmailMailboxThreadRead` | `{"threadId":"<thread-id>"}` |
+| `GmailMailboxLabelList` | `{}` |
+| `GmailMailboxLabelRead` | `{"labelId":"INBOX"}` |
+
+Searches return one page. To continue, pass `nextPageToken` from the previous
+result as `pageToken`. Read a thread to retrieve its decoded messages. The
+fixtures exercise the query Flows through a real Dex Worker with simulated
+Gmail responses.
+
+The [example Worker](examples/gmail-flow/main.ts) registers the
+[mailbox Flows](examples/gmail-flow/mailbox-flows.ts). Set
+`DEX_FLOW_SERVICE_ADDRESS` to the local Dex server and run
+`npm run example:worker` or `npm run test:integration`.
+
+```sh
+npm run build
+ln -s ../.. node_modules/@superdurable/connector-google-gmail
+for flow in GmailMailboxMessageSearch GmailMailboxThreadSearch GmailMailboxThreadRead GmailMailboxLabelList GmailMailboxLabelRead; do
+  dexcli visualize examples/gmail-flow/mailbox-flows.ts --flow "$flow" \
+    --typescript-compiler node_modules/typescript --schema-version 2.0 \
+    --json --open=false --out "/tmp/$flow"
+done
+```
+
+Custom `GmailOperations` bindings supply the new Query method for each
+mailbox Step they use.

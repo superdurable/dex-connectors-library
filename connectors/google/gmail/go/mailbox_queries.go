@@ -309,7 +309,7 @@ func (operation GetLabelOperation) Invoke(call sdkgo.Call, input GetLabelInput) 
 }
 
 func validMailboxID(value string) bool {
-	return value != "" && len(value) <= 256 && !strings.ContainsAny(value, "/\r\n")
+	return value != "" && value != "." && value != ".." && len(value) <= 256 && !strings.ContainsAny(value, "/\r\n")
 }
 func validMailboxToken(value string) bool {
 	return len(value) <= 4096 && !strings.ContainsAny(value, "\r\n")

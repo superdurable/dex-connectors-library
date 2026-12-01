@@ -5,7 +5,153 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetMessageInput, Message, SendMessageInput, SendMessageOutput, ReplyToMessageInput } from './models.js';
+import type { ListMessagesInput, MessagesPage, ListThreadsInput, ThreadsPage, GetThreadInput, Thread, ListLabelsInput, LabelsList, GetLabelInput, Label, GetMessageInput, Message, SendMessageInput, SendMessageOutput, ReplyToMessageInput } from './models.js';
+
+/** Configuration for the listMessages connector Step. */
+export interface ListMessagesStepConfig<StepInput, OperationInput = ListMessagesInput, OperationOutput = MessagesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listMessages(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Gmail returned the selected message page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Gmail conclusively rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Gmail returned malformed or oversized message list JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local search input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listMessages Step from a named connection. */
+export function newListMessagesStep<StepInput, OperationInput = ListMessagesInput, OperationOutput = MessagesPage>(configuration: ListMessagesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listMessages(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listThreads connector Step. */
+export interface ListThreadsStepConfig<StepInput, OperationInput = ListThreadsInput, OperationOutput = ThreadsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listThreads(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Gmail returned the selected thread page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Gmail conclusively rejected the thread search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Gmail returned malformed or oversized thread list JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local thread search input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listThreads Step from a named connection. */
+export function newListThreadsStep<StepInput, OperationInput = ListThreadsInput, OperationOutput = ThreadsPage>(configuration: ListThreadsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listThreads(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getThread connector Step. */
+export interface GetThreadStepConfig<StepInput, OperationInput = GetThreadInput, OperationOutput = Thread> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getThread(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Gmail returned the thread and its messages. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No thread has that ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Gmail conclusively rejected the thread read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Gmail returned malformed or oversized thread JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local thread ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getThread Step from a named connection. */
+export function newGetThreadStep<StepInput, OperationInput = GetThreadInput, OperationOutput = Thread>(configuration: GetThreadStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getThread(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listLabels connector Step. */
+export interface ListLabelsStepConfig<StepInput, OperationInput = ListLabelsInput, OperationOutput = LabelsList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listLabels(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Gmail returned its labels. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Gmail conclusively rejected the label list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Gmail returned malformed or oversized label JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listLabels Step from a named connection. */
+export function newListLabelsStep<StepInput, OperationInput = ListLabelsInput, OperationOutput = LabelsList>(configuration: ListLabelsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listLabels(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getLabel connector Step. */
+export interface GetLabelStepConfig<StepInput, OperationInput = GetLabelInput, OperationOutput = Label> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getLabel(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Gmail returned the label. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No label has that ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Gmail conclusively rejected the label read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Gmail returned malformed or oversized label JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local label ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getLabel Step from a named connection. */
+export function newGetLabelStep<StepInput, OperationInput = GetLabelInput, OperationOutput = Label>(configuration: GetLabelStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getLabel(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getMessage connector Step. */
 export interface GetMessageStepConfig<StepInput, OperationInput = GetMessageInput, OperationOutput = Message> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

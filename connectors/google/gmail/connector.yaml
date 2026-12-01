@@ -6,17 +6,17 @@ metadata:
   description: Start and update Dex Flows from received Gmail messages, search messages and threads, inspect labels, and send or reply to email.
   company: Google
   categories: [communication]
-  version: v0.30.0
+  version: v0.30.1
 spec:
   provider: google
   languages:
     python:
-      version: v0.6.0
-      operations: [getMessage, sendMessage, replyToMessage]
+      version: v0.7.0
+      operations: [getLabel, getMessage, getThread, listLabels, listMessages, listThreads, replyToMessage, sendMessage]
       triggers: [messageReceived, replyReceived]
     typescript:
-      version: v0.6.0
-      operations: [getMessage, sendMessage, replyToMessage]
+      version: v0.7.0
+      operations: [getLabel, getMessage, getThread, listLabels, listMessages, listThreads, replyToMessage, sendMessage]
       triggers: [messageReceived, replyReceived]
   codegen:
     go:
