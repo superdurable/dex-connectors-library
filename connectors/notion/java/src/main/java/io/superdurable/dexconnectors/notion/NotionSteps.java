@@ -62,6 +62,17 @@ public final class NotionSteps {
         }
     }
 
+    /** Concrete Dex Step input for a completed page creation. */
+    public static final class CreatePageResult extends MutationResult<CreatePageOutput> {
+        /** Restore the chosen branch, created page, and receipt from Dex. */
+        @JsonCreator
+        public CreatePageResult(@JsonProperty("branch") String branch,
+                @JsonProperty("value") CreatePageOutput value, @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
     /** Bind search to a named Notion connection and configure its branch targets. */
     public static <I> QueryStep.ConfigBuilder<I, SearchInput, SearchOutput, SearchResult> newSearchStep(
             String stepType, Class<I> inputType, StepAnnotations annotations, Query<SearchInput, SearchOutput> operation,
@@ -98,5 +109,15 @@ public final class NotionSteps {
             throw new IllegalArgumentException("Notion connection provider differs");
         return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput,
                 UpdatePagePropertiesResult::new);
+    }
+
+    /** Bind the create-page Mutation to a Notion connection and configure its branch targets. */
+    public static <I> MutationStep.ConfigBuilder<I, CreatePageInput, CreatePageOutput, CreatePageResult> newCreatePageStep(
+            String stepType, Class<I> inputType, StepAnnotations annotations,
+            Mutation<CreatePageInput, CreatePageOutput> operation, ConnectionRef connection,
+            Function<I, CreatePageInput> mapInput) {
+        if (!NotionClient.ID.equals(connection.getProvider()))
+            throw new IllegalArgumentException("Notion connection provider differs");
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, CreatePageResult::new);
     }
 }

@@ -23,7 +23,7 @@ public final class NotionWorker {
             NotionClient client = NotionClient.fromProject(storage.load(), NotionExampleOperations.CONNECTION_NAME);
             Registry registry = new Registry(Arrays.asList(new SearchFlow(client.search()),
                     new QueryDatabaseFlow(client.queryDatabase()), new GetPageFlow(client.getPage()),
-                    new UpdatePagePropertiesFlow(client.updatePageProperties())));
+                    new UpdatePagePropertiesFlow(client.updatePageProperties()), new CreatePageFlow(client.createPage())));
             try (BlobCache cache = BlobCache.open(new BlobCacheConfig(
                          Files.createTempDirectory("notion-blobs").toString(), 16L << 20));
                     Worker worker = new Worker(registry, cache, WorkerOptions.newBuilder().serverAddress(address).build())) {

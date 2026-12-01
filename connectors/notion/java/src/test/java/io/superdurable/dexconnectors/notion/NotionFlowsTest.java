@@ -4,6 +4,7 @@
 package io.superdurable.dexconnectors.notion;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.superdurable.dex.BlobCache;
@@ -75,6 +76,12 @@ final class NotionFlowsTest {
                 UpdatePagePropertiesFlow.Request.class, UpdatePagePropertiesOutput.class);
     }
 
+    @Test
+    void retriesOnlyReadBackAfterNotionReturnsTheSavedPageId(@TempDir Path cacheDirectory) throws Exception {
+        run(cacheDirectory, "createPage-committed", provider -> new CreatePageFlow(provider.createPage()),
+                CreatePageFlow.Request.class, CreatePageOutput.class);
+    }
+
     private static <I, O> void run(Path cacheDirectory, String scenarioName, Function<NotionClient, Flow<I>> makeFlow,
             Class<I> inputType, Class<O> outputType) throws Exception {
         String fixture = System.getenv().getOrDefault("CONNECTOR_CONFORMANCE_FIXTURE", ConnectorConformanceTest.FIXTURE);
@@ -82,10 +89,11 @@ final class NotionFlowsTest {
         JsonNode scenario = StreamSupport.stream(scenarios.spliterator(), false)
                 .filter(row -> scenarioName.equals(row.path("name").asText())).findFirst().get();
         JsonNode recorded = scenario.required("exchanges");
+        boolean resumeSavedPage = inputType == CreatePageFlow.Request.class;
         AtomicInteger sent = new AtomicInteger();
         AtomicReference<Throwable> requestFailure = new AtomicReference<>();
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/", exchange -> answer(exchange, recorded, sent, requestFailure));
+        server.createContext("/", exchange -> answer(exchange, recorded, resumeSavedPage, sent, requestFailure));
         server.start();
         try {
             String endpoint = "http://127.0.0.1:" + server.getAddress().getPort();
@@ -98,22 +106,25 @@ final class NotionFlowsTest {
                     Client client = new Client(registry, cache, new ClientOptions(address));
                     Worker worker = new Worker(registry, cache, WorkerOptions.newBuilder().serverAddress(address).build())) {
                 workerTask = new FutureTask<>(() -> { worker.start(); return null; });
-                new Thread(workerTask, "notion-search-worker").start();
+                new Thread(workerTask, "notion-example-worker").start();
                 worker.waitPullRegistered(Duration.ofSeconds(20));
                 String id = flow.getFlowType() + "-" + UUID.randomUUID();
                 JsonNode input = scenario.required("input");
-                if (inputType == UpdatePagePropertiesFlow.Request.class) {
+                if (inputType == UpdatePagePropertiesFlow.Request.class || resumeSavedPage) {
                     Map.Entry<String, JsonNode> title = input.required("properties").fields().next();
-                    input = NotionClient.JSON.createObjectNode().put("pageId", input.required("pageId").asText())
-                            .put("titleProperty", title.getKey()).put("title", title.getValue().required("text").asText());
+                    ObjectNode request = ((ObjectNode) input).deepCopy();
+                    request.remove("properties");
+                    input = request.put("titleProperty", title.getKey()).put("title", title.getValue().required("text").asText());
                 }
                 client.startFlow(flow, id, NotionClient.JSON.treeToValue(input, inputType));
                 FlowResult result = client.waitForFlow(id, Duration.ofSeconds(15));
                 assertNull(requestFailure.get(), () -> String.valueOf(requestFailure.get()));
                 assertEquals(FlowStatus.COMPLETED, result.getStatus(), result.getErrorMessage());
                 JsonNode value = NotionClient.JSON.valueToTree(result.getSingleOutput(outputType));
-                assertEquals(scenario.at("/expected/output"), value);
-                assertEquals(recorded.size() * 2, sent.get());
+                ObjectNode expected = scenario.at("/expected/output").deepCopy();
+                if (resumeSavedPage) assertTrue(expected.remove("confirmedAfterTimeout").asBoolean());
+                assertEquals(expected, value);
+                assertEquals(resumeSavedPage ? 3 : recorded.size() * 2, sent.get());
             }
             workerTask.get(20, TimeUnit.SECONDS);
         } finally {
@@ -121,13 +132,13 @@ final class NotionFlowsTest {
         }
     }
 
-    private static void answer(HttpExchange exchange, JsonNode exchanges, AtomicInteger sent,
-            AtomicReference<Throwable> requestFailure) throws IOException {
+    private static void answer(HttpExchange exchange, JsonNode exchanges, boolean resumeSavedPage,
+            AtomicInteger sent, AtomicReference<Throwable> requestFailure) throws IOException {
         try {
             int index = sent.getAndIncrement();
             int count = exchanges.size();
-            assertTrue(index < count * 2, "extra Notion request");
-            JsonNode recorded = exchanges.get(index % count);
+            assertTrue(index < (resumeSavedPage ? 3 : count * 2), "extra Notion request");
+            JsonNode recorded = exchanges.get(resumeSavedPage ? Math.min(index, 1) : index % count);
             assertEquals(recorded.required("method").asText(), exchange.getRequestMethod());
             assertEquals("/v1" + recorded.required("path").asText(), exchange.getRequestURI().getPath());
             assertEquals("2026-03-11", exchange.getRequestHeaders().getFirst("Notion-Version"));
@@ -143,7 +154,7 @@ final class NotionFlowsTest {
                 parameters.put(entry.getKey(), values);
             });
             assertEquals(ProviderHttp.encodeQueryValues(parameters), NotionRecords.empty(exchange.getRequestURI().getRawQuery()));
-            if (index == count - 1) {
+            if (index == (resumeSavedPage ? 1 : count - 1)) {
                 exchange.sendResponseHeaders(503, -1);
                 return;
             }

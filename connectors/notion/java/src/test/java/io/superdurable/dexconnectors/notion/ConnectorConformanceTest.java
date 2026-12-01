@@ -20,7 +20,7 @@ import java.util.function.IntSupplier;
 final class ConnectorConformanceTest extends QueryScenarios {
     static final String FIXTURE = "../../../conformance/connectors/notion/scenarios.json";
 
-    private static final Set<String> OPERATIONS = new HashSet<>(Arrays.asList("search", "getPage", "queryDatabase", "updatePageProperties"));
+    private static final Set<String> OPERATIONS = new HashSet<>(Arrays.asList("search", "getPage", "queryDatabase", "updatePageProperties", "createPage"));
 
     ConnectorConformanceTest() {
         super(FIXTURE, "https://api.notion.com/v1", NotionClient.ID, OPERATIONS,
@@ -35,12 +35,19 @@ final class ConnectorConformanceTest extends QueryScenarios {
     @Override
     protected boolean replayMutation(Call call, JsonNode scenario, CredentialProvider<SecretString> credentials,
             ProviderHttpTransport transport, IntSupplier attempted, IntSupplier sent) throws Exception {
-        if (!"updatePageProperties".equals(scenario.required("operation").asText())) return false;
-        NotionClient client = client(credentials, transport);
-        MutationScenarios.replay(client.updatePageProperties(), call,
-                NotionClient.JSON.treeToValue(scenario.required("input"), UpdatePagePropertiesInput.class),
-                scenario, attempted, sent);
-        return true;
+        JsonNode input = scenario.required("input");
+        switch (scenario.required("operation").asText()) {
+            case "createPage":
+                MutationScenarios.replay(client(credentials, transport).createPage(), call,
+                        NotionClient.JSON.treeToValue(input, CreatePageInput.class), scenario, attempted, sent);
+                return true;
+            case "updatePageProperties":
+                MutationScenarios.replay(client(credentials, transport).updatePageProperties(), call,
+                        NotionClient.JSON.treeToValue(input, UpdatePagePropertiesInput.class), scenario, attempted, sent);
+                return true;
+            default:
+                return false;
+        }
     }
 
     @Override

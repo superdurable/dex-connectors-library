@@ -56,6 +56,7 @@ public final class NotionClient {
     static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     static final Duration READ_TIMEOUT = Duration.ofSeconds(20);
     static final Duration WRITE_TIMEOUT = Duration.ofSeconds(60);
+    private static final long CREATE_DEADLINE_NANOS = Duration.ofSeconds(115).toNanos();
     private static final long WRITE_DEADLINE_NANOS = Duration.ofSeconds(85).toNanos();
     private static final long READ_DEADLINE_NANOS = Duration.ofSeconds(25).toNanos();
     private static final String API_VERSION = "2026-03-11";
@@ -108,6 +109,11 @@ public final class NotionClient {
         return new GetPageOperation(this);
     }
 
+    /** Bind the Mutation that creates one row with a durable send cap. */
+    public Mutation<CreatePageInput, CreatePageOutput> createPage() {
+        return new CreatePageOperation(this);
+    }
+
     /** Bind the Mutation that replaces absolute page property values. */
     public Mutation<UpdatePagePropertiesInput, UpdatePagePropertiesOutput> updatePageProperties() {
         return new UpdatePagePropertiesOperation(this);
@@ -119,6 +125,10 @@ public final class NotionClient {
 
     Session openWrite(Call call) throws RequestFailure, InterruptedException {
         return open(call, WRITE_DEADLINE_NANOS, true);
+    }
+
+    Session openCreate(Call call) throws RequestFailure, InterruptedException {
+        return open(call, CREATE_DEADLINE_NANOS, true);
     }
 
     private Session open(Call call, long timeoutNanos, boolean retryCredentialFailure)
@@ -177,10 +187,28 @@ public final class NotionClient {
             return response;
         }
 
+        Response createPage(byte[] body, Instant writeDeadline) throws IOException {
+            Duration timeLeft = Duration.between(Instant.now(), writeDeadline);
+            if (timeLeft.isZero() || timeLeft.isNegative())
+                throw new ProviderTransportException(true, null, null);
+            return exchange("POST", "/pages", Collections.emptyMap(), body,
+                    timeLeft.compareTo(WRITE_TIMEOUT) < 0 ? timeLeft : WRITE_TIMEOUT);
+        }
+
+        Response unreadable(int status) {
+            return new Response(status, ProviderHttpHeaders.EMPTY, null, FailureKind.TRANSPORT, token);
+        }
+
         private Response send(String method, String path, Map<String, List<String>> parameters, JsonNode payload,
                 Duration requestTimeout) throws IOException, RequestFailure {
+            byte[] body = payload == null ? null : encodePayload(payload);
+            return exchange(method, path, parameters, body, requestTimeout);
+        }
+
+        private Response exchange(String method, String path, Map<String, List<String>> parameters, byte[] payload,
+                Duration requestTimeout) throws IOException {
             long remaining = deadlineNanos - System.nanoTime();
-            if (remaining <= 0) throw RequestFailure.retry(FailureKind.TRANSPORT, Duration.ZERO);
+            if (remaining <= 0) throw new ProviderTransportException(true, null, null);
             String query = ProviderHttp.encodeQueryValues(parameters);
             String target = config.endpoint + "/v1" + path + (query.isEmpty() ? "" : "?" + query);
             ProviderHttpRequest.Builder request = ProviderHttpRequest.newBuilder(method, target)
@@ -188,13 +216,7 @@ public final class NotionClient {
                     .header("Notion-Version", API_VERSION)
                     .header("Accept", "application/json")
                     .timeout(Duration.ofNanos(Math.min(remaining, requestTimeout.toNanos())));
-            if (payload != null) {
-                try {
-                    request.header("Content-Type", "application/json").body(JSON.writeValueAsBytes(payload));
-                } catch (IOException invalid) {
-                    throw RequestFailure.terminal("defect", FailureKind.LOCAL_DEFECT, Receipt.empty());
-                }
-            }
+            if (payload != null) request.header("Content-Type", "application/json").body(payload);
             try (ProviderHttpResponse response = http.send(request.build())) {
                 int status = response.getStatusCode();
                 ProviderHttpHeaders headers = response.getHeaders();
@@ -213,6 +235,14 @@ public final class NotionClient {
                 if (interrupted.getStatusCode() == null) throw interrupted;
                 return new Response(interrupted.getStatusCode(), interrupted.getHeaders(), null, FailureKind.TRANSPORT, token);
             }
+        }
+    }
+
+    static byte[] encodePayload(JsonNode payload) throws RequestFailure {
+        try {
+            return JSON.writeValueAsBytes(payload);
+        } catch (IOException invalid) {
+            throw RequestFailure.terminal("defect", FailureKind.LOCAL_DEFECT, Receipt.empty());
         }
     }
 
@@ -388,6 +418,14 @@ public final class NotionClient {
             Failure failure = new Failure(kind, ID, operation, message);
             return branch.isEmpty() ? QueryAttempt.retry(failure, delay)
                     : QueryAttempt.branch(terminalBranch, empty, receipt, failure);
+        }
+
+        boolean isRetry() {
+            return branch.isEmpty();
+        }
+
+        <O> MutationAttempt<O> uncertain(String operation, O output) {
+            return MutationAttempt.uncertain(output, new Failure(kind, ID, operation, message), receipt);
         }
 
         <O> MutationAttempt<O> mutation(String operation, O empty) {
