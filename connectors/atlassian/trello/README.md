@@ -45,7 +45,7 @@ Install `@superdurable/connector-atlassian-trello@0.2.1` for TypeScript Flows. I
 
 ## Rust package
 
-The Rust package implements `getCard` and `listCards`. The [Rust package README](rust/README.md) links the runnable Flows and describes their verification.
+The Rust package implements all five card operations. The [Rust package README](rust/README.md) links the runnable Flows and describes their verification.
 
 ## Authentication
 

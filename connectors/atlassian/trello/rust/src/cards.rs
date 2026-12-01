@@ -257,7 +257,7 @@ pub(crate) fn valid_id(value: &str) -> bool {
     value.len() == 24 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
-fn optional_time(value: Option<&str>) -> Option<Option<String>> {
+pub(crate) fn optional_time(value: Option<&str>) -> Option<Option<String>> {
     match value {
         None | Some("") => Some(None),
         Some(value) => {

@@ -74,7 +74,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn retries_in_dex() -> Result<(), Box<dyn Error>> {
-    let fixture = support::fixture::RecordedProvider::new("listCards-due-filter")?;
+    let fixture = support::fixture::RecordedProvider::new("listCards-due-filter", 0)?;
     let client = fixture.client()?;
     let result: ListCardsOutput =
         support::read_once(|| ListCardsFlow::new(client.list_cards()), fixture.input())?;

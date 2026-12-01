@@ -74,7 +74,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn retries_in_dex() -> Result<(), Box<dyn Error>> {
-    let fixture = support::fixture::RecordedProvider::new("getCard-success")?;
+    let fixture = support::fixture::RecordedProvider::new("getCard-success", 0)?;
     let client = fixture.client()?;
     let result: Card = support::read_once(|| GetCardFlow::new(client.get_card()), fixture.input())?;
     fixture.verify(result);

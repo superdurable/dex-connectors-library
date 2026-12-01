@@ -14,7 +14,7 @@ use sdk::{
 };
 use std::{
     sync::Arc,
-    time::{Duration, SystemTime},
+    time::{Duration, Instant, SystemTime},
 };
 
 /// Application API key and the Trello user's token.
@@ -147,7 +147,7 @@ impl Client {
         })
     }
 
-    pub(crate) fn get(&self, call: &Call<'_>, path: &str) -> Result<Reply, ReadError> {
+    pub(crate) fn resolve(&self, call: &Call<'_>) -> Result<Credentials, ReadError> {
         let credentials = self.credential_provider.resolve(call).map_err(|error| {
             if sdk::is_reauthorization_required(error.as_ref())
                 || matches!(
@@ -174,21 +174,98 @@ impl Client {
         if !quoted_header_safe(api_key) || !quoted_header_safe(token) {
             return Err(ReadError::credentials());
         }
+        Ok(credentials)
+    }
+
+    pub(crate) fn exchange(
+        &self,
+        method: &str,
+        path: &str,
+        credentials: &Credentials,
+        body: Option<&[u8]>,
+        deadline: Option<Instant>,
+    ) -> Result<Exchange, ProviderHttpError> {
+        let api_key = credentials.api_key.reveal();
+        let token = credentials.token.reveal();
         let authorization =
             format!(r#"OAuth oauth_consumer_key="{api_key}", oauth_token="{token}""#);
-        let mut response = self
-            .http
-            .send_traced(
-                &ProviderHttpRequest::new("GET", format!("{}{path}", self.endpoint))
-                    .header("Accept", "application/json")
-                    .header("Authorization", authorization),
-            )
-            .map_err(|_| ReadError::transport())?;
+        let mut request = ProviderHttpRequest::new(method, format!("{}{path}", self.endpoint))
+            .header("Accept", "application/json")
+            .header("Authorization", authorization);
+        if let Some(body) = body {
+            request = request
+                .header("Content-Type", "application/json")
+                .body(body);
+        }
+        let mut response = match deadline {
+            Some(deadline) => self.http.send_traced_before(&request, deadline),
+            None => self.http.send_traced(&request),
+        }?;
         let status = response.status();
         let delay = providerhttp::parse_retry_after(
             response.headers().get("Retry-After").unwrap_or_default(),
             SystemTime::now(),
         );
+        let request_id = response
+            .headers()
+            .get("Atl-Request-Id")
+            .filter(|id| {
+                (1..=64).contains(&id.len())
+                    && id
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+                    && !id.contains(api_key)
+                    && !id.contains(token)
+            })
+            .unwrap_or_default()
+            .to_owned();
+        let limit = if (200..=299).contains(&status) {
+            self.max_response_bytes
+        } else {
+            providerhttp::MAX_ERROR_BODY_BYTES
+        };
+        let document = providerhttp::read_bounded_body(&mut response, limit)
+            .map_err(|error| match error {
+                ProviderHttpError::BodyTooLarge(_) => BodyError::TooLarge,
+                _ => BodyError::Interrupted,
+            })
+            .and_then(|body| {
+                let document = serde_json::from_slice(&body).ok();
+                if [api_key, token].iter().any(|secret| {
+                    body.windows(secret.len())
+                        .any(|bytes| bytes == secret.as_bytes())
+                        || document
+                            .as_ref()
+                            .is_some_and(|value| reflects_secret(value, secret))
+                }) {
+                    return Err(BodyError::ReflectedCredential);
+                }
+                Ok(document)
+            });
+        Ok(Exchange {
+            status,
+            delay,
+            request_id,
+            document,
+        })
+    }
+
+    pub(crate) fn get(&self, call: &Call<'_>, path: &str) -> Result<Reply, ReadError> {
+        let credentials = self.resolve(call)?;
+        self.get_with_credentials(path, &credentials, None)
+    }
+
+    pub(crate) fn get_with_credentials(
+        &self,
+        path: &str,
+        credentials: &Credentials,
+        deadline: Option<Instant>,
+    ) -> Result<Reply, ReadError> {
+        let exchange = self
+            .exchange("GET", path, credentials, None, deadline)
+            .map_err(|_| ReadError::transport())?;
+        let status = exchange.status;
+        let delay = exchange.delay;
         let refusal = |branch, kind| {
             Err(ReadError::Branch(
                 branch,
@@ -222,46 +299,53 @@ impl Client {
             }
             _ => return refusal("invalidResponse", FailureKind::Protocol),
         }
-        let request_id = response
-            .headers()
-            .get("Atl-Request-Id")
-            .filter(|id| {
-                (1..=64).contains(&id.len())
-                    && id
-                        .bytes()
-                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
-                    && !id.contains(api_key)
-                    && !id.contains(token)
-            })
-            .unwrap_or_default()
-            .to_owned();
-        let body = providerhttp::read_bounded_body(&mut response, self.max_response_bytes)
-            .map_err(|error| match error {
-                ProviderHttpError::BodyTooLarge(_) => ReadError::Branch(
+        let document = match exchange.document {
+            Ok(Some(document)) => document,
+            Ok(None) => return Err(ReadError::malformed()),
+            Err(BodyError::TooLarge) => {
+                return Err(ReadError::Branch(
                     "invalidResponse",
                     FailureKind::ResponseTooLarge,
                     "Trello response exceeded the configured limit",
-                ),
-                _ => ReadError::transport(),
-            })?;
-        let document: serde_json::Value =
-            serde_json::from_slice(&body).map_err(|_| ReadError::malformed())?;
-        if [api_key, token].iter().any(|secret| {
-            body.windows(secret.len())
-                .any(|bytes| bytes == secret.as_bytes())
-                || reflects_secret(&document, secret)
-        }) {
-            return Err(ReadError::Branch(
-                "invalidResponse",
-                FailureKind::Protocol,
-                "Trello response reflected credentials",
-            ));
-        }
+                ));
+            }
+            Err(BodyError::Interrupted) => return Err(ReadError::transport()),
+            Err(BodyError::ReflectedCredential) => {
+                return Err(ReadError::Branch(
+                    "invalidResponse",
+                    FailureKind::Protocol,
+                    "Trello response reflected credentials",
+                ));
+            }
+        };
         Ok(Reply {
             document,
-            request_id,
+            request_id: exchange.request_id,
         })
     }
+}
+
+pub(crate) struct Exchange {
+    pub(crate) status: u16,
+    pub(crate) delay: f64,
+    pub(crate) document: Result<Option<serde_json::Value>, BodyError>,
+    request_id: String,
+}
+
+impl Exchange {
+    pub(crate) fn receipt(&self, id: &str) -> Receipt {
+        Receipt {
+            provider_object_id: id.into(),
+            provider_request_id: self.request_id.clone(),
+            ..Receipt::default()
+        }
+    }
+}
+
+pub(crate) enum BodyError {
+    TooLarge,
+    Interrupted,
+    ReflectedCredential,
 }
 
 pub(crate) struct Reply {

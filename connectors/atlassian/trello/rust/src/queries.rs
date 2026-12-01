@@ -115,13 +115,7 @@ impl Query for GetCardOperation {
         if !valid_id(id) {
             return validation_attempt(OPERATION, "cardId must be a 24-character Trello ID");
         }
-        let query = Serializer::new(String::new())
-            .append_pair("fields", &format!("{SUMMARY_FIELDS},desc"))
-            .append_pair("members", "true")
-            .append_pair("member_fields", "fullName,username")
-            .append_pair("list", "true")
-            .finish();
-        let reply = match self.0.get(call, &format!("/cards/{id}?{query}")) {
+        let reply = match self.0.get(call, &card_detail_path(id)) {
             Ok(reply) => reply,
             Err(error) => return error.attempt(OPERATION, Receipt::default()),
         };
@@ -157,6 +151,16 @@ impl Query for ListCardsOperation {
             None => ReadError::malformed().attempt(OPERATION, receipt),
         }
     }
+}
+
+pub(crate) fn card_detail_path(id: &str) -> String {
+    let query = Serializer::new(String::new())
+        .append_pair("fields", &format!("{SUMMARY_FIELDS},desc"))
+        .append_pair("members", "true")
+        .append_pair("member_fields", "fullName,username")
+        .append_pair("list", "true")
+        .finish();
+    format!("/cards/{id}?{query}")
 }
 
 struct ListRequest {

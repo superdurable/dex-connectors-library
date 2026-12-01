@@ -32,13 +32,14 @@ pub struct RecordedProvider {
 }
 
 impl RecordedProvider {
-    pub fn new(name: &str) -> Result<Self, Box<dyn Error>> {
+    pub fn new(name: &str, failure_index: usize) -> Result<Self, Box<dyn Error>> {
         let scenario = Self::scenario(name)?;
         let successes = scenario["exchanges"].as_array().unwrap();
-        let mut refused = successes[0].clone();
+        let mut refused = successes[failure_index].clone();
         refused["status"] = json!(503);
         refused["body"] = json!("");
-        let mut exchanges = vec![refused];
+        let mut exchanges = successes[..failure_index].to_vec();
+        exchanges.push(refused);
         exchanges.extend_from_slice(successes);
         Self::from_exchanges(scenario, exchanges)
     }

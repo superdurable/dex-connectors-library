@@ -48,3 +48,77 @@ impl GetCard {
         }
     }
 }
+
+pub struct CreateCard;
+
+impl CreateCard {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"trello", r"createCard"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Trello created the card and returned its ID.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Trello conclusively rejected the card, such as an unknown list, label, or member, or missing permission; nothing was created.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap is reached, or Trello accepted the card without a usable answer, and the outcome cannot be confirmed; Trello has no idempotency key, so the card may exist and must not be created again automatically.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(120000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct UpdateCard;
+
+impl UpdateCard {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"trello", r"updateCard"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Trello applied every requested change, including when the card already had those values, and the Value holds the card Trello returned.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The card does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Trello conclusively rejected a change, such as an unknown list, label, or member, or missing permission.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"No longer selected. An invalid or oversized card, or a card that does not show a requested change, is retried because a repeated update converges; the branch stays declared for compatibility.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct AddComment;
+
+impl AddComment {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"trello", r"addComment"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"added", r"Trello added the comment and returned its action ID.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The card does not exist; nothing was added.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Trello conclusively rejected the comment, such as missing permission or invalid text; nothing was added.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap is reached, or Trello accepted the comment without a usable answer, and the outcome cannot be confirmed; Trello has no idempotency key, so the comment may exist and must not be added again automatically.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(120000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
