@@ -9,13 +9,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.superdurable.dexconnectors.sdk.Call;
 import io.superdurable.dexconnectors.sdk.CredentialProvider;
 import io.superdurable.dexconnectors.sdk.Credentials;
+import io.superdurable.dexconnectors.sdk.Failure;
 import io.superdurable.dexconnectors.sdk.FailureKind;
+import io.superdurable.dexconnectors.sdk.Mutation;
+import io.superdurable.dexconnectors.sdk.MutationAttempt;
+import io.superdurable.dexconnectors.sdk.MutationDefinition;
+import io.superdurable.dexconnectors.sdk.ReauthorizationRequiredException;
 import io.superdurable.dexconnectors.sdk.Query;
 import io.superdurable.dexconnectors.sdk.QueryDefinition;
 import io.superdurable.dexconnectors.sdk.Receipt;
 import io.superdurable.dexconnectors.sdk.RejectedCredentialRefreshingProvider;
 import io.superdurable.dexconnectors.sdk.oauthtoken.ManifestCredentialRefreshDriver;
 import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionConfiguration;
+import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionNotSelectedException;
+import io.superdurable.dexconnectors.sdk.projectconfig.CredentialBrokerRejectedException;
+import io.superdurable.dexconnectors.sdk.projectconfig.ObjectNotFoundException;
 import io.superdurable.dexconnectors.sdk.projectconfig.ConnectionKey;
 import io.superdurable.dexconnectors.sdk.projectconfig.LoadedProject;
 import io.superdurable.dexconnectors.sdk.projectconfig.RefreshingProjectCredentialProvider;
@@ -128,15 +136,55 @@ public final class GitHubClient {
         return GitHubRepositoryQueries.listIssues(this);
     }
 
-    Session open(Call call) throws ReadFailure, InterruptedException {
+    /** Bind the repeat-safe mutation that closes or reopens an issue. */
+    public Mutation<SetIssueStateInput, UpdatedIssueState> setIssueState() {
+        return GitHubIssueUpdates.setIssueState(this);
+    }
+
+    /** Bind the repeat-safe mutation that replaces the complete issue label set. */
+    public Mutation<ReplaceIssueLabelsInput, ReplacedIssueLabels> replaceIssueLabels() {
+        return GitHubIssueUpdates.replaceIssueLabels(this);
+    }
+
+    Session open(Call call) throws RequestFailure, InterruptedException {
+        try {
+            return resolve(call);
+        } catch (RequestFailure unavailable) {
+            throw missingAuthorization();
+        }
+    }
+
+    Session openForWrite(Call call) throws RequestFailure, InterruptedException {
+        Session session = resolve(call);
+        if (!REPOSITORY_METHOD.equals(session.material.authMethod))
+            throw new RequestFailure("insufficientScope", FailureKind.AUTHORIZATION, Receipt.empty());
+        return session;
+    }
+
+    private Session resolve(Call call) throws RequestFailure, InterruptedException {
         GitHubCredentials material;
         try {
             material = Credentials.resolveCredential(credentials, call, refresh);
-        } catch (IOException | IllegalArgumentException unavailable) {
-            throw new ReadFailure("defect", FailureKind.AUTHENTICATION, Receipt.empty());
+        } catch (IOException | RuntimeException unavailable) {
+            if (isTerminalCredentialError(unavailable)) throw missingAuthorization();
+            throw RequestFailure.retry(FailureKind.AUTHENTICATION, Duration.ZERO);
         }
-        if (!valid(material)) throw new ReadFailure("defect", FailureKind.AUTHENTICATION, Receipt.empty());
+        if (!valid(material)) throw missingAuthorization();
         return new Session(call, material);
+    }
+
+    private static boolean isTerminalCredentialError(Throwable problem) {
+        Throwable current = problem;
+        for (int depth = 0; depth < 32 && current != null; depth++, current = current.getCause()) {
+            if (current instanceof ReauthorizationRequiredException || current instanceof ObjectNotFoundException
+                    || current instanceof ConnectionNotSelectedException || current instanceof CredentialBrokerRejectedException
+                    || current instanceof IllegalArgumentException) return true;
+        }
+        return false;
+    }
+
+    private static RequestFailure missingAuthorization() {
+        return new RequestFailure("defect", FailureKind.AUTHENTICATION, Receipt.empty());
     }
 
     final class Session {
@@ -148,70 +196,95 @@ public final class GitHubClient {
             this.material = material;
         }
 
-        void requireIssueScopes(Response response, Receipt receipt) throws ReadFailure {
+        void requireIssueScopes(Response response, Receipt receipt) throws RequestFailure {
             if (!isMethod(material.authMethod)) {
-                throw new ReadFailure("insufficientScope", FailureKind.AUTHORIZATION, receipt);
+                throw new RequestFailure("insufficientScope", FailureKind.AUTHORIZATION, receipt);
             }
             response.requireScopes(REPOSITORY_METHOD.equals(material.authMethod)
                     ? Collections.singleton("repo") : PUBLIC_SCOPES, receipt);
         }
 
-        Response get(String path, Map<String, List<String>> parameters) throws ReadFailure, InterruptedException {
+        Response get(String path, Map<String, List<String>> parameters) throws RequestFailure, InterruptedException {
             String encoded = ProviderHttp.encodeQueryValues(parameters);
             String target = config.baseUrl + path + (encoded.isEmpty() ? "" : "?" + encoded);
-            Response first = send(material, target);
-            if (first.status != 401 || !(credentials instanceof RejectedCredentialRefreshingProvider)) return first;
+            return sendRepeatable("GET", target, null);
+        }
+
+        Response update(String method, String path, byte[] payload) throws RequestFailure, InterruptedException {
+            try {
+                return sendRepeatable(method, config.baseUrl + path, payload);
+            } catch (RequestFailure failure) {
+                throw RequestFailure.retry(failure.kind, failure.delay);
+            }
+        }
+
+        private Response sendRepeatable(String method, String target, byte[] payload)
+                throws RequestFailure, InterruptedException {
+            Response first = send(material, method, target, payload);
+            if (first.status != 401 || !refreshRejectedCredential()) return first;
+            return send(material, method, target, payload);
+        }
+
+        private boolean refreshRejectedCredential() throws InterruptedException {
+            if (!(credentials instanceof RejectedCredentialRefreshingProvider)) return false;
             GitHubCredentials next;
             try {
                 next = Credentials.resolveCredentialAfterRejection(credentials, call, refresh);
-            } catch (IOException | IllegalArgumentException unavailable) {
-                return first;
+            } catch (IOException | RuntimeException unavailable) {
+                return false;
             }
-            if (!valid(next) || !next.authMethod.equals(material.authMethod)) return first;
+            if (!valid(next) || !next.authMethod.equals(material.authMethod)) return false;
             material = next;
-            return send(material, target);
+            return true;
         }
     }
 
-    private Response send(GitHubCredentials material, String target) throws ReadFailure {
-        ProviderHttpRequest request = ProviderHttpRequest.newBuilder("GET", target)
+    private ProviderHttpRequest request(GitHubCredentials material, String method, String target, byte[] payload) {
+        ProviderHttpRequest.Builder request = ProviderHttpRequest.newBuilder(method, target)
                 .header("Accept", "application/vnd.github+json")
                 .header("Authorization", "Bearer " + material.accessToken.reveal())
                 .header("User-Agent", "superdurable-dex-github-connector/0.1")
-                .header("X-Github-Api-Version", config.apiVersion).build();
+                .header("X-Github-Api-Version", config.apiVersion);
+        if (payload != null) request.header("Content-Type", "application/json").body(payload);
+        return request.build();
+    }
+
+    private Response send(GitHubCredentials material, String method, String target, byte[] payload)
+            throws RequestFailure {
+        ProviderHttpRequest request = request(material, method, target, payload);
         try (ProviderHttpResponse incoming = requests.send(request)) {
             Response response = new Response(incoming.getStatusCode(), incoming.getHeaders(), material);
             byte[] body;
             try {
                 body = incoming.readBoundedBody(config.maxResponseBytes);
             } catch (BodyTooLargeException large) {
-                throw new ReadFailure("invalidResponse", FailureKind.RESPONSE_TOO_LARGE, response.receipt());
+                throw new RequestFailure("invalidResponse", FailureKind.RESPONSE_TOO_LARGE, response.receipt());
             }
             response.body = body;
             if (response.isSuccess() && (material.reflects(new String(body, StandardCharsets.UTF_8))
                     || reflects(response.tryJson(), material))) {
-                throw ReadFailure.malformed(response.receipt());
+                throw RequestFailure.malformed(response.receipt());
             }
             return response;
         } catch (IOException unavailable) {
-            throw ReadFailure.retry(FailureKind.AVAILABILITY, Duration.ZERO);
+            throw RequestFailure.retry(payload == null ? FailureKind.AVAILABILITY : FailureKind.TRANSPORT, Duration.ZERO);
         }
     }
 
-    void classify(Response response, Receipt receipt) throws ReadFailure {
+    void classify(Response response, Receipt receipt) throws RequestFailure {
         if (response.isSuccess()) return;
         boolean depleted = "0".equals(response.header("X-RateLimit-Remaining"));
         String retryAfter = response.header("Retry-After");
         if (response.status == 429 || response.status == 403 && (depleted || !retryAfter.isEmpty()
                 || response.tryJson().path("message").asText().toLowerCase(Locale.ROOT).contains("rate limit"))) {
-            throw ReadFailure.retry(FailureKind.RATE_LIMIT, rateLimitDelay(response, retryAfter, depleted));
+            throw RequestFailure.retry(FailureKind.RATE_LIMIT, rateLimitDelay(response, retryAfter, depleted));
         }
-        if (response.status >= 500) throw ReadFailure.retry(FailureKind.AVAILABILITY, Duration.ZERO);
+        if (response.status >= 500) throw RequestFailure.retry(FailureKind.AVAILABILITY, Duration.ZERO);
         switch (response.status) {
-            case 401: throw new ReadFailure("authorizationRevoked", FailureKind.AUTHENTICATION, receipt);
-            case 403: throw new ReadFailure("insufficientScope", FailureKind.AUTHORIZATION, receipt);
-            case 404: throw new ReadFailure("notFound", FailureKind.NOT_FOUND, receipt);
-            default: throw new ReadFailure("providerRejected", FailureKind.PROVIDER_REJECTION, receipt);
+            case 401: throw new RequestFailure("authorizationRevoked", FailureKind.AUTHENTICATION, receipt);
+            case 403: throw new RequestFailure("insufficientScope", FailureKind.AUTHORIZATION, receipt);
+            case 404: throw new RequestFailure("notFound", FailureKind.NOT_FOUND, receipt);
+            default: throw new RequestFailure("providerRejected", FailureKind.PROVIDER_REJECTION, receipt);
         }
     }
 
@@ -240,6 +313,16 @@ public final class GitHubClient {
             return definition;
         } catch (IOException invalid) {
             throw new IllegalStateException("Invalid GitHub operation definition", invalid);
+        }
+    }
+
+    static MutationDefinition mutationDefinition(String operation) {
+        try {
+            MutationDefinition definition = JSON.treeToValue(DEFINITIONS.required(operation), MutationDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException invalid) {
+            throw new IllegalStateException("Invalid GitHub mutation definition", invalid);
         }
     }
 
@@ -304,18 +387,18 @@ public final class GitHubClient {
             return Receipt.newBuilder().providerRequestId(requestId).build();
         }
 
-        void requirePublicScopes(Receipt receipt) throws ReadFailure {
+        void requirePublicScopes(Receipt receipt) throws RequestFailure {
             requireScopes(PUBLIC_SCOPES, receipt);
         }
 
-        private void requireScopes(Set<String> expected, Receipt receipt) throws ReadFailure {
+        private void requireScopes(Set<String> expected, Receipt receipt) throws RequestFailure {
             Set<String> granted = new HashSet<>();
             for (String token : header("X-OAuth-Scopes").split(",")) {
                 String scope = token.trim();
                 if (!scope.isEmpty()) granted.add(scope);
             }
             if (!expected.equals(granted))
-                throw new ReadFailure("insufficientScope", FailureKind.AUTHORIZATION, receipt);
+                throw new RequestFailure("insufficientScope", FailureKind.AUTHORIZATION, receipt);
         }
 
         JsonNode tryJson() {
@@ -330,34 +413,40 @@ public final class GitHubClient {
         }
     }
 
-    static final class ReadFailure extends Exception {
+    static final class RequestFailure extends Exception {
         private static final long serialVersionUID = 1L;
         final String branch;
         final FailureKind kind;
         final Receipt receipt;
         final Duration delay;
 
-        ReadFailure(String branch, FailureKind kind, Receipt receipt) {
+        RequestFailure(String branch, FailureKind kind, Receipt receipt) {
             this(branch, kind, receipt, Duration.ZERO);
         }
 
-        private ReadFailure(String branch, FailureKind kind, Receipt receipt, Duration delay) {
+        private RequestFailure(String branch, FailureKind kind, Receipt receipt, Duration delay) {
             this.branch = branch;
             this.kind = kind;
             this.receipt = receipt;
             this.delay = delay;
         }
 
-        static ReadFailure invalidInput() {
-            return new ReadFailure("defect", FailureKind.VALIDATION, Receipt.empty());
+        <O> MutationAttempt<O> mutation(String operation, O requested) {
+            Failure failure = new Failure(kind, ID, operation, "GitHub issue write did not complete");
+            return branch.isEmpty() ? MutationAttempt.retry(failure, delay)
+                    : MutationAttempt.branch(branch, requested, receipt, failure);
         }
 
-        static ReadFailure malformed(Receipt receipt) {
-            return new ReadFailure("invalidResponse", FailureKind.PROTOCOL, receipt);
+        static RequestFailure invalidInput() {
+            return new RequestFailure("defect", FailureKind.VALIDATION, Receipt.empty());
         }
 
-        static ReadFailure retry(FailureKind kind, Duration delay) {
-            return new ReadFailure("", kind, Receipt.empty(), delay);
+        static RequestFailure malformed(Receipt receipt) {
+            return new RequestFailure("invalidResponse", FailureKind.PROTOCOL, receipt);
+        }
+
+        static RequestFailure retry(FailureKind kind, Duration delay) {
+            return new RequestFailure("", kind, Receipt.empty(), delay);
         }
     }
 }

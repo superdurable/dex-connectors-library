@@ -152,4 +152,44 @@ public final class GitHubSteps {
     return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, ListIssuesResult::new);
   }
 
+  /** Typed SetIssueState result containing the branch, value, receipt, and failure. */
+  public static final class SetIssueStateResult extends MutationResult<UpdatedIssueState> {
+    /** Restore a persisted SetIssueState result. */
+    @JsonCreator
+    public SetIssueStateResult(@JsonProperty("branch") String branch,
+        @JsonProperty("value") UpdatedIssueState value, @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Configure SetIssueState with a named connection, input mapping and branch targets. */
+  public static <I> MutationStep.ConfigBuilder<I, SetIssueStateInput, UpdatedIssueState, SetIssueStateResult> newSetIssueStateStep(
+      String stepType, Class<I> inputType, StepAnnotations annotations,
+      Mutation<SetIssueStateInput, UpdatedIssueState> operation, ConnectionRef connection, Function<I, SetIssueStateInput> mapInput) {
+    if (!GitHubClient.ID.equals(connection.getProvider()))
+      throw new IllegalArgumentException("GitHub requires a GitHub connection");
+    return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, SetIssueStateResult::new);
+  }
+
+  /** Typed ReplaceIssueLabels result containing the branch, value, receipt, and failure. */
+  public static final class ReplaceIssueLabelsResult extends MutationResult<ReplacedIssueLabels> {
+    /** Restore a persisted ReplaceIssueLabels result. */
+    @JsonCreator
+    public ReplaceIssueLabelsResult(@JsonProperty("branch") String branch,
+        @JsonProperty("value") ReplacedIssueLabels value, @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Configure ReplaceIssueLabels with a named connection, input mapping and branch targets. */
+  public static <I> MutationStep.ConfigBuilder<I, ReplaceIssueLabelsInput, ReplacedIssueLabels, ReplaceIssueLabelsResult> newReplaceIssueLabelsStep(
+      String stepType, Class<I> inputType, StepAnnotations annotations,
+      Mutation<ReplaceIssueLabelsInput, ReplacedIssueLabels> operation, ConnectionRef connection, Function<I, ReplaceIssueLabelsInput> mapInput) {
+    if (!GitHubClient.ID.equals(connection.getProvider()))
+      throw new IllegalArgumentException("GitHub requires a GitHub connection");
+    return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, ReplaceIssueLabelsResult::new);
+  }
+
 }

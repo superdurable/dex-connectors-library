@@ -46,15 +46,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("dex-dev")
 final class GitHubFlowsTest {
     @Test
-    void readsRetryAfterProvider503(@TempDir Path cacheDirectory) throws Exception {
+    void queriesAndRepeatSafeUpdatesRetryAfterProvider503(@TempDir Path cacheDirectory) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         RecordedGitHub api = new RecordedGitHub();
-        GitHubClient provider = new GitHubClient(new GitHubConfig(), call -> {
+        GitHubConfig config = new GitHubConfig(GitHubClient.JSON.createObjectNode().put("baseUrl", ConnectorConformanceTest.ORIGIN));
+        GitHubClient provider = new GitHubClient(config, call -> {
             assertEquals(api.connection, call.getConnection().getName());
             return ConnectorConformanceTest.credentials(new SecretString("manifest-access-token"), api.authMethod);
         }, api, api, Instant::now);
         List<Flow<?>> flows = new ArrayList<>(GitHubWorker.registeredFlows(provider));
         flows.addAll(GitHubWorker.registeredIssueFlows(provider));
+        flows.addAll(GitHubWorker.registeredWriteFlows(provider));
         Registry registry = new Registry(flows);
         Map<Class<?>, Flow<?>> registered = new HashMap<>();
         for (Flow<?> flow : flows) registered.put(flow.getClass(), flow);
@@ -84,6 +86,10 @@ final class GitHubFlowsTest {
                     ListIssuesFlow.Request.class, IssuePage.class, api.expect("listIssues-listed"));
             verify(client, ListIssuesFlow.class.cast(registered.get(ListIssuesFlow.class)),
                     ListIssuesFlow.Request.class, IssuePage.class, api.expect("listIssues-listed-repository-method"));
+            verify(client, ReplaceIssueLabelsFlow.class.cast(registered.get(ReplaceIssueLabelsFlow.class)),
+                    ReplaceIssueLabelsFlow.Request.class, ReplacedIssueLabels.class, api.expect("replaceIssueLabels-replaced"));
+            verify(client, SetIssueStateFlow.class.cast(registered.get(SetIssueStateFlow.class)),
+                    SetIssueStateFlow.Request.class, UpdatedIssueState.class, api.expect("setIssueState-updated"));
             api.verify();
         }
         workerTask.get(30, TimeUnit.SECONDS);
@@ -116,9 +122,12 @@ final class GitHubFlowsTest {
             verify();
             JsonNode scenario = Objects.requireNonNull(scenarios.get(fixture));
             attempt.set(0);
-            boolean issues = "listIssues".equals(scenario.required("operation").asText());
-            connection = issues ? GitHubExampleOperations.ISSUES_CONNECTION_NAME : GitHubExampleOperations.CONNECTION_NAME;
-            authMethod = fixture.endsWith("-repository-method") ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD;
+            String operation = scenario.required("operation").asText();
+            boolean issues = "listIssues".equals(operation);
+            boolean write = "setIssueState".equals(operation) || "replaceIssueLabels".equals(operation);
+            connection = issues ? GitHubExampleOperations.ISSUES_CONNECTION_NAME : write
+                    ? GitHubExampleOperations.WRITE_CONNECTION_NAME : GitHubExampleOperations.CONNECTION_NAME;
+            authMethod = write || fixture.endsWith("-repository-method") ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD;
             exchanges = scenario.required("exchanges");
             return scenario;
         }
@@ -127,7 +136,7 @@ final class GitHubFlowsTest {
             if (exchanges != null) assertEquals(exchanges.size() + 1, attempt.get());
         }
 
-        @Override public ProviderHttpResponse send(ProviderHttpRequest request) {
+        @Override public ProviderHttpResponse send(ProviderHttpRequest request) throws IOException {
             int index = attempt.getAndIncrement();
             JsonNode recording = exchanges.path(Math.max(index - 1, 0));
             assertTrue(recording.isObject(), "unexpected extra GitHub request");
@@ -139,11 +148,16 @@ final class GitHubFlowsTest {
                 query.put(field.getKey(), values);
             });
             String encoded = ProviderHttp.encodeQueryValues(query);
-            assertEquals("https://api.github.com" + recording.path("path").asText()
+            assertEquals(ConnectorConformanceTest.ORIGIN + recording.path("path").asText()
                     + (encoded.isEmpty() ? "" : "?" + encoded), request.getUrl());
             Map<String, List<String>> headers = new LinkedHashMap<>();
             request.getHeaders().forEach((key, value) -> headers.put(key, Collections.singletonList(value)));
             assertEquals(recording.path("requestHeaders"), GitHubClient.JSON.valueToTree(headers));
+            if (recording.has("requestBody")) {
+                assertEquals(recording.required("requestBody"), GitHubClient.JSON.readTree(request.getBody()));
+            } else {
+                assertTrue(request.getBody() == null || request.getBody().length == 0);
+            }
             if (index == 0) return ProviderHttpResponse.buffered(503, ProviderHttpHeaders.EMPTY, new byte[0]);
             Map<String, List<String>> responseHeaders = new LinkedHashMap<>();
             recording.path("headers").fields().forEachRemaining(field ->

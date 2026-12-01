@@ -4,6 +4,7 @@
 package io.superdurable.dexconnectors.github;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import io.superdurable.dexconnectors.conformance.MutationScenarios;
 import io.superdurable.dexconnectors.conformance.QueryScenarios;
 import io.superdurable.dexconnectors.sdk.Call;
 import io.superdurable.dexconnectors.sdk.CredentialProvider;
@@ -16,13 +17,15 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.IntSupplier;
 
 final class ConnectorConformanceTest extends QueryScenarios {
     static final String FIXTURE = "../../../conformance/connectors/github/scenarios.json";
     static final String ORIGIN = "http://127.0.0.1:12345";
     private static final Set<String> OPERATIONS =
             new HashSet<>(Arrays.asList("getAuthenticatedProfile", "listPublicRepositories", "listReleases",
-                    "listMergedPullRequests", "listPullRequestFiles", "listCommits", "listIssues"));
+                    "listMergedPullRequests", "listPullRequestFiles", "listCommits", "listIssues",
+                    "setIssueState", "replaceIssueLabels"));
 
     ConnectorConformanceTest() {
         super(FIXTURE, ORIGIN, GitHubClient.ID, OPERATIONS, "manifest-access-token",
@@ -35,14 +38,7 @@ final class ConnectorConformanceTest extends QueryScenarios {
 
     @Override protected QueryAttempt<?> invokeScenario(Call call, JsonNode scenario,
             CredentialProvider<SecretString> token, ProviderHttpTransport transport, int limit) throws Exception {
-        String name = scenario.required("name").asText();
-        CredentialProvider<GitHubCredentials> provider = name.endsWith("-refresh-after-rejection")
-                ? new ReplacedCredentials() : request -> credentials(token.resolve(request),
-                        name.endsWith("-repository-method") ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD);
-        GitHubConfig config = new GitHubConfig(GitHubClient.JSON.createObjectNode().put("baseUrl", ORIGIN)
-                .put("maxResponseBytes", name.endsWith("-oversized") ? 100 : 2 << 20));
-        GitHubClient client = new GitHubClient(config, provider, transport, transport,
-                () -> Instant.parse("2026-01-02T03:04:05Z"));
+        GitHubClient client = client(scenario, token, transport, false);
         JsonNode input = scenario.required("input");
         switch (scenario.required("operation").asText()) {
             case "getAuthenticatedProfile":
@@ -62,6 +58,38 @@ final class ConnectorConformanceTest extends QueryScenarios {
             default:
                 throw new IllegalArgumentException("Unknown GitHub query");
         }
+    }
+
+    @Override protected boolean replayMutation(Call call, JsonNode scenario,
+            CredentialProvider<SecretString> token, ProviderHttpTransport transport,
+            IntSupplier attempted, IntSupplier sent) throws Exception {
+        String operation = scenario.required("operation").asText();
+        if ("setIssueState".equals(operation)) {
+            GitHubClient client = client(scenario, token, transport, true);
+            MutationScenarios.replay(client.setIssueState(), call,
+                    GitHubClient.JSON.treeToValue(scenario.required("input"), SetIssueStateInput.class), scenario, attempted, sent);
+            return true;
+        }
+        if ("replaceIssueLabels".equals(operation)) {
+            GitHubClient client = client(scenario, token, transport, true);
+            MutationScenarios.replay(client.replaceIssueLabels(), call,
+                    GitHubClient.JSON.treeToValue(scenario.required("input"), ReplaceIssueLabelsInput.class), scenario, attempted, sent);
+            return true;
+        }
+        return false;
+    }
+
+    private static GitHubClient client(JsonNode scenario, CredentialProvider<SecretString> token,
+            ProviderHttpTransport transport, boolean mutation) {
+        String name = scenario.required("name").asText();
+        CredentialProvider<GitHubCredentials> provider = name.endsWith("-refresh-after-rejection")
+                ? new ReplacedCredentials() : request -> credentials(token.resolve(request),
+                        name.endsWith("-repository-method") || mutation && !name.endsWith("-public-method")
+                                ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD);
+        GitHubConfig config = new GitHubConfig(GitHubClient.JSON.createObjectNode().put("baseUrl", ORIGIN)
+                .put("maxResponseBytes", name.endsWith("-oversized") ? 100 : 2 << 20));
+        return new GitHubClient(config, provider, transport, transport,
+                () -> Instant.parse("2026-01-02T03:04:05Z"));
     }
 
     static GitHubCredentials credentials(SecretString accessToken) {

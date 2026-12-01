@@ -4,7 +4,7 @@
 package io.superdurable.dexconnectors.github;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import io.superdurable.dexconnectors.github.GitHubClient.ReadFailure;
+import io.superdurable.dexconnectors.github.GitHubClient.RequestFailure;
 import io.superdurable.dexconnectors.github.GitHubClient.Response;
 import io.superdurable.dexconnectors.github.GitHubClient.Session;
 import io.superdurable.dexconnectors.sdk.Call;
@@ -60,7 +60,7 @@ final class GitHubQueries {
     }
 
     private static QueryAttempt<AuthenticatedProfile> readProfile(GitHubClient client, Call call)
-            throws ReadFailure, InterruptedException {
+            throws RequestFailure, InterruptedException {
         Session session = client.open(call);
         Response profile = session.get("/user", Collections.emptyMap());
         Receipt profileReceipt = profile.receipt();
@@ -82,19 +82,19 @@ final class GitHubQueries {
             if (verified.isEmpty() && primary && isVerified && candidate.getBytes(StandardCharsets.UTF_8).length <= 320
                     && ADDRESS.matcher(candidate).matches()) verified = candidate;
         }
-        if (verified.isEmpty()) throw new ReadFailure("verifiedEmailRequired", FailureKind.AUTHENTICATION, receipt);
+        if (verified.isEmpty()) throw new RequestFailure("verifiedEmailRequired", FailureKind.AUTHENTICATION, receipt);
         return QueryAttempt.branch("profileLoaded", new AuthenticatedProfile(user.subject, user.login, user.name,
                 verified, user.avatarUrl, user.profileUrl, user.company, user.blogUrl, user.location,
                 user.bio, user.twitterUsername, user.publicRepos, user.followers, user.following,
                 user.createdAt, user.updatedAt), receipt, null);
     }
 
-    private static AuthenticatedProfile profile(JsonNode record, Receipt receipt) throws ReadFailure {
+    private static AuthenticatedProfile profile(JsonNode record, Receipt receipt) throws RequestFailure {
         GitHubJson fields = new GitHubJson(receipt);
         JsonNode row = fields.object(record);
         long id = fields.integer(row, "id");
         String login = bounded(fields.text(row, "login"), 100);
-        if (id <= 0 || login.isEmpty()) throw ReadFailure.malformed(receipt);
+        if (id <= 0 || login.isEmpty()) throw RequestFailure.malformed(receipt);
         return new AuthenticatedProfile(Long.toString(id), login, bounded(fields.text(row, "name"), 256), "",
                 safeUrl(fields.text(row, "avatar_url")), safeUrl(fields.text(row, "html_url")),
                 bounded(fields.text(row, "company"), 256), safeUrl(fields.text(row, "blog")),
@@ -105,11 +105,11 @@ final class GitHubQueries {
     }
 
     private static QueryAttempt<PublicRepositories> readRepositories(GitHubClient client, Call call,
-            ListPublicRepositoriesInput input) throws ReadFailure, InterruptedException {
+            ListPublicRepositoriesInput input) throws RequestFailure, InterruptedException {
         String login = trim(input.login);
         long limit = input.limit == 0 ? client.config.defaultRepositoryLimit : input.limit;
         if (!LOGIN.matcher(login).matches() || limit < 1 || limit > client.config.maxRepositories)
-            throw ReadFailure.invalidInput();
+            throw RequestFailure.invalidInput();
         Session session = client.open(call);
         Map<Long, Repository> unique = new LinkedHashMap<>();
         long page = 1;
@@ -142,7 +142,7 @@ final class GitHubQueries {
                 break;
             }
             if (!hasNext || document.size() == 0) break;
-            if (page == Long.MAX_VALUE) throw ReadFailure.malformed(receipt);
+            if (page == Long.MAX_VALUE) throw RequestFailure.malformed(receipt);
             page++;
         }
         List<Repository> repositories = new ArrayList<>(unique.values());
@@ -156,7 +156,7 @@ final class GitHubQueries {
         return timestamp == null ? null : GitHubJson.instant(timestamp);
     }
 
-    private static Repository repository(JsonNode row, GitHubJson fields) throws ReadFailure {
+    private static Repository repository(JsonNode row, GitHubJson fields) throws RequestFailure {
         return new Repository(fields.integer(row, "id"), bounded(fields.text(row, "name"), 256),
                 bounded(fields.text(row, "full_name"), 512), bounded(fields.text(row, "description"), 1024),
                 safeUrl(fields.text(row, "html_url")), safeUrl(fields.text(row, "homepage")), bounded(fields.text(row, "language"), 128),
@@ -168,20 +168,20 @@ final class GitHubQueries {
     }
 
     private static QueryAttempt<ReleasePage> readReleases(GitHubClient client, Call call, ListReleasesInput input)
-            throws ReadFailure, InterruptedException {
+            throws RequestFailure, InterruptedException {
         String path = repositoryPath(input.owner, input.repository) + "/releases";
         long page = input.page == 0 ? 1 : input.page;
         long size = input.pageSize == 0 ? 30 : input.pageSize;
         long bodyLimit = input.maxBodyCharacters == 0 ? 4000 : input.maxBodyCharacters;
         if (page < 1 || size < 1 || size > 100 || bodyLimit < 1 || bodyLimit > 16384)
-            throw ReadFailure.invalidInput();
+            throw RequestFailure.invalidInput();
         Response response = client.open(call).get(path, query("page", Long.toString(page), "per_page", Long.toString(size)));
         Receipt receipt = response.receipt();
         client.classify(response, receipt);
         response.requirePublicScopes(receipt);
         GitHubJson fields = new GitHubJson(receipt);
         JsonNode document = response.tryJson();
-        if (document.size() > size) throw ReadFailure.malformed(receipt);
+        if (document.size() > size) throw RequestFailure.malformed(receipt);
         List<Release> releases = new ArrayList<>();
         for (JsonNode record : fields.rows(document, false)) {
             JsonNode row = fields.object(record);
@@ -193,7 +193,7 @@ final class GitHubQueries {
             if (id <= 0 || tag.isEmpty() || tag.getBytes(StandardCharsets.UTF_8).length > 255
                     || tag.codePoints().anyMatch(c -> Character.isISOControl(c) || Character.isSpaceChar(c) || Character.isWhitespace(c))
                     || created == null || created.isZero() || !draft && (published == null || published.isZero()))
-                throw ReadFailure.malformed(receipt);
+                throw RequestFailure.malformed(receipt);
             String body = fields.text(row, "body");
             boolean truncated = body.codePointCount(0, body.length()) > bodyLimit;
             if (truncated) body = body.substring(0, body.offsetByCodePoints(0, (int) bodyLimit));
@@ -207,15 +207,15 @@ final class GitHubQueries {
         return LOGIN.matcher(token).matches();
     }
 
-    static String repositoryPath(String owner, String repository) throws ReadFailure {
+    static String repositoryPath(String owner, String repository) throws RequestFailure {
         String login = trim(owner);
         String name = trim(repository);
         if (!LOGIN.matcher(login).matches() || !REPOSITORY.matcher(name).matches() || ".".equals(name) || "..".equals(name))
-            throw ReadFailure.invalidInput();
+            throw RequestFailure.invalidInput();
         return "/repos/" + login + "/" + name;
     }
 
-    static long nextPage(Response response, long page, Receipt receipt) throws ReadFailure {
+    static long nextPage(Response response, long page, Receipt receipt) throws RequestFailure {
         for (String header : response.headers.all("Link")) {
             Matcher links = PAGE_LINK.matcher(header);
             while (links.find()) {
@@ -235,11 +235,11 @@ final class GitHubQueries {
                         }
                     }
                 } catch (IllegalArgumentException invalid) {
-                    throw ReadFailure.malformed(receipt);
+                    throw RequestFailure.malformed(receipt);
                 } catch (UnsupportedEncodingException impossible) {
                     throw new AssertionError(impossible);
                 }
-                throw ReadFailure.malformed(receipt);
+                throw RequestFailure.malformed(receipt);
             }
         }
         return 0;
@@ -257,7 +257,7 @@ final class GitHubQueries {
     }
 
     interface Reader<I, O> {
-        QueryAttempt<O> read(Call call, I input) throws ReadFailure, InterruptedException;
+        QueryAttempt<O> read(Call call, I input) throws RequestFailure, InterruptedException;
     }
 
     private static final class GitHubQuery<I, O> implements Query<I, O> {
@@ -277,9 +277,9 @@ final class GitHubQueries {
 
         @Override public QueryAttempt<O> invoke(Call call, I input) throws InterruptedException {
             try {
-                if (input == null) throw ReadFailure.invalidInput();
+                if (input == null) throw RequestFailure.invalidInput();
                 return reader.read(call, input);
-            } catch (ReadFailure failure) {
+            } catch (RequestFailure failure) {
                 Failure reason = new Failure(failure.kind, GitHubClient.ID, name, "GitHub query did not complete");
                 if (failure.branch.isEmpty()) return QueryAttempt.retry(reason, failure.delay);
                 return QueryAttempt.branch(failure.branch, empty, failure.receipt, reason);

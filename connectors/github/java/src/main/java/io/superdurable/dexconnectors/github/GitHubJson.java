@@ -4,7 +4,7 @@
 package io.superdurable.dexconnectors.github;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import io.superdurable.dexconnectors.github.GitHubClient.ReadFailure;
+import io.superdurable.dexconnectors.github.GitHubClient.RequestFailure;
 import io.superdurable.dexconnectors.sdk.Receipt;
 import io.superdurable.dexconnectors.sdk.Rfc3339NanoTimestamp;
 import java.net.URI;
@@ -26,47 +26,47 @@ final class GitHubJson {
         this.receipt = receipt;
     }
 
-    String text(JsonNode value, String field) throws ReadFailure {
+    String text(JsonNode value, String field) throws RequestFailure {
         JsonNode entry = value.path(field);
         if (entry.isMissingNode() || entry.isNull()) return "";
-        if (!entry.isTextual()) throw ReadFailure.malformed(receipt);
+        if (!entry.isTextual()) throw RequestFailure.malformed(receipt);
         return entry.textValue();
     }
 
-    long integer(JsonNode value, String field) throws ReadFailure {
+    long integer(JsonNode value, String field) throws RequestFailure {
         JsonNode entry = value.path(field);
         if (entry.isMissingNode() || entry.isNull()) return 0;
-        if (!entry.isIntegralNumber() || !entry.canConvertToLong()) throw ReadFailure.malformed(receipt);
+        if (!entry.isIntegralNumber() || !entry.canConvertToLong()) throw RequestFailure.malformed(receipt);
         return entry.longValue();
     }
 
-    boolean bool(JsonNode value, String field) throws ReadFailure {
+    boolean bool(JsonNode value, String field) throws RequestFailure {
         JsonNode entry = value.path(field);
         if (entry.isMissingNode() || entry.isNull()) return false;
-        if (!entry.isBoolean()) throw ReadFailure.malformed(receipt);
+        if (!entry.isBoolean()) throw RequestFailure.malformed(receipt);
         return entry.booleanValue();
     }
 
-    JsonNode object(JsonNode value) throws ReadFailure {
+    JsonNode object(JsonNode value) throws RequestFailure {
         if (value.isMissingNode() || value.isNull()) return GitHubClient.JSON.createObjectNode();
-        if (!value.isObject()) throw ReadFailure.malformed(receipt);
+        if (!value.isObject()) throw RequestFailure.malformed(receipt);
         return value;
     }
 
-    Iterable<JsonNode> rows(JsonNode value, boolean nullable) throws ReadFailure {
+    Iterable<JsonNode> rows(JsonNode value, boolean nullable) throws RequestFailure {
         if (nullable && value.isNull()) return Collections.emptyList();
-        if (!value.isArray()) throw ReadFailure.malformed(receipt);
+        if (!value.isArray()) throw RequestFailure.malformed(receipt);
         return value;
     }
 
-    Rfc3339NanoTimestamp timestamp(JsonNode value, String field, boolean utc) throws ReadFailure {
+    Rfc3339NanoTimestamp timestamp(JsonNode value, String field, boolean utc) throws RequestFailure {
         JsonNode entry = value.path(field);
         if (entry.isMissingNode() || entry.isNull()) return null;
         try {
             Rfc3339NanoTimestamp time = Rfc3339NanoTimestamp.fromWire(text(value, field));
             return utc ? Rfc3339NanoTimestamp.fromInstant(instant(time)) : time;
         } catch (IllegalArgumentException | DateTimeException invalid) {
-            throw ReadFailure.malformed(receipt);
+            throw RequestFailure.malformed(receipt);
         }
     }
 
@@ -80,12 +80,12 @@ final class GitHubJson {
         return LocalDateTime.parse(wire.substring(0, offset)).toInstant(ZoneOffset.UTC).minusSeconds(seconds);
     }
 
-    List<String> strings(JsonNode array, int maximumCount, int maximumBytes) throws ReadFailure {
+    List<String> strings(JsonNode array, int maximumCount, int maximumBytes) throws RequestFailure {
         List<String> output = new ArrayList<>();
         if (array.isMissingNode()) return output;
         int count = 0;
         for (JsonNode value : rows(array, true)) {
-            if (!value.isNull() && !value.isTextual()) throw ReadFailure.malformed(receipt);
+            if (!value.isNull() && !value.isTextual()) throw RequestFailure.malformed(receipt);
             if (count++ < maximumCount) {
                 String bounded = bounded(value.asText(""), maximumBytes);
                 if (!bounded.isEmpty()) output.add(bounded);

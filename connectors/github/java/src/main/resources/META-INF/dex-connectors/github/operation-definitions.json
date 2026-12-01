@@ -388,5 +388,119 @@
       },
       "heartbeatTimeout": 0
     }
+  },
+  "replaceIssueLabels": {
+    "branches": [
+      {
+        "description": "The issue now carries exactly the requested labels, as GitHub reported them.",
+        "id": "replaced",
+        "optional": false
+      },
+      {
+        "description": "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked; the labels are unchanged.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The repository or issue was not found, or the connection cannot reach it; nothing was changed.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the labels, such as an issue that was deleted or an invalid label name; the labels are unchanged.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Kept for compatibility and no longer selected: an invalid or oversized label list after an accepted replacement now retries, because sending the same set again is safe.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "github",
+      "operationId": "replaceIssueLabels"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3900000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "setIssueState": {
+    "branches": [
+      {
+        "description": "GitHub set the issue to the requested state, or it already had that state and reason.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked; the issue is unchanged.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The repository or issue was not found, or the connection cannot reach it; nothing was changed.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the update, such as an issue that was deleted, a repository with issues disabled, or a state reason GitHub refuses; the issue is unchanged.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Kept for compatibility and no longer selected: an invalid or oversized issue after an accepted update now retries, because sending the same state again is safe.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "github",
+      "operationId": "setIssueState"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3900000000000
+      },
+      "heartbeatTimeout": 0
+    }
   }
 }

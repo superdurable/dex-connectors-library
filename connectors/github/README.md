@@ -521,3 +521,7 @@ profiles, public repositories, merged pull requests, changed files, releases,
 commits, and issues. The issue listing Flow supports both OAuth methods.
 The runnable Flows test retry behavior through a real Dex Worker using recorded
 GitHub responses.
+
+The Java `setIssueState` and `replaceIssueLabels` Mutations send absolute
+updates and retry with the same request when the response leaves the outcome
+unknown. Both use the repository OAuth method.

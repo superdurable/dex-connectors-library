@@ -4,7 +4,7 @@
 package io.superdurable.dexconnectors.github;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import io.superdurable.dexconnectors.github.GitHubClient.ReadFailure;
+import io.superdurable.dexconnectors.github.GitHubClient.RequestFailure;
 import io.superdurable.dexconnectors.github.GitHubClient.Response;
 import io.superdurable.dexconnectors.github.GitHubClient.Session;
 import io.superdurable.dexconnectors.sdk.Call;
@@ -54,12 +54,12 @@ final class GitHubRepositoryQueries {
     }
 
     private static QueryAttempt<MergedPullRequestPage> readMergedPullRequests(GitHubClient client, Call call,
-            ListMergedPullRequestsInput input) throws ReadFailure, InterruptedException {
+            ListMergedPullRequestsInput input) throws RequestFailure, InterruptedException {
         String repository = repositoryPath(input.owner, input.repository).substring("/repos/".length());
         requireWindow(input.mergedAfter, input.mergedBefore);
         PageRequest page = new PageRequest(input.pageSize, input.page, 30);
         if (page.number > SEARCH_RESULT_LIMIT || (page.number - 1) * page.size >= SEARCH_RESULT_LIMIT)
-            throw ReadFailure.invalidInput();
+            throw RequestFailure.invalidInput();
         String search = "repo:" + repository + " is:pr is:merged merged:"
                 + providerTime(input.mergedAfter) + ".." + providerTime(input.mergedBefore);
         Response response = client.open(call).get("/search/issues", query("q", search, "sort", "created",
@@ -67,7 +67,7 @@ final class GitHubRepositoryQueries {
         Receipt receipt = requirePublicResponse(client, response);
         GitHubJson fields = new GitHubJson(receipt);
         JsonNode result = fields.object(response.tryJson());
-        if (!result.hasNonNull("total_count")) throw ReadFailure.malformed(receipt);
+        if (!result.hasNonNull("total_count")) throw RequestFailure.malformed(receipt);
         long count = Math.max(0, fields.integer(result, "total_count"));
         boolean incomplete = fields.bool(result, "incomplete_results");
         List<MergedPullRequest> rows = new ArrayList<>();
@@ -76,7 +76,7 @@ final class GitHubRepositoryQueries {
             long number = fields.integer(row, "number");
             JsonNode pullRequest = fields.object(row.path("pull_request"));
             Rfc3339NanoTimestamp mergedAt = fields.timestamp(pullRequest, "merged_at", true);
-            if (number <= 0 || mergedAt == null) throw ReadFailure.malformed(receipt);
+            if (number <= 0 || mergedAt == null) throw RequestFailure.malformed(receipt);
             BoundedText body = new BoundedText(fields.text(row, "body"), client.config.maxPullRequestBodyCharacters);
             rows.add(new MergedPullRequest(number, bounded(fields.text(row, "title"), 1024), body.value,
                     body.truncated, safeUrl(fields.text(row, "html_url")), author(fields, row),
@@ -86,10 +86,10 @@ final class GitHubRepositoryQueries {
     }
 
     private static QueryAttempt<PullRequestFilePage> readPullRequestFiles(GitHubClient client, Call call,
-            ListPullRequestFilesInput input) throws ReadFailure, InterruptedException {
+            ListPullRequestFilesInput input) throws RequestFailure, InterruptedException {
         String path = repositoryPath(input.owner, input.repository) + "/pulls/" + input.number + "/files";
         PageRequest page = new PageRequest(input.pageSize, input.page, 50);
-        if (input.number <= 0) throw ReadFailure.invalidInput();
+        if (input.number <= 0) throw RequestFailure.invalidInput();
         Response response = client.open(call).get(path, page.parameters());
         Receipt receipt = requirePublicResponse(client, response);
         GitHubJson fields = new GitHubJson(receipt);
@@ -100,7 +100,7 @@ final class GitHubRepositoryQueries {
             String previous = fields.text(row, "previous_filename");
             String status = bounded(fields.text(row, "status"), 32);
             if (!validFilename(filename) || !previous.isEmpty() && !validFilename(previous) || status.isEmpty())
-                throw ReadFailure.malformed(receipt);
+                throw RequestFailure.malformed(receipt);
             BoundedText patch = new BoundedText(fields.text(row, "patch"), client.config.maxPatchCharacters);
             files.add(new PullRequestFile(filename, previous, status, Math.max(0, fields.integer(row, "additions")),
                     Math.max(0, fields.integer(row, "deletions")), Math.max(0, fields.integer(row, "changes")),
@@ -110,12 +110,12 @@ final class GitHubRepositoryQueries {
     }
 
     private static QueryAttempt<CommitPage> readCommits(GitHubClient client, Call call, ListCommitsInput input)
-            throws ReadFailure, InterruptedException {
+            throws RequestFailure, InterruptedException {
         String path = repositoryPath(input.owner, input.repository) + "/commits";
         PageRequest page = new PageRequest(input.pageSize, input.page, 30);
         requireWindow(input.since, input.until);
         if (!validQueryText(input.path, 4096, true) || !validQueryText(input.ref, 255, false))
-            throw ReadFailure.invalidInput();
+            throw RequestFailure.invalidInput();
         Map<String, List<String>> parameters = page.parameters();
         parameters.put("since", Collections.singletonList(providerTime(input.since)));
         parameters.put("until", Collections.singletonList(providerTime(input.until)));
@@ -139,7 +139,7 @@ final class GitHubRepositoryQueries {
             Rfc3339NanoTimestamp authored = fields.timestamp(author, "date", true);
             Rfc3339NanoTimestamp committed = fields.timestamp(committer, "date", true);
             if (!COMMIT_SHA.matcher(sha).matches() || authored == null || committed == null)
-                throw ReadFailure.malformed(receipt);
+                throw RequestFailure.malformed(receipt);
             BoundedText message = new BoundedText(fields.text(commit, "message"), client.config.maxCommitMessageCharacters);
             fields.text(committer, "name");
             commits.add(new CommitSummary(sha, message.value, message.truncated,
@@ -151,11 +151,11 @@ final class GitHubRepositoryQueries {
     }
 
     private static QueryAttempt<IssuePage> readIssues(GitHubClient client, Call call, ListIssuesInput input)
-            throws ReadFailure, InterruptedException {
+            throws RequestFailure, InterruptedException {
         String path = repositoryPath(input.owner, input.repository) + "/issues";
         PageRequest page = new PageRequest(input.pageSize, input.page, 30);
         long bodyLimit = input.maxBodyCharacters == 0 ? 4000 : input.maxBodyCharacters;
-        if (bodyLimit < 1 || bodyLimit > 16384) throw ReadFailure.invalidInput();
+        if (bodyLimit < 1 || bodyLimit > 16384) throw RequestFailure.invalidInput();
         Map<String, List<String>> parameters = issueParameters(input, page);
         Session session = client.open(call);
         Response response = session.get(path, parameters);
@@ -163,7 +163,7 @@ final class GitHubRepositoryQueries {
         client.classify(response, receipt);
         session.requireIssueScopes(response, receipt);
         JsonNode document = response.tryJson();
-        if (document.size() > page.size) throw ReadFailure.malformed(receipt);
+        if (document.size() > page.size) throw RequestFailure.malformed(receipt);
         GitHubJson fields = new GitHubJson(receipt);
         List<Issue> issues = new ArrayList<>();
         for (JsonNode item : fields.rows(document, false)) {
@@ -175,43 +175,43 @@ final class GitHubRepositoryQueries {
                 continue;
             }
             if (issue.number <= 0 || issue.state.isEmpty() || issue.createdAt == null || issue.updatedAt == null
-                    || byteLength(issue.nodeId) > 128) throw ReadFailure.malformed(receipt);
+                    || byteLength(issue.nodeId) > 128) throw RequestFailure.malformed(receipt);
             issues.add(issue);
         }
         return listed(new IssuePage(issues, nextPage(response, page.number, receipt)), receipt);
     }
 
-    private static Map<String, List<String>> issueParameters(ListIssuesInput input, PageRequest page) throws ReadFailure {
+    private static Map<String, List<String>> issueParameters(ListIssuesInput input, PageRequest page) throws RequestFailure {
         String state = trim(input.state);
         if (state.isEmpty()) state = "open";
         if (!"open".equals(state) && !"closed".equals(state) && !"all".equals(state))
-            throw ReadFailure.invalidInput();
+            throw RequestFailure.invalidInput();
         Map<String, List<String>> parameters = query("state", state, "sort", "created", "direction", "desc",
                 "per_page", page.sizeText(), "page", page.numberText());
-        if (input.labels.size() > 100) throw ReadFailure.invalidInput();
+        if (input.labels.size() > 100) throw RequestFailure.invalidInput();
         List<String> labels = new ArrayList<>();
         for (String value : input.labels) {
-            if (value == null) throw ReadFailure.invalidInput();
+            if (value == null) throw RequestFailure.invalidInput();
             String label = trim(value);
             if (label.isEmpty() || label.indexOf(',') >= 0 || !validQueryText(label, 256, true))
-                throw ReadFailure.invalidInput();
+                throw RequestFailure.invalidInput();
             labels.add(label);
         }
         if (!labels.isEmpty()) parameters.put("labels", Collections.singletonList(String.join(",", labels)));
         String creator = trim(input.creator);
         if (!creator.isEmpty()) {
-            if (!isLogin(creator)) throw ReadFailure.invalidInput();
+            if (!isLogin(creator)) throw RequestFailure.invalidInput();
             parameters.put("creator", Collections.singletonList(creator));
         }
         if (input.updatedSince != null) {
             if (GitHubJson.instant(input.updatedSince).equals(GitHubJson.instant(Rfc3339NanoTimestamp.ZERO)))
-                throw ReadFailure.invalidInput();
+                throw RequestFailure.invalidInput();
             parameters.put("since", Collections.singletonList(providerTime(input.updatedSince)));
         }
         return parameters;
     }
 
-    private static Issue issue(GitHubJson fields, JsonNode row, long bodyLimit) throws ReadFailure {
+    static Issue issue(GitHubJson fields, JsonNode row, long bodyLimit) throws RequestFailure {
         fields.integer(row, "id");
         String state = bounded(fields.text(row, "state"), 32);
         BoundedText body = new BoundedText(fields.text(row, "body"), bodyLimit);
@@ -224,7 +224,7 @@ final class GitHubRepositoryQueries {
                 fields.timestamp(row, "updated_at", true), fields.timestamp(row, "closed_at", true));
     }
 
-    static List<String> projectedNames(GitHubJson fields, JsonNode list, String field, int maximumBytes) throws ReadFailure {
+    static List<String> projectedNames(GitHubJson fields, JsonNode list, String field, int maximumBytes) throws RequestFailure {
         List<String> names = new ArrayList<>();
         if (list.isMissingNode()) return names;
         int count = 0;
@@ -235,11 +235,11 @@ final class GitHubRepositoryQueries {
         return names;
     }
 
-    private static String author(GitHubJson fields, JsonNode row) throws ReadFailure {
+    private static String author(GitHubJson fields, JsonNode row) throws RequestFailure {
         return bounded(fields.text(fields.object(row.path("user")), "login"), 100);
     }
 
-    private static Receipt requirePublicResponse(GitHubClient client, Response response) throws ReadFailure {
+    private static Receipt requirePublicResponse(GitHubClient client, Response response) throws RequestFailure {
         Receipt receipt = response.receipt();
         client.classify(response, receipt);
         response.requirePublicScopes(receipt);
@@ -250,12 +250,12 @@ final class GitHubRepositoryQueries {
         return QueryAttempt.branch("listed", value, receipt, null);
     }
 
-    private static void requireWindow(Rfc3339NanoTimestamp start, Rfc3339NanoTimestamp end) throws ReadFailure {
-        if (start == null || end == null) throw ReadFailure.invalidInput();
+    private static void requireWindow(Rfc3339NanoTimestamp start, Rfc3339NanoTimestamp end) throws RequestFailure {
+        if (start == null || end == null) throw RequestFailure.invalidInput();
         Instant from = GitHubJson.instant(start);
         Instant to = GitHubJson.instant(end);
         Instant zero = GitHubJson.instant(Rfc3339NanoTimestamp.ZERO);
-        if (from.equals(zero) || to.equals(zero) || !from.isBefore(to)) throw ReadFailure.invalidInput();
+        if (from.equals(zero) || to.equals(zero) || !from.isBefore(to)) throw RequestFailure.invalidInput();
     }
 
     private static String providerTime(Rfc3339NanoTimestamp value) {
@@ -280,10 +280,10 @@ final class GitHubRepositoryQueries {
         final long size;
         final long number;
 
-        PageRequest(long size, long number, int defaultSize) throws ReadFailure {
+        PageRequest(long size, long number, int defaultSize) throws RequestFailure {
             this.size = size == 0 ? defaultSize : size;
             this.number = number == 0 ? 1 : number;
-            if (this.size < 1 || this.size > 100 || this.number < 1) throw ReadFailure.invalidInput();
+            if (this.size < 1 || this.size > 100 || this.number < 1) throw RequestFailure.invalidInput();
         }
 
         String sizeText() { return Long.toString(size); }
