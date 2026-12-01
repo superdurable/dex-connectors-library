@@ -1,0 +1,266 @@
+{
+  "cancelDeploy": {
+    "branches": [
+      {
+        "description": "The deploy was cancelled.",
+        "id": "cancelled",
+        "optional": false
+      },
+      {
+        "description": "The deploy was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "netlify",
+      "operationId": "cancelDeploy"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteSite": {
+    "branches": [
+      {
+        "description": "The site was deleted.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The site was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "netlify",
+      "operationId": "deleteSite"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getDeploy": {
+    "branches": [
+      {
+        "description": "The deploy was found.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The deploy was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "netlify",
+      "operationId": "getDeploy"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getSite": {
+    "branches": [
+      {
+        "description": "The site was found.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The site was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "netlify",
+      "operationId": "getSite"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listDeploys": {
+    "branches": [
+      {
+        "description": "List deploys for one Netlify site.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The requested resource does not exist or is inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "netlify",
+      "operationId": "listDeploys"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listSites": {
+    "branches": [
+      {
+        "description": "List sites visible to the Netlify token.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The provider rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "netlify",
+      "operationId": "listSites"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

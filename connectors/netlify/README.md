@@ -6,6 +6,8 @@ Moved from `github.com/superdurable/dex-connectors-library/connectors/netlify`.
 
 The `netlify` Go module exposes typed Dex Steps for Netlify. Its [runnable lookup Flow](go/examples/netlify-lookup/README.md) uses the static connection name `netlify`.
 
+The [Java package](java/README.md) provides six Steps and a Worker that registers a runnable Flow for each operation.
+
 The [Rust crate](rust/README.md) provides runnable site and deploy Flows for all six operations.
 
 The TypeScript package is [`@superdurable/connector-netlify`](typescript/README.md). Its [runnable site lookup](typescript/examples/netlify-lookup/README.md) uses the static `netlify` connection and a real Dex Worker and Client integration test.
