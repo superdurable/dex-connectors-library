@@ -12,6 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.dropbox import new_project_connection
 
+from .files import CopyPathFlow, DeletePathFlow, EnsureFolderFlow, MovePathFlow, SearchFilesFlow
 from .flow import CONNECTION_NAME, GetMetadataFlow
 
 
@@ -22,7 +23,17 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([GetMetadataFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                GetMetadataFlow(connection),
+                SearchFilesFlow(connection),
+                EnsureFolderFlow(connection),
+                DeletePathFlow(connection),
+                CopyPathFlow(connection),
+                MovePathFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-dropbox-python-metadata-blobs")
         )

@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay, static_credentials  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/dropbox/scenarios.json")
-    if scenario["operation"] in {"listFolder", "getMetadata", "continueFolder", "downloadFile", "uploadFile"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/dropbox/scenarios.json")
 CONNECTION = sdk.ConnectionRef("dropbox", "dropbox")
 
 
@@ -49,7 +45,14 @@ def create_client(http_client: object, recorder: object) -> dropbox.Client:
     )
 
 
-ADAPTER = PythonOperationAdapter("dropbox", CONNECTION, dropbox, create_client)
+ADAPTER = PythonOperationAdapter(
+    "dropbox",
+    CONNECTION,
+    dropbox,
+    create_client,
+    input_types={"copyPath": dropbox.TransferPathInput, "movePath": dropbox.TransferPathInput},
+    with_context=True,
+)
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])

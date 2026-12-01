@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListFolderInput, FolderPage, GetMetadataInput, EntryMetadata, ContinueFolderInput, DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile } from './models.js';
+import type { ListFolderInput, FolderPage, GetMetadataInput, EntryMetadata, ContinueFolderInput, DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile, SearchFilesInput, SearchFilesPage, EnsureFolderInput, EnsuredFolder, DeletePathInput, DeletedPath, TransferPathInput } from './models.js';
 
 /** Configuration for the listFolder connector Step. */
 export interface ListFolderStepConfig<StepInput, OperationInput = ListFolderInput, OperationOutput = FolderPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -148,16 +148,165 @@ export interface UploadFileStepConfig<StepInput, OperationInput = UploadFileInpu
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or connection credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the uploadFile Step from a named connection. */
 export function newUploadFileStep<StepInput, OperationInput = UploadFileInput, OperationOutput = UploadedFile>(configuration: UploadFileStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, uploaded, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, uploaded, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.uploadFile(), connection: connection.reference, branches: [
     goToBranch("uploaded", uploaded),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchFiles connector Step. */
+export interface SearchFilesStepConfig<StepInput, OperationInput = SearchFilesInput, OperationOutput = SearchFilesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchFiles(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox returned a search page. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Dropbox conclusively rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Dropbox returned malformed or oversized search results. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchFiles Step from a named connection. */
+export function newSearchFilesStep<StepInput, OperationInput = SearchFilesInput, OperationOutput = SearchFilesPage>(configuration: SearchFilesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchFiles(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the ensureFolder connector Step. */
+export interface EnsureFolderStepConfig<StepInput, OperationInput = EnsureFolderInput, OperationOutput = EnsuredFolder> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ ensureFolder(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox created the folder or confirmed it already exists. */
+  ensured: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox conclusively rejected the folder request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox returned malformed or oversized folder metadata. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the ensureFolder Step from a named connection. */
+export function newEnsureFolderStep<StepInput, OperationInput = EnsureFolderInput, OperationOutput = EnsuredFolder>(configuration: EnsureFolderStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, ensured, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.ensureFolder(), connection: connection.reference, branches: [
+    goToBranch("ensured", ensured),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deletePath connector Step. */
+export interface DeletePathStepConfig<StepInput, OperationInput = DeletePathInput, OperationOutput = DeletedPath> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePath(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox deleted the path or confirmed it was already absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox conclusively rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox returned malformed or oversized deletion metadata. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePath Step from a named connection. */
+export function newDeletePathStep<StepInput, OperationInput = DeletePathInput, OperationOutput = DeletedPath>(configuration: DeletePathStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePath(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the copyPath connector Step. */
+export interface CopyPathStepConfig<StepInput, OperationInput = TransferPathInput, OperationOutput = EntryMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ copyPath(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox confirmed the destination entry. */
+  copied: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox conclusively rejected the copy. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A copy may have completed but its destination cannot be attributed to this call. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local paths, credentials, or dispatch checkpoint are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the copyPath Step from a named connection. */
+export function newCopyPathStep<StepInput, OperationInput = TransferPathInput, OperationOutput = EntryMetadata>(configuration: CopyPathStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, copied, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.copyPath(), connection: connection.reference, branches: [
+    goToBranch("copied", copied),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the movePath connector Step. */
+export interface MovePathStepConfig<StepInput, OperationInput = TransferPathInput, OperationOutput = EntryMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ movePath(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox confirmed the destination entry. */
+  moved: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox conclusively rejected the move. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A move may have completed but its destination cannot be attributed to this call. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local paths, credentials, or dispatch checkpoint are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the movePath Step from a named connection. */
+export function newMovePathStep<StepInput, OperationInput = TransferPathInput, OperationOutput = EntryMetadata>(configuration: MovePathStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, moved, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.movePath(), connection: connection.reference, branches: [
+    goToBranch("moved", moved),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

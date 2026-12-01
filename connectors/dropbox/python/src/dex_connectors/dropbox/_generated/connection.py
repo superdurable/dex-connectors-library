@@ -11,13 +11,13 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, CONTINUE_FOLDER_DEFINITION, DOWNLOAD_FILE_DEFINITION, GET_METADATA_DEFINITION, LIST_FOLDER_DEFINITION, UPLOAD_FILE_DEFINITION
+from .definitions import CONNECTOR_ID, CONTINUE_FOLDER_DEFINITION, COPY_PATH_DEFINITION, DELETE_PATH_DEFINITION, DOWNLOAD_FILE_DEFINITION, ENSURE_FOLDER_DEFINITION, GET_METADATA_DEFINITION, LIST_FOLDER_DEFINITION, MOVE_PATH_DEFINITION, SEARCH_FILES_DEFINITION, UPLOAD_FILE_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import ContinueFolderInput, DownloadFileInput, DownloadedFile, EntryMetadata, FolderPage, GetMetadataInput, ListFolderInput, UploadFileInput, UploadedFile
+from ..models import ContinueFolderInput, DeletePathInput, DeletedPath, DownloadFileInput, DownloadedFile, EnsureFolderInput, EnsuredFolder, EntryMetadata, FolderPage, GetMetadataInput, ListFolderInput, SearchFilesInput, SearchFilesPage, TransferPathInput, UploadFileInput, UploadedFile
 
 class Connection:
 
-    __slots__ = ('_list_folder', '_get_metadata', '_continue_folder', '_download_file', '_upload_file', '_client', 'reference')
+    __slots__ = ('_list_folder', '_get_metadata', '_continue_folder', '_download_file', '_upload_file', '_search_files', '_ensure_folder', '_delete_path', '_copy_path', '_move_path', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -26,10 +26,15 @@ class Connection:
         continue_folder: Query[ContinueFolderInput, FolderPage],
         download_file: Query[DownloadFileInput, DownloadedFile],
         upload_file: Mutation[UploadFileInput, UploadedFile],
+        search_files: Query[SearchFilesInput, SearchFilesPage],
+        ensure_folder: Mutation[EnsureFolderInput, EnsuredFolder],
+        delete_path: Mutation[DeletePathInput, DeletedPath],
+        copy_path: Mutation[TransferPathInput, EntryMetadata],
+        move_path: Mutation[TransferPathInput, EntryMetadata],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_folder is None or get_metadata is None or continue_folder is None or download_file is None or upload_file is None:
+        if reference.provider != CONNECTOR_ID or list_folder is None or get_metadata is None or continue_folder is None or download_file is None or upload_file is None or search_files is None or ensure_folder is None or delete_path is None or copy_path is None or move_path is None:
             raise ValueError("Dropbox connection provider and operations are required")
         if list_folder.definition().operation != LIST_FOLDER_DEFINITION.operation:
             raise ValueError("Dropbox connection operation identity differs")
@@ -41,12 +46,27 @@ class Connection:
             raise ValueError("Dropbox connection operation identity differs")
         if upload_file.definition().operation != UPLOAD_FILE_DEFINITION.operation:
             raise ValueError("Dropbox connection operation identity differs")
+        if search_files.definition().operation != SEARCH_FILES_DEFINITION.operation:
+            raise ValueError("Dropbox connection operation identity differs")
+        if ensure_folder.definition().operation != ENSURE_FOLDER_DEFINITION.operation:
+            raise ValueError("Dropbox connection operation identity differs")
+        if delete_path.definition().operation != DELETE_PATH_DEFINITION.operation:
+            raise ValueError("Dropbox connection operation identity differs")
+        if copy_path.definition().operation != COPY_PATH_DEFINITION.operation:
+            raise ValueError("Dropbox connection operation identity differs")
+        if move_path.definition().operation != MOVE_PATH_DEFINITION.operation:
+            raise ValueError("Dropbox connection operation identity differs")
         self.reference = reference
         self._list_folder = list_folder
         self._get_metadata = get_metadata
         self._continue_folder = continue_folder
         self._download_file = download_file
         self._upload_file = upload_file
+        self._search_files = search_files
+        self._ensure_folder = ensure_folder
+        self._delete_path = delete_path
+        self._copy_path = copy_path
+        self._move_path = move_path
         self._client = client
 
     def list_folder(self) -> Query[ListFolderInput, FolderPage]:
@@ -64,6 +84,21 @@ class Connection:
     def upload_file(self) -> Mutation[UploadFileInput, UploadedFile]:
         return self._upload_file
 
+    def search_files(self) -> Query[SearchFilesInput, SearchFilesPage]:
+        return self._search_files
+
+    def ensure_folder(self) -> Mutation[EnsureFolderInput, EnsuredFolder]:
+        return self._ensure_folder
+
+    def delete_path(self) -> Mutation[DeletePathInput, DeletedPath]:
+        return self._delete_path
+
+    def copy_path(self) -> Mutation[TransferPathInput, EntryMetadata]:
+        return self._copy_path
+
+    def move_path(self) -> Mutation[TransferPathInput, EntryMetadata]:
+        return self._move_path
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -80,7 +115,7 @@ setattr(Connection, '__module__', 'dex_connectors.dropbox.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Dropbox client is required")
-    return Connection(reference, client.list_folder(), client.get_metadata(), client.continue_folder(), client.download_file(), client.upload_file(), client)
+    return Connection(reference, client.list_folder(), client.get_metadata(), client.continue_folder(), client.download_file(), client.upload_file(), client.search_files(), client.ensure_folder(), client.delete_path(), client.copy_path(), client.move_path(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.dropbox.connection')
 
@@ -91,9 +126,14 @@ def new_connection_with_operations(
     continue_folder: Query[ContinueFolderInput, FolderPage],
     download_file: Query[DownloadFileInput, DownloadedFile],
     upload_file: Mutation[UploadFileInput, UploadedFile],
+    search_files: Query[SearchFilesInput, SearchFilesPage],
+    ensure_folder: Mutation[EnsureFolderInput, EnsuredFolder],
+    delete_path: Mutation[DeletePathInput, DeletedPath],
+    copy_path: Mutation[TransferPathInput, EntryMetadata],
+    move_path: Mutation[TransferPathInput, EntryMetadata],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_folder, get_metadata, continue_folder, download_file, upload_file)
+    return Connection(reference, list_folder, get_metadata, continue_folder, download_file, upload_file, search_files, ensure_folder, delete_path, copy_path, move_path)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.dropbox.connection')
 

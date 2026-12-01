@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListFolderInput, EntryMetadata, FolderPage, GetMetadataInput, ContinueFolderInput, DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile } from './models.js';
-import { ListFolderInputSchema, EntryMetadataSchema, FolderPageSchema, GetMetadataInputSchema, ContinueFolderInputSchema, DownloadFileInputSchema, DownloadedFileSchema, UploadFileInputSchema, UploadedFileSchema } from './models.js';
-import { ProviderID, ListFolderDefinition, GetMetadataDefinition, ContinueFolderDefinition, DownloadFileDefinition, UploadFileDefinition } from './definitions.js';
+import type { ListFolderInput, EntryMetadata, FolderPage, GetMetadataInput, ContinueFolderInput, DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile, SearchFilesInput, SearchFilesPage, EnsureFolderInput, EnsuredFolder, DeletePathInput, DeletedPath, TransferPathInput } from './models.js';
+import { ListFolderInputSchema, EntryMetadataSchema, FolderPageSchema, GetMetadataInputSchema, ContinueFolderInputSchema, DownloadFileInputSchema, DownloadedFileSchema, UploadFileInputSchema, UploadedFileSchema, SearchFilesInputSchema, SearchFilesPageSchema, EnsureFolderInputSchema, EnsuredFolderSchema, DeletePathInputSchema, DeletedPathSchema, TransferPathInputSchema } from './models.js';
+import { ProviderID, ListFolderDefinition, GetMetadataDefinition, ContinueFolderDefinition, DownloadFileDefinition, UploadFileDefinition, SearchFilesDefinition, EnsureFolderDefinition, DeletePathDefinition, CopyPathDefinition, MovePathDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListFolderInput in scripted cases. */
@@ -52,6 +52,36 @@ export const emptyUploadFileInput: UploadFileInput = UploadFileInputSchema.parse
 /** Go zero value for UploadedFile in scripted cases. */
 export const emptyUploadedFile: UploadedFile = UploadedFileSchema.parse({
   "file": emptyEntryMetadata,
+});
+/** Go zero value for SearchFilesInput in scripted cases. */
+export const emptySearchFilesInput: SearchFilesInput = SearchFilesInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for SearchFilesPage in scripted cases. */
+export const emptySearchFilesPage: SearchFilesPage = SearchFilesPageSchema.parse({
+  "entries": [],
+  "hasMore": false,
+});
+/** Go zero value for EnsureFolderInput in scripted cases. */
+export const emptyEnsureFolderInput: EnsureFolderInput = EnsureFolderInputSchema.parse({
+  "path": '',
+});
+/** Go zero value for EnsuredFolder in scripted cases. */
+export const emptyEnsuredFolder: EnsuredFolder = EnsuredFolderSchema.parse({
+  "path": '',
+});
+/** Go zero value for DeletePathInput in scripted cases. */
+export const emptyDeletePathInput: DeletePathInput = DeletePathInputSchema.parse({
+  "path": '',
+});
+/** Go zero value for DeletedPath in scripted cases. */
+export const emptyDeletedPath: DeletedPath = DeletedPathSchema.parse({
+  "path": '',
+});
+/** Go zero value for TransferPathInput in scripted cases. */
+export const emptyTransferPathInput: TransferPathInput = TransferPathInputSchema.parse({
+  "fromPath": '',
+  "toPath": '',
 });
 
 /** Script the listed branch. */
@@ -154,6 +184,96 @@ export function uploadFileUploadedDefault(): Case<UploadedFile> {
 /** Default uploadFile scenario. */
 export function uploadFileDefault(): Case<UploadedFile> { return uploadFileUploadedDefault(); }
 
+/** Script the found branch. */
+export function searchFilesFound(value: SearchFilesPage, failure?: Failure): Case<SearchFilesPage> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function searchFilesProviderRejected(value: SearchFilesPage, failure?: Failure): Case<SearchFilesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchFilesInvalidResponse(value: SearchFilesPage, failure?: Failure): Case<SearchFilesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchFilesDefect(value: SearchFilesPage, failure?: Failure): Case<SearchFilesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchFiles. */
+export function searchFilesRetry(failure: Failure, retryAfterMs = 0): Case<SearchFilesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for searchFiles. */
+export function searchFilesFoundDefault(): Case<SearchFilesPage> {
+  const value = SearchFilesPageSchema.parse({"entries":[{"id":"id:example","kind":"file","name":"example.txt","pathDisplay":"/example.txt"}],"hasMore":false});
+  return branchCase("found", value);
+}
+/** Default searchFiles scenario. */
+export function searchFilesDefault(): Case<SearchFilesPage> { return searchFilesFoundDefault(); }
+
+/** Script the ensured branch. */
+export function ensureFolderEnsured(value: EnsuredFolder, failure?: Failure): Case<EnsuredFolder> { return branchCase("ensured", value, failure); }
+/** Script the providerRejected branch. */
+export function ensureFolderProviderRejected(value: EnsuredFolder, failure?: Failure): Case<EnsuredFolder> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function ensureFolderInvalidResponse(value: EnsuredFolder, failure?: Failure): Case<EnsuredFolder> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function ensureFolderDefect(value: EnsuredFolder, failure?: Failure): Case<EnsuredFolder> { return branchCase("defect", value, failure); }
+/** Script a safe retry of ensureFolder. */
+export function ensureFolderRetry(failure: Failure, retryAfterMs = 0): Case<EnsuredFolder> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario ensuredDefault for ensureFolder. */
+export function ensureFolderEnsuredDefault(): Case<EnsuredFolder> {
+  const value = EnsuredFolderSchema.parse({"path":"/example"});
+  return branchCase("ensured", value);
+}
+/** Default ensureFolder scenario. */
+export function ensureFolderDefault(): Case<EnsuredFolder> { return ensureFolderEnsuredDefault(); }
+
+/** Script the deleted branch. */
+export function deletePathDeleted(value: DeletedPath, failure?: Failure): Case<DeletedPath> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePathProviderRejected(value: DeletedPath, failure?: Failure): Case<DeletedPath> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deletePathInvalidResponse(value: DeletedPath, failure?: Failure): Case<DeletedPath> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deletePathDefect(value: DeletedPath, failure?: Failure): Case<DeletedPath> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePath. */
+export function deletePathRetry(failure: Failure, retryAfterMs = 0): Case<DeletedPath> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deletePath. */
+export function deletePathDeletedDefault(): Case<DeletedPath> {
+  const value = DeletedPathSchema.parse({"path":"/example.txt"});
+  return branchCase("deleted", value);
+}
+/** Default deletePath scenario. */
+export function deletePathDefault(): Case<DeletedPath> { return deletePathDeletedDefault(); }
+
+/** Script the copied branch. */
+export function copyPathCopied(value: EntryMetadata, failure?: Failure): Case<EntryMetadata> { return branchCase("copied", value, failure); }
+/** Script the providerRejected branch. */
+export function copyPathProviderRejected(value: EntryMetadata, failure?: Failure): Case<EntryMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function copyPathDefect(value: EntryMetadata, failure?: Failure): Case<EntryMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of copyPath. */
+export function copyPathRetry(failure: Failure, retryAfterMs = 0): Case<EntryMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain copyPath attempt. */
+export function copyPathUncertain(value: EntryMetadata, failure: Failure): Case<EntryMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario copiedDefault for copyPath. */
+export function copyPathCopiedDefault(): Case<EntryMetadata> {
+  const value = EntryMetadataSchema.parse({"id":"id:copy","kind":"file","name":"copy.txt","pathDisplay":"/copy.txt"});
+  return branchCase("copied", value);
+}
+/** Default copyPath scenario. */
+export function copyPathDefault(): Case<EntryMetadata> { return copyPathCopiedDefault(); }
+
+/** Script the moved branch. */
+export function movePathMoved(value: EntryMetadata, failure?: Failure): Case<EntryMetadata> { return branchCase("moved", value, failure); }
+/** Script the providerRejected branch. */
+export function movePathProviderRejected(value: EntryMetadata, failure?: Failure): Case<EntryMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function movePathDefect(value: EntryMetadata, failure?: Failure): Case<EntryMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of movePath. */
+export function movePathRetry(failure: Failure, retryAfterMs = 0): Case<EntryMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain movePath attempt. */
+export function movePathUncertain(value: EntryMetadata, failure: Failure): Case<EntryMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario movedDefault for movePath. */
+export function movePathMovedDefault(): Case<EntryMetadata> {
+  const value = EntryMetadataSchema.parse({"id":"id:example","kind":"file","name":"moved.txt","pathDisplay":"/moved.txt"});
+  return branchCase("moved", value);
+}
+/** Default movePath scenario. */
+export function movePathDefault(): Case<EntryMetadata> { return movePathMovedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listFolder: MockQuery<ListFolderInput, FolderPage>;
@@ -161,6 +281,11 @@ export class GeneratedMock implements Operations {
   readonly #continueFolder: MockQuery<ContinueFolderInput, FolderPage>;
   readonly #downloadFile: MockQuery<DownloadFileInput, DownloadedFile>;
   readonly #uploadFile: MockMutation<UploadFileInput, UploadedFile>;
+  readonly #searchFiles: MockQuery<SearchFilesInput, SearchFilesPage>;
+  readonly #ensureFolder: MockMutation<EnsureFolderInput, EnsuredFolder>;
+  readonly #deletePath: MockMutation<DeletePathInput, DeletedPath>;
+  readonly #copyPath: MockMutation<TransferPathInput, EntryMetadata>;
+  readonly #movePath: MockMutation<TransferPathInput, EntryMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
@@ -169,6 +294,11 @@ export class GeneratedMock implements Operations {
     this.#continueFolder = newQuery<ContinueFolderInput, FolderPage>(ContinueFolderDefinition).default(continueFolderDefault());
     this.#downloadFile = newQuery<DownloadFileInput, DownloadedFile>(DownloadFileDefinition).default(downloadFileDefault());
     this.#uploadFile = newMutation<UploadFileInput, UploadedFile>(UploadFileDefinition).default(uploadFileDefault());
+    this.#searchFiles = newQuery<SearchFilesInput, SearchFilesPage>(SearchFilesDefinition).default(searchFilesDefault());
+    this.#ensureFolder = newMutation<EnsureFolderInput, EnsuredFolder>(EnsureFolderDefinition).default(ensureFolderDefault());
+    this.#deletePath = newMutation<DeletePathInput, DeletedPath>(DeletePathDefinition).default(deletePathDefault());
+    this.#copyPath = newMutation<TransferPathInput, EntryMetadata>(CopyPathDefinition).default(copyPathDefault());
+    this.#movePath = newMutation<TransferPathInput, EntryMetadata>(MovePathDefinition).default(movePathDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
@@ -178,11 +308,21 @@ export class GeneratedMock implements Operations {
   continueFolder(): MockQuery<ContinueFolderInput, FolderPage> { return this.#continueFolder; }
   downloadFile(): MockQuery<DownloadFileInput, DownloadedFile> { return this.#downloadFile; }
   uploadFile(): MockMutation<UploadFileInput, UploadedFile> { return this.#uploadFile; }
+  searchFiles(): MockQuery<SearchFilesInput, SearchFilesPage> { return this.#searchFiles; }
+  ensureFolder(): MockMutation<EnsureFolderInput, EnsuredFolder> { return this.#ensureFolder; }
+  deletePath(): MockMutation<DeletePathInput, DeletedPath> { return this.#deletePath; }
+  copyPath(): MockMutation<TransferPathInput, EntryMetadata> { return this.#copyPath; }
+  movePath(): MockMutation<TransferPathInput, EntryMetadata> { return this.#movePath; }
   assertNoFailures(): void {
     this.#listFolder.assertNoFailures();
     this.#getMetadata.assertNoFailures();
     this.#continueFolder.assertNoFailures();
     this.#downloadFile.assertNoFailures();
     this.#uploadFile.assertNoFailures();
+    this.#searchFiles.assertNoFailures();
+    this.#ensureFolder.assertNoFailures();
+    this.#deletePath.assertNoFailures();
+    this.#copyPath.assertNoFailures();
+    this.#movePath.assertNoFailures();
   }
 }

@@ -124,3 +124,88 @@ class UploadedFile:
 
 
 setattr(UploadedFile, '__module__', 'dex_connectors.dropbox.models')
+
+
+# SearchFilesInput selects one bounded search page by name.
+@dataclass(frozen=True, slots=True)
+class SearchFilesInput:
+    # Query is a nonempty name fragment, up to 1000 characters.
+    query: str = ''
+    # Path limits the search to one folder; blank searches the connected root.
+    path: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # MaxResults is the requested page size, from 1 to 1000; zero selects 20.
+    max_results: int = _dataclass_field(default=0, metadata={'dex_json_name': 'maxResults', 'dex_json_omit_default': True})
+
+
+setattr(SearchFilesInput, '__module__', 'dex_connectors.dropbox.models')
+
+
+# SearchFilesPage contains one page of matching file and folder identities.
+@dataclass(frozen=True, slots=True)
+class SearchFilesPage:
+    # Entries contains the file and folder matches.
+    entries: tuple[EntryMetadata, ...] = ()
+    # Cursor continues the search when HasMore is true.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # HasMore reports whether another page is available.
+    has_more: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'hasMore'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'entries', _replace_nil_slices(self.entries, 1))
+
+
+SearchFilesPage.__annotations__['entries'] = tuple[EntryMetadata, ...] | None
+SearchFilesPage.__dataclass_fields__['entries'].type = tuple[EntryMetadata, ...] | None
+setattr(SearchFilesPage, '__module__', 'dex_connectors.dropbox.models')
+
+
+# EnsureFolderInput selects an absolute folder path to create if absent.
+@dataclass(frozen=True, slots=True)
+class EnsureFolderInput:
+    # Path is the absolute Dropbox folder path.
+    path: str = ''
+
+
+setattr(EnsureFolderInput, '__module__', 'dex_connectors.dropbox.models')
+
+
+# EnsuredFolder confirms that the selected folder exists.
+@dataclass(frozen=True, slots=True)
+class EnsuredFolder:
+    # Path is the absolute folder path.
+    path: str = ''
+
+
+setattr(EnsuredFolder, '__module__', 'dex_connectors.dropbox.models')
+
+
+# DeletePathInput selects a file or folder to delete if present.
+@dataclass(frozen=True, slots=True)
+class DeletePathInput:
+    # Path is an absolute Dropbox path or stable file or folder ID.
+    path: str = ''
+
+
+setattr(DeletePathInput, '__module__', 'dex_connectors.dropbox.models')
+
+
+# DeletedPath confirms that the selected path is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedPath:
+    # Path is the requested file or folder path or ID.
+    path: str = ''
+
+
+setattr(DeletedPath, '__module__', 'dex_connectors.dropbox.models')
+
+
+# TransferPathInput identifies a source file or folder and a fixed destination path.
+@dataclass(frozen=True, slots=True)
+class TransferPathInput:
+    # FromPath is an absolute Dropbox path or stable file or folder ID.
+    from_path: str = _dataclass_field(default='', metadata={'dex_json_name': 'fromPath'})
+    # ToPath is an absolute destination path; autorename is disabled.
+    to_path: str = _dataclass_field(default='', metadata={'dex_json_name': 'toPath'})
+
+
+setattr(TransferPathInput, '__module__', 'dex_connectors.dropbox.models')

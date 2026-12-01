@@ -6,6 +6,7 @@ import { RetryError, SecretString, runMutation, type Call, type CredentialRefres
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { DropboxClient } from '../src/client.js';
 import {
+  DeletePathInputSchema, EnsureFolderInputSchema, SearchFilesInputSchema, TransferPathInputSchema,
   ContinueFolderInputSchema, DownloadFileInputSchema, GetMetadataInputSchema,
   ListFolderInputSchema, UploadFileInputSchema, type Credentials,
 } from '../src/models.js';
@@ -14,8 +15,7 @@ import {
   loadScenarios, replay, scenarioCall, type Scenario,
 } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/dropbox/scenarios.json', import.meta.url))
-  .filter(scenario => ['listFolder', 'getMetadata', 'continueFolder', 'downloadFile', 'uploadFile'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/dropbox/scenarios.json', import.meta.url));
 const connection = { provider: 'dropbox', name: 'dropbox' };
 
 function productionMutation<Input, Output>(operation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
@@ -48,5 +48,10 @@ async function invokeDropboxAttempt(scenario: Scenario, recorder: ExchangeRecord
   if (scenario.operation === 'continueFolder') return client.continueFolder().invoke(call, ContinueFolderInputSchema.parse(scenario.input));
   if (scenario.operation === 'downloadFile') return client.downloadFile().invoke(call, DownloadFileInputSchema.parse(scenario.input));
   if (scenario.operation === 'uploadFile') return productionMutation(client.uploadFile(), call, UploadFileInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'searchFiles') return client.searchFiles().invoke(call, SearchFilesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'ensureFolder') return productionMutation(client.ensureFolder(), call, EnsureFolderInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deletePath') return productionMutation(client.deletePath(), call, DeletePathInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'copyPath') return productionMutation(client.copyPath(), call, TransferPathInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'movePath') return productionMutation(client.movePath(), call, TransferPathInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown operation ${scenario.operation}`);
 }
