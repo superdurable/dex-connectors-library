@@ -11,8 +11,8 @@ spec:
   provider: pinterest
   languages:
     python:
-      version: v0.1.0
-      operations: [listPins]
+      version: v0.2.0
+      operations: [getBoard, getPin, listBoards, listBoardPins, listBoardSections, listBoardSectionPins, listPins]
       triggers: []
     typescript:
       version: v0.1.0

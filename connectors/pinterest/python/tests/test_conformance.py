@@ -17,7 +17,6 @@ import connector_scenarios as conformance  # noqa: E402
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/pinterest/scenarios.json")
-    if scenario["operation"] == "listPins"
 ]
 CONNECTION = sdk.ConnectionRef("pinterest", "pinterest")
 ADAPTER = conformance.PythonOperationAdapter(
