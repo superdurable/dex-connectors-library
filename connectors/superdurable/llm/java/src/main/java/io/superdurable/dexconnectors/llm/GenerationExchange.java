@@ -52,7 +52,7 @@ public final class GenerationExchange {
     }
 
     private static final ObjectMapper JSON = new ObjectMapper();
-    private final Protocol protocol;
+    final Protocol protocol;
     private final String url;
     private final byte[] body;
     private final String workspace;
@@ -144,6 +144,10 @@ public final class GenerationExchange {
         return transport.send(request.build());
     }
 
+    boolean isEventStream(ProviderHttpResponse response) {
+        return requestsStream && response.isEventStream();
+    }
+
     /**
      * Decode a successful response and release the connection on every path. Gateways can return
      * JSON even when the request advertised streaming. Limits count bytes.
@@ -158,7 +162,7 @@ public final class GenerationExchange {
             response.close();
             throw new IOException("expected a successful provider response");
         }
-        if (requestsStream && response.isEventStream()) {
+        if (isEventStream(response)) {
             try {
                 ServerSentEventReader events = response.events(maximumBytes, maximumEventBytes);
                 if (protocol.chat != null)

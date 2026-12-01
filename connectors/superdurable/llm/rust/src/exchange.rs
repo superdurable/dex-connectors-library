@@ -38,7 +38,7 @@ pub enum Protocol {
 
 /// One validated, credential-free request. Each send performs one HTTP POST.
 pub struct GenerationExchange {
-    protocol: Protocol,
+    pub(crate) protocol: Protocol,
     request: ProviderHttpRequest,
     requests_stream: bool,
 }
@@ -150,6 +150,19 @@ impl GenerationExchange {
         client.send_traced(&request).map_err(ExchangeError::Http)
     }
 
+    pub(crate) fn is_event_stream(&self, response: &ProviderHttpResponse) -> bool {
+        self.requests_stream
+            && response
+                .headers()
+                .get("Content-Type")
+                .and_then(|s| s.trim().parse::<mime::Mime>().ok())
+                .is_some_and(|media| {
+                    media
+                        .essence_str()
+                        .eq_ignore_ascii_case("text/event-stream")
+                })
+    }
+
     /// Decode a successful response with bounded reads. A gateway may return JSON to a streaming request.
     /// The response is released on completion, including when the delta writer fails.
     pub fn decode_success(
@@ -162,16 +175,7 @@ impl GenerationExchange {
         if !(200..300).contains(&response.status()) {
             return Err(ExchangeError::Decode(DecodeError::InvalidResponse));
         }
-        let stream = self.requests_stream
-            && response
-                .headers()
-                .get("Content-Type")
-                .and_then(|s| s.trim().parse::<mime::Mime>().ok())
-                .is_some_and(|media| {
-                    media
-                        .essence_str()
-                        .eq_ignore_ascii_case("text/event-stream")
-                });
+        let stream = self.is_event_stream(&response);
         let mut decoded = if stream {
             let mut events = response.events(maximum_bytes, maximum_event_bytes);
             match self.protocol {

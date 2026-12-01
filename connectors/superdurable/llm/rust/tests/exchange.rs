@@ -222,10 +222,46 @@ fn sends_recorded_responses_and_messages_exchanges() {
                 recorded["status"].as_u64().unwrap()
             );
             if response.status() == 200 {
-                let result = exchange
-                    .decode_success(response, 65536, 4096, |_| Ok(()))
-                    .unwrap();
-                assert_eq!(result.text, case["expected"]["output"]["text"]);
+                use dex_connector_superdurable_llm::query_result::{
+                    GenerationOutcome, ResponseLimits,
+                };
+                use dex_connectors_sdk::{QueryAttempt, Receipt};
+                let mut written = String::new();
+                let model = recorded["requestBody"]["model"].as_str().unwrap();
+                let outcome = GenerationOutcome::new(model, Receipt::default()).read_success(
+                    &exchange,
+                    response,
+                    &input,
+                    credential,
+                    ResponseLimits {
+                        body_bytes: 65536,
+                        event_bytes: 4096,
+                    },
+                    |text| {
+                        written.push_str(text);
+                        Ok(())
+                    },
+                );
+                let QueryAttempt::Branch {
+                    branch,
+                    value,
+                    receipt,
+                    failure,
+                } = outcome
+                else {
+                    panic!("unexpected retry for {}", case["name"])
+                };
+                assert_eq!(branch, case["expected"]["branch"]);
+                assert_eq!(receipt.provider_object_id, value.response_id);
+                assert_eq!(written, value.text);
+                assert_eq!(
+                    serde_json::to_value(value).unwrap(),
+                    case["expected"]["output"]
+                );
+                assert_eq!(
+                    failure.map(|f| json!(f.kind)).unwrap_or(json!("")),
+                    case["expected"]["failureKind"]
+                );
             }
         }
     }

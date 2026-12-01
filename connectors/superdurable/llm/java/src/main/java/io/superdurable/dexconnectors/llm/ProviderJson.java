@@ -24,8 +24,16 @@ final class ProviderJson {
         return object(node);
     }
 
-    static IOException invalid() {
-        return new IOException("Invalid provider response payload");
+    static final class InvalidPayload extends IOException {
+        private static final long serialVersionUID = 1L;
+
+        InvalidPayload() {
+            super("Invalid provider response payload");
+        }
+    }
+
+    static InvalidPayload invalid() {
+        return new InvalidPayload();
     }
 
     static boolean absent(JsonNode value) {

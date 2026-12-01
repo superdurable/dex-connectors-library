@@ -1,0 +1,318 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+//! Translate a decoded provider response into the connector's typed Dex Query branches.
+
+use crate::{chat_provider::ChatProvider, exchange::Protocol, gemini, responses::DecodedResponse};
+use dex_connectors_sdk::{
+    Failure, FailureKind, QueryAttempt, Receipt,
+    providerhttp::is_header_safe_credential,
+    textgen::{TextGenerationRequest, TextGenerationResponse},
+};
+
+/// Metadata and portable response accumulated during one generateText Query attempt.
+pub struct GenerationOutcome {
+    receipt: Receipt,
+    output: TextGenerationResponse,
+}
+impl GenerationOutcome {
+    /// Start with the resolved model and a receipt whose provider names the effective connection dialect.
+    pub fn new(requested_model: &str, receipt: Receipt) -> Self {
+        Self {
+            receipt,
+            output: TextGenerationResponse {
+                requested_model: requested_model.into(),
+                ..Default::default()
+            },
+        }
+    }
+
+    /// Map an HTTP success to a declared branch, preserving safe identifiers and counts on later failures.
+    /// A complete JSON response writes its validated text once; a streamed response already delivered its deltas.
+    pub fn complete(
+        mut self,
+        protocol: Protocol,
+        request: &TextGenerationRequest,
+        decoded: DecodedResponse,
+        credential: &str,
+        was_streamed: bool,
+        mut write_text: impl FnMut(&str) -> Result<(), crate::responses::DecodeError>,
+    ) -> QueryAttempt<TextGenerationResponse> {
+        if [&decoded.response_id, &decoded.served_model]
+            .iter()
+            .any(|value| {
+                !value.is_empty()
+                    && (value.len() > 256
+                        || !is_header_safe_credential(value)
+                        || reveals(value, credential))
+            })
+        {
+            return self.invalid("provider returned an invalid model or response identifier");
+        }
+        self.receipt.provider_object_id = decoded.response_id.clone();
+        self.output.response_id = decoded.response_id;
+        self.output.served_model = decoded.served_model;
+        self.output.usage = match decoded.usage.complete() {
+            Ok(usage) => usage,
+            Err(error) => return self.invalid(error.message()),
+        };
+        if reveals(&decoded.provider_finish_reason, credential) {
+            return self.invalid("provider returned an invalid finish reason");
+        }
+        if is_provider_token(&decoded.provider_finish_reason) {
+            self.output.provider_finish_reason = decoded.provider_finish_reason;
+        }
+        let reason = if decoded.is_refusal {
+            Some("refusal")
+        } else {
+            finish_reason(protocol, &self.output.provider_finish_reason)
+        };
+        let Some(reason) = reason else {
+            if self.output.provider_finish_reason.is_empty() {
+                return self.invalid("provider returned no recognizable finish reason");
+            }
+            let message = format!(
+                "provider stopped for an unsupported reason: {}",
+                self.output.provider_finish_reason
+            );
+            return self.invalid(&message);
+        };
+        self.output.finish_reason = reason.into();
+        let (branch, text, failure) = match reason {
+            "refusal" => {
+                return self.reject(
+                    "blocked",
+                    FailureKind::ProviderRejection,
+                    "the model refused the request",
+                );
+            }
+            "contentPolicy" => {
+                return self.reject(
+                    "blocked",
+                    FailureKind::ProviderRejection,
+                    "provider stopped the response for a content policy",
+                );
+            }
+            "length" => (
+                "truncated",
+                decoded.text,
+                Some(self.failure(
+                    FailureKind::ResponseTooLarge,
+                    "provider stopped at the output token limit",
+                )),
+            ),
+            _ => {
+                if decoded.text.is_empty() {
+                    return self.invalid("provider finished without text");
+                }
+                let text = match request.extract_structured_answer(&decoded.text) {
+                    Ok(text) => text,
+                    Err(error) => {
+                        return self.invalid(&format!(
+                            "structured output does not match its schema {}",
+                            error.message()
+                        ));
+                    }
+                };
+                ("generated", text.to_owned(), None)
+            }
+        };
+        if reveals(&text, credential) {
+            return self.invalid("provider returned credential-bearing text");
+        }
+        if !was_streamed && !text.is_empty() && write_text(&text).is_err() {
+            return QueryAttempt::retry(
+                self.failure(
+                    FailureKind::Availability,
+                    "the text stream could not be written",
+                ),
+                0.0,
+            );
+        }
+        self.output.text = text;
+        QueryAttempt::branch(branch, self.output, self.receipt, failure)
+    }
+
+    /// Consume a successful HTTP exchange, delivering credential-safe text and returning its Dex attempt.
+    pub fn read_success(
+        self,
+        exchange: &crate::exchange::GenerationExchange,
+        response: dex_connectors_sdk::providerhttp::ProviderHttpResponse,
+        request: &TextGenerationRequest,
+        credential: &str,
+        limits: crate::query_result::ResponseLimits,
+        mut writer: impl FnMut(&str) -> Result<(), crate::responses::DecodeError>,
+    ) -> QueryAttempt<TextGenerationResponse> {
+        use crate::{exchange::ExchangeError, responses::DecodeError};
+        use dex_connectors_sdk::{
+            providerhttp::{EventStreamError, ProviderHttpError},
+            textgen::ErrorOutcome,
+        };
+        let was_streamed = exchange.is_event_stream(&response);
+        let mut pending = String::new();
+        let result =
+            exchange.decode_success(response, limits.body_bytes, limits.event_bytes, |part| {
+                pending.push_str(part);
+                if reveals(&pending, credential) {
+                    return Err(DecodeError::InvalidResponse);
+                }
+                let overlap = credential_overlap(&pending, credential);
+                let safe_end = pending.len() - overlap;
+                if safe_end > 0 {
+                    writer(&pending[..safe_end]).map_err(|_| DecodeError::DeltaWrite)?;
+                    pending.drain(..safe_end);
+                }
+                Ok(())
+            });
+        match result {
+            Ok(decoded) => {
+                if !pending.is_empty() && writer(&pending).is_err() {
+                    return self.retry(
+                        FailureKind::Availability,
+                        "the text stream could not be written",
+                    );
+                }
+                self.complete(
+                    exchange.protocol,
+                    request,
+                    decoded,
+                    credential,
+                    was_streamed,
+                    writer,
+                )
+            }
+            Err(ExchangeError::Decode(DecodeError::Reported(tokens))) => {
+                let safe: Vec<_> = tokens
+                    .into_iter()
+                    .filter(|s| is_provider_token(s) && !reveals(s, credential))
+                    .collect();
+                let outcome = match exchange.protocol {
+                    Protocol::Responses => crate::responses::classify_error(None, &safe),
+                    Protocol::Gemini => crate::gemini::classify_error(None, &safe),
+                    Protocol::Chat(provider) => provider.classify_error(None, &safe),
+                    Protocol::ChatGateway => ErrorOutcome::InvalidResponse,
+                    _ => crate::messages::classify_error(None, &safe),
+                };
+                let message = if safe.is_empty() {
+                    "provider reported an error inside a 2xx response".into()
+                } else {
+                    format!(
+                        "provider reported an error inside a 2xx response {}",
+                        safe.join(" ")
+                    )
+                };
+                match outcome {
+                    ErrorOutcome::InvalidResponse => self.invalid(&message),
+                    ErrorOutcome::Blocked => {
+                        let mut state = self;
+                        state.output.finish_reason = "contentPolicy".into();
+                        state.reject("blocked", FailureKind::ProviderRejection, &message)
+                    }
+                    ErrorOutcome::Retry(kind) => self.retry(kind, &message),
+                    ErrorOutcome::ProviderRejected(kind) => {
+                        self.reject("providerRejected", kind, &message)
+                    }
+                }
+            }
+            Err(ExchangeError::Decode(DecodeError::DeltaWrite)) => self.retry(
+                FailureKind::Availability,
+                "the text stream could not be written",
+            ),
+            Err(
+                ExchangeError::Decode(
+                    DecodeError::UnexpectedEnd | DecodeError::Stream(EventStreamError::Read(_)),
+                )
+                | ExchangeError::Http(ProviderHttpError::Transport(_)),
+            ) => self.retry(
+                FailureKind::Transport,
+                "provider response ended before it was complete",
+            ),
+            Err(
+                ExchangeError::Decode(DecodeError::Stream(
+                    EventStreamError::StreamTooLarge | EventStreamError::EventTooLarge,
+                ))
+                | ExchangeError::Http(ProviderHttpError::BodyTooLarge(_)),
+            ) => self.reject(
+                "invalidResponse",
+                FailureKind::ResponseTooLarge,
+                "provider response exceeds the configured size limit",
+            ),
+            Err(_) => self.invalid("provider response does not match its documented format"),
+        }
+    }
+
+    fn retry(self, kind: FailureKind, message: &str) -> QueryAttempt<TextGenerationResponse> {
+        QueryAttempt::retry(self.failure(kind, message), 0.0)
+    }
+
+    fn invalid(self, message: &str) -> QueryAttempt<TextGenerationResponse> {
+        self.reject("invalidResponse", FailureKind::Protocol, message)
+    }
+    fn reject(
+        self,
+        branch: &str,
+        kind: FailureKind,
+        message: &str,
+    ) -> QueryAttempt<TextGenerationResponse> {
+        let failure = self.failure(kind, message);
+        QueryAttempt::branch(branch, self.output, self.receipt, Some(failure))
+    }
+    fn failure(&self, kind: FailureKind, message: &str) -> Failure {
+        Failure::new(kind, self.receipt.provider.clone(), "generateText", message)
+    }
+}
+
+fn reveals(value: &str, credential: &str) -> bool {
+    !credential.is_empty() && value.contains(credential)
+}
+pub(crate) fn is_provider_token(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_' | b':'))
+}
+
+fn finish_reason(protocol: Protocol, token: &str) -> Option<&'static str> {
+    match protocol {
+        Protocol::Gemini => gemini::finish_reason(token),
+        Protocol::Responses => match token {
+            "completed" => Some("stop"),
+            "max_output_tokens" => Some("length"),
+            "content_filter" => Some("contentPolicy"),
+            _ => None,
+        },
+        Protocol::Claude | Protocol::MessagesGateway => match token {
+            "end_turn" | "stop_sequence" => Some("stop"),
+            "max_tokens" | "model_context_window_exceeded" => Some("length"),
+            "refusal" => Some("refusal"),
+            _ => None,
+        },
+        Protocol::Chat(ChatProvider::Mistral) if token == "model_length" => Some("length"),
+        Protocol::Chat(ChatProvider::Xai) if token == "end_turn" => Some("stop"),
+        _ => match token {
+            "stop" => Some("stop"),
+            "length" => Some("length"),
+            "content_filter" => Some("contentPolicy"),
+            _ => None,
+        },
+    }
+}
+
+/// Connection response limits measured in bytes.
+#[derive(Clone, Copy)]
+pub struct ResponseLimits {
+    /// Maximum total body or stream bytes.
+    pub body_bytes: usize,
+    /// Maximum bytes per server-sent event.
+    pub event_bytes: usize,
+}
+
+fn credential_overlap(text: &str, credential: &str) -> usize {
+    let bytes = text.as_bytes();
+    let key = credential.as_bytes();
+    let start = bytes.len().saturating_sub(key.len().saturating_sub(1));
+    (start..bytes.len())
+        .find(|&i| key.starts_with(&bytes[i..]))
+        .map_or(0, |i| bytes.len() - i)
+}
