@@ -13,7 +13,7 @@ spec:
     go:
       package: freshdesk
   languages:
-    java: {version: v0.1.0, operations: [getTicket, searchTickets], triggers: []}
+    java: {version: v0.1.0, operations: [getTicket, searchTickets, updateTicket, createTicket, addNote], triggers: []}
     rust: {version: v0.1.0, operations: [getTicket, searchTickets, updateTicket, createTicket, addNote], triggers: [ticketChanged]}
     python:
       version: v0.2.1

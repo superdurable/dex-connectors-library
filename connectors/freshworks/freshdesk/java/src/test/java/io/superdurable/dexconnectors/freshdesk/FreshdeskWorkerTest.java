@@ -34,13 +34,19 @@ class FreshdeskWorkerTest {
     @TempDir Path directory;
 
     @Test
-    void readsAndSearchesTicketsAfterProviderRetry() throws Exception {
+    void queriesAndWritesRecoverAfterProviderRetry() throws Exception {
         Map<String, JsonNode> rows = readScenarios();
         JsonNode get = rows.get("getTicket-found");
         JsonNode search = rows.get("searchTickets-searched");
         Queue<JsonNode> exchanges = new ConcurrentLinkedQueue<>();
         enqueueWithRetry(exchanges, get);
         enqueueWithRetry(exchanges, search);
+        JsonNode create = rows.get("createTicket-accepted-id-read-back");
+        JsonNode note = rows.get("addNote-accepted-id-read-back");
+        JsonNode updated = rows.get("updateTicket-already-applied");
+        enqueueReadBackRetry(exchanges, create);
+        enqueueReadBackRetry(exchanges, note);
+        enqueueAppliedUpdate(exchanges, rows.get("updateTicket-write-unknown-retries"), updated);
         AtomicReference<Throwable> handlerFailure = new AtomicReference<>();
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext(
@@ -98,6 +104,24 @@ class FreshdeskWorkerTest {
                             SearchTicketsInput.class,
                             SearchTicketsOutput.class,
                             search);
+                    check(
+                            client,
+                            registered(flows, CreateTicketFlow.class),
+                            CreateTicketInput.class,
+                            CreateTicketOutput.class,
+                            create);
+                    check(
+                            client,
+                            registered(flows, AddNoteFlow.class),
+                            AddNoteInput.class,
+                            AddNoteOutput.class,
+                            note);
+                    check(
+                            client,
+                            registered(flows, UpdateTicketFlow.class),
+                            UpdateTicketInput.class,
+                            UpdateTicketOutput.class,
+                            updated);
                 }
                 serving.get(30, TimeUnit.SECONDS);
             }
@@ -127,6 +151,31 @@ class FreshdeskWorkerTest {
         refused.put("body", "{}");
         exchanges.add(refused);
         recorded.forEach(exchanges::add);
+    }
+
+    private static void enqueueReadBackRetry(Queue<JsonNode> exchanges, JsonNode scenario) {
+        JsonNode recorded = scenario.required("exchanges");
+        exchanges.add(recorded.get(0));
+        ObjectNode refused = recorded.get(1).deepCopy();
+        refused.put("status", 503);
+        refused.put("body", "{}");
+        exchanges.add(refused);
+        exchanges.add(recorded.get(1));
+    }
+
+    private static void enqueueAppliedUpdate(
+            Queue<JsonNode> exchanges, JsonNode lost, JsonNode applied) throws IOException {
+        JsonNode recorded = lost.required("exchanges");
+        ObjectNode firstRead = recorded.get(0).deepCopy();
+        ObjectNode ticket =
+                (ObjectNode) FreshdeskClient.JSON.readTree(firstRead.required("body").asText());
+        ticket.put("status", 3);
+        firstRead.put("body", FreshdeskClient.JSON.writeValueAsString(ticket));
+        ObjectNode write = recorded.get(1).deepCopy();
+        ((ObjectNode) write.required("requestBody")).put("status", 2);
+        exchanges.add(firstRead);
+        exchanges.add(write);
+        exchanges.add(applied.required("exchanges").get(0));
     }
 
     private static void respond(HttpExchange request, JsonNode row) throws IOException {

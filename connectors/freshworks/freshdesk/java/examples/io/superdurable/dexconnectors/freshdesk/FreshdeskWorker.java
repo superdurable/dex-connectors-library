@@ -39,6 +39,9 @@ public final class FreshdeskWorker {
     static java.util.List<Flow<?>> flows(FreshdeskClient client) {
         return java.util.Arrays.<Flow<?>>asList(
                 new GetTicketFlow(client.getTicket()),
-                new SearchTicketsFlow(client.searchTickets()));
+                new SearchTicketsFlow(client.searchTickets()),
+                new CreateTicketFlow(client.createTicket()),
+                new UpdateTicketFlow(client.updateTicket()),
+                new AddNoteFlow(client.addNote()));
     }
 }

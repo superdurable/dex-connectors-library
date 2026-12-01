@@ -102,6 +102,21 @@ public final class FreshdeskClient {
         return new TicketQueries.Search(this);
     }
 
+    /** Reconcile one ticket's assignments, status, priority, or tags. */
+    public Mutation<UpdateTicketInput, UpdateTicketOutput> updateTicket() {
+        return new UpdateTicketOperation(this);
+    }
+
+    /** Create a ticket with a bounded send count and read-back by provider ID. */
+    public Mutation<CreateTicketInput, CreateTicketOutput> createTicket() {
+        return new CreateTicketOperation(this);
+    }
+
+    /** Add a private note or a public reply under a durable dispatch checkpoint. */
+    public Mutation<AddNoteInput, AddNoteOutput> addNote() {
+        return new AddNoteOperation(this);
+    }
+
     Session startSession(Call call) throws SessionFailure, InterruptedException {
         try {
             SecretString key = credentials.resolve(call);
@@ -197,6 +212,17 @@ public final class FreshdeskClient {
         }
     }
 
+    static MutationDefinition mutationDefinition(String operation) {
+        try {
+            MutationDefinition definition =
+                    JSON.treeToValue(DEFINITIONS.required(operation), MutationDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException invalid) {
+            throw new IllegalStateException("Invalid Freshdesk mutation definition", invalid);
+        }
+    }
+
     static Receipt receipt(Call call, long id, Exchange exchange, Session session) {
         String requestId = exchange.headers.first("X-Request-Id");
         if (requestId == null
@@ -281,8 +307,36 @@ public final class FreshdeskClient {
             return new Exchange(status, headers, null, FailureKind.TRANSPORT, notSent, true);
         }
 
+        boolean accepted() {
+            return status >= 200 && status < 300;
+        }
+
         boolean successful() {
-            return status >= 200 && status < 300 && readError == null;
+            return accepted() && readError == null;
+        }
+
+        boolean definitelyRefused() {
+            if (incomplete) return false;
+            switch (status) {
+                case 400:
+                case 401:
+                case 403:
+                case 404:
+                case 411:
+                case 413:
+                case 414:
+                case 415:
+                case 422:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        boolean canRetryUnsent() {
+            return (notSent && readError != FailureKind.LOCAL_DEFECT)
+                    || kind() == FailureKind.RATE_LIMIT
+                    || (status == 503 && kind() == FailureKind.AVAILABILITY);
         }
 
         boolean shouldRetry() {

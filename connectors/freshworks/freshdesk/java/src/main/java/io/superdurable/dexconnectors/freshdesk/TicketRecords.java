@@ -26,6 +26,8 @@ final class TicketRecords {
             new Ticket(
                     0, "", "", false, 0, 0, 0, "", 0, 0, 0, 0, 0, null, false, false, ZERO_TIME,
                     ZERO_TIME, null, null);
+    static final TicketConversation EMPTY_CONVERSATION =
+            new TicketConversation(0, 0, 0, 0, false, false, "", false, ZERO_TIME);
     private static final int MAX_TEXT = 16 << 10;
     private static final Pattern TIMESTAMP =
             Pattern.compile(

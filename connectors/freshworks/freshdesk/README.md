@@ -2,7 +2,7 @@
 
 The [Rust package](rust/README.md) supports all five ticket operations and the
 `ticketChanged` polling trigger. The [Java package](java/README.md) supports
-ticket lookup and filtered search.
+all five ticket operations.
 
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/freshworks/freshdesk/go@v0.24.1`.
 
