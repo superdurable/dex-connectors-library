@@ -85,3 +85,9 @@ tasks.register('dexDevTest', Test) {
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
 }
+
+
+tasks.register('freshdeskTicketChangedWorker', JavaExec) {
+    classpath = sourceSets.example.runtimeClasspath
+    mainClass = 'io.superdurable.dexconnectors.freshdesk.TicketChangedFlow'
+}

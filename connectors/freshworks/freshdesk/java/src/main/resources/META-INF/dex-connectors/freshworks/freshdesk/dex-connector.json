@@ -434,6 +434,16 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "defineTicketChangedTriggerBinding",
+      "kind": "trigger",
+      "triggerName": "ticketChanged",
+      "fields": {
+        "connectionName": "connectionName",
+        "bindingName": "bindingName",
+        "configurationUI": "configurationUI"
+      }
     }
   ]
 }

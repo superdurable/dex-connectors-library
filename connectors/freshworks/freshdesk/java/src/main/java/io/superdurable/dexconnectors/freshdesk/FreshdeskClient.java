@@ -27,6 +27,7 @@ public final class FreshdeskClient {
     static final String PROVIDER = "freshdesk";
     static final ObjectMapper JSON =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final Duration DEFAULT_POLL_INTERVAL = Duration.ofMinutes(1);
     private static final Duration TIMEOUT = Duration.ofSeconds(12);
     private static final Pattern DOMAIN = Pattern.compile("[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?");
     private static final Pattern REQUEST_ID = Pattern.compile("[A-Za-z0-9._:-]{1,128}");
@@ -35,6 +36,8 @@ public final class FreshdeskClient {
     private final long maximumBytes;
     private final CredentialProvider<SecretString> credentials;
     private final ProviderHttpTransport transport;
+    final Duration pollInterval;
+    final FreshdeskPollQuota pollQuota = new FreshdeskPollQuota();
 
     /** Bind a helpdesk domain and agent API key provider. Zero response bytes selects 4 MiB. */
     public FreshdeskClient(
@@ -51,12 +54,22 @@ public final class FreshdeskClient {
             long maximumBytes,
             CredentialProvider<SecretString> credentials,
             ProviderHttpTransport transport) {
+        this(endpoint, maximumBytes, credentials, transport, DEFAULT_POLL_INTERVAL);
+    }
+
+    FreshdeskClient(
+            String endpoint,
+            long maximumBytes,
+            CredentialProvider<SecretString> credentials,
+            ProviderHttpTransport transport,
+            Duration pollInterval) {
         this.endpoint = validateEndpoint(endpoint);
         if (maximumBytes < 0)
             throw new IllegalArgumentException("Invalid Freshdesk response limit");
         this.maximumBytes = maximumBytes == 0 ? 4L << 20 : maximumBytes;
         this.credentials = Objects.requireNonNull(credentials);
         this.transport = Objects.requireNonNull(transport);
+        this.pollInterval = Objects.requireNonNull(pollInterval);
     }
 
     /** Load a project's Freshdesk connection and bind its credentials, including shared agents. */
@@ -89,7 +102,12 @@ public final class FreshdeskClient {
                             return new SecretString(value.textValue());
                         },
                         null);
-        return new FreshdeskClient(domain.textValue(), maximumBytes, key);
+        return new FreshdeskClient(
+                providerEndpoint(domain.textValue()),
+                maximumBytes,
+                key,
+                new ProviderHttpClient(TIMEOUT, AddressPolicy.PUBLIC_HTTPS),
+                interval == 0 ? DEFAULT_POLL_INTERVAL : Duration.ofNanos(interval));
     }
 
     /** Read one ticket, its requester, and a bounded conversation page. */
