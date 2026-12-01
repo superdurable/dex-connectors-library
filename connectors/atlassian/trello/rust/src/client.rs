@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+use crate::card_trigger::PollQuota;
 use dex_connectors_sdk as sdk;
 use sdk::projectconfig::{
     ConnectionKey, LoadedProject, ProjectConfigError, ProjectCredentialProvider,
@@ -32,6 +33,8 @@ pub struct Config {
     pub endpoint: String,
     /// Maximum response body in bytes. Zero selects 4 MiB.
     pub max_response_bytes: usize,
+    /// Interval between board polls. Zero selects 30 seconds; otherwise at least ten seconds.
+    pub poll_interval: Duration,
 }
 
 impl Default for Config {
@@ -39,6 +42,7 @@ impl Default for Config {
         Self {
             endpoint: "https://api.trello.com/1".into(),
             max_response_bytes: 4 << 20,
+            poll_interval: Duration::from_secs(30),
         }
     }
 }
@@ -49,6 +53,8 @@ pub struct Client {
     max_response_bytes: usize,
     credential_provider: Arc<dyn CredentialProvider<Credentials>>,
     http: ProviderHttpClient,
+    pub(crate) poll_interval: Duration,
+    pub(crate) poll_quota: PollQuota,
 }
 
 impl Client {
@@ -81,9 +87,7 @@ impl Client {
                 }
                 "pollInterval" => {
                     let interval = value.as_u64().ok_or("Invalid Trello polling interval")?;
-                    if interval != 0 && interval < 10_000_000_000 {
-                        return Err("Trello poll interval must be at least ten seconds".into());
-                    }
+                    config.poll_interval = Duration::from_nanos(interval);
                 }
                 _ => return Err("Unknown Trello connection setting".into()),
             }
@@ -120,12 +124,21 @@ impl Client {
         } else {
             AddressPolicy::PublicHttps
         };
-        Self::with_http_client(
+        let mut client = Self::with_http_client(
             &endpoint,
             config.max_response_bytes,
             credential_provider,
             ProviderHttpClient::new(Duration::from_secs(20), policy)?,
-        )
+        )?;
+        if !config.poll_interval.is_zero() {
+            if config.poll_interval < Duration::from_secs(10) {
+                return Err(ValidationError::new(
+                    "Trello poll interval must be at least ten seconds",
+                ));
+            }
+            client.poll_interval = config.poll_interval;
+        }
+        Ok(client)
     }
 
     /// Supply a transport for a Trello-compatible endpoint. Zero response limit selects 4 MiB.
@@ -144,6 +157,8 @@ impl Client {
             },
             credential_provider,
             http,
+            poll_interval: Config::default().poll_interval,
+            poll_quota: PollQuota::default(),
         })
     }
 
@@ -224,6 +239,7 @@ impl Client {
         } else {
             providerhttp::MAX_ERROR_BODY_BYTES
         };
+        let mut rejected_cursor = false;
         let document = providerhttp::read_bounded_body(&mut response, limit)
             .map_err(|error| match error {
                 ProviderHttpError::BodyTooLarge(_) => BodyError::TooLarge,
@@ -240,6 +256,12 @@ impl Client {
                 }) {
                     return Err(BodyError::ReflectedCredential);
                 }
+                if status == 400 {
+                    let lower = body.to_ascii_lowercase();
+                    rejected_cursor = [b"since".as_slice(), b"before".as_slice()]
+                        .into_iter()
+                        .any(|field| lower.windows(field.len()).any(|word| word == field));
+                }
                 Ok(document)
             });
         Ok(Exchange {
@@ -247,6 +269,7 @@ impl Client {
             delay,
             request_id,
             document,
+            rejected_cursor,
         })
     }
 
@@ -329,6 +352,7 @@ pub(crate) struct Exchange {
     pub(crate) status: u16,
     pub(crate) delay: f64,
     pub(crate) document: Result<Option<serde_json::Value>, BodyError>,
+    pub(crate) rejected_cursor: bool,
     request_id: String,
 }
 
