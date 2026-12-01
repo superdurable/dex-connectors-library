@@ -59,6 +59,79 @@ class FileSearchFlowTest {
     assertEquals(3, attempts.get());
   }
 
+  @Test
+  void createsOneStoreThenRetriesDeletion() throws Exception {
+    java.util.concurrent.atomic.AtomicInteger calls =
+        new java.util.concurrent.atomic.AtomicInteger();
+    GeminiClient provider =
+        GeminiClient.fromProject(
+            exampleProject("https://generativelanguage.googleapis.com/v1beta"),
+            "gemini-api",
+            request -> {
+              int attempt = calls.incrementAndGet();
+              assertEquals("test-secret-access-key", request.getHeaders().get("X-Goog-Api-Key"));
+              boolean create = attempt <= 2;
+              assertEquals(create ? "POST" : "DELETE", request.getMethod());
+              String path = create ? "/fileSearchStores" : "/fileSearchStores/temp";
+              assertEquals(
+                  "https://generativelanguage.googleapis.com/v1beta" + path, request.getUrl());
+              if (create)
+                assertEquals(
+                    GeminiClient.JSON.createObjectNode().put("displayName", "Temporary"),
+                    GeminiClient.JSON.readTree(request.getBody()));
+              else assertNull(request.getBody());
+              int status = (attempt == 1 || attempt == 3) ? 503 : (create ? 201 : 204);
+              return io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpResponse.buffered(
+                  status,
+                  null,
+                  (status == 201
+                          ? "{\"name\":\"fileSearchStores/temp\",\"displayName\":\"Temporary\"}"
+                          : "")
+                      .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            });
+    DeleteFileSearchStoreOutput result =
+        read(
+            new TemporaryStoreFlow(provider),
+            new CreateFileSearchStoreInput("Temporary", ""),
+            DeleteFileSearchStoreOutput.class);
+    assertEquals("fileSearchStores/temp", result.name);
+    assertEquals(4, calls.get());
+  }
+
+  @Test
+  void generatesAfter503AndExcludesThoughtText() throws Exception {
+    java.util.concurrent.atomic.AtomicInteger calls =
+        new java.util.concurrent.atomic.AtomicInteger();
+    GeminiClient provider =
+        GeminiClient.fromProject(
+            exampleProject("https://generativelanguage.googleapis.com/v1beta"),
+            "gemini-api",
+            request -> {
+              int attempt = calls.incrementAndGet();
+              assertEquals("POST", request.getMethod());
+              assertEquals(
+                  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+                  request.getUrl());
+              assertEquals(
+                  "A new manual was published.",
+                  GeminiClient.JSON
+                      .readTree(request.getBody())
+                      .at("/contents/0/parts/0/text")
+                      .textValue());
+              String body =
+                  "{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":[{\"thought\":true,\"text\":\"internal\"},{\"text\":\"Manual"
+                      + " published.\"}]}}]}";
+              return io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpResponse.buffered(
+                  attempt == 1 ? 503 : 200,
+                  null,
+                  body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            });
+    String text =
+        read(new GenerateSummaryFlow(provider), "A new manual was published.", String.class);
+    assertEquals("Manual published.", text);
+    assertEquals(2, calls.get());
+  }
+
   private <I, O> O read(Flow<I> flow, I input, Class<O> output) throws Exception {
     String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
     Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));

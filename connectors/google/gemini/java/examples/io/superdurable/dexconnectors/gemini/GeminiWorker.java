@@ -24,7 +24,10 @@ public final class GeminiWorker {
     Registry registry =
         new Registry(
             Arrays.<Flow<?>>asList(
-                new ListFileSearchStoresFlow(client), new GetFileSearchStoreFlow(client)));
+                new ListFileSearchStoresFlow(client),
+                new GetFileSearchStoreFlow(client),
+                new TemporaryStoreFlow(client),
+                new GenerateSummaryFlow(client)));
 
     try (BlobCache cache =
             BlobCache.open(

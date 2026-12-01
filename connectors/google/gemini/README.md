@@ -26,7 +26,7 @@ The Python package is [`dex-connector-google-gemini`](python/README.md), importe
 
 ## Java
 
-The [Java package](java/README.md) provides typed File Search list and lookup Steps and runnable Worker examples.
+The [Java package](java/README.md) provides typed Steps for content generation and all four File Search store operations, with runnable Worker examples.
 
 ## Rust
 
@@ -96,7 +96,7 @@ Go adds `NewListFileSearchStoresStep`, `NewGetFileSearchStoreStep`,
 `NewCreateFileSearchStoreStep`, and `NewDeleteFileSearchStoreStep`. The
 [`StoreInventoryFlow`](go/examples/generate-summary/flow/store_inventory.go) is
 a runnable example of listing one page and returning its `nextPageToken`.
-Go, Python, and TypeScript each implement `generateContent` and all four File Search store operations.
+Go, Python, TypeScript, Java, and Rust each implement `generateContent` and all four File Search store operations.
 
 `listFileSearchStores` accepts an optional page size from 1 to 20 and the
 previous page token. `getFileSearchStore` and `deleteFileSearchStore` accept a

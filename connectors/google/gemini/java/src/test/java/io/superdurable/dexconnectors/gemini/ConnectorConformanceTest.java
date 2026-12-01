@@ -11,7 +11,13 @@ import java.util.*;
 
 class ConnectorConformanceTest extends QueryScenarios {
   private static final Set<String> OPERATIONS =
-      new HashSet<>(Arrays.asList("listFileSearchStores", "getFileSearchStore"));
+      new HashSet<>(
+          Arrays.asList(
+              "generateContent",
+              "listFileSearchStores",
+              "getFileSearchStore",
+              "createFileSearchStore",
+              "deleteFileSearchStore"));
 
   ConnectorConformanceTest() {
     super(
@@ -25,8 +31,35 @@ class ConnectorConformanceTest extends QueryScenarios {
   }
 
   @Override
-  protected boolean includesOperation(String op) {
-    return OPERATIONS.contains(op);
+  protected boolean replayMutation(
+      Call call,
+      JsonNode scenario,
+      CredentialProvider<SecretString> credentials,
+      ProviderHttpTransport transport,
+      java.util.function.IntSupplier attempted,
+      java.util.function.IntSupplier sent)
+      throws Exception {
+    GeminiClient client = new GeminiClient("", credentials, transport, 1 << 20);
+    String op = scenario.required("operation").asText();
+    JsonNode input = scenario.required("input");
+    if (op.equals("createFileSearchStore"))
+      io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+          client.createFileSearchStore(),
+          call,
+          GeminiClient.JSON.treeToValue(input, CreateFileSearchStoreInput.class),
+          scenario,
+          attempted,
+          sent);
+    else if (op.equals("deleteFileSearchStore"))
+      io.superdurable.dexconnectors.conformance.MutationScenarios.replay(
+          client.deleteFileSearchStore(),
+          call,
+          GeminiClient.JSON.treeToValue(input, DeleteFileSearchStoreInput.class),
+          scenario,
+          attempted,
+          sent);
+    else return false;
+    return true;
   }
 
   @Override
@@ -39,6 +72,10 @@ class ConnectorConformanceTest extends QueryScenarios {
       throws Exception {
     GeminiClient client = new GeminiClient("", credentials, transport, limit);
     JsonNode input = scenario.required("input");
+    if (scenario.required("operation").asText().equals("generateContent"))
+      return client
+          .generateContent()
+          .invoke(call, GeminiClient.JSON.treeToValue(input, GenerateContentRequest.class));
     if (scenario.required("operation").asText().equals("listFileSearchStores"))
       return client
           .listFileSearchStores()

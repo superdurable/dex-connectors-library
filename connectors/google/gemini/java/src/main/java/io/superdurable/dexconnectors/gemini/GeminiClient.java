@@ -21,6 +21,8 @@ public final class GeminiClient {
   final ProviderHttpTransport transport;
   final long byteLimit;
   final String origin;
+  final String model;
+  static final String DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
   /**
    * Bind the default provider endpoint and resolve application credentials for each Step attempt.
@@ -39,6 +41,17 @@ public final class GeminiClient {
       CredentialProvider<SecretString> credentials,
       ProviderHttpTransport transport,
       long maxResponseBytes) {
+    this(baseUrl, credentials, transport, maxResponseBytes, DEFAULT_MODEL);
+  }
+
+  private GeminiClient(
+      String baseUrl,
+      CredentialProvider<SecretString> credentials,
+      ProviderHttpTransport transport,
+      long maxResponseBytes,
+      String model) {
+    this.model =
+        GenerateContentQuery.modelId(model.trim().isEmpty() ? DEFAULT_MODEL : model.trim());
     String origin = baseUrl.isEmpty() ? DEFAULT_ORIGIN : ProviderHttp.validateBaseUrl(baseUrl);
     if (origin.endsWith("/")) origin = origin.substring(0, origin.length() - 1);
     this.origin = origin;
@@ -67,6 +80,7 @@ public final class GeminiClient {
     if (!"google".equals(selected.getProvider()))
       throw new IllegalArgumentException("Gemini connection provider differs");
     String baseUrl = DEFAULT_ORIGIN;
+    String model = DEFAULT_MODEL;
     long limit = 8388608;
     Iterator<Map.Entry<String, JsonNode>> fields = selected.getConfiguration().fields();
     while (fields.hasNext()) {
@@ -75,6 +89,7 @@ public final class GeminiClient {
       switch (field.getKey()) {
         case "model":
           if (!value.isTextual()) throw new IllegalArgumentException("Invalid Gemini model");
+          model = value.textValue();
           break;
         case "endpoint":
           if (!value.isTextual()) throw new IllegalArgumentException("Invalid Gemini endpoint");
@@ -110,7 +125,13 @@ public final class GeminiClient {
                     ? AddressPolicy.PRIVATE_NETWORK_HTTP
                     : AddressPolicy.PUBLIC_HTTPS)
             : transport,
-        limit);
+        limit,
+        model);
+  }
+
+  /** Bind the stateless generation Query. Each attempt may be billed by Gemini. */
+  public Query<GenerateContentRequest, GenerateContentResponse> generateContent() {
+    return new GenerateContentQuery(this);
   }
 
   /** List a bounded page of File Search stores. */
@@ -121,6 +142,25 @@ public final class GeminiClient {
   /** Look up a single File Search store by resource name. */
   public Query<GetFileSearchStoreInput, FileSearchStore> getFileSearchStore() {
     return new GetFileSearchStoreQuery(this);
+  }
+
+  /** Bind the bounded File Search store creation Mutation. */
+  public Mutation<CreateFileSearchStoreInput, FileSearchStore> createFileSearchStore() {
+    return new CreateFileSearchStoreOperation(this);
+  }
+
+  /** Bind the safe File Search store deletion Mutation. */
+  public Mutation<DeleteFileSearchStoreInput, DeleteFileSearchStoreOutput> deleteFileSearchStore() {
+    return new DeleteFileSearchStoreOperation(this);
+  }
+
+  ProviderHttpRequest.Builder request(Call call, String method, String path)
+      throws IOException, InterruptedException {
+    String key = credentials.resolve(call).reveal();
+    if (!key.matches("[!-~]+")) throw new IOException("Invalid Gemini API key");
+    return ProviderHttpRequest.newBuilder(method, origin + path)
+        .header("Accept", "application/json")
+        .header("X-Goog-Api-Key", key);
   }
 
   static <T> T definition(String name, Class<T> type) {

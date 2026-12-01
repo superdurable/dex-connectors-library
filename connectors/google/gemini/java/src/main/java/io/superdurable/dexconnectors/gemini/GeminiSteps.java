@@ -83,4 +83,123 @@ public final class GeminiSteps {
         mapInput,
         GetFileSearchStoreResult::new);
   }
+
+  /** Concrete Dex Step input for a CreateFileSearchStore result. */
+  public static final class CreateFileSearchStoreResult extends MutationResult<FileSearchStore> {
+    /** Restore the selected branch and its receipt from Dex. */
+    @JsonCreator
+    public CreateFileSearchStoreResult(
+        @JsonProperty("branch") String branch,
+        @JsonProperty("value") FileSearchStore value,
+        @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /**
+   * Bind the CreateFileSearchStore mutation to a named connection and configure its branch targets.
+   */
+  public static <I>
+      MutationStep.ConfigBuilder<
+              I, CreateFileSearchStoreInput, FileSearchStore, CreateFileSearchStoreResult>
+          newCreateFileSearchStoreStep(
+              String stepType,
+              Class<I> inputType,
+              StepAnnotations annotations,
+              Mutation<CreateFileSearchStoreInput, FileSearchStore> operation,
+              ConnectionRef connection,
+              Function<I, CreateFileSearchStoreInput> mapInput) {
+    if (!"google".equals(connection.getProvider())) {
+      throw new IllegalArgumentException("Gemini connection provider is invalid");
+    }
+    return MutationStep.newConfig(
+        stepType,
+        inputType,
+        annotations,
+        operation,
+        connection,
+        mapInput,
+        CreateFileSearchStoreResult::new);
+  }
+
+  /** Concrete Dex Step input for a DeleteFileSearchStore result. */
+  public static final class DeleteFileSearchStoreResult
+      extends MutationResult<DeleteFileSearchStoreOutput> {
+    /** Restore the selected branch and its receipt from Dex. */
+    @JsonCreator
+    public DeleteFileSearchStoreResult(
+        @JsonProperty("branch") String branch,
+        @JsonProperty("value") DeleteFileSearchStoreOutput value,
+        @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /**
+   * Bind the DeleteFileSearchStore mutation to a named connection and configure its branch targets.
+   */
+  public static <I>
+      MutationStep.ConfigBuilder<
+              I,
+              DeleteFileSearchStoreInput,
+              DeleteFileSearchStoreOutput,
+              DeleteFileSearchStoreResult>
+          newDeleteFileSearchStoreStep(
+              String stepType,
+              Class<I> inputType,
+              StepAnnotations annotations,
+              Mutation<DeleteFileSearchStoreInput, DeleteFileSearchStoreOutput> operation,
+              ConnectionRef connection,
+              Function<I, DeleteFileSearchStoreInput> mapInput) {
+    if (!"google".equals(connection.getProvider())) {
+      throw new IllegalArgumentException("Gemini connection provider is invalid");
+    }
+    return MutationStep.newConfig(
+        stepType,
+        inputType,
+        annotations,
+        operation,
+        connection,
+        mapInput,
+        DeleteFileSearchStoreResult::new);
+  }
+
+  /** Concrete Dex Step input for a GenerateContent result. */
+  public static final class GenerateContentResult extends QueryResult<GenerateContentResponse> {
+    /** Restore the selected branch and its receipt from Dex. */
+    @JsonCreator
+    public GenerateContentResult(
+        @JsonProperty("branch") String branch,
+        @JsonProperty("value") GenerateContentResponse value,
+        @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Bind the GenerateContent query to a named connection and configure its branch targets. */
+  public static <I>
+      QueryStep.ConfigBuilder<
+              I, GenerateContentRequest, GenerateContentResponse, GenerateContentResult>
+          newGenerateContentStep(
+              String stepType,
+              Class<I> inputType,
+              StepAnnotations annotations,
+              Query<GenerateContentRequest, GenerateContentResponse> operation,
+              ConnectionRef connection,
+              Function<I, GenerateContentRequest> mapInput) {
+    if (!"google".equals(connection.getProvider())) {
+      throw new IllegalArgumentException("Gemini connection provider is invalid");
+    }
+    return QueryStep.newConfig(
+        stepType,
+        inputType,
+        annotations,
+        operation,
+        connection,
+        mapInput,
+        GenerateContentResult::new);
+  }
 }

@@ -50,18 +50,12 @@ abstract class FileSearchQuery<I, O> implements Query<I, O> {
   public QueryAttempt<O> invoke(Call call, I input) throws InterruptedException {
     String path = input == null ? null : path(input);
     if (path == null) return branch("defect", FailureKind.VALIDATION);
-    String key;
+    ProviderHttpRequest request;
     try {
-      key = client.credentials.resolve(call).reveal();
-      if (!key.matches("[!-~]+")) return branch("defect", FailureKind.AUTHENTICATION);
-    } catch (IOException | RuntimeException error) {
+      request = client.request(call, "GET", path).build();
+    } catch (IOException | RuntimeException invalid) {
       return branch("defect", FailureKind.AUTHENTICATION);
     }
-    ProviderHttpRequest request =
-        ProviderHttpRequest.newBuilder("GET", client.origin + path)
-            .header("Accept", "application/json")
-            .header("X-Goog-Api-Key", key)
-            .build();
     try (ProviderHttpResponse response = client.transport.send(request)) {
       int status = response.getStatusCode();
       if (status == 408 || status == 429 || status >= 500) return retry(FailureKind.AVAILABILITY);
