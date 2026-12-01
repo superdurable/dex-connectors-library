@@ -1,6 +1,6 @@
 # Amazon Redshift connector
 
-Go operations use AWS Signature Version 4 with service `redshift-data`:
+The Go, Python, and TypeScript operations use AWS Signature Version 4 with service `redshift-data`.
 
 | Operation | API | Result | Repeat tier |
 | --- | --- | --- | --- |
@@ -16,4 +16,4 @@ Go operations use AWS Signature Version 4 with service `redshift-data`:
 
 In the [Redshift Query Editor v2](https://console.aws.amazon.com/redshiftv2), select the Region, find the workgroup under **Serverless > Workgroups**, and find the database in the connection selector. Copy a statement `Id` to Flow input for describe, cancel, or result retrieval. In the [IAM Console](https://console.aws.amazon.com/iam), open **Users > selected user > Security credentials > Access keys > Create access key**. Grant only the `redshift-data` actions used by the Flow and `redshift-serverless:GetCredentials` on the chosen workgroup for submission; consider the [statement owner IAM condition](https://docs.aws.amazon.com/redshift/latest/mgmt/data-api-iam.html) to restrict result access. Enter the access key ID and one-time secret in Dex secret fields; temporary credentials also need their STS session token. Leave `endpoint` blank for the regional AWS API and leave `timeout` and `maxResponseBytes` blank for displayed defaults.
 
-The [Go](go/examples/statement-results/README.md), [Python](python/examples/statement_results/README.md), and [TypeScript](typescript/examples/statement-results/README.md) examples run typed Flows. Go includes the new operations; Python and TypeScript retain `getStatementResult`. [Go-recorded conformance scenarios](../../../conformance/connectors/amazon/redshift/scenarios.json) cover branches, throttling, server errors, transport failure, and invalid input. Provider fixtures and real Dex Worker tests are included. Live AWS authorization and calls have not been verified.
+The [Go](go/examples/statement-results/README.md), [Python](python/examples/statement_results/README.md), and [TypeScript](typescript/examples/statement-results/README.md) examples run typed Flows. Python and TypeScript support all five operations starting with v0.2.0. [Go-recorded conformance scenarios](../../../conformance/connectors/amazon/redshift/scenarios.json) cover branches, throttling, server errors, transport failure, and invalid input. Provider fixtures and real Dex Worker tests are included. Live AWS authorization and calls have not been verified.

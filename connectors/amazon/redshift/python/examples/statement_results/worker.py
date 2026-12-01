@@ -13,16 +13,26 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.amazon_redshift import new_project_connection
 
 from .flow import CONNECTION_NAME, StatementResultsFlow
+from .management import CancelStatementFlow, DescribeStatementFlow, ExecuteStatementFlow, ListStatementsFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Amazon Redshift reads."""
+    """Load the named Dex Web connection and serve the Redshift example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([StatementResultsFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                StatementResultsFlow(connection),
+                ExecuteStatementFlow(connection),
+                DescribeStatementFlow(connection),
+                ListStatementsFlow(connection),
+                CancelStatementFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-redshift-statement-results-blobs"),

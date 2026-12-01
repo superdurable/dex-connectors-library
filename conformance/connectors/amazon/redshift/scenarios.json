@@ -1919,6 +1919,455 @@
       },
       "name": "cancelStatement-alreadyAborted",
       "operation": "cancelStatement"
+    },
+    {
+      "attempts": 2,
+      "callId": "c41f76a7-2fcd-58a6-b2ea-b0582dc131bb",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"unavailable\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "ClientToken": "c41f76a7-2fcd-58a6-b2ea-b0582dc131bb",
+            "Database": "dev",
+            "ResultFormat": "JSON",
+            "Sql": "SELECT 1",
+            "WorkgroupName": "example-workgroup"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=74ea0cfe4cdfef8338dda8a1663c465cbc9530c44a2e3cb0e95b0dbc0ea7fd53"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.ExecuteStatement"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"Id\":\"123e4567-e89b-12d3-a456-426614174000\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "ClientToken": "c41f76a7-2fcd-58a6-b2ea-b0582dc131bb",
+            "Database": "dev",
+            "ResultFormat": "JSON",
+            "Sql": "SELECT 1",
+            "WorkgroupName": "example-workgroup"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=74ea0cfe4cdfef8338dda8a1663c465cbc9530c44a2e3cb0e95b0dbc0ea7fd53"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.ExecuteStatement"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "submitted",
+        "failureKind": "",
+        "output": {
+          "id": "123e4567-e89b-12d3-a456-426614174000"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c41f76a7-2fcd-58a6-b2ea-b0582dc131bb",
+      "input": {
+        "database": "dev",
+        "sql": "SELECT 1",
+        "workgroupName": "example-workgroup"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "executeStatement-503-then-success",
+      "operation": "executeStatement"
+    },
+    {
+      "attempts": 2,
+      "callId": "c41f76a7-2fcd-58a6-b2ea-b0582dc131bb",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"unavailable\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "ClientToken": "c41f76a7-2fcd-58a6-b2ea-b0582dc131bb",
+            "Database": "dev",
+            "ResultFormat": "JSON",
+            "Sql": "SELECT 1",
+            "WorkgroupName": "example-workgroup"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=74ea0cfe4cdfef8338dda8a1663c465cbc9530c44a2e3cb0e95b0dbc0ea7fd53"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.ExecuteStatement"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"message\":\"denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "ClientToken": "c41f76a7-2fcd-58a6-b2ea-b0582dc131bb",
+            "Database": "dev",
+            "ResultFormat": "JSON",
+            "Sql": "SELECT 1",
+            "WorkgroupName": "example-workgroup"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=74ea0cfe4cdfef8338dda8a1663c465cbc9530c44a2e3cb0e95b0dbc0ea7fd53"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.ExecuteStatement"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c41f76a7-2fcd-58a6-b2ea-b0582dc131bb",
+      "input": {
+        "database": "dev",
+        "sql": "SELECT 1",
+        "workgroupName": "example-workgroup"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "executeStatement-refusal-after-unknown-result",
+      "operation": "executeStatement"
+    },
+    {
+      "attempts": 2,
+      "callId": "a9805dcb-0f8b-5a5b-9286-a373b2d0098b",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"unavailable\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Id": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=c8b4dd8f88835090d3872755a54c94f1fd24d9334382f01ced32c46173c5d36f"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.CancelStatement"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"Status\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Id": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=c8b4dd8f88835090d3872755a54c94f1fd24d9334382f01ced32c46173c5d36f"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.CancelStatement"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "canceled",
+        "failureKind": "",
+        "output": {
+          "canceled": true
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a9805dcb-0f8b-5a5b-9286-a373b2d0098b",
+      "input": {
+        "statementId": "123e4567-e89b-12d3-a456-426614174000"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "cancelStatement-503-then-success",
+      "operation": "cancelStatement"
+    },
+    {
+      "attempts": 2,
+      "callId": "a9805dcb-0f8b-5a5b-9286-a373b2d0098b",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"unavailable\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Id": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=c8b4dd8f88835090d3872755a54c94f1fd24d9334382f01ced32c46173c5d36f"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.CancelStatement"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"message\":\"denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Id": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=c8b4dd8f88835090d3872755a54c94f1fd24d9334382f01ced32c46173c5d36f"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.CancelStatement"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a9805dcb-0f8b-5a5b-9286-a373b2d0098b",
+      "input": {
+        "statementId": "123e4567-e89b-12d3-a456-426614174000"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "cancelStatement-refusal-after-unknown-result",
+      "operation": "cancelStatement"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000016",
+      "exchanges": [
+        {
+          "body": "{\"Statements\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {},
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=560db912a00e8dc28d7cb6b24d17d39faf31e216ceb5a4704ef668042dddca41"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.ListStatements"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextToken": "",
+          "statements": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 0,
+        "nextToken": ""
+      },
+      "name": "listStatements-empty-page",
+      "operation": "listStatements"
+    },
+    {
+      "callId": "a9805dcb-0f8b-5a5b-9286-a373b2d0098b",
+      "exchanges": [
+        {
+          "body": "{\"Status\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Id": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=c8b4dd8f88835090d3872755a54c94f1fd24d9334382f01ced32c46173c5d36f"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.CancelStatement"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"Status\":\"STARTED\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Id": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAREDSHIFTCONNECTOR/20261030/eu-west-1/redshift-data/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=827060f862b0d524ece5a1e6e236bb44221ea06617bf5ced742cf45ddc6b695f"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.1"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "RedshiftData.DescribeStatement"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a9805dcb-0f8b-5a5b-9286-a373b2d0098b",
+      "input": {
+        "statementId": "123e4567-e89b-12d3-a456-426614174000"
+      },
+      "name": "cancelStatement-retries-while-still-running",
+      "operation": "cancelStatement"
     }
   ],
   "schemaVersion": 1

@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetStatementResultInput, StatementResultPage } from './models.js';
-import { GetStatementResultInputSchema, StatementResultPageSchema } from './models.js';
-import { ProviderID, GetStatementResultDefinition } from './definitions.js';
+import type { GetStatementResultInput, StatementResultPage, ExecuteStatementInput, StatementIdentity, DescribeStatementInput, StatementStatus, ListStatementsInput, StatementPage, CancelStatementInput, StatementCancellation } from './models.js';
+import { GetStatementResultInputSchema, StatementResultPageSchema, ExecuteStatementInputSchema, StatementIdentitySchema, DescribeStatementInputSchema, StatementStatusSchema, ListStatementsInputSchema, StatementPageSchema, CancelStatementInputSchema, StatementCancellationSchema } from './models.js';
+import { ProviderID, GetStatementResultDefinition, ExecuteStatementDefinition, DescribeStatementDefinition, ListStatementsDefinition, CancelStatementDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetStatementResultInput in scripted cases. */
@@ -19,6 +19,44 @@ export const emptyStatementResultPage: StatementResultPage = StatementResultPage
   "records": [],
   "nextToken": '',
   "totalNumRows": 0,
+});
+/** Go zero value for ExecuteStatementInput in scripted cases. */
+export const emptyExecuteStatementInput: ExecuteStatementInput = ExecuteStatementInputSchema.parse({
+  "workgroupName": '',
+  "database": '',
+  "sql": '',
+});
+/** Go zero value for StatementIdentity in scripted cases. */
+export const emptyStatementIdentity: StatementIdentity = StatementIdentitySchema.parse({
+  "id": '',
+});
+/** Go zero value for DescribeStatementInput in scripted cases. */
+export const emptyDescribeStatementInput: DescribeStatementInput = DescribeStatementInputSchema.parse({
+  "statementId": '',
+});
+/** Go zero value for StatementStatus in scripted cases. */
+export const emptyStatementStatus: StatementStatus = StatementStatusSchema.parse({
+  "id": '',
+  "status": '',
+  "hasResultSet": false,
+});
+/** Go zero value for ListStatementsInput in scripted cases. */
+export const emptyListStatementsInput: ListStatementsInput = ListStatementsInputSchema.parse({
+  "maxResults": 0,
+  "nextToken": '',
+});
+/** Go zero value for StatementPage in scripted cases. */
+export const emptyStatementPage: StatementPage = StatementPageSchema.parse({
+  "statements": [],
+  "nextToken": '',
+});
+/** Go zero value for CancelStatementInput in scripted cases. */
+export const emptyCancelStatementInput: CancelStatementInput = CancelStatementInputSchema.parse({
+  "statementId": '',
+});
+/** Go zero value for StatementCancellation in scripted cases. */
+export const emptyStatementCancellation: StatementCancellation = StatementCancellationSchema.parse({
+  "canceled": false,
 });
 
 /** Script the fetched branch. */
@@ -41,19 +79,113 @@ export function getStatementResultFetchedDefault(): Case<StatementResultPage> {
 /** Default getStatementResult scenario. */
 export function getStatementResultDefault(): Case<StatementResultPage> { return getStatementResultFetchedDefault(); }
 
+/** Script the submitted branch. */
+export function executeStatementSubmitted(value: StatementIdentity, failure?: Failure): Case<StatementIdentity> { return branchCase("submitted", value, failure); }
+/** Script the providerRejected branch. */
+export function executeStatementProviderRejected(value: StatementIdentity, failure?: Failure): Case<StatementIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function executeStatementInvalidResponse(value: StatementIdentity, failure?: Failure): Case<StatementIdentity> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function executeStatementDefect(value: StatementIdentity, failure?: Failure): Case<StatementIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of executeStatement. */
+export function executeStatementRetry(failure: Failure, retryAfterMs = 0): Case<StatementIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario submittedDefault for executeStatement. */
+export function executeStatementSubmittedDefault(): Case<StatementIdentity> {
+  const value = StatementIdentitySchema.parse({"id":"123e4567-e89b-12d3-a456-426614174000"});
+  return branchCase("submitted", value);
+}
+/** Default executeStatement scenario. */
+export function executeStatementDefault(): Case<StatementIdentity> { return executeStatementSubmittedDefault(); }
+
+/** Script the described branch. */
+export function describeStatementDescribed(value: StatementStatus, failure?: Failure): Case<StatementStatus> { return branchCase("described", value, failure); }
+/** Script the missing branch. */
+export function describeStatementMissing(value: StatementStatus, failure?: Failure): Case<StatementStatus> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function describeStatementProviderRejected(value: StatementStatus, failure?: Failure): Case<StatementStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function describeStatementInvalidResponse(value: StatementStatus, failure?: Failure): Case<StatementStatus> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function describeStatementDefect(value: StatementStatus, failure?: Failure): Case<StatementStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of describeStatement. */
+export function describeStatementRetry(failure: Failure, retryAfterMs = 0): Case<StatementStatus> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario describedDefault for describeStatement. */
+export function describeStatementDescribedDefault(): Case<StatementStatus> {
+  const value = StatementStatusSchema.parse({"hasResultSet":true,"id":"123e4567-e89b-12d3-a456-426614174000","status":"FINISHED"});
+  return branchCase("described", value);
+}
+/** Default describeStatement scenario. */
+export function describeStatementDefault(): Case<StatementStatus> { return describeStatementDescribedDefault(); }
+
+/** Script the listed branch. */
+export function listStatementsListed(value: StatementPage, failure?: Failure): Case<StatementPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listStatementsProviderRejected(value: StatementPage, failure?: Failure): Case<StatementPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listStatementsInvalidResponse(value: StatementPage, failure?: Failure): Case<StatementPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listStatementsDefect(value: StatementPage, failure?: Failure): Case<StatementPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listStatements. */
+export function listStatementsRetry(failure: Failure, retryAfterMs = 0): Case<StatementPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listStatements. */
+export function listStatementsListedDefault(): Case<StatementPage> {
+  const value = StatementPageSchema.parse({"nextToken":"","statements":[{"hasResultSet":false,"id":"123e4567-e89b-12d3-a456-426614174000","status":"FINISHED"}]});
+  return branchCase("listed", value);
+}
+/** Default listStatements scenario. */
+export function listStatementsDefault(): Case<StatementPage> { return listStatementsListedDefault(); }
+
+/** Script the canceled branch. */
+export function cancelStatementCanceled(value: StatementCancellation, failure?: Failure): Case<StatementCancellation> { return branchCase("canceled", value, failure); }
+/** Script the notCanceled branch. */
+export function cancelStatementNotCanceled(value: StatementCancellation, failure?: Failure): Case<StatementCancellation> { return branchCase("notCanceled", value, failure); }
+/** Script the missing branch. */
+export function cancelStatementMissing(value: StatementCancellation, failure?: Failure): Case<StatementCancellation> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelStatementProviderRejected(value: StatementCancellation, failure?: Failure): Case<StatementCancellation> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelStatementInvalidResponse(value: StatementCancellation, failure?: Failure): Case<StatementCancellation> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelStatementDefect(value: StatementCancellation, failure?: Failure): Case<StatementCancellation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelStatement. */
+export function cancelStatementRetry(failure: Failure, retryAfterMs = 0): Case<StatementCancellation> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario canceledDefault for cancelStatement. */
+export function cancelStatementCanceledDefault(): Case<StatementCancellation> {
+  const value = StatementCancellationSchema.parse({"canceled":true});
+  return branchCase("canceled", value);
+}
+/** Default cancelStatement scenario. */
+export function cancelStatementDefault(): Case<StatementCancellation> { return cancelStatementCanceledDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getStatementResult: MockQuery<GetStatementResultInput, StatementResultPage>;
+  readonly #executeStatement: MockMutation<ExecuteStatementInput, StatementIdentity>;
+  readonly #describeStatement: MockQuery<DescribeStatementInput, StatementStatus>;
+  readonly #listStatements: MockQuery<ListStatementsInput, StatementPage>;
+  readonly #cancelStatement: MockMutation<CancelStatementInput, StatementCancellation>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getStatementResult = newQuery<GetStatementResultInput, StatementResultPage>(GetStatementResultDefinition).default(getStatementResultDefault());
+    this.#executeStatement = newMutation<ExecuteStatementInput, StatementIdentity>(ExecuteStatementDefinition).default(executeStatementDefault());
+    this.#describeStatement = newQuery<DescribeStatementInput, StatementStatus>(DescribeStatementDefinition).default(describeStatementDefault());
+    this.#listStatements = newQuery<ListStatementsInput, StatementPage>(ListStatementsDefinition).default(listStatementsDefault());
+    this.#cancelStatement = newMutation<CancelStatementInput, StatementCancellation>(CancelStatementDefinition).default(cancelStatementDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getStatementResult(): MockQuery<GetStatementResultInput, StatementResultPage> { return this.#getStatementResult; }
+  executeStatement(): MockMutation<ExecuteStatementInput, StatementIdentity> { return this.#executeStatement; }
+  describeStatement(): MockQuery<DescribeStatementInput, StatementStatus> { return this.#describeStatement; }
+  listStatements(): MockQuery<ListStatementsInput, StatementPage> { return this.#listStatements; }
+  cancelStatement(): MockMutation<CancelStatementInput, StatementCancellation> { return this.#cancelStatement; }
   assertNoFailures(): void {
     this.#getStatementResult.assertNoFailures();
+    this.#executeStatement.assertNoFailures();
+    this.#describeStatement.assertNoFailures();
+    this.#listStatements.assertNoFailures();
+    this.#cancelStatement.assertNoFailures();
   }
 }

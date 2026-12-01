@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetStatementResultInput, StatementResultPage } from './models.js';
+import type { GetStatementResultInput, StatementResultPage, ExecuteStatementInput, StatementIdentity, DescribeStatementInput, StatementStatus, ListStatementsInput, StatementPage, CancelStatementInput, StatementCancellation } from './models.js';
 
 /** Configuration for the getStatementResult connector Step. */
 export interface GetStatementResultStepConfig<StepInput, OperationInput = GetStatementResultInput, OperationOutput = StatementResultPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -31,6 +31,133 @@ export function newGetStatementResultStep<StepInput, OperationInput = GetStateme
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getStatementResult(), connection: connection.reference, branches: [
     goToBranch("fetched", fetched),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the executeStatement connector Step. */
+export interface ExecuteStatementStepConfig<StepInput, OperationInput = ExecuteStatementInput, OperationOutput = StatementIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ executeStatement(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Redshift accepted the SQL statement. */
+  submitted: StepTarget<MutationResult<OperationOutput>>;
+  /** Redshift conclusively rejected the submission. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Redshift returned malformed or oversized submission JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The workgroup or SQL input or connection settings are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the executeStatement Step from a named connection. */
+export function newExecuteStatementStep<StepInput, OperationInput = ExecuteStatementInput, OperationOutput = StatementIdentity>(configuration: ExecuteStatementStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, submitted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.executeStatement(), connection: connection.reference, branches: [
+    goToBranch("submitted", submitted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the describeStatement connector Step. */
+export interface DescribeStatementStepConfig<StepInput, OperationInput = DescribeStatementInput, OperationOutput = StatementStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ describeStatement(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Redshift returned the statement status. */
+  described: StepTarget<QueryResult<OperationOutput>>;
+  /** Redshift does not retain the statement. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** Redshift conclusively rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Redshift returned malformed or oversized status JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The statement ID or connection settings are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the describeStatement Step from a named connection. */
+export function newDescribeStatementStep<StepInput, OperationInput = DescribeStatementInput, OperationOutput = StatementStatus>(configuration: DescribeStatementStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, described, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.describeStatement(), connection: connection.reference, branches: [
+    goToBranch("described", described),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listStatements connector Step. */
+export interface ListStatementsStepConfig<StepInput, OperationInput = ListStatementsInput, OperationOutput = StatementPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listStatements(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Redshift returned a statement page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Redshift conclusively rejected the list request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Redshift returned malformed or oversized list JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page input or connection settings are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listStatements Step from a named connection. */
+export function newListStatementsStep<StepInput, OperationInput = ListStatementsInput, OperationOutput = StatementPage>(configuration: ListStatementsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listStatements(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelStatement connector Step. */
+export interface CancelStatementStepConfig<StepInput, OperationInput = CancelStatementInput, OperationOutput = StatementCancellation> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelStatement(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Redshift accepted the cancellation. */
+  canceled: StepTarget<MutationResult<OperationOutput>>;
+  /** The statement was not running or could not be canceled. */
+  notCanceled?: StepTarget<MutationResult<OperationOutput>>;
+  /** Redshift does not retain the statement. */
+  missing?: StepTarget<MutationResult<OperationOutput>>;
+  /** Redshift conclusively rejected the cancellation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Redshift returned malformed or oversized cancellation JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The statement ID or connection settings are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelStatement Step from a named connection. */
+export function newCancelStatementStep<StepInput, OperationInput = CancelStatementInput, OperationOutput = StatementCancellation>(configuration: CancelStatementStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, canceled, notCanceled, missing, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelStatement(), connection: connection.reference, branches: [
+    goToBranch("canceled", canceled),
+    ...(notCanceled ? [goToBranch("notCanceled", notCanceled)] : []),
     ...(missing ? [goToBranch("missing", missing)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
