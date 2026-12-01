@@ -114,6 +114,74 @@ public final class PipedriveSteps {
                 ListObjectsResult::new);
     }
 
+    /** Routed Pipedrive createObject result. */
+    public static final class CreateObjectResult extends MutationResult<CRMObject> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public CreateObjectResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") CRMObject value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind createObject to the supplied Pipedrive connection and application Step identity. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateObjectInput, CRMObject, CreateObjectResult>
+                    newCreateObjectStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateObjectInput, CRMObject> mutation,
+                            ConnectionRef connection,
+                            Function<I, CreateObjectInput> mapInput) {
+        requireProvider(connection);
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                mutation,
+                connection,
+                mapInput,
+                CreateObjectResult::new);
+    }
+
+    /** Routed Pipedrive updateObject result. */
+    public static final class UpdateObjectResult extends MutationResult<CRMObject> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public UpdateObjectResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") CRMObject value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind updateObject to the supplied Pipedrive connection and application Step identity. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateObjectInput, CRMObject, UpdateObjectResult>
+                    newUpdateObjectStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateObjectInput, CRMObject> mutation,
+                            ConnectionRef connection,
+                            Function<I, UpdateObjectInput> mapInput) {
+        requireProvider(connection);
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                mutation,
+                connection,
+                mapInput,
+                UpdateObjectResult::new);
+    }
+
     private static void requireProvider(ConnectionRef connection) {
         if (!"pipedrive".equals(connection.getProvider()))
             throw new IllegalArgumentException("Pipedrive connection provider differs");

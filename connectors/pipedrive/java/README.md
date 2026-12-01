@@ -1,6 +1,6 @@
 # Pipedrive for Java
 
-The Java package reads persons, organizations, and deals. Use the Dex project
+The Java package reads, creates, and updates persons, organizations, and deals. Use the Dex project
 connection named `pipedrive` with a personal API token or company OAuth
 authorization. The [connector guide](../README.md#authentication) describes
 both provider setup paths and the connection fields.
@@ -10,10 +10,17 @@ both provider setup paths and the connection fields.
 | [Get a record](examples/io/superdurable/dexconnectors/pipedrive/GetObjectFlow.java) | `objectType` and `objectId` | Full CRM record with standard and custom JSON fields |
 | [Search records](examples/io/superdurable/dexconnectors/pipedrive/SearchObjectsFlow.java) | `objectType`, `term`, optional filters and cursor | One page of partial records and a continuation cursor |
 | [List records](examples/io/superdurable/dexconnectors/pipedrive/ListObjectsFlow.java) | `objectType`, optional filters and cursor | One page of full records and a continuation cursor |
+| [Create a record](examples/io/superdurable/dexconnectors/pipedrive/CreateObjectFlow.java) | `objectType`, standard fields including deal `title` or record `name`, optional custom fields | Created CRM record |
+| [Update a record](examples/io/superdurable/dexconnectors/pipedrive/UpdateObjectFlow.java) | `objectType`, `objectId`, and standard or custom fields | Updated CRM record |
 
 Use `persons`, `organizations`, or `deals` as the object type. Pass the
 preceding page's `nextCursor` to continue a search or list. List time filters
 accept RFC 3339 timestamps and are sent to Pipedrive in UTC.
+
+Updates set absolute field values and can safely retry an unknown outcome.
+Creation counts possible sends across attempts. A saved provider ID is read
+back for confirmation. An unconfirmed create at the send cap selects
+`uncertain`. Check Pipedrive for the record before creating it again.
 
 Run the Worker from this directory with the hosted project environment
 configured.
@@ -24,7 +31,8 @@ configured.
 
 Point `DEX_FLOW_SERVICE_ADDRESS` at a Dex development service to verify the
 runnable Flows. Each Flow retries a 503 from a loopback provider and returns
-the Go-recorded result. The Java tests also replay the matching Go read
+the Go-recorded result. The Worker also verifies that an unconfirmed create
+stops after three possible sends. The Java tests replay the matching Go
 scenarios and the manifest's OAuth refresh cases.
 
 ```sh

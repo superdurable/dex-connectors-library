@@ -8,7 +8,7 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 
 import java.nio.file.Files;
 
-/** Serve Pipedrive reads through the pipedrive project connection. */
+/** Serve Pipedrive record operations through the pipedrive project connection. */
 public final class PipedriveWorker {
     private PipedriveWorker() {}
 
@@ -40,6 +40,8 @@ public final class PipedriveWorker {
         return java.util.Arrays.<Flow<?>>asList(
                 new GetObjectFlow(client.getObject()),
                 new SearchObjectsFlow(client.searchObjects()),
-                new ListObjectsFlow(client.listObjects()));
+                new ListObjectsFlow(client.listObjects()),
+                new CreateObjectFlow(client.createObject()),
+                new UpdateObjectFlow(client.updateObject()));
     }
 }

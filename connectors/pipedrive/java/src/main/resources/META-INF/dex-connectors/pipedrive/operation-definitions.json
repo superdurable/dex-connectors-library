@@ -1,4 +1,46 @@
 {
+  "createObject": {
+    "branches": [
+      {
+        "description": "Pipedrive created the record and returned it.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Pipedrive conclusively rejected the create, such as a missing title or name, an unknown stage or owner, or a revoked token; nothing was created.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Creates whose outcome is unknown, such as a 5xx or lost response, were sent up to the Step's send cap, or Pipedrive accepted a create without a usable record, so the record may exist; the connector does not send it again.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "pipedrive",
+      "operationId": "createObject"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 5,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 120000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "getObject": {
     "branches": [
       {
@@ -111,6 +153,53 @@
       "connectorId": "pipedrive",
       "operationId": "searchObjects"
     },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateObject": {
+    "branches": [
+      {
+        "description": "Pipedrive updated the record and returned it.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "No record of that object type has the ID, or the connection's user cannot see it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Pipedrive conclusively rejected the update, such as an invalid field value, an unknown stage or owner, or a revoked token.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "No longer selected. An invalid or oversized record after the update is retried, because a repeated PATCH converges; the branch stays declared for compatibility.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "pipedrive",
+      "operationId": "updateObject"
+    },
+    "repeatOnUnknown": "safe",
     "stepDefaults": {
       "executeDurability": 2,
       "executeMethodTimeout": 30000000000,

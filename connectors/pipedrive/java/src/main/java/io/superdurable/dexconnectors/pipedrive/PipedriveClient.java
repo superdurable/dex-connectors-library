@@ -19,7 +19,7 @@ import java.util.function.*;
 
 /** Bind Pipedrive records to a personal API token or a renewable company OAuth connection. */
 public final class PipedriveClient {
-    private static final String PROVIDER = "pipedrive";
+    static final String PROVIDER = "pipedrive";
     private static final String DEFAULT_ENDPOINT = "https://api.pipedrive.com";
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(20);
     static final ObjectMapper JSON =
@@ -28,7 +28,7 @@ public final class PipedriveClient {
                     .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
     private static final JsonNode DEFINITIONS = resource("operation-definitions.json");
     private static final JsonNode AUTHORIZATION = resource("refresh-authorization.json");
-    private static final CRMObject EMPTY_RECORD =
+    static final CRMObject EMPTY_RECORD =
             new CRMObject(
                     "", "", null, null, null, null, null, null, null, null, null, null, false, null,
                     null);
@@ -130,6 +130,27 @@ public final class PipedriveClient {
                 "listObjects", "listed", EMPTY_PAGE, ReadRequest::list, PipedriveRecords::list);
     }
 
+    /** Bind the repeat-safe field update to this connection. */
+    public Mutation<UpdateObjectInput, CRMObject> updateObject() {
+        return new UpdateObjectOperation(this);
+    }
+
+    /** Bind the checkpointed record creation to this connection. */
+    public Mutation<CreateObjectInput, CRMObject> createObject() {
+        return new CreateObjectOperation(this);
+    }
+
+    static MutationDefinition mutationDefinition(String operation) {
+        try {
+            MutationDefinition definition =
+                    JSON.treeToValue(DEFINITIONS.required(operation), MutationDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException invalid) {
+            throw new IllegalStateException("Invalid Pipedrive Mutation definition", invalid);
+        }
+    }
+
     private final class RecordQuery<I, O> implements Query<I, O> {
         private final String operation;
         private final String success;
@@ -176,118 +197,48 @@ public final class PipedriveClient {
                         "Invalid Pipedrive query",
                         Receipt.empty());
             }
-            long deadline = System.nanoTime() + Duration.ofSeconds(25).toNanos();
             Access access;
             try {
-                access = new Access(Credentials.resolveCredential(credentials, call, refresh));
-            } catch (ReauthorizationRequiredException terminal) {
-                return branch(
-                        "providerRejected",
-                        FailureKind.AUTHENTICATION,
-                        "Pipedrive authorization must be renewed",
-                        Receipt.empty());
-            } catch (ObjectNotFoundException
-                    | ConnectionNotSelectedException
-                    | CredentialBrokerRejectedException
-                    | IllegalArgumentException invalid) {
-                return branch(
-                        "defect",
-                        FailureKind.AUTHENTICATION,
-                        "Pipedrive connection credentials are unavailable",
-                        Receipt.empty());
-            } catch (IOException | RetryException unavailable) {
-                return retry(
-                        FailureKind.AVAILABILITY,
-                        "Pipedrive credential resolution failed",
-                        Duration.ZERO);
+                access = startSession(call);
+            } catch (SessionFailure failure) {
+                return failure.retry
+                        ? retry(failure.kind, failure.getMessage(), Duration.ZERO)
+                        : branch(
+                                failure.branch,
+                                failure.kind,
+                                failure.getMessage(),
+                                Receipt.empty());
             }
+            Exchange reply = exchangeWithRenewal(call, access, "GET", target, null);
+            if (reply.shouldRetry())
+                return retry(reply.kind(), reply.message(), reply.retryDelay());
+            String id = input instanceof GetObjectInput ? ((GetObjectInput) input).objectId : "";
+            Receipt receipt = receipt(call, id, reply, access);
+            if (!reply.isSuccess()) {
+                String branch =
+                        reply.kind() == FailureKind.LOCAL_DEFECT
+                                ? "defect"
+                                : reply.status == 404 && "getObject".equals(operation)
+                                        ? "notFound"
+                                        : "providerRejected";
+                return branch(branch, reply.kind(), reply.message(), receipt);
+            }
+            if (reply.readError == FailureKind.RESPONSE_TOO_LARGE)
+                return branch(
+                        "invalidResponse",
+                        reply.readError,
+                        "Pipedrive response exceeded its limit",
+                        receipt);
             try {
-                Exchange reply = exchange(access, target, deadline);
-                PipedriveCredentials initialKeys = access.keys;
-                if (reply.status == 401 && access.keys.isOAuth() && deadline > System.nanoTime()) {
-                    Access renewed = renew(call, initialKeys.token());
-                    if (renewed != null) {
-                        access = renewed;
-                        reply = exchange(access, target, deadline);
-                    }
-                }
-                Receipt receipt = receipt(call, input, reply, access.keys, initialKeys);
-                if (reply.readError == FailureKind.TRANSPORT)
-                    return retry(
-                            FailureKind.TRANSPORT,
-                            "Pipedrive response was interrupted",
-                            Duration.ZERO);
-                if (reply.status < 200 || reply.status >= 300) return rejected(reply, receipt);
-                if (reply.readError == FailureKind.RESPONSE_TOO_LARGE)
-                    return branch(
-                            "invalidResponse",
-                            reply.readError,
-                            "Pipedrive response exceeded its limit",
-                            receipt);
-                try {
-                    String raw = new String(reply.body, StandardCharsets.UTF_8);
-                    if (access.keys.containsSecret(raw) || initialKeys.containsSecret(raw))
-                        throw new IllegalArgumentException();
-                    JsonNode document = JSON.readTree(reply.body);
-                    if (document == null || containsSecret(document, access.keys, initialKeys))
-                        throw new IllegalArgumentException();
-                    return QueryAttempt.branch(success, decode.apply(input, document), receipt);
-                } catch (IOException | IllegalArgumentException invalid) {
-                    return branch(
-                            "invalidResponse",
-                            FailureKind.PROTOCOL,
-                            "Pipedrive returned invalid record data",
-                            receipt);
-                }
-            } catch (IOException | AddressRefusalException unavailable) {
-                return retry(FailureKind.TRANSPORT, "Pipedrive request failed", Duration.ZERO);
+                return QueryAttempt.branch(
+                        success, decode.apply(input, reply.document(access)), receipt);
+            } catch (IOException | IllegalArgumentException invalid) {
+                return branch(
+                        "invalidResponse",
+                        FailureKind.PROTOCOL,
+                        "Pipedrive returned invalid record data",
+                        receipt);
             }
-        }
-
-        private QueryAttempt<O> rejected(Exchange reply, Receipt receipt) {
-            int status = reply.status;
-            String message = "Pipedrive returned HTTP " + status;
-            Duration delay =
-                    ProviderHttp.parseRetryAfter(reply.headers.first("Retry-After"), Instant.now());
-            if (status == 429) {
-                if (dailyBudgetExhausted(reply.headers.first("x-daily-ratelimit-token-remaining")))
-                    return branch(
-                            "providerRejected",
-                            FailureKind.QUOTA_EXHAUSTED,
-                            "Pipedrive daily API budget is exhausted",
-                            receipt);
-                Duration burst = burstDelay(reply.headers.first("x-ratelimit-reset"));
-                return retry(
-                        FailureKind.RATE_LIMIT,
-                        message,
-                        delay.compareTo(burst) < 0 ? burst : delay);
-            }
-            if (status == 408 || status == 409 || (status >= 500 && status != 501))
-                return retry(FailureKind.AVAILABILITY, message, delay);
-            if (status == 404 && "getObject".equals(operation))
-                return branch("notFound", FailureKind.NOT_FOUND, message, receipt);
-            FailureKind kind;
-            switch (status) {
-                case 401:
-                    kind = FailureKind.AUTHENTICATION;
-                    break;
-                case 403:
-                    kind = FailureKind.AUTHORIZATION;
-                    break;
-                case 404:
-                    kind = FailureKind.NOT_FOUND;
-                    break;
-                case 400:
-                case 422:
-                    kind = FailureKind.VALIDATION;
-                    break;
-                default:
-                    kind =
-                            status >= 300 && status < 400
-                                    ? FailureKind.PROTOCOL
-                                    : FailureKind.PROVIDER_REJECTION;
-            }
-            return branch("providerRejected", kind, message, receipt);
         }
 
         private QueryAttempt<O> branch(
@@ -301,25 +252,66 @@ public final class PipedriveClient {
         }
     }
 
-    private final class Access {
-        final PipedriveCredentials keys;
-        final String providerEndpoint;
-
-        Access(PipedriveCredentials keys) {
-            if (keys == null || !ProviderHttp.isHeaderSafeCredential(keys.token()))
-                throw new IllegalArgumentException("Invalid Pipedrive credential");
-            this.keys = keys;
-            this.providerEndpoint = keys.isOAuth() ? validatedEndpoint(keys.apiDomain()) : endpoint;
+    Access startSession(Call call) throws SessionFailure, InterruptedException {
+        long deadline = System.nanoTime() + Duration.ofSeconds(25).toNanos();
+        try {
+            return new Access(Credentials.resolveCredential(credentials, call, refresh), deadline);
+        } catch (ReauthorizationRequiredException terminal) {
+            throw new SessionFailure(
+                    "providerRejected",
+                    FailureKind.AUTHENTICATION,
+                    "Pipedrive authorization must be renewed");
+        } catch (ObjectNotFoundException
+                | ConnectionNotSelectedException
+                | CredentialBrokerRejectedException
+                | IllegalArgumentException invalid) {
+            throw new SessionFailure(
+                    "defect",
+                    FailureKind.AUTHENTICATION,
+                    "Pipedrive connection credentials are unavailable");
+        } catch (IOException | RetryException unavailable) {
+            throw new SessionFailure(
+                    "", FailureKind.AVAILABILITY, "Pipedrive credential resolution failed");
         }
     }
 
-    private Access renew(Call call, String rejectedToken) throws InterruptedException {
+    final class Access {
+        final PipedriveCredentials initialKeys;
+        final long deadline;
+        private PipedriveCredentials keys;
+        private String providerEndpoint;
+
+        private Access(PipedriveCredentials keys, long deadline) {
+            apply(keys);
+            this.initialKeys = keys;
+            this.deadline = deadline;
+        }
+
+        private void apply(PipedriveCredentials replacement) {
+            if (replacement == null || !ProviderHttp.isHeaderSafeCredential(replacement.token()))
+                throw new IllegalArgumentException("Invalid Pipedrive credential");
+            String destination =
+                    replacement.isOAuth() ? validatedEndpoint(replacement.apiDomain()) : endpoint;
+            this.keys = replacement;
+            this.providerEndpoint = destination;
+        }
+
+        boolean containsSecret(String text) {
+            return keys.containsSecret(text) || initialKeys.containsSecret(text);
+        }
+    }
+
+    boolean renew(Call call, Access access) throws InterruptedException {
+        if (!access.keys.isOAuth() || access.deadline - System.nanoTime() <= 0) return false;
         try {
             PipedriveCredentials replacement =
                     Credentials.resolveCredentialAfterRejection(credentials, call, refresh);
             if (replacement != null
                     && replacement.isOAuth()
-                    && !rejectedToken.equals(replacement.token())) return new Access(replacement);
+                    && !access.keys.token().equals(replacement.token())) {
+                access.apply(replacement);
+                return true;
+            }
         } catch (IOException
                 | RetryException
                 | ReauthorizationRequiredException
@@ -329,86 +321,215 @@ public final class PipedriveClient {
                 | IllegalArgumentException unavailable) {
             // Keep the provider's 401 when renewal does not produce a replacement.
         }
-        return null;
+        return false;
     }
 
-    private Exchange exchange(Access access, String target, long deadline)
-            throws IOException, InterruptedException {
-        long remaining = deadline - System.nanoTime();
-        if (remaining <= 0) throw new ProviderTransportException(true, null, null);
-        ProviderHttpRequest.Builder request =
-                ProviderHttpRequest.newBuilder("GET", access.providerEndpoint + target)
-                        .header("Accept", "application/json")
-                        .timeout(Duration.ofNanos(Math.min(remaining, REQUEST_TIMEOUT.toNanos())));
-        if (access.keys.isOAuth()) request.header("Authorization", "Bearer " + access.keys.token());
-        else request.header("X-Api-Token", access.keys.token());
-        ProviderHttpTransport transport =
-                isLoopback(URI.create(access.providerEndpoint).getHost())
-                        ? loopbackHttp
-                        : publicHttp;
-        ProviderHttpResponse response = transport.send(request.build());
+    Exchange exchangeWithRenewal(
+            Call call, Access access, String method, String target, byte[] body)
+            throws InterruptedException {
+        Exchange reply = exchange(access, method, target, body, Long.MAX_VALUE);
+        if (reply.status == 401 && renew(call, access))
+            return exchange(access, method, target, body, Long.MAX_VALUE);
+        return reply;
+    }
+
+    Exchange exchange(Access access, String method, String target, byte[] body, long writeDeadline)
+            throws InterruptedException {
+        long remaining = Math.min(access.deadline, writeDeadline) - System.nanoTime();
+        if (remaining <= 0) return Exchange.failed(0, null, true);
+        ProviderHttpResponse response;
+        try {
+            ProviderHttpRequest.Builder request =
+                    ProviderHttpRequest.newBuilder(method, access.providerEndpoint + target)
+                            .header("Accept", "application/json")
+                            .timeout(
+                                    Duration.ofNanos(
+                                            Math.min(remaining, REQUEST_TIMEOUT.toNanos())));
+            if (access.keys.isOAuth())
+                request.header("Authorization", "Bearer " + access.keys.token());
+            else request.header("X-Api-Token", access.keys.token());
+            if (body != null) request.header("Content-Type", "application/json").body(body);
+            ProviderHttpTransport transport =
+                    isLoopback(URI.create(access.providerEndpoint).getHost())
+                            ? loopbackHttp
+                            : publicHttp;
+            response = transport.send(request.build());
+        } catch (AddressRefusalException refused) {
+            return Exchange.failed(0, null, true);
+        } catch (ProviderTransportException unavailable) {
+            Integer status = unavailable.getStatusCode();
+            return Exchange.failed(
+                    status == null ? 0 : status,
+                    unavailable.getHeaders(),
+                    unavailable.isProvablyNotSent());
+        } catch (IOException unavailable) {
+            return Exchange.failed(0, null, false);
+        } catch (IllegalArgumentException invalid) {
+            return new Exchange(0, ProviderHttpHeaders.EMPTY, null, FailureKind.LOCAL_DEFECT, true);
+        }
         int status = response.getStatusCode();
         ProviderHttpHeaders headers = response.getHeaders();
         try {
-            byte[] body =
+            byte[] content =
                     response.readBoundedBody(status >= 200 && status < 300 ? maximumBytes : 65536);
-            return new Exchange(status, headers, body, null);
+            return new Exchange(status, headers, content, null, false);
         } catch (BodyTooLargeException oversized) {
-            return new Exchange(status, headers, null, FailureKind.RESPONSE_TOO_LARGE);
+            return new Exchange(status, headers, null, FailureKind.RESPONSE_TOO_LARGE, false);
         } catch (IOException interrupted) {
-            return new Exchange(status, headers, null, FailureKind.TRANSPORT);
+            return Exchange.failed(status, headers, false);
         }
     }
 
-    private static final class Exchange {
+    static final class SessionFailure extends Exception {
+        private static final long serialVersionUID = 1L;
+        final String branch;
+        final boolean retry;
+        final FailureKind kind;
+
+        SessionFailure(String branch, FailureKind kind, String message) {
+            super(message);
+            this.branch = branch;
+            this.retry = branch.isEmpty();
+            this.kind = kind;
+        }
+    }
+
+    static final class Exchange {
         final int status;
         final ProviderHttpHeaders headers;
         final byte[] body;
         final FailureKind readError;
+        final boolean wasNotSent;
 
-        Exchange(int status, ProviderHttpHeaders headers, byte[] body, FailureKind readError) {
+        Exchange(
+                int status,
+                ProviderHttpHeaders headers,
+                byte[] body,
+                FailureKind readError,
+                boolean wasNotSent) {
             this.status = status;
-            this.headers = headers;
+            this.headers = headers == null ? ProviderHttpHeaders.EMPTY : headers;
             this.body = body;
             this.readError = readError;
+            this.wasNotSent = wasNotSent;
+        }
+
+        static Exchange failed(int status, ProviderHttpHeaders headers, boolean wasNotSent) {
+            return new Exchange(status, headers, null, FailureKind.TRANSPORT, wasNotSent);
+        }
+
+        boolean isSuccess() {
+            return status >= 200 && status < 300;
+        }
+
+        boolean isDefiniteRefusal() {
+            if (readError == FailureKind.TRANSPORT || readError == FailureKind.LOCAL_DEFECT)
+                return false;
+            switch (status) {
+                case 400:
+                case 401:
+                case 403:
+                case 404:
+                case 411:
+                case 413:
+                case 414:
+                case 415:
+                case 422:
+                    return true;
+                default:
+                    return status == 429
+                            && dailyBudgetExhausted(
+                                    headers.first("x-daily-ratelimit-token-remaining"));
+            }
+        }
+
+        boolean shouldRetry() {
+            FailureKind kind = kind();
+            return kind == FailureKind.TRANSPORT
+                    || kind == FailureKind.RATE_LIMIT
+                    || kind == FailureKind.AVAILABILITY;
+        }
+
+        FailureKind kind() {
+            if (readError != null && (readError != FailureKind.RESPONSE_TOO_LARGE || isSuccess()))
+                return readError;
+            if (status == 429)
+                return dailyBudgetExhausted(headers.first("x-daily-ratelimit-token-remaining"))
+                        ? FailureKind.QUOTA_EXHAUSTED
+                        : FailureKind.RATE_LIMIT;
+            if (status == 408 || status == 409 || (status >= 500 && status != 501))
+                return FailureKind.AVAILABILITY;
+            switch (status) {
+                case 401:
+                    return FailureKind.AUTHENTICATION;
+                case 403:
+                    return FailureKind.AUTHORIZATION;
+                case 404:
+                    return FailureKind.NOT_FOUND;
+                case 400:
+                case 422:
+                    return FailureKind.VALIDATION;
+                default:
+                    return status >= 300 && status < 400
+                            ? FailureKind.PROTOCOL
+                            : FailureKind.PROVIDER_REJECTION;
+            }
+        }
+
+        String message() {
+            if (readError == FailureKind.TRANSPORT)
+                return wasNotSent
+                        ? "Pipedrive request did not leave the process"
+                        : "Pipedrive response was interrupted";
+            if (readError == FailureKind.LOCAL_DEFECT)
+                return "Pipedrive request could not be built";
+            if (kind() == FailureKind.RESPONSE_TOO_LARGE)
+                return "Pipedrive response exceeded its limit";
+            if (kind() == FailureKind.QUOTA_EXHAUSTED)
+                return "Pipedrive daily API budget is exhausted";
+            return "Pipedrive returned HTTP " + status;
+        }
+
+        Duration retryDelay() {
+            if (readError == FailureKind.TRANSPORT) return Duration.ZERO;
+            Duration delay =
+                    ProviderHttp.parseRetryAfter(headers.first("Retry-After"), Instant.now());
+            if (kind() != FailureKind.RATE_LIMIT) return delay;
+            Duration burst = burstDelay(headers.first("x-ratelimit-reset"));
+            return delay.compareTo(burst) < 0 ? burst : delay;
+        }
+
+        JsonNode document(Access access) throws IOException {
+            if (body == null || access.containsSecret(new String(body, StandardCharsets.UTF_8)))
+                throw new IllegalArgumentException("Invalid Pipedrive response");
+            JsonNode document = JSON.readTree(body);
+            if (document == null || containsSecret(document, access))
+                throw new IllegalArgumentException("Invalid Pipedrive response");
+            return document;
         }
     }
 
-    private static Receipt receipt(
-            Call call,
-            Object input,
-            Exchange reply,
-            PipedriveCredentials keys,
-            PipedriveCredentials initialKeys) {
-        String id = input instanceof GetObjectInput ? ((GetObjectInput) input).objectId : "";
-        String correlation = reply.headers.first("x-correlation-id");
+    static Receipt receipt(Call call, String id, Exchange reply, Access access) {
+        String correlation = reply == null ? null : reply.headers.first("x-correlation-id");
         if (correlation == null
                 || !correlation.matches("[A-Za-z0-9-]{1,64}")
-                || keys.containsSecret(correlation)
-                || initialKeys.containsSecret(correlation)) correlation = "";
+                || (access != null && access.containsSecret(correlation))) correlation = "";
+        String safeId = access != null && access.containsSecret(id) ? "" : id;
         return new Receipt(
                 call.getId(),
                 PROVIDER,
                 Rfc3339NanoTimestamp.fromInstant(Instant.now()),
                 call.getIdempotencyKey(),
-                id,
+                safeId,
                 correlation,
                 null);
     }
 
-    private static boolean containsSecret(
-            JsonNode document, PipedriveCredentials keys, PipedriveCredentials initialKeys) {
-        if (document.isTextual())
-            return keys.containsSecret(document.textValue())
-                    || initialKeys.containsSecret(document.textValue());
-        if (document.isObject()) {
-            Iterator<String> names = document.fieldNames();
-            while (names.hasNext()) {
-                String name = names.next();
-                if (keys.containsSecret(name) || initialKeys.containsSecret(name)) return true;
-            }
-        }
-        for (JsonNode child : document) if (containsSecret(child, keys, initialKeys)) return true;
+    private static boolean containsSecret(JsonNode document, Access access) {
+        if (document.isTextual()) return access.containsSecret(document.textValue());
+        Iterator<String> names = document.fieldNames();
+        while (names.hasNext()) if (access.containsSecret(names.next())) return true;
+        for (JsonNode child : document) if (containsSecret(child, access)) return true;
         return false;
     }
 

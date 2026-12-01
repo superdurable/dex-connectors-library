@@ -12,7 +12,7 @@ spec:
   languages:
     java:
       version: v0.1.0
-      operations: [getObject, searchObjects, listObjects]
+      operations: [getObject, searchObjects, listObjects, updateObject, createObject]
       triggers: []
     python:
       version: v0.1.1

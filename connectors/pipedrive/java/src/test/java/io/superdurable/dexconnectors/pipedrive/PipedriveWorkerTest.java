@@ -31,7 +31,7 @@ class PipedriveWorkerTest {
     @TempDir Path directory;
 
     @Test
-    void queriesRetryAndReturnTheRecordedProviderData() throws Exception {
+    void crmOperationsRetryAndCreationStopsAtTheSendCap() throws Exception {
         String fixture =
                 System.getenv()
                         .getOrDefault(
@@ -44,16 +44,38 @@ class PipedriveWorkerTest {
             if (row.required("name").asText().equals(operation + "-success"))
                 rows.put(operation, row);
         }
-        assertNotNull(rows.get("getObject"));
-        assertNotNull(rows.get("searchObjects"));
-        assertNotNull(rows.get("listObjects"));
+        List<String> operations =
+                Arrays.asList(
+                        "getObject",
+                        "searchObjects",
+                        "listObjects",
+                        "createObject",
+                        "updateObject");
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        Map<String, AtomicInteger> requests = new HashMap<>();
-        for (String operation : Arrays.asList("getObject", "searchObjects", "listObjects")) {
-            AtomicInteger attempts = new AtomicInteger();
-            requests.put(operation, attempts);
-            bindReply(server, rows.get(operation).required("exchanges").get(0), attempts);
+        Map<String, RecordedReply> exchanges = new HashMap<>();
+        for (String operation : operations) {
+            assertNotNull(rows.get(operation), operation);
+            RecordedReply recorded =
+                    new RecordedReply(rows.get(operation).required("exchanges").get(0));
+            exchanges.put(recorded.key, recorded);
         }
+        AtomicInteger unconfirmed = new AtomicInteger();
+        server.createContext(
+                "/api/v2/",
+                request -> {
+                    String key =
+                            request.getRequestMethod() + " " + request.getRequestURI().toString();
+                    if ("POST /api/v2/organizations".equals(key)) {
+                        JsonNode body = PipedriveClient.JSON.readTree(request.getRequestBody());
+                        assertEquals("Unconfirmed fixture", body.required("name").asText());
+                        unconfirmed.incrementAndGet();
+                        reply(request, 500, "{}");
+                    } else {
+                        RecordedReply recorded = exchanges.get(key);
+                        assertNotNull(recorded, key);
+                        recorded.respond(request);
+                    }
+                });
         server.start();
         try {
             String origin = "http://127.0.0.1:" + server.getAddress().getPort();
@@ -100,48 +122,89 @@ class PipedriveWorkerTest {
                             ListObjectsInput.class,
                             ObjectPage.class,
                             rows.get("listObjects"));
+                    check(
+                            client,
+                            registered(flows, UpdateObjectFlow.class),
+                            UpdateObjectInput.class,
+                            CRMObject.class,
+                            rows.get("updateObject"));
+                    CreateObjectFlow create = registered(flows, CreateObjectFlow.class);
+                    check(
+                            client,
+                            create,
+                            CreateObjectInput.class,
+                            CRMObject.class,
+                            rows.get("createObject"));
+                    String uncertainId = "pipedrive-create-uncertain-" + UUID.randomUUID();
+                    client.startFlow(
+                            create,
+                            uncertainId,
+                            new CreateObjectInput(
+                                    "organizations",
+                                    Collections.singletonMap(
+                                            "name",
+                                            PipedriveClient.JSON
+                                                    .getNodeFactory()
+                                                    .textNode("Unconfirmed fixture")),
+                                    Collections.emptyMap()));
+                    FlowResult result = client.waitForFlow(uncertainId, Duration.ofSeconds(40));
+                    assertEquals(FlowStatus.FAILED, result.getStatus());
+                    assertTrue(
+                            String.valueOf(result.getErrorMessage()).contains("uncertain"),
+                            result.getErrorMessage());
                 }
                 serving.get(30, TimeUnit.SECONDS);
             }
-            requests.forEach((operation, attempts) -> assertEquals(2, attempts.get(), operation));
+            exchanges.forEach((key, response) -> assertEquals(2, response.attempts.get(), key));
+            assertEquals(3, unconfirmed.get());
         } finally {
             server.stop(0);
         }
     }
 
-    private static void bindReply(HttpServer server, JsonNode exchange, AtomicInteger attempts) {
-        Map<String, List<String>> parameters = new TreeMap<>();
-        exchange.path("query")
-                .fields()
-                .forEachRemaining(
-                        parameter -> {
-                            List<String> values = new ArrayList<>();
-                            parameter.getValue().forEach(value -> values.add(value.asText()));
-                            parameters.put(parameter.getKey(), values);
-                        });
-        String query = ProviderHttp.encodeQueryValues(parameters);
-        String path = exchange.required("path").asText();
-        server.createContext(
-                path,
-                request -> {
-                    assertEquals(path, request.getRequestURI().getPath());
-                    assertEquals("GET", request.getRequestMethod());
-                    assertEquals(
-                            "application/json", request.getRequestHeaders().getFirst("Accept"));
-                    assertEquals(
-                            ConnectorConformanceTest.TOKEN,
-                            request.getRequestHeaders().getFirst("x-api-token"));
-                    assertEquals(
-                            query.isEmpty() ? null : query, request.getRequestURI().getRawQuery());
-                    if (attempts.incrementAndGet() == 1) {
-                        reply(request, 503, "{}");
-                    } else {
-                        reply(
-                                request,
-                                exchange.required("status").asInt(),
-                                exchange.required("body").asText());
-                    }
-                });
+    private static final class RecordedReply {
+        final String key;
+        final JsonNode exchange;
+        final AtomicInteger attempts = new AtomicInteger();
+
+        RecordedReply(JsonNode exchange) {
+            this.exchange = exchange;
+            Map<String, List<String>> parameters = new TreeMap<>();
+            exchange.path("query")
+                    .fields()
+                    .forEachRemaining(
+                            parameter -> {
+                                List<String> values = new ArrayList<>();
+                                parameter.getValue().forEach(value -> values.add(value.asText()));
+                                parameters.put(parameter.getKey(), values);
+                            });
+            String query = ProviderHttp.encodeQueryValues(parameters);
+            this.key =
+                    exchange.required("method").asText()
+                            + " "
+                            + exchange.required("path").asText()
+                            + (query.isEmpty() ? "" : "?" + query);
+        }
+
+        void respond(HttpExchange request) throws IOException {
+            assertEquals("application/json", request.getRequestHeaders().getFirst("Accept"));
+            assertEquals(
+                    ConnectorConformanceTest.TOKEN,
+                    request.getRequestHeaders().getFirst("x-api-token"));
+            if (exchange.has("requestBody")) {
+                assertEquals(
+                        "application/json", request.getRequestHeaders().getFirst("Content-Type"));
+                assertEquals(
+                        exchange.required("requestBody"),
+                        PipedriveClient.JSON.readTree(request.getRequestBody()));
+            }
+            if (attempts.incrementAndGet() == 1) reply(request, 503, "{}");
+            else
+                reply(
+                        request,
+                        exchange.required("status").asInt(),
+                        exchange.required("body").asText());
+        }
     }
 
     private static void reply(HttpExchange exchange, int status, String body) throws IOException {

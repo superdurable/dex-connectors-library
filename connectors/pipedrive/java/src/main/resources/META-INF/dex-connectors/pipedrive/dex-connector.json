@@ -307,6 +307,148 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "newCreateObjectStep",
+      "kind": "mutation",
+      "operationId": "createObject",
+      "inputType": "CreateObjectInput",
+      "description": "Create one Pipedrive person, organization, or deal. Pipedrive has no idempotency key, so sync durability persists the shared single-dispatch fence claim across retries; an unknown outcome is resent while possible sends stay below the Step's send cap, a known ID is read back, and the cap reports uncertain.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateObjectInput is one new record. Fields use Pipedrive API v2 field names, such as title, person_id, org_id, stage_id, owner_id, and value for a deal, or name, org_id, and emails for a person; each value is exact JSON.",
+        "properties": {
+          "customFields": {
+            "additionalProperties": {},
+            "description": "CustomFields maps custom field keys, the 40-character keys shown in Company settings > Data fields, to JSON values.",
+            "type": "object"
+          },
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields maps standard field names to JSON values. A deal requires title; a person or organization requires name.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "objectType": {
+            "description": "ObjectType is the type of record to create.",
+            "enum": [
+              "deals",
+              "organizations",
+              "persons"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "objectType"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateObjectStep",
+      "kind": "mutation",
+      "operationId": "updateObject",
+      "inputType": "UpdateObjectInput",
+      "description": "Set named standard or custom fields on one Pipedrive person, organization, or deal by ID, such as a deal's stage or owner; a repeated update writes the same values again.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateObjectInput sets named fields on one record. Fields that are not named keep their values.",
+        "properties": {
+          "customFields": {
+            "additionalProperties": {},
+            "description": "CustomFields maps 40-character custom field keys to JSON values; JSON null clears a value.",
+            "type": "object"
+          },
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields maps standard field names, such as stage_id or owner_id, to JSON values; JSON null clears a field that Pipedrive allows to be empty.",
+            "type": "object"
+          },
+          "objectId": {
+            "description": "ObjectID is Pipedrive's positive decimal record ID.",
+            "type": "string"
+          },
+          "objectType": {
+            "description": "ObjectType is the record's object type.",
+            "enum": [
+              "deals",
+              "organizations",
+              "persons"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "objectId",
+          "objectType"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

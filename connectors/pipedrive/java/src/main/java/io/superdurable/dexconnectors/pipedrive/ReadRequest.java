@@ -150,7 +150,7 @@ final class ReadRequest {
         }
     }
 
-    private static String collection(String type) {
+    static String collection(String type) {
         if (!FIELDS.containsKey(type))
             throw new IllegalArgumentException("Invalid Pipedrive object type");
         return "/api/v2/" + type;

@@ -36,7 +36,7 @@ final class PipedriveRecords {
         return new ObjectPage(input.objectType, page, nextCursor(document));
     }
 
-    private static CRMObject full(String type, JsonNode record) {
+    static CRMObject full(String type, JsonNode record) {
         Map<String, JsonNode> fields = fields(record);
         JsonNode custom = fields.remove("custom_fields");
         Map<String, JsonNode> customFields =
@@ -81,7 +81,7 @@ final class PipedriveRecords {
                 null);
     }
 
-    private static JsonNode data(JsonNode document) {
+    static JsonNode data(JsonNode document) {
         JsonNode success = document.path("success");
         JsonNode data = document.path("data");
         if (!document.isObject()
