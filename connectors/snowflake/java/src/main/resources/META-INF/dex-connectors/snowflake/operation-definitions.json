@@ -1,0 +1,39 @@
+{
+  "cancelStatement": {
+    "branches": [
+      {
+        "description": "Snowflake accepted the cancellation; reading the statement afterwards reports it as canceled unless it had already finished.",
+        "id": "canceled",
+        "optional": false
+      },
+      {
+        "description": "Snowflake refused the cancellation, such as an unknown statement handle, a statement that already finished, or bad credentials; the Receipt carries Snowflake's code and SQLSTATE.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, credentials, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "snowflake",
+      "operationId": "cancelStatement"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
