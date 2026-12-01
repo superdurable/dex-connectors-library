@@ -18,7 +18,7 @@ fn replay_go_recordings() {
         .as_array()
         .unwrap()
         .iter()
-        .map(|factory| factory["operationId"].as_str().unwrap())
+        .filter_map(|factory| factory["operationId"].as_str())
         .collect();
     assert!(!operations.is_empty());
     let endpoint = "https://example.freshdesk.com/api/v2";

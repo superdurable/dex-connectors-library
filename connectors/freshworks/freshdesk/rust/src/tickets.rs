@@ -282,7 +282,7 @@ fn optional_time(text: &str) -> Option<Option<String>> {
     Some(Some(format_time(parse_time(text)?)))
 }
 
-fn parse_time(text: &str) -> Option<DateTime<Utc>> {
+pub(crate) fn parse_time(text: &str) -> Option<DateTime<Utc>> {
     if text.as_bytes().get(10) != Some(&b'T') || text.ends_with('z') {
         return None;
     }

@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.97"
 license = "MIT"
-description = "Freshdesk ticket queries and writes in Dex Flows"
+description = "Freshdesk ticket operations and change triggers in Dex Flows"
 repository = "https://github.com/superdurable/dex-connectors-library"
 
 [dependencies]
@@ -12,6 +12,8 @@ base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 dex-connectors-sdk = "=0.1.0"
 regex = "1"
+fastrand = "2"
+httpdate = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 url = "2"

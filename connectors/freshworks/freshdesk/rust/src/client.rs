@@ -36,6 +36,8 @@ pub struct Client {
     max_response_bytes: usize,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
     http: ProviderHttpClient,
+    pub(super) poll_interval: Duration,
+    pub(super) poll_quota: crate::ticket_trigger::PollQuota,
 }
 
 const TIMEOUT: Duration = Duration::from_secs(12);
@@ -78,13 +80,25 @@ impl Client {
             }),
             None,
         )?;
-        Ok(Self::new(
+        let interval = match settings.get("pollInterval") {
+            None | Some(serde_json::Value::Null) => 0,
+            Some(value) if value.as_str() == Some("") => 0,
+            Some(value) => value.as_u64().ok_or("invalid Freshdesk poll interval")?,
+        };
+        if interval != 0 && interval < 10_000_000_000 {
+            return Err("Freshdesk poll interval must be at least ten seconds".into());
+        }
+        let mut client = Self::new(
             Config {
                 domain: domain.into(),
                 max_response_bytes,
             },
             Arc::new(provider),
-        )?)
+        )?;
+        if interval != 0 {
+            client.poll_interval = Duration::from_nanos(interval);
+        }
+        Ok(client)
     }
 
     /// Construct a client for the given Freshdesk account and credential source.
@@ -144,6 +158,8 @@ impl Client {
             },
             credentials,
             http,
+            poll_interval: Duration::from_secs(60),
+            poll_quota: Default::default(),
         })
     }
 
@@ -357,6 +373,10 @@ impl Reply {
             provider_object_id: id.map(|id| id.to_string()).unwrap_or_default(),
             ..Receipt::default()
         }
+    }
+
+    pub(crate) fn date(&self) -> Option<SystemTime> {
+        httpdate::parse_http_date(self.headers.get("Date")?).ok()
     }
 
     pub(crate) fn has_next_page(&self) -> bool {
