@@ -71,6 +71,10 @@ final class CalendarExchange {
         || kind == FailureKind.RATE_LIMIT || kind == FailureKind.PROTOCOL);
   }
 
+  boolean throttled() {
+    return status == 429 || !reason().isEmpty();
+  }
+
   private String reason() {
     if (document == null) return "";
     for (JsonNode error : document.path("error").path("errors")) {

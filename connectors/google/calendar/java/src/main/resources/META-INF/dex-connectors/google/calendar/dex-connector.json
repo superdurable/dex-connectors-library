@@ -482,6 +482,16 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "defineEventChangedTriggerBinding",
+      "kind": "trigger",
+      "triggerName": "eventChanged",
+      "fields": {
+        "connectionName": "connectionName",
+        "bindingName": "bindingName",
+        "configurationUI": "configurationUI"
+      }
     }
   ]
 }

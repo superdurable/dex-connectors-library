@@ -72,6 +72,11 @@ tasks.register(workerClass.uncapitalize(), JavaExec) {
     mainClass = "io.superdurable.dexconnectors.${workerPackage}.${workerClass}"
 }
 
+tasks.register('eventChangedWorker', JavaExec) {
+    classpath = sourceSets.example.runtimeClasspath
+    mainClass = 'io.superdurable.dexconnectors.googlecalendar.EventChangedFlow'
+}
+
 test {
     inputs.file(providers.environmentVariable('CONNECTOR_CONFORMANCE_FIXTURE')
             .orElse(new File(conformanceDir, "connectors/${connectorPath}/scenarios.json").absolutePath))

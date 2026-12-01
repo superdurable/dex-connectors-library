@@ -35,7 +35,7 @@ It also exposes one Trigger:
 | --- | --- | --- |
 | `listEvents`, `getEvent`, `queryFreeBusy` | Operations | Go, TypeScript, Python, Rust, Java |
 | `createEvent`, `updateEvent` | Operations | Go, TypeScript, Python, Rust, Java |
-| `eventChanged` | Trigger | Go, TypeScript, Python, Rust |
+| `eventChanged` | Trigger | Go, TypeScript, Python, Rust, Java |
 
 ## Python package
 
@@ -47,7 +47,7 @@ The Rust package supports all five Calendar operations and the `eventChanged` Tr
 
 ## Java package
 
-The Java package supports all five Calendar operations through Google OAuth and Workspace domain-wide delegation. The runnable Flows use typed operations and the static `google-calendar-scheduler` connection. [Java package and runnable Flows](java/README.md)
+The Java package supports all five Calendar operations and the `eventChanged` Trigger through Google OAuth and Workspace domain-wide delegation. The Trigger uses the same sync cursor and event identities as Go. [Java package and runnable Flows](java/README.md)
 
 ## Scopes
 

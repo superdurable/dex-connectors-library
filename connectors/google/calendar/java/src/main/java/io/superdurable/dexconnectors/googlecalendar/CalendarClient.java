@@ -20,10 +20,13 @@ public final class CalendarClient {
   static final String PROVIDER = "google";
   static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
   private static final String ENDPOINT = "https://www.googleapis.com/calendar/v3";
+  private static final Duration DEFAULT_POLL_INTERVAL = Duration.ofSeconds(30);
   private static final Duration TIMEOUT = Duration.ofSeconds(25);
   private static final JsonNode DEFINITIONS = resource("operation-definitions.json");
   private static final JsonNode AUTH = resource("refresh-authorization.json");
 
+  final Duration pollInterval;
+  final CalendarPollQuota pollQuota = new CalendarPollQuota();
   private final String endpoint;
   private final long responseLimit;
   private final ProviderHttpTransport transport;
@@ -40,6 +43,19 @@ public final class CalendarClient {
   public CalendarClient(String endpoint, long maxResponseBytes,
       CredentialProvider<CalendarCredentials> credentials, ProviderHttpTransport transport,
       ProviderHttpTransport tokenTransport) {
+    this(endpoint, maxResponseBytes, DEFAULT_POLL_INTERVAL, credentials, transport, tokenTransport);
+  }
+
+  /**
+   * Bind explicit transports and a poll interval. Zero uses the manifest default. A nonzero
+   * interval must be at least five seconds and fit in a signed count of nanoseconds.
+   */
+  public CalendarClient(String endpoint, long maxResponseBytes, Duration pollInterval,
+      CredentialProvider<CalendarCredentials> credentials, ProviderHttpTransport transport,
+      ProviderHttpTransport tokenTransport) {
+    this.pollInterval = pollInterval.isZero() ? DEFAULT_POLL_INTERVAL : pollInterval;
+    if (this.pollInterval.toNanos() < Duration.ofSeconds(5).toNanos())
+      throw new IllegalArgumentException("Google Calendar poll interval must be at least five seconds");
     this.endpoint = ProviderHttp.validateBaseUrl(CalendarValues.firstNonempty(endpoint, ENDPOINT));
     if (maxResponseBytes < 0) throw new IllegalArgumentException("Invalid Google Calendar response limit");
     this.responseLimit = maxResponseBytes == 0 ? 4L << 20 : maxResponseBytes;
@@ -61,6 +77,7 @@ public final class CalendarClient {
       throw new IllegalArgumentException("Google Calendar provider or authorization method differs");
     String endpoint = ENDPOINT;
     long limit = 0;
+    long pollNanos = 0;
     Iterator<Map.Entry<String, JsonNode>> fields = connection.getConfiguration().fields();
     while (fields.hasNext()) {
       Map.Entry<String, JsonNode> field = fields.next();
@@ -75,9 +92,7 @@ public final class CalendarClient {
           limit = optionalInteger(value, "Invalid Google Calendar response limit");
           break;
         case "pollInterval":
-          long nanos = optionalInteger(value, "Invalid Google Calendar poll interval");
-          if (nanos != 0 && nanos < Duration.ofSeconds(5).toNanos())
-            throw new IllegalArgumentException("Google Calendar poll interval must be at least five seconds");
+          pollNanos = optionalInteger(value, "Invalid Google Calendar poll interval");
           break;
         default:
           throw new IllegalArgumentException("Unknown Google Calendar setting");
@@ -85,7 +100,7 @@ public final class CalendarClient {
     }
     AddressPolicy policy = endpoint.regionMatches(true, 0, "http://", 0, 7)
         ? AddressPolicy.PRIVATE_NETWORK_HTTP : AddressPolicy.PUBLIC_HTTPS;
-    return new CalendarClient(endpoint, limit, CalendarCredentials.fromProject(project, name, method),
+    return new CalendarClient(endpoint, limit, Duration.ofNanos(pollNanos), CalendarCredentials.fromProject(project, name, method),
         new ProviderHttpClient(TIMEOUT, policy), new ProviderHttpClient(TIMEOUT, AddressPolicy.PUBLIC_HTTPS));
   }
 
