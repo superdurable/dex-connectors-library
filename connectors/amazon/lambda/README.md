@@ -1,6 +1,6 @@
 # Amazon Lambda connector
 
-The connector operations use AWS Signature Version 4. The [Rust crate](rust/README.md) supports function lookup and pagination.
+The connector operations use AWS Signature Version 4. The [Rust crate](rust/README.md) supports all four operations.
 
 | Operation | API | Result | Repeat tier |
 | --- | --- | --- | --- |

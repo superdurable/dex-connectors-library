@@ -47,3 +47,51 @@ impl ListFunctions {
         }
     }
 }
+
+pub struct UpdateFunctionDescription;
+
+impl UpdateFunctionDescription {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"amazon-lambda", r"updateFunctionDescription"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"AWS accepted the description update.", false),
+                sdk::BranchDefinition::new(r"missing", r"The function does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"AWS conclusively rejected the update.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"AWS returned malformed or oversized metadata.", true),
+                sdk::BranchDefinition::new(r"defect", r"The update input or connection settings are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct DeleteFunction;
+
+impl DeleteFunction {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"amazon-lambda", r"deleteFunction"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"deleted", r"The function is absent after deletion.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"AWS conclusively rejected the deletion.", true),
+                sdk::BranchDefinition::new(r"defect", r"The function name or connection settings are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}

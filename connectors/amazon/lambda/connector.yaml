@@ -17,7 +17,7 @@ spec:
       triggers: []
     rust:
       version: v0.1.0
-      operations: [getFunction, listFunctions]
+      operations: [getFunction, listFunctions, updateFunctionDescription, deleteFunction]
       triggers: []
     typescript:
       version: v0.2.0

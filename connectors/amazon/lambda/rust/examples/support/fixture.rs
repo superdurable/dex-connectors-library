@@ -30,22 +30,28 @@ impl RecordApi {
             .iter()
             .find(|s| {
                 s["operation"] == operation
+                    && (operation != "deleteFunction" || s["name"] == "deleteFunction-deleted")
                     && matches!(
                         s["expected"]["branch"].as_str(),
-                        Some("found" | "listed" | "cancelled" | "deleted")
+                        Some("found" | "listed" | "updated" | "deleted")
                     )
             })
             .unwrap()
             .clone();
-        let mut exchanges = scenario["exchanges"].as_array().unwrap().clone();
-        if exchanges.len() == 1 {
-            let mut unavailable = exchanges[0].clone();
-            unavailable["status"] = json!(503);
-            exchanges.insert(0, unavailable);
+        let success = scenario["exchanges"][0].clone();
+        let mut unavailable = success.clone();
+        unavailable["status"] = json!(503);
+        let mut exchanges = vec![unavailable];
+        if matches!(operation, "updateFunctionDescription" | "deleteFunction") {
+            let mut refused = success.clone();
+            refused["status"] = json!(403);
+            refused["body"] = json!("{\"message\":\"refused\"}");
+            exchanges.push(refused);
         }
+        exchanges.push(success);
         let server = thread::spawn(move || {
             for exchange in exchanges {
-                let request = listener
+                let mut request = listener
                     .recv_timeout(Duration::from_secs(40))
                     .unwrap()
                     .expect("Lambda API request");
@@ -56,11 +62,20 @@ impl RecordApi {
                     .find(|header| header.field.equiv("Authorization"))
                     .expect("signed Lambda request")
                     .value
-                    .as_str();
+                    .as_str()
+                    .to_owned();
                 assert!(signature.starts_with("AWS4-HMAC-SHA256 Credential=AKIALAMBDACONNECTOR/"));
-                assert!(signature.contains(
-                    "/eu-west-1/lambda/aws4_request, SignedHeaders=host;x-amz-date, Signature="
-                ));
+                let signed_headers = if request.method().as_str() == "PUT" {
+                    let actual: serde_json::Value =
+                        serde_json::from_reader(request.as_reader()).unwrap();
+                    assert_eq!(actual, exchange["requestBody"]);
+                    "content-length;content-type;host;x-amz-date"
+                } else {
+                    "host;x-amz-date"
+                };
+                assert!(signature.contains(&format!(
+                    "/eu-west-1/lambda/aws4_request, SignedHeaders={signed_headers}, Signature="
+                )));
                 let (path, query) = request.url().split_once('?').unwrap_or((request.url(), ""));
                 assert_eq!(path, exchange["path"]);
                 let mut values = std::collections::BTreeMap::<String, Vec<String>>::new();

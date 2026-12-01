@@ -113,6 +113,109 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "new_update_function_description_step",
+      "kind": "mutation",
+      "operationId": "updateFunctionDescription",
+      "inputType": "UpdateFunctionDescriptionInput",
+      "description": "Set a function's description to an absolute value.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateFunctionDescriptionInput sets the complete description of one function.",
+        "properties": {
+          "description": {
+            "description": "Description replaces the entire description; blank clears it.",
+            "type": "string"
+          },
+          "functionName": {
+            "description": "FunctionName identifies the unpublished function configuration.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "functionName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_function_step",
+      "kind": "mutation",
+      "operationId": "deleteFunction",
+      "inputType": "DeleteFunctionInput",
+      "description": "Delete a function and all its versions and aliases by name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteFunctionInput identifies a complete function to delete.",
+        "properties": {
+          "functionName": {
+            "description": "FunctionName identifies the complete function and all its versions and aliases.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "functionName"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

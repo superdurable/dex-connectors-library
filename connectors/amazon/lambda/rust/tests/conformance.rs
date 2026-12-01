@@ -9,17 +9,13 @@ use std::{
     time::{Duration, UNIX_EPOCH},
 };
 
-#[allow(dead_code)]
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
 
 #[test]
-fn replays_go_function_reads() {
+fn replays_go_function_operations() {
     const ENDPOINT: &str = "http://127.0.0.1:12345";
     http_query_operations::replay("amazon-lambda", ENDPOINT, |scenario| {
-        if !matches!(scenario.operation_id, "getFunction" | "listFunctions") {
-            return;
-        }
         let credentials = Credentials::new(
             SecretString::new("AKIALAMBDACONNECTOR"),
             SecretString::new("lambda-test-secret"),
@@ -41,10 +37,32 @@ fn replays_go_function_reads() {
             )
             .unwrap(),
         );
-        if scenario.operation_id == "getFunction" {
-            scenario.check(client.get_function());
-        } else {
-            scenario.check(client.list_functions());
+        match scenario.operation_id {
+            "getFunction" => scenario.check(client.get_function()),
+            "listFunctions" => scenario.check(client.list_functions()),
+            "updateFunctionDescription" => {
+                check_mutation(&scenario, client.update_function_description())
+            }
+            "deleteFunction" => check_mutation(&scenario, client.delete_function()),
+            _ => panic!("Unknown Lambda operation in {}", scenario.name),
         }
     });
+}
+
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
+fn check_mutation<M: dex_connectors_sdk::Mutation>(
+    scenario: &http_query_operations::Scenario<'_>,
+    mutation: M,
+) where
+    M::Input: serde::de::DeserializeOwned,
+{
+    mutation_attempts::replay(
+        mutation,
+        &scenario.call,
+        scenario.document,
+        || scenario.request_counts(),
+        http_query_operations::same_json_value,
+    );
 }

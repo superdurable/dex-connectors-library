@@ -5,9 +5,11 @@
 
 #[rustfmt::skip]
 mod generated_definitions;
+mod mutations;
 mod queries;
 mod settings;
 
+pub use mutations::*;
 pub use queries::*;
 pub use settings::{Config, Credentials};
 
@@ -98,6 +100,16 @@ impl Client {
     /// Bind a request for one Lambda function page.
     pub fn list_functions(self: &Arc<Self>) -> ListFunctionsOperation {
         ListFunctionsOperation(self.clone())
+    }
+
+    /// Replace a function description.
+    pub fn update_function_description(self: &Arc<Self>) -> UpdateFunctionDescriptionOperation {
+        UpdateFunctionDescriptionOperation(self.clone())
+    }
+
+    /// Delete a complete Lambda function.
+    pub fn delete_function(self: &Arc<Self>) -> DeleteFunctionOperation {
+        DeleteFunctionOperation(self.clone())
     }
 
     fn send(
