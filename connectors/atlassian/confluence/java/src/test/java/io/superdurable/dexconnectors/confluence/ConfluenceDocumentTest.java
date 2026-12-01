@@ -29,6 +29,33 @@ class ConfluenceDocumentTest {
                 ConfluenceDocument.read(storage, "storage", true));
     }
 
+    @Test void writesConfluenceStorageForMarkdownAndPlainText() {
+        String markdown = String.join("\n",
+                "# Remote work", "", "Use **VPN** and ~~fax~~.", "See [policy](https://example.com/a?x=1&y=2).",
+                "", "- Ask your manager", "  - in writing", "- Notify HR", "",
+                "3. third", "4. fourth", "", "- [x] signed", "- [ ] filed", "",
+                "> Approved by HR", "", "```bash", "echo '<b>' && exit", "", "```", "",
+                "| Role | Days |", "| --- | ---: |", "| Staff | 2 |", "", "---", "",
+                "Plain <script>alert(1)</script> and [unsafe](javascript:alert(1)).");
+        String expected = "<h1>Remote work</h1>"
+                + "<p>Use <strong>VPN</strong> and <span style=\"text-decoration: line-through;\">fax</span>.<br />"
+                + "See <a href=\"https://example.com/a?x=1&amp;y=2\">policy</a>.</p>"
+                + "<ul><li>Ask your manager<ul><li>in writing</li></ul></li><li>Notify HR</li></ul>"
+                + "<ol start=\"3\"><li>third</li><li>fourth</li></ol>"
+                + "<ac:task-list><ac:task><ac:task-status>complete</ac:task-status><ac:task-body>signed</ac:task-body></ac:task>"
+                + "<ac:task><ac:task-status>incomplete</ac:task-status><ac:task-body>filed</ac:task-body></ac:task></ac:task-list>"
+                + "<blockquote><p>Approved by HR</p></blockquote><pre>echo '&lt;b&gt;' &amp;&amp; exit\n</pre>"
+                + "<table><tbody><tr><th>Role</th><th>Days</th></tr><tr><td>Staff</td><td>2</td></tr></tbody></table>"
+                + "<hr /><p>Plain &lt;script&gt;alert(1)&lt;/script&gt; and unsafe.</p>";
+        assertEquals(expected, ConfluenceWrittenBody.convert(markdown, ""));
+        assertEquals("<p>&lt;b&gt;<br />**literal**</p><p>Next</p>",
+                ConfluenceWrittenBody.convert("\r\n<b>\r\n**literal**\n \nNext", "plainText"));
+        assertEquals("Approved", ConfluenceWrittenBody.comparison("<p><strong>App</strong> roved</p>"));
+        assertThrows(IllegalArgumentException.class, () -> ConfluenceWrittenBody.convert(" ", ""));
+        assertThrows(IllegalArgumentException.class, () -> ConfluenceWrittenBody.convert("hello\u0007", ""));
+        assertThrows(IllegalArgumentException.class, () -> ConfluenceWrittenBody.convert("hello", "html"));
+    }
+
     @Test void convertsAtlasDocFormatAndTruncatesByUnicodeCodePoint() {
         String adf = "{\"type\":\"doc\",\"content\":["
                 + "{\"type\":\"heading\",\"attrs\":{\"level\":3},\"content\":[{\"type\":\"text\",\"text\":\"Impact\"}]},"

@@ -1,4 +1,98 @@
 {
+  "addComment": {
+    "branches": [
+      {
+        "description": "The comment is on the page, including one an earlier attempt of this Step execution sent.",
+        "id": "added",
+        "optional": false
+      },
+      {
+        "description": "The page does not exist or the connection cannot view it; nothing was added.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Confluence conclusively rejected the comment, such as an invalid body or missing Add comments permission; nothing was added.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The send cap is reached, Confluence accepted the comment without a usable answer, or the page vanished after a possible send, and the page's comments do not confirm the comment; Confluence has no idempotency key, so it is not sent again automatically.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "confluence",
+      "operationId": "addComment"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 5,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 120000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createPage": {
+    "branches": [
+      {
+        "description": "The page exists with the requested title, created by this Step execution, including a create an earlier attempt sent.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Another page in the space already has this title, so nothing was created; the Value names that page and its current version.",
+        "id": "titleConflict",
+        "optional": true
+      },
+      {
+        "description": "The space or parent page does not exist or the connection cannot view it; nothing was created.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Confluence conclusively rejected the page, such as an invalid body or missing Add page permission; nothing was created.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "confluence",
+      "operationId": "createPage"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "getPage": {
     "branches": [
       {
@@ -71,6 +165,53 @@
       "connectorId": "confluence",
       "operationId": "searchPages"
     },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updatePage": {
+    "branches": [
+      {
+        "description": "The page is at the requested version with this Step execution's change, including one an earlier attempt sent.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The page is no longer at the version before the requested one, because another edit was saved first; nothing was changed and the Value names the current version.",
+        "id": "versionConflict",
+        "optional": true
+      },
+      {
+        "description": "The page does not exist or the connection cannot view it; nothing was changed.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Confluence conclusively rejected the update, such as an invalid body, missing Edit permission, or a space that requires approval before publishing; nothing was changed.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "confluence",
+      "operationId": "updatePage"
+    },
+    "repeatOnUnknown": "safe",
     "stepDefaults": {
       "executeDurability": 2,
       "executeMethodTimeout": 30000000000,

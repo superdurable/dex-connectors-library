@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.superdurable.dex.*;
+import io.superdurable.dexconnectors.sdk.Rfc3339NanoTimestamp;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
@@ -30,7 +31,7 @@ import org.junit.jupiter.api.io.TempDir;
 class ConfluenceWorkerTest {
     @TempDir Path directory;
 
-    @Test void retriesSearchAndReadsBothBodyFormatsInDex() throws Exception {
+    @Test void retriesQueriesAndReconcilesPageWritesInDex() throws Exception {
         Map<String, JsonNode> scenarios = readScenarios();
         JsonNode search = scenarios.get("searchPages-success");
         JsonNode storage = scenarios.get("getPage-success");
@@ -41,11 +42,39 @@ class ConfluenceWorkerTest {
         enqueueWithRetry(exchanges, storage);
         enqueueWithRetry(exchanges, adf);
 
+        JsonNode create = scenarios.get("createPage-confirmed-prior-send");
+        scenarios.get("createPage-server-error").required("exchanges").forEach(exchanges::add);
+        ObjectNode titleLookup = create.required("exchanges").get(0).deepCopy();
+        ObjectNode currentPage = (ObjectNode) ConfluenceClient.JSON.readTree(titleLookup.required("body").asText());
+        ((ObjectNode) currentPage.required("results").get(0)).put("createdAt", Rfc3339NanoTimestamp.now().toString());
+        exchanges.add(titleLookup.put("body", currentPage.toString()));
+
+        ObjectNode update = scenarios.get("updatePage-success").deepCopy();
+        ((ObjectNode) update.required("expected").required("output")).put("isConfirmedByReadBack", true);
+        enqueueUpdate(exchanges, scenarios.get("updatePage-server-error"), false);
+        enqueueUpdate(exchanges, scenarios.get("updatePage-version-conflict"), true);
+        ObjectNode comment = scenarios.get("addComment-confirmed-prior-send").deepCopy();
+        ObjectNode write = scenarios.get("addComment-success").required("exchanges").get(0).deepCopy();
+        exchanges.add(write.put("status", 500).put("body", "{}"));
+        ObjectNode commentsRead = comment.required("exchanges").get(0).deepCopy();
+        JsonNode comments = ConfluenceClient.JSON.readTree(commentsRead.required("body").asText()).required("results");
+        String createdAt = Rfc3339NanoTimestamp.now().toString();
+        ObjectNode matching = comments.get(0).deepCopy();
+        ((ObjectNode) matching.required("version")).put("createdAt", createdAt);
+        ((ObjectNode) matching.required("body").required("storage")).put("value", "<p><strong>App</strong> roved</p>");
+        ((ObjectNode) comments.get(0)).put("id", "700000");
+        ((com.fasterxml.jackson.databind.node.ArrayNode) comments).add(matching);
+        ObjectNode commentsResponse = ConfluenceClient.JSON.createObjectNode().set("results", comments);
+        exchanges.add(commentsRead.put("body", commentsResponse.toString()));
+        ((ObjectNode) comment.required("expected").required("output")).put("createdAt", createdAt);
+
+        AtomicReference<String> recordedVersionMessage = new AtomicReference<>();
+
         AtomicReference<Throwable> failure = new AtomicReference<>();
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", request -> {
             try {
-                respond(request, exchanges.remove());
+                respond(request, exchanges.remove(), recordedVersionMessage);
             } catch (Exception | AssertionError unexpected) {
                 failure.compareAndSet(null, unexpected);
                 reply(request, 400, "{}");
@@ -76,6 +105,9 @@ class ConfluenceWorkerTest {
                     check(client, registered(flows, SearchPagesFlow.class), SearchPagesInput.class, SearchPagesOutput.class, search);
                     check(client, registered(flows, GetPageFlow.class), GetPageInput.class, Page.class, storage);
                     check(client, registered(flows, GetPageFlow.class), GetPageInput.class, Page.class, adf);
+                    check(client, registered(flows, CreatePageFlow.class), CreatePageInput.class, CreatePageOutput.class, create);
+                    check(client, registered(flows, UpdatePageFlow.class), UpdatePageInput.class, UpdatePageOutput.class, update);
+                    check(client, registered(flows, AddCommentFlow.class), AddCommentInput.class, AddCommentOutput.class, comment);
                 }
                 serving.get(20, TimeUnit.SECONDS);
             }
@@ -115,7 +147,15 @@ class ConfluenceWorkerTest {
         queue.add(recorded);
     }
 
-    private static void respond(HttpExchange request, JsonNode exchange) throws IOException {
+    private static void enqueueUpdate(Queue<JsonNode> queue, JsonNode scenario, boolean historical) {
+        JsonNode exchanges = scenario.required("exchanges");
+        queue.add(((ObjectNode) exchanges.get(0).deepCopy()).put("captureVersionMessage", true));
+        queue.add(exchanges.get(1));
+        if (historical) queue.add(((ObjectNode) exchanges.get(2).deepCopy()).put("returnVersionMessage", true));
+    }
+
+    private static void respond(HttpExchange request, JsonNode exchange, AtomicReference<String> versionMessage)
+            throws IOException {
         assertEquals(exchange.required("method").asText(), request.getRequestMethod());
         assertEquals(exchange.required("path").asText(), request.getRequestURI().getPath());
         Map<String, String> query = new HashMap<>();
@@ -132,7 +172,23 @@ class ConfluenceWorkerTest {
         assertEquals(expected, query);
         exchange.required("requestHeaders").fields().forEachRemaining(entry -> assertEquals(
                 entry.getValue().get(0).asText(), request.getRequestHeaders().getFirst(entry.getKey())));
-        reply(request, exchange.required("status").asInt(), exchange.required("body").asText());
+        if (exchange.has("requestBody")) {
+            JsonNode actual = ConfluenceClient.JSON.readTree(request.getRequestBody());
+            ObjectNode expectedBody = exchange.required("requestBody").deepCopy();
+            if (exchange.path("captureVersionMessage").asBoolean(false)) {
+                String message = actual.required("version").required("message").asText();
+                assertTrue(message.matches("Updated policy \\[dex:[0-9a-f]{16}\\]"));
+                if (!versionMessage.compareAndSet(null, message)) assertEquals(versionMessage.get(), message);
+                ((ObjectNode) expectedBody.required("version")).put("message", message);
+            }
+            assertEquals(expectedBody, actual);
+        }
+        String body = exchange.required("body").asText();
+        if (exchange.path("returnVersionMessage").asBoolean(false)) {
+            ObjectNode history = (ObjectNode) ConfluenceClient.JSON.readTree(body);
+            body = history.put("message", versionMessage.get()).toString();
+        }
+        reply(request, exchange.required("status").asInt(), body);
     }
 
     private static void reply(HttpExchange exchange, int status, String body) throws IOException {

@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.superdurable.dex.Context;
 import io.superdurable.dexconnectors.sdk.*;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.function.IntSupplier;
 
@@ -36,6 +37,19 @@ public final class MutationScenarios {
             IntSupplier attempted,
             IntSupplier sent)
             throws Exception {
+        replay(operation, original, input, scenario, attempted, sent, Instant.now());
+    }
+
+    /** Replay a fixture whose provider timestamps and checkpoints depend on a fixed start time. */
+    public static <I, O> void replay(
+            Mutation<I, O> operation,
+            Call original,
+            I input,
+            JsonNode scenario,
+            IntSupplier attempted,
+            IntSupplier sent,
+            Instant firstAttemptAt)
+            throws Exception {
         assertEquals(
                 scenario.required("idempotencyKey").asText(),
                 operation.idempotencyKey(original.getId(), input));
@@ -47,7 +61,6 @@ public final class MutationScenarios {
         scenario.path("intermediate").forEach(expectedAttempts::add);
         expectedAttempts.add(scenario.required("expected"));
         assertEquals(scenario.path("attempts").asInt(1), expectedAttempts.size());
-        java.time.Instant firstAttemptAt = java.time.Instant.now();
         for (int index = 0; index < expectedAttempts.size(); index++) {
             JsonNode expected = expectedAttempts.get(index);
             boolean isIntermediate = index + 1 < expectedAttempts.size();
@@ -99,8 +112,12 @@ public final class MutationScenarios {
             if (attempt.written != null) {
                 JsonNode recorded = expected.required("heartbeat");
                 String callId = original.getId().value();
-                if (recorded.has("singleDispatchMarkers")) {
+                if (recorded.path("cleared").asBoolean(false)) {
+                    assertTrue(attempt.written.isNull(), "the heartbeat must be cleared");
+                } else if (recorded.has("singleDispatchMarkers")) {
                     assertEquals(recorded, attempt.written);
+                } else if (!recorded.has("callId")) {
+                    assertTrue(recorded.equals(MutationScenarios::compareValues, attempt.written));
                 } else {
                     JsonNode entries = attempt.written.required("singleDispatchMarkers");
                     assertEquals(1, entries.size());
@@ -141,7 +158,7 @@ public final class MutationScenarios {
                     assertEquals(recorded, marker);
                 }
                 // The next attempt resumes from the format persisted by the recorded Go worker.
-                prior = recorded;
+                prior = recorded.path("cleared").asBoolean(false) ? null : recorded;
             }
         }
         assertEquals(

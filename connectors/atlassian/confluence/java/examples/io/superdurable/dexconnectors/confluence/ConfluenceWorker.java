@@ -8,7 +8,7 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 import java.nio.file.Files;
 import java.util.List;
 
-/** Run the Confluence search and read examples on the configured Dex server. */
+/** Run the Confluence page examples on the configured Dex server. */
 public final class ConfluenceWorker {
   private ConfluenceWorker() {}
 
@@ -32,6 +32,9 @@ public final class ConfluenceWorker {
   }
 
   static List<Flow<?>> registeredFlows(ConfluenceClient client) {
-    return java.util.Arrays.asList(new SearchPagesFlow(client.searchPages()), new GetPageFlow(client.getPage()));
+    return java.util.Arrays.asList(
+        new SearchPagesFlow(client.searchPages()), new GetPageFlow(client.getPage()),
+        new CreatePageFlow(client.createPage()), new UpdatePageFlow(client.updatePage()),
+        new AddCommentFlow(client.addComment()));
   }
 }

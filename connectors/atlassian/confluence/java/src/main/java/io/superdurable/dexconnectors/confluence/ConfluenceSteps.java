@@ -47,4 +47,58 @@ public final class ConfluenceSteps {
         if (!"atlassian".equals(connection.getProvider())) throw new IllegalArgumentException("Confluence provider differs");
         return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, GetPageResult::new);
     }
+
+    /** The routed createPage result. */
+    public static final class CreatePageResult extends MutationResult<CreatePageOutput> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public CreatePageResult(@JsonProperty("branch") String branch, @JsonProperty("value") CreatePageOutput value,
+                @JsonProperty("receipt") Receipt receipt, @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the createPage mutation to an application Step and Atlassian connection. */
+    public static <Input> MutationStep.ConfigBuilder<Input, CreatePageInput, CreatePageOutput, CreatePageResult>
+            newCreatePageStep(String stepType, Class<Input> inputType, StepAnnotations annotations,
+                    Mutation<CreatePageInput, CreatePageOutput> operation, ConnectionRef connection, Function<Input, CreatePageInput> mapInput) {
+        if (!"atlassian".equals(connection.getProvider())) throw new IllegalArgumentException("Confluence provider differs");
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, CreatePageResult::new);
+    }
+
+    /** The routed updatePage result. */
+    public static final class UpdatePageResult extends MutationResult<UpdatePageOutput> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public UpdatePageResult(@JsonProperty("branch") String branch, @JsonProperty("value") UpdatePageOutput value,
+                @JsonProperty("receipt") Receipt receipt, @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the updatePage mutation to an application Step and Atlassian connection. */
+    public static <Input> MutationStep.ConfigBuilder<Input, UpdatePageInput, UpdatePageOutput, UpdatePageResult>
+            newUpdatePageStep(String stepType, Class<Input> inputType, StepAnnotations annotations,
+                    Mutation<UpdatePageInput, UpdatePageOutput> operation, ConnectionRef connection, Function<Input, UpdatePageInput> mapInput) {
+        if (!"atlassian".equals(connection.getProvider())) throw new IllegalArgumentException("Confluence provider differs");
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, UpdatePageResult::new);
+    }
+    /** The routed addComment result. */
+    public static final class AddCommentResult extends MutationResult<AddCommentOutput> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public AddCommentResult(@JsonProperty("branch") String branch, @JsonProperty("value") AddCommentOutput value,
+                @JsonProperty("receipt") Receipt receipt, @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the addComment mutation to an application Step and Atlassian connection. */
+    public static <Input> MutationStep.ConfigBuilder<Input, AddCommentInput, AddCommentOutput, AddCommentResult>
+            newAddCommentStep(String stepType, Class<Input> inputType, StepAnnotations annotations,
+                    Mutation<AddCommentInput, AddCommentOutput> operation, ConnectionRef connection, Function<Input, AddCommentInput> mapInput) {
+        if (!"atlassian".equals(connection.getProvider())) throw new IllegalArgumentException("Confluence provider differs");
+        return MutationStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, AddCommentResult::new);
+    }
+
 }

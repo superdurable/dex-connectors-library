@@ -110,6 +110,21 @@ public final class ConfluenceClient {
         return new ConfluencePageQueries.Get(this);
     }
 
+    /** Publish a Confluence page by space ID or space key. */
+    public Mutation<CreatePageInput, CreatePageOutput> createPage() {
+        return new CreatePageOperation(this);
+    }
+
+    /** Replace the title and body at the requested next version. */
+    public Mutation<UpdatePageInput, UpdatePageOutput> updatePage() {
+        return new UpdatePageOperation(this);
+    }
+
+    /** Add a footer comment, confirming an earlier send before using another send. */
+    public Mutation<AddCommentInput, AddCommentOutput> addComment() {
+        return new AddCommentOperation(this);
+    }
+
     Session openSession(Call call) throws ReadFailure, InterruptedException {
         ConfluenceCredentials credential;
         try {
@@ -131,7 +146,7 @@ public final class ConfluenceClient {
         synchronized (siteLock) {
             if (!cloudId.isEmpty()) return cloudId;
             TreeSet<String> choices = new TreeSet<>();
-            Exchange reply = session.exchange("GET", endpoint + "/oauth/token/accessible-resources", null);
+            Exchange reply = session.exchange("GET", endpoint + "/oauth/token/accessible-resources", null, session.deadline);
             JsonNode resources;
             try {
                 resources = reply.readDocument();
@@ -172,7 +187,13 @@ public final class ConfluenceClient {
         }
 
         Exchange get(String path) throws ReadFailure, InterruptedException {
-            return exchange("GET", endpoint + "/ex/confluence/" + site + path, null);
+            return exchange("GET", endpoint + "/ex/confluence/" + site + path, null, deadline);
+        }
+
+        Exchange write(String method, String path, byte[] body, Instant writeDeadline)
+                throws InterruptedException {
+            Instant end = writeDeadline != null && writeDeadline.isBefore(deadline) ? writeDeadline : deadline;
+            return exchange(method, endpoint + "/ex/confluence/" + site + path, body, end);
         }
 
         Receipt receipt(Exchange response, String objectId) {
@@ -181,9 +202,9 @@ public final class ConfluenceClient {
                     response == null ? "" : response.requestId, Collections.emptyMap());
         }
 
-        private Exchange exchange(String method, String url, byte[] body)
-                throws ReadFailure, InterruptedException {
-            Exchange first = send(method, url, body);
+        private Exchange exchange(String method, String url, byte[] body, Instant end)
+                throws InterruptedException {
+            Exchange first = send(method, url, body, end);
             if (first.status != 401 || !(credentialProvider instanceof RejectedCredentialRefreshingProvider)) return first;
             try {
                 ConfluenceCredentials replacement = Credentials.resolveCredentialAfterRejection(
@@ -193,13 +214,12 @@ public final class ConfluenceClient {
             } catch (IOException | RuntimeException unavailable) {
                 return first;
             }
-            return send(method, url, body);
+            return send(method, url, body, end);
         }
 
-        private Exchange send(String method, String url, byte[] body) throws ReadFailure, InterruptedException {
-            Duration remaining = Duration.between(Instant.now(), deadline);
-            if (remaining.isNegative() || remaining.isZero())
-                throw ReadFailure.retry(FailureKind.TRANSPORT, "Confluence request timed out", Duration.ZERO);
+        private Exchange send(String method, String url, byte[] body, Instant end) throws InterruptedException {
+            Duration remaining = Duration.between(Instant.now(), end);
+            if (remaining.isNegative() || remaining.isZero()) return Exchange.transport(true);
             ProviderHttpRequest.Builder request = ProviderHttpRequest.newBuilder(method, url)
                     .header("Authorization", "Bearer " + credential.accessToken.reveal())
                     .header("Accept", "application/json").timeout(remaining);
@@ -207,9 +227,10 @@ public final class ConfluenceClient {
             try (ProviderHttpResponse response = transport.send(request.build())) {
                 int status = response.getStatusCode();
                 Exchange exchange = metadata(status, response.getHeaders());
-                if (status < 200 || status >= 300) return exchange;
                 try {
-                    byte[] wire = response.readBoundedBody(responseLimit);
+                    boolean success = status >= 200 && status < 300;
+                    byte[] wire = response.readBoundedBody(success ? responseLimit : ProviderHttp.MAX_ERROR_BODY_BYTES);
+                    if (!success) return exchange;
                     String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(wire)).toString();
                     JsonNode decoded = JSON.readTree(text);
                     if (decoded == null || containsSecret(text) || reflectsSecret(decoded)) {
@@ -231,9 +252,11 @@ public final class ConfluenceClient {
                     exchange.bodyFailure = FailureKind.TRANSPORT;
                     return exchange;
                 }
-                throw ReadFailure.retry(FailureKind.TRANSPORT, "Confluence response was interrupted", Duration.ZERO);
+                return Exchange.transport(error.isProvablyNotSent());
+            } catch (AddressRefusalException refused) {
+                return Exchange.transport(true);
             } catch (IOException error) {
-                throw ReadFailure.retry(FailureKind.TRANSPORT, "Confluence response was interrupted", Duration.ZERO);
+                return Exchange.transport(false);
             }
         }
 
@@ -267,11 +290,40 @@ public final class ConfluenceClient {
         final Duration retryAfter;
         JsonNode document;
         FailureKind bodyFailure;
+        boolean isProvablyNotSent;
 
         Exchange(int status, String requestId, Duration retryAfter) {
             this.status = status;
             this.requestId = requestId;
             this.retryAfter = retryAfter;
+        }
+
+        static Exchange transport(boolean isProvablyNotSent) {
+            Exchange failed = new Exchange(0, "", Duration.ZERO);
+            failed.isProvablyNotSent = isProvablyNotSent;
+            failed.bodyFailure = FailureKind.TRANSPORT;
+            return failed;
+        }
+
+        WriteClassification classifyWrite() {
+            if (status >= 200 && status < 300) {
+                return new WriteClassification(WriteOutcome.ACCEPTED,
+                        bodyFailure == null ? FailureKind.PROTOCOL : bodyFailure, Duration.ZERO);
+            }
+            if (status == 0) return new WriteClassification(
+                    isProvablyNotSent ? WriteOutcome.NOT_APPLIED : WriteOutcome.AMBIGUOUS,
+                    FailureKind.TRANSPORT, Duration.ZERO);
+            if (status == 429 || status == 503)
+                return new WriteClassification(WriteOutcome.NOT_APPLIED,
+                        status == 429 ? FailureKind.RATE_LIMIT : FailureKind.AVAILABILITY, retryAfter);
+            if (bodyFailure == FailureKind.TRANSPORT || bodyFailure == FailureKind.RESPONSE_TOO_LARGE)
+                return new WriteClassification(WriteOutcome.AMBIGUOUS, FailureKind.TRANSPORT, Duration.ZERO);
+            switch (status) {
+                case 400: case 401: case 403: case 404: case 411: case 413: case 414: case 415: case 422:
+                    return new WriteClassification(WriteOutcome.REFUSED, statusKind(status), Duration.ZERO);
+                default:
+                    return new WriteClassification(WriteOutcome.AMBIGUOUS, FailureKind.AVAILABILITY, retryAfter);
+            }
         }
 
         JsonNode readDocument() throws ReadFailure {
@@ -285,6 +337,20 @@ public final class ConfluenceClient {
             if (status < 200 || status >= 300 || document == null || document.isNull())
                 throw ReadFailure.invalid(bodyFailure == null ? FailureKind.PROTOCOL : bodyFailure);
             return document;
+        }
+    }
+
+    enum WriteOutcome { ACCEPTED, NOT_APPLIED, REFUSED, AMBIGUOUS }
+
+    static final class WriteClassification {
+        final WriteOutcome outcome;
+        final FailureKind kind;
+        final Duration retryAfter;
+
+        WriteClassification(WriteOutcome outcome, FailureKind kind, Duration retryAfter) {
+            this.outcome = outcome;
+            this.kind = kind;
+            this.retryAfter = retryAfter;
         }
     }
 
@@ -329,6 +395,16 @@ public final class ConfluenceClient {
             return definition;
         } catch (IOException invalid) {
             throw new IllegalStateException("Invalid Confluence query declaration", invalid);
+        }
+    }
+
+    static MutationDefinition mutationDefinition(String name) {
+        try {
+            MutationDefinition definition = JSON.treeToValue(DEFINITIONS.required(name), MutationDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException invalid) {
+            throw new IllegalStateException("Invalid Confluence mutation declaration", invalid);
         }
     }
 

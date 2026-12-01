@@ -41,29 +41,55 @@ final class ConfluencePages {
     }
 
     static Page readPage(JsonNode row, String representation, String format, int limit) {
-        requireObject(row);
-        String id = requiredId(row.path("id"));
-        String spaceId = requiredId(row.path("spaceId"));
-        String title = text(row.path("title"));
-        if (title.isEmpty() || PageSearchFilter.length(title) > 1020)
-            throw new IllegalArgumentException("Confluence page title is invalid");
+        PageIdentity identity = identity(row, "");
         JsonNode version = row.path("version");
-        long number = integer(version.path("number"));
-        if (number < 1) throw new IllegalArgumentException("Confluence page version is invalid");
         JsonNode content = row.path("body").path(representation);
         requireObject(content);
         String rendered = ConfluenceDocument.read(text(content.path("value")), representation, "markdown".equals(format));
         boolean isTruncated = PageSearchFilter.length(rendered) > limit;
         if (isTruncated) rendered = rendered.substring(0, rendered.offsetByCodePoints(0, limit));
 
-        PageVersion pageVersion = new PageVersion(number, timestamp(text(version.path("createdAt"))),
+        PageVersion pageVersion = new PageVersion(identity.version, timestamp(text(version.path("createdAt"))),
                 account(text(version.path("authorId"))), version.path("minorEdit").asBoolean(false));
+        return new Page(identity.id, identity.title, text(row.path("status")), identity.spaceId,
+                identity.parentId, account(text(row.path("authorId"))),
+                timestamp(text(row.path("createdAt"))), pageVersion, rendered, format, isTruncated,
+                identity.webUrl);
+    }
+
+    static PageIdentity identity(JsonNode row, String siteBase) {
+        if (row == null) throw new IllegalArgumentException("Confluence response has no page");
+        requireObject(row);
+        String id = requiredId(row.path("id"));
+        String spaceId = requiredId(row.path("spaceId"));
+        String title = text(row.path("title"));
+        if (title.isEmpty() || PageSearchFilter.length(title) > 1020)
+            throw new IllegalArgumentException("Confluence page title is invalid");
+        long version = integer(row.path("version").path("number"));
+        if (version < 1) throw new IllegalArgumentException("Confluence page version is invalid");
         String parent = text(row.path("parentId"));
         JsonNode links = row.path("_links");
-        return new Page(id, title, text(row.path("status")), spaceId,
-                isId(parent) ? parent : "", account(text(row.path("authorId"))),
-                timestamp(text(row.path("createdAt"))), pageVersion, rendered, format, isTruncated,
-                webUrl(text(links.path("base")), text(links.path("webui"))));
+        String base = text(links.path("base"));
+        return new PageIdentity(id, title, spaceId, isId(parent) ? parent : "", version,
+                webUrl(base.isEmpty() ? siteBase : base, text(links.path("webui"))));
+    }
+
+    static final class PageIdentity {
+        final String id;
+        final String title;
+        final String spaceId;
+        final String parentId;
+        final long version;
+        final String webUrl;
+
+        PageIdentity(String id, String title, String spaceId, String parentId, long version, String webUrl) {
+            this.id = id;
+            this.title = title;
+            this.spaceId = spaceId;
+            this.parentId = parentId;
+            this.version = version;
+            this.webUrl = webUrl;
+        }
     }
 
     private static PageSummary summary(JsonNode row, String base) {
@@ -122,7 +148,7 @@ final class ConfluencePages {
         }
     }
 
-    private static long integer(JsonNode value) {
+    static long integer(JsonNode value) {
         if (value.isNull() || value.isMissingNode()) return 0;
         if (!value.isIntegralNumber() || !value.canConvertToLong())
             throw new IllegalArgumentException("Invalid integer in Confluence response");

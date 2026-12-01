@@ -10,7 +10,7 @@ metadata:
 spec:
   provider: atlassian
   languages:
-    java: {version: v0.1.0, operations: [searchPages, getPage], triggers: []}
+    java: {version: v0.1.0, operations: [searchPages, getPage, createPage, updatePage, addComment], triggers: []}
     rust: {version: v0.1.0, operations: [searchPages, getPage, addComment, createPage, updatePage], triggers: [pageChanged]}
     typescript:
       version: v0.2.1
