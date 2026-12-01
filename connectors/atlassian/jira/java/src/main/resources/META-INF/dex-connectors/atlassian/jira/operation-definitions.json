@@ -1,0 +1,87 @@
+{
+  "getIssue": {
+    "branches": [
+      {
+        "description": "The issue was read.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The issue does not exist or the connection cannot browse it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Jira conclusively rejected the issue read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Jira returned an invalid or oversized issue.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "jira",
+      "operationId": "getIssue"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchIssues": {
+    "branches": [
+      {
+        "description": "One page of matching issues was read; Jira search is eventually consistent, so a just-created issue can be missing.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "Jira conclusively rejected the search, such as invalid or unbounded JQL, an expired page token, or missing permission.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Jira returned an invalid or oversized search page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "jira",
+      "operationId": "searchIssues"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
