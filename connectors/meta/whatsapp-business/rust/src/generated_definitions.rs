@@ -25,3 +25,51 @@ impl ListPhoneNumbers {
         }
     }
 }
+
+pub struct SendTextMessage;
+
+impl SendTextMessage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"whatsapp-business", r"sendTextMessage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Meta returned a WhatsApp message ID.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Meta definitively rejected the message.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Meta may have accepted the message, but the send cap was reached or Meta returned an unreadable or incomplete confirmation; do not resend blindly.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid before any send.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct SendTemplateMessage;
+
+impl SendTemplateMessage {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"whatsapp-business", r"sendTemplateMessage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Meta returned a WhatsApp message ID.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Meta definitively rejected the template send.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Meta may have accepted the message, but the send cap was reached or Meta returned an unreadable or incomplete confirmation; do not resend blindly.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid before any send.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}

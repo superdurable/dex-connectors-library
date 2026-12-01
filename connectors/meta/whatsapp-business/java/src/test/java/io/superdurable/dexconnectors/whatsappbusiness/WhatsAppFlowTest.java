@@ -43,6 +43,38 @@ class WhatsAppFlowTest {
         }
     }
 
+    @Test
+    void retrySendTextMessage() throws Exception {
+        try (Fixture api = new Fixture("sendTextMessage-success")) {
+            SentMessage value =
+                    read(
+                            new SendTextMessageFlow(api.client.sendTextMessage()),
+                            WhatsAppClient.JSON.treeToValue(
+                                    api.scenario.required("input"), SendTextMessageInput.class),
+                            SentMessage.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    WhatsAppClient.JSON.readTree(WhatsAppClient.JSON.writeValueAsBytes(value)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retrySendTemplateMessage() throws Exception {
+        try (Fixture api = new Fixture("sendTemplateMessage-success")) {
+            SentMessage value =
+                    read(
+                            new SendTemplateMessageFlow(api.client.sendTemplateMessage()),
+                            WhatsAppClient.JSON.treeToValue(
+                                    api.scenario.required("input"), SendTemplateMessageInput.class),
+                            SentMessage.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    WhatsAppClient.JSON.readTree(WhatsAppClient.JSON.writeValueAsBytes(value)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
     private <I, O> O read(Flow<I> flow, I input, Class<O> output) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
@@ -121,7 +153,13 @@ class WhatsAppFlowTest {
                 assertEquals(recorded.required("method").asText(), exchange.getRequestMethod());
                 assertEquals(
                         recorded.required("path").asText(), exchange.getRequestURI().getPath());
-                assertEquals("after=cursor%2F%2Bvalue", exchange.getRequestURI().getRawQuery());
+                if (recorded.has("requestBody")) {
+                    assertNull(exchange.getRequestURI().getRawQuery());
+                    assertEquals(
+                            recorded.get("requestBody"),
+                            WhatsAppClient.JSON.readTree(exchange.getRequestBody()));
+                } else
+                    assertEquals("after=cursor%2F%2Bvalue", exchange.getRequestURI().getRawQuery());
                 String body = recorded.required("body").asText();
                 byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 exchange.sendResponseHeaders(status, bytes.length);

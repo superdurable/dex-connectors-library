@@ -6,9 +6,11 @@
 mod generated_definitions;
 mod credentials;
 mod fields;
+mod messages;
 mod phone_numbers;
 pub use credentials::Credentials;
 use dex_connectors_sdk as sdk;
+pub use messages::*;
 pub use phone_numbers::*;
 use sdk::providerhttp::{self, AddressPolicy, ProviderHttpClient};
 use sdk::{CredentialProvider, ValidationError};
@@ -136,5 +138,13 @@ impl Client {
     /// Bind the phone-number list Query to this client.
     pub fn list_phone_numbers(self: &Arc<Self>) -> ListPhoneNumbersOperation {
         ListPhoneNumbersOperation(self.clone())
+    }
+    /// Bind the plain-text message Mutation to this client.
+    pub fn send_text_message(self: &Arc<Self>) -> SendTextMessageOperation {
+        SendTextMessageOperation(self.clone())
+    }
+    /// Bind the approved template message Mutation to this client.
+    pub fn send_template_message(self: &Arc<Self>) -> SendTemplateMessageOperation {
+        SendTemplateMessageOperation(self.clone())
     }
 }

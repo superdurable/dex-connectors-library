@@ -57,10 +57,14 @@ impl WhatsAppApi {
                         *expected
                     );
                 }
-                assert_eq!(
-                    request.url(),
-                    "/123456789/phone_numbers?after=cursor%2F%2Bvalue"
-                );
+                if exchange["method"] == "GET" {
+                    assert_eq!(
+                        request.url(),
+                        "/123456789/phone_numbers?after=cursor%2F%2Bvalue"
+                    );
+                } else {
+                    assert_eq!(request.url(), exchange["path"].as_str().unwrap());
+                }
                 let status = u16::try_from(exchange["status"].as_u64().unwrap()).unwrap();
                 request
                     .respond(

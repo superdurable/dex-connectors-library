@@ -8,7 +8,7 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 
 import java.nio.file.Files;
 
-/** Serve the WhatsApp phone-number Query on the named whatsapp-business connection. */
+/** Serve the WhatsApp phone-number and message Flows on the named whatsapp-business connection. */
 public final class WhatsAppWorker {
     private WhatsAppWorker() {}
 
@@ -24,7 +24,9 @@ public final class WhatsAppWorker {
         Registry registry =
                 new Registry(
                         java.util.Arrays.<Flow<?>>asList(
-                                new ListPhoneNumbersFlow(client.listPhoneNumbers())));
+                                new ListPhoneNumbersFlow(client.listPhoneNumbers()),
+                                new SendTextMessageFlow(client.sendTextMessage()),
+                                new SendTemplateMessageFlow(client.sendTemplateMessage())));
         try (BlobCache cache =
                         BlobCache.open(
                                 new BlobCacheConfig(

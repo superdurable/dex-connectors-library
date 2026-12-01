@@ -14,7 +14,32 @@ import java.util.*;
 final class GraphReply {
     private String id = "", name = "", phone = "", cursor = "";
     private List<BusinessPhoneNumber> numbers;
+    private String product = "", firstMessageId = "";
+    private int messageCount;
     private long code;
+
+    static GraphReply confirmation(byte[] bytes) {
+        GraphReply reply = new GraphReply();
+        try {
+            reply.parse(bytes, "confirmation");
+        } catch (IOException invalid) {
+            return null;
+        }
+        return validMessageId(reply.firstMessageId) ? reply : null;
+    }
+
+    static boolean validMessageId(String value) {
+        return value != null && value.startsWith("wamid.") && value.length() > 6;
+    }
+
+    boolean complete() {
+        return messageCount == 1 && "whatsapp".equals(product);
+    }
+
+    String messageId() {
+        return firstMessageId;
+    }
+
     private boolean transientFailure;
 
     static PhoneNumbersPage page(byte[] body) throws IOException {
@@ -68,6 +93,10 @@ final class GraphReply {
             JsonToken token = parser.nextToken();
             if (token == JsonToken.VALUE_NULL) {
                 if (key.equals("page.data")) numbers = null;
+                if (key.equals("confirmation.messages")) {
+                    messageCount = 0;
+                    firstMessageId = "";
+                }
                 if (key.equals("envelope.error")) {
                     code = 0;
                     transientFailure = false;
@@ -75,6 +104,23 @@ final class GraphReply {
                 continue;
             }
             switch (key) {
+                case "confirmation.messaging_product":
+                    product = stringValue(parser);
+                    break;
+                case "confirmation.messages":
+                    if (token != JsonToken.START_ARRAY) throw invalid();
+                    messageCount = 0;
+                    firstMessageId = "";
+                    while (parser.nextToken() != JsonToken.END_ARRAY) {
+                        id = "";
+                        if (parser.currentToken() != JsonToken.VALUE_NULL)
+                            readObject(parser, "message");
+                        if (messageCount++ == 0) firstMessageId = id;
+                    }
+                    break;
+                case "message.id":
+                    id = stringValue(parser);
+                    break;
                 case "page.data":
                     if (token != JsonToken.START_ARRAY) throw invalid();
                     numbers = new ArrayList<>();

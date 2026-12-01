@@ -5,6 +5,7 @@ package io.superdurable.dexconnectors.whatsappbusiness;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import io.superdurable.dexconnectors.conformance.MutationScenarios;
 import io.superdurable.dexconnectors.conformance.QueryScenarios;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
@@ -44,6 +45,43 @@ class ConnectorConformanceTest extends QueryScenarios {
     @Override
     protected boolean includesOperation(String operation) {
         return OPERATIONS.contains(operation);
+    }
+
+    @Override
+    protected boolean replayMutation(
+            Call call,
+            JsonNode scenario,
+            CredentialProvider<SecretString> credentials,
+            ProviderHttpTransport transport,
+            java.util.function.IntSupplier attempted,
+            java.util.function.IntSupplier sent)
+            throws Exception {
+        WhatsAppClient client =
+                new WhatsAppClient(credentials, "https://graph.facebook.com", transport, 1 << 20);
+        switch (scenario.required("operation").asText()) {
+            case "sendTextMessage":
+                MutationScenarios.replay(
+                        client.sendTextMessage(),
+                        call,
+                        WhatsAppClient.JSON.treeToValue(
+                                scenario.required("input"), SendTextMessageInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "sendTemplateMessage":
+                MutationScenarios.replay(
+                        client.sendTemplateMessage(),
+                        call,
+                        WhatsAppClient.JSON.treeToValue(
+                                scenario.required("input"), SendTemplateMessageInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            default:
+                return false;
+        }
     }
 
     @Override

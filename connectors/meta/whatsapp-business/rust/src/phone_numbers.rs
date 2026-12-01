@@ -195,11 +195,11 @@ impl Query for ListPhoneNumbersOperation {
         }
     }
 }
-fn numeric_id(id: &str) -> bool {
+pub(super) fn numeric_id(id: &str) -> bool {
     (1..=40).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit())
 }
 
-fn graph_retry(bytes: &[u8]) -> Option<FailureKind> {
+pub(super) fn graph_retry(bytes: &[u8]) -> Option<FailureKind> {
     let fields: Fields = serde_json::from_str(&String::from_utf8_lossy(bytes)).ok()?;
     let (mut code, mut transient) = (0_i64, false);
     for (key, raw) in fields.0 {

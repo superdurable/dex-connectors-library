@@ -10,8 +10,8 @@ The [Go-recorded provider scenarios](../../../conformance/connectors/meta/whatsa
 
 ## Rust
 
-The [Rust phone-number Worker](rust/README.md) lists one page of numbers for a WhatsApp Business Account and returns the continuation cursor.
+The [Rust Workers](rust/README.md) support phone-number listing and text and template message sends.
 
 ## Java
 
-The [Java phone-number Worker](java/README.md) implements `listPhoneNumbers` on the `whatsapp-business` connection.
+The [Java Worker](java/README.md) registers phone-number listing and text and template message Flows on the `whatsapp-business` connection.

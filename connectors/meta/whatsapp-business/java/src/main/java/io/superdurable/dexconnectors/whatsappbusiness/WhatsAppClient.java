@@ -121,6 +121,25 @@ public final class WhatsAppClient {
                 .build();
     }
 
+    /** Send plain text within a customer service window. */
+    public Mutation<SendTextMessageInput, SentMessage> sendTextMessage() {
+        return new SendMessageOperation<>(this, "sendTextMessage");
+    }
+
+    /** Send an approved message template with optional substitutions. */
+    public Mutation<SendTemplateMessageInput, SentMessage> sendTemplateMessage() {
+        return new SendMessageOperation<>(this, "sendTemplateMessage");
+    }
+
+    ProviderHttpRequest messageRequest(String sender, String token, byte[] body) {
+        return ProviderHttpRequest.newBuilder("POST", baseUrl + "/" + sender + "/messages")
+                .header("Accept", "application/json")
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + token)
+                .body(body)
+                .build();
+    }
+
     private static String queryValue(String value) {
         try {
             return java.net.URLEncoder.encode(value, "UTF-8")
