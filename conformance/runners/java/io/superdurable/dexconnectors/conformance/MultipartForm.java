@@ -17,10 +17,16 @@ public final class MultipartForm {
 
     private static final Pattern BOUNDARY =
             Pattern.compile(
-                    "(?i)multipart/form-data\\s*;\\s*boundary\\s*=\\s*(?:\"([^\"]+)\"|([^;\\s]+))");
+                    "(?i)multipart/(?:form-data|related)\\s*;\\s*boundary\\s*=\\s*(?:\"([^\"]+)\"|([^;\\s]+))");
 
     /** Verify the headers and bytes of each part, including the closing form delimiter. */
     public static void assertParts(String contentType, byte[] bytes, JsonNode parts) {
+        assertParts("multipart/form-data", contentType, bytes, parts);
+    }
+
+    /** Verify the recorded multipart subtype and all ordered binary parts. */
+    public static void assertParts(String expectedMediaType, String contentType, byte[] bytes, JsonNode parts) {
+        assertEquals(expectedMediaType, contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT));
         assertTrue(parts.isArray(), "expected ordered form parts");
         Matcher match = BOUNDARY.matcher(contentType);
         assertTrue(match.matches(), "missing multipart form boundary");

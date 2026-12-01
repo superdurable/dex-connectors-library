@@ -158,10 +158,11 @@ public abstract class QueryScenarios {
             Map<String, List<String>> headers = new LinkedHashMap<>();
             request.getHeaders().forEach((name, value) -> headers.put(name, Collections.singletonList(value)));
             JsonNode multipart = exchange.path("requestBody").get("$multipart");
-            if (multipart != null && "multipart/form-data".equals(exchange.at("/requestHeaders/Content-Type/0").asText())) {
+            String mediaType = exchange.at("/requestHeaders/Content-Type/0").asText();
+            if (multipart != null && ("multipart/form-data".equals(mediaType) || "multipart/related".equals(mediaType))) {
                 assertTrue(headers.containsKey("Content-Type"), "missing multipart Content-Type");
-                MultipartForm.assertParts(headers.get("Content-Type").get(0), request.getBody(), multipart);
-                headers.put("Content-Type", Collections.singletonList("multipart/form-data"));
+                MultipartForm.assertParts(mediaType, headers.get("Content-Type").get(0), request.getBody(), multipart);
+                headers.put("Content-Type", Collections.singletonList(mediaType));
             } else if (exchange.has("form")) {
                 assertEquals(exchange.get("form"), JSON.valueToTree(decodedParameters(new String(request.getBody(), StandardCharsets.UTF_8))));
             } else if (exchange.has("requestBody")) {
