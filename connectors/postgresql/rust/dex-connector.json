@@ -1,0 +1,70 @@
+{
+  "connectorId": "postgresql",
+  "releaseTag": "connectors/postgresql/go/v0.24.0",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-postgresql",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_query_step",
+      "kind": "query",
+      "operationId": "query",
+      "inputType": "QueryRowsInput",
+      "description": "Run one parameterized statement in a read-only transaction and return its bounded rows.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "completed",
+          "field": "completed",
+          "optional": false
+        },
+        {
+          "id": "truncated",
+          "field": "truncated",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "QueryRowsInput is one parameterized read statement.",
+        "properties": {
+          "parameters": {
+            "description": "Parameters binds $1 through $n in order. Each value is nil for SQL NULL, a string, bool, integer, float, json.Number, json.RawMessage, []byte for bytea, or time.Time, and is sent as text that PostgreSQL parses for the type it infers for that placeholder. Pass exact decimals and integers beyond 2^53 as strings or json.Number.",
+            "items": {},
+            "type": "array"
+          },
+          "statement": {
+            "description": "Statement is one SQL statement written as a constant in application code, such as \"SELECT id, plan FROM subscriptions WHERE account_email = $1\". Values belong in Parameters: the connector never formats them into SQL text, and it cannot detect a statement built by concatenating untrusted input. Transaction control and COPY are rejected before any request.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

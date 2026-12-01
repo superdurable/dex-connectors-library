@@ -591,7 +591,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: dtolnay/rust-toolchain@stable
-        if: matrix.connector == 'connectors/mongodb'
+        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql'
       - name: Run native-driver integration suites
         env:
           CONNECTOR: ${{ matrix.connector }}
@@ -649,6 +649,10 @@ jobs:
             npm ci --prefix "$CONNECTOR/typescript"
             npm run build --prefix "$CONNECTOR/typescript"
             "$CONNECTOR/typescript/node_modules/.bin/vitest" run test/integration.test.ts --root "$CONNECTOR/typescript"
+          fi
+          if [ "$CONNECTOR" = connectors/postgresql ]; then
+            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test query_rows)
+            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test query_rows -- --ignored)
           fi
           if [ "$CONNECTOR" = connectors/mongodb ]; then
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test mongodbTest)

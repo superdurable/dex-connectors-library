@@ -368,6 +368,13 @@ raw JSON numeric text through its SDK codec and selects `invalidResponse` for
 JSON numbers that would change on encoding. See the
 [Python package README](python/README.md) for these differences and coverage.
 
+## Rust package
+
+The [Rust package](rust/README.md) implements the read-only `query` operation.
+The runnable [refund lookup](rust/examples/lookup_refund.rs) uses the static
+`postgresql` connection and binds the order ID as `$1`. The example test uses
+a real Dex Worker and PostgreSQL.
+
 ## Verification
 
 Run the standalone module checks from this directory:
