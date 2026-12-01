@@ -15,8 +15,8 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeNetlify(scenario: Scenario, recorder: ExchangeRecorder) {
   const sender = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
   const client = new NetlifyClient({ baseUrl: 'http://127.0.0.1:12345' }, {
-    resolve: async (call: Call) => {
-      if (call.id === 'netlify-sites-defect') throw new Error('credentials unavailable');
+    resolve: async () => {
+      if (scenario.name === 'sites-missing-credentials') throw new Error('credentials unavailable');
       return { accessToken: new SecretString('test-accesstoken') };
     },
   }, { send: sender });
