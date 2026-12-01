@@ -29,7 +29,7 @@ pub struct DecodedResponse {
 pub enum DecodeError {
     /// Invalid response JSON or an incompatible field type.
     InvalidResponse,
-    /// EOF before a completed, incomplete, or failed event.
+    /// EOF before the provider protocol’s terminal event.
     UnexpectedEnd,
     /// A provider event reader exceeded its limit or the transport failed.
     Stream(EventStreamError),
@@ -42,12 +42,12 @@ pub enum DecodeError {
 impl std::fmt::Display for DecodeError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::InvalidResponse => formatter.write_str("invalid Responses payload"),
+            Self::InvalidResponse => formatter.write_str("invalid provider response payload"),
             Self::UnexpectedEnd => {
-                formatter.write_str("Responses stream ended before its terminal event")
+                formatter.write_str("provider stream ended before its terminal event")
             }
             Self::Stream(error) => error.fmt(formatter),
-            Self::Reported(_) => formatter.write_str("provider reported a Responses error"),
+            Self::Reported(_) => formatter.write_str("provider reported a generation error"),
             Self::DeltaWrite => formatter.write_str("could not write a response delta"),
         }
     }

@@ -3,6 +3,8 @@
 
 package io.superdurable.dexconnectors.llm;
 
+import static io.superdurable.dexconnectors.llm.ProviderJson.*;
+
 import com.fasterxml.jackson.databind.*;
 
 import io.superdurable.dexconnectors.sdk.FailureKind;
@@ -18,9 +20,6 @@ import java.util.*;
 
 /** Decodes Responses API results before portable branch selection and credential checks. */
 public final class ResponsesDecoder {
-    private static final ObjectMapper JSON =
-            new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
-
     private ResponsesDecoder() {}
 
     /** Provider fields decoded from a JSON response or terminal stream event. */
@@ -46,8 +45,7 @@ public final class ResponsesDecoder {
         /** Reported usage counts before validation. */
         public final Usage usage;
 
-        private Result(
-                String text, String model, String id, String reason, boolean refusal, Usage usage) {
+        Result(String text, String model, String id, String reason, boolean refusal, Usage usage) {
             this.text = text;
             servedModel = model;
             responseId = id;
@@ -64,8 +62,8 @@ public final class ResponsesDecoder {
         /** Error tokens selected from the provider envelope. */
         public final List<String> errorTokens;
 
-        private ReportedException(byte[] body, String... paths) {
-            super("Provider reported a Responses error");
+        ReportedException(byte[] body, String... paths) {
+            super("Provider reported a generation error");
             errorTokens = ProviderHttp.readErrorTokens(body, Arrays.asList(paths));
         }
     }
@@ -118,17 +116,6 @@ public final class ResponsesDecoder {
         throw new EOFException("Responses stream ended before its terminal event");
     }
 
-    private static JsonNode parse(byte[] body) throws IOException {
-        JsonNode node;
-        try {
-            node = JSON.readTree(body);
-        } catch (IOException e) {
-            throw invalid();
-        }
-        if (node == null || node.isMissingNode()) throw invalid();
-        return object(node);
-    }
-
     private static Result decodeOutput(JsonNode node, String fallback) throws IOException {
         object(node);
         JsonNode usage = object(node.path("usage"));
@@ -168,36 +155,6 @@ public final class ResponsesDecoder {
                         count(usage.path("output_tokens")),
                         count(output.path("reasoning_tokens")),
                         count(usage.path("total_tokens"))));
-    }
-
-    private static IOException invalid() {
-        return new IOException("Invalid Responses payload");
-    }
-
-    private static boolean absent(JsonNode value) {
-        return value.isNull() || value.isMissingNode();
-    }
-
-    private static JsonNode object(JsonNode value) throws IOException {
-        if (!absent(value) && !value.isObject()) throw invalid();
-        return value;
-    }
-
-    private static JsonNode array(JsonNode value) throws IOException {
-        if (!absent(value) && !value.isArray()) throw invalid();
-        return value;
-    }
-
-    private static String string(JsonNode value) throws IOException {
-        if (absent(value)) return "";
-        if (!value.isTextual()) throw invalid();
-        return value.textValue();
-    }
-
-    private static long count(JsonNode value) throws IOException {
-        if (absent(value)) return 0;
-        if (!value.isIntegralNumber() || !value.canConvertToLong()) throw invalid();
-        return value.longValue();
     }
 
     /**
