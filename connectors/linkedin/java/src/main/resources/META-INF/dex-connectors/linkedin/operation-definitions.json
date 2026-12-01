@@ -1,0 +1,62 @@
+{
+  "getAuthenticatedProfile": {
+    "branches": [
+      {
+        "description": "The authenticated profile and verified email were loaded.",
+        "id": "profileLoaded",
+        "optional": false
+      },
+      {
+        "description": "A verified email was not available.",
+        "id": "verifiedEmailRequired",
+        "optional": true
+      },
+      {
+        "description": "The OpenID Connect grant lacks required authorization.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OpenID Connect grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The authenticated member was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "LinkedIn conclusively rejected the profile query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "LinkedIn returned an invalid or oversized profile response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "linkedin",
+      "operationId": "getAuthenticatedProfile"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
