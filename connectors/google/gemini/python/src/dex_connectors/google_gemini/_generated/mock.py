@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import Content, GenerateContentRequest, GenerateContentResponse, Part, Usage
-from .definitions import CONNECTOR_ID, PROVIDER, BLOCKED, DEFECT, GENERATED, GENERATE_CONTENT_DEFINITION, INVALID_RESPONSE, PROVIDER_REJECTED, TRUNCATED
+from ..models import Content, FileSearchStore, FileSearchStoresPage, GenerateContentRequest, GenerateContentResponse, GetFileSearchStoreInput, ListFileSearchStoresInput, Part, Usage
+from .definitions import CONNECTOR_ID, PROVIDER, BLOCKED, DEFECT, FOUND, GENERATED, GENERATE_CONTENT_DEFINITION, GET_FILE_SEARCH_STORE_DEFINITION, INVALID_RESPONSE, LISTED, LIST_FILE_SEARCH_STORES_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, TRUNCATED
 
 def generate_content_generated(value: GenerateContentResponse, failure: Failure | None = None) -> Case[GenerateContentResponse]:
     return Case.branch_result(GENERATED, value, failure)
@@ -66,14 +66,85 @@ def generate_content_model_access_denied() -> Case[GenerateContentResponse]:
 
 setattr(generate_content_model_access_denied, '__module__', "dex_connectors.google_gemini.geminimock")
 
+def list_file_search_stores_listed(value: FileSearchStoresPage, failure: Failure | None = None) -> Case[FileSearchStoresPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_file_search_stores_listed, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def list_file_search_stores_provider_rejected(value: FileSearchStoresPage, failure: Failure | None = None) -> Case[FileSearchStoresPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_file_search_stores_provider_rejected, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def list_file_search_stores_invalid_response(value: FileSearchStoresPage, failure: Failure | None = None) -> Case[FileSearchStoresPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_file_search_stores_invalid_response, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def list_file_search_stores_defect(value: FileSearchStoresPage, failure: Failure | None = None) -> Case[FileSearchStoresPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_file_search_stores_defect, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def list_file_search_stores_retry(failure: Failure, after_seconds: float = 0) -> Case[FileSearchStoresPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_file_search_stores_retry, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def list_file_search_stores_listed_default() -> Case[FileSearchStoresPage]:
+    return Case.branch_result(LISTED, FileSearchStoresPage(file_search_stores=(FileSearchStore(name='fileSearchStores/team-docs-abc123def456', display_name='Team docs'),), next_page_token=''))
+
+setattr(list_file_search_stores_listed_default, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def get_file_search_store_found(value: FileSearchStore, failure: Failure | None = None) -> Case[FileSearchStore]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_file_search_store_found, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def get_file_search_store_not_found(value: FileSearchStore, failure: Failure | None = None) -> Case[FileSearchStore]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_file_search_store_not_found, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def get_file_search_store_provider_rejected(value: FileSearchStore, failure: Failure | None = None) -> Case[FileSearchStore]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_file_search_store_provider_rejected, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def get_file_search_store_invalid_response(value: FileSearchStore, failure: Failure | None = None) -> Case[FileSearchStore]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_file_search_store_invalid_response, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def get_file_search_store_defect(value: FileSearchStore, failure: Failure | None = None) -> Case[FileSearchStore]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_file_search_store_defect, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def get_file_search_store_retry(failure: Failure, after_seconds: float = 0) -> Case[FileSearchStore]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_file_search_store_retry, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def get_file_search_store_found_default() -> Case[FileSearchStore]:
+    return Case.branch_result(FOUND, FileSearchStore(name='fileSearchStores/team-docs-abc123def456', display_name='Team docs'))
+
+setattr(get_file_search_store_found_default, '__module__', "dex_connectors.google_gemini.geminimock")
+
 
 class Mock:
 
     def __init__(self, connection_name: str = "gemini") -> None:
         self.generate_content_script: Query[GenerateContentRequest, GenerateContentResponse] = Query(GENERATE_CONTENT_DEFINITION)
         self.generate_content_script.default(generate_content_launch_summary())
+        self.list_file_search_stores_script: Query[ListFileSearchStoresInput, FileSearchStoresPage] = Query(LIST_FILE_SEARCH_STORES_DEFINITION)
+        self.list_file_search_stores_script.default(list_file_search_stores_listed_default())
+        self.get_file_search_store_script: Query[GetFileSearchStoreInput, FileSearchStore] = Query(GET_FILE_SEARCH_STORE_DEFINITION)
+        self.get_file_search_store_script.default(get_file_search_store_found_default())
         self._connection = new_connection_with_operations(
             generate_content=self.generate_content_script,
+            list_file_search_stores=self.list_file_search_stores_script,
+            get_file_search_store=self.get_file_search_store_script,
             reference=ConnectionRef(PROVIDER, connection_name),
         )
 
@@ -95,4 +166,17 @@ __all__ = [
     "generate_content_output_limit_reached",
     "generate_content_unsafe_prompt_blocked",
     "generate_content_model_access_denied",
+    "list_file_search_stores_listed",
+    "list_file_search_stores_provider_rejected",
+    "list_file_search_stores_invalid_response",
+    "list_file_search_stores_defect",
+    "list_file_search_stores_retry",
+    "list_file_search_stores_listed_default",
+    "get_file_search_store_found",
+    "get_file_search_store_not_found",
+    "get_file_search_store_provider_rejected",
+    "get_file_search_store_invalid_response",
+    "get_file_search_store_defect",
+    "get_file_search_store_retry",
+    "get_file_search_store_found_default",
 ]

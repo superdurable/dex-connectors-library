@@ -17,10 +17,15 @@ from dex_connectors.sdk import (
 CONNECTOR_ID = "gemini"
 PROVIDER = "google"
 GENERATE_CONTENT_OPERATION_ID = "generateContent"
+LIST_FILE_SEARCH_STORES_OPERATION_ID = "listFileSearchStores"
+GET_FILE_SEARCH_STORE_OPERATION_ID = "getFileSearchStore"
 BLOCKED = "blocked"
 DEFECT = "defect"
+FOUND = "found"
 GENERATED = "generated"
 INVALID_RESPONSE = "invalidResponse"
+LISTED = "listed"
+NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
 TRUNCATED = "truncated"
 
@@ -39,5 +44,36 @@ GENERATE_CONTENT_DEFINITION = QueryDefinition(
         1,
         heartbeat_timeout=timedelta(seconds=300),
         execute_retry=RetryPolicy(timedelta(seconds=2), 2, timedelta(seconds=60), 3, timedelta(seconds=600)),
+    ),
+)
+
+LIST_FILE_SEARCH_STORES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_FILE_SEARCH_STORES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Gemini returned the requested File Search stores page.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Gemini conclusively rejected the listing.", True),
+        BranchDefinition(INVALID_RESPONSE, "Gemini returned malformed or oversized store JSON.", True),
+        BranchDefinition(DEFECT, "Local page input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_FILE_SEARCH_STORE_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_FILE_SEARCH_STORE_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Gemini returned the store.", False),
+        BranchDefinition(NOT_FOUND, "No store has that name.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Gemini conclusively rejected the read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Gemini returned malformed or oversized store JSON.", True),
+        BranchDefinition(DEFECT, "Local store name or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
     ),
 )

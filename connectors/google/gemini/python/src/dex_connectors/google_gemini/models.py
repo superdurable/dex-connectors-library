@@ -5,6 +5,19 @@
 from dataclasses import dataclass, field
 from typing import Any
 
+from ._generated.models import (
+    FileSearchStore as FileSearchStore,
+)
+from ._generated.models import (
+    FileSearchStoresPage as FileSearchStoresPage,
+)
+from ._generated.models import (
+    GetFileSearchStoreInput as GetFileSearchStoreInput,
+)
+from ._generated.models import (
+    ListFileSearchStoresInput as ListFileSearchStoresInput,
+)
+
 
 @dataclass(frozen=True, slots=True)
 class Part:

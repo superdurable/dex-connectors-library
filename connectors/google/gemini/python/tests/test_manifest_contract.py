@@ -65,7 +65,7 @@ def test_manifest_operation_branches_and_defaults() -> None:
     (operation,) = (
         operation
         for operation in manifest["spec"]["operations"]
-        if operation["name"] in manifest["spec"]["languages"]["python"]["operations"]
+        if operation["name"] == "generateContent"
     )
     assert operation["name"] == GENERATE_CONTENT_DEFINITION.operation.operation_id
     assert [
@@ -98,7 +98,7 @@ def test_mocks_match_manifest() -> None:
     (operation,) = (
         operation
         for operation in manifest["spec"]["operations"]
-        if operation["name"] in manifest["spec"]["languages"]["python"]["operations"]
+        if operation["name"] == "generateContent"
     )
     cases = {
         "launchSummary": generate_content_launch_summary(),

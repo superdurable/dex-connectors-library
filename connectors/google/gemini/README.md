@@ -88,7 +88,7 @@ Go adds `NewListFileSearchStoresStep`, `NewGetFileSearchStoreStep`,
 `NewCreateFileSearchStoreStep`, and `NewDeleteFileSearchStoreStep`. The
 [`StoreInventoryFlow`](go/examples/generate-summary/flow/store_inventory.go) is
 a runnable example of listing one page and returning its `nextPageToken`.
-Python currently implements only `generateContent`. TypeScript also implements all four File Search operations.
+Python implements `generateContent`, `listFileSearchStores`, and `getFileSearchStore`. TypeScript also implements all four File Search operations.
 
 `listFileSearchStores` accepts an optional page size from 1 to 20 and the
 previous page token. `getFileSearchStore` and `deleteFileSearchStore` accept a

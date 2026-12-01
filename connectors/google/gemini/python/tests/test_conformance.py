@@ -27,7 +27,7 @@ SCENARIOS = [
             )
         ).read_text()
     )["scenarios"]
-    if scenario["operation"] == "generateContent"
+    if scenario["operation"] in {"generateContent", "getFileSearchStore", "listFileSearchStores"}
 ]
 for scenario in SCENARIOS:
     if "pending" in scenario:
@@ -38,23 +38,6 @@ CONNECTION = sdk.ConnectionRef("google", "gemini-api")
 async def invoke(scenario: dict[str, Any], recorder: ExchangeRecorder, _context: HeartbeatContext) -> object:
     """Map the Go fixture's nested content into the public Python request type."""
     request = scenario["input"]
-    contents = tuple(
-        gemini.Content(
-            role=content["role"],
-            parts=tuple(gemini.Part(text=part["text"]) for part in content["parts"]),
-        )
-        for content in request["contents"]
-    )
-    input_value = gemini.GenerateContentRequest(
-        model=request["model"],
-        system_instruction=request["systemInstruction"],
-        contents=contents,
-        response_mime_type=request["responseMimeType"],
-        response_json_schema=request["responseJsonSchema"],
-        temperature=request["temperature"],
-        max_output_tokens=request["maxOutputTokens"],
-        thinking_budget=request["thinkingBudget"],
-    )
     async with httpx.AsyncClient(transport=httpx.MockTransport(recorder.answer)) as http_client:
         client = gemini.Client(
             gemini.Config(endpoint="http://127.0.0.1:22080/v1beta"),
@@ -66,8 +49,34 @@ async def invoke(scenario: dict[str, Any], recorder: ExchangeRecorder, _context:
         call = sdk.Call(
             sdk.CallID(scenario["callId"]),
             CONNECTION,
-            sdk.OperationRef("gemini", "generateContent"),
+            sdk.OperationRef("gemini", scenario["operation"]),
             sdk.IdempotencyKey(""),
+        )
+        if scenario["operation"] == "listFileSearchStores":
+            return await client.list_file_search_stores().invoke(
+                call,
+                gemini.ListFileSearchStoresInput(request.get("pageSize", 0), request.get("pageToken", "")),
+            )
+        if scenario["operation"] == "getFileSearchStore":
+            return await client.get_file_search_store().invoke(
+                call, gemini.GetFileSearchStoreInput(request["name"])
+            )
+        contents = tuple(
+            gemini.Content(
+                role=content["role"],
+                parts=tuple(gemini.Part(text=part["text"]) for part in content["parts"]),
+            )
+            for content in request["contents"]
+        )
+        input_value = gemini.GenerateContentRequest(
+            model=request["model"],
+            system_instruction=request["systemInstruction"],
+            contents=contents,
+            response_mime_type=request["responseMimeType"],
+            response_json_schema=request["responseJsonSchema"],
+            temperature=request["temperature"],
+            max_output_tokens=request["maxOutputTokens"],
+            thinking_budget=request["thinkingBudget"],
         )
         return await client.generate_content().invoke(call, input_value)
 

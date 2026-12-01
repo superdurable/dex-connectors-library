@@ -9,29 +9,43 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, PROVIDER, GENERATE_CONTENT_DEFINITION
-from ..models import GenerateContentRequest, GenerateContentResponse
+from .definitions import CONNECTOR_ID, PROVIDER, GENERATE_CONTENT_DEFINITION, GET_FILE_SEARCH_STORE_DEFINITION, LIST_FILE_SEARCH_STORES_DEFINITION
+from ..models import FileSearchStore, FileSearchStoresPage, GenerateContentRequest, GenerateContentResponse, GetFileSearchStoreInput, ListFileSearchStoresInput
 
 class Connection:
 
-    __slots__ = ('_generate_content', '_client', 'reference')
+    __slots__ = ('_generate_content', '_list_file_search_stores', '_get_file_search_store', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         generate_content: Query[GenerateContentRequest, GenerateContentResponse],
+        list_file_search_stores: Query[ListFileSearchStoresInput, FileSearchStoresPage],
+        get_file_search_store: Query[GetFileSearchStoreInput, FileSearchStore],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != PROVIDER or generate_content is None:
+        if reference.provider != PROVIDER or generate_content is None or list_file_search_stores is None or get_file_search_store is None:
             raise ValueError("Gemini connection provider and operations are required")
         if generate_content.definition().operation != GENERATE_CONTENT_DEFINITION.operation:
             raise ValueError("Gemini connection operation identity differs")
+        if list_file_search_stores.definition().operation != LIST_FILE_SEARCH_STORES_DEFINITION.operation:
+            raise ValueError("Gemini connection operation identity differs")
+        if get_file_search_store.definition().operation != GET_FILE_SEARCH_STORE_DEFINITION.operation:
+            raise ValueError("Gemini connection operation identity differs")
         self.reference = reference
         self._generate_content = generate_content
+        self._list_file_search_stores = list_file_search_stores
+        self._get_file_search_store = get_file_search_store
         self._client = client
 
     def generate_content(self) -> Query[GenerateContentRequest, GenerateContentResponse]:
         return self._generate_content
+
+    def list_file_search_stores(self) -> Query[ListFileSearchStoresInput, FileSearchStoresPage]:
+        return self._list_file_search_stores
+
+    def get_file_search_store(self) -> Query[GetFileSearchStoreInput, FileSearchStore]:
+        return self._get_file_search_store
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +63,18 @@ setattr(Connection, '__module__', 'dex_connectors.google_gemini.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Gemini client is required")
-    return Connection(reference, client.generate_content(), client)
+    return Connection(reference, client.generate_content(), client.list_file_search_stores(), client.get_file_search_store(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.google_gemini.connection')
 
 
 def new_connection_with_operations(
     generate_content: Query[GenerateContentRequest, GenerateContentResponse],
+    list_file_search_stores: Query[ListFileSearchStoresInput, FileSearchStoresPage],
+    get_file_search_store: Query[GetFileSearchStoreInput, FileSearchStore],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, generate_content)
+    return Connection(reference, generate_content, list_file_search_stores, get_file_search_store)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.google_gemini.connection')
 
