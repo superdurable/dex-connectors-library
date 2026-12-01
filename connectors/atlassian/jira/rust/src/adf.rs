@@ -109,7 +109,7 @@ impl Writer {
     }
 }
 
-pub(crate) fn document_from_text(text: &str) -> Result<Value, &'static str> {
+pub(crate) fn document_from_text(text: &str, field: &str, required: bool) -> Result<Value, String> {
     use regex::Regex;
     use serde_json::json;
     use std::sync::LazyLock;
@@ -117,17 +117,17 @@ pub(crate) fn document_from_text(text: &str) -> Result<Value, &'static str> {
     static PARAGRAPH_SEPARATOR: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"\n[ \t]*\n+").unwrap());
 
-    if text.trim().is_empty() {
-        return Err("Jira body is required");
+    if required && text.trim().is_empty() {
+        return Err(format!("Jira {field} is required"));
     }
     if text.chars().count() > MAXIMUM_CHARACTERS {
-        return Err("Jira body cannot exceed 32767 characters");
+        return Err(format!("Jira {field} cannot exceed 32767 characters"));
     }
     if text
         .chars()
         .any(|character| character < ' ' && !matches!(character, '\n' | '\r' | '\t'))
     {
-        return Err("Jira body cannot contain control characters");
+        return Err(format!("Jira {field} cannot contain control characters"));
     }
     let lines = text.replace("\r\n", "\n").replace('\r', "\n");
     let paragraphs: Vec<_> = PARAGRAPH_SEPARATOR

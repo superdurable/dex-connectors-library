@@ -14,7 +14,7 @@ use std::{
 
 pub(crate) static NUMERIC_ID: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[1-9][0-9]{0,17}$").unwrap());
-static ISSUE_KEY: LazyLock<Regex> =
+pub(crate) static ISSUE_KEY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z][A-Za-z0-9_]*-[1-9][0-9]{0,17}$").unwrap());
 pub(crate) static FIELD_ID: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$").unwrap());

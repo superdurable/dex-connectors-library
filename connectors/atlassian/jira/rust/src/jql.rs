@@ -73,8 +73,7 @@ impl IssueSearchFilter {
             (None, false) => {}
         }
         if !self.summary_phrase.trim().is_empty() {
-            let phrase = escaped(self.summary_phrase.trim());
-            clauses.push(format!("summary ~ {}", quote_jql_string(&phrase)?));
+            clauses.push(summary_phrase_clause(self.summary_phrase.trim())?);
         }
         if clauses.is_empty() {
             return Err("Jira filters need at least one search clause");
@@ -99,6 +98,10 @@ pub fn quote_jql_string(value: &str) -> Result<String, &'static str> {
         return Err("Jira JQL values must contain at most 1024 characters and no ASCII controls");
     }
     Ok(escaped(value))
+}
+
+pub(crate) fn summary_phrase_clause(phrase: &str) -> Result<String, &'static str> {
+    Ok(format!("summary ~ {}", quote_jql_string(&escaped(phrase))?))
 }
 
 fn escaped(value: &str) -> String {
