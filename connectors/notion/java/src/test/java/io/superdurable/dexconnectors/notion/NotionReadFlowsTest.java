@@ -63,6 +63,12 @@ final class NotionReadFlowsTest {
                 GetPageFlow.Request.class, GetPageOutput.class);
     }
 
+    @Test
+    void retriesDatabaseLookupAndQueryAfter503(@TempDir Path cacheDirectory) throws Exception {
+        run(cacheDirectory, "queryDatabase-database-lookup", provider -> new QueryDatabaseFlow(provider.queryDatabase()),
+                QueryDatabaseFlow.Request.class, QueryDatabaseOutput.class);
+    }
+
     private static <I, O> void run(Path cacheDirectory, String scenarioName, Function<NotionClient, Flow<I>> makeFlow,
             Class<I> inputType, Class<O> outputType) throws Exception {
         String fixture = System.getenv().getOrDefault("CONNECTOR_CONFORMANCE_FIXTURE", ConnectorConformanceTest.FIXTURE);

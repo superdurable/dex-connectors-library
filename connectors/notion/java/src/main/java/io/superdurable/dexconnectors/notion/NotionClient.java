@@ -89,6 +89,11 @@ public final class NotionClient {
         return new SearchOperation(this);
     }
 
+    /** Bind the Query that reads one bounded page of data source rows. */
+    public Query<QueryDatabaseInput, QueryDatabaseOutput> queryDatabase() {
+        return new QueryDatabaseOperation(this);
+    }
+
     /** Bind the Query that reads page metadata and bounded top-level blocks. */
     public Query<GetPageInput, GetPageOutput> getPage() {
         return new GetPageOperation(this);
@@ -268,21 +273,32 @@ public final class NotionClient {
         final Receipt receipt;
         final Duration delay;
 
+        private final String message;
+
         private RequestFailure(String branch, FailureKind kind, Receipt receipt, Duration delay) {
+            this(branch, kind, receipt, delay, "Notion read could not be completed");
+        }
+
+        private RequestFailure(String branch, FailureKind kind, Receipt receipt, Duration delay, String message) {
             this.branch = branch;
             this.kind = kind;
             this.receipt = receipt;
             this.delay = delay;
+            this.message = message;
         }
 
         <O> QueryAttempt<O> query(String operation, String terminalBranch, O empty) {
-            Failure failure = new Failure(kind, ID, operation, "Notion read could not be completed");
+            Failure failure = new Failure(kind, ID, operation, message);
             return branch.isEmpty() ? QueryAttempt.retry(failure, delay)
                     : QueryAttempt.branch(terminalBranch, empty, receipt, failure);
         }
 
         RequestFailure withReceipt(Receipt replacement) {
-            return branch.isEmpty() ? this : new RequestFailure(branch, kind, replacement, delay);
+            return branch.isEmpty() ? this : new RequestFailure(branch, kind, replacement, delay, message);
+        }
+
+        RequestFailure withMessage(String safeMessage) {
+            return new RequestFailure(branch, kind, receipt, delay, safeMessage);
         }
 
         static RequestFailure invalidInput() {

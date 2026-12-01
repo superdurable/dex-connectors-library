@@ -38,6 +38,16 @@ public final class NotionSteps {
         }
     }
 
+    /** Concrete Dex Step input for a completed database query. */
+    public static final class QueryDatabaseResult extends QueryResult<QueryDatabaseOutput> {
+        /** Restore the chosen branch, rows and receipt from Dex. */
+        @JsonCreator
+        public QueryDatabaseResult(@JsonProperty("branch") String branch, @JsonProperty("value") QueryDatabaseOutput value,
+                @JsonProperty("receipt") Receipt receipt, @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
     /** Bind search to a named Notion connection and configure its branch targets. */
     public static <I> QueryStep.ConfigBuilder<I, SearchInput, SearchOutput, SearchResult> newSearchStep(
             String stepType, Class<I> inputType, StepAnnotations annotations, Query<SearchInput, SearchOutput> operation,
@@ -52,5 +62,15 @@ public final class NotionSteps {
             ConnectionRef connection, Function<I, GetPageInput> mapInput) {
         if (!NotionClient.ID.equals(connection.getProvider())) throw new IllegalArgumentException("Notion connection provider differs");
         return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, GetPageResult::new);
+    }
+
+    /** Bind the database Query to a Notion connection and configure its branch targets. */
+    public static <I> QueryStep.ConfigBuilder<I, QueryDatabaseInput, QueryDatabaseOutput, QueryDatabaseResult> newQueryDatabaseStep(
+            String stepType, Class<I> inputType, StepAnnotations annotations,
+            Query<QueryDatabaseInput, QueryDatabaseOutput> operation, ConnectionRef connection,
+            Function<I, QueryDatabaseInput> mapInput) {
+        if (!NotionClient.ID.equals(connection.getProvider())) throw new IllegalArgumentException("Notion connection provider differs");
+        return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput,
+                QueryDatabaseResult::new);
     }
 }

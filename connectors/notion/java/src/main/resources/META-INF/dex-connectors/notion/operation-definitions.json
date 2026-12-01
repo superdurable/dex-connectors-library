@@ -44,6 +44,51 @@
       "heartbeatTimeout": 0
     }
   },
+  "queryDatabase": {
+    "branches": [
+      {
+        "description": "One page of matching rows was read; it can be empty.",
+        "id": "queried",
+        "optional": false
+      },
+      {
+        "description": "The database or data source does not exist or is not shared with the connection.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Notion conclusively rejected the query, such as a filter on a missing property or a type mismatch.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Notion returned an invalid or oversized query page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid, including a database ID whose database holds several data sources.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "notion",
+      "operationId": "queryDatabase"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "search": {
     "branches": [
       {

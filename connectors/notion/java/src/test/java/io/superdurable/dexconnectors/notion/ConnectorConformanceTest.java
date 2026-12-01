@@ -18,7 +18,7 @@ import java.util.Set;
 final class ConnectorConformanceTest extends QueryScenarios {
     static final String FIXTURE = "../../../conformance/connectors/notion/scenarios.json";
 
-    private static final Set<String> OPERATIONS = new HashSet<>(Arrays.asList("search", "getPage"));
+    private static final Set<String> OPERATIONS = new HashSet<>(Arrays.asList("search", "getPage", "queryDatabase"));
 
     ConnectorConformanceTest() {
         super(FIXTURE, "https://api.notion.com/v1", NotionClient.ID, OPERATIONS,
@@ -38,6 +38,7 @@ final class ConnectorConformanceTest extends QueryScenarios {
         JsonNode input = scenario.required("input");
         switch (scenario.required("operation").asText()) {
             case "search": return client.search().invoke(call, NotionClient.JSON.treeToValue(input, SearchInput.class));
+            case "queryDatabase": return client.queryDatabase().invoke(call, NotionClient.JSON.treeToValue(input, QueryDatabaseInput.class));
             case "getPage": return client.getPage().invoke(call, NotionClient.JSON.treeToValue(input, GetPageInput.class));
             default: throw new IllegalArgumentException("Unknown Notion Query");
         }

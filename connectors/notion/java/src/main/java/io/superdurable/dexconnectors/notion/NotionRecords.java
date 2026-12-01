@@ -6,6 +6,7 @@ package io.superdurable.dexconnectors.notion;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import java.net.URI;
+import io.superdurable.dexconnectors.sdk.Rfc3339NanoTimestamp;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.TreeMap;
@@ -34,6 +35,18 @@ final class NotionRecords {
         if (!cursor.isEmpty() && !cursor.matches("[!-~]{1,1024}"))
             throw new IllegalArgumentException("Notion cursor is invalid");
         return cursor;
+    }
+
+    static boolean validPropertyName(String value) {
+        return value != null && !value.isEmpty() && trim(value).equals(value)
+                && value.codePointCount(0, value.length()) <= 256;
+    }
+
+    static String dateText(String value) {
+        String date = trim(value);
+        String validation = date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") ? date + "T00:00:00Z" : date;
+        Rfc3339NanoTimestamp.fromWire(validation);
+        return date;
     }
 
     static String id(String value) {

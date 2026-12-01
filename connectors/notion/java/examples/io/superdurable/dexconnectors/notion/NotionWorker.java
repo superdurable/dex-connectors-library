@@ -21,7 +21,8 @@ public final class NotionWorker {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         try (HostedProjectStorage storage = HostedProjectStorage.open(System.getenv())) {
             NotionClient client = NotionClient.fromProject(storage.load(), NotionExampleReads.CONNECTION_NAME);
-            Registry registry = new Registry(Arrays.asList(new SearchFlow(client.search()), new GetPageFlow(client.getPage())));
+            Registry registry = new Registry(Arrays.asList(new SearchFlow(client.search()),
+                    new QueryDatabaseFlow(client.queryDatabase()), new GetPageFlow(client.getPage())));
             try (BlobCache cache = BlobCache.open(new BlobCacheConfig(
                          Files.createTempDirectory("notion-blobs").toString(), 16L << 20));
                     Worker worker = new Worker(registry, cache, WorkerOptions.newBuilder().serverAddress(address).build())) {
