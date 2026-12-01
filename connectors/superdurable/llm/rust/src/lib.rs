@@ -11,5 +11,6 @@ pub mod exchange;
 pub mod gemini;
 pub mod messages;
 pub mod messages_request;
+pub mod named_provider;
 pub mod query_result;
 mod schema_constraints;

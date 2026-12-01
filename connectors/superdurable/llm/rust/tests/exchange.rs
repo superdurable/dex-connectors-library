@@ -441,3 +441,67 @@ fn receipts_use_only_safe_headers_declared_by_the_dialect() {
         }
     }
 }
+
+#[test]
+fn named_connections_prepare_requests_and_honor_regional_limits() {
+    use dex_connector_superdurable_llm::named_provider::NamedProvider;
+    for provider in [
+        "openai",
+        "anthropic",
+        "gemini",
+        "qwen",
+        "deepseek",
+        "meta",
+        "mistral",
+        "kimi",
+        "xai",
+    ] {
+        let connection = NamedProvider::resolve(provider, "", "", 0).unwrap();
+        connection.prepare("", &request()).unwrap();
+        let deep = provider == "deepseek";
+        assert_eq!(
+            connection.request_timeout.as_secs(),
+            if deep { 1170 } else { 870 }
+        );
+        assert_eq!(
+            connection.max_response_bytes,
+            if deep { 64 << 20 } else { 8 << 20 }
+        );
+        assert!(NamedProvider::resolve(provider, "invalid", "", 0).is_err());
+    }
+    for (provider, region, endpoint) in [
+        ("mistral", "eu", "https://api.eu.mistral.ai/v1"),
+        ("mistral", "us", "https://api.us.mistral.ai/v1"),
+        ("xai", "us", "https://us.api.x.ai/v1"),
+        ("kimi", "china", "https://api.moonshot.cn/v1"),
+        (
+            "qwen",
+            "hong-kong",
+            "https://cn-hongkong.dashscope.aliyuncs.com/compatible-mode/v1",
+        ),
+        (
+            "qwen",
+            "china",
+            "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        ),
+    ] {
+        let connection = NamedProvider::resolve(provider, region, " override ", 17).unwrap();
+        assert_eq!(
+            (
+                connection.base_url,
+                connection.model.as_str(),
+                connection.max_response_bytes
+            ),
+            (endpoint, "override", 17)
+        );
+    }
+    assert_eq!(
+        NamedProvider::resolve("gemini", "global", " models/gemini-2 ", 0)
+            .unwrap()
+            .model,
+        "gemini-2"
+    );
+    assert!(NamedProvider::resolve("gemini", "", "models/unknown/submodel", 0).is_err());
+    assert!(NamedProvider::resolve("openai", "", "", -1).is_err());
+    assert!(NamedProvider::resolve("openai-compatible", "", "", 0).is_err());
+}

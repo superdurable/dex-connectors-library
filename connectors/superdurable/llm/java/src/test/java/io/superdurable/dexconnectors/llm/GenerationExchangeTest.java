@@ -381,4 +381,57 @@ class GenerationExchangeTest {
             }
         }
     }
+
+    @Test
+    void namedConnectionsPrepareRequestsAndHonorRegionalLimits() throws Exception {
+        for (String provider :
+                Arrays.asList(
+                        "openai",
+                        "anthropic",
+                        "gemini",
+                        "qwen",
+                        "deepseek",
+                        "meta",
+                        "mistral",
+                        "kimi",
+                        "xai")) {
+            NamedProvider connection = NamedProvider.resolve(provider, "", "", 0);
+            connection.prepare("", input());
+            boolean deep = provider.equals("deepseek");
+            assertEquals(deep ? 1170 : 870, connection.requestTimeout.getSeconds());
+            assertEquals(deep ? 64 << 20 : 8 << 20, connection.maxResponseBytes);
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> NamedProvider.resolve(provider, "invalid", "", 0));
+        }
+        for (String[] route :
+                new String[][] {
+                    {"mistral", "eu", "https://api.eu.mistral.ai/v1"},
+                    {"mistral", "us", "https://api.us.mistral.ai/v1"},
+                    {"xai", "us", "https://us.api.x.ai/v1"},
+                    {"kimi", "china", "https://api.moonshot.cn/v1"},
+                    {
+                        "qwen",
+                        "hong-kong",
+                        "https://cn-hongkong.dashscope.aliyuncs.com/compatible-mode/v1"
+                    },
+                    {"qwen", "china", "https://dashscope.aliyuncs.com/compatible-mode/v1"}
+                }) {
+            NamedProvider connection = NamedProvider.resolve(route[0], route[1], " override ", 17);
+            assertEquals(route[2], connection.baseUrl);
+            assertEquals("override", connection.model);
+            assertEquals(17, connection.maxResponseBytes);
+        }
+        assertEquals(
+                "gemini-2",
+                NamedProvider.resolve("gemini", "global", " models/gemini-2 ", 0).model);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> NamedProvider.resolve("gemini", "", "models/unknown/submodel", 0));
+        assertThrows(
+                IllegalArgumentException.class, () -> NamedProvider.resolve("openai", "", "", -1));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> NamedProvider.resolve("openai-compatible", "", "", 0));
+    }
 }
