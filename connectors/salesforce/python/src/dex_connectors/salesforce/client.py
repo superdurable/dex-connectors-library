@@ -49,6 +49,8 @@ from .models import ProviderError
 
 if TYPE_CHECKING:
     from .operations import (
+        CreateRecordOperation,
+        DeleteRecordOperation,
         GetRecordOperation,
         QueryRecordsOperation,
         UpdateRecordOperation,
@@ -119,6 +121,7 @@ class Outcome:
     provider_errors: tuple[ProviderError, ...] = ()
     api_usage: str = ""
     status: int = 0
+    provably_not_sent: bool = False
 
 
 class Client:
@@ -193,6 +196,18 @@ class Client:
         from .operations import UpdateRecordOperation
 
         return UpdateRecordOperation(self)
+
+    def create_record(self) -> CreateRecordOperation:
+        """Bind the bounded record creation Mutation."""
+        from .operations import CreateRecordOperation
+
+        return CreateRecordOperation(self)
+
+    def delete_record(self) -> DeleteRecordOperation:
+        """Bind the repeat-safe record deletion Mutation."""
+        from .operations import DeleteRecordOperation
+
+        return DeleteRecordOperation(self)
 
     def data_path(self, *segments: str) -> str:
         """Build a versioned REST path using Go's per-segment escaping."""
@@ -327,10 +342,11 @@ class Client:
                 )
             try:
                 http_response, _ = await send_traced(self.http_client, request)
-            except ProviderTransportError:
+            except ProviderTransportError as error:
                 return None, Outcome(
                     "retry",
                     failure(operation, FailureKind.TRANSPORT, "Salesforce request outcome is unknown"),
+                    provably_not_sent=error.provably_not_sent,
                 )
             status, response_headers = http_response.status_code, http_response.headers
             api_usage = parse_api_usage(response_headers.get("Sforce-Limit-Info", ""))
@@ -349,6 +365,11 @@ class Client:
                     )
                 response_body = b""
             except ProviderTransportError:
+                if status in (429, 503):
+                    response = Response(status, response_headers, b"", api_usage)
+                    return response, replace(
+                        self.classify(operation, response, duplicate_retry), status=status
+                    )
                 return None, Outcome(
                     "retry",
                     failure(operation, FailureKind.TRANSPORT, "Salesforce request outcome is unknown"),

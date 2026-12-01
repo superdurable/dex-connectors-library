@@ -12,6 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.salesforce import new_project_connection
 
+from .contact_lifecycle import ContactLifecycleFlow
 from .flow import CONNECTION_NAME, RecordLookupFlow
 
 
@@ -22,7 +23,9 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([RecordLookupFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [RecordLookupFlow(connection), ContactLifecycleFlow(connection)], allow_async_handlers=True
+        )
         cache_dir = Path(
             os.environ.get(
                 "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-salesforce-record-lookup")

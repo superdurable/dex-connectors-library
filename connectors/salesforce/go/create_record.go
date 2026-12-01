@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptrace"
+	"sync/atomic"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
 	"github.com/superdurable/dex-connectors-library/sdkgo/singledispatch"
@@ -83,9 +85,18 @@ func (operation CreateRecordOperation) Invoke(call sdkgo.Call, input CreateRecor
 		return client.uncertainCreate(call, "an earlier Salesforce create may have succeeded")
 	}
 	var response salesforceResponse
+	var didFailConnect, didGetConnection atomic.Bool
 	err = fence.Dispatch(func(requestContext context.Context) error {
+		trace := &httptrace.ClientTrace{
+			ConnectDone: func(_, _ string, err error) {
+				if err != nil {
+					didFailConnect.Store(true)
+				}
+			},
+			GotConn: func(httptrace.GotConnInfo) { didGetConnection.Store(true) },
+		}
 		var sendErr error
-		response, sendErr = client.sendRequest(requestContext, call, &credential, salesforceRequest{
+		response, sendErr = client.sendRequest(httptrace.WithClientTrace(requestContext, trace), call, &credential, salesforceRequest{
 			method: http.MethodPost, path: client.dataPath("sobjects", input.SObjectType), body: body,
 			responseLimit: client.maxResponseBytes,
 		})
@@ -100,6 +111,12 @@ func (operation CreateRecordOperation) Invoke(call sdkgo.Call, input CreateRecor
 		}
 		outcome := client.classifyFailedResponse(createRecordBranches, response)
 		return sdkgo.NewMutationRetry[CreateRecordOutput](outcome.failure, outcome.retryAfter)
+	}
+	if err != nil && response.status == 0 && didFailConnect.Load() && !didGetConnection.Load() {
+		if fence.RecordCanResend() != nil {
+			return sdkgo.NewMutationRetry[CreateRecordOutput](salesforceFailure(sdkgo.FailureAvailability, createRecordOperationID, "Salesforce resend checkpoint could not be recorded"), 0)
+		}
+		return sdkgo.NewMutationRetry[CreateRecordOutput](salesforceFailure(sdkgo.FailureTransport, createRecordOperationID, "Salesforce request failed before sending"), 0)
 	}
 	if err != nil || response.status >= 500 {
 		if decision.MaximumPriorSends+1 < call.MaxSends() {

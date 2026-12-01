@@ -5,6 +5,10 @@
 from .client import Client, Config, Credentials
 from .connection import Connection, new_connection, new_project_connection
 from .models import (
+    CreateRecordInput,
+    CreateRecordOutput,
+    DeleteRecordInput,
+    DeleteRecordOutput,
     GetRecordInput,
     ProviderError,
     QueryRecordsInput,
@@ -19,12 +23,16 @@ from .models import (
     UpsertRecordByExternalIDOutput,
 )
 from .operations import (
+    CreateRecordOperation,
+    DeleteRecordOperation,
     GetRecordOperation,
     QueryRecordsOperation,
     UpdateRecordOperation,
     UpsertRecordByExternalIDOperation,
 )
 from .steps import (
+    new_create_record_step,
+    new_delete_record_step,
     new_get_record_step,
     new_query_records_step,
     new_update_record_step,
@@ -81,7 +89,13 @@ __all__ = [
     "Config",
     "Connection",
     "Credentials",
+    "CreateRecordInput",
+    "CreateRecordOutput",
+    "DeleteRecordInput",
+    "DeleteRecordOutput",
     "GetRecordInput",
+    "CreateRecordOperation",
+    "DeleteRecordOperation",
     "GetRecordOperation",
     "ProviderError",
     "QueryRecordsInput",
@@ -96,6 +110,8 @@ __all__ = [
     "UpsertRecordByExternalIDOperation",
     "UpsertRecordByExternalIDOutput",
     "new_connection",
+    "new_create_record_step",
+    "new_delete_record_step",
     "new_get_record_step",
     "new_project_connection",
     "new_query_records_step",

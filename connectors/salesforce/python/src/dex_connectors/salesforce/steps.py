@@ -3,6 +3,8 @@
 """Generated Salesforce Step factories."""
 
 from ._generated.steps import (
+    new_create_record_step,
+    new_delete_record_step,
     new_get_record_step,
     new_query_records_step,
     new_update_record_step,
@@ -10,6 +12,8 @@ from ._generated.steps import (
 )
 
 __all__ = [
+    "new_create_record_step",
+    "new_delete_record_step",
     "new_get_record_step",
     "new_query_records_step",
     "new_update_record_step",

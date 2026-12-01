@@ -14,12 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-IMPLEMENTED_OPERATIONS = frozenset({"queryRecords", "getRecord", "upsertRecordByExternalId", "updateRecord"})
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/salesforce/scenarios.json")
-    if scenario["operation"] in IMPLEMENTED_OPERATIONS
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/salesforce/scenarios.json")
 CONNECTION = sdk.ConnectionRef("salesforce", "salesforce-crm")
 ADAPTER = conformance.PythonOperationAdapter(
     "salesforce",
@@ -41,7 +36,10 @@ ADAPTER = conformance.PythonOperationAdapter(
         "getRecord": salesforce.GetRecordOperation,
         "upsertRecordByExternalId": salesforce.UpsertRecordByExternalIDOperation,
         "updateRecord": salesforce.UpdateRecordOperation,
+        "createRecord": salesforce.CreateRecordOperation,
+        "deleteRecord": salesforce.DeleteRecordOperation,
     },
+    with_context=True,
 )
 
 

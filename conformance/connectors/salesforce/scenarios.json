@@ -2399,8 +2399,7 @@
         "heartbeat": {
           "attempt": 1,
           "callId": "2192295f-ca23-5c13-b14c-c1d6092306a8",
-          "sendCount": 1,
-          "state": "claimed"
+          "state": "canResend"
         },
         "requestCount": 0,
         "retry": true,
@@ -2471,6 +2470,173 @@
         "attempt": 2,
         "callId": "2192295f-ca23-5c13-b14c-c1d6092306a8",
         "state": "claimed"
+      }
+    },
+    {
+      "callId": "2192295f-ca23-5c13-b14c-c1d6092306a8",
+      "exchanges": [
+        {
+          "body": "{\"attributes\":{\"type\":\"Contact\"},\"Id\":\"003RM000001AbcdYAC\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/data/v62.0/sobjects/Contact/003RM000001AbcdYAC",
+          "query": {
+            "fields": [
+              "Id"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer salesforce-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "003RM000001AbcdYAC"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2192295f-ca23-5c13-b14c-c1d6092306a8",
+      "input": {
+        "fields": {
+          "LastName": "Raman"
+        },
+        "sObjectType": "Contact"
+      },
+      "name": "createRecord-read-back-created",
+      "operation": "createRecord",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "2192295f-ca23-5c13-b14c-c1d6092306a8",
+          "providerId": "003RM000001AbcdYAC",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "2192295f-ca23-5c13-b14c-c1d6092306a8",
+      "exchanges": [
+        {
+          "body": "[{\"errorCode\":\"NOT_FOUND\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/data/v62.0/sobjects/Contact/003RM000001AbcdYAC",
+          "query": {
+            "fields": [
+              "Id"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer salesforce-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {},
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "2192295f-ca23-5c13-b14c-c1d6092306a8",
+      "input": {
+        "fields": {
+          "LastName": "Raman"
+        },
+        "sObjectType": "Contact"
+      },
+      "name": "createRecord-read-back-missing",
+      "operation": "createRecord",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "2192295f-ca23-5c13-b14c-c1d6092306a8",
+          "providerId": "003RM000001AbcdYAC",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "2192295f-ca23-5c13-b14c-c1d6092306a8",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/services/data/v62.0/sobjects/Contact",
+          "requestBody": {
+            "LastName": "Raman"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer salesforce-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "transportFailure": "before-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "2192295f-ca23-5c13-b14c-c1d6092306a8",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2192295f-ca23-5c13-b14c-c1d6092306a8",
+      "input": {
+        "fields": {
+          "LastName": "Raman"
+        },
+        "sObjectType": "Contact"
+      },
+      "name": "createRecord-before-send-on-final-allowed-send",
+      "operation": "createRecord",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "value": {
+          "attempt": 2,
+          "callId": "2192295f-ca23-5c13-b14c-c1d6092306a8",
+          "sendCount": 2,
+          "state": "claimed"
+        }
       }
     }
   ],

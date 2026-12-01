@@ -6,19 +6,19 @@ metadata:
   description: Query and search Salesforce CRM records, read, create, update, or delete records, and start Flows when records of one object are created or modified.
   company: Salesforce
   categories: [crm-sales]
-  version: v0.26.0
+  version: v0.26.1
 spec:
   provider: salesforce
   languages:
     typescript:
-      version: v0.2.1
+      version: v0.3.0
       package: "@superdurable/connector-salesforce"
-      operations: [queryRecords, getRecord, upsertRecordByExternalId, updateRecord]
+      operations: [queryRecords, getRecord, upsertRecordByExternalId, updateRecord, createRecord, deleteRecord]
       triggers: [recordModifiedPolled]
     python:
-      version: v0.2.1
+      version: v0.3.0
       package: dex-connector-salesforce
-      operations: [queryRecords, getRecord, upsertRecordByExternalId, updateRecord]
+      operations: [queryRecords, getRecord, upsertRecordByExternalId, updateRecord, createRecord, deleteRecord]
       triggers: [recordModifiedPolled]
   codegen:
     go:

@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SOQLValue, QueryRecordsInput, Record, QueryRecordsOutput, GetRecordInput, UpsertRecordByExternalIDInput, ProviderError, UpsertRecordByExternalIDOutput, UpdateRecordInput, UpdateRecordOutput } from './models.js';
-import { SOQLValueSchema, QueryRecordsInputSchema, RecordSchema, QueryRecordsOutputSchema, GetRecordInputSchema, UpsertRecordByExternalIDInputSchema, ProviderErrorSchema, UpsertRecordByExternalIDOutputSchema, UpdateRecordInputSchema, UpdateRecordOutputSchema } from './models.js';
-import { ProviderID, ConnectorID, QueryRecordsDefinition, GetRecordDefinition, UpsertRecordByExternalIDDefinition, UpdateRecordDefinition } from './definitions.js';
+import type { SOQLValue, QueryRecordsInput, Record, QueryRecordsOutput, GetRecordInput, UpsertRecordByExternalIDInput, ProviderError, UpsertRecordByExternalIDOutput, UpdateRecordInput, UpdateRecordOutput, DeleteRecordInput, DeleteRecordOutput, CreateRecordInput, CreateRecordOutput } from './models.js';
+import { SOQLValueSchema, QueryRecordsInputSchema, RecordSchema, QueryRecordsOutputSchema, GetRecordInputSchema, UpsertRecordByExternalIDInputSchema, ProviderErrorSchema, UpsertRecordByExternalIDOutputSchema, UpdateRecordInputSchema, UpdateRecordOutputSchema, DeleteRecordInputSchema, DeleteRecordOutputSchema, CreateRecordInputSchema, CreateRecordOutputSchema } from './models.js';
+import { ProviderID, ConnectorID, QueryRecordsDefinition, GetRecordDefinition, UpsertRecordByExternalIDDefinition, UpdateRecordDefinition, DeleteRecordDefinition, CreateRecordDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SOQLValue in scripted cases. */
@@ -55,6 +55,22 @@ export const emptyUpdateRecordInput: UpdateRecordInput = UpdateRecordInputSchema
 });
 /** Go zero value for UpdateRecordOutput in scripted cases. */
 export const emptyUpdateRecordOutput: UpdateRecordOutput = UpdateRecordOutputSchema.parse({
+});
+/** Go zero value for DeleteRecordInput in scripted cases. */
+export const emptyDeleteRecordInput: DeleteRecordInput = DeleteRecordInputSchema.parse({
+  "sObjectType": '',
+  "recordId": '',
+});
+/** Go zero value for DeleteRecordOutput in scripted cases. */
+export const emptyDeleteRecordOutput: DeleteRecordOutput = DeleteRecordOutputSchema.parse({
+});
+/** Go zero value for CreateRecordInput in scripted cases. */
+export const emptyCreateRecordInput: CreateRecordInput = CreateRecordInputSchema.parse({
+  "sObjectType": '',
+  "fields": {},
+});
+/** Go zero value for CreateRecordOutput in scripted cases. */
+export const emptyCreateRecordOutput: CreateRecordOutput = CreateRecordOutputSchema.parse({
 });
 
 /** Script the found branch. */
@@ -194,12 +210,64 @@ export function updateRecordEditAccessDenied(): Case<UpdateRecordOutput> {
   return branchCase("providerRejected", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "updateRecord", message: "The user cannot edit Contacts." });
 }
 
+/** Script the deleted branch. */
+export function deleteRecordDeleted(value: DeleteRecordOutput, failure?: Failure): Case<DeleteRecordOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteRecordNotFound(value: DeleteRecordOutput, failure?: Failure): Case<DeleteRecordOutput> { return branchCase("notFound", value, failure); }
+/** Script the recordRejected branch. */
+export function deleteRecordRecordRejected(value: DeleteRecordOutput, failure?: Failure): Case<DeleteRecordOutput> { return branchCase("recordRejected", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteRecordProviderRejected(value: DeleteRecordOutput, failure?: Failure): Case<DeleteRecordOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteRecordDefect(value: DeleteRecordOutput, failure?: Failure): Case<DeleteRecordOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteRecord. */
+export function deleteRecordRetry(failure: Failure, retryAfterMs = 0): Case<DeleteRecordOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedContact for deleteRecord. */
+export function deleteRecordDeletedContact(): Case<DeleteRecordOutput> {
+  const value = DeleteRecordOutputSchema.parse({"id":"003RM000001AbcdYAC"});
+  return branchCase("deleted", value);
+}
+/** Default deleteRecord scenario. */
+export function deleteRecordDefault(): Case<DeleteRecordOutput> { return deleteRecordDeletedContact(); }
+/** Manifest scenario missingContactForDelete for deleteRecord. */
+export function deleteRecordMissingContactForDelete(): Case<DeleteRecordOutput> {
+  const value = emptyDeleteRecordOutput;
+  return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "deleteRecord", message: "Salesforce could not find the Contact." });
+}
+
+/** Script the created branch. */
+export function createRecordCreated(value: CreateRecordOutput, failure?: Failure): Case<CreateRecordOutput> { return branchCase("created", value, failure); }
+/** Script the recordRejected branch. */
+export function createRecordRecordRejected(value: CreateRecordOutput, failure?: Failure): Case<CreateRecordOutput> { return branchCase("recordRejected", value, failure); }
+/** Script the providerRejected branch. */
+export function createRecordProviderRejected(value: CreateRecordOutput, failure?: Failure): Case<CreateRecordOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createRecordDefect(value: CreateRecordOutput, failure?: Failure): Case<CreateRecordOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createRecord. */
+export function createRecordRetry(failure: Failure, retryAfterMs = 0): Case<CreateRecordOutput> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createRecord attempt. */
+export function createRecordUncertain(value: CreateRecordOutput, failure: Failure): Case<CreateRecordOutput> { return uncertainCase(value, failure); }
+/** Manifest scenario createdContact for createRecord. */
+export function createRecordCreatedContact(): Case<CreateRecordOutput> {
+  const value = CreateRecordOutputSchema.parse({"id":"003RM000001AbcdYAC"});
+  return branchCase("created", value);
+}
+/** Default createRecord scenario. */
+export function createRecordDefault(): Case<CreateRecordOutput> { return createRecordCreatedContact(); }
+/** Manifest scenario rejectedContactCreate for createRecord. */
+export function createRecordRejectedContactCreate(): Case<CreateRecordOutput> {
+  const value = CreateRecordOutputSchema.parse({"providerErrors":[{"errorCode":"REQUIRED_FIELD_MISSING","fields":["LastName"]}]});
+  return branchCase("recordRejected", value, { kind: "VALIDATION", provider: ConnectorID, operation: "createRecord", message: "Salesforce rejected the record values." });
+}
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #queryRecords: MockQuery<QueryRecordsInput, QueryRecordsOutput>;
   readonly #getRecord: MockQuery<GetRecordInput, Record>;
   readonly #upsertRecordByExternalId: MockMutation<UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput>;
   readonly #updateRecord: MockMutation<UpdateRecordInput, UpdateRecordOutput>;
+  readonly #deleteRecord: MockMutation<DeleteRecordInput, DeleteRecordOutput>;
+  readonly #createRecord: MockMutation<CreateRecordInput, CreateRecordOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
@@ -207,6 +275,8 @@ export class GeneratedMock implements Operations {
     this.#getRecord = newQuery<GetRecordInput, Record>(GetRecordDefinition).default(getRecordDefault());
     this.#upsertRecordByExternalId = newMutation<UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput>(UpsertRecordByExternalIDDefinition).default(upsertRecordByExternalIdDefault());
     this.#updateRecord = newMutation<UpdateRecordInput, UpdateRecordOutput>(UpdateRecordDefinition).default(updateRecordDefault());
+    this.#deleteRecord = newMutation<DeleteRecordInput, DeleteRecordOutput>(DeleteRecordDefinition).default(deleteRecordDefault());
+    this.#createRecord = newMutation<CreateRecordInput, CreateRecordOutput>(CreateRecordDefinition).default(createRecordDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
@@ -215,10 +285,14 @@ export class GeneratedMock implements Operations {
   getRecord(): MockQuery<GetRecordInput, Record> { return this.#getRecord; }
   upsertRecordByExternalId(): MockMutation<UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput> { return this.#upsertRecordByExternalId; }
   updateRecord(): MockMutation<UpdateRecordInput, UpdateRecordOutput> { return this.#updateRecord; }
+  deleteRecord(): MockMutation<DeleteRecordInput, DeleteRecordOutput> { return this.#deleteRecord; }
+  createRecord(): MockMutation<CreateRecordInput, CreateRecordOutput> { return this.#createRecord; }
   assertNoFailures(): void {
     this.#queryRecords.assertNoFailures();
     this.#getRecord.assertNoFailures();
     this.#upsertRecordByExternalId.assertNoFailures();
     this.#updateRecord.assertNoFailures();
+    this.#deleteRecord.assertNoFailures();
+    this.#createRecord.assertNoFailures();
   }
 }

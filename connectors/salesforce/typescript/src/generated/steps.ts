@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { QueryRecordsInput, QueryRecordsOutput, GetRecordInput, Record, UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput, UpdateRecordInput, UpdateRecordOutput } from './models.js';
+import type { QueryRecordsInput, QueryRecordsOutput, GetRecordInput, Record, UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput, UpdateRecordInput, UpdateRecordOutput, DeleteRecordInput, DeleteRecordOutput, CreateRecordInput, CreateRecordOutput } from './models.js';
 
 /** Configuration for the queryRecords connector Step. */
 export interface QueryRecordsStepConfig<StepInput, OperationInput = QueryRecordsInput, OperationOutput = QueryRecordsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -136,6 +136,71 @@ export function newUpdateRecordStep<StepInput, OperationInput = UpdateRecordInpu
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(recordRejected ? [goToBranch("recordRejected", recordRejected)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteRecord connector Step. */
+export interface DeleteRecordStepConfig<StepInput, OperationInput = DeleteRecordInput, OperationOutput = DeleteRecordOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Salesforce removed the record. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The record was already absent or unavailable. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Salesforce rejected deletion because of a record constraint. */
+  recordRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Salesforce denied authorization or object access. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connector configuration is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteRecord Step from a named connection. */
+export function newDeleteRecordStep<StepInput, OperationInput = DeleteRecordInput, OperationOutput = DeleteRecordOutput>(configuration: DeleteRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, recordRejected, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteRecord(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(recordRejected ? [goToBranch("recordRejected", recordRejected)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createRecord connector Step. */
+export interface CreateRecordStepConfig<StepInput, OperationInput = CreateRecordInput, OperationOutput = CreateRecordOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Salesforce created or confirmed the record. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Salesforce rejected the field values. */
+  recordRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Salesforce denied authorization or object access. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A bounded create may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connector configuration is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createRecord Step from a named connection. */
+export function newCreateRecordStep<StepInput, OperationInput = CreateRecordInput, OperationOutput = CreateRecordOutput>(configuration: CreateRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, recordRejected, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createRecord(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(recordRejected ? [goToBranch("recordRejected", recordRejected)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

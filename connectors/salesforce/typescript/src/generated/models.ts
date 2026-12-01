@@ -306,6 +306,34 @@ export interface UpdateRecordOutput {
   /** ProviderErrors lists Salesforce's error codes and fields on recordRejected and providerRejected. */
   "providerErrors"?: Array<ProviderError> | undefined;
 }
+/** DeleteRecordInput identifies a Salesforce record to remove. */
+export interface DeleteRecordInput {
+  /** SObjectType is the object API name, such as Contact. */
+  "sObjectType": string;
+  /** RecordID is the 15- or 18-character Salesforce record ID. */
+  "recordId": string;
+}
+/** DeleteRecordOutput identifies the deleted record. */
+export interface DeleteRecordOutput {
+  /** ID is the deleted Salesforce record ID. */
+  "id"?: string | undefined;
+  /** ProviderErrors contains only safe Salesforce error codes and field names. */
+  "providerErrors"?: Array<ProviderError> | undefined;
+}
+/** CreateRecordInput provides the object and field values for one new record. */
+export interface CreateRecordInput {
+  /** SObjectType is the object API name, such as Contact. */
+  "sObjectType": string;
+  /** Fields maps field API names to exact JSON values. */
+  "fields": { [key: string]: unknown | null } | null;
+}
+/** CreateRecordOutput identifies the created Salesforce record. */
+export interface CreateRecordOutput {
+  /** ID is the record ID returned by Salesforce. */
+  "id"?: string | undefined;
+  /** ProviderErrors contains only safe Salesforce error codes and field names. */
+  "providerErrors"?: Array<ProviderError> | undefined;
+}
 
 /** Runtime validator for SOQLValue. */
 export const SOQLValueSchema = z.strictObject({
@@ -379,3 +407,27 @@ export const UpdateRecordOutputSchema = z.strictObject({
   "id": z.string().optional(),
   "providerErrors": z.array(ProviderErrorSchema).optional(),
 }) satisfies z.ZodType<UpdateRecordOutput>;
+
+/** Runtime validator for DeleteRecordInput. */
+export const DeleteRecordInputSchema = z.strictObject({
+  "sObjectType": z.string(),
+  "recordId": z.string(),
+}) satisfies z.ZodType<DeleteRecordInput>;
+
+/** Runtime validator for DeleteRecordOutput. */
+export const DeleteRecordOutputSchema = z.strictObject({
+  "id": z.string().optional(),
+  "providerErrors": z.array(ProviderErrorSchema).optional(),
+}) satisfies z.ZodType<DeleteRecordOutput>;
+
+/** Runtime validator for CreateRecordInput. */
+export const CreateRecordInputSchema = z.strictObject({
+  "sObjectType": z.string(),
+  "fields": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<CreateRecordInput>;
+
+/** Runtime validator for CreateRecordOutput. */
+export const CreateRecordOutputSchema = z.strictObject({
+  "id": z.string().optional(),
+  "providerErrors": z.array(ProviderErrorSchema).optional(),
+}) satisfies z.ZodType<CreateRecordOutput>;
