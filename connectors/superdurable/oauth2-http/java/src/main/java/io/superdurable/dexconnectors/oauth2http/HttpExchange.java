@@ -79,6 +79,42 @@ final class HttpExchange {
         return ProviderHttp.parseRetryAfter(headers.first("Retry-After"), Instant.now());
     }
 
+    static boolean isDefiniteRefusal(int status) {
+        switch (status) {
+            case 400:
+            case 401:
+            case 403:
+            case 404:
+            case 411:
+            case 413:
+            case 414:
+            case 415:
+            case 422:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    static FailureKind rejectionKind(int status) {
+        switch (status) {
+            case 401:
+                return FailureKind.AUTHENTICATION;
+            case 403:
+                return FailureKind.AUTHORIZATION;
+            case 404:
+            case 410:
+                return FailureKind.NOT_FOUND;
+            case 409:
+                return FailureKind.CONFLICT;
+            case 400:
+            case 422:
+                return FailureKind.VALIDATION;
+            default:
+                return FailureKind.PROVIDER_REJECTION;
+        }
+    }
+
     private static boolean containsSecret(String value, List<String> secrets) {
         return secrets.stream().anyMatch(secret -> !secret.isEmpty() && value.contains(secret));
     }

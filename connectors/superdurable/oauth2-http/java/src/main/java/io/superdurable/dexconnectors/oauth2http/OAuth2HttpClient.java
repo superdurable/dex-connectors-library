@@ -75,6 +75,11 @@ public final class OAuth2HttpClient {
         return new SendRequestOperation(this);
     }
 
+    /** Bind the POST Mutation with a durable claim and a single possible send. */
+    public Mutation<PostNonIdempotentInput, SendRequestOutput> postNonIdempotent() {
+        return new PostNonIdempotentOperation(this);
+    }
+
     RequestPlan plan(SendRequestInput input) {
         return RequestPlan.create(input, config.apiBase, config.maxBodyBytes);
     }

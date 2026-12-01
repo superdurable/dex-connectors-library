@@ -1,4 +1,46 @@
 {
+  "postNonIdempotent": {
+    "branches": [
+      {
+        "description": "The API answered 2xx; the Result carries the status code and body.",
+        "id": "completed",
+        "optional": false
+      },
+      {
+        "description": "The API refused the only POST of this Step execution with a definite refusal (400, 401, 403, 404, 411, 413, 414, 415, or 422), or the connection's authorization could not be renewed before it was sent. The Result carries the status code, which is zero when no request was sent.",
+        "id": "rejected",
+        "optional": true
+      },
+      {
+        "description": "The POST may have reached the API, but no usable answer arrived: the connection closed or timed out, the API answered a redirect, a 5xx other than 503, or another status that does not prove a refusal, or an earlier attempt may have sent it. It is never sent again; check the API before acting.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "The input or the connection settings are invalid, so no request was sent.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "oauth2-http",
+      "operationId": "postNonIdempotent"
+    },
+    "repeatOnUnknown": "unsafe",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "sendRequest": {
     "branches": [
       {

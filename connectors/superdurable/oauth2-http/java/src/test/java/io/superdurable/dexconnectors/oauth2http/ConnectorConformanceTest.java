@@ -35,10 +35,7 @@ class ConnectorConformanceTest {
                 OAuth2HttpClient.JSON.readTree(Paths.get(fixture).toFile()).required("scenarios");
         List<DynamicTest> tests = new ArrayList<>();
         for (JsonNode row : rows) {
-            if ("sendRequest".equals(row.required("operation").asText())) {
-                tests.add(
-                        DynamicTest.dynamicTest(row.required("name").asText(), () -> replay(row)));
-            }
+            tests.add(DynamicTest.dynamicTest(row.required("name").asText(), () -> replay(row)));
         }
         assertFalse(tests.isEmpty());
         return tests;
@@ -46,10 +43,10 @@ class ConnectorConformanceTest {
 
     private static void replay(JsonNode row) throws Exception {
         assertFalse(row.has("pending"));
-        SendRequestInput input =
-                OAuth2HttpClient.JSON.treeToValue(row.required("input"), SendRequestInput.class);
+        JsonNode rawInput = row.required("input");
         RecordedTransport transport =
-                new RecordedTransport(row.required("exchanges"), input.idempotencyKeyHeader);
+                new RecordedTransport(
+                        row.required("exchanges"), rawInput.path("idempotencyKeyHeader").asText());
         OAuth2HttpClient client =
                 new OAuth2HttpClient(
                         new OAuth2HttpConfig(
@@ -75,13 +72,28 @@ class ConnectorConformanceTest {
                         new OperationRef("oauth2-http", operation),
                         null,
                         1);
-        MutationScenarios.replay(
-                client.sendRequest(),
-                call,
-                input,
-                row,
-                () -> transport.attempted,
-                () -> transport.sent);
+        switch (operation) {
+            case "sendRequest":
+                MutationScenarios.replay(
+                        client.sendRequest(),
+                        call,
+                        OAuth2HttpClient.JSON.treeToValue(rawInput, SendRequestInput.class),
+                        row,
+                        () -> transport.attempted,
+                        () -> transport.sent);
+                break;
+            case "postNonIdempotent":
+                MutationScenarios.replay(
+                        client.postNonIdempotent(),
+                        call,
+                        OAuth2HttpClient.JSON.treeToValue(rawInput, PostNonIdempotentInput.class),
+                        row,
+                        () -> transport.attempted,
+                        () -> transport.sent);
+                break;
+            default:
+                fail("Unexpected OAuth HTTP operation " + operation);
+        }
     }
 
     private static final class RecordedTransport implements ProviderHttpTransport {

@@ -47,6 +47,44 @@ public final class OAuth2HttpSteps {
                 SendRequestResult::new);
     }
 
+    /** Routed OAuth 2.0 HTTP postNonIdempotent result. */
+    public static final class PostNonIdempotentResult extends MutationResult<SendRequestOutput> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public PostNonIdempotentResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") SendRequestOutput value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Bind postNonIdempotent to the supplied OAuth 2.0 HTTP connection and application Step
+     * identity.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, PostNonIdempotentInput, SendRequestOutput, PostNonIdempotentResult>
+                    newPostNonIdempotentStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<PostNonIdempotentInput, SendRequestOutput> mutation,
+                            ConnectionRef connection,
+                            Function<I, PostNonIdempotentInput> mapInput) {
+        requireProvider(connection);
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                mutation,
+                connection,
+                mapInput,
+                PostNonIdempotentResult::new);
+    }
+
     private static void requireProvider(ConnectionRef connection) {
         if (!OAuth2HttpClient.PROVIDER.equals(connection.getProvider()))
             throw new IllegalArgumentException("OAuth 2.0 HTTP connection provider differs");

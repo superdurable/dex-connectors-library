@@ -132,6 +132,7 @@ final class SendRequestOperation implements Mutation<SendRequestInput, SendReque
         } catch (IOException
                 | RetryException
                 | ReauthorizationRequiredException
+                | RejectedCredentialNotRefreshedException
                 | CredentialBrokerRejectedException
                 | ConnectionNotSelectedException
                 | IllegalArgumentException unavailable) {
@@ -153,54 +154,21 @@ final class SendRequestOperation implements Mutation<SendRequestInput, SendReque
         boolean redirect = status >= 300 && status < 400;
         if (redirect && plan.isWrite())
             return retry(FailureKind.PROTOCOL, "The API redirected a write", exchange.retryDelay());
-        Failure failure = failure(rejectionKind(status), "The API answered HTTP " + status);
-        if (isDefiniteRefusal(status) && priorWrite)
+        Failure failure =
+                failure(HttpExchange.rejectionKind(status), "The API answered HTTP " + status);
+        if (HttpExchange.isDefiniteRefusal(status) && priorWrite)
             return MutationAttempt.uncertain(
                     exchange.output(secrets), failure, exchange.receipt(call, secrets));
-        if (redirect || isDefiniteRefusal(status))
+        if (redirect || HttpExchange.isDefiniteRefusal(status))
             return MutationAttempt.branch(
                     "rejected", exchange.output(secrets), exchange.receipt(call, secrets), failure);
         FailureKind kind =
                 status == 408 || status == 429
                         ? FailureKind.RATE_LIMIT
-                        : status >= 500 ? FailureKind.AVAILABILITY : rejectionKind(status);
+                        : status >= 500
+                                ? FailureKind.AVAILABILITY
+                                : HttpExchange.rejectionKind(status);
         return retry(kind, "The API answered HTTP " + status, exchange.retryDelay());
-    }
-
-    private static boolean isDefiniteRefusal(int status) {
-        switch (status) {
-            case 400:
-            case 401:
-            case 403:
-            case 404:
-            case 411:
-            case 413:
-            case 414:
-            case 415:
-            case 422:
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    private static FailureKind rejectionKind(int status) {
-        switch (status) {
-            case 401:
-                return FailureKind.AUTHENTICATION;
-            case 403:
-                return FailureKind.AUTHORIZATION;
-            case 404:
-            case 410:
-                return FailureKind.NOT_FOUND;
-            case 409:
-                return FailureKind.CONFLICT;
-            case 400:
-            case 422:
-                return FailureKind.VALIDATION;
-            default:
-                return FailureKind.PROVIDER_REJECTION;
-        }
     }
 
     private static MutationAttempt<SendRequestOutput> localFailure(

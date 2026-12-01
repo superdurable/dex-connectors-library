@@ -88,6 +88,80 @@
         },
         "type": "object"
       }
+    },
+    {
+      "name": "newPostNonIdempotentStep",
+      "kind": "mutation",
+      "operationId": "postNonIdempotent",
+      "inputType": "PostNonIdempotentInput",
+      "description": "Send one HTTP POST that must never be sent twice, such as a payment or an order the API does not deduplicate, with the OAuth access token as a Bearer credential, and return the status code and body. It is sent at most once per Step execution: when the POST may have reached the API but no usable answer arrived, the Step selects uncertain instead of sending it again. A 401 renews the token and a 429 or 503 waits, then sends again, because those answers prove the API did not process it.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "completed",
+          "field": "completed",
+          "optional": false
+        },
+        {
+          "id": "rejected",
+          "field": "rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PostNonIdempotentInput describes one HTTP POST that must never be sent twice.",
+        "properties": {
+          "body": {
+            "description": "Body is the request body, sent as text and limited to the connection's maxBodyBytes. Content-Type defaults to application/json when Headers sets none. Blank sends an empty body.",
+            "type": "string"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headers holds extra request headers, such as Accept. Authorization, Cookie, Host, and the headers the transport owns select defect; the connector always sends Authorization: Bearer with the access token.",
+            "type": "object"
+          },
+          "path": {
+            "description": "Path is the request path under the connection's apiBaseUrl. It starts with a single slash, may be percent-encoded, and carries no query, fragment, backslash, or .. segment. Set exactly one of Path and URL.",
+            "type": "string"
+          },
+          "query": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "description": "Query holds query parameters that are added to those already in URL. A name may repeat through several values.",
+            "type": "object"
+          },
+          "url": {
+            "description": "URL is an absolute http or https URL with the scheme, host, and port of the connection's apiBaseUrl. Set exactly one of Path and URL.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
     }
   ]
 }

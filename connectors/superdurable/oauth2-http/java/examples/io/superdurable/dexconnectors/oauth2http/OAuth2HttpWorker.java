@@ -8,7 +8,7 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 
 import java.nio.file.Files;
 
-/** Serve Serve the API read Flow using the oauth2-http-api project connection. */
+/** Serve Serve the API request Flows using the oauth2-http-api project connection. */
 public final class OAuth2HttpWorker {
     private OAuth2HttpWorker() {}
 
@@ -23,8 +23,9 @@ public final class OAuth2HttpWorker {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         Registry registry =
                 new Registry(
-                        java.util.Collections.<Flow<?>>singletonList(
-                                new SendRequestFlow(client.sendRequest())));
+                        java.util.Arrays.<Flow<?>>asList(
+                                new SendRequestFlow(client.sendRequest()),
+                                new PostNonIdempotentFlow(client.postNonIdempotent())));
         try (BlobCache cache =
                         BlobCache.open(
                                 new BlobCacheConfig(
