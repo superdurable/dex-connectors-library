@@ -34,13 +34,19 @@ class TrelloWorkerTest {
     @TempDir Path directory;
 
     @Test
-    void queriesRecoverAfterProviderRetry() throws Exception {
+    void operationsRecoverAfterProviderRetry() throws Exception {
         Map<String, JsonNode> rows = readScenarios();
         JsonNode get = rows.get("getCard-success");
-        JsonNode search = rows.get("listCards-due-filter");
+        JsonNode list = rows.get("listCards-due-filter");
         Queue<JsonNode> exchanges = new ConcurrentLinkedQueue<>();
         enqueueWithRetry(exchanges, get);
-        enqueueWithRetry(exchanges, search);
+        enqueueWithRetry(exchanges, list);
+        JsonNode create = rows.get("createCard-success");
+        JsonNode comment = rows.get("addComment-success");
+        JsonNode update = rows.get("updateCard-success");
+        enqueueWithRetry(exchanges, create);
+        enqueueWithRetry(exchanges, comment);
+        enqueueRetryAt(exchanges, update, 1);
         AtomicReference<Throwable> handlerFailure = new AtomicReference<>();
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext(
@@ -100,7 +106,25 @@ class TrelloWorkerTest {
                             registered(flows, ListCardsFlow.class),
                             ListCardsInput.class,
                             ListCardsOutput.class,
-                            search);
+                            list);
+                    check(
+                            client,
+                            registered(flows, CreateCardFlow.class),
+                            CreateCardInput.class,
+                            CreateCardOutput.class,
+                            create);
+                    check(
+                            client,
+                            registered(flows, AddCommentFlow.class),
+                            AddCommentInput.class,
+                            AddCommentOutput.class,
+                            comment);
+                    check(
+                            client,
+                            registered(flows, UpdateCardFlow.class),
+                            UpdateCardInput.class,
+                            UpdateCardOutput.class,
+                            update);
                 }
                 serving.get(30, TimeUnit.SECONDS);
             }
@@ -124,8 +148,14 @@ class TrelloWorkerTest {
     }
 
     private static void enqueueWithRetry(Queue<JsonNode> exchanges, JsonNode row) {
+        enqueueRetryAt(exchanges, row, 0);
+    }
+
+    private static void enqueueRetryAt(
+            Queue<JsonNode> exchanges, JsonNode row, int failedExchange) {
         JsonNode recorded = row.required("exchanges");
-        ObjectNode refused = recorded.get(0).deepCopy();
+        for (int index = 0; index < failedExchange; index++) exchanges.add(recorded.get(index));
+        ObjectNode refused = recorded.get(failedExchange).deepCopy();
         refused.put("status", 503);
         refused.put("body", "{}");
         exchanges.add(refused);

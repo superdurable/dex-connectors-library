@@ -8,7 +8,7 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 
 import java.nio.file.Files;
 
-/** Serve Trello card queries through the trello project connection. */
+/** Serve Trello card operations through the trello project connection. */
 public final class TrelloWorker {
     private TrelloWorker() {}
 
@@ -38,6 +38,10 @@ public final class TrelloWorker {
 
     static java.util.List<Flow<?>> flows(TrelloClient client) {
         return java.util.Arrays.<Flow<?>>asList(
-                new GetCardFlow(client.getCard()), new ListCardsFlow(client.listCards()));
+                new GetCardFlow(client.getCard()),
+                new ListCardsFlow(client.listCards()),
+                new CreateCardFlow(client.createCard()),
+                new UpdateCardFlow(client.updateCard()),
+                new AddCommentFlow(client.addComment()));
     }
 }

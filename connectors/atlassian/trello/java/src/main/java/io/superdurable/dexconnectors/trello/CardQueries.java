@@ -107,9 +107,9 @@ final class CardQueries {
             Exchange exchange = client.exchange(session, "GET", path, null, session.deadline);
             Receipt receipt = receipt(call, id, exchange, session);
             if (!exchange.successful()) {
-                Failure failure = exchange.failure(operation);
-                if (exchange.shouldRetry()) {
-                    return QueryAttempt.retry(failure, exchange.retryDelay());
+                Failure failure = exchange.readFailure(operation);
+                if (exchange.shouldRetryRead()) {
+                    return QueryAttempt.retry(failure, exchange.readRetryDelay());
                 }
                 String route = exchange.status == 404 ? "notFound" : "providerRejected";
                 if (exchange.readError == FailureKind.LOCAL_DEFECT) route = "defect";

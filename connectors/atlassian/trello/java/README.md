@@ -8,9 +8,16 @@ supplies the Trello API key and user token to the Worker.
 | --- | --- | --- |
 | [Get a card](examples/io/superdurable/dexconnectors/trello/GetCardFlow.java) | `getCard` | A card, its list, and public member profiles |
 | [List cards](examples/io/superdurable/dexconnectors/trello/ListCardsFlow.java) | `listCards` | A page of cards from one board or list, with optional archive and due filters |
+| [Create a card](examples/io/superdurable/dexconnectors/trello/CreateCardFlow.java) | `createCard` | The new card ID and links |
+| [Update a card](examples/io/superdurable/dexconnectors/trello/UpdateCardFlow.java) | `updateCard` | The card confirmed by a read after the update |
+| [Add a comment](examples/io/superdurable/dexconnectors/trello/AddCommentFlow.java) | `addComment` | The added comment action ID |
 
 Pass the returned `nextBefore` as `before` for the next page. When due
 filters are set, a page can have no matching cards and still return a cursor.
+
+Creation and comments use a durable checkpoint to cap possible sends. The
+`uncertain` branch reports a write that may have taken effect. Card updates
+retry when the read-back cannot confirm the requested changes.
 
 Run the Worker from this directory with the hosted project environment set.
 The checkout supplies the Java Connector SDK during development.
@@ -26,7 +33,11 @@ the replay and Worker tests.
 ./gradlew --include-build ../../../../sdkjava check dexDevTest
 ```
 
-The tests replay the Go recordings for both operations. The Worker tests
-exercise the Flows and compare their outputs after a local HTTP service
-returns 503. Live Trello authorization, provider response behavior, and the
+The tests replay the Go recordings for all five operations. The Worker tests
+exercise the Flows against a local HTTP service that returns 503 before success,
+including a 503 during read-back after an accepted card update. Live Trello authorization, provider response behavior, and the
 Dex Web connection setup still need verification.
+
+The Java Flow visualizer warns about input types and SDK Steps declared
+outside each example source. The Worker test exercises the branches through
+their completion Steps.

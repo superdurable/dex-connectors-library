@@ -73,6 +73,108 @@ public final class TrelloSteps {
                 ListCardsResult::new);
     }
 
+    /** Routed Trello createCard result. */
+    public static final class CreateCardResult extends MutationResult<CreateCardOutput> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public CreateCardResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") CreateCardOutput value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind createCard to the supplied Trello connection and application Step identity. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateCardInput, CreateCardOutput, CreateCardResult>
+                    newCreateCardStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateCardInput, CreateCardOutput> mutation,
+                            ConnectionRef connection,
+                            Function<I, CreateCardInput> mapInput) {
+        requireProvider(connection);
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                mutation,
+                connection,
+                mapInput,
+                CreateCardResult::new);
+    }
+
+    /** Routed Trello updateCard result. */
+    public static final class UpdateCardResult extends MutationResult<UpdateCardOutput> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public UpdateCardResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") UpdateCardOutput value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind updateCard to the supplied Trello connection and application Step identity. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateCardInput, UpdateCardOutput, UpdateCardResult>
+                    newUpdateCardStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateCardInput, UpdateCardOutput> mutation,
+                            ConnectionRef connection,
+                            Function<I, UpdateCardInput> mapInput) {
+        requireProvider(connection);
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                mutation,
+                connection,
+                mapInput,
+                UpdateCardResult::new);
+    }
+
+    /** Routed Trello addComment result. */
+    public static final class AddCommentResult extends MutationResult<AddCommentOutput> {
+        /** Restore the routed result from Dex. */
+        @JsonCreator
+        public AddCommentResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") AddCommentOutput value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind addComment to the supplied Trello connection and application Step identity. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, AddCommentInput, AddCommentOutput, AddCommentResult>
+                    newAddCommentStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<AddCommentInput, AddCommentOutput> mutation,
+                            ConnectionRef connection,
+                            Function<I, AddCommentInput> mapInput) {
+        requireProvider(connection);
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                mutation,
+                connection,
+                mapInput,
+                AddCommentResult::new);
+    }
+
     private static void requireProvider(ConnectionRef connection) {
         if (!"trello".equals(connection.getProvider()))
             throw new IllegalArgumentException("Trello connection provider differs");

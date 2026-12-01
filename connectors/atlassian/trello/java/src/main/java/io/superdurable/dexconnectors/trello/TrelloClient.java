@@ -102,6 +102,21 @@ public final class TrelloClient {
         return new CardQueries.ListPage(this);
     }
 
+    /** Create a card with the configured cap on possible sends. */
+    public Mutation<CreateCardInput, CreateCardOutput> createCard() {
+        return new CardWrites.Create(this);
+    }
+
+    /** Apply changes to a card and confirm them by reading the card back. */
+    public Mutation<UpdateCardInput, UpdateCardOutput> updateCard() {
+        return new UpdateCardOperation(this);
+    }
+
+    /** Add a comment with the configured cap on possible sends. */
+    public Mutation<AddCommentInput, AddCommentOutput> addComment() {
+        return new CardWrites.Comment(this);
+    }
+
     Session startSession(Call call) throws SessionFailure, InterruptedException {
         try {
             TrelloCredentials resolved = credentials.resolve(call);
@@ -129,7 +144,7 @@ public final class TrelloClient {
     Exchange exchange(Session session, String method, String path, byte[] body, long deadline)
             throws InterruptedException {
         long nanos = Math.min(deadline, session.deadline) - System.nanoTime();
-        if (nanos <= 0) return new Exchange(0, null, null, FailureKind.AVAILABILITY);
+        if (nanos <= 0) return new Exchange(0, null, null, FailureKind.AVAILABILITY, true, false);
         ProviderHttpResponse response;
         try {
             ProviderHttpRequest.Builder request =
@@ -139,14 +154,21 @@ public final class TrelloClient {
                             .timeout(Duration.ofNanos(Math.min(nanos, TIMEOUT.toNanos())));
             if (body != null) request.header("Content-Type", "application/json").body(body);
             response = transport.send(request.build());
+        } catch (AddressRefusalException refused) {
+            return new Exchange(0, null, null, FailureKind.TRANSPORT, true, false);
         } catch (ProviderTransportException failed) {
             Integer status = failed.getStatusCode();
             return new Exchange(
-                    status == null ? 0 : status, failed.getHeaders(), null, FailureKind.TRANSPORT);
+                    status == null ? 0 : status,
+                    failed.getHeaders(),
+                    null,
+                    FailureKind.TRANSPORT,
+                    failed.isProvablyNotSent(),
+                    true);
         } catch (IOException failed) {
-            return new Exchange(0, null, null, FailureKind.TRANSPORT);
+            return new Exchange(0, null, null, FailureKind.TRANSPORT, false, true);
         } catch (IllegalArgumentException invalid) {
-            return new Exchange(0, null, null, FailureKind.LOCAL_DEFECT);
+            return new Exchange(0, null, null, FailureKind.LOCAL_DEFECT, true, false);
         }
         int status = response.getStatusCode();
         ProviderHttpHeaders headers = response.getHeaders();
@@ -164,16 +186,11 @@ public final class TrelloClient {
             }
             if (document != null && session.containsSecret(document))
                 return new Exchange(status, headers, null, success ? FailureKind.PROTOCOL : null);
-            return new Exchange(
-                    status,
-                    headers,
-                    document,
-                    success && document == null ? FailureKind.PROTOCOL : null);
+            return new Exchange(status, headers, document, null);
         } catch (BodyTooLargeException oversized) {
-            return new Exchange(
-                    status, headers, null, success ? FailureKind.RESPONSE_TOO_LARGE : null);
+            return new Exchange(status, headers, null, FailureKind.RESPONSE_TOO_LARGE, false, true);
         } catch (IOException failed) {
-            return new Exchange(status, headers, null, FailureKind.TRANSPORT);
+            return new Exchange(status, headers, null, FailureKind.TRANSPORT, false, true);
         }
     }
 
@@ -185,6 +202,17 @@ public final class TrelloClient {
             return definition;
         } catch (IOException invalid) {
             throw new IllegalStateException("Invalid Trello query definition", invalid);
+        }
+    }
+
+    static MutationDefinition mutationDefinition(String operation) {
+        try {
+            MutationDefinition definition =
+                    JSON.treeToValue(DEFINITIONS.required(operation), MutationDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException invalid) {
+            throw new IllegalStateException("Invalid Trello mutation definition", invalid);
         }
     }
 
@@ -250,12 +278,26 @@ public final class TrelloClient {
         final ProviderHttpHeaders headers;
         final JsonNode body;
         final FailureKind readError;
+        final boolean wasNotSent;
+        final boolean hasIncompleteBody;
 
         Exchange(int status, ProviderHttpHeaders headers, JsonNode body, FailureKind readError) {
+            this(status, headers, body, readError, false, false);
+        }
+
+        Exchange(
+                int status,
+                ProviderHttpHeaders headers,
+                JsonNode body,
+                FailureKind readError,
+                boolean wasNotSent,
+                boolean hasIncompleteBody) {
             this.status = status;
             this.headers = headers == null ? ProviderHttpHeaders.EMPTY : headers;
             this.body = body;
             this.readError = readError;
+            this.wasNotSent = wasNotSent;
+            this.hasIncompleteBody = hasIncompleteBody;
         }
 
         boolean accepted() {
@@ -263,18 +305,57 @@ public final class TrelloClient {
         }
 
         boolean successful() {
-            return accepted() && readError == null;
+            return accepted() && readError == null && body != null;
         }
 
-        boolean shouldRetry() {
-            FailureKind kind = kind();
+        boolean shouldRetryRead() {
+            FailureKind kind = readKind();
             return kind == FailureKind.TRANSPORT
                     || kind == FailureKind.RATE_LIMIT
                     || kind == FailureKind.AVAILABILITY;
         }
 
+        Failure readFailure(String operation) {
+            FailureKind kind = readKind();
+            String message =
+                    status == 0 ? "Trello exchange failed" : "Trello returned HTTP " + status;
+            return TrelloClient.failure(operation, kind, message);
+        }
+
+        Duration readRetryDelay() {
+            return status == 408 || status == 429 || status >= 500 ? retryDelay() : Duration.ZERO;
+        }
+
+        private FailureKind readKind() {
+            if (status == 0) return readError == null ? FailureKind.TRANSPORT : readError;
+            if (accepted()) return readError == null ? FailureKind.PROTOCOL : readError;
+            return statusKind();
+        }
+
+        boolean definitelyRefused() {
+            if (hasIncompleteBody) return false;
+            switch (status) {
+                case 400:
+                case 401:
+                case 403:
+                case 404:
+                case 411:
+                case 413:
+                case 414:
+                case 415:
+                case 422:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         FailureKind kind() {
-            if (readError != null) return readError;
+            if (status == 429 || status == 503 || readError == null) return statusKind();
+            return readError;
+        }
+
+        private FailureKind statusKind() {
             switch (status) {
                 case 400:
                     return FailureKind.VALIDATION;
@@ -290,9 +371,9 @@ public final class TrelloClient {
                     return FailureKind.RATE_LIMIT;
                 default:
                     if (status == 408 || status >= 500) return FailureKind.AVAILABILITY;
-                    return status >= 300 && status < 400
-                            ? FailureKind.PROTOCOL
-                            : FailureKind.PROVIDER_REJECTION;
+                    return status >= 400 && status < 500
+                            ? FailureKind.PROVIDER_REJECTION
+                            : FailureKind.PROTOCOL;
             }
         }
 
