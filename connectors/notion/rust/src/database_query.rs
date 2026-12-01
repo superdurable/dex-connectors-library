@@ -3,7 +3,7 @@
 
 use crate::{
     Client, Page, QueryFilter, QuerySort,
-    client::{ReadFailure, ReadSession},
+    client::{OperationFailure, ProviderSession},
     data_source::DataSourceSelection,
     filter::{encode_filter, encode_sorts, valid_property},
     generated_definitions,
@@ -106,36 +106,37 @@ pub fn new_query_database_step<I>(
     QueryStep::new(config)
 }
 
-fn payload(input: &QueryDatabaseInput, page_size: usize) -> Result<Value, ReadFailure> {
+fn payload(input: &QueryDatabaseInput, page_size: usize) -> Result<Value, OperationFailure> {
     if input.properties.len() > 100 || !input.properties.iter().all(|name| valid_property(name)) {
-        return Err(ReadFailure::invalid()
+        return Err(OperationFailure::invalid()
             .with_message("Use at most 100 property names or IDs without surrounding spaces"));
     }
     let start_cursor = cursor(&input.start_cursor)
-        .ok_or_else(|| ReadFailure::invalid().with_message("Use a Notion query cursor"))?;
+        .ok_or_else(|| OperationFailure::invalid().with_message("Use a Notion query cursor"))?;
     let mut payload = json!({"page_size": page_size, "result_type": "page"});
     if !start_cursor.is_empty() {
         payload["start_cursor"] = json!(start_cursor);
     }
     if let Some(filter) = &input.filter {
-        payload["filter"] = encode_filter(filter)
-            .map_err(|_| ReadFailure::invalid().with_message("Check the Notion query filter"))?;
+        payload["filter"] = encode_filter(filter).map_err(|_| {
+            OperationFailure::invalid().with_message("Check the Notion query filter")
+        })?;
     }
     if !input.sorts.is_empty() {
         payload["sorts"] = json!(encode_sorts(&input.sorts).map_err(|_| {
-            ReadFailure::invalid().with_message("Check the Notion query sorts")
+            OperationFailure::invalid().with_message("Check the Notion query sorts")
         })?);
     }
     Ok(payload)
 }
 
 fn read_rows(
-    session: &ReadSession<'_>,
+    session: &ProviderSession<'_>,
     data_source_id: &str,
     input: &QueryDatabaseInput,
     payload: Value,
     page_size: usize,
-) -> Result<(QueryDatabaseOutput, Receipt), ReadFailure> {
+) -> Result<(QueryDatabaseOutput, Receipt), OperationFailure> {
     let query = input
         .properties
         .iter()
@@ -150,7 +151,7 @@ fn read_rows(
         )
         .map_err(|failure| failure.with_object_id(data_source_id))?;
     let receipt = response.receipt(data_source_id);
-    let malformed = || ReadFailure::malformed(receipt.clone());
+    let malformed = || OperationFailure::malformed(receipt.clone());
     let page = serde_json::from_slice::<Option<QueryPage>>(&response.body)
         .map_err(|_| malformed())?
         .unwrap_or_default();

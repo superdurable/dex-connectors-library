@@ -3,7 +3,7 @@
 
 use crate::{
     PageContent,
-    client::{ReadFailure, ReadSession},
+    client::{OperationFailure, ProviderSession},
     records::{RichText, cursor, from_null, plain_text},
 };
 use dex_connectors_sdk::Receipt;
@@ -12,12 +12,12 @@ use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 
 pub(crate) fn read_content(
-    session: &ReadSession<'_>,
+    session: &ProviderSession<'_>,
     receipt: &Receipt,
     page_id: &str,
     max_blocks: usize,
     max_characters: usize,
-) -> Result<PageContent, ReadFailure> {
+) -> Result<PageContent, OperationFailure> {
     let path = format!("/blocks/{page_id}/children");
     let mut renderer = Renderer {
         content: PageContent::default(),
@@ -35,10 +35,10 @@ pub(crate) fn read_content(
         }
         let response = session.exchange("GET", &path, parameters, None)?;
         let page: Option<BlockPage> = serde_json::from_slice(&response.body)
-            .map_err(|_| ReadFailure::malformed(receipt.clone()))?;
+            .map_err(|_| OperationFailure::malformed(receipt.clone()))?;
         let page = page.unwrap_or_default();
         if page.results.len() > page_size {
-            return Err(ReadFailure::malformed(receipt.clone()));
+            return Err(OperationFailure::malformed(receipt.clone()));
         }
         for block in page.results {
             renderer.render(block.unwrap_or_default());
@@ -52,10 +52,10 @@ pub(crate) fn read_content(
             break;
         }
         saved_cursor = cursor(&next)
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?
+            .ok_or_else(|| OperationFailure::malformed(receipt.clone()))?
             .to_owned();
         if !seen.insert(saved_cursor.clone()) {
-            return Err(ReadFailure::malformed(receipt.clone()));
+            return Err(OperationFailure::malformed(receipt.clone()));
         }
     }
     Ok(renderer.content)

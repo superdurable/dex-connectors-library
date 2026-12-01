@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 use dex_connectors_sdk::{
-    Call, CredentialProvider, Failure, FailureKind, QueryAttempt, Receipt, SecretString,
-    ValidationError,
-    projectconfig::{ConnectionKey, LoadedProject, ProjectCredentialProvider},
+    Call, CredentialProvider, Failure, FailureKind, MutationAttempt, QueryAttempt, Receipt,
+    SecretString, ValidationError, is_reauthorization_required,
+    projectconfig::{ConnectionKey, LoadedProject, ProjectConfigError, ProjectCredentialProvider},
     providerhttp::{
         self, AddressPolicy, ProviderHttpClient, ProviderHttpError, ProviderHttpRequest,
         ResponseHeaders,
@@ -23,6 +23,8 @@ const API_BASE: &str = "https://api.notion.com";
 const VERSION: &str = "2026-03-11";
 const READ_TIMEOUT: Duration = Duration::from_secs(20);
 const READ_DEADLINE: Duration = Duration::from_secs(25);
+const WRITE_TIMEOUT: Duration = Duration::from_secs(60);
+const WRITE_DEADLINE: Duration = Duration::from_secs(85);
 const MAX_ERROR_BYTES: usize = 64 * 1024;
 
 /// Shared Notion connection settings. Empty URLs and zero counts use manifest defaults.
@@ -66,7 +68,7 @@ impl Client {
         } else {
             AddressPolicy::PublicHttps
         };
-        let http = ProviderHttpClient::new(READ_TIMEOUT, policy)?;
+        let http = ProviderHttpClient::new(WRITE_TIMEOUT, policy)?;
         Self::with_http_client(config, credentials, http, SystemTime::now)
     }
 
@@ -145,36 +147,93 @@ impl Client {
         Ok(Self::new(config, Arc::new(provider))?)
     }
 
-    pub(crate) fn open(&self, call: &Call<'_>) -> Result<ReadSession<'_>, ReadFailure> {
-        let credentials = self
-            .credentials
-            .resolve(call)
-            .map_err(|_| ReadFailure::auth())?;
+    pub(crate) fn open(&self, call: &Call<'_>) -> Result<ProviderSession<'_>, OperationFailure> {
+        self.start_session(call, READ_DEADLINE, false)
+    }
+
+    pub(crate) fn open_write(
+        &self,
+        call: &Call<'_>,
+    ) -> Result<ProviderSession<'_>, OperationFailure> {
+        self.start_session(call, WRITE_DEADLINE, true)
+    }
+
+    fn start_session(
+        &self,
+        call: &Call<'_>,
+        timeout: Duration,
+        retry_credential_failure: bool,
+    ) -> Result<ProviderSession<'_>, OperationFailure> {
+        let credentials = self.credentials.resolve(call).map_err(|error| {
+            let terminal = is_reauthorization_required(&*error)
+                || matches!(
+                    error.downcast_ref::<ProjectConfigError>(),
+                    Some(
+                        ProjectConfigError::ObjectNotFound
+                            | ProjectConfigError::ConnectionNotSelected
+                            | ProjectConfigError::ConnectionNotInFile(_)
+                            | ProjectConfigError::BrokerRejected(_)
+                    )
+                );
+            if retry_credential_failure && !terminal {
+                OperationFailure::retry(FailureKind::Authentication, 0.0)
+            } else {
+                OperationFailure::auth()
+            }
+        })?;
         if !providerhttp::is_header_safe_credential(credentials.api_token.reveal()) {
-            return Err(ReadFailure::auth());
+            return Err(OperationFailure::auth());
         }
-        Ok(ReadSession {
+        Ok(ProviderSession {
             client: self,
             credentials,
-            deadline: Instant::now() + READ_DEADLINE,
+            deadline: Instant::now() + timeout,
         })
     }
 }
 
-pub(crate) struct ReadSession<'a> {
+pub(crate) struct ProviderSession<'a> {
     client: &'a Client,
     credentials: Credentials,
     deadline: Instant,
 }
 
-impl ReadSession<'_> {
+impl ProviderSession<'_> {
     pub(crate) fn exchange(
         &self,
         method: &str,
         path: &str,
         query: impl IntoIterator<Item = (&'static str, String)>,
         body: Option<Value>,
-    ) -> Result<Response, ReadFailure> {
+    ) -> Result<Response, OperationFailure> {
+        let (response, problem) = self.send(method, path, query, body, READ_TIMEOUT)?;
+        self.classify_read(response, problem)
+    }
+
+    pub(crate) fn update_properties(
+        &self,
+        page_id: &str,
+        payload: Value,
+    ) -> Result<Response, OperationFailure> {
+        let (response, problem) = self.send(
+            "PATCH",
+            &format!("/pages/{page_id}"),
+            [],
+            Some(payload),
+            WRITE_TIMEOUT,
+        )?;
+        self.classify_repeatable_write(response, problem)
+            .map_err(|failure| failure.with_object_id(page_id))
+    }
+
+    fn send(
+        &self,
+        method: &str,
+        path: &str,
+        query: impl IntoIterator<Item = (&'static str, String)>,
+        body: Option<Value>,
+        timeout: Duration,
+    ) -> Result<(Response, Option<FailureKind>), OperationFailure> {
         let mut parameters: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for (name, value) in query {
             parameters.entry(name.into()).or_default().push(value);
@@ -193,13 +252,13 @@ impl ReadSession<'_> {
         if let Some(payload) = body {
             request = request.header("Content-Type", "application/json").body(
                 serde_json::to_vec(&payload)
-                    .map_err(|_| ReadFailure::branch("defect", FailureKind::LocalDefect))?,
+                    .map_err(|_| OperationFailure::branch("defect", FailureKind::LocalDefect))?,
             );
         }
         let mut incoming = match self
             .client
             .http
-            .send_traced_before(&request, self.deadline.min(Instant::now() + READ_TIMEOUT))
+            .send_traced_before(&request, self.deadline.min(Instant::now() + timeout))
         {
             Ok(incoming) => incoming,
             Err(ProviderHttpError::Transport(error)) if error.status.is_some() => {
@@ -209,9 +268,9 @@ impl ReadSession<'_> {
                     Vec::new(),
                     token,
                 );
-                return self.classify(response, Some(FailureKind::Transport));
+                return Ok((response, Some(FailureKind::Transport)));
             }
-            Err(_) => return Err(ReadFailure::retry(FailureKind::Transport, 0.0)),
+            Err(_) => return Err(OperationFailure::retry(FailureKind::Transport, 0.0)),
         };
         let status = incoming.status();
         let headers = incoming.headers().clone();
@@ -228,23 +287,23 @@ impl ReadSession<'_> {
             }
             Err(_) => (Vec::new(), Some(FailureKind::Transport)),
         };
-        self.classify(Response::new(status, headers, body, token), problem)
+        Ok((Response::new(status, headers, body, token), problem))
     }
 
-    fn classify(
+    fn classify_read(
         &self,
         response: Response,
         problem: Option<FailureKind>,
-    ) -> Result<Response, ReadFailure> {
+    ) -> Result<Response, OperationFailure> {
         let delay = || {
             providerhttp::parse_retry_after(
                 response.headers.get("Retry-After").unwrap_or_default(),
                 (self.client.now)(),
             )
         };
-        let retry = |kind| Err(ReadFailure::retry(kind, delay()));
+        let retry = |kind| Err(OperationFailure::retry(kind, delay()));
         let terminal = |branch, kind| {
-            Err(ReadFailure::with_receipt(
+            Err(OperationFailure::with_receipt(
                 branch,
                 kind,
                 response.receipt(""),
@@ -267,12 +326,54 @@ impl ReadSession<'_> {
             200..=299 => match problem {
                 None => Ok(response),
                 Some(FailureKind::Transport) => {
-                    Err(ReadFailure::retry(FailureKind::Transport, 0.0))
+                    Err(OperationFailure::retry(FailureKind::Transport, 0.0))
                 }
                 Some(kind) => terminal("invalidResponse", kind),
             },
             _ => terminal("invalidResponse", FailureKind::Protocol),
         }
+    }
+
+    fn classify_repeatable_write(
+        &self,
+        response: Response,
+        problem: Option<FailureKind>,
+    ) -> Result<Response, OperationFailure> {
+        let status = response.status;
+        if (200..300).contains(&status) {
+            return match problem {
+                Some(kind) => Err(OperationFailure::retry(kind, 0.0)),
+                None => Ok(response),
+            };
+        }
+        let delay = providerhttp::parse_retry_after(
+            response.headers.get("Retry-After").unwrap_or_default(),
+            (self.client.now)(),
+        );
+        let (branch, kind) = match (status, problem) {
+            (_, Some(FailureKind::Transport | FailureKind::ResponseTooLarge)) => {
+                return Err(OperationFailure::retry(FailureKind::Transport, delay));
+            }
+            (429, _)
+                if response.error_code("/additional_data/rate_limit_reason")
+                    == "public_api_request_blocked" =>
+            {
+                ("providerRejected", FailureKind::ProviderRejection)
+            }
+            (429 | 529, _) => return Err(OperationFailure::retry(FailureKind::RateLimit, delay)),
+            (409, _) => return Err(OperationFailure::retry(FailureKind::Conflict, delay)),
+            (404, _) => ("notFound", FailureKind::NotFound),
+            (400, _) => ("providerRejected", FailureKind::Validation),
+            (401, _) => ("providerRejected", FailureKind::Authentication),
+            (403, _) => ("providerRejected", FailureKind::Authorization),
+            (411 | 413..=415 | 422, _) => ("providerRejected", FailureKind::ProviderRejection),
+            _ => return Err(OperationFailure::retry(FailureKind::Availability, delay)),
+        };
+        Err(OperationFailure::with_receipt(
+            branch,
+            kind,
+            response.receipt(""),
+        ))
     }
 }
 
@@ -325,7 +426,7 @@ impl Response {
     }
 }
 
-pub(crate) struct ReadFailure {
+pub(crate) struct OperationFailure {
     branch: Option<&'static str>,
     kind: FailureKind,
     receipt: Box<Receipt>,
@@ -333,7 +434,7 @@ pub(crate) struct ReadFailure {
     message: &'static str,
 }
 
-impl ReadFailure {
+impl OperationFailure {
     pub(crate) fn invalid() -> Self {
         Self::branch("defect", FailureKind::Validation)
     }
@@ -355,17 +456,17 @@ impl ReadFailure {
             kind,
             receipt: Box::new(receipt),
             delay: 0.0,
-            message: "Notion read could not be completed",
+            message: "Notion request could not be completed",
         }
     }
 
-    fn retry(kind: FailureKind, delay: f64) -> Self {
+    pub(crate) fn retry(kind: FailureKind, delay: f64) -> Self {
         Self {
             branch: None,
             kind,
             receipt: Box::default(),
             delay,
-            message: "Notion read could not be completed",
+            message: "Notion request could not be completed",
         }
     }
 
@@ -382,6 +483,14 @@ impl ReadFailure {
     pub(crate) fn for_page(mut self, receipt: Receipt) -> Self {
         self.receipt = Box::new(receipt);
         self
+    }
+
+    pub(crate) fn mutation<O>(self, operation: &str, value: O) -> MutationAttempt<O> {
+        let failure = Failure::new(self.kind, ID, operation, self.message);
+        match self.branch {
+            Some(branch) => MutationAttempt::branch(branch, value, *self.receipt, Some(failure)),
+            None => MutationAttempt::retry(failure, self.delay),
+        }
     }
 
     pub(crate) fn attempt<O>(self, operation: &str, value: O) -> QueryAttempt<O> {

@@ -11,8 +11,10 @@ mod filter;
 #[rustfmt::skip]
 mod generated_definitions;
 mod models;
+mod properties;
 mod queries;
 mod records;
+mod update_page;
 
 pub use client::{Client, Config, Credentials};
 pub use database_query::{
@@ -20,4 +22,9 @@ pub use database_query::{
 };
 pub use filter::{QueryFilter, QuerySort};
 pub use models::*;
+pub use properties::{PropertyValue, TITLE_PROPERTY_ID};
 pub use queries::*;
+pub use update_page::{
+    UpdatePagePropertiesInput, UpdatePagePropertiesOperation, UpdatePagePropertiesOutput,
+    new_update_page_properties_step,
+};

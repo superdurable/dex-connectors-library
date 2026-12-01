@@ -37,7 +37,7 @@ and response shapes follow it.
 | `queryDatabase` | Query | `queried` | async | Go, Python, TypeScript, Rust |
 | `getPage` | Query | `found` | async | Go, Python, TypeScript |
 | `createPage` | Mutation | `created` | sync | Go, Python, TypeScript |
-| `updatePageProperties` | Mutation | `updated` | async | Go, Python, TypeScript |
+| `updatePageProperties` | Mutation | `updated` | async | Go, Python, TypeScript, Rust |
 
 | Trigger | Source | Languages |
 | --- | --- | --- |
@@ -524,7 +524,7 @@ cleanup.
 
 ## Rust package
 
-The [Rust package](rust/README.md) provides the search, database query, and page read Queries.
+The [Rust package](rust/README.md) supports search, database queries, page reads, and page property updates.
 The page read includes typed properties and bounded top-level block rendering
 when requested. Both Queries have runnable Flows that verify retry behavior
 through a real Dex Worker using recorded Notion API responses.

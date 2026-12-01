@@ -71,3 +71,28 @@ impl GetPage {
         }
     }
 }
+
+pub struct UpdatePageProperties;
+
+impl UpdatePageProperties {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"notion", r"updatePageProperties"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Notion applied the property values and returned the page.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The page does not exist or is not shared with the connection; nothing was changed.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Notion conclusively rejected the update, such as a missing property, a value of the wrong type, a locked or archived page, or missing Update content capability.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Kept for compatibility and no longer selected: an invalid or oversized page after an accepted update now retries, because repeating the absolute update is safe.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(90000000000),
+                heartbeat_timeout: Duration::from_nanos(90000000000),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}

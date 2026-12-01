@@ -367,6 +367,186 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "new_update_page_properties_step",
+      "kind": "mutation",
+      "operationId": "updatePageProperties",
+      "inputType": "UpdatePagePropertiesInput",
+      "description": "Set typed property values on one page with absolute values, so a repeated or duplicated update leaves the page unchanged.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "DateRange": {
+            "additionalProperties": false,
+            "description": "DateRange is a Notion date value: one date or date-time, or a range.",
+            "properties": {
+              "end": {
+                "description": "End optionally ends a range, in the same format as Start; blank means a single date.",
+                "type": "string"
+              },
+              "start": {
+                "description": "Start is a YYYY-MM-DD date or an RFC 3339 date-time such as 2026-09-30T14:00:00Z.",
+                "type": "string"
+              },
+              "timeZone": {
+                "description": "TimeZone optionally names an IANA time zone, such as America/Los_Angeles, for a date-time without an offset; blank uses the offset in Start.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "start"
+            ],
+            "type": "object"
+          },
+          "PropertyValue": {
+            "additionalProperties": false,
+            "description": "PropertyValue is one typed property value written to a Notion page. Type selects exactly one value field: Text for title and rich_text, Number, Checkbox, Option for select and status, Options for multi_select, Date, URL, Email, PhoneNumber, UserIDs for people, and PageIDs for relation. Setting a field that does not belong to Type selects defect. The zero value of the type's field clears the property, except that a checkbox needs an explicit value and a status needs an option name. Prefer the constructors such as TitleValue and SelectValue, and ClearedValue to clear a property on purpose. Writes replace the property's whole value: a multi_select, people, or relation value lists every entry the property keeps, so repeating the same write leaves the page unchanged.",
+            "properties": {
+              "checkbox": {
+                "description": "Checkbox is a checkbox value.",
+                "type": "boolean"
+              },
+              "date": {
+                "$ref": "#/$defs/DateRange",
+                "description": "Date is a date value."
+              },
+              "email": {
+                "description": "Email is a plain email address.",
+                "type": "string"
+              },
+              "number": {
+                "description": "Number is a finite number value.",
+                "type": "number"
+              },
+              "option": {
+                "description": "Option is a select or status option name. Notion adds a missing select option to the data source; a status option must already exist.",
+                "type": "string"
+              },
+              "options": {
+                "description": "Options lists multi_select option names, at most 100, without commas.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "pageIds": {
+                "description": "PageIDs lists related page IDs for a relation value, at most 100.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "phoneNumber": {
+                "description": "PhoneNumber is free-form phone text, such as +1 206 555 0100.",
+                "type": "string"
+              },
+              "text": {
+                "description": "Text is the plain text of a title or rich_text value, at most 20,000 characters.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is the property's Notion type.",
+                "enum": [
+                  "checkbox",
+                  "created_by",
+                  "created_time",
+                  "date",
+                  "email",
+                  "files",
+                  "formula",
+                  "last_edited_by",
+                  "last_edited_time",
+                  "multi_select",
+                  "number",
+                  "people",
+                  "phone_number",
+                  "relation",
+                  "rich_text",
+                  "rollup",
+                  "select",
+                  "status",
+                  "title",
+                  "unique_id",
+                  "url",
+                  "verification"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "description": "URL is an absolute URL value.",
+                "type": "string"
+              },
+              "userIds": {
+                "description": "UserIDs lists Notion user IDs for a people value, at most 100.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdatePagePropertiesInput sets property values on one page. Properties left out keep their values; every listed value replaces the property's whole value, so repeating the same input leaves the page unchanged.",
+        "properties": {
+          "pageId": {
+            "description": "PageID is the page ID, with or without dashes, or the page's Notion URL.",
+            "type": "string"
+          },
+          "properties": {
+            "additionalProperties": {
+              "$ref": "#/$defs/PropertyValue"
+            },
+            "description": "Properties maps property names or IDs to typed values, 1 to 100. Use ClearedValue to empty a property.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "pageId",
+          "properties"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

@@ -3,7 +3,7 @@
 
 use crate::{
     Client, GetPageInput, GetPageOutput, SearchInput, SearchMatch, SearchOutput,
-    client::{ID, ReadFailure},
+    client::{ID, OperationFailure},
     content::read_content,
     generated_definitions,
     records::{
@@ -70,27 +70,27 @@ impl SearchOperation {
         &self,
         call: &Call<'_>,
         input: &SearchInput,
-    ) -> Result<(SearchOutput, Receipt), ReadFailure> {
+    ) -> Result<(SearchOutput, Receipt), OperationFailure> {
         let page_size = limit(input.page_size, 20, 100)?;
-        let payload = search_payload(input, page_size).ok_or_else(ReadFailure::invalid)?;
+        let payload = search_payload(input, page_size).ok_or_else(OperationFailure::invalid)?;
         let response = self
             .0
             .open(call)?
             .exchange("POST", "/search", [], Some(payload))?;
         let receipt = response.receipt("");
         let page: Option<SearchPage> = serde_json::from_slice(&response.body)
-            .map_err(|_| ReadFailure::malformed(receipt.clone()))?;
+            .map_err(|_| OperationFailure::malformed(receipt.clone()))?;
         let page = page.unwrap_or_default();
         if page.results.len() > page_size {
-            return Err(ReadFailure::malformed(receipt));
+            return Err(OperationFailure::malformed(receipt));
         }
         let next_cursor = cursor(page.next_cursor.as_deref().unwrap_or_default())
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| OperationFailure::malformed(receipt.clone()))?;
         let mut matches = Vec::with_capacity(page.results.len());
         for record in page.results.into_iter().flatten() {
             if let Some(result) = record
                 .output()
-                .map_err(|()| ReadFailure::malformed(receipt.clone()))?
+                .map_err(|()| OperationFailure::malformed(receipt.clone()))?
             {
                 matches.push(result);
             }
@@ -134,8 +134,8 @@ impl GetPageOperation {
         &self,
         call: &Call<'_>,
         input: &GetPageInput,
-    ) -> Result<(GetPageOutput, Receipt), ReadFailure> {
-        let page_id = parse_id(&input.page_id).ok_or_else(ReadFailure::invalid)?;
+    ) -> Result<(GetPageOutput, Receipt), OperationFailure> {
+        let page_id = parse_id(&input.page_id).ok_or_else(OperationFailure::invalid)?;
         let max_blocks = limit(input.max_blocks, 100, 500)?;
         let max_characters = limit(input.max_text_characters, 20_000, 100_000)?;
         let session = self.0.open(call)?;
@@ -146,7 +146,7 @@ impl GetPageOperation {
         let page = serde_json::from_slice::<PageRecord>(&response.body)
             .ok()
             .and_then(PageRecord::output)
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| OperationFailure::malformed(receipt.clone()))?;
         let content = if input.skip_content {
             Default::default()
         } else {
@@ -183,14 +183,14 @@ pub(crate) fn require_notion(provider: &str) -> Result<(), ValidationError> {
     }
 }
 
-pub(crate) fn limit(value: i64, fallback: usize, max: usize) -> Result<usize, ReadFailure> {
+pub(crate) fn limit(value: i64, fallback: usize, max: usize) -> Result<usize, OperationFailure> {
     if value == 0 {
         return Ok(fallback);
     }
     usize::try_from(value)
         .ok()
         .filter(|value| (1..=max).contains(value))
-        .ok_or_else(ReadFailure::invalid)
+        .ok_or_else(OperationFailure::invalid)
 }
 
 fn search_payload(input: &SearchInput, page_size: usize) -> Option<Value> {

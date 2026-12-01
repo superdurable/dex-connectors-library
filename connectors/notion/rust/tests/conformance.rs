@@ -8,13 +8,16 @@ use std::{collections::HashMap, sync::Arc, time::SystemTime};
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
 
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
 #[test]
-fn replay_go_notion_queries() {
+fn replay_go_notion_operations() {
     let count = std::cell::Cell::new(0);
     http_query_operations::replay("notion", "https://api.notion.com/v1", |scenario| {
         if !matches!(
             scenario.operation_id,
-            "search" | "queryDatabase" | "getPage"
+            "search" | "queryDatabase" | "getPage" | "updatePageProperties"
         ) {
             return;
         }
@@ -37,9 +40,16 @@ fn replay_go_notion_queries() {
             "search" => scenario.check(client.search()),
             "queryDatabase" => scenario.check(client.query_database()),
             "getPage" => scenario.check(client.get_page()),
-            _ => unreachable!("unknown Notion read {}", scenario.name),
+            "updatePageProperties" => mutation_attempts::replay(
+                client.update_page_properties(),
+                &scenario.call,
+                scenario.document,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
+            _ => unreachable!("unknown Notion operation {}", scenario.name),
         }
         count.set(count.get() + 1);
     });
-    assert!(count.into_inner() >= 51);
+    assert!(count.into_inner() >= 65);
 }
