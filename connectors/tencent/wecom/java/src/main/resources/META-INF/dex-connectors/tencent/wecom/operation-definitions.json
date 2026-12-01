@@ -1,0 +1,44 @@
+{
+  "sendGroupRobotMessage": {
+    "branches": [
+      {
+        "description": "WeCom accepted the message for the group chat with errcode 0.",
+        "id": "sent",
+        "optional": false
+      },
+      {
+        "description": "WeCom conclusively refused the post, such as a removed or disabled robot, an invalid key, or content over the size limit; nothing was posted.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The post may have reached WeCom, but the send cap was reached, WeCom answered and the response body broke, or a later post was refused or found an invalid connection; check the group chat before posting again.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, the connection method, the webhook key, or the dispatch fence is invalid; nothing was posted.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "wecom",
+      "operationId": "sendGroupRobotMessage"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
