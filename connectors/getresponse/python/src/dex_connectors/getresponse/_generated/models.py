@@ -66,3 +66,63 @@ class GetContactInput:
 
 
 setattr(GetContactInput, '__module__', 'dex_connectors.getresponse.models')
+
+
+# CreateContactInput selects a list and the email address to subscribe.
+@dataclass(frozen=True, slots=True)
+class CreateContactInput:
+    # Email is the contact's email address.
+    email: str = ''
+    # CampaignID is the list token from Contacts > Lists > Settings.
+    campaign_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'campaignId'})
+    # Name is an optional display name.
+    name: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateContactInput, '__module__', 'dex_connectors.getresponse.models')
+
+
+# CreateContactOutput identifies the contact queued for asynchronous processing.
+@dataclass(frozen=True, slots=True)
+class CreateContactOutput:
+    # Email is the submitted contact email address.
+    email: str = ''
+    # CampaignID is the list token used for the request.
+    campaign_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'campaignId'})
+
+
+setattr(CreateContactOutput, '__module__', 'dex_connectors.getresponse.models')
+
+
+# UpdateContactInput replaces the supplied contact fields with absolute values.
+@dataclass(frozen=True, slots=True)
+class UpdateContactInput:
+    # ContactID identifies the existing contact.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Email replaces the email when nonempty.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Name replaces the display name when nonempty.
+    name: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateContactInput, '__module__', 'dex_connectors.getresponse.models')
+
+
+# DeleteContactInput selects the contact to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteContactInput:
+    # ContactID identifies the contact to remove.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+
+
+setattr(DeleteContactInput, '__module__', 'dex_connectors.getresponse.models')
+
+
+# DeleteContactOutput identifies the contact removed.
+@dataclass(frozen=True, slots=True)
+class DeleteContactOutput:
+    # ContactID is the removed contact's ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+
+
+setattr(DeleteContactOutput, '__module__', 'dex_connectors.getresponse.models')

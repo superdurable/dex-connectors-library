@@ -5,33 +5,45 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_CONTACT_DEFINITION, LIST_CONTACTS_DEFINITION
-from ..models import ContactMetadata, ContactsPage, GetContactInput, ListContactsInput
+from .definitions import CONNECTOR_ID, CREATE_CONTACT_DEFINITION, DELETE_CONTACT_DEFINITION, GET_CONTACT_DEFINITION, LIST_CONTACTS_DEFINITION, UPDATE_CONTACT_DEFINITION
+from ..models import ContactMetadata, ContactsPage, CreateContactInput, CreateContactOutput, DeleteContactInput, DeleteContactOutput, GetContactInput, ListContactsInput, UpdateContactInput
 
 class Connection:
 
-    __slots__ = ('_list_contacts', '_get_contact', '_client', 'reference')
+    __slots__ = ('_list_contacts', '_get_contact', '_create_contact', '_update_contact', '_delete_contact', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_contacts: Query[ListContactsInput, ContactsPage],
         get_contact: Query[GetContactInput, ContactMetadata],
+        create_contact: Mutation[CreateContactInput, CreateContactOutput],
+        update_contact: Mutation[UpdateContactInput, ContactMetadata],
+        delete_contact: Mutation[DeleteContactInput, DeleteContactOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_contacts is None or get_contact is None:
+        if reference.provider != CONNECTOR_ID or list_contacts is None or get_contact is None or create_contact is None or update_contact is None or delete_contact is None:
             raise ValueError("GetResponse connection provider and operations are required")
         if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
             raise ValueError("GetResponse connection operation identity differs")
         if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
             raise ValueError("GetResponse connection operation identity differs")
+        if create_contact.definition().operation != CREATE_CONTACT_DEFINITION.operation:
+            raise ValueError("GetResponse connection operation identity differs")
+        if update_contact.definition().operation != UPDATE_CONTACT_DEFINITION.operation:
+            raise ValueError("GetResponse connection operation identity differs")
+        if delete_contact.definition().operation != DELETE_CONTACT_DEFINITION.operation:
+            raise ValueError("GetResponse connection operation identity differs")
         self.reference = reference
         self._list_contacts = list_contacts
         self._get_contact = get_contact
+        self._create_contact = create_contact
+        self._update_contact = update_contact
+        self._delete_contact = delete_contact
         self._client = client
 
     def list_contacts(self) -> Query[ListContactsInput, ContactsPage]:
@@ -39,6 +51,15 @@ class Connection:
 
     def get_contact(self) -> Query[GetContactInput, ContactMetadata]:
         return self._get_contact
+
+    def create_contact(self) -> Mutation[CreateContactInput, CreateContactOutput]:
+        return self._create_contact
+
+    def update_contact(self) -> Mutation[UpdateContactInput, ContactMetadata]:
+        return self._update_contact
+
+    def delete_contact(self) -> Mutation[DeleteContactInput, DeleteContactOutput]:
+        return self._delete_contact
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +77,7 @@ setattr(Connection, '__module__', 'dex_connectors.getresponse.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("GetResponse client is required")
-    return Connection(reference, client.list_contacts(), client.get_contact(), client)
+    return Connection(reference, client.list_contacts(), client.get_contact(), client.create_contact(), client.update_contact(), client.delete_contact(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.getresponse.connection')
 
@@ -64,9 +85,12 @@ setattr(new_connection, '__module__', 'dex_connectors.getresponse.connection')
 def new_connection_with_operations(
     list_contacts: Query[ListContactsInput, ContactsPage],
     get_contact: Query[GetContactInput, ContactMetadata],
+    create_contact: Mutation[CreateContactInput, CreateContactOutput],
+    update_contact: Mutation[UpdateContactInput, ContactMetadata],
+    delete_contact: Mutation[DeleteContactInput, DeleteContactOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_contacts, get_contact)
+    return Connection(reference, list_contacts, get_contact, create_contact, update_contact, delete_contact)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.getresponse.connection')
 

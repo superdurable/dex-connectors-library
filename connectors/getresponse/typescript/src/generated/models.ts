@@ -64,6 +64,22 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateContactInput selects a list and the email address to subscribe. */
+export interface CreateContactInput {
+  /** Email is the contact's email address. */
+  "email": string;
+  /** CampaignID is the list token from Contacts > Lists > Settings. */
+  "campaignId": string;
+  /** Name is an optional display name. */
+  "name"?: string | undefined;
+}
+/** CreateContactOutput identifies the contact queued for asynchronous processing. */
+export interface CreateContactOutput {
+  /** Email is the submitted contact email address. */
+  "email": string;
+  /** CampaignID is the list token used for the request. */
+  "campaignId": string;
+}
 /** ListContactsInput selects a one-based page of at most 1000 contacts. */
 export interface ListContactsInput {
   /** Page is the one-based page number; zero defaults to one. */
@@ -94,6 +110,38 @@ export interface GetContactInput {
   /** ContactID is the ID from a contact page or API. */
   "contactId": string;
 }
+/** UpdateContactInput replaces the supplied contact fields with absolute values. */
+export interface UpdateContactInput {
+  /** ContactID identifies the existing contact. */
+  "contactId": string;
+  /** Email replaces the email when nonempty. */
+  "email"?: string | undefined;
+  /** Name replaces the display name when nonempty. */
+  "name"?: string | undefined;
+}
+/** DeleteContactInput selects the contact to remove. */
+export interface DeleteContactInput {
+  /** ContactID identifies the contact to remove. */
+  "contactId": string;
+}
+/** DeleteContactOutput identifies the contact removed. */
+export interface DeleteContactOutput {
+  /** ContactID is the removed contact's ID. */
+  "contactId": string;
+}
+
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "email": z.string(),
+  "campaignId": z.string(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<CreateContactInput>;
+
+/** Runtime validator for CreateContactOutput. */
+export const CreateContactOutputSchema = z.strictObject({
+  "email": z.string(),
+  "campaignId": z.string(),
+}) satisfies z.ZodType<CreateContactOutput>;
 
 /** Runtime validator for ListContactsInput. */
 export const ListContactsInputSchema = z.strictObject({
@@ -119,3 +167,20 @@ export const ContactsPageSchema = z.strictObject({
 export const GetContactInputSchema = z.strictObject({
   "contactId": z.string(),
 }) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "email": z.string().optional(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<UpdateContactInput>;
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<DeleteContactInput>;
+
+/** Runtime validator for DeleteContactOutput. */
+export const DeleteContactOutputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<DeleteContactOutput>;

@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { GetResponseClient, GetContactOperation, ListContactsOperation, type GetResponseClientOptions } from './client.js';
+export { GetResponseClient, CreateContactOperation, DeleteContactOperation, GetContactOperation, ListContactsOperation, UpdateContactOperation, type GetResponseClientOptions } from './client.js';

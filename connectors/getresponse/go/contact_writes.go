@@ -9,8 +9,10 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptrace"
 	"net/mail"
 	"strconv"
+	"sync/atomic"
 	"time"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
@@ -107,6 +109,12 @@ func (operation CreateContactOperation) Invoke(call sdkgo.Call, input CreateCont
 		}
 		return sdkgo.NewMutationRetry[CreateContactOutput](queryFailure("createContact", kind, "GetResponse asked to retry contact creation"), dispatch.retryAfter)
 	}
+	if err != nil && dispatch.status == 0 && dispatch.didFailConnect.Load() && !dispatch.didGetConnection.Load() {
+		if checkpointError := fence.RecordCanResend(); checkpointError != nil {
+			return sdkgo.NewMutationRetry[CreateContactOutput](queryFailure("createContact", sdkgo.FailureAvailability, "retry checkpoint is unavailable"), 0)
+		}
+		return sdkgo.NewMutationRetry[CreateContactOutput](queryFailure("createContact", sdkgo.FailureTransport, "GetResponse request failed before sending"), 0)
+	}
 	if err != nil || dispatch.status >= 500 || dispatch.status == http.StatusRequestTimeout {
 		if decision.MaximumPriorSends+1 < call.MaxSends() {
 			return sdkgo.NewMutationRetry[CreateContactOutput](queryFailure("createContact", sdkgo.FailureAvailability, "contact creation outcome is unknown"), dispatch.retryAfter)
@@ -195,7 +203,7 @@ func (operation UpdateContactOperation) Invoke(call sdkgo.Call, input UpdateCont
 		return sdkgo.NewMutationRetry[ContactMetadata](queryFailure("updateContact", sdkgo.FailureProtocol, "GetResponse returned an invalid response"), 0)
 	}
 	contact, err := decodeContact(response)
-	if err != nil {
+	if err != nil || contact.ContactID != input.ContactID {
 		return sdkgo.NewMutationRetry[ContactMetadata](queryFailure("updateContact", sdkgo.FailureProtocol, "GetResponse returned invalid contact JSON"), 0)
 	}
 	return sdkgo.NewMutationBranch(UpdateContactBranchUpdated, contact, nil, sdkgo.Receipt{CallID: call.ID, IdempotencyKey: call.IdempotencyKey, Provider: "getresponse", ProviderObjectID: contact.ContactID})
@@ -229,15 +237,26 @@ func (operation DeleteContactOperation) Invoke(call sdkgo.Call, input DeleteCont
 }
 
 type createContactDispatch struct {
-	client     *Client
-	token      string
-	payload    []byte
-	body       []byte
-	status     int
-	retryAfter time.Duration
+	client           *Client
+	token            string
+	payload          []byte
+	body             []byte
+	status           int
+	retryAfter       time.Duration
+	didFailConnect   atomic.Bool
+	didGetConnection atomic.Bool
 }
 
 func (dispatch *createContactDispatch) send(ctx context.Context) error {
+	trace := &httptrace.ClientTrace{
+		ConnectDone: func(_, _ string, err error) {
+			if err != nil {
+				dispatch.didFailConnect.Store(true)
+			}
+		},
+		GotConn: func(httptrace.GotConnInfo) { dispatch.didGetConnection.Store(true) },
+	}
+	ctx = httptrace.WithClientTrace(ctx, trace)
 	var err error
 	dispatch.body, dispatch.status, dispatch.retryAfter, err = dispatch.client.writeWithToken(ctx, dispatch.token, http.MethodPost, "/contacts", dispatch.payload)
 	return err

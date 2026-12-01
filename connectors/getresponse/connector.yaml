@@ -6,18 +6,18 @@ metadata:
   description: List, inspect, create, update, and delete contacts through the GetResponse API v3.
   company: GetResponse
   categories: [marketing]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: getresponse
   languages:
     python:
-      version: v0.1.0
-      operations: [listContacts, getContact]
+      version: v0.2.0
+      operations: [listContacts, getContact, createContact, updateContact, deleteContact]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-getresponse'
-      operations: [listContacts, getContact]
+      operations: [listContacts, getContact, createContact, updateContact, deleteContact]
       triggers: []
   codegen:
     go:

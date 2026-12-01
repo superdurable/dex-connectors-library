@@ -29,3 +29,39 @@ dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app -
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+## Queue or maintain a test contact
+
+The same Worker registers `GetResponseQueueContactTypeScript` and
+`GetResponseContactMaintenanceTypeScript` on `getresponse`. The first returns
+the email and list token that GetResponse accepted for processing. The second
+updates and deletes a disposable contact whose ID you supply.
+
+From `connectors/getresponse/typescript`, link the local manifest and generate
+the strict FDG 2.0 graphs:
+
+```sh
+mkdir -p node_modules/@superdurable
+ln -s ../.. node_modules/@superdurable/connector-getresponse
+for flow in GetResponseQueueContactTypeScript GetResponseContactMaintenanceTypeScript; do
+  dexcli visualize examples/contact-inspection/contact-writes.ts --flow "$flow" \
+    --typescript-compiler node_modules/typescript --schema-version 2.0 --json \
+    --open=false --out "/tmp/$flow"
+done
+```
+
+With the Worker running, use a test list token and a disposable contact ID:
+
+```sh
+dexcli flow start getresponse-queue-ts-001 --flow-type GetResponseQueueContactTypeScript \
+  --start-step-type QueueGetResponseExampleContact \
+  --input '{"email":"ada@example.com","campaignId":"list123","name":"Ada"}' --yes
+
+dexcli flow start getresponse-maintain-ts-001 --flow-type GetResponseContactMaintenanceTypeScript \
+  --start-step-type UpdateGetResponseExampleContact \
+  --input '{"contactId":"abc123","name":"Dex example"}' --yes
+```
+
+The integration test exercises both Flows on Dex against a local stand-in. It
+verifies retry after a 503 during creation, and after an update response that
+contains the wrong contact ID.
