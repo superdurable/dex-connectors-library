@@ -9,10 +9,13 @@ use std::{collections::HashMap, sync::Arc, time::SystemTime};
 mod http_query_operations;
 
 #[test]
-fn replay_go_page_reads_and_search() {
+fn replay_go_notion_queries() {
     let count = std::cell::Cell::new(0);
     http_query_operations::replay("notion", "https://api.notion.com/v1", |scenario| {
-        if !matches!(scenario.operation_id, "search" | "getPage") {
+        if !matches!(
+            scenario.operation_id,
+            "search" | "queryDatabase" | "getPage"
+        ) {
             return;
         }
         let provider = StaticCredentialProvider::new(HashMap::from([(
@@ -32,10 +35,11 @@ fn replay_go_page_reads_and_search() {
         );
         match scenario.operation_id {
             "search" => scenario.check(client.search()),
+            "queryDatabase" => scenario.check(client.query_database()),
             "getPage" => scenario.check(client.get_page()),
             _ => unreachable!("unknown Notion read {}", scenario.name),
         }
         count.set(count.get() + 1);
     });
-    assert!(count.into_inner() >= 32);
+    assert!(count.into_inner() >= 51);
 }

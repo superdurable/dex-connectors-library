@@ -173,7 +173,7 @@ pub fn new_get_page_step<I>(
     QueryStep::new(config)
 }
 
-fn require_notion(provider: &str) -> Result<(), ValidationError> {
+pub(crate) fn require_notion(provider: &str) -> Result<(), ValidationError> {
     if provider == ID {
         Ok(())
     } else {
@@ -183,7 +183,7 @@ fn require_notion(provider: &str) -> Result<(), ValidationError> {
     }
 }
 
-fn limit(value: i64, fallback: usize, max: usize) -> Result<usize, ReadFailure> {
+pub(crate) fn limit(value: i64, fallback: usize, max: usize) -> Result<usize, ReadFailure> {
     if value == 0 {
         return Ok(fallback);
     }

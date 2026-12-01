@@ -26,6 +26,29 @@ impl Search {
     }
 }
 
+pub struct QueryDatabase;
+
+impl QueryDatabase {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"notion", r"queryDatabase"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"queried", r"One page of matching rows was read; it can be empty.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The database or data source does not exist or is not shared with the connection.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Notion conclusively rejected the query, such as a filter on a missing property or a type mismatch.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Notion returned an invalid or oversized query page.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid, including a database ID whose database holds several data sources.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
 pub struct GetPage;
 
 impl GetPage {

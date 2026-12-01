@@ -83,6 +83,226 @@
       }
     },
     {
+      "name": "new_query_database_step",
+      "kind": "query",
+      "operationId": "queryDatabase",
+      "inputType": "QueryDatabaseInput",
+      "description": "Query one bounded page of a database's rows through its data source with a typed filter and sorts, continuing with Notion's cursor.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "queried",
+          "field": "queried",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "QueryFilter": {
+            "additionalProperties": false,
+            "description": "QueryFilter is a typed Notion data source filter. Set exactly one of Property, Timestamp, And, and Or. A property condition names the property, its Type, a Condition the type supports, and the one value field the condition takes: Text for title, rich_text, url, email, phone_number, select, status, and multi_select; Number for number and unique_id; Checkbox for checkbox; Date for date; and ID for people and relation. FilterIsEmpty, FilterIsNotEmpty, and the relative date conditions such as FilterPastWeek take no value. A timestamp condition sets Timestamp, a date Condition, and Date. And and Or combine up to two levels of nested filters. An unsupported combination selects defect before any request is sent.",
+            "properties": {
+              "and": {
+                "description": "And matches pages that match every filter.",
+                "items": {
+                  "$ref": "#/$defs/QueryFilter"
+                },
+                "type": "array"
+              },
+              "checkbox": {
+                "description": "Checkbox is a checkbox value.",
+                "type": "boolean"
+              },
+              "condition": {
+                "description": "Condition is the comparison.",
+                "enum": [
+                  "after",
+                  "before",
+                  "contains",
+                  "does_not_contain",
+                  "does_not_equal",
+                  "ends_with",
+                  "equals",
+                  "greater_than",
+                  "greater_than_or_equal_to",
+                  "is_empty",
+                  "is_not_empty",
+                  "less_than",
+                  "less_than_or_equal_to",
+                  "next_month",
+                  "next_week",
+                  "next_year",
+                  "on_or_after",
+                  "on_or_before",
+                  "past_month",
+                  "past_week",
+                  "past_year",
+                  "starts_with",
+                  "this_week"
+                ],
+                "type": "string"
+              },
+              "date": {
+                "description": "Date is a YYYY-MM-DD date or RFC 3339 date-time value.",
+                "type": "string"
+              },
+              "id": {
+                "description": "ID is a Notion user ID for people or a page ID for relation.",
+                "type": "string"
+              },
+              "number": {
+                "description": "Number is a number value.",
+                "type": "number"
+              },
+              "or": {
+                "description": "Or matches pages that match any filter.",
+                "items": {
+                  "$ref": "#/$defs/QueryFilter"
+                },
+                "type": "array"
+              },
+              "property": {
+                "description": "Property is the property name or ID that the condition reads.",
+                "type": "string"
+              },
+              "text": {
+                "description": "Text is a text or option-name value.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "Timestamp filters on the page's creation or last edit time instead of a property.",
+                "enum": [
+                  "created_time",
+                  "last_edited_time"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is the property's Notion type, which selects the filter's shape.",
+                "enum": [
+                  "checkbox",
+                  "created_by",
+                  "created_time",
+                  "date",
+                  "email",
+                  "files",
+                  "formula",
+                  "last_edited_by",
+                  "last_edited_time",
+                  "multi_select",
+                  "number",
+                  "people",
+                  "phone_number",
+                  "relation",
+                  "rich_text",
+                  "rollup",
+                  "select",
+                  "status",
+                  "title",
+                  "unique_id",
+                  "url",
+                  "verification"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "QuerySort": {
+            "additionalProperties": false,
+            "description": "QuerySort orders query results by a property or a timestamp. Set exactly one of Property and Timestamp.",
+            "properties": {
+              "direction": {
+                "description": "Direction is ascending or descending; blank is ascending.",
+                "enum": [
+                  "ascending",
+                  "descending"
+                ],
+                "type": "string"
+              },
+              "property": {
+                "description": "Property is the property name or ID to sort by.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "Timestamp sorts by the page's creation or last edit time.",
+                "enum": [
+                  "created_time",
+                  "last_edited_time"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "QueryDatabaseInput selects one page of a database's rows. Set exactly one of DataSourceID and DatabaseID.",
+        "properties": {
+          "dataSourceId": {
+            "description": "DataSourceID is the data source to query. In Notion, open the database's settings menu > Manage data sources and choose Copy data source ID.",
+            "type": "string"
+          },
+          "databaseId": {
+            "description": "DatabaseID is the database ID from its URL, or the URL itself; the database must hold exactly one data source.",
+            "type": "string"
+          },
+          "filter": {
+            "$ref": "#/$defs/QueryFilter",
+            "description": "Filter optionally limits the rows; nil returns every row."
+          },
+          "pageSize": {
+            "description": "PageSize is the number of rows to request, 1 to 100; zero requests 50.",
+            "type": "integer"
+          },
+          "properties": {
+            "description": "Properties optionally lists the property names or IDs to return, at most 100; blank returns every property.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sorts": {
+            "description": "Sorts optionally orders the rows; Notion guarantees no order without one.",
+            "items": {
+              "$ref": "#/$defs/QuerySort"
+            },
+            "type": "array"
+          },
+          "startCursor": {
+            "description": "StartCursor continues a previous query with the same input; blank reads the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
       "name": "new_get_page_step",
       "kind": "query",
       "operationId": "getPage",

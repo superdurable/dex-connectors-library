@@ -12,6 +12,7 @@ use dex_connectors_sdk::{
 };
 use serde_json::Value;
 use std::{
+    collections::BTreeMap,
     error::Error,
     sync::Arc,
     time::{Duration, Instant, SystemTime},
@@ -174,9 +175,11 @@ impl ReadSession<'_> {
         query: impl IntoIterator<Item = (&'static str, String)>,
         body: Option<Value>,
     ) -> Result<Response, ReadFailure> {
-        let parameters = form_urlencoded::Serializer::new(String::new())
-            .extend_pairs(query)
-            .finish();
+        let mut parameters: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for (name, value) in query {
+            parameters.entry(name.into()).or_default().push(value);
+        }
+        let parameters = providerhttp::encode_query_values(&parameters);
         let mut url = format!("{}/v1{path}", self.client.endpoint);
         if !parameters.is_empty() {
             url.push('?');
@@ -327,6 +330,7 @@ pub(crate) struct ReadFailure {
     kind: FailureKind,
     receipt: Box<Receipt>,
     delay: f64,
+    message: &'static str,
 }
 
 impl ReadFailure {
@@ -351,6 +355,7 @@ impl ReadFailure {
             kind,
             receipt: Box::new(receipt),
             delay: 0.0,
+            message: "Notion read could not be completed",
         }
     }
 
@@ -360,7 +365,13 @@ impl ReadFailure {
             kind,
             receipt: Box::default(),
             delay,
+            message: "Notion read could not be completed",
         }
+    }
+
+    pub(crate) fn with_message(mut self, message: &'static str) -> Self {
+        self.message = message;
+        self
     }
 
     pub(crate) fn with_object_id(mut self, id: &str) -> Self {
@@ -374,12 +385,7 @@ impl ReadFailure {
     }
 
     pub(crate) fn attempt<O>(self, operation: &str, value: O) -> QueryAttempt<O> {
-        let failure = Failure::new(
-            self.kind,
-            ID,
-            operation,
-            "Notion read could not be completed",
-        );
+        let failure = Failure::new(self.kind, ID, operation, self.message);
         match self.branch {
             Some(branch) => {
                 let branch = if operation == "search" && branch == "notFound" {
