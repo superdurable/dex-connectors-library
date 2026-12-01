@@ -1,7 +1,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-use crate::credentials::{Credentials, project_credentials};
+use crate::{
+    credentials::{Credentials, project_credentials},
+    page_trigger::PollQuota,
+};
 use dex_connectors_sdk as sdk;
 use sdk::oauthtoken::ManifestCredentialRefreshDriver;
 use sdk::projectconfig::{ConnectionKey, LoadedProject, ProjectConfigError};
@@ -19,6 +22,7 @@ use std::{
 
 const ENDPOINT: &str = "https://api.atlassian.com";
 const MAX_RESPONSE_BYTES: usize = 8 << 20;
+const DEFAULT_POLL_INTERVAL: Duration = Duration::from_secs(60);
 const TIMEOUT: Duration = Duration::from_secs(20);
 
 /// Confluence gateway and site selection.
@@ -48,6 +52,8 @@ pub struct Client {
     refresh: ManifestCredentialRefreshDriver<Credentials>,
     http: ProviderHttpClient,
     discovered_site: Mutex<Option<String>>,
+    pub(crate) poll_interval: Duration,
+    pub(crate) poll_quota: PollQuota,
 }
 
 impl Client {
@@ -100,6 +106,8 @@ impl Client {
             refresh,
             http,
             discovered_site: Mutex::new(None),
+            poll_interval: DEFAULT_POLL_INTERVAL,
+            poll_quota: PollQuota::default(),
         })
     }
 
@@ -116,6 +124,7 @@ impl Client {
             return Err("Confluence connection provider differs".into());
         }
         let mut config = Config::default();
+        let mut poll_interval = DEFAULT_POLL_INTERVAL;
         for (name, value) in entry.configuration.to_json_object()? {
             if value.is_null() || value.as_str() == Some("") {
                 continue;
@@ -133,17 +142,22 @@ impl Client {
                         .and_then(|number| usize::try_from(number).ok())
                         .ok_or("Invalid Confluence response limit")?
                 }
-                "pollInterval"
-                    if value
-                        .as_u64()
-                        .is_some_and(|nanos| nanos == 0 || nanos >= 10_000_000_000) => {}
+                "pollInterval" => match value.as_u64() {
+                    Some(0) => {}
+                    Some(nanos) if nanos >= 10_000_000_000 => {
+                        poll_interval = Duration::from_nanos(nanos)
+                    }
+                    _ => return Err("Confluence pollInterval must be at least 10s".into()),
+                },
                 _ => return Err("Invalid Confluence connection setting".into()),
             }
         }
-        Ok(Self::new(
+        let mut client = Self::new(
             config,
             Arc::new(project_credentials(project, connection_name)?),
-        )?)
+        )?;
+        client.poll_interval = poll_interval;
+        Ok(client)
     }
 
     pub(crate) fn start_session(&self, call: &Call<'_>) -> Result<Session, ReadError> {
@@ -189,6 +203,15 @@ impl Client {
             credentials,
             deadline,
         })
+    }
+
+    pub(crate) fn needs_site_lookup(&self) -> bool {
+        self.config.cloud_id.is_empty()
+            && self
+                .discovered_site
+                .lock()
+                .unwrap_or_else(|error| error.into_inner())
+                .is_none()
     }
 
     fn resolve_site(
@@ -463,6 +486,7 @@ impl Response {
         Reply {
             document,
             id: self.id,
+            status: self.status,
         }
     }
 
@@ -504,13 +528,14 @@ pub(crate) enum WriteOutcome {
 }
 
 pub(crate) struct Session {
-    cloud_id: String,
+    pub(crate) cloud_id: String,
     credentials: Credentials,
     deadline: Instant,
 }
 
 pub(crate) struct Reply {
     pub(crate) document: Result<Value, ReadError>,
+    pub(crate) status: u16,
     id: String,
 }
 

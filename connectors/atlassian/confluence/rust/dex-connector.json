@@ -412,6 +412,16 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "define_page_changed_trigger_binding",
+      "kind": "trigger",
+      "triggerName": "pageChanged",
+      "fields": {
+        "connectionName": "connection_name",
+        "bindingName": "binding_name",
+        "configurationUI": "configuration_ui"
+      }
     }
   ]
 }

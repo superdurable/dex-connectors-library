@@ -309,7 +309,7 @@ fn validate_additional_cql(value: &str) -> Result<(), &'static str> {
     Ok(())
 }
 
-fn decode_results(
+pub(crate) fn decode_results(
     value: &Value,
     modified_since: Option<&Rfc3339NanoTimestamp>,
 ) -> Option<(Vec<PageSummary>, String)> {
@@ -418,7 +418,7 @@ fn text(value: &Value) -> Option<&str> {
     }
 }
 
-fn instant(time: &Rfc3339NanoTimestamp) -> Option<DateTime<Utc>> {
+pub(crate) fn instant(time: &Rfc3339NanoTimestamp) -> Option<DateTime<Utc>> {
     let nanos = time.unix_nanoseconds();
     DateTime::from_timestamp(
         nanos.div_euclid(1_000_000_000).try_into().ok()?,
@@ -447,7 +447,7 @@ pub(crate) fn valid_id(value: &str) -> bool {
         && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 
-fn valid_cursor(value: &str) -> bool {
+pub(crate) fn valid_cursor(value: &str) -> bool {
     (1..=4096).contains(&value.len()) && value.bytes().all(|byte| byte.is_ascii_graphic())
 }
 

@@ -7,6 +7,7 @@
 | [Create a page](examples/create_page.rs) | Published page ID, version, and URL |
 | [Update a page](examples/update_page.rs) | Saved page version and whether page history confirmed the update |
 | [Add a footer comment](examples/add_comment.rs) | Comment ID, creation time, and whether reading the page confirmed the write |
+| [Watch page changes](examples/page_changed.rs) | One Flow per observed page version after the initial baseline |
 
 `getPage` reads storage XHTML or Atlassian Document Format and returns Markdown
 or plain text. The default output limit is 32,768 Unicode characters. Set
@@ -38,6 +39,15 @@ that site. The Flow uses typed CQL filters for spaces, labels, a title phrase,
 and a modification date. Use `quote_cql_string` for external values in a
 caller-built clause.
 
+For the page change Flow, set **Watched space** in Dex Web or leave it blank
+to watch every visible space. The picker stores the ID, key, and display name.
+Polling uses the space key and the connection's configured interval, and keeps
+a ten-minute lookback over recently modified pages. The first poll records a
+baseline. A restarted Worker uses the saved project cursor and replays pending
+deliveries. A changed site or space records a new baseline. A page edited
+multiple times between polls is delivered at the most recent version returned
+by search.
+
 Run the Worker with your Dex project and server configured in the environment.
 The checkout supplies the Connector SDK during development.
 
@@ -47,6 +57,7 @@ cargo run --example get_page
 cargo run --example create_page
 cargo run --example update_page
 cargo run --example add_comment
+cargo run --example page_changed
 ```
 
 To verify the Go recordings and the runnable Flow against the workspace SDK,
@@ -63,6 +74,10 @@ and one POST when an ambiguous write becomes visible by title during a Dex
 retry. The update Flow verifies the version marker stays stable across retries
 and confirms the edit in page history after a later edit. The comment Flow recovers from an ambiguous
 HTTP 500 through a single read-back and verifies that it sends just one POST.
-The OAuth tests use a fixture token endpoint to
-verify that the project stores a rotated token pair after expiry and preserves
-the saved pair when a 401 does not prove expiry. Live Atlassian consent, the Dex Web site picker, and real search, page reads and writes, and comment responses remain unverified.
+The page change Flow verifies baseline suppression, durable cursor reuse
+after restart, HTTP 429 backoff, expired continuation recovery, and the
+delivery of newer versions without repeating stale versions.
+The OAuth tests verify token rotation after expiry and preservation of the
+saved pair after an unexpired 401. Live Atlassian consent, Dex Web picker
+behavior against a connected site, and page, comment, and Trigger responses
+from a real Confluence site remain unverified.

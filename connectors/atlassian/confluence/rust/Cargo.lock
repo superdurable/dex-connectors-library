@@ -274,6 +274,7 @@ dependencies = [
  "axum",
  "chrono",
  "dex-connectors-sdk",
+ "fastrand",
  "form_urlencoded",
  "html-escape",
  "pulldown-cmark",
