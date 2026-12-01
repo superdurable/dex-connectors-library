@@ -67,7 +67,7 @@ final class DocumentTextRenderer {
         if (element.hasNonNull("horizontalRule")) return "---";
       return null;
     }
-    String style = paragraph.path("paragraphStyle").path("namedStyleType").asText();
+    String style = paragraph.path("paragraphStyle").path("namedStyleType").asText("");
     int level =
         "TITLE".equals(style)
             ? 1
@@ -89,7 +89,7 @@ final class DocumentTextRenderer {
   }
 
   private String listPrefix(JsonNode bullet) {
-    String listId = bullet.path("listId").asText();
+    String listId = bullet.path("listId").asText("");
     int level = Math.max(0, Math.min(8, bullet.path("nestingLevel").asInt()));
     String marker = "- ";
     if (ORDERED_GLYPHS.contains(
@@ -99,7 +99,7 @@ final class DocumentTextRenderer {
             .path("nestingLevels")
             .path(level)
             .path("glyphType")
-            .asText())) {
+            .asText(""))) {
       int[] counts = counters.computeIfAbsent(listId, unused -> new int[9]);
       marker = (++counts[level]) + ". ";
       Arrays.fill(counts, level + 1, counts.length, 0);
@@ -115,7 +115,7 @@ final class DocumentTextRenderer {
             element
                 .path("textRun")
                 .path("content")
-                .asText()
+                .asText("")
                 .replace("\ue907", "")
                 .replace('\u000b', '\n'));
       else if (element.hasNonNull("person")) {
@@ -124,7 +124,7 @@ final class DocumentTextRenderer {
       } else if (element.hasNonNull("richLink")) {
         JsonNode link = element.path("richLink").path("richLinkProperties");
         String label = firstNonempty(link, "title", "uri");
-        String uri = link.path("uri").asText();
+        String uri = link.path("uri").asText("");
         if (isMarkdown && !uri.isEmpty())
           text.append("[")
               .append(label.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]"))
@@ -139,10 +139,14 @@ final class DocumentTextRenderer {
         else text.append(label);
       } else if (element.hasNonNull("dateElement"))
         text.append(
-            element.path("dateElement").path("dateElementProperties").path("displayText").asText());
+            element
+                .path("dateElement")
+                .path("dateElementProperties")
+                .path("displayText")
+                .asText(""));
       else if (element.hasNonNull("footnoteReference"))
         text.append(isMarkdown ? "[^" : "[")
-            .append(element.path("footnoteReference").path("footnoteNumber").asText())
+            .append(element.path("footnoteReference").path("footnoteNumber").asText(""))
             .append("]");
     }
     if (text.length() > 0 && text.charAt(text.length() - 1) == '\n')
