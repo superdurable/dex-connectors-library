@@ -10,7 +10,7 @@ metadata:
 spec:
   provider: github
   languages:
-    java: {version: v0.1.0, operations: [getAuthenticatedProfile, listPublicRepositories, listReleases], triggers: []}
+    java: {version: v0.1.0, operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues], triggers: []}
     rust: {version: v0.1.0, operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues, createIssue, setIssueState, replaceIssueLabels, createIssueComment], triggers: []}
     typescript:
       version: v0.2.1

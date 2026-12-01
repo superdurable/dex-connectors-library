@@ -108,6 +108,26 @@ public final class GitHubClient {
         return GitHubQueries.listReleases(this);
     }
 
+    /** Bind the query that reads a page of merged pull requests. */
+    public Query<ListMergedPullRequestsInput, MergedPullRequestPage> listMergedPullRequests() {
+        return GitHubRepositoryQueries.listMergedPullRequests(this);
+    }
+
+    /** Bind the query that reads the files changed by a pull request. */
+    public Query<ListPullRequestFilesInput, PullRequestFilePage> listPullRequestFiles() {
+        return GitHubRepositoryQueries.listPullRequestFiles(this);
+    }
+
+    /** Bind the query that reads a page of commits. */
+    public Query<ListCommitsInput, CommitPage> listCommits() {
+        return GitHubRepositoryQueries.listCommits(this);
+    }
+
+    /** Bind the query that reads a page of repository issues. */
+    public Query<ListIssuesInput, IssuePage> listIssues() {
+        return GitHubRepositoryQueries.listIssues(this);
+    }
+
     Session open(Call call) throws ReadFailure, InterruptedException {
         GitHubCredentials material;
         try {
@@ -126,6 +146,14 @@ public final class GitHubClient {
         private Session(Call call, GitHubCredentials material) {
             this.call = call;
             this.material = material;
+        }
+
+        void requireIssueScopes(Response response, Receipt receipt) throws ReadFailure {
+            if (!isMethod(material.authMethod)) {
+                throw new ReadFailure("insufficientScope", FailureKind.AUTHORIZATION, receipt);
+            }
+            response.requireScopes(REPOSITORY_METHOD.equals(material.authMethod)
+                    ? Collections.singleton("repo") : PUBLIC_SCOPES, receipt);
         }
 
         Response get(String path, Map<String, List<String>> parameters) throws ReadFailure, InterruptedException {
@@ -277,12 +305,16 @@ public final class GitHubClient {
         }
 
         void requirePublicScopes(Receipt receipt) throws ReadFailure {
+            requireScopes(PUBLIC_SCOPES, receipt);
+        }
+
+        private void requireScopes(Set<String> expected, Receipt receipt) throws ReadFailure {
             Set<String> granted = new HashSet<>();
             for (String token : header("X-OAuth-Scopes").split(",")) {
                 String scope = token.trim();
                 if (!scope.isEmpty()) granted.add(scope);
             }
-            if (!PUBLIC_SCOPES.equals(granted))
+            if (!expected.equals(granted))
                 throw new ReadFailure("insufficientScope", FailureKind.AUTHORIZATION, receipt);
         }
 

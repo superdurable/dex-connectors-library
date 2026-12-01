@@ -203,6 +203,10 @@ final class GitHubQueries {
         return QueryAttempt.branch("listed", new ReleasePage(releases, nextPage(response, page, receipt)), receipt, null);
     }
 
+    static boolean isLogin(String token) {
+        return LOGIN.matcher(token).matches();
+    }
+
     static String repositoryPath(String owner, String repository) throws ReadFailure {
         String login = trim(owner);
         String name = trim(repository);
@@ -248,11 +252,11 @@ final class GitHubQueries {
         return query;
     }
 
-    private static <I, O> Query<I, O> operation(String name, O empty, Reader<I, O> reader) {
+    static <I, O> Query<I, O> operation(String name, O empty, Reader<I, O> reader) {
         return new GitHubQuery<>(name, empty, reader);
     }
 
-    private interface Reader<I, O> {
+    interface Reader<I, O> {
         QueryAttempt<O> read(Call call, I input) throws ReadFailure, InterruptedException;
     }
 

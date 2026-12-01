@@ -516,7 +516,8 @@ recovery through a real Dex Worker with recorded GitHub responses.
 
 ## Java package
 
-The [Java package](java/README.md) implements the authenticated profile, public
-repository, and repository release Queries. Their runnable Flows share one
-public read-only GitHub connection and test retry behavior through a real Dex
-Worker using recorded provider responses.
+The [Java package](java/README.md) implements all seven GitHub Queries for
+profiles, public repositories, merged pull requests, changed files, releases,
+commits, and issues. The issue listing Flow supports both OAuth methods.
+The runnable Flows test retry behavior through a real Dex Worker using recorded
+GitHub responses.

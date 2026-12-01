@@ -59,6 +59,171 @@
       "heartbeatTimeout": 0
     }
   },
+  "listCommits": {
+    "branches": [
+      {
+        "description": "One bounded page of commits was loaded; an empty repository has no commits.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The OAuth grant does not match the required scopes.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The repository or starting ref was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the commit query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "GitHub returned an invalid or oversized commit response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "github",
+      "operationId": "listCommits"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3900000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listIssues": {
+    "branches": [
+      {
+        "description": "One bounded page of issues was loaded, possibly empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The OAuth grant does not match the scopes of the connection's authorization method.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The repository was not found or the connection cannot read it, such as a private repository on a github-oauth connection.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the issue query, such as a repository with issues disabled.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "GitHub returned an invalid or oversized issue response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "github",
+      "operationId": "listIssues"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3900000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listMergedPullRequests": {
+    "branches": [
+      {
+        "description": "One bounded page of merged pull requests was loaded.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The OAuth grant does not match the required scopes.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The requested GitHub resource was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the search, including a repository it cannot search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "GitHub returned an invalid or oversized search response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "github",
+      "operationId": "listMergedPullRequests"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3900000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "listPublicRepositories": {
     "branches": [
       {
@@ -110,6 +275,61 @@
         "MaximumAttempts": 0,
         "MaximumInterval": 300000000000,
         "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listPullRequestFiles": {
+    "branches": [
+      {
+        "description": "One bounded page of changed files was loaded.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The OAuth grant does not match the required scopes.",
+        "id": "insufficientScope",
+        "optional": true
+      },
+      {
+        "description": "The OAuth grant is invalid or revoked.",
+        "id": "authorizationRevoked",
+        "optional": true
+      },
+      {
+        "description": "The repository or pull request was not found.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "GitHub conclusively rejected the changed-file query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "GitHub returned an invalid or oversized changed-file response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "github",
+      "operationId": "listPullRequestFiles"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3900000000000
       },
       "heartbeatTimeout": 0
     }

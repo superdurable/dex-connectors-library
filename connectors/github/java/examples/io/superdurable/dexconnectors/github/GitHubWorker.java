@@ -7,6 +7,7 @@ import io.superdurable.dex.*;
 import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Collections;
 
 /** Run the GitHub examples on the configured Dex server. */
 public final class GitHubWorker {
@@ -14,14 +15,18 @@ public final class GitHubWorker {
 
   /** Start a Worker with the named Dex project connection. */
   public static void main(String[] args) throws Exception {
+    boolean issues = args.length == 1 && "issues".equals(args[0]);
+    if (args.length != 0 && !issues) throw new IllegalArgumentException("Use githubWorker with no arguments or with issues");
+    String name = issues ? GitHubExampleOperations.ISSUES_CONNECTION_NAME : GitHubExampleOperations.CONNECTION_NAME;
     String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
     try (HostedProjectStorage storage = HostedProjectStorage.open(System.getenv())) {
-      serve(GitHubClient.fromProject(storage.load(), GitHubExampleOperations.CONNECTION_NAME), address);
+      GitHubClient client = GitHubClient.fromProject(storage.load(), name);
+      serve(issues ? registeredIssueFlows(client) : registeredFlows(client), address);
     }
   }
 
-  private static void serve(GitHubClient client, String address) throws Exception {
-    Registry registry = new Registry(registeredFlows(client));
+  private static void serve(List<Flow<?>> flows, String address) throws Exception {
+    Registry registry = new Registry(flows);
     try (BlobCache cache = BlobCache.open(new BlobCacheConfig(
              Files.createTempDirectory("github-blobs").toString(), 16L << 20));
         Worker worker = new Worker(
@@ -34,6 +39,13 @@ public final class GitHubWorker {
     return java.util.Arrays.asList(
         new GetAuthenticatedProfileFlow(client.getAuthenticatedProfile()),
         new ListPublicRepositoriesFlow(client.listPublicRepositories()),
-        new ListReleasesFlow(client.listReleases()));
+        new ListReleasesFlow(client.listReleases()),
+        new ListMergedPullRequestsFlow(client.listMergedPullRequests()),
+        new ListPullRequestFilesFlow(client.listPullRequestFiles()),
+        new ListCommitsFlow(client.listCommits()));
+  }
+
+  static List<Flow<?>> registeredIssueFlows(GitHubClient client) {
+    return Collections.singletonList(new ListIssuesFlow(client.listIssues()));
   }
 }

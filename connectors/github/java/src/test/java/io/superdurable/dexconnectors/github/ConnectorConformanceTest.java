@@ -21,7 +21,8 @@ final class ConnectorConformanceTest extends QueryScenarios {
     static final String FIXTURE = "../../../conformance/connectors/github/scenarios.json";
     static final String ORIGIN = "http://127.0.0.1:12345";
     private static final Set<String> OPERATIONS =
-            new HashSet<>(Arrays.asList("getAuthenticatedProfile", "listPublicRepositories", "listReleases"));
+            new HashSet<>(Arrays.asList("getAuthenticatedProfile", "listPublicRepositories", "listReleases",
+                    "listMergedPullRequests", "listPullRequestFiles", "listCommits", "listIssues"));
 
     ConnectorConformanceTest() {
         super(FIXTURE, ORIGIN, GitHubClient.ID, OPERATIONS, "manifest-access-token",
@@ -36,7 +37,8 @@ final class ConnectorConformanceTest extends QueryScenarios {
             CredentialProvider<SecretString> token, ProviderHttpTransport transport, int limit) throws Exception {
         String name = scenario.required("name").asText();
         CredentialProvider<GitHubCredentials> provider = name.endsWith("-refresh-after-rejection")
-                ? new ReplacedCredentials() : request -> credentials(token.resolve(request));
+                ? new ReplacedCredentials() : request -> credentials(token.resolve(request),
+                        name.endsWith("-repository-method") ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD);
         GitHubConfig config = new GitHubConfig(GitHubClient.JSON.createObjectNode().put("baseUrl", ORIGIN)
                 .put("maxResponseBytes", name.endsWith("-oversized") ? 100 : 2 << 20));
         GitHubClient client = new GitHubClient(config, provider, transport, transport,
@@ -49,13 +51,25 @@ final class ConnectorConformanceTest extends QueryScenarios {
                 return client.listPublicRepositories().invoke(call, GitHubClient.JSON.treeToValue(input, ListPublicRepositoriesInput.class));
             case "listReleases":
                 return client.listReleases().invoke(call, GitHubClient.JSON.treeToValue(input, ListReleasesInput.class));
+            case "listMergedPullRequests":
+                return client.listMergedPullRequests().invoke(call, GitHubClient.JSON.treeToValue(input, ListMergedPullRequestsInput.class));
+            case "listPullRequestFiles":
+                return client.listPullRequestFiles().invoke(call, GitHubClient.JSON.treeToValue(input, ListPullRequestFilesInput.class));
+            case "listCommits":
+                return client.listCommits().invoke(call, GitHubClient.JSON.treeToValue(input, ListCommitsInput.class));
+            case "listIssues":
+                return client.listIssues().invoke(call, GitHubClient.JSON.treeToValue(input, ListIssuesInput.class));
             default:
                 throw new IllegalArgumentException("Unknown GitHub query");
         }
     }
 
     static GitHubCredentials credentials(SecretString accessToken) {
-        return new GitHubCredentials(GitHubClient.PUBLIC_METHOD, accessToken, new SecretString(""),
+        return credentials(accessToken, GitHubClient.PUBLIC_METHOD);
+    }
+
+    static GitHubCredentials credentials(SecretString accessToken, String method) {
+        return new GitHubCredentials(method, accessToken, new SecretString(""),
                 "manifest-client-id", new SecretString("manifest-client-secret"));
     }
 

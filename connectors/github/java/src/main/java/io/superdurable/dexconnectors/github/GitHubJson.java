@@ -48,7 +48,7 @@ final class GitHubJson {
     }
 
     JsonNode object(JsonNode value) throws ReadFailure {
-        if (value.isNull()) return GitHubClient.JSON.createObjectNode();
+        if (value.isMissingNode() || value.isNull()) return GitHubClient.JSON.createObjectNode();
         if (!value.isObject()) throw ReadFailure.malformed(receipt);
         return value;
     }

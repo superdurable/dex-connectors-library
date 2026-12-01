@@ -12,10 +12,12 @@ import io.superdurable.dexconnectors.sdk.ConnectorSteps;
 import io.superdurable.dexconnectors.sdk.Query;
 import io.superdurable.dexconnectors.sdk.QueryResult;
 import io.superdurable.dexconnectors.sdk.RetryException;
+import io.superdurable.dexconnectors.sdk.Rfc3339NanoTimestamp;
 import io.superdurable.dexconnectors.sdk.StepDefaults;
 
 final class GitHubExampleOperations {
     static final String CONNECTION_NAME = "github-public-reads";
+    static final String ISSUES_CONNECTION_NAME = "github-repository-issues";
 
     private GitHubExampleOperations() {}
 
@@ -28,7 +30,11 @@ final class GitHubExampleOperations {
     }
 
     static <I, O> QueryResult<O> read(Context context, Query<I, O> operation, I input) {
-        Call call = Call.forStep(context, new ConnectionRef("github", CONNECTION_NAME),
+        return read(context, operation, input, CONNECTION_NAME);
+    }
+
+    static <I, O> QueryResult<O> read(Context context, Query<I, O> operation, I input, String name) {
+        Call call = Call.forStep(context, new ConnectionRef("github", name),
                 operation.definition().getOperation(), 1);
         try {
             return ConnectorOperations.runQuery(operation, call, input);
@@ -40,4 +46,11 @@ final class GitHubExampleOperations {
         }
     }
 
+    static Rfc3339NanoTimestamp timestamp(String value) {
+        return value == null ? null : Rfc3339NanoTimestamp.fromWire(value);
+    }
+
+    static long number(Long value) {
+        return value == null ? 0 : value;
+    }
 }

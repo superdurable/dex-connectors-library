@@ -50,10 +50,11 @@ final class GitHubFlowsTest {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         RecordedGitHub api = new RecordedGitHub();
         GitHubClient provider = new GitHubClient(new GitHubConfig(), call -> {
-            assertEquals(GitHubExampleOperations.CONNECTION_NAME, call.getConnection().getName());
-            return ConnectorConformanceTest.credentials(new SecretString("manifest-access-token"));
+            assertEquals(api.connection, call.getConnection().getName());
+            return ConnectorConformanceTest.credentials(new SecretString("manifest-access-token"), api.authMethod);
         }, api, api, Instant::now);
-        List<Flow<?>> flows = GitHubWorker.registeredFlows(provider);
+        List<Flow<?>> flows = new ArrayList<>(GitHubWorker.registeredFlows(provider));
+        flows.addAll(GitHubWorker.registeredIssueFlows(provider));
         Registry registry = new Registry(flows);
         Map<Class<?>, Flow<?>> registered = new HashMap<>();
         for (Flow<?> flow : flows) registered.put(flow.getClass(), flow);
@@ -73,6 +74,16 @@ final class GitHubFlowsTest {
                     ListPublicRepositoriesFlow.Request.class, PublicRepositories.class, api.expect("listPublicRepositories-success"));
             verify(client, ListReleasesFlow.class.cast(registered.get(ListReleasesFlow.class)),
                     ListReleasesFlow.Request.class, ReleasePage.class, api.expect("listReleases-success"));
+            verify(client, ListMergedPullRequestsFlow.class.cast(registered.get(ListMergedPullRequestsFlow.class)),
+                    ListMergedPullRequestsFlow.Request.class, MergedPullRequestPage.class, api.expect("listMergedPullRequests-success"));
+            verify(client, ListPullRequestFilesFlow.class.cast(registered.get(ListPullRequestFilesFlow.class)),
+                    ListPullRequestFilesFlow.Request.class, PullRequestFilePage.class, api.expect("listPullRequestFiles-success"));
+            verify(client, ListCommitsFlow.class.cast(registered.get(ListCommitsFlow.class)),
+                    ListCommitsFlow.Request.class, CommitPage.class, api.expect("listCommits-success"));
+            verify(client, ListIssuesFlow.class.cast(registered.get(ListIssuesFlow.class)),
+                    ListIssuesFlow.Request.class, IssuePage.class, api.expect("listIssues-listed"));
+            verify(client, ListIssuesFlow.class.cast(registered.get(ListIssuesFlow.class)),
+                    ListIssuesFlow.Request.class, IssuePage.class, api.expect("listIssues-listed-repository-method"));
             api.verify();
         }
         workerTask.get(30, TimeUnit.SECONDS);
@@ -91,6 +102,8 @@ final class GitHubFlowsTest {
     private static final class RecordedGitHub implements ProviderHttpTransport {
         private final Map<String, JsonNode> scenarios = new HashMap<>();
         private volatile JsonNode exchanges;
+        private volatile String connection;
+        private volatile String authMethod;
         private final AtomicInteger attempt = new AtomicInteger();
 
         RecordedGitHub() throws IOException {
@@ -103,6 +116,9 @@ final class GitHubFlowsTest {
             verify();
             JsonNode scenario = Objects.requireNonNull(scenarios.get(fixture));
             attempt.set(0);
+            boolean issues = "listIssues".equals(scenario.required("operation").asText());
+            connection = issues ? GitHubExampleOperations.ISSUES_CONNECTION_NAME : GitHubExampleOperations.CONNECTION_NAME;
+            authMethod = fixture.endsWith("-repository-method") ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD;
             exchanges = scenario.required("exchanges");
             return scenario;
         }

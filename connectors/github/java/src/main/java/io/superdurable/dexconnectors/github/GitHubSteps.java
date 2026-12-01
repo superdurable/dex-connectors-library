@@ -72,4 +72,84 @@ public final class GitHubSteps {
     return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, ListReleasesResult::new);
   }
 
+  /** Typed ListMergedPullRequests result containing the branch, value, receipt, and failure. */
+  public static final class ListMergedPullRequestsResult extends QueryResult<MergedPullRequestPage> {
+    /** Restore a persisted ListMergedPullRequests result. */
+    @JsonCreator
+    public ListMergedPullRequestsResult(@JsonProperty("branch") String branch,
+        @JsonProperty("value") MergedPullRequestPage value, @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Configure ListMergedPullRequests with a named connection, input mapping and branch targets. */
+  public static <I> QueryStep.ConfigBuilder<I, ListMergedPullRequestsInput, MergedPullRequestPage, ListMergedPullRequestsResult> newListMergedPullRequestsStep(
+      String stepType, Class<I> inputType, StepAnnotations annotations,
+      Query<ListMergedPullRequestsInput, MergedPullRequestPage> operation, ConnectionRef connection, Function<I, ListMergedPullRequestsInput> mapInput) {
+    if (!GitHubClient.ID.equals(connection.getProvider()))
+      throw new IllegalArgumentException("GitHub requires a GitHub connection");
+    return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, ListMergedPullRequestsResult::new);
+  }
+
+  /** Typed ListPullRequestFiles result containing the branch, value, receipt, and failure. */
+  public static final class ListPullRequestFilesResult extends QueryResult<PullRequestFilePage> {
+    /** Restore a persisted ListPullRequestFiles result. */
+    @JsonCreator
+    public ListPullRequestFilesResult(@JsonProperty("branch") String branch,
+        @JsonProperty("value") PullRequestFilePage value, @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Configure ListPullRequestFiles with a named connection, input mapping and branch targets. */
+  public static <I> QueryStep.ConfigBuilder<I, ListPullRequestFilesInput, PullRequestFilePage, ListPullRequestFilesResult> newListPullRequestFilesStep(
+      String stepType, Class<I> inputType, StepAnnotations annotations,
+      Query<ListPullRequestFilesInput, PullRequestFilePage> operation, ConnectionRef connection, Function<I, ListPullRequestFilesInput> mapInput) {
+    if (!GitHubClient.ID.equals(connection.getProvider()))
+      throw new IllegalArgumentException("GitHub requires a GitHub connection");
+    return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, ListPullRequestFilesResult::new);
+  }
+
+  /** Typed ListCommits result containing the branch, value, receipt, and failure. */
+  public static final class ListCommitsResult extends QueryResult<CommitPage> {
+    /** Restore a persisted ListCommits result. */
+    @JsonCreator
+    public ListCommitsResult(@JsonProperty("branch") String branch,
+        @JsonProperty("value") CommitPage value, @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Configure ListCommits with a named connection, input mapping and branch targets. */
+  public static <I> QueryStep.ConfigBuilder<I, ListCommitsInput, CommitPage, ListCommitsResult> newListCommitsStep(
+      String stepType, Class<I> inputType, StepAnnotations annotations,
+      Query<ListCommitsInput, CommitPage> operation, ConnectionRef connection, Function<I, ListCommitsInput> mapInput) {
+    if (!GitHubClient.ID.equals(connection.getProvider()))
+      throw new IllegalArgumentException("GitHub requires a GitHub connection");
+    return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, ListCommitsResult::new);
+  }
+
+  /** Typed ListIssues result containing the branch, value, receipt, and failure. */
+  public static final class ListIssuesResult extends QueryResult<IssuePage> {
+    /** Restore a persisted ListIssues result. */
+    @JsonCreator
+    public ListIssuesResult(@JsonProperty("branch") String branch,
+        @JsonProperty("value") IssuePage value, @JsonProperty("receipt") Receipt receipt,
+        @JsonProperty("failure") Failure failure) {
+      super(branch, value, receipt, failure);
+    }
+  }
+
+  /** Configure ListIssues with a named connection, input mapping and branch targets. */
+  public static <I> QueryStep.ConfigBuilder<I, ListIssuesInput, IssuePage, ListIssuesResult> newListIssuesStep(
+      String stepType, Class<I> inputType, StepAnnotations annotations,
+      Query<ListIssuesInput, IssuePage> operation, ConnectionRef connection, Function<I, ListIssuesInput> mapInput) {
+    if (!GitHubClient.ID.equals(connection.getProvider()))
+      throw new IllegalArgumentException("GitHub requires a GitHub connection");
+    return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, ListIssuesResult::new);
+  }
+
 }
