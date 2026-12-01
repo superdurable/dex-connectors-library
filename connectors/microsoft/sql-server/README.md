@@ -49,6 +49,14 @@ typed base64, sums trigger row counts, and verifies certificate DNS and IP Subje
 Names before login. Its mandatory TLS mode uses a system CA file or `certifi` fallback;
 `SQLSERVER_SSL_CA` can select a private CA file on the Worker.
 
+## Java package
+
+The [Java package](java/README.md) provides the read-only `query` operation and
+a runnable refund lookup Worker. It uses the Microsoft JDBC driver with
+typed bind values and bounded results. The example has been verified on a
+real Dex stack with an encrypted scripted TDS server. CI also runs the
+query suite and the example against a SQL Server service container.
+
 ## Company directory
 
 The connector lives at `connectors/microsoft/sql-server` with company `Microsoft`, beside the other

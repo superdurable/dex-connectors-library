@@ -1,0 +1,47 @@
+{
+  "query": {
+    "branches": [
+      {
+        "description": "The server ran the statement and returned every row, possibly none, within maxRows and maxResponseBytes.",
+        "id": "completed",
+        "optional": false
+      },
+      {
+        "description": "The statement produced more rows or bytes than maxRows or maxResponseBytes allow; the Result holds only the rows that fit.",
+        "id": "truncated",
+        "optional": true
+      },
+      {
+        "description": "The server conclusively refused the connection or statement, such as bad credentials, a firewall rule, a syntax error, a missing table, a permission error, or statementTimeout.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The server returned a value the connector cannot decode under its documented type mapping.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "microsoft-sql-server",
+      "operationId": "query"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

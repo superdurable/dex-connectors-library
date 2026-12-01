@@ -501,6 +501,9 @@ func (session *session) handle(message clientMessage) error {
 		if err != nil {
 			return err
 		}
+		if strings.EqualFold(strings.TrimSpace(statement.SQL), "BEGIN TRANSACTION") {
+			return session.handleTransaction(transactionBegin)
+		}
 		if strings.HasPrefix(statement.SQL, sessionSettingsPrefix) {
 			session.server.record(Event{Connection: session.number, Kind: EventSessionSettings, Text: statement.SQL, IsEncrypted: session.isEncrypted, Statement: statement})
 			return session.writeMessage(session.sessionSettingsReply(statement.SQL))
@@ -621,6 +624,10 @@ func (session *session) handleTransactionRequest(payload []byte) error {
 	if err != nil {
 		return err
 	}
+	return session.handleTransaction(requestType)
+}
+
+func (session *session) handleTransaction(requestType uint16) error {
 	reply := tokenWriter{}
 	switch requestType {
 	case transactionBegin:

@@ -586,7 +586,7 @@ jobs:
         with:
           node-version: 24
       - uses: actions/setup-java@v5
-        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql' || matrix.connector == 'connectors/mysql'
+        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql' || matrix.connector == 'connectors/mysql' || matrix.connector == 'connectors/microsoft/sql-server'
         with:
           distribution: temurin
           java-version: '21'
@@ -667,6 +667,7 @@ jobs:
             (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test document_queries -- --ignored)
           fi
           if [ "$CONNECTOR" = connectors/microsoft/sql-server ]; then
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test sqlServerTest)
             tls_directory="$(mktemp -d)"
             openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
               -keyout "$tls_directory/server.key" -out "$tls_directory/server.crt" \
@@ -699,6 +700,23 @@ jobs:
             if [ -f "$CONNECTOR/typescript/package.json" ]; then
               "$CONNECTOR/typescript/node_modules/.bin/vitest" run test/integration.test.ts --root "$CONNECTOR/typescript"
             fi
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" sqlServerTest)
+            docker exec -i "$database_container" /opt/mssql-tools18/bin/sqlcmd -b -C -S localhost \
+              -U sa -P "$SQLSERVER_CONNECTOR_TEST_PASSWORD" -d "$SQLSERVER_CONNECTOR_TEST_DATABASE" \
+              < "$CONNECTOR/java/examples/test-ledger.sql"
+            python3 script/dex_compatibility.py install-dexcli --output .bin/dexcli
+            .bin/dexcli dev -dex-port 19881 -web-port 19882 -open=false -durability process-crash-safe \
+              -zd-data-dir "$RUNNER_TEMP/sqlserver-dex" > "$RUNNER_TEMP/sqlserver-dex.log" 2>&1 &
+            dex_pid=$!
+            trap 'kill "$dex_pid" 2>/dev/null || true; wait "$dex_pid" 2>/dev/null || true' EXIT
+            export DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:19881
+            for _ in $(seq 1 120); do
+              if (echo > /dev/tcp/127.0.0.1/19881) 2>/dev/null; then break; fi
+              if ! kill -0 "$dex_pid" 2>/dev/null; then cat "$RUNNER_TEMP/sqlserver-dex.log"; exit 1; fi
+              sleep 0.25
+            done
+            (echo > /dev/tcp/127.0.0.1/19881) 2>/dev/null
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" dexDevTest)
           fi
 
       - name: Verify MySQL connector operations on MariaDB
