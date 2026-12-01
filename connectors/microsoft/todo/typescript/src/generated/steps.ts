@@ -5,7 +5,131 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListTaskListsInput, TaskListsPage, ListTasksInput, TasksPage } from './models.js';
+import type { GetTaskListInput, TaskList, GetTaskInput, Task, ListLinkedResourcesInput, LinkedResourcesPage, GetLinkedResourceInput, LinkedResource, ListTaskListsInput, TaskListsPage, ListTasksInput, TasksPage } from './models.js';
+
+/** Configuration for the getTaskList connector Step. */
+export interface GetTaskListStepConfig<StepInput, OperationInput = GetTaskListInput, OperationOutput = TaskList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTaskList(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Graph returned the task list. */
+  retrieved: StepTarget<QueryResult<OperationOutput>>;
+  /** The task list was absent or inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTaskList Step from a named connection. */
+export function newGetTaskListStep<StepInput, OperationInput = GetTaskListInput, OperationOutput = TaskList>(configuration: GetTaskListStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, retrieved, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTaskList(), connection: connection.reference, branches: [
+    goToBranch("retrieved", retrieved),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTask connector Step. */
+export interface GetTaskStepConfig<StepInput, OperationInput = GetTaskInput, OperationOutput = Task> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTask(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Graph returned the task. */
+  retrieved: StepTarget<QueryResult<OperationOutput>>;
+  /** The task was absent or inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTask Step from a named connection. */
+export function newGetTaskStep<StepInput, OperationInput = GetTaskInput, OperationOutput = Task>(configuration: GetTaskStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, retrieved, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTask(), connection: connection.reference, branches: [
+    goToBranch("retrieved", retrieved),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listLinkedResources connector Step. */
+export interface ListLinkedResourcesStepConfig<StepInput, OperationInput = ListLinkedResourcesInput, OperationOutput = LinkedResourcesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listLinkedResources(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Graph returned linked resources. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The task was absent or inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listLinkedResources Step from a named connection. */
+export function newListLinkedResourcesStep<StepInput, OperationInput = ListLinkedResourcesInput, OperationOutput = LinkedResourcesPage>(configuration: ListLinkedResourcesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listLinkedResources(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getLinkedResource connector Step. */
+export interface GetLinkedResourceStepConfig<StepInput, OperationInput = GetLinkedResourceInput, OperationOutput = LinkedResource> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getLinkedResource(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Graph returned the linked resource. */
+  retrieved: StepTarget<QueryResult<OperationOutput>>;
+  /** The linked resource was absent or inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getLinkedResource Step from a named connection. */
+export function newGetLinkedResourceStep<StepInput, OperationInput = GetLinkedResourceInput, OperationOutput = LinkedResource>(configuration: GetLinkedResourceStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, retrieved, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getLinkedResource(), connection: connection.reference, branches: [
+    goToBranch("retrieved", retrieved),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listTaskLists connector Step. */
 export interface ListTaskListsStepConfig<StepInput, OperationInput = ListTaskListsInput, OperationOutput = TaskListsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

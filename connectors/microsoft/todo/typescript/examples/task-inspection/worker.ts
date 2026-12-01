@@ -9,11 +9,16 @@ import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, TaskListsInspectionFlow } from './lists-flow.js';
 import { TasksInspectionFlow } from './tasks-flow.js';
 
-/** Serve both To Do inspection Flows through one project connection. */
+import { GetTaskListFlow } from './get-task-list-flow.js';
+import { GetTaskFlow } from './get-task-flow.js';
+import { ListLinkedResourcesFlow } from './list-linked-resources-flow.js';
+import { GetLinkedResourceFlow } from './get-linked-resource-flow.js';
+
+/** Serve the To Do inspection Flows through one project connection. */
 export async function runTodoWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new TaskListsInspectionFlow(connection), new TasksInspectionFlow(connection)]);
+  const registry = new Registry([new TaskListsInspectionFlow(connection), new TasksInspectionFlow(connection), new GetTaskListFlow(connection), new GetTaskFlow(connection), new ListLinkedResourcesFlow(connection), new GetLinkedResourceFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-microsoft-todo-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

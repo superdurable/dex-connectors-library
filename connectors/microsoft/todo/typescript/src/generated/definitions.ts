@@ -9,6 +9,138 @@ export const ConnectorID = "microsoft-todo";
 /** Provider identity for named connections. */
 export const ProviderID = "microsoft";
 
+/** Branch IDs for getTaskList. */
+export const GetTaskListBranch = {
+  Retrieved: "retrieved",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Graph returned the task list. */
+export const GetTaskListBranchRetrieved = GetTaskListBranch.Retrieved;
+/** The task list was absent or inaccessible. */
+export const GetTaskListBranchNotFound = GetTaskListBranch.NotFound;
+/** Graph conclusively rejected the request. */
+export const GetTaskListBranchProviderRejected = GetTaskListBranch.ProviderRejected;
+/** Graph returned malformed or oversized JSON. */
+export const GetTaskListBranchInvalidResponse = GetTaskListBranch.InvalidResponse;
+/** Local input or connection configuration is invalid. */
+export const GetTaskListBranchDefect = GetTaskListBranch.Defect;
+/** Manifest definition for getTaskList. */
+export const GetTaskListDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTaskList" },
+  branches: [
+    { id: "retrieved", description: "Graph returned the task list." },
+    { id: "notFound", description: "The task list was absent or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Graph conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Graph returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTaskList. */
+export const GetTaskListMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTask. */
+export const GetTaskBranch = {
+  Retrieved: "retrieved",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Graph returned the task. */
+export const GetTaskBranchRetrieved = GetTaskBranch.Retrieved;
+/** The task was absent or inaccessible. */
+export const GetTaskBranchNotFound = GetTaskBranch.NotFound;
+/** Graph conclusively rejected the request. */
+export const GetTaskBranchProviderRejected = GetTaskBranch.ProviderRejected;
+/** Graph returned malformed or oversized JSON. */
+export const GetTaskBranchInvalidResponse = GetTaskBranch.InvalidResponse;
+/** Local input or connection configuration is invalid. */
+export const GetTaskBranchDefect = GetTaskBranch.Defect;
+/** Manifest definition for getTask. */
+export const GetTaskDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTask" },
+  branches: [
+    { id: "retrieved", description: "Graph returned the task." },
+    { id: "notFound", description: "The task was absent or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Graph conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Graph returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTask. */
+export const GetTaskMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listLinkedResources. */
+export const ListLinkedResourcesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Graph returned linked resources. */
+export const ListLinkedResourcesBranchListed = ListLinkedResourcesBranch.Listed;
+/** The task was absent or inaccessible. */
+export const ListLinkedResourcesBranchNotFound = ListLinkedResourcesBranch.NotFound;
+/** Graph conclusively rejected the request. */
+export const ListLinkedResourcesBranchProviderRejected = ListLinkedResourcesBranch.ProviderRejected;
+/** Graph returned malformed or oversized JSON. */
+export const ListLinkedResourcesBranchInvalidResponse = ListLinkedResourcesBranch.InvalidResponse;
+/** Local input or connection configuration is invalid. */
+export const ListLinkedResourcesBranchDefect = ListLinkedResourcesBranch.Defect;
+/** Manifest definition for listLinkedResources. */
+export const ListLinkedResourcesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLinkedResources" },
+  branches: [
+    { id: "listed", description: "Graph returned linked resources." },
+    { id: "notFound", description: "The task was absent or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Graph conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Graph returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLinkedResources. */
+export const ListLinkedResourcesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getLinkedResource. */
+export const GetLinkedResourceBranch = {
+  Retrieved: "retrieved",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Graph returned the linked resource. */
+export const GetLinkedResourceBranchRetrieved = GetLinkedResourceBranch.Retrieved;
+/** The linked resource was absent or inaccessible. */
+export const GetLinkedResourceBranchNotFound = GetLinkedResourceBranch.NotFound;
+/** Graph conclusively rejected the request. */
+export const GetLinkedResourceBranchProviderRejected = GetLinkedResourceBranch.ProviderRejected;
+/** Graph returned malformed or oversized JSON. */
+export const GetLinkedResourceBranchInvalidResponse = GetLinkedResourceBranch.InvalidResponse;
+/** Local input or connection configuration is invalid. */
+export const GetLinkedResourceBranchDefect = GetLinkedResourceBranch.Defect;
+/** Manifest definition for getLinkedResource. */
+export const GetLinkedResourceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getLinkedResource" },
+  branches: [
+    { id: "retrieved", description: "Graph returned the linked resource." },
+    { id: "notFound", description: "The linked resource was absent or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Graph conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Graph returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getLinkedResource. */
+export const GetLinkedResourceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listTaskLists. */
 export const ListTaskListsBranch = {
   Listed: "listed",

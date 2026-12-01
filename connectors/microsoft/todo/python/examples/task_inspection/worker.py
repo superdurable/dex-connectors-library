@@ -12,6 +12,10 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.microsoft_todo import new_project_connection
 
+from .get_linked_resource_flow import GetLinkedResourceFlow
+from .get_task_flow import GetTaskFlow
+from .get_task_list_flow import GetTaskListFlow
+from .list_linked_resources_flow import ListLinkedResourcesFlow
 from .lists_flow import CONNECTION_NAME, TaskListsInspectionFlow
 from .tasks_flow import TasksInspectionFlow
 
@@ -24,7 +28,15 @@ async def run_worker() -> None:
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
         registry = dex.Registry(
-            [TaskListsInspectionFlow(connection), TasksInspectionFlow(connection)], allow_async_handlers=True
+            [
+                TaskListsInspectionFlow(connection),
+                TasksInspectionFlow(connection),
+                GetTaskListFlow(connection),
+                GetTaskFlow(connection),
+                ListLinkedResourcesFlow(connection),
+                GetLinkedResourceFlow(connection),
+            ],
+            allow_async_handlers=True,
         )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",

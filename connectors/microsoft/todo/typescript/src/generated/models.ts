@@ -93,8 +93,10 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** ListTaskListsInput requests the signed-in person's task lists. */
-export interface ListTaskListsInput {
+/** GetTaskListInput selects a list by the ID returned by ListTaskLists. */
+export interface GetTaskListInput {
+  /** ListID is a stable non-secret Graph list ID. */
+  "listId": string;
 }
 /** TaskList identifies one To Do list. */
 export interface TaskList {
@@ -102,6 +104,59 @@ export interface TaskList {
   "id": string;
   /** DisplayName is the user-visible list name. */
   "displayName": string;
+}
+/** GetTaskInput selects a task within one list. */
+export interface GetTaskInput {
+  /** ListID is a stable non-secret Graph list ID. */
+  "listId": string;
+  /** TaskID is a stable non-secret Graph task ID. */
+  "taskId": string;
+}
+/** Task describes one selected To Do task. */
+export interface Task {
+  /** ID is the stable Graph task ID. */
+  "id": string;
+  /** Title is the task title entered in To Do. */
+  "title": string;
+  /** Status is the Graph task status, such as notStarted or completed. */
+  "status": string;
+}
+/** ListLinkedResourcesInput selects a task's linked resources. */
+export interface ListLinkedResourcesInput {
+  /** ListID is a stable non-secret Graph list ID. */
+  "listId": string;
+  /** TaskID is a stable non-secret Graph task ID. */
+  "taskId": string;
+}
+/** LinkedResource describes a source item associated with a To Do task. */
+export interface LinkedResource {
+  /** ID is the server-generated linked-resource ID. */
+  "id": string;
+  /** DisplayName is the source item's title. */
+  "displayName": string;
+  /** ApplicationName is the source application's name. */
+  "applicationName": string;
+  /** ExternalID identifies the source item in its application. */
+  "externalId": string;
+  /** WebURL is the source application's deep link, if provided. */
+  "webUrl": string;
+}
+/** LinkedResourcesPage contains a complete bounded resource collection. */
+export interface LinkedResourcesPage {
+  /** Resources contains every fetched linked resource within the safety limit. */
+  "resources": Array<LinkedResource> | null;
+}
+/** GetLinkedResourceInput selects one linked resource within a task. */
+export interface GetLinkedResourceInput {
+  /** ListID is a stable non-secret Graph list ID. */
+  "listId": string;
+  /** TaskID is a stable non-secret Graph task ID. */
+  "taskId": string;
+  /** ResourceID is a stable non-secret Graph linked-resource ID. */
+  "resourceId": string;
+}
+/** ListTaskListsInput requests the signed-in person's task lists. */
+export interface ListTaskListsInput {
 }
 /** TaskListsPage contains a complete bounded collection of task lists. */
 export interface TaskListsPage {
@@ -113,30 +168,66 @@ export interface ListTasksInput {
   /** ListID is the stable non-secret ID returned by ListTaskLists. */
   "listId": string;
 }
-/** Task describes one selected To Do task. */
-export interface Task {
-  /** ID is the stable Graph task ID. */
-  "id": string;
-  /** Title is the task title entered in To Do. */
-  "title": string;
-  /** Status is the Graph task status, such as notStarted or completed. */
-  "status": string;
-}
 /** TasksPage contains a complete bounded collection of tasks. */
 export interface TasksPage {
   /** Tasks contains every fetched task, up to the documented safety limit. */
   "tasks": Array<Task> | null;
 }
 
-/** Runtime validator for ListTaskListsInput. */
-export const ListTaskListsInputSchema = z.strictObject({
-}) satisfies z.ZodType<ListTaskListsInput>;
+/** Runtime validator for GetTaskListInput. */
+export const GetTaskListInputSchema = z.strictObject({
+  "listId": z.string(),
+}) satisfies z.ZodType<GetTaskListInput>;
 
 /** Runtime validator for TaskList. */
 export const TaskListSchema = z.strictObject({
   "id": z.string(),
   "displayName": z.string(),
 }) satisfies z.ZodType<TaskList>;
+
+/** Runtime validator for GetTaskInput. */
+export const GetTaskInputSchema = z.strictObject({
+  "listId": z.string(),
+  "taskId": z.string(),
+}) satisfies z.ZodType<GetTaskInput>;
+
+/** Runtime validator for Task. */
+export const TaskSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<Task>;
+
+/** Runtime validator for ListLinkedResourcesInput. */
+export const ListLinkedResourcesInputSchema = z.strictObject({
+  "listId": z.string(),
+  "taskId": z.string(),
+}) satisfies z.ZodType<ListLinkedResourcesInput>;
+
+/** Runtime validator for LinkedResource. */
+export const LinkedResourceSchema = z.strictObject({
+  "id": z.string(),
+  "displayName": z.string(),
+  "applicationName": z.string(),
+  "externalId": z.string(),
+  "webUrl": z.string(),
+}) satisfies z.ZodType<LinkedResource>;
+
+/** Runtime validator for LinkedResourcesPage. */
+export const LinkedResourcesPageSchema = z.strictObject({
+  "resources": z.array(LinkedResourceSchema).nullable(),
+}) satisfies z.ZodType<LinkedResourcesPage>;
+
+/** Runtime validator for GetLinkedResourceInput. */
+export const GetLinkedResourceInputSchema = z.strictObject({
+  "listId": z.string(),
+  "taskId": z.string(),
+  "resourceId": z.string(),
+}) satisfies z.ZodType<GetLinkedResourceInput>;
+
+/** Runtime validator for ListTaskListsInput. */
+export const ListTaskListsInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListTaskListsInput>;
 
 /** Runtime validator for TaskListsPage. */
 export const TaskListsPageSchema = z.strictObject({
@@ -147,13 +238,6 @@ export const TaskListsPageSchema = z.strictObject({
 export const ListTasksInputSchema = z.strictObject({
   "listId": z.string(),
 }) satisfies z.ZodType<ListTasksInput>;
-
-/** Runtime validator for Task. */
-export const TaskSchema = z.strictObject({
-  "id": z.string(),
-  "title": z.string(),
-  "status": z.string(),
-}) satisfies z.ZodType<Task>;
 
 /** Runtime validator for TasksPage. */
 export const TasksPageSchema = z.strictObject({

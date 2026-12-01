@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-microsoft-todo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Microsoft To Do connector for Dex TypeScript applications",
   "repository": {

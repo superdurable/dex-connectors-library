@@ -11,31 +11,59 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, PROVIDER, LIST_TASKS_DEFINITION, LIST_TASK_LISTS_DEFINITION
+from .definitions import CONNECTOR_ID, PROVIDER, GET_LINKED_RESOURCE_DEFINITION, GET_TASK_DEFINITION, GET_TASK_LIST_DEFINITION, LIST_LINKED_RESOURCES_DEFINITION, LIST_TASKS_DEFINITION, LIST_TASK_LISTS_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import ListTaskListsInput, ListTasksInput, TaskListsPage, TasksPage
+from ..models import GetLinkedResourceInput, GetTaskInput, GetTaskListInput, LinkedResource, LinkedResourcesPage, ListLinkedResourcesInput, ListTaskListsInput, ListTasksInput, Task, TaskList, TaskListsPage, TasksPage
 
 class Connection:
 
-    __slots__ = ('_list_task_lists', '_list_tasks', '_client', 'reference')
+    __slots__ = ('_get_task_list', '_get_task', '_list_linked_resources', '_get_linked_resource', '_list_task_lists', '_list_tasks', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        get_task_list: Query[GetTaskListInput, TaskList],
+        get_task: Query[GetTaskInput, Task],
+        list_linked_resources: Query[ListLinkedResourcesInput, LinkedResourcesPage],
+        get_linked_resource: Query[GetLinkedResourceInput, LinkedResource],
         list_task_lists: Query[ListTaskListsInput, TaskListsPage],
         list_tasks: Query[ListTasksInput, TasksPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != PROVIDER or list_task_lists is None or list_tasks is None:
+        if reference.provider != PROVIDER or get_task_list is None or get_task is None or list_linked_resources is None or get_linked_resource is None or list_task_lists is None or list_tasks is None:
             raise ValueError("Microsoft To Do connection provider and operations are required")
+        if get_task_list.definition().operation != GET_TASK_LIST_DEFINITION.operation:
+            raise ValueError("Microsoft To Do connection operation identity differs")
+        if get_task.definition().operation != GET_TASK_DEFINITION.operation:
+            raise ValueError("Microsoft To Do connection operation identity differs")
+        if list_linked_resources.definition().operation != LIST_LINKED_RESOURCES_DEFINITION.operation:
+            raise ValueError("Microsoft To Do connection operation identity differs")
+        if get_linked_resource.definition().operation != GET_LINKED_RESOURCE_DEFINITION.operation:
+            raise ValueError("Microsoft To Do connection operation identity differs")
         if list_task_lists.definition().operation != LIST_TASK_LISTS_DEFINITION.operation:
             raise ValueError("Microsoft To Do connection operation identity differs")
         if list_tasks.definition().operation != LIST_TASKS_DEFINITION.operation:
             raise ValueError("Microsoft To Do connection operation identity differs")
         self.reference = reference
+        self._get_task_list = get_task_list
+        self._get_task = get_task
+        self._list_linked_resources = list_linked_resources
+        self._get_linked_resource = get_linked_resource
         self._list_task_lists = list_task_lists
         self._list_tasks = list_tasks
         self._client = client
+
+    def get_task_list(self) -> Query[GetTaskListInput, TaskList]:
+        return self._get_task_list
+
+    def get_task(self) -> Query[GetTaskInput, Task]:
+        return self._get_task
+
+    def list_linked_resources(self) -> Query[ListLinkedResourcesInput, LinkedResourcesPage]:
+        return self._list_linked_resources
+
+    def get_linked_resource(self) -> Query[GetLinkedResourceInput, LinkedResource]:
+        return self._get_linked_resource
 
     def list_task_lists(self) -> Query[ListTaskListsInput, TaskListsPage]:
         return self._list_task_lists
@@ -59,17 +87,21 @@ setattr(Connection, '__module__', 'dex_connectors.microsoft_todo.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Microsoft To Do client is required")
-    return Connection(reference, client.list_task_lists(), client.list_tasks(), client)
+    return Connection(reference, client.get_task_list(), client.get_task(), client.list_linked_resources(), client.get_linked_resource(), client.list_task_lists(), client.list_tasks(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.microsoft_todo.connection')
 
 
 def new_connection_with_operations(
+    get_task_list: Query[GetTaskListInput, TaskList],
+    get_task: Query[GetTaskInput, Task],
+    list_linked_resources: Query[ListLinkedResourcesInput, LinkedResourcesPage],
+    get_linked_resource: Query[GetLinkedResourceInput, LinkedResource],
     list_task_lists: Query[ListTaskListsInput, TaskListsPage],
     list_tasks: Query[ListTasksInput, TasksPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_task_lists, list_tasks)
+    return Connection(reference, get_task_list, get_task, list_linked_resources, get_linked_resource, list_task_lists, list_tasks)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.microsoft_todo.connection')
 

@@ -4,18 +4,56 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListTaskListsInput, TaskList, TaskListsPage, ListTasksInput, Task, TasksPage } from './models.js';
-import { ListTaskListsInputSchema, TaskListSchema, TaskListsPageSchema, ListTasksInputSchema, TaskSchema, TasksPageSchema } from './models.js';
-import { ProviderID, ListTaskListsDefinition, ListTasksDefinition } from './definitions.js';
+import type { GetTaskListInput, TaskList, GetTaskInput, Task, ListLinkedResourcesInput, LinkedResource, LinkedResourcesPage, GetLinkedResourceInput, ListTaskListsInput, TaskListsPage, ListTasksInput, TasksPage } from './models.js';
+import { GetTaskListInputSchema, TaskListSchema, GetTaskInputSchema, TaskSchema, ListLinkedResourcesInputSchema, LinkedResourceSchema, LinkedResourcesPageSchema, GetLinkedResourceInputSchema, ListTaskListsInputSchema, TaskListsPageSchema, ListTasksInputSchema, TasksPageSchema } from './models.js';
+import { ProviderID, GetTaskListDefinition, GetTaskDefinition, ListLinkedResourcesDefinition, GetLinkedResourceDefinition, ListTaskListsDefinition, ListTasksDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListTaskListsInput in scripted cases. */
-export const emptyListTaskListsInput: ListTaskListsInput = ListTaskListsInputSchema.parse({
+/** Go zero value for GetTaskListInput in scripted cases. */
+export const emptyGetTaskListInput: GetTaskListInput = GetTaskListInputSchema.parse({
+  "listId": '',
 });
 /** Go zero value for TaskList in scripted cases. */
 export const emptyTaskList: TaskList = TaskListSchema.parse({
   "id": '',
   "displayName": '',
+});
+/** Go zero value for GetTaskInput in scripted cases. */
+export const emptyGetTaskInput: GetTaskInput = GetTaskInputSchema.parse({
+  "listId": '',
+  "taskId": '',
+});
+/** Go zero value for Task in scripted cases. */
+export const emptyTask: Task = TaskSchema.parse({
+  "id": '',
+  "title": '',
+  "status": '',
+});
+/** Go zero value for ListLinkedResourcesInput in scripted cases. */
+export const emptyListLinkedResourcesInput: ListLinkedResourcesInput = ListLinkedResourcesInputSchema.parse({
+  "listId": '',
+  "taskId": '',
+});
+/** Go zero value for LinkedResource in scripted cases. */
+export const emptyLinkedResource: LinkedResource = LinkedResourceSchema.parse({
+  "id": '',
+  "displayName": '',
+  "applicationName": '',
+  "externalId": '',
+  "webUrl": '',
+});
+/** Go zero value for LinkedResourcesPage in scripted cases. */
+export const emptyLinkedResourcesPage: LinkedResourcesPage = LinkedResourcesPageSchema.parse({
+  "resources": [],
+});
+/** Go zero value for GetLinkedResourceInput in scripted cases. */
+export const emptyGetLinkedResourceInput: GetLinkedResourceInput = GetLinkedResourceInputSchema.parse({
+  "listId": '',
+  "taskId": '',
+  "resourceId": '',
+});
+/** Go zero value for ListTaskListsInput in scripted cases. */
+export const emptyListTaskListsInput: ListTaskListsInput = ListTaskListsInputSchema.parse({
 });
 /** Go zero value for TaskListsPage in scripted cases. */
 export const emptyTaskListsPage: TaskListsPage = TaskListsPageSchema.parse({
@@ -25,16 +63,90 @@ export const emptyTaskListsPage: TaskListsPage = TaskListsPageSchema.parse({
 export const emptyListTasksInput: ListTasksInput = ListTasksInputSchema.parse({
   "listId": '',
 });
-/** Go zero value for Task in scripted cases. */
-export const emptyTask: Task = TaskSchema.parse({
-  "id": '',
-  "title": '',
-  "status": '',
-});
 /** Go zero value for TasksPage in scripted cases. */
 export const emptyTasksPage: TasksPage = TasksPageSchema.parse({
   "tasks": [],
 });
+
+/** Script the retrieved branch. */
+export function getTaskListRetrieved(value: TaskList, failure?: Failure): Case<TaskList> { return branchCase("retrieved", value, failure); }
+/** Script the notFound branch. */
+export function getTaskListNotFound(value: TaskList, failure?: Failure): Case<TaskList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTaskListProviderRejected(value: TaskList, failure?: Failure): Case<TaskList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTaskListInvalidResponse(value: TaskList, failure?: Failure): Case<TaskList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTaskListDefect(value: TaskList, failure?: Failure): Case<TaskList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTaskList. */
+export function getTaskListRetry(failure: Failure, retryAfterMs = 0): Case<TaskList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario retrievedDefault for getTaskList. */
+export function getTaskListRetrievedDefault(): Case<TaskList> {
+  const value = TaskListSchema.parse({"displayName":"Tasks","id":"sample-list-1"});
+  return branchCase("retrieved", value);
+}
+/** Default getTaskList scenario. */
+export function getTaskListDefault(): Case<TaskList> { return getTaskListRetrievedDefault(); }
+
+/** Script the retrieved branch. */
+export function getTaskRetrieved(value: Task, failure?: Failure): Case<Task> { return branchCase("retrieved", value, failure); }
+/** Script the notFound branch. */
+export function getTaskNotFound(value: Task, failure?: Failure): Case<Task> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTaskProviderRejected(value: Task, failure?: Failure): Case<Task> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTaskInvalidResponse(value: Task, failure?: Failure): Case<Task> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTaskDefect(value: Task, failure?: Failure): Case<Task> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTask. */
+export function getTaskRetry(failure: Failure, retryAfterMs = 0): Case<Task> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario retrievedDefault for getTask. */
+export function getTaskRetrievedDefault(): Case<Task> {
+  const value = TaskSchema.parse({"id":"sample-task-1","status":"notStarted","title":"Review request"});
+  return branchCase("retrieved", value);
+}
+/** Default getTask scenario. */
+export function getTaskDefault(): Case<Task> { return getTaskRetrievedDefault(); }
+
+/** Script the listed branch. */
+export function listLinkedResourcesListed(value: LinkedResourcesPage, failure?: Failure): Case<LinkedResourcesPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listLinkedResourcesNotFound(value: LinkedResourcesPage, failure?: Failure): Case<LinkedResourcesPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listLinkedResourcesProviderRejected(value: LinkedResourcesPage, failure?: Failure): Case<LinkedResourcesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listLinkedResourcesInvalidResponse(value: LinkedResourcesPage, failure?: Failure): Case<LinkedResourcesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listLinkedResourcesDefect(value: LinkedResourcesPage, failure?: Failure): Case<LinkedResourcesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLinkedResources. */
+export function listLinkedResourcesRetry(failure: Failure, retryAfterMs = 0): Case<LinkedResourcesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listLinkedResources. */
+export function listLinkedResourcesListedDefault(): Case<LinkedResourcesPage> {
+  const value = LinkedResourcesPageSchema.parse({"resources":[{"applicationName":"Example","displayName":"Source item","externalId":"item-1","id":"sample-resource-1","webUrl":"https://example.com/item-1"}]});
+  return branchCase("listed", value);
+}
+/** Default listLinkedResources scenario. */
+export function listLinkedResourcesDefault(): Case<LinkedResourcesPage> { return listLinkedResourcesListedDefault(); }
+
+/** Script the retrieved branch. */
+export function getLinkedResourceRetrieved(value: LinkedResource, failure?: Failure): Case<LinkedResource> { return branchCase("retrieved", value, failure); }
+/** Script the notFound branch. */
+export function getLinkedResourceNotFound(value: LinkedResource, failure?: Failure): Case<LinkedResource> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getLinkedResourceProviderRejected(value: LinkedResource, failure?: Failure): Case<LinkedResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getLinkedResourceInvalidResponse(value: LinkedResource, failure?: Failure): Case<LinkedResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getLinkedResourceDefect(value: LinkedResource, failure?: Failure): Case<LinkedResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getLinkedResource. */
+export function getLinkedResourceRetry(failure: Failure, retryAfterMs = 0): Case<LinkedResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario retrievedDefault for getLinkedResource. */
+export function getLinkedResourceRetrievedDefault(): Case<LinkedResource> {
+  const value = LinkedResourceSchema.parse({"applicationName":"Example","displayName":"Source item","externalId":"item-1","id":"sample-resource-1","webUrl":"https://example.com/item-1"});
+  return branchCase("retrieved", value);
+}
+/** Default getLinkedResource scenario. */
+export function getLinkedResourceDefault(): Case<LinkedResource> { return getLinkedResourceRetrievedDefault(); }
 
 /** Script the listed branch. */
 export function listTaskListsListed(value: TaskListsPage, failure?: Failure): Case<TaskListsPage> { return branchCase("listed", value, failure); }
@@ -76,20 +188,36 @@ export function listTasksDefault(): Case<TasksPage> { return listTasksListedDefa
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getTaskList: MockQuery<GetTaskListInput, TaskList>;
+  readonly #getTask: MockQuery<GetTaskInput, Task>;
+  readonly #listLinkedResources: MockQuery<ListLinkedResourcesInput, LinkedResourcesPage>;
+  readonly #getLinkedResource: MockQuery<GetLinkedResourceInput, LinkedResource>;
   readonly #listTaskLists: MockQuery<ListTaskListsInput, TaskListsPage>;
   readonly #listTasks: MockQuery<ListTasksInput, TasksPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getTaskList = newQuery<GetTaskListInput, TaskList>(GetTaskListDefinition).default(getTaskListDefault());
+    this.#getTask = newQuery<GetTaskInput, Task>(GetTaskDefinition).default(getTaskDefault());
+    this.#listLinkedResources = newQuery<ListLinkedResourcesInput, LinkedResourcesPage>(ListLinkedResourcesDefinition).default(listLinkedResourcesDefault());
+    this.#getLinkedResource = newQuery<GetLinkedResourceInput, LinkedResource>(GetLinkedResourceDefinition).default(getLinkedResourceDefault());
     this.#listTaskLists = newQuery<ListTaskListsInput, TaskListsPage>(ListTaskListsDefinition).default(listTaskListsDefault());
     this.#listTasks = newQuery<ListTasksInput, TasksPage>(ListTasksDefinition).default(listTasksDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getTaskList(): MockQuery<GetTaskListInput, TaskList> { return this.#getTaskList; }
+  getTask(): MockQuery<GetTaskInput, Task> { return this.#getTask; }
+  listLinkedResources(): MockQuery<ListLinkedResourcesInput, LinkedResourcesPage> { return this.#listLinkedResources; }
+  getLinkedResource(): MockQuery<GetLinkedResourceInput, LinkedResource> { return this.#getLinkedResource; }
   listTaskLists(): MockQuery<ListTaskListsInput, TaskListsPage> { return this.#listTaskLists; }
   listTasks(): MockQuery<ListTasksInput, TasksPage> { return this.#listTasks; }
   assertNoFailures(): void {
+    this.#getTaskList.assertNoFailures();
+    this.#getTask.assertNoFailures();
+    this.#listLinkedResources.assertNoFailures();
+    this.#getLinkedResource.assertNoFailures();
     this.#listTaskLists.assertNoFailures();
     this.#listTasks.assertNoFailures();
   }
