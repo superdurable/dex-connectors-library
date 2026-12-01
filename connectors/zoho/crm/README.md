@@ -25,6 +25,8 @@ uses the static `zoho-crm-main` connection and verifies retry and optional-branc
 behavior with a real Dex Worker and a local Zoho stand-in. The
 [TypeScript package guide](typescript/README.md) describes setup and verification.
 
+The Java package supports typed COQL searches, record lookup, change pages, and module field metadata through hosted OAuth for all seven data centers. [Java package and runnable Flows](java/README.md)
+
 Moved from `github.com/superdurable/dex-connectors-library/connectors/zoho/crm`.
 
 > **Verification status: Dex-integrated, not live.** Ran on a real Dex stack against a local stand-in for Zoho CRM; no live Zoho CRM account was used. See

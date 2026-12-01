@@ -1,0 +1,172 @@
+{
+  "findRecords": {
+    "branches": [
+      {
+        "description": "At least one record matched; the page holds the matches and reports whether more remain.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No record of the module matched every condition.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Zoho CRM conclusively rejected the query, such as an unknown module or field, a value of the wrong type, a missing scope, or a revoked authorization.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Zoho CRM returned an invalid or oversized page of records.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "zoho-crm",
+      "operationId": "findRecords"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getRecord": {
+    "branches": [
+      {
+        "description": "Zoho CRM returned the record.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No record of the module has the ID, or the record was deleted or is not visible to the connection's user.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Zoho CRM conclusively rejected the read, such as an unknown module or field, a missing scope, or a revoked authorization.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Zoho CRM returned an invalid or oversized record.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "zoho-crm",
+      "operationId": "getRecord"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listModifiedRecords": {
+    "branches": [
+      {
+        "description": "One page of changed records was returned with the cursor to continue from; the page may be empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Zoho CRM conclusively rejected the listing, such as an unknown module or field, a missing scope, or a revoked authorization.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Zoho CRM returned an invalid or oversized page, such as a record without its modified time.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, cursor, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "zoho-crm",
+      "operationId": "listModifiedRecords"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listModuleFields": {
+    "branches": [
+      {
+        "description": "Zoho CRM returned the module's fields.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Zoho CRM conclusively rejected the request, such as an unknown module, a missing ZohoCRM.settings.fields.READ scope, or a revoked authorization.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Zoho CRM returned an invalid or oversized field list.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "zoho-crm",
+      "operationId": "listModuleFields"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

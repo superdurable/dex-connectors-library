@@ -10,6 +10,7 @@ repositories { mavenCentral() }
 
 dependencies {
     api "io.superdurable:dex-connectors-sdk:${dexConnectorsSdkVersion}"
+    testImplementation 'software.amazon.awssdk:s3:2.59.11'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }
@@ -47,7 +48,32 @@ publishing {
 
 def fixture = file('../../../../conformance/connectors/zoho/crm/scenarios.json')
 
+sourceSets {
+    example {
+        java.srcDirs 'examples', '../../../../sdkjava/examples/hosted-project'
+        compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+    test {
+        java.srcDir '../../../../conformance/runners/java'
+        compileClasspath += sourceSets.example.output
+        runtimeClasspath += sourceSets.example.output
+    }
+}
+
+tasks.register('zohoCrmWorker', JavaExec) {
+    classpath = sourceSets.example.runtimeClasspath
+    mainClass = 'io.superdurable.dexconnectors.zohocrm.ZohoCrmWorker'
+}
+
+tasks.register('dexDevTest', Test) {
+    useJUnitPlatform { includeTags 'dex-dev' }
+    outputs.upToDateWhen { false }
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+}
+
 test {
     inputs.file(providers.environmentVariable('CONNECTOR_CONFORMANCE_FIXTURE').orElse(fixture.absolutePath))
-    useJUnitPlatform()
+    useJUnitPlatform { excludeTags 'dex-dev' }
 }
