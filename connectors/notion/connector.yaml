@@ -13,6 +13,7 @@ spec:
     go:
       package: notion
   languages:
+    java: {version: v0.1.0, operations: [search], triggers: []}
     rust: {version: v0.1.0, operations: [search, queryDatabase, getPage, createPage, updatePageProperties], triggers: [databaseRowChanged]}
     typescript:
       version: v0.2.1

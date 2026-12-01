@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.notion;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import io.superdurable.dexconnectors.sdk.ConnectionRef;
+import io.superdurable.dexconnectors.sdk.Failure;
+import io.superdurable.dexconnectors.sdk.Query;
+import io.superdurable.dexconnectors.sdk.QueryResult;
+import io.superdurable.dexconnectors.sdk.QueryStep;
+import io.superdurable.dexconnectors.sdk.Receipt;
+import io.superdurable.dexconnectors.sdk.StepAnnotations;
+import java.util.function.Function;
+
+/** Operation-specific Dex Steps for Notion. */
+public final class NotionSteps {
+    private NotionSteps() {}
+
+    /** Concrete Dex Step input for a completed search. */
+    public static final class SearchResult extends QueryResult<SearchOutput> {
+        /** Restore the chosen search branch and its receipt from Dex. */
+        @JsonCreator
+        public SearchResult(@JsonProperty("branch") String branch, @JsonProperty("value") SearchOutput value,
+                @JsonProperty("receipt") Receipt receipt, @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind search to a named Notion connection and configure its branch targets. */
+    public static <I> QueryStep.ConfigBuilder<I, SearchInput, SearchOutput, SearchResult> newSearchStep(
+            String stepType, Class<I> inputType, StepAnnotations annotations, Query<SearchInput, SearchOutput> operation,
+            ConnectionRef connection, Function<I, SearchInput> mapInput) {
+        if (!NotionClient.ID.equals(connection.getProvider())) throw new IllegalArgumentException("Notion connection provider differs");
+        return QueryStep.newConfig(stepType, inputType, annotations, operation, connection, mapInput, SearchResult::new);
+    }
+}

@@ -33,7 +33,7 @@ and response shapes follow it.
 
 | Operation | Kind | Required branch | Durability | Languages |
 | --- | --- | --- | --- | --- |
-| `search` | Query | `searched` | async | Go, Python, TypeScript |
+| `search` | Query | `searched` | async | Go, Python, TypeScript, Java, Rust |
 | `queryDatabase` | Query | `queried` | async | Go, Python, TypeScript, Rust |
 | `getPage` | Query | `found` | async | Go, Python, TypeScript |
 | `createPage` | Mutation | `created` | sync | Go, Python, TypeScript, Rust |
@@ -521,6 +521,10 @@ real workspace when `NOTION_CONNECTOR_TEST_TOKEN` and
 `NOTION_CONNECTOR_TEST_DATA_SOURCE_ID` name an internal connection token and a
 disposable data source shared with it. It leaves one created row for manual
 cleanup.
+
+## Java package
+
+The [Java package](java/README.md) supports the `search` Query.
 
 ## Rust package
 

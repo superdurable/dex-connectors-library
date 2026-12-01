@@ -1,0 +1,47 @@
+{
+  "search": {
+    "branches": [
+      {
+        "description": "One page of title matches was read; Notion search matches titles only, is not guaranteed to be exhaustive, and indexes new pages with a delay.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "The first page of results is empty: no shared page or data source title contains the query, or the object was never shared with the connection.",
+        "id": "noMatch",
+        "optional": true
+      },
+      {
+        "description": "Notion conclusively rejected the search, such as an invalid token, a stale cursor, or a blocked connection.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Notion returned an invalid or oversized search page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "notion",
+      "operationId": "search"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
