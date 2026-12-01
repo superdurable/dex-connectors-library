@@ -24,6 +24,7 @@ use std::{
 pub struct RecordedProvider {
     pub input: Value,
     pub expected: Value,
+    auth_method: &'static str,
     transport: Arc<RecordedExchanges>,
 }
 
@@ -45,6 +46,11 @@ impl RecordedProvider {
         Ok(Self {
             input: row["input"].clone(),
             expected: row["expected"]["output"].clone(),
+            auth_method: if name.ends_with("-repository-method") {
+                "github-oauth-repository"
+            } else {
+                "github-oauth"
+            },
             transport: Arc::new(RecordedExchanges {
                 successful: row["exchanges"].as_array().unwrap().clone(),
                 attempts: AtomicUsize::new(0),
@@ -55,7 +61,7 @@ impl RecordedProvider {
     pub fn client(&self, connection_name: &str) -> Result<Arc<Client>, Box<dyn Error>> {
         let key = ConnectionRef::new("github", connection_name);
         let credentials = Credentials {
-            auth_method: "github-oauth".into(),
+            auth_method: self.auth_method.into(),
             access_token: SecretString::new("manifest-access-token"),
             oauth_client_id: "manifest-client-id".into(),
             oauth_client_secret: SecretString::new("manifest-client-secret"),

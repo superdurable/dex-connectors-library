@@ -54,6 +54,56 @@ impl ListPublicRepositories {
     }
 }
 
+pub struct ListMergedPullRequests;
+
+impl ListMergedPullRequests {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"github", r"listMergedPullRequests"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"One bounded page of merged pull requests was loaded.", false),
+                sdk::BranchDefinition::new(r"insufficientScope", r"The OAuth grant does not match the required scopes.", true),
+                sdk::BranchDefinition::new(r"authorizationRevoked", r"The OAuth grant is invalid or revoked.", true),
+                sdk::BranchDefinition::new(r"notFound", r"The requested GitHub resource was not found.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the search, including a repository it cannot search.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"GitHub returned an invalid or oversized search response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 0, total_duration: Duration::from_nanos(3900000000000) }),
+            },
+        }
+    }
+}
+
+pub struct ListPullRequestFiles;
+
+impl ListPullRequestFiles {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"github", r"listPullRequestFiles"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"One bounded page of changed files was loaded.", false),
+                sdk::BranchDefinition::new(r"insufficientScope", r"The OAuth grant does not match the required scopes.", true),
+                sdk::BranchDefinition::new(r"authorizationRevoked", r"The OAuth grant is invalid or revoked.", true),
+                sdk::BranchDefinition::new(r"notFound", r"The repository or pull request was not found.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the changed-file query.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"GitHub returned an invalid or oversized changed-file response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 0, total_duration: Duration::from_nanos(3900000000000) }),
+            },
+        }
+    }
+}
+
 pub struct ListReleases;
 
 impl ListReleases {
@@ -67,6 +117,56 @@ impl ListReleases {
                 sdk::BranchDefinition::new(r"notFound", r"The repository was not found or is inaccessible.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the releases query.", true),
                 sdk::BranchDefinition::new(r"invalidResponse", r"GitHub returned an invalid or oversized releases response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 0, total_duration: Duration::from_nanos(3900000000000) }),
+            },
+        }
+    }
+}
+
+pub struct ListCommits;
+
+impl ListCommits {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"github", r"listCommits"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"One bounded page of commits was loaded; an empty repository has no commits.", false),
+                sdk::BranchDefinition::new(r"insufficientScope", r"The OAuth grant does not match the required scopes.", true),
+                sdk::BranchDefinition::new(r"authorizationRevoked", r"The OAuth grant is invalid or revoked.", true),
+                sdk::BranchDefinition::new(r"notFound", r"The repository or starting ref was not found.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the commit query.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"GitHub returned an invalid or oversized commit response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 0, total_duration: Duration::from_nanos(3900000000000) }),
+            },
+        }
+    }
+}
+
+pub struct ListIssues;
+
+impl ListIssues {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"github", r"listIssues"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"One bounded page of issues was loaded, possibly empty.", false),
+                sdk::BranchDefinition::new(r"insufficientScope", r"The OAuth grant does not match the scopes of the connection's authorization method.", true),
+                sdk::BranchDefinition::new(r"authorizationRevoked", r"The OAuth grant is invalid or revoked.", true),
+                sdk::BranchDefinition::new(r"notFound", r"The repository was not found or the connection cannot read it, such as a private repository on a github-oauth connection.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the issue query, such as a repository with issues disabled.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"GitHub returned an invalid or oversized issue response.", true),
                 sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
             ]),
             step_defaults: sdk::StepDefaults {

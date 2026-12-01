@@ -58,6 +58,9 @@ pub struct Client {
     limit: usize,
     pub(crate) default_repositories: usize,
     pub(crate) max_repositories: usize,
+    pub(crate) max_pull_request_body_characters: usize,
+    pub(crate) max_patch_characters: usize,
+    pub(crate) max_commit_message_characters: usize,
 }
 
 impl Client {
@@ -127,7 +130,7 @@ impl Client {
             config.timeout
         };
         let policy = if config.base_url.starts_with("http://") {
-            AddressPolicy::PrivateNetworkHttp
+            AddressPolicy::LoopbackOnly
         } else {
             AddressPolicy::PublicHttps
         };
@@ -194,6 +197,12 @@ impl Client {
             limit: or_default(config.max_response_bytes, 2 << 20),
             max_repositories,
             default_repositories,
+            max_pull_request_body_characters: or_default(
+                config.max_pull_request_body_characters,
+                4000,
+            ),
+            max_patch_characters: or_default(config.max_patch_characters, 4000),
+            max_commit_message_characters: or_default(config.max_commit_message_characters, 4000),
         })
     }
 
@@ -381,6 +390,14 @@ impl Response {
     pub(crate) fn header(&self, name: &str) -> &str {
         self.headers.get(name).unwrap_or_default()
     }
+    pub(crate) fn link_headers(&self) -> impl Iterator<Item = &str> {
+        self.headers
+            .entries()
+            .iter()
+            .filter(|(name, _)| name.eq_ignore_ascii_case("Link"))
+            .map(|(_, value)| value.as_str())
+    }
+
     pub(crate) fn receipt(&self) -> Receipt {
         Receipt {
             provider_request_id: self.request_id.clone(),
@@ -389,13 +406,33 @@ impl Response {
     }
 
     pub(crate) fn public_scopes(&self, receipt: Receipt) -> Result<(), ReadFailure> {
+        self.require_scopes(&["read:user", "user:email"], receipt)
+    }
+
+    pub(crate) fn issue_scopes(
+        &self,
+        auth_method: &str,
+        receipt: Receipt,
+    ) -> Result<(), ReadFailure> {
+        match auth_method {
+            "" | "github-oauth" => self.public_scopes(receipt),
+            "github-oauth-repository" => self.require_scopes(&["repo"], receipt),
+            _ => Err(ReadFailure::branch(
+                "insufficientScope",
+                FailureKind::Authorization,
+                receipt,
+            )),
+        }
+    }
+
+    fn require_scopes(&self, expected: &[&str], receipt: Receipt) -> Result<(), ReadFailure> {
         let scopes: HashSet<&str> = self
             .header("X-OAuth-Scopes")
             .split(',')
             .map(str::trim)
             .filter(|value| !value.is_empty())
             .collect();
-        if scopes != HashSet::from(["read:user", "user:email"]) {
+        if scopes.len() != expected.len() || !expected.iter().all(|scope| scopes.contains(scope)) {
             return Err(ReadFailure::branch(
                 "insufficientScope",
                 FailureKind::Authorization,

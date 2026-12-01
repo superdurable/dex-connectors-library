@@ -3,11 +3,12 @@
 
 use crate::{
     Client, generated_definitions,
-    reads::{bounded, decode, is_login, null_as_default, require_provider, safe_url},
+    reads::{bounded, decode, null_as_default, require_provider, safe_url},
+    repository_page::{defect, next_page, repository, request_page, truncate_characters},
     transport::ReadFailure,
 };
 use dex_connectors_sdk::{
-    Call, FailureKind, Query, QueryAttempt, QueryDefinition, QueryStep, QueryStepConfig, Receipt,
+    Call, Query, QueryAttempt, QueryDefinition, QueryStep, QueryStepConfig, Receipt,
     Rfc3339NanoTimestamp, ValidationError,
 };
 use serde::{Deserialize, Serialize};
@@ -103,34 +104,15 @@ impl ListReleasesOperation {
         call: &Call<'_>,
         input: &ListReleasesInput,
     ) -> Result<(ReleasePage, Receipt), ReadFailure> {
-        let owner = input.owner.trim();
-        let repository = input.repository.trim();
-        let page = if input.page == 0 { 1 } else { input.page };
-        let size = if input.page_size == 0 {
-            30
-        } else {
-            input.page_size
-        };
+        let (owner, repository) = repository(&input.owner, &input.repository)?;
+        let (size, page) = request_page(input.page_size, input.page, 30)?;
         let body_limit = if input.max_body_characters == 0 {
             4000
         } else {
             input.max_body_characters
         };
-        if !is_login(owner)
-            || !(1..=100).contains(&repository.len())
-            || matches!(repository, "." | "..")
-            || !repository
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte))
-            || page < 1
-            || !(1..=100).contains(&size)
-            || !(1..=16384).contains(&body_limit)
-        {
-            return Err(ReadFailure::branch(
-                "defect",
-                FailureKind::Validation,
-                Receipt::default(),
-            ));
+        if !(1..=16384).contains(&body_limit) {
+            return Err(defect());
         }
         let mut keys = self.0.resolve(call)?;
         let response = self.0.get(
@@ -151,7 +133,7 @@ impl ListReleasesOperation {
             .map(|release| release.output(body_limit as usize))
             .collect::<Option<Vec<_>>>()
             .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
-        let next_page = next_page(response.header("Link"), page)
+        let next_page = next_page(response.link_headers(), page)
             .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
         Ok((
             ReleasePage {
@@ -212,10 +194,7 @@ impl ReleaseRecord {
         {
             return None;
         }
-        let (body, body_truncated) = match self.body.char_indices().nth(body_limit) {
-            Some((index, _)) => (self.body[..index].to_owned(), true),
-            None => (self.body, false),
-        };
+        let (body, body_truncated) = truncate_characters(self.body, body_limit);
         Some(Release {
             id: self.id,
             tag_name: self.tag_name,
@@ -229,36 +208,4 @@ impl ReleaseRecord {
             published_at: self.published_at.map(|value| value.to_utc()),
         })
     }
-}
-
-fn next_page(header: &str, page: i64) -> Option<i64> {
-    let mut links = header;
-    while let Some((_, start)) = links.split_once('<') {
-        let (target, rest) = start.split_once('>')?;
-        let (parameters, remainder) = rest.split_once(',').unwrap_or((rest, ""));
-        links = remainder;
-        let relation = parameters
-            .trim_start()
-            .strip_prefix(';')
-            .and_then(|value| value.trim_start().strip_prefix("rel=\""))
-            .and_then(|value| value.split_once('"').map(|(relation, _)| relation));
-        if relation.is_some_and(|value| {
-            value
-                .split_whitespace()
-                .any(|token| token.eq_ignore_ascii_case("next"))
-        }) {
-            let url = url::Url::parse("https://api.github.com")
-                .ok()?
-                .join(target)
-                .ok()?;
-            let next = url
-                .query_pairs()
-                .find(|(key, _)| key == "page")?
-                .1
-                .parse::<i64>()
-                .ok()?;
-            return (next > page).then_some(next);
-        }
-    }
-    Some(0)
 }

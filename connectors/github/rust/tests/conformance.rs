@@ -45,7 +45,13 @@ fn replay_go_queries() {
     http_query_operations::replay("github", "https://api.github.com", |scenario| {
         if !matches!(
             scenario.operation_id,
-            "getAuthenticatedProfile" | "listPublicRepositories" | "listReleases"
+            "getAuthenticatedProfile"
+                | "listPublicRepositories"
+                | "listReleases"
+                | "listMergedPullRequests"
+                | "listPullRequestFiles"
+                | "listCommits"
+                | "listIssues"
         ) {
             return;
         }
@@ -55,7 +61,11 @@ fn replay_go_queries() {
             "manifest-access-token"
         };
         let credentials = Credentials {
-            auth_method: "github-oauth".into(),
+            auth_method: if scenario.name.ends_with("-repository-method") {
+                "github-oauth-repository".into()
+            } else {
+                "github-oauth".into()
+            },
             access_token: SecretString::new(access_token),
             oauth_client_id: "manifest-client-id".into(),
             oauth_client_secret: SecretString::new("manifest-client-secret"),
@@ -92,9 +102,13 @@ fn replay_go_queries() {
             "getAuthenticatedProfile" => scenario.check(client.get_authenticated_profile()),
             "listPublicRepositories" => scenario.check(client.list_public_repositories()),
             "listReleases" => scenario.check(client.list_releases()),
+            "listMergedPullRequests" => scenario.check(client.list_merged_pull_requests()),
+            "listPullRequestFiles" => scenario.check(client.list_pull_request_files()),
+            "listCommits" => scenario.check(client.list_commits()),
+            "listIssues" => scenario.check(client.list_issues()),
             operation => unreachable!("unexpected GitHub query {operation}"),
         }
         checked.set(checked.get() + 1);
     });
-    assert!(checked.into_inner() >= 55);
+    assert!(checked.into_inner() >= 117);
 }

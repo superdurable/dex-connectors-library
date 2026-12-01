@@ -499,7 +499,8 @@ uses the public read-only connection.
 
 ## Rust package
 
-The [Rust package](rust/README.md) provides the authenticated profile, public
-repository, and repository release Queries. Each has a runnable Flow that uses
-the public read-only OAuth method and verifies retry behavior through a real
-Dex Worker and recorded GitHub responses.
+The [Rust package](rust/README.md) implements all seven GitHub Queries for
+profiles, public repositories, merged pull requests, changed files, releases,
+commits, and issues. Each Query has a runnable Flow that verifies retry behavior
+through a real Dex Worker and recorded GitHub responses. The issue Flow supports
+both OAuth methods.

@@ -10,7 +10,7 @@ metadata:
 spec:
   provider: github
   languages:
-    rust: {version: v0.1.0, operations: [getAuthenticatedProfile, listPublicRepositories, listReleases], triggers: []}
+    rust: {version: v0.1.0, operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues], triggers: []}
     typescript:
       version: v0.2.1
       package: '@superdurable/connector-github'

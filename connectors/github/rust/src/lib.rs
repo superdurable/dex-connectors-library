@@ -6,13 +6,18 @@
 mod credentials;
 #[rustfmt::skip]
 mod generated_definitions;
+mod issues;
 mod models;
 mod reads;
 mod releases;
+mod repository_changes;
+mod repository_page;
 mod transport;
 
 pub use credentials::Credentials;
+pub use issues::*;
 pub use models::*;
 pub use reads::*;
 pub use releases::*;
+pub use repository_changes::*;
 pub use transport::{Client, Config};
