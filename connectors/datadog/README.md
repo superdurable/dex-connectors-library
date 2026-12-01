@@ -12,11 +12,7 @@ The Python package is [`dex-connector-datadog`](python/README.md), imported as
 `dex_connectors.datadog`.
 
 The TypeScript package is [`@superdurable/connector-datadog`](typescript/README.md).
-It implements `queryMetrics` and `listMonitors` with the same provider request,
-retry, and branch behavior as Go. Its [metrics lookup Flow](typescript/examples/metrics-lookup/README.md)
-uses the static `datadog` connection and has a real Dex Worker and Client
-integration runner backed by a local provider stand-in. Live Datadog account
-authorization and provider behavior have not been verified.
+Both language packages support all six operations from v0.3.0. The [TypeScript examples](typescript/examples/metrics-lookup/README.md) and [Python examples](python/examples/datadog_lookup/README.md) include monitor management with the static `datadog` connection. Their integration tests use a Dex Worker and a loopback provider. Live Datadog authorization and provider behavior remain unverified.
 
 ## Operations
 

@@ -2,12 +2,43 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "datadog";
 /** Provider identity for named connections. */
 export const ProviderID = "datadog";
+
+/** Branch IDs for createMonitor. */
+export const CreateMonitorBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Datadog created the monitor and returned its ID. */
+export const CreateMonitorBranchCreated = CreateMonitorBranch.Created;
+/** Datadog definitively rejected creation. */
+export const CreateMonitorBranchProviderRejected = CreateMonitorBranch.ProviderRejected;
+/** A monitor may have been created without a confirmed ID after bounded sends. */
+export const CreateMonitorBranchUncertain = CreateMonitorBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateMonitorBranchDefect = CreateMonitorBranch.Defect;
+/** Manifest definition for createMonitor. */
+export const CreateMonitorDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createMonitor" },
+  branches: [
+    { id: "created", description: "Datadog created the monitor and returned its ID." },
+    { id: "providerRejected", description: "Datadog definitively rejected creation.", optional: true },
+    { id: "uncertain", description: "A monitor may have been created without a confirmed ID after bounded sends.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 2,
+};
+/** Manifest metadata for createMonitor. */
+export const CreateMonitorMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for queryMetrics. */
 export const QueryMetricsBranch = {
@@ -66,3 +97,104 @@ export const ListMonitorsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listMonitors. */
 export const ListMonitorsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getMonitor. */
+export const GetMonitorBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Datadog returned the monitor. */
+export const GetMonitorBranchFound = GetMonitorBranch.Found;
+/** Datadog did not expose the monitor. */
+export const GetMonitorBranchNotFound = GetMonitorBranch.NotFound;
+/** Datadog rejected the lookup. */
+export const GetMonitorBranchProviderRejected = GetMonitorBranch.ProviderRejected;
+/** Datadog returned malformed or oversized JSON. */
+export const GetMonitorBranchInvalidResponse = GetMonitorBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetMonitorBranchDefect = GetMonitorBranch.Defect;
+/** Manifest definition for getMonitor. */
+export const GetMonitorDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getMonitor" },
+  branches: [
+    { id: "found", description: "Datadog returned the monitor." },
+    { id: "notFound", description: "Datadog did not expose the monitor.", optional: true },
+    { id: "providerRejected", description: "Datadog rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Datadog returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getMonitor. */
+export const GetMonitorMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateMonitor. */
+export const UpdateMonitorBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Datadog returned the updated monitor. */
+export const UpdateMonitorBranchUpdated = UpdateMonitorBranch.Updated;
+/** Datadog did not expose the monitor. */
+export const UpdateMonitorBranchNotFound = UpdateMonitorBranch.NotFound;
+/** Datadog rejected the update. */
+export const UpdateMonitorBranchProviderRejected = UpdateMonitorBranch.ProviderRejected;
+/** Datadog returned malformed or oversized JSON. */
+export const UpdateMonitorBranchInvalidResponse = UpdateMonitorBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateMonitorBranchDefect = UpdateMonitorBranch.Defect;
+/** Manifest definition for updateMonitor. */
+export const UpdateMonitorDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateMonitor" },
+  branches: [
+    { id: "updated", description: "Datadog returned the updated monitor." },
+    { id: "notFound", description: "Datadog did not expose the monitor.", optional: true },
+    { id: "providerRejected", description: "Datadog rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Datadog returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateMonitor. */
+export const UpdateMonitorMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteMonitor. */
+export const DeleteMonitorBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Datadog confirmed monitor deletion. */
+export const DeleteMonitorBranchDeleted = DeleteMonitorBranch.Deleted;
+/** Datadog did not expose the monitor. */
+export const DeleteMonitorBranchNotFound = DeleteMonitorBranch.NotFound;
+/** Datadog rejected the deletion. */
+export const DeleteMonitorBranchProviderRejected = DeleteMonitorBranch.ProviderRejected;
+/** Datadog returned malformed or oversized JSON. */
+export const DeleteMonitorBranchInvalidResponse = DeleteMonitorBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteMonitorBranchDefect = DeleteMonitorBranch.Defect;
+/** Manifest definition for deleteMonitor. */
+export const DeleteMonitorDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteMonitor" },
+  branches: [
+    { id: "deleted", description: "Datadog confirmed monitor deletion." },
+    { id: "notFound", description: "Datadog did not expose the monitor.", optional: true },
+    { id: "providerRejected", description: "Datadog rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Datadog returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteMonitor. */
+export const DeleteMonitorMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

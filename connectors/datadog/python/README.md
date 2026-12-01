@@ -1,9 +1,8 @@
 # Datadog connector for Python
 
-Install with `pip install dex-connector-datadog==0.2.0`. The package requires
-`dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest Queries `queryMetrics` and `listMonitors` with the same branches,
-defaults, and failure classification as the Go module.
+Install with `pip install dex-connector-datadog==0.3.0`. The package requires
+`dex-connectors-sdk==0.12.0` and `dex-python-sdk>=1.28.0`, and implements the
+six manifest operations with the same branches, defaults, and failure classification as the Go module.
 
 ## Operations
 
@@ -11,6 +10,10 @@ defaults, and failure classification as the Go module.
 | --- | --- | --- | --- |
 | `queryMetrics` | `new_query_metrics_step` | `queried` | `providerRejected`, `invalidResponse`, `defect` |
 | `listMonitors` | `new_list_monitors_step` | `listed` | `providerRejected`, `invalidResponse`, `defect` |
+| `getMonitor` | `new_get_monitor_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `createMonitor` | `new_create_monitor_step` | `created` | `providerRejected`, `uncertain`, `defect` |
+| `updateMonitor` | `new_update_monitor_step` | `updated` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `deleteMonitor` | `new_delete_monitor_step` | `deleted` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
 
 `queryMetrics` requires a positive `from_seconds`, a later `to_seconds`, and a
 non-blank Datadog metric query, and accepts only a response whose `status` is
@@ -38,5 +41,7 @@ a project containing the `datadog` connection.
 
 ## Tests
 
-`datadogmock.Mock` scripts both Queries and defaults to the manifest answers.
+`datadogmock.Mock` scripts all six operations and defaults to the manifest answers.
 Run `uv run pytest tests` for provider parity and manifest contract checks.
+
+The [monitor examples](examples/datadog_lookup/README.md) cover creation, lookup, absolute updates, and deletion. Custom connection bindings must supply all six operations in v0.3.0. The generated mock connection provides defaults for each operation.

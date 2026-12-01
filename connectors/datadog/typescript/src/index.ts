@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { DatadogClient, type DatadogClientOptions, type DatadogRequestSender } from './client.js';
 export { QueryMetricsOperation, ListMonitorsOperation } from './operations.js';
+export { CreateMonitorOperation, DeleteMonitorOperation, GetMonitorOperation, UpdateMonitorOperation } from './monitor.js';

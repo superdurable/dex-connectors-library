@@ -2,13 +2,26 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { QueryMetricsInput, MetricSeries, MetricsQuery, ListMonitorsInput, Monitor, MonitorsPage } from './models.js';
-import { QueryMetricsInputSchema, MetricSeriesSchema, MetricsQuerySchema, ListMonitorsInputSchema, MonitorSchema, MonitorsPageSchema } from './models.js';
-import { ProviderID, QueryMetricsDefinition, ListMonitorsDefinition } from './definitions.js';
+import type { CreateMonitorInput, Monitor, QueryMetricsInput, MetricSeries, MetricsQuery, ListMonitorsInput, MonitorsPage, GetMonitorInput, UpdateMonitorInput, DeleteMonitorInput, DeletedMonitor } from './models.js';
+import { CreateMonitorInputSchema, MonitorSchema, QueryMetricsInputSchema, MetricSeriesSchema, MetricsQuerySchema, ListMonitorsInputSchema, MonitorsPageSchema, GetMonitorInputSchema, UpdateMonitorInputSchema, DeleteMonitorInputSchema, DeletedMonitorSchema } from './models.js';
+import { ProviderID, CreateMonitorDefinition, QueryMetricsDefinition, ListMonitorsDefinition, GetMonitorDefinition, UpdateMonitorDefinition, DeleteMonitorDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateMonitorInput in scripted cases. */
+export const emptyCreateMonitorInput: CreateMonitorInput = CreateMonitorInputSchema.parse({
+  "name": '',
+  "query": '',
+  "message": '',
+});
+/** Go zero value for Monitor in scripted cases. */
+export const emptyMonitor: Monitor = MonitorSchema.parse({
+  "id": 0,
+  "name": '',
+  "type": '',
+  "overall_state": '',
+});
 /** Go zero value for QueryMetricsInput in scripted cases. */
 export const emptyQueryMetricsInput: QueryMetricsInput = QueryMetricsInputSchema.parse({
   "from": 0,
@@ -28,17 +41,44 @@ export const emptyMetricsQuery: MetricsQuery = MetricsQuerySchema.parse({
 /** Go zero value for ListMonitorsInput in scripted cases. */
 export const emptyListMonitorsInput: ListMonitorsInput = ListMonitorsInputSchema.parse({
 });
-/** Go zero value for Monitor in scripted cases. */
-export const emptyMonitor: Monitor = MonitorSchema.parse({
-  "id": 0,
-  "name": '',
-  "type": '',
-  "overall_state": '',
-});
 /** Go zero value for MonitorsPage in scripted cases. */
 export const emptyMonitorsPage: MonitorsPage = MonitorsPageSchema.parse({
   "monitors": [],
 });
+/** Go zero value for GetMonitorInput in scripted cases. */
+export const emptyGetMonitorInput: GetMonitorInput = GetMonitorInputSchema.parse({
+  "monitorId": 0,
+});
+/** Go zero value for UpdateMonitorInput in scripted cases. */
+export const emptyUpdateMonitorInput: UpdateMonitorInput = UpdateMonitorInputSchema.parse({
+  "monitorId": 0,
+});
+/** Go zero value for DeleteMonitorInput in scripted cases. */
+export const emptyDeleteMonitorInput: DeleteMonitorInput = DeleteMonitorInputSchema.parse({
+  "monitorId": 0,
+});
+/** Go zero value for DeletedMonitor in scripted cases. */
+export const emptyDeletedMonitor: DeletedMonitor = DeletedMonitorSchema.parse({
+  "monitorId": 0,
+});
+
+/** Script the created branch. */
+export function createMonitorCreated(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createMonitorProviderRejected(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createMonitorDefect(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createMonitor. */
+export function createMonitorRetry(failure: Failure, retryAfterMs = 0): Case<Monitor> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createMonitor attempt. */
+export function createMonitorUncertain(value: Monitor, failure: Failure): Case<Monitor> { return uncertainCase(value, failure); }
+/** Manifest scenario latencyMonitorCreated for createMonitor. */
+export function createMonitorLatencyMonitorCreated(): Case<Monitor> {
+  const value = MonitorSchema.parse({"id":12345,"name":"Dex latency alert","overall_state":"OK","type":"metric alert"});
+  return branchCase("created", value);
+}
+/** Default createMonitor scenario. */
+export function createMonitorDefault(): Case<Monitor> { return createMonitorLatencyMonitorCreated(); }
 
 /** Script the queried branch. */
 export function queryMetricsQueried(value: MetricsQuery, failure?: Failure): Case<MetricsQuery> { return branchCase("queried", value, failure); }
@@ -76,23 +116,99 @@ export function listMonitorsListedDefault(): Case<MonitorsPage> {
 /** Default listMonitors scenario. */
 export function listMonitorsDefault(): Case<MonitorsPage> { return listMonitorsListedDefault(); }
 
+/** Script the found branch. */
+export function getMonitorFound(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getMonitorNotFound(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getMonitorProviderRejected(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getMonitorInvalidResponse(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getMonitorDefect(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getMonitor. */
+export function getMonitorRetry(failure: Failure, retryAfterMs = 0): Case<Monitor> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getMonitor. */
+export function getMonitorFoundDefault(): Case<Monitor> {
+  const value = MonitorSchema.parse({"id":12345,"name":"Meridian API latency","overall_state":"OK","type":"metric alert"});
+  return branchCase("found", value);
+}
+/** Default getMonitor scenario. */
+export function getMonitorDefault(): Case<Monitor> { return getMonitorFoundDefault(); }
+
+/** Script the updated branch. */
+export function updateMonitorUpdated(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateMonitorNotFound(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateMonitorProviderRejected(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateMonitorInvalidResponse(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateMonitorDefect(value: Monitor, failure?: Failure): Case<Monitor> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateMonitor. */
+export function updateMonitorRetry(failure: Failure, retryAfterMs = 0): Case<Monitor> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateMonitor. */
+export function updateMonitorUpdatedDefault(): Case<Monitor> {
+  const value = MonitorSchema.parse({"id":12345,"name":"Meridian API latency","overall_state":"OK","type":"metric alert"});
+  return branchCase("updated", value);
+}
+/** Default updateMonitor scenario. */
+export function updateMonitorDefault(): Case<Monitor> { return updateMonitorUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteMonitorDeleted(value: DeletedMonitor, failure?: Failure): Case<DeletedMonitor> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteMonitorNotFound(value: DeletedMonitor, failure?: Failure): Case<DeletedMonitor> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteMonitorProviderRejected(value: DeletedMonitor, failure?: Failure): Case<DeletedMonitor> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteMonitorInvalidResponse(value: DeletedMonitor, failure?: Failure): Case<DeletedMonitor> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteMonitorDefect(value: DeletedMonitor, failure?: Failure): Case<DeletedMonitor> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteMonitor. */
+export function deleteMonitorRetry(failure: Failure, retryAfterMs = 0): Case<DeletedMonitor> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteMonitor. */
+export function deleteMonitorDeletedDefault(): Case<DeletedMonitor> {
+  const value = DeletedMonitorSchema.parse({"monitorId":12345});
+  return branchCase("deleted", value);
+}
+/** Default deleteMonitor scenario. */
+export function deleteMonitorDefault(): Case<DeletedMonitor> { return deleteMonitorDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createMonitor: MockMutation<CreateMonitorInput, Monitor>;
   readonly #queryMetrics: MockQuery<QueryMetricsInput, MetricsQuery>;
   readonly #listMonitors: MockQuery<ListMonitorsInput, MonitorsPage>;
+  readonly #getMonitor: MockQuery<GetMonitorInput, Monitor>;
+  readonly #updateMonitor: MockMutation<UpdateMonitorInput, Monitor>;
+  readonly #deleteMonitor: MockMutation<DeleteMonitorInput, DeletedMonitor>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createMonitor = newMutation<CreateMonitorInput, Monitor>(CreateMonitorDefinition).default(createMonitorDefault());
     this.#queryMetrics = newQuery<QueryMetricsInput, MetricsQuery>(QueryMetricsDefinition).default(queryMetricsDefault());
     this.#listMonitors = newQuery<ListMonitorsInput, MonitorsPage>(ListMonitorsDefinition).default(listMonitorsDefault());
+    this.#getMonitor = newQuery<GetMonitorInput, Monitor>(GetMonitorDefinition).default(getMonitorDefault());
+    this.#updateMonitor = newMutation<UpdateMonitorInput, Monitor>(UpdateMonitorDefinition).default(updateMonitorDefault());
+    this.#deleteMonitor = newMutation<DeleteMonitorInput, DeletedMonitor>(DeleteMonitorDefinition).default(deleteMonitorDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createMonitor(): MockMutation<CreateMonitorInput, Monitor> { return this.#createMonitor; }
   queryMetrics(): MockQuery<QueryMetricsInput, MetricsQuery> { return this.#queryMetrics; }
   listMonitors(): MockQuery<ListMonitorsInput, MonitorsPage> { return this.#listMonitors; }
+  getMonitor(): MockQuery<GetMonitorInput, Monitor> { return this.#getMonitor; }
+  updateMonitor(): MockMutation<UpdateMonitorInput, Monitor> { return this.#updateMonitor; }
+  deleteMonitor(): MockMutation<DeleteMonitorInput, DeletedMonitor> { return this.#deleteMonitor; }
   assertNoFailures(): void {
+    this.#createMonitor.assertNoFailures();
     this.#queryMetrics.assertNoFailures();
     this.#listMonitors.assertNoFailures();
+    this.#getMonitor.assertNoFailures();
+    this.#updateMonitor.assertNoFailures();
+    this.#deleteMonitor.assertNoFailures();
   }
 }

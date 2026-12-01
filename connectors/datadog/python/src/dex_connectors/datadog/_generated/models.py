@@ -102,3 +102,63 @@ class MonitorsPage:
 MonitorsPage.__annotations__['monitors'] = tuple[Monitor, ...] | None
 MonitorsPage.__dataclass_fields__['monitors'].type = tuple[Monitor, ...] | None
 setattr(MonitorsPage, '__module__', 'dex_connectors.datadog.models')
+
+
+# GetMonitorInput selects a monitor by its numeric ID.
+@dataclass(frozen=True, slots=True)
+class GetMonitorInput:
+    # MonitorID is the ID shown on the Datadog Monitors page.
+    monitor_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'monitorId'})
+
+
+setattr(GetMonitorInput, '__module__', 'dex_connectors.datadog.models')
+
+
+# CreateMonitorInput creates one metric alert monitor.
+@dataclass(frozen=True, slots=True)
+class CreateMonitorInput:
+    # Name is the visible monitor name; open Monitors > New Monitor in Datadog to choose it.
+    name: str = ''
+    # Query is a Datadog metric alert query, such as an average metric threshold expression.
+    query: str = ''
+    # Message is the alert notification text; omit recipient mentions to avoid notifying users.
+    message: str = ''
+
+
+setattr(CreateMonitorInput, '__module__', 'dex_connectors.datadog.models')
+
+
+# UpdateMonitorInput replaces selected monitor fields with absolute values.
+@dataclass(frozen=True, slots=True)
+class UpdateMonitorInput:
+    # MonitorID identifies the monitor to edit.
+    monitor_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'monitorId'})
+    # Name replaces the monitor name when non-nil; it cannot be blank.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Message replaces the notification message when non-nil; an empty string clears it.
+    message: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Query replaces the monitor query when non-nil; it cannot be blank.
+    query: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateMonitorInput, '__module__', 'dex_connectors.datadog.models')
+
+
+# DeleteMonitorInput selects a monitor to delete without force.
+@dataclass(frozen=True, slots=True)
+class DeleteMonitorInput:
+    # MonitorID is the monitor ID; dependent resources can cause provider rejection.
+    monitor_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'monitorId'})
+
+
+setattr(DeleteMonitorInput, '__module__', 'dex_connectors.datadog.models')
+
+
+# DeletedMonitor identifies a monitor Datadog confirmed was deleted.
+@dataclass(frozen=True, slots=True)
+class DeletedMonitor:
+    # MonitorID is the deleted monitor's ID.
+    monitor_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'monitorId'})
+
+
+setattr(DeletedMonitor, '__module__', 'dex_connectors.datadog.models')

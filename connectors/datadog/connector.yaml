@@ -11,13 +11,13 @@ spec:
   provider: datadog
   languages:
     python:
-      version: v0.2.0
-      operations: [queryMetrics, listMonitors]
+      version: v0.3.0
+      operations: [queryMetrics, listMonitors, getMonitor, createMonitor, updateMonitor, deleteMonitor]
       triggers: []
     typescript:
-      version: v0.2.0
+      version: v0.3.0
       package: "@superdurable/connector-datadog"
-      operations: [queryMetrics, listMonitors]
+      operations: [queryMetrics, listMonitors, getMonitor, createMonitor, updateMonitor, deleteMonitor]
       triggers: []
   codegen:
     go:
