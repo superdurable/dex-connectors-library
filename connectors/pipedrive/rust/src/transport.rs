@@ -145,60 +145,102 @@ impl Client {
     }
 
     pub(crate) fn get(&self, call: &Call<'_>, path: &str) -> Result<Exchange, Rejection> {
+        self.exchange(call, "GET", path, None)
+    }
+
+    pub(crate) fn exchange(
+        &self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+        body: Option<&[u8]>,
+    ) -> Result<Exchange, Rejection> {
         let deadline = Instant::now() + Duration::from_secs(25);
-        let credentials = sdk::resolve_credential(self.credentials.as_ref(), call, &self.refresh)
-            .map_err(|error| {
-            if sdk::is_reauthorization_required(&*error) {
-                Rejection::branch(
-                    "providerRejected",
-                    FailureKind::Authentication,
-                    "Pipedrive authorization must be renewed",
-                )
-            } else if matches!(
-                error.downcast_ref::<ProjectConfigError>(),
-                Some(
-                    ProjectConfigError::ObjectNotFound
-                        | ProjectConfigError::ConnectionNotSelected
-                        | ProjectConfigError::BrokerRejected(_)
-                )
-            ) {
-                Rejection::branch(
-                    "defect",
-                    FailureKind::Authentication,
-                    "Pipedrive connection credentials are unavailable",
-                )
-            } else {
-                Rejection::retry(
-                    FailureKind::Availability,
-                    "Pipedrive connection credentials are temporarily unavailable",
-                    0.0,
-                )
-            }
-        })?;
-        let first = self.get_once(&credentials, path, deadline)?;
+        let credentials = self.resolve(call)?;
+        let first = self.exchange_once(&credentials, method, path, body, deadline)?;
         if first.status == 401
-            && matches!(credentials, Credentials::OAuth { .. })
-            && let Ok(renewed) = sdk::resolve_credential_after_rejection(
-                self.credentials.as_ref(),
-                call,
-                &self.refresh,
-            )
+            && let Some(renewed) = self.renew(call, &credentials)
         {
-            if let Credentials::OAuth { api_domain, .. } = &renewed
-                && renewed.token() != credentials.token()
-                && providerhttp::is_header_safe_credential(renewed.token())
-                && validate_endpoint(api_domain).is_ok()
-            {
-                return self.get_once(&renewed, path, deadline);
-            }
+            return self.exchange_once(&renewed, method, path, body, deadline);
         }
         Ok(first)
     }
 
-    fn get_once(
+    pub(crate) fn resolve(&self, call: &Call<'_>) -> Result<Credentials, Rejection> {
+        sdk::resolve_credential(self.credentials.as_ref(), call, &self.refresh)
+            .map_err(|error| {
+                if sdk::is_reauthorization_required(&*error) {
+                    Rejection::branch(
+                        "providerRejected",
+                        FailureKind::Authentication,
+                        "Pipedrive authorization must be renewed",
+                    )
+                } else if matches!(
+                    error.downcast_ref::<ProjectConfigError>(),
+                    Some(
+                        ProjectConfigError::ObjectNotFound
+                            | ProjectConfigError::ConnectionNotSelected
+                            | ProjectConfigError::BrokerRejected(_)
+                    )
+                ) {
+                    Rejection::branch(
+                        "defect",
+                        FailureKind::Authentication,
+                        "Pipedrive connection credentials are unavailable",
+                    )
+                } else {
+                    Rejection::retry(
+                        FailureKind::Availability,
+                        "Pipedrive connection credentials are temporarily unavailable",
+                        0.0,
+                    )
+                }
+            })
+            .and_then(|credentials| {
+                if providerhttp::is_header_safe_credential(credentials.token())
+                    && match &credentials {
+                        Credentials::ApiToken(_) => true,
+                        Credentials::OAuth { api_domain, .. } => {
+                            validate_endpoint(api_domain).is_ok()
+                        }
+                    }
+                {
+                    Ok(credentials)
+                } else {
+                    Err(Rejection::branch(
+                        "defect",
+                        FailureKind::Authentication,
+                        "Pipedrive connection credentials are invalid",
+                    ))
+                }
+            })
+    }
+
+    pub(crate) fn renew(&self, call: &Call<'_>, prior: &Credentials) -> Option<Credentials> {
+        if !matches!(prior, Credentials::OAuth { .. }) {
+            return None;
+        }
+        let renewed =
+            sdk::resolve_credential_after_rejection(self.credentials.as_ref(), call, &self.refresh)
+                .ok()?;
+        match &renewed {
+            Credentials::OAuth { api_domain, .. }
+                if renewed.token() != prior.token()
+                    && providerhttp::is_header_safe_credential(renewed.token())
+                    && validate_endpoint(api_domain).is_ok() =>
+            {
+                Some(renewed)
+            }
+            _ => None,
+        }
+    }
+
+    pub(crate) fn exchange_once(
         &self,
         credentials: &Credentials,
+        method: &str,
         path: &str,
+        body: Option<&[u8]>,
         deadline: Instant,
     ) -> Result<Exchange, Rejection> {
         let auth_defect = || {
@@ -220,40 +262,59 @@ impl Client {
                 format!("Bearer {token}"),
             ),
         };
-        let request = ProviderHttpRequest::new("GET", format!("{endpoint}{path}"))
+        let mut request = ProviderHttpRequest::new(method, format!("{endpoint}{path}"))
             .header("Accept", "application/json")
             .header(header, credential);
-        let mut response = self
+        if let Some(body) = body {
+            request = request
+                .header("Content-Type", "application/json")
+                .body(body);
+        }
+        let (status, headers, body, read_failure) = match self
             .http
             .send_traced_before(&request, deadline)
-            .map_err(|_| transport_failure())?;
-        let status = response.status();
-        let headers = response.headers().clone();
-        let successful = (200..300).contains(&status);
-        let limit = if successful {
-            self.max_response_bytes
-        } else {
-            providerhttp::MAX_ERROR_BODY_BYTES
-        };
-        let body = match providerhttp::read_bounded_body(&mut response, limit) {
-            Ok(body) => body,
-            Err(ProviderHttpError::BodyTooLarge(_)) if !successful => Vec::new(),
-            Err(ProviderHttpError::BodyTooLarge(_)) => {
-                return Err(Rejection::branch(
-                    "invalidResponse",
-                    FailureKind::ResponseTooLarge,
-                    "Pipedrive response exceeded the configured limit",
-                ));
+        {
+            Ok(mut response) => {
+                let status = response.status();
+                let headers = response.headers().clone();
+                let successful = (200..300).contains(&status);
+                let limit = if successful {
+                    self.max_response_bytes
+                } else {
+                    providerhttp::MAX_ERROR_BODY_BYTES
+                };
+                let (body, failure) = match providerhttp::read_bounded_body(&mut response, limit) {
+                    Ok(body) if successful && contains_credential(&body, token) => (
+                        Vec::new(),
+                        Some(Rejection::branch(
+                            "invalidResponse",
+                            FailureKind::Protocol,
+                            "Pipedrive response reflected the connection credential",
+                        )),
+                    ),
+                    Ok(body) => (body, None),
+                    Err(ProviderHttpError::BodyTooLarge(_)) if !successful => (Vec::new(), None),
+                    Err(ProviderHttpError::BodyTooLarge(_)) => (
+                        Vec::new(),
+                        Some(Rejection::branch(
+                            "invalidResponse",
+                            FailureKind::ResponseTooLarge,
+                            "Pipedrive response exceeded the configured limit",
+                        )),
+                    ),
+                    Err(_) => (Vec::new(), Some(transport_failure())),
+                };
+                (status, headers, body, failure)
             }
+            Err(error) if error.is_provably_not_sent() => return Err(Rejection::NotSent),
+            Err(ProviderHttpError::Transport(error)) if error.status.is_some() => (
+                error.status.unwrap_or_default(),
+                error.headers.unwrap_or_default(),
+                Vec::new(),
+                Some(transport_failure()),
+            ),
             Err(_) => return Err(transport_failure()),
         };
-        if successful && contains_credential(&body, token) {
-            return Err(Rejection::branch(
-                "invalidResponse",
-                FailureKind::Protocol,
-                "Pipedrive response reflected the connection credential",
-            ));
-        }
         let provider_request_id = headers
             .get("X-Correlation-Id")
             .filter(|id| {
@@ -268,6 +329,7 @@ impl Client {
             headers,
             body,
             provider_request_id,
+            read_failure,
         })
     }
 }
@@ -277,10 +339,14 @@ pub(crate) struct Exchange {
     headers: ResponseHeaders,
     pub(crate) body: Vec<u8>,
     provider_request_id: String,
+    read_failure: Option<Rejection>,
 }
 
 impl Exchange {
     pub(crate) fn rejection(&self, has_not_found: bool) -> Option<Rejection> {
+        if let Some(failure) = &self.read_failure {
+            return Some(failure.clone());
+        }
         let header = |name| self.headers.get(name).unwrap_or("").trim();
         let retry_after = providerhttp::parse_retry_after(header("Retry-After"), SystemTime::now());
         let kind = match self.status {
@@ -339,7 +405,9 @@ impl Exchange {
     }
 }
 
+#[derive(Clone)]
 pub(crate) enum Rejection {
+    NotSent,
     Branch(&'static str, FailureKind, String),
     Retry(FailureKind, &'static str, f64),
 }
@@ -365,6 +433,7 @@ impl Rejection {
                 receipt,
                 Some(Failure::new(kind, "pipedrive", operation, message)),
             ),
+            Self::NotSent => transport_failure().attempt(operation, receipt),
             Self::Retry(kind, message, delay) => {
                 QueryAttempt::retry(Failure::new(kind, "pipedrive", operation, message), delay)
             }

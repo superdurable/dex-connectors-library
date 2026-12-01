@@ -3,6 +3,7 @@
 
 use axum::{
     Router,
+    body::Bytes,
     http::{HeaderMap, Method, StatusCode, Uri},
     response::IntoResponse,
 };
@@ -32,6 +33,14 @@ pub struct RecordedProvider {
 
 impl RecordedProvider {
     pub fn new(name: &str) -> Result<Self, Box<dyn Error>> {
+        Self::with_failures(name, StatusCode::SERVICE_UNAVAILABLE, 1)
+    }
+
+    pub fn with_failures(
+        name: &str,
+        failure: StatusCode,
+        fail_count: usize,
+    ) -> Result<Self, Box<dyn Error>> {
         let fixtures: Value = serde_json::from_str(include_str!(
             "../../../../../conformance/connectors/pipedrive/scenarios.json"
         ))?;
@@ -62,43 +71,54 @@ impl RecordedProvider {
         let observed = calls.clone();
         let exchange = scenario["exchanges"][0].clone();
         let (shutdown, stop) = tokio::sync::oneshot::channel();
-        let app = Router::new().fallback(move |method: Method, uri: Uri, headers: HeaderMap| {
-            let attempt = observed.fetch_add(1, Ordering::SeqCst);
-            let exchange = exchange.clone();
-            async move {
-                let expected_headers = exchange["requestHeaders"].as_object().unwrap();
-                let headers_match = expected_headers.iter().all(|(name, value)| {
-                    headers.get(name).and_then(|value| value.to_str().ok()) == value[0].as_str()
-                });
-                let mut query = BTreeMap::<String, Vec<String>>::new();
-                for (key, value) in form_urlencoded::parse(uri.query().unwrap_or("").as_bytes()) {
-                    query
-                        .entry(key.into_owned())
-                        .or_default()
-                        .push(value.into_owned());
-                }
-                let expected_query = exchange.get("query").cloned().unwrap_or_else(|| json!({}));
-                if method != Method::GET
-                    || uri.path() != exchange["path"].as_str().unwrap()
-                    || !headers_match
-                    || json!(query) != expected_query
-                {
-                    return (
-                        StatusCode::BAD_REQUEST,
-                        "unexpected Pipedrive request".to_owned(),
+        let app = Router::new().fallback(
+            move |method: Method, uri: Uri, headers: HeaderMap, body: Bytes| {
+                let attempt = observed.fetch_add(1, Ordering::SeqCst);
+                let exchange = exchange.clone();
+                async move {
+                    let expected_headers = exchange["requestHeaders"].as_object().unwrap();
+                    let headers_match = expected_headers.iter().all(|(name, value)| {
+                        headers.get(name).and_then(|value| value.to_str().ok()) == value[0].as_str()
+                    });
+                    let mut query = BTreeMap::<String, Vec<String>>::new();
+                    for (key, value) in form_urlencoded::parse(uri.query().unwrap_or("").as_bytes())
+                    {
+                        query
+                            .entry(key.into_owned())
+                            .or_default()
+                            .push(value.into_owned());
+                    }
+                    let expected_query =
+                        exchange.get("query").cloned().unwrap_or_else(|| json!({}));
+                    let body_matches = match exchange.get("requestBody") {
+                        Some(expected) => {
+                            serde_json::from_slice::<Value>(&body).as_ref().ok() == Some(expected)
+                        }
+                        None => body.is_empty(),
+                    };
+                    if method.as_str() != exchange["method"].as_str().unwrap()
+                        || uri.path() != exchange["path"].as_str().unwrap()
+                        || !headers_match
+                        || !body_matches
+                        || json!(query) != expected_query
+                    {
+                        return (
+                            StatusCode::BAD_REQUEST,
+                            "unexpected Pipedrive request".to_owned(),
+                        )
+                            .into_response();
+                    }
+                    if attempt < fail_count {
+                        return (failure, String::new()).into_response();
+                    }
+                    (
+                        StatusCode::from_u16(exchange["status"].as_u64().unwrap() as u16).unwrap(),
+                        exchange["body"].as_str().unwrap().to_owned(),
                     )
-                        .into_response();
+                        .into_response()
                 }
-                if attempt == 0 {
-                    return (StatusCode::SERVICE_UNAVAILABLE, String::new()).into_response();
-                }
-                (
-                    StatusCode::OK,
-                    exchange["body"].as_str().unwrap().to_owned(),
-                )
-                    .into_response()
-            }
-        });
+            },
+        );
         let server = std::thread::spawn(move || {
             tokio::runtime::Builder::new_current_thread()
                 .enable_all()
@@ -132,11 +152,14 @@ impl RecordedProvider {
     }
 
     pub fn verify(&self, output: impl serde::Serialize) {
-        assert_eq!(self.calls.load(Ordering::SeqCst), 2);
+        self.assert_calls(2);
         assert_eq!(
             serde_json::to_value(output).unwrap(),
             self.scenario["expected"]["output"]
         );
+    }
+    pub fn assert_calls(&self, expected: usize) {
+        assert_eq!(self.calls.load(Ordering::SeqCst), expected);
     }
 }
 

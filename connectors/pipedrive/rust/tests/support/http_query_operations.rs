@@ -184,9 +184,6 @@ pub(super) fn replay_at_origins(
         let name = scenario["name"].as_str().unwrap();
         assert!(scenario.get("pending").is_none(), "{name} is pending");
         let operation_id = scenario["operation"].as_str().unwrap();
-        if !matches!(operation_id, "getObject" | "searchObjects" | "listObjects") {
-            continue;
-        }
         let recorded = Arc::new(RecordedProvider {
             scenario: name.into(),
             origin: origin.clone(),
@@ -224,7 +221,6 @@ impl Scenario<'_> {
     }
 
     /// Counts all attempted exchanges and the subset observed by the provider.
-    #[allow(dead_code)]
     pub(super) fn request_counts(&self) -> (usize, usize) {
         (
             self.document["exchanges"].as_array().unwrap().len()

@@ -80,10 +80,7 @@ pub(crate) fn valid_cursor(cursor: &str) -> bool {
 
 pub(crate) fn timestamp(text: &str) -> Option<DateTime<Utc>> {
     // Go accepts comma fractions and offsets through 24:60.
-    let (date, offset) = text
-        .get(..19)
-        .filter(|_| text.is_char_boundary(19))
-        .and_then(|date| text.get(19..).map(|offset| (date, offset)))?;
+    let (date, offset) = text.split_at_checked(19)?;
     let sign = offset.find(['+', '-']);
     let parsed = match sign {
         Some(position) => {
@@ -119,7 +116,7 @@ fn output_time(fields: &Map<String, Value>, key: &str) -> String {
 
 pub(crate) fn envelope(body: &[u8]) -> Option<(Value, String)> {
     let mut document: Map<String, Value> = serde_json::from_slice(body).ok()?;
-    if document.get("success")?.as_bool()? != true {
+    if !document.get("success")?.as_bool()? {
         return None;
     }
     let extra = document.remove("additional_data").unwrap_or_default();

@@ -69,3 +69,52 @@ impl ListObjects {
         }
     }
 }
+
+pub struct CreateObject;
+
+impl CreateObject {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"pipedrive", r"createObject"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Pipedrive created the record and returned it.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Pipedrive conclusively rejected the create, such as a missing title or name, an unknown stage or owner, or a revoked token; nothing was created.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Creates whose outcome is unknown, such as a 5xx or lost response, were sent up to the Step's send cap, or Pipedrive accepted a create without a usable record, so the record may exist; the connector does not send it again.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(120000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct UpdateObject;
+
+impl UpdateObject {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"pipedrive", r"updateObject"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Pipedrive updated the record and returned it.", false),
+                sdk::BranchDefinition::new(r"notFound", r"No record of that object type has the ID, or the connection's user cannot see it.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Pipedrive conclusively rejected the update, such as an invalid field value, an unknown stage or owner, or a revoked token.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"No longer selected. An invalid or oversized record after the update is retried, because a repeated PATCH converges; the branch stays declared for compatibility.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}

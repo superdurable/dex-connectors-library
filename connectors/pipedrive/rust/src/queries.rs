@@ -402,11 +402,11 @@ fn append_paging(query: &mut Parameters<'_>, limit: i64, cursor: &str) -> Result
     Ok(())
 }
 
-fn valid_object_type(object_type: &str) -> bool {
+pub(crate) fn valid_object_type(object_type: &str) -> bool {
     matches!(object_type, "persons" | "organizations" | "deals")
 }
 
-fn valid_custom_field_key(key: &str) -> bool {
+pub(crate) fn valid_custom_field_key(key: &str) -> bool {
     key.len() == 40
         && key
             .bytes()
