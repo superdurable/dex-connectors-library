@@ -1046,6 +1046,7 @@ fn mock_receipt(call: &Call<'_>) -> Receipt {
 /// operations and [`crate::singledispatch::Fence`] run outside a Worker. Create one per
 /// replayed attempt; progress and text writes are no-ops.
 pub struct ReplayStepAttempt {
+    first_attempt_at: SystemTime,
     flow_id: String,
     attempt: u32,
     previous_heartbeat: Option<JsonValue>,
@@ -1056,7 +1057,7 @@ pub struct ReplayStepAttempt {
 
 impl ReplayStepAttempt {
     /// Creates attempt `attempt` of a Step in `flow_id` whose previous attempt persisted
-    /// `previous_heartbeat`.
+    /// `previous_heartbeat`. Uses the current time as the first-attempt timestamp.
     ///
     /// # Errors
     ///
@@ -1065,6 +1066,19 @@ impl ReplayStepAttempt {
         flow_id: impl Into<String>,
         attempt: u32,
         previous_heartbeat: Option<JsonValue>,
+    ) -> Result<Self, ValidationError> {
+        Self::new_with_first_attempt_at(flow_id, attempt, previous_heartbeat, SystemTime::now())
+    }
+
+    /// Creates a replay using the supplied first-attempt timestamp. Supply the same
+    /// timestamp for each attempt when testing age-dependent behavior across retries.
+    ///
+    /// Returns a validation error for an empty Flow ID or attempt number zero.
+    pub fn new_with_first_attempt_at(
+        flow_id: impl Into<String>,
+        attempt: u32,
+        previous_heartbeat: Option<JsonValue>,
+        first_attempt_at: SystemTime,
     ) -> Result<Self, ValidationError> {
         let flow_id = flow_id.into();
         if flow_id.trim().is_empty() || attempt == 0 {
@@ -1075,6 +1089,7 @@ impl ReplayStepAttempt {
         Ok(Self {
             flow_id,
             attempt,
+            first_attempt_at,
             previous_heartbeat,
             written_heartbeat: Mutex::new(None),
             checkpoint_markers: Mutex::new(None),
@@ -1116,6 +1131,10 @@ impl ReplayStepAttempt {
 impl crate::step_attempt::StepAttemptAccess for ReplayStepAttempt {
     fn attempt_number(&self) -> u32 {
         self.attempt
+    }
+
+    fn first_attempt_at(&self) -> SystemTime {
+        self.first_attempt_at
     }
 
     fn attempt_flow_id(&self) -> &str {

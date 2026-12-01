@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 use std::fmt;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -356,6 +356,12 @@ impl<'attempt> Call<'attempt> {
     /// Returns the Dex attempt number, or `None` outside a Step.
     pub fn attempt(&self) -> Option<u32> {
         self.step_attempt.map(StepAttemptAccess::attempt_number)
+    }
+
+    /// Returns the time Dex started the first attempt of this Step execution.
+    /// All retries share this timestamp. Calls outside a Step return `None`.
+    pub fn first_attempt_at(&self) -> Option<SystemTime> {
+        self.step_attempt.map(StepAttemptAccess::first_attempt_at)
     }
 
     /// Returns the Dex Flow ID, or `None` outside a Step.

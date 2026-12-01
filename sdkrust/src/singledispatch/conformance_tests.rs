@@ -38,6 +38,10 @@ impl FakeStepAttempt {
 }
 
 impl StepAttemptAccess for FakeStepAttempt {
+    fn first_attempt_at(&self) -> std::time::SystemTime {
+        std::time::UNIX_EPOCH
+    }
+
     fn attempt_number(&self) -> u32 {
         self.attempt
     }

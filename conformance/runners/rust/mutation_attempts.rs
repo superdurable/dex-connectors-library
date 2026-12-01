@@ -25,6 +25,7 @@ pub(super) fn replay<M: dex_connectors_sdk::Mutation>(
     );
     let restored = scenario.get("priorHeartbeat");
     let mut previous = restored.map(|p| p.get("value").unwrap_or(p).clone());
+    let first_attempt_at = std::time::SystemTime::now();
     let first_attempt = restored.and_then(|p| p["attempt"].as_u64()).unwrap_or(0) as u32 + 1;
     let intermediate = scenario
         .get("intermediate")
@@ -41,8 +42,13 @@ pub(super) fn replay<M: dex_connectors_sdk::Mutation>(
         .chain(std::iter::once(&scenario["expected"]))
         .enumerate()
     {
-        let step =
-            ReplayStepAttempt::new(name, first_attempt + index as u32, previous.clone()).unwrap();
+        let step = ReplayStepAttempt::new_with_first_attempt_at(
+            name,
+            first_attempt + index as u32,
+            previous.clone(),
+            first_attempt_at,
+        )
+        .unwrap();
         let call = step
             .new_call(
                 original.id.clone(),

@@ -133,6 +133,7 @@ fn item_definition() -> QueryDefinition {
 
 /// Reads one item over HTTP from inside the Dex Worker's Step handler.
 struct GetItem {
+    attempt_times: Arc<Mutex<Vec<(u32, SystemTime)>>>,
     endpoint: String,
     http: ProviderHttpClient,
 }
@@ -146,6 +147,11 @@ impl Query for GetItem {
     }
 
     fn invoke(&self, call: &Call<'_>, input: &String) -> QueryAttempt<String> {
+        let timestamp = call.first_attempt_at().expect("Dex Step start time");
+        self.attempt_times
+            .lock()
+            .expect("attempt times")
+            .push((call.attempt().expect("Step attempt"), timestamp));
         let failure = |kind, message: &str| Failure::new(kind, "sample", "getItem", message);
         call.report_progress(Progress {
             phase: "request".to_string(),
@@ -250,7 +256,12 @@ struct ItemFlow {
 }
 
 impl ItemFlow {
-    fn new(flow_type: &'static str, endpoint: String, should_wire_missing: bool) -> Self {
+    fn new(
+        flow_type: &'static str,
+        endpoint: String,
+        should_wire_missing: bool,
+        attempt_times: Arc<Mutex<Vec<(u32, SystemTime)>>>,
+    ) -> Self {
         let found = ResultTerminal::new("Found");
         let missing = ResultTerminal::new("Missing");
         let mut branches = BTreeMap::from([("found".to_string(), BranchTarget::to(&found))]);
@@ -262,6 +273,7 @@ impl ItemFlow {
             "GetItem",
             StepAnnotations::new("sample", "Sample", "Get one sample item."),
             GetItem {
+                attempt_times,
                 endpoint,
                 http: provider_client(),
             },
@@ -511,12 +523,23 @@ fn run_item_flow(
     provider: &ScriptedProvider,
     flow_type: &'static str,
     should_wire_missing: bool,
+    attempt_times: Arc<Mutex<Vec<(u32, SystemTime)>>>,
 ) -> (DexEnvironment, String) {
-    let flow = ItemFlow::new(flow_type, provider.address.clone(), should_wire_missing);
+    let flow = ItemFlow::new(
+        flow_type,
+        provider.address.clone(),
+        should_wire_missing,
+        attempt_times.clone(),
+    );
     let registry = Registry::new().register(flow).expect("register Flow");
     let environment = DexEnvironment::start(registry);
     let flow_id = unique_flow_id(flow_type);
-    let start_flow = ItemFlow::new(flow_type, provider.address.clone(), should_wire_missing);
+    let start_flow = ItemFlow::new(
+        flow_type,
+        provider.address.clone(),
+        should_wire_missing,
+        attempt_times,
+    );
     environment
         .client
         .start_flow(&start_flow, &flow_id, "item-1".to_string())
@@ -528,7 +551,9 @@ fn run_item_flow(
 #[ignore = "requires dexcli dev; see the module documentation"]
 fn query_step_routes_result_writes_outputs_and_retries() {
     let provider = ScriptedProvider::start(vec![Some((503, "busy")), Some((200, "object-42"))]);
-    let (environment, flow_id) = run_item_flow(&provider, "SdkRustItemFlow", true);
+    let attempt_times = Arc::new(Mutex::new(Vec::new()));
+    let (environment, flow_id) =
+        run_item_flow(&provider, "SdkRustItemFlow", true, attempt_times.clone());
     let result = environment
         .client
         .wait_for_flow_with_timeout(&flow_id, Duration::from_secs(60))
@@ -545,6 +570,12 @@ fn query_step_routes_result_writes_outputs_and_retries() {
     assert_eq!(output.receipt.provider, "sample");
     assert!(!output.receipt.observed_at.is_zero());
     assert_eq!(provider.request_count(), 2, "one retry after a 503");
+    let times = attempt_times.lock().expect("attempt times");
+    let [(1, first), (2, retried)] = times.as_slice() else {
+        panic!("expected two ordered Step attempts, got {times:?}")
+    };
+    assert!(*first > UNIX_EPOCH);
+    assert_eq!(first, retried);
     let progress = environment
         .client
         .list_stream_messages(&flow_id, &QUERY_PROGRESS, 10, "")
@@ -556,7 +587,8 @@ fn query_step_routes_result_writes_outputs_and_retries() {
 #[ignore = "requires dexcli dev; see the module documentation"]
 fn unwired_optional_branch_fails_the_flow() {
     let provider = ScriptedProvider::start(vec![Some((404, "absent"))]);
-    let (environment, flow_id) = run_item_flow(&provider, "SdkRustUnwiredFlow", false);
+    let (environment, flow_id) =
+        run_item_flow(&provider, "SdkRustUnwiredFlow", false, Default::default());
     let result = environment
         .client
         .wait_for_flow_with_timeout(&flow_id, Duration::from_secs(60))

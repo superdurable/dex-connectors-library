@@ -69,6 +69,7 @@ Execute attempt.
 - When a result Attribute is configured, the Step writes it before routing.
 - `dex_retry_error` maps a `RetryError` to `HandlerError::retry_after`. A Step that calls
   `run_query` or `run_mutation` itself uses the same mapping.
+- `Call::first_attempt_at()` exposes the Dex start time shared by all attempts of a Step execution. Use it to bound resends when a provider deduplicates requests for a limited time. Replays can specify the original timestamp with `ReplayStepAttempt::new_with_first_attempt_at`.
 - `StepAttempt` holds one Execute attempt's Call occurrences and its Fence checkpoint. It also
   holds the progress Stream and the text Stream.
 - A Step that runs a Mutation itself calls `run_step_mutation`. It assigns the Call
