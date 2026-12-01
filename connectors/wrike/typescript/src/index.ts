@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { WrikeClient, GetTaskOperation, type WrikeClientOptions } from './client.js';
+export { WrikeClient, GetTaskOperation, CreateTaskOperation, DeleteTaskOperation, ListTasksOperation, UpdateTaskOperation, type WrikeClientOptions } from './client.js';

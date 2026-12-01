@@ -1,12 +1,252 @@
 {
   "connectorId": "wrike",
-  "releaseTag": "connectors/wrike/go/v0.2.0",
+  "releaseTag": "connectors/wrike/go/v0.2.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-wrike",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_tasks_step",
+      "kind": "query",
+      "operationId": "listTasks",
+      "inputType": "ListTasksInput",
+      "description": "List or search tasks in a Wrike folder.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTasksInput selects tasks in one folder.",
+        "properties": {
+          "folderId": {
+            "description": "FolderID is the non-secret folder ID from Wrike.",
+            "type": "string"
+          },
+          "nextPageToken": {
+            "description": "NextPageToken continues a previous page; blank starts at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the requested page size; zero uses Wrike's default.",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Title filters tasks by a contained title fragment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_task_step",
+      "kind": "mutation",
+      "operationId": "createTask",
+      "inputType": "CreateTaskInput",
+      "description": "Create a task in a Wrike folder.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTaskInput supplies a parent folder and task title.",
+        "properties": {
+          "description": {
+            "description": "Description is optional task text.",
+            "type": "string"
+          },
+          "folderId": {
+            "description": "FolderID is the destination folder's non-secret Wrike ID.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the nonempty task title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_task_step",
+      "kind": "mutation",
+      "operationId": "updateTask",
+      "inputType": "UpdateTaskInput",
+      "description": "Replace a task title or status.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTaskInput replaces a task title or status.",
+        "properties": {
+          "status": {
+            "description": "Status replaces the current status when nonempty.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID is the target task's non-secret Wrike ID.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title replaces the current title when nonempty.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_task_step",
+      "kind": "mutation",
+      "operationId": "deleteTask",
+      "inputType": "DeleteTaskInput",
+      "description": "Move a task to the Wrike Recycle Bin.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTaskInput identifies the task to move to the Recycle Bin.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is the target task's non-secret Wrike ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_task_step",
       "kind": "query",

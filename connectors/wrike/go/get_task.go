@@ -127,7 +127,7 @@ func (operation GetTaskOperation) Invoke(call sdkgo.Call, input GetTaskInput) sd
 }
 
 func validTaskID(taskID string) bool {
-	if len(taskID) == 0 || len(taskID) > 256 {
+	if len(taskID) == 0 || len(taskID) > 256 || taskID == "." || taskID == ".." {
 		return false
 	}
 	for _, character := range taskID {

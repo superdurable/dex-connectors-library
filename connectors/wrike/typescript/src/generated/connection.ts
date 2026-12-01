@@ -2,13 +2,21 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetTaskInput, TaskStatus } from './models.js';
+import type { ListTasksInput, TaskPage, CreateTaskInput, TaskStatus, UpdateTaskInput, DeleteTaskInput, GetTaskInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listTasks through this connection. */
+  listTasks(): Query<ListTasksInput, TaskPage>;
+  /** Invoke createTask through this connection. */
+  createTask(): Mutation<CreateTaskInput, TaskStatus>;
+  /** Invoke updateTask through this connection. */
+  updateTask(): Mutation<UpdateTaskInput, TaskStatus>;
+  /** Invoke deleteTask through this connection. */
+  deleteTask(): Mutation<DeleteTaskInput, TaskStatus>;
   /** Invoke getTask through this connection. */
   getTask(): Query<GetTaskInput, TaskStatus>;
 }

@@ -13,6 +13,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.wrike import new_project_connection
 
 from .flow import CONNECTION_NAME, TaskInspectionFlow
+from .lifecycle import TaskLifecycleFlow, TaskListingFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +23,10 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TaskInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [TaskInspectionFlow(connection), TaskListingFlow(connection), TaskLifecycleFlow(connection)],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-wrike-task-inspection-blobs"),

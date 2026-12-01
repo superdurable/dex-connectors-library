@@ -42,7 +42,7 @@ func (operation CreateTaskOperation) Invoke(call sdkgo.Call, input CreateTaskInp
 		parameters.Set("description", input.Description)
 	}
 	return operation.client.writeTask(call, "createTask", http.MethodPost, "/folders/"+url.PathEscape(input.FolderID)+"/tasks?"+parameters.Encode(), true,
-		CreateTaskBranchCreated, "", CreateTaskBranchProviderRejected, CreateTaskBranchInvalidResponse, CreateTaskBranchDefect)
+		CreateTaskBranchCreated, "", CreateTaskBranchProviderRejected, CreateTaskBranchDefect)
 }
 
 // UpdateTaskOperation replaces a task title or status.
@@ -72,7 +72,7 @@ func (operation UpdateTaskOperation) Invoke(call sdkgo.Call, input UpdateTaskInp
 		parameters.Set("status", input.Status)
 	}
 	return operation.client.writeTask(call, "updateTask", http.MethodPut, "/tasks/"+url.PathEscape(input.TaskID)+"?"+parameters.Encode(), false,
-		UpdateTaskBranchUpdated, UpdateTaskBranchNotFound, UpdateTaskBranchProviderRejected, UpdateTaskBranchInvalidResponse, UpdateTaskBranchDefect)
+		UpdateTaskBranchUpdated, UpdateTaskBranchNotFound, UpdateTaskBranchProviderRejected, UpdateTaskBranchDefect)
 }
 
 // DeleteTaskOperation moves a task to the Recycle Bin.
@@ -95,7 +95,7 @@ func (operation DeleteTaskOperation) Invoke(call sdkgo.Call, input DeleteTaskInp
 		return taskWriteBranch("deleteTask", DeleteTaskBranchDefect, sdkgo.FailureValidation, "task ID is invalid")
 	}
 	return operation.client.writeTask(call, "deleteTask", http.MethodDelete, "/tasks/"+url.PathEscape(input.TaskID), false,
-		DeleteTaskBranchDeleted, DeleteTaskBranchNotFound, DeleteTaskBranchProviderRejected, DeleteTaskBranchInvalidResponse, DeleteTaskBranchDefect)
+		DeleteTaskBranchDeleted, DeleteTaskBranchNotFound, DeleteTaskBranchProviderRejected, DeleteTaskBranchDefect)
 }
 
 func validTaskStatus(status string) bool {
@@ -103,7 +103,7 @@ func validTaskStatus(status string) bool {
 }
 
 func (client *Client) writeTask(call sdkgo.Call, operation, method, path string, isLimited bool,
-	successBranch, notFoundBranch, rejectedBranch, invalidBranch, defectBranch sdkgo.BranchID) sdkgo.MutationAttempt[TaskStatus] {
+	successBranch, notFoundBranch, rejectedBranch, defectBranch sdkgo.BranchID) sdkgo.MutationAttempt[TaskStatus] {
 	var fence *singledispatch.Fence
 	if isLimited {
 		var err error
