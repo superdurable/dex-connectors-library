@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
 
 import io.superdurable.dexconnectors.sdk.projectconfig.GoCompatibleJson;
+import io.superdurable.dexconnectors.sdk.textgen.StructuredOutput;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -47,5 +48,20 @@ final class SchemaConstraints {
         for (JsonNode child : schema.path("properties"))
             describeConstraints((ObjectNode) child, movesFormat);
         if (schema.has("items")) describeConstraints((ObjectNode) schema.get("items"), movesFormat);
+    }
+
+    static String withJsonInstruction(String instructions, StructuredOutput output) {
+        if (!instructions.isEmpty()) instructions += "\n\n";
+        instructions +=
+                "Respond with only one JSON object, without Markdown code fences, that"
+                        + " matches the JSON Schema named \""
+                        + output.name
+                        + "\""
+                        + (output.description.isEmpty() ? "" : " (" + output.description + ")")
+                        + ":\n"
+                        + new String(
+                                GoCompatibleJson.encodeSchemaValue(output.schema),
+                                StandardCharsets.UTF_8);
+        return instructions;
     }
 }

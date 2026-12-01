@@ -7,13 +7,11 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import io.superdurable.dexconnectors.sdk.projectconfig.GoCompatibleJson;
 import io.superdurable.dexconnectors.sdk.textgen.Message;
 import io.superdurable.dexconnectors.sdk.textgen.ModelIdRule;
 import io.superdurable.dexconnectors.sdk.textgen.StructuredOutput;
 import io.superdurable.dexconnectors.sdk.textgen.TextGenerationRequest;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -82,19 +80,7 @@ public final class MessagesRequest {
         StructuredOutput output = request.structuredOutput;
         if (output != null) {
             if (provider == Provider.COMPATIBLE) {
-                if (!instructions.isEmpty()) instructions += "\n\n";
-                instructions +=
-                        "Respond with only one JSON object, without Markdown code fences, that"
-                            + " matches the JSON Schema named \""
-                                + output.name
-                                + "\""
-                                + (output.description.isEmpty()
-                                        ? ""
-                                        : " (" + output.description + ")")
-                                + ":\n"
-                                + new String(
-                                        GoCompatibleJson.encodeSchemaValue(output.schema),
-                                        StandardCharsets.UTF_8);
+                instructions = SchemaConstraints.withJsonInstruction(instructions, output);
             } else {
                 ObjectNode schema = output.schema.deepCopy();
                 SchemaConstraints.describeConstraints(schema, false);

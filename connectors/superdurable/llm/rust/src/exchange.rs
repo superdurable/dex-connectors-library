@@ -4,7 +4,7 @@
 //! Encode and dispatch one text-generation request over the provider HTTP transport.
 
 use crate::{
-    encode_responses_request, messages,
+    chat, encode_responses_request, messages,
     messages_request::{MessagesProvider, encode_messages_request},
     responses::{self, DecodeError, DecodedResponse},
 };
@@ -22,6 +22,8 @@ use dex_connectors_sdk::{
 pub enum Protocol {
     /// OpenAI Responses or a compatible gateway.
     Responses,
+    /// OpenAI-compatible Chat Completions gateway.
+    ChatGateway,
     /// Claude's native Messages API.
     Claude,
     /// Anthropic-compatible Messages gateway.
@@ -63,6 +65,10 @@ impl GenerationExchange {
                 "/responses",
                 encode_responses_request(input, connection_model)?,
             ),
+            Protocol::ChatGateway => (
+                "/chat/completions",
+                chat::encode_request(input, connection_model)?,
+            ),
             Protocol::Claude | Protocol::MessagesGateway => (
                 "/v1/messages",
                 encode_messages_request(
@@ -91,7 +97,7 @@ impl GenerationExchange {
                 serde_json::to_vec(&body)
                     .map_err(|_| ValidationError::new("invalid provider request body"))?,
             );
-        if protocol != Protocol::Responses {
+        if matches!(protocol, Protocol::Claude | Protocol::MessagesGateway) {
             request = request.header("anthropic-version", "2023-06-01");
         }
         if !workspace.is_empty() {
@@ -150,14 +156,20 @@ impl GenerationExchange {
             let mut events = response.events(maximum_bytes, maximum_event_bytes);
             match self.protocol {
                 Protocol::Responses => responses::decode_stream(&mut events, write_delta),
-                _ => messages::decode_stream(&mut events, write_delta),
+                Protocol::ChatGateway => {
+                    chat::decode_stream(&mut events, write_delta, &["/error/type", "/error/code"])
+                }
+                Protocol::Claude | Protocol::MessagesGateway => {
+                    messages::decode_stream(&mut events, write_delta)
+                }
             }
         } else {
             let bytes =
                 read_bounded_body(&mut response, maximum_bytes).map_err(ExchangeError::Http)?;
             match self.protocol {
                 Protocol::Responses => responses::decode_body(&bytes),
-                _ => messages::decode_body(&bytes),
+                Protocol::ChatGateway => chat::decode_body(&bytes, &["/error/type", "/error/code"]),
+                Protocol::Claude | Protocol::MessagesGateway => messages::decode_body(&bytes),
             }
         }
         .map_err(ExchangeError::Decode)

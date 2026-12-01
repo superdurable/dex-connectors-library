@@ -231,3 +231,46 @@ fn sends_recorded_responses_and_messages_exchanges() {
     }
     assert_eq!(count, 20);
 }
+
+#[test]
+fn chat_gateway_dispatches_and_decodes_the_negotiated_media_type() {
+    let request = GenerationExchange::prepare(
+        Protocol::ChatGateway,
+        "https://example.test/v1/",
+        "guest-model",
+        "",
+        &request(),
+    )
+    .unwrap();
+    let cases: Vec<Value> =
+        serde_json::from_str(include_str!("support/chat-completions.json")).unwrap();
+    for case in cases.iter().filter(|c| {
+        matches!(
+            c["name"].as_str(),
+            Some("typed text and usage" | "stream terminal done")
+        )
+    }) {
+        let exchange = json!({
+            "method":"POST","path":"/v1/chat/completions","status":200,
+            "requestHeaders":{"Authorization":["Bearer example"],"Accept":["text/event-stream"],"Content-Type":["application/json"]},
+            "requestBody":{"model":"guest-model","messages":[{"role":"user","content":"hello"}],"stream":true},
+            "headers":{"Content-Type":if case["stream"]==true{"text/event-stream"}else{"application/json"}},
+            "body":case["body"]
+        });
+        let client = ProviderHttpClient::with_transport(
+            Arc::new(RecordedExchange(exchange)),
+            Duration::from_secs(1),
+        )
+        .unwrap();
+        let response = request.send(&client, "example").unwrap();
+        let mut deltas = Vec::new();
+        let result = request
+            .decode_success(response, 65536, 4096, |delta| {
+                deltas.push(delta.to_string());
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(result.text, case["expected"]["text"]);
+        assert_eq!(json!(deltas), case["expected"]["deltas"]);
+    }
+}

@@ -3,10 +3,9 @@
 
 //! Anthropic Messages request bodies for the native API and compatible gateways.
 
-use crate::schema_constraints::describe_constraints;
+use crate::schema_constraints::{append_json_instruction, describe_constraints};
 use dex_connectors_sdk::{
     ValidationError,
-    go_json::to_go_json_string,
     textgen::{ModelIdRule, TextGenerationRequest},
 };
 use serde_json::{Value, json};
@@ -60,17 +59,7 @@ pub fn encode_messages_request(
     if let Some(output) = &request.structured_output {
         let mut schema = json!(output.schema);
         if provider == MessagesProvider::Compatible {
-            let encoded = to_go_json_string(&schema)
-                .map_err(|_| ValidationError::new("invalid structured output schema"))?;
-            if !system.is_empty() {
-                system.push_str("\n\n");
-            }
-            system.push_str(&format!("Respond with only one JSON object, without Markdown code fences, that matches the JSON Schema named \"{}\"",output.name));
-            if !output.description.is_empty() {
-                system.push_str(&format!(" ({})", output.description));
-            }
-            system.push_str(":\n");
-            system.push_str(&encoded);
+            append_json_instruction(&mut system, output)?;
         } else {
             describe_constraints(&mut schema, false)?;
             if !output.description.is_empty()

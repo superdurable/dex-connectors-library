@@ -163,14 +163,14 @@ fn decode_output(response: &Value, fallback: String) -> Result<DecodedResponse, 
         },
     })
 }
-fn object(value: &Value) -> Result<(), DecodeError> {
+pub(crate) fn object(value: &Value) -> Result<(), DecodeError> {
     if value.is_null() || value.is_object() {
         Ok(())
     } else {
         Err(DecodeError::InvalidResponse)
     }
 }
-fn array(value: &Value) -> Result<&[Value], DecodeError> {
+pub(crate) fn array(value: &Value) -> Result<&[Value], DecodeError> {
     if value.is_null() {
         Ok(&[])
     } else {
@@ -180,14 +180,14 @@ fn array(value: &Value) -> Result<&[Value], DecodeError> {
             .ok_or(DecodeError::InvalidResponse)
     }
 }
-fn string(value: &Value) -> Result<&str, DecodeError> {
+pub(crate) fn string(value: &Value) -> Result<&str, DecodeError> {
     if value.is_null() {
         Ok("")
     } else {
         value.as_str().ok_or(DecodeError::InvalidResponse)
     }
 }
-fn count(value: &Value) -> Result<i64, DecodeError> {
+pub(crate) fn count(value: &Value) -> Result<i64, DecodeError> {
     if value.is_null() {
         Ok(0)
     } else {

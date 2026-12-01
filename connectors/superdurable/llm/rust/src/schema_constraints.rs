@@ -52,3 +52,21 @@ pub(crate) fn describe_constraints(
     }
     Ok(())
 }
+
+pub(crate) fn append_json_instruction(
+    system: &mut String,
+    output: &dex_connectors_sdk::textgen::StructuredOutput,
+) -> Result<(), ValidationError> {
+    let encoded = to_go_json_string(&output.schema)
+        .map_err(|_| ValidationError::new("invalid structured output schema"))?;
+    if !system.is_empty() {
+        system.push_str("\n\n");
+    }
+    system.push_str(&format!("Respond with only one JSON object, without Markdown code fences, that matches the JSON Schema named \"{}\"",output.name));
+    if !output.description.is_empty() {
+        system.push_str(&format!(" ({})", output.description));
+    }
+    system.push_str(":\n");
+    system.push_str(&encoded);
+    Ok(())
+}

@@ -18,6 +18,8 @@ public final class GenerationExchange {
     public enum Protocol {
         /** OpenAI Responses or a compatible gateway. */
         RESPONSES,
+        /** OpenAI-compatible Chat Completions gateway. */
+        CHAT_GATEWAY,
         /** Claude's native Messages API. */
         CLAUDE,
         /** Anthropic-compatible Messages gateway. */
@@ -62,6 +64,9 @@ public final class GenerationExchange {
         if (protocol == Protocol.RESPONSES) {
             payload = ResponsesRequest.encode(input, connectionModel);
             path = "/responses";
+        } else if (protocol == Protocol.CHAT_GATEWAY) {
+            path = "/chat/completions";
+            payload = ChatCompletions.encode(input, connectionModel);
         } else {
             payload =
                     MessagesRequest.encode(
@@ -98,7 +103,8 @@ public final class GenerationExchange {
                         .header("Accept", requestsStream ? "text/event-stream" : "application/json")
                         .header("Authorization", "Bearer " + credential)
                         .body(body);
-        if (protocol != Protocol.RESPONSES) request.header("anthropic-version", "2023-06-01");
+        if (protocol == Protocol.CLAUDE || protocol == Protocol.MESSAGES_GATEWAY)
+            request.header("anthropic-version", "2023-06-01");
         if (!workspace.isEmpty()) request.header("anthropic-workspace-id", workspace);
         return transport.send(request.build());
     }
@@ -120,6 +126,9 @@ public final class GenerationExchange {
         if (requestsStream && response.isEventStream()) {
             try {
                 ServerSentEventReader events = response.events(maximumBytes, maximumEventBytes);
+                if (protocol == Protocol.CHAT_GATEWAY)
+                    return ChatCompletions.decodeStream(
+                            events, writer, "/error/type", "/error/code");
                 return protocol == Protocol.RESPONSES
                         ? ResponsesDecoder.decodeStream(events, writer)
                         : MessagesDecoder.decodeStream(events, writer);
@@ -128,6 +137,8 @@ public final class GenerationExchange {
             }
         }
         byte[] bytes = response.readBoundedBody(maximumBytes);
+        if (protocol == Protocol.CHAT_GATEWAY)
+            return ChatCompletions.decodeBody(bytes, "/error/type", "/error/code");
         return protocol == Protocol.RESPONSES
                 ? ResponsesDecoder.decodeBody(bytes)
                 : MessagesDecoder.decodeBody(bytes);

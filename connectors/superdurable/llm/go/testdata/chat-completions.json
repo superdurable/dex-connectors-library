@@ -1,0 +1,228 @@
+[
+  {
+    "name": "typed text and usage",
+    "stream": false,
+    "body": "{\"id\":\"one\",\"model\":\"served\",\"choices\":[{\"index\":1,\"message\":{\"content\":\"ignore\"},\"finish_reason\":\"stop\"},{\"index\":0,\"message\":{\"content\":[{\"type\":\"thinking\",\"text\":\"private\"},{\"type\":\"text\",\"text\":\"A\"},{\"type\":\"text\",\"text\":\"B\"}]},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":12.0,\"completion_tokens\":3,\"total_tokens\":null,\"prompt_tokens_details\":{\"cached_tokens\":2}}}",
+    "expected": {
+      "deltas": [],
+      "id": "one",
+      "model": "served",
+      "reason": "stop",
+      "refusal": false,
+      "text": "AB",
+      "usage": {
+        "inputTokens": 12,
+        "cachedInputTokens": 2,
+        "outputTokens": 3,
+        "totalTokens": 0
+      }
+    }
+  },
+  {
+    "name": "refusal",
+    "stream": false,
+    "body": "{\"choices\":[{\"index\":0,\"message\":{\"content\":null,\"refusal\":\"private\"},\"finish_reason\":\"stop\"}]}",
+    "expected": {
+      "deltas": [],
+      "id": "",
+      "model": "",
+      "reason": "stop",
+      "refusal": true,
+      "text": "",
+      "usage": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0
+      }
+    }
+  },
+  {
+    "name": "missing choice zero",
+    "stream": false,
+    "body": "{\"choices\":[{\"index\":1,\"message\":{\"content\":\"ignore\"},\"finish_reason\":\"stop\"}]}",
+    "expected": {
+      "deltas": [],
+      "error": "invalid"
+    }
+  },
+  {
+    "name": "usage 1.5",
+    "stream": false,
+    "body": "{\"choices\":[{\"index\":0,\"message\":{\"content\":\"Hi\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":1.5}}",
+    "expected": {
+      "deltas": [],
+      "error": "invalid"
+    }
+  },
+  {
+    "name": "usage 9223372036854775808",
+    "stream": false,
+    "body": "{\"choices\":[{\"index\":0,\"message\":{\"content\":\"Hi\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":9223372036854775808}}",
+    "expected": {
+      "deltas": [],
+      "error": "invalid"
+    }
+  },
+  {
+    "name": "usage 2e1",
+    "stream": false,
+    "body": "{\"choices\":[{\"index\":0,\"message\":{\"content\":\"Hi\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":\"2e1\"}}",
+    "expected": {
+      "deltas": [],
+      "id": "",
+      "model": "",
+      "reason": "stop",
+      "refusal": false,
+      "text": "Hi",
+      "usage": {
+        "inputTokens": 20,
+        "outputTokens": 0,
+        "totalTokens": 0
+      }
+    }
+  },
+  {
+    "name": "usage 01",
+    "stream": false,
+    "body": "{\"choices\":[{\"index\":0,\"message\":{\"content\":\"Hi\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":\"01\"}}",
+    "expected": {
+      "deltas": [],
+      "error": "invalid"
+    }
+  },
+  {
+    "name": "usage +1",
+    "stream": false,
+    "body": "{\"choices\":[{\"index\":0,\"message\":{\"content\":\"Hi\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":\"+1\"}}",
+    "expected": {
+      "deltas": [],
+      "error": "invalid"
+    }
+  },
+  {
+    "name": "usage 9223372036854775807",
+    "stream": false,
+    "body": "{\"choices\":[{\"index\":0,\"message\":{\"content\":\"Hi\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":\"9223372036854775807\"}}",
+    "expected": {
+      "deltas": [],
+      "id": "",
+      "model": "",
+      "reason": "stop",
+      "refusal": false,
+      "text": "Hi",
+      "usage": {
+        "inputTokens": 9223372036854775807,
+        "outputTokens": 0,
+        "totalTokens": 0
+      }
+    }
+  },
+  {
+    "name": "non text part payload",
+    "stream": false,
+    "body": "{\"choices\":[{\"index\":0,\"message\":{\"content\":[{\"type\":\"text\",\"text\":7}]},\"finish_reason\":\"stop\"}]}",
+    "expected": {
+      "deltas": [],
+      "error": "invalid"
+    }
+  },
+  {
+    "name": "reported error",
+    "stream": false,
+    "body": "{\"error\":{\"code\":\"unavailable\",\"message\":\"message to redact\"}}",
+    "expected": {
+      "deltas": [],
+      "error": "reported",
+      "tokens": [
+        "unavailable"
+      ]
+    }
+  },
+  {
+    "name": "stream terminal eof",
+    "stream": true,
+    "body": "data: {\"id\":\"one\",\"model\":\"served\",\"choices\":[{\"delta\":{\"reasoning_content\":\"private\"}}]}\n\ndata: {\"id\":\"two\",\"model\":\"other\",\"choices\":[{\"index\":1,\"delta\":{\"content\":\"ignore\"}},{\"delta\":{\"content\":\"Hi\"}}]}\n\ndata: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"choices\":[],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":1,\"total_tokens\":3,\"completion_tokens_details\":{\"reasoning_tokens\":1}}}\n\n",
+    "expected": {
+      "deltas": [
+        "Hi"
+      ],
+      "id": "one",
+      "model": "served",
+      "reason": "stop",
+      "refusal": false,
+      "text": "Hi",
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1,
+        "reasoningTokens": 1,
+        "totalTokens": 3
+      }
+    }
+  },
+  {
+    "name": "stream terminal done",
+    "stream": true,
+    "body": "data: {\"id\":\"one\",\"model\":\"served\",\"choices\":[{\"delta\":{\"reasoning_content\":\"private\"}}]}\n\ndata: {\"id\":\"two\",\"model\":\"other\",\"choices\":[{\"index\":1,\"delta\":{\"content\":\"ignore\"}},{\"delta\":{\"content\":\"Hi\"}}]}\n\ndata: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"choices\":[],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":1,\"total_tokens\":3,\"completion_tokens_details\":{\"reasoning_tokens\":1}}}\n\ndata: [DONE]\n\n",
+    "expected": {
+      "deltas": [
+        "Hi"
+      ],
+      "id": "one",
+      "model": "served",
+      "reason": "stop",
+      "refusal": false,
+      "text": "Hi",
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1,
+        "reasoningTokens": 1,
+        "totalTokens": 3
+      }
+    }
+  },
+  {
+    "name": "unfinished eof",
+    "stream": true,
+    "body": "data: {\"id\":\"two\",\"model\":\"other\",\"choices\":[{\"index\":1,\"delta\":{\"content\":\"ignore\"}},{\"delta\":{\"content\":\"Hi\"}}]}\n\n",
+    "expected": {
+      "deltas": [
+        "Hi"
+      ],
+      "error": "unexpectedEnd"
+    }
+  },
+  {
+    "name": "unfinished done",
+    "stream": true,
+    "body": "data: {\"id\":\"two\",\"model\":\"other\",\"choices\":[{\"index\":1,\"delta\":{\"content\":\"ignore\"}},{\"delta\":{\"content\":\"Hi\"}}]}\n\ndata: [DONE]\n\n",
+    "expected": {
+      "deltas": [
+        "Hi"
+      ],
+      "error": "invalid"
+    }
+  },
+  {
+    "name": "midstream error",
+    "stream": true,
+    "body": "data: {\"id\":\"two\",\"model\":\"other\",\"choices\":[{\"index\":1,\"delta\":{\"content\":\"ignore\"}},{\"delta\":{\"content\":\"Hi\"}}]}\n\ndata: {\"error\":{\"type\":\"server_busy\",\"message\":\"redact\"}}\n\n",
+    "expected": {
+      "deltas": [
+        "Hi"
+      ],
+      "error": "reported",
+      "tokens": [
+        "server_busy"
+      ]
+    }
+  },
+  {
+    "name": "invalid multipart delta",
+    "stream": true,
+    "body": "data: {\"choices\":[{\"delta\":{\"content\":[{\"type\":\"text\",\"text\":\"partial\"},5]}}]}\n\n",
+    "expected": {
+      "deltas": [],
+      "error": "invalid"
+    }
+  }
+]
