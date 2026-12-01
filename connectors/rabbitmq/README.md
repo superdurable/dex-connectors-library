@@ -11,3 +11,7 @@ For publishing, set `virtualHost` to the target virtual host, `exchange` to an e
 ## Rust
 
 The [Rust package](rust/README.md) includes runnable Workers for queue inspection and message publishing through the Management API. Both resolve basic credentials from the named Dex connection.
+
+## Java
+
+The [Java package](java/README.md) includes queue inspection and message publishing Flows. The Worker uses the named `rabbitmq` project connection and resolves its credentials for each attempt.

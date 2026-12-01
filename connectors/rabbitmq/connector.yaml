@@ -10,6 +10,7 @@ metadata:
 spec:
   provider: rabbitmq
   languages:
+    java: {version: v0.1.0, operations: [publishMessage, getQueueMetrics], triggers: []}
     rust: {version: v0.1.0, operations: [publishMessage, getQueueMetrics], triggers: []}
     python:
       version: v0.2.0

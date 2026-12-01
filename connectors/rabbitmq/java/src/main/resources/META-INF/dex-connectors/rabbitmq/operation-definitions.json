@@ -1,0 +1,94 @@
+{
+  "getQueueMetrics": {
+    "branches": [
+      {
+        "description": "RabbitMQ returned the queue metrics.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The queue or virtual host does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "RabbitMQ conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "RabbitMQ returned malformed or oversized queue data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Invalid queue input or unavailable credentials.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "rabbitmq",
+      "operationId": "getQueueMetrics"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "publishMessage": {
+    "branches": [
+      {
+        "description": "RabbitMQ routed the message to at least one queue.",
+        "id": "published",
+        "optional": false
+      },
+      {
+        "description": "RabbitMQ accepted the message but routed it to no queue.",
+        "id": "unroutable",
+        "optional": true
+      },
+      {
+        "description": "RabbitMQ conclusively rejected the publish request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The publish outcome could not be confirmed within the send limit.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "The publish input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "rabbitmq",
+      "operationId": "publishMessage"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
