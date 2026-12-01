@@ -23,6 +23,17 @@ Flow read. It exposes operation-specific Dex Step factories:
 The connector never deletes, shares, or moves documents, and this release has
 no Triggers.
 
+## Java
+
+The [Java read example](java/examples/io/superdurable/dexconnectors/googledocs/GetDocumentTextFlow.java)
+uses `DocsSteps.newGetDocumentTextStep` to return the first tab of a document.
+Configure the `google-docs-policies` connection in Dex Web. From `java/`, run
+`./gradlew --include-build ../../../../sdkjava docsWorker` with the Dex project
+environment configured. Start `JavaGoogleDocsGetDocumentText` with a
+`documentId` and an optional `format` of `markdown` or `plainText`.
+Java currently supports the read operation. Its Worker was tested with a local
+Google HTTP stand-in, including recovery from a temporary provider failure.
+
 ## TypeScript
 
 The TypeScript package is
