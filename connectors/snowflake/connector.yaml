@@ -12,7 +12,7 @@ spec:
   languages:
     java:
       version: v0.1.0
-      operations: [submitStatement, cancelStatement]
+      operations: [submitStatement, getStatementResult, cancelStatement]
       triggers: []
     python:
       version: v0.1.1

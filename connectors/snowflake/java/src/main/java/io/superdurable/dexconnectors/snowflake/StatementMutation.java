@@ -121,13 +121,13 @@ abstract class StatementMutation<I, O> implements Mutation<I, O> {
         return receipt.build();
     }
 
-    private static String code(JsonNode document, String field, String pattern) {
+    static String code(JsonNode document, String field, String pattern) {
         if (document == null || !document.path(field).isTextual()) return "";
         String value = document.get(field).textValue();
         return value.matches(pattern) ? value : "";
     }
 
-    private static FailureKind refusal(int status, String code, String state) {
+    static FailureKind refusal(int status, String code, String state) {
         switch (status) {
             case 400:
                 return FailureKind.VALIDATION;

@@ -50,6 +50,43 @@ public final class SnowflakeSteps {
                 SubmitStatementResult::new);
     }
 
+    /** Concrete Dex Step input for a GetStatementResult result. */
+    public static final class GetStatementResultResult extends QueryResult<StatementResult> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetStatementResultResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") StatementResult value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetStatementResult query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<
+                            I, GetStatementResultInput, StatementResult, GetStatementResultResult>
+                    newGetStatementResultStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetStatementResultInput, StatementResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetStatementResultInput> mapInput) {
+        if (!"snowflake".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Snowflake connection provider is invalid");
+        }
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetStatementResultResult::new);
+    }
+
     /** Concrete Dex Step input for a CancelStatement result. */
     public static final class CancelStatementResult extends MutationResult<StatementCancellation> {
         /** Restore the selected branch and its receipt from Dex. */

@@ -56,7 +56,26 @@ class SnowflakeFlowTest {
                             request,
                             StatementSubmission.class);
             assertEquals(
-                    api.scenario.at("/expected/output"), SnowflakeClient.JSON.valueToTree(result));
+                    api.scenario.at("/expected/output"),
+                    SnowflakeClient.JSON.readTree(SnowflakeClient.JSON.writeValueAsBytes(result)));
+            assertEquals(2, api.sent.get());
+        }
+    }
+
+    @Test
+    void retriesAndReadsPartitionZero() throws Exception {
+        try (Fixture api = new Fixture("getStatementResult")) {
+            GetStatementResultFlow.GetStatementResultRequest request =
+                    new GetStatementResultFlow.GetStatementResultRequest();
+            request.statementHandle = api.scenario.at("/input/statementHandle").asText();
+            StatementResult result =
+                    read(
+                            new GetStatementResultFlow(api.client.getStatementResult()),
+                            request,
+                            StatementResult.class);
+            assertEquals(
+                    api.scenario.at("/expected/output"),
+                    SnowflakeClient.JSON.readTree(SnowflakeClient.JSON.writeValueAsBytes(result)));
             assertEquals(2, api.sent.get());
         }
     }
@@ -110,6 +129,20 @@ class SnowflakeFlowTest {
                             .getOrDefault(
                                     "CONNECTOR_CONFORMANCE_FIXTURE",
                                     "../../../conformance/connectors/snowflake/scenarios.json");
+            String scenarioName;
+            switch (operation) {
+                case "cancelStatement":
+                    scenarioName = "cancel-accepted";
+                    break;
+                case "submitStatement":
+                    scenarioName = "submit-accepted";
+                    break;
+                case "getStatementResult":
+                    scenarioName = "result-completed";
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unknown Snowflake test operation");
+            }
             scenario =
                     java.util.stream.StreamSupport.stream(
                                     SnowflakeClient.JSON
@@ -117,13 +150,7 @@ class SnowflakeFlowTest {
                                             .required("scenarios")
                                             .spliterator(),
                                     false)
-                            .filter(
-                                    row ->
-                                            operation.equals(row.path("operation").asText())
-                                                    && ("cancelStatement".equals(operation)
-                                                                    ? "cancel-accepted"
-                                                                    : "submit-accepted")
-                                                            .equals(row.path("name").asText()))
+                            .filter(row -> scenarioName.equals(row.path("name").asText()))
                             .findFirst()
                             .get();
             server =
@@ -147,10 +174,12 @@ class SnowflakeFlowTest {
                                                 request.getMethod(),
                                                 origin
                                                         + uri.getRawPath()
-                                                        + "?"
-                                                        + uri.getRawQuery());
+                                                        + (uri.getRawQuery() == null
+                                                                ? ""
+                                                                : "?" + uri.getRawQuery()));
                                 request.getHeaders().forEach(forward::header);
-                                return loopback.send(forward.body(request.getBody()).build());
+                                if (request.getBody() != null) forward.body(request.getBody());
+                                return loopback.send(forward.build());
                             });
             server.createContext("/", this::answer);
             server.start();
@@ -192,10 +221,14 @@ class SnowflakeFlowTest {
                     assertEquals(Collections.singletonList("true"), params.get("retry"));
                     assertEquals(Collections.singletonList("true"), params.get("async"));
                 }
-                String requestId = params.get("requestId").get(0);
-                assertEquals(requestId, UUID.fromString(requestId).toString());
-                if (attempt == 1) firstRequestId = requestId;
-                else assertEquals(firstRequestId, requestId);
+                if ("GET".equals(exchange.getRequestMethod())) {
+                    assertTrue(params.isEmpty());
+                } else {
+                    String requestId = params.get("requestId").get(0);
+                    assertEquals(requestId, UUID.fromString(requestId).toString());
+                    if (attempt == 1) firstRequestId = requestId;
+                    else assertEquals(firstRequestId, requestId);
+                }
                 assertEquals(
                         "PROGRAMMATIC_ACCESS_TOKEN",
                         exchange.getRequestHeaders()

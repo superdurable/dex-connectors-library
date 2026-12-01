@@ -25,6 +25,7 @@ public final class SnowflakeWorker {
                 new Registry(
                         java.util.Arrays.<Flow<?>>asList(
                                 new SubmitStatementFlow(client.submitStatement()),
+                                new GetStatementResultFlow(client.getStatementResult()),
                                 new CancelStatementFlow(client.cancelStatement())));
         try (BlobCache cache =
                         BlobCache.open(

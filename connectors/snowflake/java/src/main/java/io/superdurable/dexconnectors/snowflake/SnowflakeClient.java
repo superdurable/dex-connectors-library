@@ -23,6 +23,8 @@ public final class SnowflakeClient {
     private final String jwtAccount;
     final Clock clock;
     private final ObjectNode statementContext;
+    final int maxRows;
+    final int maxResponseBytes;
 
     ObjectNode statementRequest() {
         return statementContext.deepCopy();
@@ -46,6 +48,8 @@ public final class SnowflakeClient {
             ProviderHttpTransport transport,
             Clock clock,
             ObjectNode settings) {
+        maxRows = configuredLimit(settings, "maxRows", 1000);
+        maxResponseBytes = configuredLimit(settings, "maxResponseBytes", 1 << 20);
         statementContext = JSON.createObjectNode();
         for (String field : Arrays.asList("warehouse", "role", "database", "schema")) {
             String value = settings.path(field).asText("");
@@ -150,6 +154,16 @@ public final class SnowflakeClient {
     /** Submit one parameterized SQL statement for asynchronous execution. */
     public Mutation<SubmitStatementInput, StatementSubmission> submitStatement() {
         return new SubmitStatementOperation(this);
+    }
+
+    private static int configuredLimit(ObjectNode settings, String name, int fallback) {
+        int configured = settings.path(name).asInt();
+        return configured == 0 ? fallback : configured;
+    }
+
+    /** Read one partition without waiting for completion. */
+    public Query<GetStatementResultInput, StatementResult> getStatementResult() {
+        return new GetStatementResultOperation(this);
     }
 
     /** Bind cancellation of a previously submitted statement. */

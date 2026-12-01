@@ -36,6 +36,56 @@
       "heartbeatTimeout": 0
     }
   },
+  "getStatementResult": {
+    "branches": [
+      {
+        "description": "The statement finished successfully; the Result holds its columns, partition count, total row count, and every row of the requested partition, possibly none, within maxRows and maxResponseBytes.",
+        "id": "completed",
+        "optional": false
+      },
+      {
+        "description": "The statement is still queued or running; wait on a durable Timer and read it again.",
+        "id": "running",
+        "optional": true
+      },
+      {
+        "description": "The statement finished, but the requested partition holds more rows or bytes than maxRows or maxResponseBytes allow; the Result holds only the rows that fit.",
+        "id": "truncated",
+        "optional": true
+      },
+      {
+        "description": "The statement failed, was canceled, or exceeded statementTimeoutSeconds, or Snowflake refused the request, such as bad credentials or an unknown statement handle; the Receipt carries Snowflake's code and SQLSTATE.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Snowflake returned a response or value the connector cannot decode under its documented type mapping.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, credentials, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "snowflake",
+      "operationId": "getStatementResult"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "submitStatement": {
     "branches": [
       {

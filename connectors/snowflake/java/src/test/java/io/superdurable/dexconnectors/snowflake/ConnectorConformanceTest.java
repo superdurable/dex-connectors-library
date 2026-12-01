@@ -61,6 +61,7 @@ class ConnectorConformanceTest extends QueryScenarios {
             java.util.function.IntSupplier attempted,
             java.util.function.IntSupplier sent)
             throws Exception {
+        if ("getStatementResult".equals(scenario.path("operation").asText())) return false;
         CredentialProvider<SnowflakeCredentials> source =
                 c -> SnowflakeCredentials.programmaticAccessToken(credentials.resolve(c));
         ProviderHttpTransport http = transport;
@@ -149,7 +150,19 @@ class ConnectorConformanceTest extends QueryScenarios {
             JsonNode scenario,
             CredentialProvider<SecretString> credentials,
             ProviderHttpTransport transport,
-            int limit) {
-        throw new AssertionError("unknown Snowflake query");
+            int limit)
+            throws Exception {
+        SnowflakeClient client =
+                new SnowflakeClient(
+                        "myorg-analytics",
+                        c -> SnowflakeCredentials.programmaticAccessToken(credentials.resolve(c)),
+                        transport,
+                        java.time.Clock.systemUTC(),
+                        SnowflakeClient.JSON.createObjectNode().put("maxRows", 1));
+        return client.getStatementResult()
+                .invoke(
+                        call,
+                        SnowflakeClient.JSON.treeToValue(
+                                scenario.required("input"), GetStatementResultInput.class));
     }
 }
