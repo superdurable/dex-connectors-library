@@ -496,3 +496,10 @@ either OAuth method. The [issue update examples](python/examples/issue_updates/R
 require repository authorization and resend the same absolute update after an
 unknown outcome. The [profile example](python/examples/profile/README.md)
 uses the public read-only connection.
+
+## Rust package
+
+The [Rust package](rust/README.md) provides the authenticated profile, public
+repository, and repository release Queries. Each has a runnable Flow that uses
+the public read-only OAuth method and verifies retry behavior through a real
+Dex Worker and recorded GitHub responses.
