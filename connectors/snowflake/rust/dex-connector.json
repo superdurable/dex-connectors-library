@@ -1,0 +1,55 @@
+{
+  "connectorId": "snowflake",
+  "releaseTag": "connectors/snowflake/go/v0.23.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-snowflake",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_cancel_statement_step",
+      "kind": "mutation",
+      "operationId": "cancelStatement",
+      "inputType": "CancelStatementInput",
+      "description": "Ask Snowflake to cancel a submitted statement that is still queued or running.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "canceled",
+          "field": "canceled",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelStatementInput identifies the statement to cancel.",
+        "properties": {
+          "statementHandle": {
+            "description": "StatementHandle is the handle submitStatement returned.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statementHandle"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

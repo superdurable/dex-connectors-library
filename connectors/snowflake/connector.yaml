@@ -19,6 +19,10 @@ spec:
       package: dex-connector-snowflake
       operations: [submitStatement, getStatementResult, cancelStatement]
       triggers: []
+    rust:
+      version: v0.1.0
+      operations: [cancelStatement]
+      triggers: []
     typescript:
       package: '@superdurable/connector-snowflake'
       version: v0.1.1
