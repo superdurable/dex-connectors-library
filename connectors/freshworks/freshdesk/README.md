@@ -1,6 +1,7 @@
 # Freshdesk Connector
 
-The [Rust package](rust/README.md) supports ticket details and filtered ticket search.
+The [Rust package](rust/README.md) supports ticket lookup, search, creation,
+updates, and notes or replies.
 
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/freshworks/freshdesk/go@v0.24.1`.
 

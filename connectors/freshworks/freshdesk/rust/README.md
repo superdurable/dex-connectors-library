@@ -8,6 +8,14 @@ find the domain and API key and set the response size limit.
 | --- | --- | --- |
 | [Read a ticket](examples/get_ticket.rs) | Ticket ID and optional conversation limit | Full ticket, requester, and the first conversations ordered oldest first |
 | [Search tickets](examples/search_tickets.rs) | Status, priority, tag, or update date, with optional requester email and page | Matching tickets, provider match count, and next page when available |
+| [Create a ticket](examples/create_ticket.rs) | Subject, plain-text description, requester, and optional fields | Created ticket |
+| [Update a ticket](examples/update_ticket.rs) | Ticket ID and new assignments or tag changes | Updated ticket and whether changes were already applied |
+| [Add a note or reply](examples/add_note.rs) | Ticket ID, plain-text body, and whether to send a public reply | Added conversation |
+
+An update reads the ticket first and writes only changed fields. Creation and
+notes use a durable checkpoint to cap possible sends. If Freshdesk returns an
+ID but the response cannot be decoded, the Step reads back that record.
+The `uncertain` branch indicates that Freshdesk may have applied the write.
 
 With a configured project connection and Dex service, run the Worker from
 this directory. The checkout currently supplies the Rust connector SDK.
@@ -23,7 +31,8 @@ cargo test --locked --all-targets --config 'patch.crates-io.dex-connectors-sdk.p
 dexcli visualize examples/get_ticket.rs --language rust --schema-version 2.0 --lint app --json --open=false --out /tmp/freshdesk-rust-get-ticket
 ```
 
-Both Worker tests use a loopback HTTP fixture. They verify a 503 is retried
-and that the returned results match the Go recordings. The static visualizer
+The Worker tests use a loopback HTTP fixture and compare results with Go
+recordings. They cover 503 retry, recovery from a failed create read-back
+without a second POST, and an update that sees an earlier PUT already applied. The static visualizer
 warns about SDK Step type resolution. Live Freshdesk authorization, API calls,
 and the Dex Web connection setup remain unverified.

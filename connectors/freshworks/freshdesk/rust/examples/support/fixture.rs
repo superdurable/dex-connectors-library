@@ -44,7 +44,7 @@ impl RecordedProvider {
         Self::from_exchanges(scenario, exchanges)
     }
 
-    fn scenario(name: &str) -> Result<Value, Box<dyn Error>> {
+    pub fn scenario(name: &str) -> Result<Value, Box<dyn Error>> {
         let fixtures: Value = serde_json::from_str(include_str!(
             "../../../../../../conformance/connectors/freshworks/freshdesk/scenarios.json"
         ))?;
@@ -57,7 +57,7 @@ impl RecordedProvider {
             .clone())
     }
 
-    fn from_exchanges(scenario: Value, exchanges: Vec<Value>) -> Result<Self, Box<dyn Error>> {
+    pub fn from_exchanges(scenario: Value, exchanges: Vec<Value>) -> Result<Self, Box<dyn Error>> {
         let expected_calls = exchanges.len();
         let listener = TcpListener::bind(("127.0.0.1", 0))?;
         listener.set_nonblocking(true)?;

@@ -221,7 +221,6 @@ impl Scenario<'_> {
     }
 
     /// Counts all attempted exchanges and the subset observed by the provider.
-    #[allow(dead_code)]
     pub(super) fn request_counts(&self) -> (usize, usize) {
         (
             self.document["exchanges"].as_array().unwrap().len()

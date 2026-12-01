@@ -169,9 +169,7 @@ impl Query for GetTicketOperation {
             return malformed(OPERATION, receipt);
         };
         details.conversations = conversations;
-        details.has_more_conversations = reply.headers.entries().iter().any(|(name, value)| {
-            name.eq_ignore_ascii_case("Link") && value.contains("rel=\"next\"")
-        });
+        details.has_more_conversations = reply.has_next_page();
         QueryAttempt::branch("found", details, receipt, None)
     }
 }
@@ -250,10 +248,6 @@ impl Query for SearchTicketsOperation {
 
 /// Build the unquoted provider filter from typed values. Requester filtering is performed separately.
 pub fn build_ticket_filter_query(input: &SearchTicketsInput) -> Result<String, &'static str> {
-    static TAG_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"^[A-Za-z0-9](?:[A-Za-z0-9 _./+-]{0,62}[A-Za-z0-9_./+-])?$")
-            .expect("Freshdesk tag pattern")
-    });
     let mut groups = Vec::new();
     let mut seen = HashSet::new();
     for (key, values) in [("status", &input.statuses), ("priority", &input.priorities)] {
@@ -270,14 +264,14 @@ pub fn build_ticket_filter_query(input: &SearchTicketsInput) -> Result<String, &
         }
         append_group(&mut groups, terms);
     }
-    let mut seen_tags = HashSet::new();
-    let mut tags = Vec::new();
-    for tag in &input.tags {
-        if !TAG_PATTERN.is_match(tag) || !seen_tags.insert(tag.to_ascii_lowercase()) {
-            return Err("Filter contains an invalid or duplicated tag");
-        }
-        tags.push(format!("tag:'{tag}'"));
+    if !valid_tags(&input.tags) {
+        return Err("Filter contains an invalid or duplicated tag");
     }
+    let tags = input
+        .tags
+        .iter()
+        .map(|tag| format!("tag:'{tag}'"))
+        .collect();
     append_group(&mut groups, tags);
     let date = &input.updated_since_date;
     if !date.is_empty() {
@@ -402,7 +396,7 @@ fn decode_search_page(
     })
 }
 
-fn valid_email(email: &str) -> bool {
+pub(crate) fn valid_email(email: &str) -> bool {
     if email.contains([' ', '"', '\'', '(', ')', '<', '>', ',', ';']) {
         return false;
     }
@@ -446,4 +440,15 @@ fn malformed<T: Default>(operation: &str, receipt: Receipt) -> QueryAttempt<T> {
 fn invalid_input<T: Default>(operation: &str, message: &'static str) -> QueryAttempt<T> {
     RequestError::Branch("defect", FailureKind::Validation, message)
         .attempt(operation, Receipt::default())
+}
+
+pub(crate) fn valid_tags(tags: &[String]) -> bool {
+    static TAG_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^[A-Za-z0-9](?:[A-Za-z0-9 _./+-]{0,62}[A-Za-z0-9_./+-])?$")
+            .expect("Freshdesk tag pattern")
+    });
+
+    let mut seen = HashSet::new();
+    tags.iter()
+        .all(|tag| TAG_PATTERN.is_match(tag) && seen.insert(tag.to_ascii_lowercase()))
 }

@@ -47,3 +47,77 @@ impl GetTicket {
         }
     }
 }
+
+pub struct CreateTicket;
+
+impl CreateTicket {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"freshdesk", r"createTicket"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Freshdesk created the ticket and returned it, or the ticket was read back by the ID Freshdesk returned.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Freshdesk conclusively rejected the ticket, such as an unknown status, group, or agent; no ticket was created.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The ticket may exist: the send cap is reached after answers that were lost, 408, 409, an unlisted status, an oversized refusal, or another server error besides 503; or Freshdesk accepted the ticket with an unusable answer and the ticket could not be read back by its ID. The Step does not send it again.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(60000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(300000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct UpdateTicket;
+
+impl UpdateTicket {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"freshdesk", r"updateTicket"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"The ticket holds the requested values, written now or by an earlier attempt.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The ticket does not exist or is not visible to the connection's agent.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Freshdesk conclusively rejected the change, such as an unknown status, a missing required field, or a spam or deleted ticket.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Declared for compatibility and no longer selected: an earlier attempt's change may have applied, so an invalid or oversized ticket on the read or after the change repeats the absolute change.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid, or the connection credentials are unusable on the first attempt; a transient credential failure, or one after an earlier attempt, Retries.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct AddNote;
+
+impl AddNote {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"freshdesk", r"addNote"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"added", r"Freshdesk added the note or reply and returned it, or the ticket's conversation list shows it by the ID Freshdesk returned.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The ticket does not exist or is not visible to the connection's agent; nothing was added.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Freshdesk conclusively rejected the note or reply; nothing was added.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The note or reply may exist: the send cap is reached after answers that were lost, 408, 409, an unlisted status, an oversized refusal, or another server error besides 503; or Freshdesk accepted it with an unusable answer and the ticket's conversation list did not show it by its ID. The Step does not send it again.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(60000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(300000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}

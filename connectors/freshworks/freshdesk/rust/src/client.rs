@@ -16,7 +16,7 @@ use sdk::{
 };
 use std::{
     sync::Arc,
-    time::{Duration, SystemTime},
+    time::{Duration, Instant, SystemTime},
 };
 
 /// The private Freshdesk agent API key resolved for each call.
@@ -189,6 +189,22 @@ impl Client {
         key: &SecretString,
         not_found: bool,
     ) -> Result<Reply, RequestError> {
+        let exchange = self.exchange("GET", path, parameters, None, key, Instant::now() + TIMEOUT);
+        match exchange.error {
+            None => Ok(exchange.reply),
+            Some(error) => Err(error.with_not_found(not_found)),
+        }
+    }
+
+    pub(crate) fn exchange(
+        &self,
+        method: &str,
+        path: &str,
+        parameters: &[(&str, &str)],
+        body: Option<&[u8]>,
+        key: &SecretString,
+        deadline: Instant,
+    ) -> Exchange {
         let mut url = format!("{}{path}", self.endpoint);
         if !parameters.is_empty() {
             let query = url::form_urlencoded::Serializer::new(String::new())
@@ -199,65 +215,78 @@ impl Client {
         }
         let token = key.reveal();
         let encoded = STANDARD.encode(format!("{token}:X"));
-        let request = ProviderHttpRequest::new("GET", url)
+        let mut request = ProviderHttpRequest::new(method, url)
             .header("Accept", "application/json")
             .header("Authorization", format!("Basic {encoded}"));
-        let mut response = self
+        if let Some(body) = body {
+            request = request
+                .header("Content-Type", "application/json")
+                .body(body);
+        }
+        let (status, headers, body, error, incomplete) = match self
             .http
-            .send_traced(&request)
-            .map_err(|_| transport_error())?;
-        let status = response.status();
-        let headers = response.headers().clone();
-        let successful = (200..300).contains(&status);
-        let body = match providerhttp::read_bounded_body(&mut response, self.max_response_bytes) {
-            Ok(body) => body,
-            Err(ProviderHttpError::BodyTooLarge(_)) if !successful => Vec::new(),
-            Err(ProviderHttpError::BodyTooLarge(_)) => {
-                return Err(RequestError::Branch(
-                    "invalidResponse",
-                    FailureKind::ResponseTooLarge,
-                    "Freshdesk response exceeded the configured limit",
-                ));
+            .send_traced_before(&request, deadline)
+        {
+            Ok(mut response) => {
+                let status = response.status();
+                let headers = response.headers().clone();
+                let success = (200..300).contains(&status);
+                let (body, error, incomplete) =
+                    match providerhttp::read_bounded_body(&mut response, self.max_response_bytes) {
+                        Ok(body)
+                            if contains_secret(&body, token)
+                                || contains_secret(&body, &encoded) =>
+                        {
+                            let error = if success {
+                                Some(RequestError::Branch(
+                                    "invalidResponse",
+                                    FailureKind::Protocol,
+                                    "Freshdesk response reflected credentials",
+                                ))
+                            } else {
+                                status_error(status, &headers)
+                            };
+                            (Vec::new(), error, true)
+                        }
+                        Ok(body) => (body, status_error(status, &headers), false),
+                        Err(ProviderHttpError::BodyTooLarge(_)) if !success => {
+                            (Vec::new(), status_error(status, &headers), true)
+                        }
+                        Err(ProviderHttpError::BodyTooLarge(_)) => (
+                            Vec::new(),
+                            Some(RequestError::Branch(
+                                "invalidResponse",
+                                FailureKind::ResponseTooLarge,
+                                "Freshdesk response exceeded the configured limit",
+                            )),
+                            true,
+                        ),
+                        Err(_) => (Vec::new(), Some(transport_error()), true),
+                    };
+                (status, headers, body, error, incomplete)
             }
-            Err(_) => return Err(transport_error()),
+            Err(error) if error.is_provably_not_sent() => (
+                0,
+                ResponseHeaders::default(),
+                Vec::new(),
+                Some(RequestError::NotSent),
+                true,
+            ),
+            Err(ProviderHttpError::Transport(error)) => (
+                error.status.unwrap_or_default(),
+                error.headers.unwrap_or_default(),
+                Vec::new(),
+                Some(transport_error()),
+                true,
+            ),
+            Err(_) => (
+                0,
+                ResponseHeaders::default(),
+                Vec::new(),
+                Some(transport_error()),
+                true,
+            ),
         };
-        let delay = providerhttp::parse_retry_after(
-            headers.get("Retry-After").unwrap_or_default(),
-            SystemTime::now(),
-        );
-        let error = match status {
-            200..=299 => None,
-            429 => Some(RequestError::Retry(
-                FailureKind::RateLimit,
-                "Freshdesk rate limited the request",
-                delay,
-            )),
-            408 | 500.. => Some(RequestError::Retry(
-                FailureKind::Availability,
-                "Freshdesk is unavailable",
-                delay,
-            )),
-            404 if not_found => Some(RequestError::Branch(
-                "notFound",
-                FailureKind::NotFound,
-                "Freshdesk found no such resource",
-            )),
-            _ => Some(RequestError::Branch(
-                "providerRejected",
-                rejection_kind(status),
-                "Freshdesk rejected the request",
-            )),
-        };
-        if let Some(error) = error {
-            return Err(error);
-        }
-        if contains_secret(&body, token) || contains_secret(&body, &encoded) {
-            return Err(RequestError::Branch(
-                "invalidResponse",
-                FailureKind::Protocol,
-                "Freshdesk response reflected credentials",
-            ));
-        }
         let request_id = headers
             .get("X-Request-Id")
             .filter(|id| {
@@ -270,17 +299,54 @@ impl Client {
             })
             .unwrap_or_default()
             .to_owned();
-        Ok(Reply {
-            body,
-            headers,
-            request_id,
-        })
+        Exchange {
+            status,
+            reply: Reply {
+                body,
+                headers,
+                request_id,
+            },
+            error,
+            incomplete,
+        }
+    }
+}
+
+pub(crate) struct Exchange {
+    pub(crate) status: u16,
+    pub(crate) reply: Reply,
+    pub(crate) error: Option<RequestError>,
+    pub(crate) incomplete: bool,
+}
+
+impl Exchange {
+    pub(crate) fn accepted(&self) -> bool {
+        (200..300).contains(&self.status)
+    }
+
+    pub(crate) fn definitely_refused(&self) -> bool {
+        !self.incomplete
+            && matches!(
+                self.status,
+                400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422
+            )
+    }
+
+    pub(crate) fn may_retry_without_send(&self) -> bool {
+        matches!(
+            self.error,
+            Some(RequestError::NotSent | RequestError::Retry(FailureKind::RateLimit, ..))
+        ) || self.status == 503
+            && matches!(
+                self.error,
+                Some(RequestError::Retry(FailureKind::Availability, ..))
+            )
     }
 }
 
 pub(crate) struct Reply {
     pub(crate) body: Vec<u8>,
-    pub(crate) headers: ResponseHeaders,
+    headers: ResponseHeaders,
     request_id: String,
 }
 
@@ -292,26 +358,81 @@ impl Reply {
             ..Receipt::default()
         }
     }
+
+    pub(crate) fn has_next_page(&self) -> bool {
+        self.headers.entries().iter().any(|(name, value)| {
+            name.eq_ignore_ascii_case("Link") && value.contains(r#"rel="next""#)
+        })
+    }
 }
 
+#[derive(Clone, Copy)]
 pub(crate) enum RequestError {
     Branch(&'static str, FailureKind, &'static str),
     Retry(FailureKind, &'static str, f64),
+    NotSent,
 }
 
 impl RequestError {
     pub(crate) fn attempt<T: Default>(self, operation: &str, receipt: Receipt) -> QueryAttempt<T> {
         match self {
-            Self::Branch(branch, kind, message) => QueryAttempt::branch(
-                branch,
-                T::default(),
-                receipt,
-                Some(Failure::new(kind, "freshdesk", operation, message)),
-            ),
-            Self::Retry(kind, message, delay) => {
-                QueryAttempt::retry(Failure::new(kind, "freshdesk", operation, message), delay)
+            Self::Branch(branch, ..) => {
+                QueryAttempt::branch(branch, T::default(), receipt, Some(self.failure(operation)))
             }
+            _ => QueryAttempt::retry(self.failure(operation), self.delay()),
         }
+    }
+
+    pub(crate) fn failure(self, operation: &str) -> Failure {
+        let (kind, message) = match self {
+            Self::Branch(_, kind, message) | Self::Retry(kind, message, _) => (kind, message),
+            Self::NotSent => (
+                FailureKind::Transport,
+                "Freshdesk could not be reached and no request was sent",
+            ),
+        };
+        Failure::new(kind, "freshdesk", operation, message)
+    }
+
+    pub(crate) fn delay(self) -> f64 {
+        match self {
+            Self::Retry(_, _, delay) => delay,
+            _ => 0.0,
+        }
+    }
+
+    pub(crate) fn with_not_found(self, not_found: bool) -> Self {
+        match self {
+            Self::Branch(_, FailureKind::NotFound, message) if not_found => {
+                Self::Branch("notFound", FailureKind::NotFound, message)
+            }
+            _ => self,
+        }
+    }
+}
+
+fn status_error(status: u16, headers: &ResponseHeaders) -> Option<RequestError> {
+    let delay = providerhttp::parse_retry_after(
+        headers.get("Retry-After").unwrap_or_default(),
+        SystemTime::now(),
+    );
+    match status {
+        200..=299 => None,
+        429 => Some(RequestError::Retry(
+            FailureKind::RateLimit,
+            "Freshdesk rate limited the request",
+            delay,
+        )),
+        408 | 500.. => Some(RequestError::Retry(
+            FailureKind::Availability,
+            "Freshdesk is unavailable",
+            delay,
+        )),
+        _ => Some(RequestError::Branch(
+            "providerRejected",
+            rejection_kind(status),
+            "Freshdesk rejected the request",
+        )),
     }
 }
 

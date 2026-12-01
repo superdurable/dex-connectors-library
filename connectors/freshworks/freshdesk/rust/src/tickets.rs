@@ -323,3 +323,27 @@ fn truncate_text(mut value: String) -> (String, bool) {
     }
     (value, is_truncated)
 }
+
+impl Default for TicketConversation {
+    fn default() -> Self {
+        Self {
+            id: 0,
+            ticket_id: 0,
+            user_id: 0,
+            source: 0,
+            is_private: false,
+            is_incoming: false,
+            body: String::new(),
+            is_body_truncated: false,
+            created_at: ZERO_TIME.into(),
+        }
+    }
+}
+
+pub(crate) fn decode_ticket(body: &[u8], expected: Option<i64>) -> Option<Ticket> {
+    let ticket = serde_json::from_slice::<TicketWire>(body).ok()?.decode()?;
+    if expected.is_some_and(|id| id != ticket.id) {
+        return None;
+    }
+    Some(ticket)
+}
