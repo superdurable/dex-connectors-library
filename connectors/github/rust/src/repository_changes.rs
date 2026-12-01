@@ -11,7 +11,7 @@ use crate::{
         bounded_names, defect, is_query_text, next_page, provider_time, repository, request_page,
         truncate_characters, valid_window,
     },
-    transport::{ReadFailure, Response},
+    transport::{RequestFailure, Response},
 };
 use dex_connectors_sdk::{
     Call, Query, QueryAttempt, QueryDefinition, QueryStep, QueryStepConfig, Receipt,
@@ -41,7 +41,7 @@ impl Client {
         call: &Call<'_>,
         path: &str,
         query: impl IntoIterator<Item = (&'static str, String)>,
-    ) -> Result<Response, ReadFailure> {
+    ) -> Result<Response, RequestFailure> {
         let mut keys = self.resolve(call)?;
         self.get(call, &mut keys, path, query)
     }
@@ -50,7 +50,7 @@ impl Client {
         &self,
         response: &Response,
         receipt: &Receipt,
-    ) -> Result<(), ReadFailure> {
+    ) -> Result<(), RequestFailure> {
         self.classify(response, receipt.clone())?;
         response.public_scopes(receipt.clone())
     }
@@ -80,7 +80,7 @@ impl ListMergedPullRequestsOperation {
         &self,
         call: &Call<'_>,
         input: &ListMergedPullRequestsInput,
-    ) -> Result<(MergedPullRequestPage, Receipt), ReadFailure> {
+    ) -> Result<(MergedPullRequestPage, Receipt), RequestFailure> {
         let (owner, name) = repository(&input.owner, &input.repository)?;
         let (size, page) = request_page(input.page_size, input.page, 30)?;
         if !valid_window(&input.merged_after, &input.merged_before)
@@ -109,15 +109,15 @@ impl ListMergedPullRequestsOperation {
         self.0.accept_public_page(&response, &receipt)?;
         let search: SearchPage = decode(&response.body, &receipt)?;
         let (Some(total_count), Some(items)) = (search.total_count, search.items) else {
-            return Err(ReadFailure::malformed(receipt));
+            return Err(RequestFailure::malformed(receipt));
         };
         let pull_requests = items
             .into_iter()
             .map(|item| item.output(self.0.max_pull_request_body_characters))
             .collect::<Option<Vec<_>>>()
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| RequestFailure::malformed(receipt.clone()))?;
         let next_page = next_page(response.link_headers(), page)
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| RequestFailure::malformed(receipt.clone()))?;
         Ok((
             MergedPullRequestPage {
                 pull_requests,
@@ -154,7 +154,7 @@ impl ListPullRequestFilesOperation {
         &self,
         call: &Call<'_>,
         input: &ListPullRequestFilesInput,
-    ) -> Result<(PullRequestFilePage, Receipt), ReadFailure> {
+    ) -> Result<(PullRequestFilePage, Receipt), RequestFailure> {
         let (owner, name) = repository(&input.owner, &input.repository)?;
         let (size, page) = request_page(input.page_size, input.page, 50)?;
         if input.number <= 0 {
@@ -173,9 +173,9 @@ impl ListPullRequestFilesOperation {
             .into_iter()
             .map(|row| row.output(self.0.max_patch_characters))
             .collect::<Option<Vec<_>>>()
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| RequestFailure::malformed(receipt.clone()))?;
         let next_page = next_page(response.link_headers(), page)
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| RequestFailure::malformed(receipt.clone()))?;
         Ok((PullRequestFilePage { files, next_page }, receipt))
     }
 }
@@ -204,7 +204,7 @@ impl ListCommitsOperation {
         &self,
         call: &Call<'_>,
         input: &ListCommitsInput,
-    ) -> Result<(CommitPage, Receipt), ReadFailure> {
+    ) -> Result<(CommitPage, Receipt), RequestFailure> {
         let (owner, name) = repository(&input.owner, &input.repository)?;
         let (size, page) = request_page(input.page_size, input.page, 30)?;
         if !valid_window(&input.since, &input.until)
@@ -242,9 +242,9 @@ impl ListCommitsOperation {
             .into_iter()
             .map(|row| row.output(self.0.max_commit_message_characters))
             .collect::<Option<Vec<_>>>()
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| RequestFailure::malformed(receipt.clone()))?;
         let next_page = next_page(response.link_headers(), page)
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| RequestFailure::malformed(receipt.clone()))?;
         Ok((CommitPage { commits, next_page }, receipt))
     }
 }

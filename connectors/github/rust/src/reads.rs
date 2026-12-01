@@ -4,7 +4,7 @@
 use crate::{
     AuthenticatedProfile, Client, GetAuthenticatedProfileInput, ListPublicRepositoriesInput,
     PublicRepositories, Repository, generated_definitions,
-    transport::{ID, ReadFailure},
+    transport::{ID, RequestFailure},
 };
 use dex_connectors_sdk::{
     Call, FailureKind, Query, QueryAttempt, QueryDefinition, QueryStep, QueryStepConfig, Receipt,
@@ -51,7 +51,7 @@ impl GetAuthenticatedProfileOperation {
     fn read_profile(
         &self,
         call: &Call<'_>,
-    ) -> Result<(AuthenticatedProfile, Receipt), ReadFailure> {
+    ) -> Result<(AuthenticatedProfile, Receipt), RequestFailure> {
         let mut keys = self.0.resolve(call)?;
         let profile_response = self.0.get(call, &mut keys, "/user", [])?;
         let receipt = profile_response.receipt();
@@ -59,7 +59,7 @@ impl GetAuthenticatedProfileOperation {
         profile_response.public_scopes(receipt.clone())?;
         let profile: UserRecord = decode(&profile_response.body, &receipt)?;
         if profile.id <= 0 || profile.login.trim().is_empty() {
-            return Err(ReadFailure::malformed(receipt));
+            return Err(RequestFailure::malformed(receipt));
         }
         let emails = self.0.get(
             call,
@@ -85,7 +85,7 @@ impl GetAuthenticatedProfileOperation {
             .map(|email| email.email.trim().to_lowercase())
             .find(|email| verified_address(email))
             .ok_or_else(|| {
-                ReadFailure::branch(
+                RequestFailure::branch(
                     "verifiedEmailRequired",
                     FailureKind::Authentication,
                     combined.clone(),
@@ -121,7 +121,7 @@ impl ListPublicRepositoriesOperation {
         &self,
         call: &Call<'_>,
         input: &ListPublicRepositoriesInput,
-    ) -> Result<(PublicRepositories, Receipt), ReadFailure> {
+    ) -> Result<(PublicRepositories, Receipt), RequestFailure> {
         let login = input.login.trim();
         let limit = if input.limit == 0 {
             Some(self.0.default_repositories)
@@ -131,7 +131,7 @@ impl ListPublicRepositoriesOperation {
         let Some(limit) =
             limit.filter(|max| is_login(login) && (1..=self.0.max_repositories).contains(max))
         else {
-            return Err(ReadFailure::branch(
+            return Err(RequestFailure::branch(
                 "defect",
                 FailureKind::Validation,
                 Receipt::default(),
@@ -191,7 +191,7 @@ impl ListPublicRepositoriesOperation {
             }
             page = page
                 .checked_add(1)
-                .ok_or_else(|| ReadFailure::malformed(receipt))?;
+                .ok_or_else(|| RequestFailure::malformed(receipt))?;
         };
         let mut repositories: Vec<_> = repositories.into_values().collect();
         repositories.sort_by_key(|repo| {
@@ -265,8 +265,8 @@ fn verified_address(email: &str) -> bool {
 pub(crate) fn decode<T: DeserializeOwned>(
     body: &[u8],
     receipt: &Receipt,
-) -> Result<T, ReadFailure> {
-    serde_json::from_slice(body).map_err(|_| ReadFailure::malformed(receipt.clone()))
+) -> Result<T, RequestFailure> {
+    serde_json::from_slice(body).map_err(|_| RequestFailure::malformed(receipt.clone()))
 }
 
 pub(crate) fn bounded(value: &str, maximum: usize) -> String {

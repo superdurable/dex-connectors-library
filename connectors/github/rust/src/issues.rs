@@ -9,7 +9,7 @@ use crate::{
         MAXIMUM_TITLE_BYTES, bounded_names, defect, is_query_text, next_page, provider_time,
         repository, request_page, truncate_characters,
     },
-    transport::ReadFailure,
+    transport::RequestFailure,
 };
 use dex_connectors_sdk::{
     Call, Query, QueryAttempt, QueryDefinition, QueryStep, QueryStepConfig, Receipt,
@@ -49,7 +49,7 @@ impl ListIssuesOperation {
         &self,
         call: &Call<'_>,
         input: &ListIssuesInput,
-    ) -> Result<(IssuePage, Receipt), ReadFailure> {
+    ) -> Result<(IssuePage, Receipt), RequestFailure> {
         let (owner, name) = repository(&input.owner, &input.repository)?;
         let (size, page) = request_page(input.page_size, input.page, 30)?;
         let query = issue_query(input, size, page)?;
@@ -74,16 +74,16 @@ impl ListIssuesOperation {
         response.issue_scopes(&keys.auth_method, receipt.clone())?;
         let rows: Vec<IssueRecord> = decode(&response.body, &receipt)?;
         if rows.len() > size as usize {
-            return Err(ReadFailure::malformed(receipt));
+            return Err(RequestFailure::malformed(receipt));
         }
         let issues = rows
             .into_iter()
             .filter(|row| row.pull_request.is_none())
             .map(|row| row.output(body_limit as usize))
             .collect::<Option<Vec<_>>>()
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| RequestFailure::malformed(receipt.clone()))?;
         let next_page = next_page(response.link_headers(), page)
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| RequestFailure::malformed(receipt.clone()))?;
         Ok((IssuePage { issues, next_page }, receipt))
     }
 }
@@ -100,7 +100,7 @@ fn issue_query(
     input: &ListIssuesInput,
     size: i64,
     page: i64,
-) -> Result<Vec<(&'static str, String)>, ReadFailure> {
+) -> Result<Vec<(&'static str, String)>, RequestFailure> {
     let state = match input.state.trim() {
         "" | "open" => "open",
         state @ ("closed" | "all") => state,
@@ -143,23 +143,23 @@ fn issue_query(
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
-struct IssueRecord {
+pub(crate) struct IssueRecord {
     #[serde(rename = "id", deserialize_with = "null_as_default")]
     _id: i64,
     #[serde(deserialize_with = "null_as_default")]
-    node_id: String,
+    pub(crate) node_id: String,
     #[serde(deserialize_with = "null_as_default")]
-    number: i64,
+    pub(crate) number: i64,
     #[serde(deserialize_with = "null_as_default")]
     title: String,
     #[serde(deserialize_with = "null_as_default")]
     body: String,
     #[serde(deserialize_with = "null_as_default")]
-    state: String,
+    pub(crate) state: String,
     #[serde(deserialize_with = "null_as_default")]
-    state_reason: String,
+    pub(crate) state_reason: String,
     #[serde(deserialize_with = "null_as_default")]
-    html_url: String,
+    pub(crate) html_url: String,
     user: Option<AccountRecord>,
     #[serde(deserialize_with = "null_as_default")]
     labels: Vec<LabelRecord>,
@@ -168,7 +168,7 @@ struct IssueRecord {
     #[serde(deserialize_with = "null_as_default")]
     comments: i64,
     created_at: Option<Rfc3339NanoTimestamp>,
-    updated_at: Option<Rfc3339NanoTimestamp>,
+    pub(crate) updated_at: Option<Rfc3339NanoTimestamp>,
     closed_at: Option<Rfc3339NanoTimestamp>,
     pull_request: Option<PullRequestMarker>,
 }

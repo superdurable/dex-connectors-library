@@ -5,7 +5,7 @@ use crate::{
     Client, generated_definitions,
     reads::{bounded, decode, null_as_default, require_provider, safe_url},
     repository_page::{defect, next_page, repository, request_page, truncate_characters},
-    transport::ReadFailure,
+    transport::RequestFailure,
 };
 use dex_connectors_sdk::{
     Call, Query, QueryAttempt, QueryDefinition, QueryStep, QueryStepConfig, Receipt,
@@ -103,7 +103,7 @@ impl ListReleasesOperation {
         &self,
         call: &Call<'_>,
         input: &ListReleasesInput,
-    ) -> Result<(ReleasePage, Receipt), ReadFailure> {
+    ) -> Result<(ReleasePage, Receipt), RequestFailure> {
         let (owner, repository) = repository(&input.owner, &input.repository)?;
         let (size, page) = request_page(input.page_size, input.page, 30)?;
         let body_limit = if input.max_body_characters == 0 {
@@ -126,15 +126,15 @@ impl ListReleasesOperation {
         response.public_scopes(receipt.clone())?;
         let rows: Vec<ReleaseRecord> = decode(&response.body, &receipt)?;
         if rows.len() > size as usize {
-            return Err(ReadFailure::malformed(receipt));
+            return Err(RequestFailure::malformed(receipt));
         }
         let releases = rows
             .into_iter()
             .map(|release| release.output(body_limit as usize))
             .collect::<Option<Vec<_>>>()
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| RequestFailure::malformed(receipt.clone()))?;
         let next_page = next_page(response.link_headers(), page)
-            .ok_or_else(|| ReadFailure::malformed(receipt.clone()))?;
+            .ok_or_else(|| RequestFailure::malformed(receipt.clone()))?;
         Ok((
             ReleasePage {
                 releases,

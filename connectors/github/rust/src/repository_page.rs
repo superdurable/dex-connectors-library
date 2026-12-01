@@ -3,7 +3,7 @@
 
 use crate::{
     reads::{bounded, is_login, null_as_default},
-    transport::ReadFailure,
+    transport::RequestFailure,
 };
 use dex_connectors_sdk::{FailureKind, Receipt, Rfc3339NanoTimestamp};
 use serde::Deserialize;
@@ -16,7 +16,7 @@ pub(crate) const MAXIMUM_LOGIN_BYTES: usize = 100;
 pub(crate) fn repository<'a>(
     owner: &'a str,
     name: &'a str,
-) -> Result<(&'a str, &'a str), ReadFailure> {
+) -> Result<(&'a str, &'a str), RequestFailure> {
     let owner = owner.trim();
     let name = name.trim();
     if !is_login(owner)
@@ -35,7 +35,7 @@ pub(crate) fn request_page(
     size: i64,
     page: i64,
     default_size: i64,
-) -> Result<(i64, i64), ReadFailure> {
+) -> Result<(i64, i64), RequestFailure> {
     let size = if size == 0 { default_size } else { size };
     let page = if page == 0 { 1 } else { page };
     if !(1..=100).contains(&size) || page < 1 {
@@ -44,8 +44,8 @@ pub(crate) fn request_page(
     Ok((size, page))
 }
 
-pub(crate) fn defect() -> ReadFailure {
-    ReadFailure::branch("defect", FailureKind::Validation, Receipt::default())
+pub(crate) fn defect() -> RequestFailure {
+    RequestFailure::branch("defect", FailureKind::Validation, Receipt::default())
 }
 
 pub(crate) fn valid_window(start: &Rfc3339NanoTimestamp, end: &Rfc3339NanoTimestamp) -> bool {

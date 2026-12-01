@@ -39,10 +39,15 @@ impl CredentialProvider<Credentials> for ReplacedCredentials {
     }
 }
 
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
+const API_BASE: &str = "http://127.0.0.1:12345";
+
 #[test]
-fn replay_go_queries() {
+fn replay_go_operations() {
     let checked = std::cell::Cell::new(0);
-    http_query_operations::replay("github", "https://api.github.com", |scenario| {
+    http_query_operations::replay("github", API_BASE, |scenario| {
         if !matches!(
             scenario.operation_id,
             "getAuthenticatedProfile"
@@ -52,6 +57,8 @@ fn replay_go_queries() {
                 | "listPullRequestFiles"
                 | "listCommits"
                 | "listIssues"
+                | "setIssueState"
+                | "replaceIssueLabels"
         ) {
             return;
         }
@@ -61,7 +68,12 @@ fn replay_go_queries() {
             "manifest-access-token"
         };
         let credentials = Credentials {
-            auth_method: if scenario.name.ends_with("-repository-method") {
+            auth_method: if scenario.name.ends_with("-repository-method")
+                || (matches!(
+                    scenario.operation_id,
+                    "setIssueState" | "replaceIssueLabels"
+                ) && !scenario.name.ends_with("-public-method"))
+            {
                 "github-oauth-repository".into()
             } else {
                 "github-oauth".into()
@@ -80,13 +92,14 @@ fn replay_go_queries() {
                     credentials,
                 )])))
             };
-        let config = if scenario.name.ends_with("-oversized") {
-            Config {
-                max_response_bytes: 100,
-                ..Config::default()
-            }
-        } else {
-            Config::default()
+        let config = Config {
+            base_url: API_BASE.into(),
+            max_response_bytes: if scenario.name.ends_with("-oversized") {
+                100
+            } else {
+                0
+            },
+            ..Config::default()
         };
         let client = Arc::new(
             Client::with_http_clients(
@@ -106,9 +119,23 @@ fn replay_go_queries() {
             "listPullRequestFiles" => scenario.check(client.list_pull_request_files()),
             "listCommits" => scenario.check(client.list_commits()),
             "listIssues" => scenario.check(client.list_issues()),
+            "setIssueState" => mutation_attempts::replay(
+                client.set_issue_state(),
+                &scenario.call,
+                scenario.document,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
+            "replaceIssueLabels" => mutation_attempts::replay(
+                client.replace_issue_labels(),
+                &scenario.call,
+                scenario.document,
+                || scenario.request_counts(),
+                http_query_operations::same_json_value,
+            ),
             operation => unreachable!("unexpected GitHub query {operation}"),
         }
         checked.set(checked.get() + 1);
     });
-    assert!(checked.into_inner() >= 117);
+    assert!(checked.into_inner() >= 155);
 }

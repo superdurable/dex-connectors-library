@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Authenticated GitHub REST reads from Dex Flows.
+//! Authenticated GitHub REST operations from Dex Flows.
 
 mod credentials;
 #[rustfmt::skip]
 mod generated_definitions;
+mod issue_updates;
 mod issues;
 mod models;
 mod reads;
@@ -15,6 +16,7 @@ mod repository_page;
 mod transport;
 
 pub use credentials::Credentials;
+pub use issue_updates::*;
 pub use issues::*;
 pub use models::*;
 pub use reads::*;

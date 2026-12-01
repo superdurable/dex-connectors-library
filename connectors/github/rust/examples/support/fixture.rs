@@ -21,6 +21,8 @@ use std::{
     time::{Duration, SystemTime},
 };
 
+const RECORDING_ORIGIN: &str = "http://127.0.0.1:12345";
+
 pub struct RecordedProvider {
     pub input: Value,
     pub expected: Value,
@@ -46,7 +48,11 @@ impl RecordedProvider {
         Ok(Self {
             input: row["input"].clone(),
             expected: row["expected"]["output"].clone(),
-            auth_method: if name.ends_with("-repository-method") {
+            auth_method: if name.ends_with("-repository-method")
+                || matches!(
+                    row["operation"].as_str(),
+                    Some("setIssueState" | "replaceIssueLabels")
+                ) {
                 "github-oauth-repository"
             } else {
                 "github-oauth"
@@ -70,7 +76,10 @@ impl RecordedProvider {
         let http =
             ProviderHttpClient::with_transport(self.transport.clone(), Duration::from_secs(15))?;
         Ok(Arc::new(Client::with_http_clients(
-            Config::default(),
+            Config {
+                base_url: RECORDING_ORIGIN.into(),
+                ..Config::default()
+            },
             Arc::new(StaticCredentialProvider::new(HashMap::from([(
                 key,
                 credentials,
@@ -101,10 +110,7 @@ impl ProviderHttpTransport for RecordedExchanges {
         let (endpoint, encoded_query) = request.url.split_once('?').unwrap_or((&request.url, ""));
         assert_eq!(
             endpoint,
-            format!(
-                "https://api.github.com{}",
-                exchange["path"].as_str().unwrap()
-            )
+            format!("{RECORDING_ORIGIN}{}", exchange["path"].as_str().unwrap())
         );
         let mut query: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for (name, value) in form_urlencoded::parse(encoded_query.as_bytes()) {
@@ -124,7 +130,14 @@ impl ProviderHttpTransport for RecordedExchanges {
         for (name, value) in &request.headers {
             assert_eq!(json!([value]), exchange["requestHeaders"][name]);
         }
-        assert!(request.body.is_empty());
+        if let Some(body) = exchange.get("requestBody") {
+            assert_eq!(
+                serde_json::from_slice::<Value>(&request.body).unwrap(),
+                *body
+            );
+        } else {
+            assert!(request.body.is_empty());
+        }
         if order == 0 {
             return Ok(ProviderHttpResponse::new(
                 503,

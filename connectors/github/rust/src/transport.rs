@@ -3,9 +3,10 @@
 
 use crate::{Credentials, credentials::project_credentials};
 use dex_connectors_sdk::{
-    Call, CredentialProvider, Failure, FailureKind, QueryAttempt, Receipt, ValidationError,
+    Call, CredentialProvider, Failure, FailureKind, MutationAttempt, QueryAttempt, Receipt,
+    ValidationError,
     oauthtoken::ManifestCredentialRefreshDriver,
-    projectconfig::{ConnectionKey, LoadedProject},
+    projectconfig::{ConnectionKey, LoadedProject, ProjectConfigError},
     providerhttp::{
         self, AddressPolicy, ProviderHttpClient, ProviderHttpError, ProviderHttpRequest,
         ResponseHeaders,
@@ -24,7 +25,7 @@ const BASE: &str = "https://api.github.com";
 const API_VERSION: &str = "2026-03-10";
 const TIMEOUT: Duration = Duration::from_secs(15);
 
-/// Connection settings for GitHub REST reads. Empty strings and zero values use manifest defaults.
+/// Connection settings for GitHub REST operations. Empty strings and zero values use manifest defaults.
 #[derive(Clone, Debug, Default)]
 pub struct Config {
     /// GitHub Enterprise REST API base URL. Empty uses GitHub.com.
@@ -49,7 +50,7 @@ pub struct Config {
 
 /// GitHub REST client with a named credential source and bounded responses.
 pub struct Client {
-    endpoint: String,
+    pub(crate) endpoint: String,
     version: String,
     requests: ProviderHttpClient,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
@@ -206,18 +207,26 @@ impl Client {
         })
     }
 
-    pub(crate) fn resolve(&self, call: &Call<'_>) -> Result<Credentials, ReadFailure> {
+    pub(crate) fn resolve(&self, call: &Call<'_>) -> Result<Credentials, RequestFailure> {
+        self.resolve_for_mutation(call)
+            .map_err(|_| RequestFailure::missing_authorization())
+    }
+
+    pub(crate) fn resolve_for_mutation(
+        &self,
+        call: &Call<'_>,
+    ) -> Result<Credentials, RequestFailure> {
         let material =
             dex_connectors_sdk::resolve_credential(self.credentials.as_ref(), call, &self.refresh)
-                .map_err(|_| {
-                    ReadFailure::branch("defect", FailureKind::Authentication, Receipt::default())
+                .map_err(|error| {
+                    if is_terminal_credential_error(error.as_ref()) {
+                        RequestFailure::missing_authorization()
+                    } else {
+                        RequestFailure::retry(FailureKind::Authentication, 0.0)
+                    }
                 })?;
         if !providerhttp::is_header_safe_credential(material.access_token.reveal()) {
-            return Err(ReadFailure::branch(
-                "defect",
-                FailureKind::Authentication,
-                Receipt::default(),
-            ));
+            return Err(RequestFailure::missing_authorization());
         }
         Ok(material)
     }
@@ -228,7 +237,7 @@ impl Client {
         keys: &mut Credentials,
         path: &str,
         query: impl IntoIterator<Item = (&'static str, String)>,
-    ) -> Result<Response, ReadFailure> {
+    ) -> Result<Response, RequestFailure> {
         let query = query.into_iter().collect::<BTreeMap<_, _>>();
         let mut target = format!("{}{path}", self.endpoint);
         if !query.is_empty() {
@@ -238,7 +247,18 @@ impl Client {
             target.push('?');
             target.push_str(&query);
         }
-        let first = self.send(keys, &target)?;
+        self.send_repeatable_request(call, keys, "GET", &target, None)
+    }
+
+    pub(crate) fn send_repeatable_request(
+        &self,
+        call: &Call<'_>,
+        keys: &mut Credentials,
+        method: &str,
+        target: &str,
+        payload: Option<&[u8]>,
+    ) -> Result<Response, RequestFailure> {
+        let first = self.send(keys, method, target, payload)?;
         if first.status == 401
             && self.credentials.supports_refresh_after_rejection()
             && let Ok(replacement) = dex_connectors_sdk::resolve_credential_after_rejection(
@@ -250,13 +270,19 @@ impl Client {
             && providerhttp::is_header_safe_credential(replacement.access_token.reveal())
         {
             *keys = replacement;
-            return self.send(keys, &target);
+            return self.send(keys, method, target, payload);
         }
         Ok(first)
     }
 
-    fn send(&self, keys: &Credentials, target: &str) -> Result<Response, ReadFailure> {
-        let request = ProviderHttpRequest::new("GET", target)
+    fn send(
+        &self,
+        keys: &Credentials,
+        method: &str,
+        target: &str,
+        payload: Option<&[u8]>,
+    ) -> Result<Response, RequestFailure> {
+        let mut request = ProviderHttpRequest::new(method, target)
             .header("Accept", "application/vnd.github+json")
             .header(
                 "Authorization",
@@ -264,10 +290,20 @@ impl Client {
             )
             .header("User-Agent", "superdurable-dex-github-connector/0.1")
             .header("X-Github-Api-Version", &self.version);
+        if let Some(payload) = payload {
+            request = request
+                .header("Content-Type", "application/json")
+                .body(payload);
+        }
+        let transport_failure = if payload.is_some() {
+            FailureKind::Transport
+        } else {
+            FailureKind::Availability
+        };
         let mut provider = self
             .requests
             .send_traced(&request)
-            .map_err(|_| ReadFailure::retry(FailureKind::Availability, 0.0))?;
+            .map_err(|_| RequestFailure::retry(transport_failure, 0.0))?;
         let status = provider.status();
         let headers = provider.headers().clone();
         let request_id = ["X-GitHub-Request-Id", "X-Request-Id"]
@@ -287,7 +323,7 @@ impl Client {
         let body =
             providerhttp::read_bounded_body(&mut provider, self.limit).map_err(
                 |error| match error {
-                    ProviderHttpError::BodyTooLarge(_) => ReadFailure::branch(
+                    ProviderHttpError::BodyTooLarge(_) => RequestFailure::branch(
                         "invalidResponse",
                         FailureKind::ResponseTooLarge,
                         Receipt {
@@ -295,7 +331,7 @@ impl Client {
                             ..Receipt::default()
                         },
                     ),
-                    _ => ReadFailure::retry(FailureKind::Availability, 0.0),
+                    _ => RequestFailure::retry(transport_failure, 0.0),
                 },
             )?;
         let result = Response {
@@ -308,7 +344,7 @@ impl Client {
             && (keys.reflects(&String::from_utf8_lossy(&result.body))
                 || serde_json::from_slice(&result.body).is_ok_and(|value| reflects(&value, keys)))
         {
-            return Err(ReadFailure::malformed(result.receipt()));
+            return Err(RequestFailure::malformed(result.receipt()));
         }
         Ok(result)
     }
@@ -317,7 +353,7 @@ impl Client {
         &self,
         response: &Response,
         receipt: Receipt,
-    ) -> Result<(), ReadFailure> {
+    ) -> Result<(), RequestFailure> {
         let remaining = response.header("X-RateLimit-Remaining") == "0";
         let after = response.header("Retry-After");
         if response.status == 429
@@ -350,27 +386,27 @@ impl Client {
                         .filter(|delay| *delay > 0.0)
                 })
                 .unwrap_or(60.0);
-            return Err(ReadFailure::retry(FailureKind::RateLimit, delay));
+            return Err(RequestFailure::retry(FailureKind::RateLimit, delay));
         }
         match response.status {
             200..=299 => Ok(()),
-            401 => Err(ReadFailure::branch(
+            401 => Err(RequestFailure::branch(
                 "authorizationRevoked",
                 FailureKind::Authentication,
                 receipt,
             )),
-            403 => Err(ReadFailure::branch(
+            403 => Err(RequestFailure::branch(
                 "insufficientScope",
                 FailureKind::Authorization,
                 receipt,
             )),
-            404 => Err(ReadFailure::branch(
+            404 => Err(RequestFailure::branch(
                 "notFound",
                 FailureKind::NotFound,
                 receipt,
             )),
-            500.. => Err(ReadFailure::retry(FailureKind::Availability, 0.0)),
-            _ => Err(ReadFailure::branch(
+            500.. => Err(RequestFailure::retry(FailureKind::Availability, 0.0)),
+            _ => Err(RequestFailure::branch(
                 "providerRejected",
                 FailureKind::ProviderRejection,
                 receipt,
@@ -405,7 +441,7 @@ impl Response {
         }
     }
 
-    pub(crate) fn public_scopes(&self, receipt: Receipt) -> Result<(), ReadFailure> {
+    pub(crate) fn public_scopes(&self, receipt: Receipt) -> Result<(), RequestFailure> {
         self.require_scopes(&["read:user", "user:email"], receipt)
     }
 
@@ -413,11 +449,11 @@ impl Response {
         &self,
         auth_method: &str,
         receipt: Receipt,
-    ) -> Result<(), ReadFailure> {
+    ) -> Result<(), RequestFailure> {
         match auth_method {
             "" | "github-oauth" => self.public_scopes(receipt),
             "github-oauth-repository" => self.require_scopes(&["repo"], receipt),
-            _ => Err(ReadFailure::branch(
+            _ => Err(RequestFailure::branch(
                 "insufficientScope",
                 FailureKind::Authorization,
                 receipt,
@@ -425,7 +461,7 @@ impl Response {
         }
     }
 
-    fn require_scopes(&self, expected: &[&str], receipt: Receipt) -> Result<(), ReadFailure> {
+    fn require_scopes(&self, expected: &[&str], receipt: Receipt) -> Result<(), RequestFailure> {
         let scopes: HashSet<&str> = self
             .header("X-OAuth-Scopes")
             .split(',')
@@ -433,7 +469,7 @@ impl Response {
             .filter(|value| !value.is_empty())
             .collect();
         if scopes.len() != expected.len() || !expected.iter().all(|scope| scopes.contains(scope)) {
-            return Err(ReadFailure::branch(
+            return Err(RequestFailure::branch(
                 "insufficientScope",
                 FailureKind::Authorization,
                 receipt,
@@ -443,14 +479,14 @@ impl Response {
     }
 }
 
-pub(crate) struct ReadFailure {
+pub(crate) struct RequestFailure {
     branch: Option<&'static str>,
     kind: FailureKind,
     receipt: Box<Receipt>,
     delay: f64,
 }
 
-impl ReadFailure {
+impl RequestFailure {
     pub(crate) fn branch(branch: &'static str, kind: FailureKind, receipt: Receipt) -> Self {
         Self {
             branch: Some(branch),
@@ -460,7 +496,11 @@ impl ReadFailure {
         }
     }
 
-    fn retry(kind: FailureKind, delay: f64) -> Self {
+    fn missing_authorization() -> Self {
+        Self::branch("defect", FailureKind::Authentication, Receipt::default())
+    }
+
+    pub(crate) fn retry(kind: FailureKind, delay: f64) -> Self {
         Self {
             branch: None,
             kind,
@@ -482,6 +522,53 @@ impl ReadFailure {
             None => QueryAttempt::retry(failure, self.delay),
         }
     }
+
+    pub(crate) fn after_absolute_write_status(mut self, status: u16) -> Self {
+        if !matches!(status, 400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422) {
+            self.branch = None;
+        } else if self.branch == Some("providerRejected") && matches!(status, 400 | 422) {
+            self.kind = FailureKind::Validation;
+        }
+        self
+    }
+
+    pub(crate) fn retry_after_unknown_write(mut self) -> Self {
+        self.branch = None;
+        self
+    }
+
+    pub(crate) fn mutation<O>(self, operation: &str, requested: O) -> MutationAttempt<O> {
+        let failure = Failure::new(
+            self.kind,
+            ID,
+            operation,
+            "GitHub issue update did not complete",
+        );
+        match self.branch {
+            Some(branch) => {
+                MutationAttempt::branch(branch, requested, *self.receipt, Some(failure))
+            }
+            None => MutationAttempt::retry(failure, self.delay),
+        }
+    }
+}
+
+fn is_terminal_credential_error(error: &(dyn Error + 'static)) -> bool {
+    dex_connectors_sdk::is_reauthorization_required(error)
+        || std::iter::successors(Some(error), |error| (*error).source())
+            .take(32)
+            .any(|cause| {
+                matches!(
+                    cause.downcast_ref::<ProjectConfigError>(),
+                    Some(
+                        ProjectConfigError::ObjectNotFound
+                            | ProjectConfigError::ConnectionNotSelected
+                            | ProjectConfigError::BrokerRejected(_)
+                            | ProjectConfigError::ConnectionNotInFile(_)
+                            | ProjectConfigError::Invalid(_)
+                    )
+                )
+            })
 }
 
 fn reflects(value: &Value, keys: &Credentials) -> bool {
