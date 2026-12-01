@@ -20,22 +20,60 @@ pub fn encode_request(
     input: &TextGenerationRequest,
     connection_model: &str,
 ) -> Result<Value, ValidationError> {
+    encode_provider_request(input, connection_model, ChatProvider::Gateway)
+}
+
+use crate::chat_provider::ChatProvider;
+
+/// Encode model-specific token budgets, reasoning levels and structured output for one provider.
+pub fn encode_provider_request(
+    input: &TextGenerationRequest,
+    connection_model: &str,
+    provider: ChatProvider,
+) -> Result<Value, ValidationError> {
     input.validate_portable_request()?;
     let model = ModelIdRule::Body.resolve(&input.model, connection_model)?;
-    if !input.reasoning_effort.is_empty() {
+    let settings = provider.settings(&model);
+    if !input.reasoning_effort.is_empty()
+        && !settings.efforts.contains(&input.reasoning_effort.as_str())
+    {
         return Err(ValidationError::new(
             "model does not accept this reasoning effort",
         ));
     }
     let mut body = json!({"model":model,"stream":true});
+    if !input.reasoning_effort.is_empty() {
+        body["reasoning_effort"] = input.reasoning_effort.clone().into();
+    }
+    if matches!(
+        provider,
+        ChatProvider::Meta | ChatProvider::Qwen | ChatProvider::Kimi | ChatProvider::Xai
+    ) {
+        body["stream_options"] = json!({"include_usage":true});
+    }
     let mut instructions = input.instructions.clone();
     if let Some(output) = &input.structured_output {
-        append_json_instruction(&mut instructions, output)?;
-        body["response_format"] = json!({"type":"json_object"});
+        if matches!(
+            provider,
+            ChatProvider::Meta | ChatProvider::Mistral | ChatProvider::Kimi | ChatProvider::Xai
+        ) {
+            let mut schema = json!(output.schema);
+            if provider == ChatProvider::Kimi {
+                crate::schema_constraints::transform_schema(&mut schema, true, true)?;
+            }
+            let mut format = json!({"name":output.name,"schema":schema,"strict":true});
+            if !output.description.is_empty() {
+                format["description"] = output.description.clone().into();
+            }
+            body["response_format"] = json!({"type":"json_schema","json_schema":format});
+        } else {
+            append_json_instruction(&mut instructions, output)?;
+            body["response_format"] = json!({"type":"json_object"});
+        }
     }
     let mut messages = Vec::new();
     if !instructions.is_empty() {
-        messages.push(json!({"role":"system","content":instructions}));
+        messages.push(json!({"role":if provider==ChatProvider::Meta{"developer"}else{"system"},"content":instructions}));
     }
     messages.extend(
         input
@@ -45,15 +83,22 @@ pub fn encode_request(
     );
     body["messages"] = messages.into();
     if input.max_output_tokens > 0 {
-        body["max_tokens"] = input.max_output_tokens.into();
+        body[settings.token_field] = input.max_output_tokens.into();
     }
     if let Some(value) = input.temperature {
-        if !(0.0..=2.0).contains(&value) {
+        if !settings
+            .maximum_temperature
+            .is_some_and(|max| (0.0..=max).contains(&value))
+        {
             return Err(ValidationError::new(
                 "temperature is unsupported for the selected model",
             ));
         }
-        body["temperature"] = value.into();
+        body["temperature"] = if value.fract() == 0.0 {
+            (value as i64).into()
+        } else {
+            value.into()
+        };
     }
     Ok(body)
 }

@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import io.superdurable.dexconnectors.sdk.providerhttp.*;
 import io.superdurable.dexconnectors.sdk.textgen.TextGenerationRequest;
+import io.superdurable.dexconnectors.sdk.textgen.Usage;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -19,11 +20,33 @@ public final class GenerationExchange {
         /** OpenAI Responses or a compatible gateway. */
         RESPONSES,
         /** OpenAI-compatible Chat Completions gateway. */
-        CHAT_GATEWAY,
+        CHAT_GATEWAY(ChatProvider.GATEWAY),
+        /** The DEEPSEEK Chat Completions API. */
+        DEEPSEEK(ChatProvider.DEEPSEEK),
+        /** The META Chat Completions API. */
+        META(ChatProvider.META),
+        /** The MISTRAL Chat Completions API. */
+        MISTRAL(ChatProvider.MISTRAL),
+        /** The KIMI Chat Completions API. */
+        KIMI(ChatProvider.KIMI),
+        /** The XAI Chat Completions API. */
+        XAI(ChatProvider.XAI),
+        /** The QWEN Chat Completions API. */
+        QWEN(ChatProvider.QWEN),
+
         /** Claude's native Messages API. */
         CLAUDE,
         /** Anthropic-compatible Messages gateway. */
-        MESSAGES_GATEWAY
+        MESSAGES_GATEWAY;
+        final ChatProvider chat;
+
+        Protocol() {
+            this(null);
+        }
+
+        Protocol(ChatProvider chat) {
+            this.chat = chat;
+        }
     }
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -64,9 +87,12 @@ public final class GenerationExchange {
         if (protocol == Protocol.RESPONSES) {
             payload = ResponsesRequest.encode(input, connectionModel);
             path = "/responses";
-        } else if (protocol == Protocol.CHAT_GATEWAY) {
-            path = "/chat/completions";
-            payload = ChatCompletions.encode(input, connectionModel);
+        } else if (protocol.chat != null) {
+            path =
+                    protocol.chat == ChatProvider.META
+                            ? "/v1/chat/completions"
+                            : "/chat/completions";
+            payload = ChatCompletions.encode(input, connectionModel, protocol.chat);
         } else {
             payload =
                     MessagesRequest.encode(
@@ -126,9 +152,10 @@ public final class GenerationExchange {
         if (requestsStream && response.isEventStream()) {
             try {
                 ServerSentEventReader events = response.events(maximumBytes, maximumEventBytes);
-                if (protocol == Protocol.CHAT_GATEWAY)
-                    return ChatCompletions.decodeStream(
-                            events, writer, "/error/type", "/error/code");
+                if (protocol.chat != null)
+                    return completeChatUsage(
+                            ChatCompletions.decodeStream(
+                                    events, writer, protocol.chat.errorPaths()));
                 return protocol == Protocol.RESPONSES
                         ? ResponsesDecoder.decodeStream(events, writer)
                         : MessagesDecoder.decodeStream(events, writer);
@@ -137,10 +164,33 @@ public final class GenerationExchange {
             }
         }
         byte[] bytes = response.readBoundedBody(maximumBytes);
-        if (protocol == Protocol.CHAT_GATEWAY)
-            return ChatCompletions.decodeBody(bytes, "/error/type", "/error/code");
+        if (protocol.chat != null)
+            return completeChatUsage(ChatCompletions.decodeBody(bytes, protocol.chat.errorPaths()));
         return protocol == Protocol.RESPONSES
                 ? ResponsesDecoder.decodeBody(bytes)
                 : MessagesDecoder.decodeBody(bytes);
+    }
+
+    private ResponsesDecoder.Result completeChatUsage(ResponsesDecoder.Result result) {
+        if (protocol.chat != ChatProvider.XAI) return result;
+        Usage u = result.usage;
+        if (u.reasoningTokens <= 0
+                || u.outputTokens < 0
+                || u.reasoningTokens > Long.MAX_VALUE - u.outputTokens) return result;
+        if (u.totalTokens > 0
+                && u.totalTokens >= u.inputTokens
+                && u.totalTokens - u.inputTokens == u.outputTokens) return result;
+        return new ResponsesDecoder.Result(
+                result.text,
+                result.servedModel,
+                result.responseId,
+                result.providerFinishReason,
+                result.isRefusal,
+                new Usage(
+                        u.inputTokens,
+                        u.cachedInputTokens,
+                        u.outputTokens + u.reasoningTokens,
+                        u.reasoningTokens,
+                        u.totalTokens));
     }
 }

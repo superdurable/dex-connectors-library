@@ -23,29 +23,64 @@ public final class ChatCompletions {
      * Build a streaming chat request with system-role instructions and optional JSON object output.
      */
     public static ObjectNode encode(TextGenerationRequest input, String connectionModel) {
+        return encode(input, connectionModel, ChatProvider.GATEWAY);
+    }
+
+    /** Encode a request with the named provider's model, sampling and schema rules. */
+    public static ObjectNode encode(
+            TextGenerationRequest input, String connectionModel, ChatProvider provider) {
         input.validatePortableRequest();
         String model = ModelIdRule.BODY.resolve(input.model, connectionModel);
-        if (!input.reasoningEffort.isEmpty())
+        ChatProvider.Settings settings = provider.settings(model);
+        if (!input.reasoningEffort.isEmpty() && !settings.efforts.contains(input.reasoningEffort))
             throw new IllegalArgumentException("model does not accept this reasoning effort");
         ObjectNode body =
                 JsonNodeFactory.instance.objectNode().put("model", model).put("stream", true);
+        if (!input.reasoningEffort.isEmpty()) body.put("reasoning_effort", input.reasoningEffort);
+        if (provider == ChatProvider.META
+                || provider == ChatProvider.QWEN
+                || provider == ChatProvider.KIMI
+                || provider == ChatProvider.XAI)
+            body.putObject("stream_options").put("include_usage", true);
         String instructions = input.instructions;
         if (input.structuredOutput != null) {
-            instructions =
-                    SchemaConstraints.withJsonInstruction(instructions, input.structuredOutput);
-            body.putObject("response_format").put("type", "json_object");
+            if (provider == ChatProvider.META
+                    || provider == ChatProvider.MISTRAL
+                    || provider == ChatProvider.KIMI
+                    || provider == ChatProvider.XAI) {
+                StructuredOutput output = input.structuredOutput;
+                ObjectNode schema = output.schema.deepCopy();
+                if (provider == ChatProvider.KIMI)
+                    SchemaConstraints.transformSchema(schema, true, true);
+                ObjectNode format =
+                        body.putObject("response_format")
+                                .put("type", "json_schema")
+                                .putObject("json_schema");
+                format.put("name", output.name).put("strict", true).set("schema", schema);
+                if (!output.description.isEmpty()) format.put("description", output.description);
+            } else {
+                instructions =
+                        SchemaConstraints.withJsonInstruction(instructions, input.structuredOutput);
+                body.putObject("response_format").put("type", "json_object");
+            }
         }
         ArrayNode messages = body.putArray("messages");
         if (!instructions.isEmpty())
-            messages.addObject().put("role", "system").put("content", instructions);
+            messages.addObject()
+                    .put("role", provider == ChatProvider.META ? "developer" : "system")
+                    .put("content", instructions);
         for (Message turn : input.messages)
             messages.addObject().put("role", turn.role).put("content", turn.text);
-        if (input.maxOutputTokens > 0) body.put("max_tokens", input.maxOutputTokens);
+        if (input.maxOutputTokens > 0) body.put(settings.tokenField, input.maxOutputTokens);
         if (input.temperature != null) {
-            if (!(input.temperature >= 0 && input.temperature <= 2))
+            if (!(provider.maximumTemperature != null
+                    && input.temperature >= 0
+                    && input.temperature <= provider.maximumTemperature))
                 throw new IllegalArgumentException(
                         "temperature is unsupported for the selected model");
-            body.put("temperature", input.temperature);
+            if (input.temperature == Math.rint(input.temperature))
+                body.put("temperature", input.temperature.intValue());
+            else body.put("temperature", input.temperature);
         }
         return body;
     }

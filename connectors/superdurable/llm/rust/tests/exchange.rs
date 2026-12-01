@@ -274,3 +274,48 @@ fn chat_gateway_dispatches_and_decodes_the_negotiated_media_type() {
         assert_eq!(json!(deltas), case["expected"]["deltas"]);
     }
 }
+
+#[test]
+fn xai_counts_reasoning_only_when_not_already_in_the_reported_output() {
+    use dex_connector_superdurable_llm::chat_provider::ChatProvider;
+    let request = GenerationExchange::prepare(
+        Protocol::Chat(ChatProvider::Xai),
+        "https://example.test",
+        "grok-4.3",
+        "",
+        &request(),
+    )
+    .unwrap();
+    for (input, output, reasoning, total, expected) in [
+        (2, 3, 4, 9, 7),
+        (2, 7, 4, 9, 7),
+        (0, 0, 4, 0, 4),
+        (2, i64::MAX, 4, 0, i64::MAX),
+    ] {
+        let counts = json!({"prompt_tokens":input,"completion_tokens":output,"total_tokens":total,"completion_tokens_details":{"reasoning_tokens":reasoning}});
+        for stream in [false, true] {
+            let body = if stream {
+                format!(
+                    "data: {}\n\ndata: [DONE]\n\n",
+                    json!({"choices":[{"delta":{"content":"Hi"},"finish_reason":"end_turn"}],"usage":counts})
+                )
+            } else {
+                json!({"choices":[{"message":{"content":"Hi"},"finish_reason":"end_turn"}],"usage":counts}).to_string()
+            };
+            let media = if stream {
+                "text/event-stream"
+            } else {
+                "application/json"
+            };
+            let response = ProviderHttpResponse::new(
+                200,
+                ResponseHeaders::new(vec![("Content-Type".into(), media.into())]),
+                Box::new(Cursor::new(body.into_bytes())),
+            );
+            let decoded = request
+                .decode_success(response, 65536, 4096, |_| Ok(()))
+                .unwrap();
+            assert_eq!(decoded.usage.output_tokens, expected);
+        }
+    }
+}

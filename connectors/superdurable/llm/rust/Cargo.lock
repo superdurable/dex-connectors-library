@@ -249,6 +249,7 @@ version = "0.1.0"
 dependencies = [
  "dex-connectors-sdk",
  "mime",
+ "regex",
  "serde",
  "serde_json",
 ]

@@ -16,6 +16,11 @@ final class SchemaConstraints {
     private SchemaConstraints() {}
 
     static void describeConstraints(ObjectNode schema, boolean movesFormat) {
+        transformSchema(schema, movesFormat, false);
+    }
+
+    static void transformSchema(ObjectNode schema, boolean movesFormat, boolean removesTitle) {
+        if (removesTitle) schema.remove("title");
         List<String> notes = new ArrayList<>();
         for (String keyword :
                 Arrays.asList(
@@ -46,8 +51,9 @@ final class SchemaConstraints {
                             + ")");
         }
         for (JsonNode child : schema.path("properties"))
-            describeConstraints((ObjectNode) child, movesFormat);
-        if (schema.has("items")) describeConstraints((ObjectNode) schema.get("items"), movesFormat);
+            transformSchema((ObjectNode) child, movesFormat, removesTitle);
+        if (schema.has("items"))
+            transformSchema((ObjectNode) schema.get("items"), movesFormat, removesTitle);
     }
 
     static String withJsonInstruction(String instructions, StructuredOutput output) {

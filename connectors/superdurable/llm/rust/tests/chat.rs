@@ -68,3 +68,85 @@ fn generic_gateway_preserves_chat_order_and_supported_settings() {
     request.reasoning_effort = "high".into();
     assert!(chat::encode_request(&request, "gateway").is_err());
 }
+
+#[test]
+fn named_provider_requests_match_go() {
+    use dex_connector_superdurable_llm::chat_provider::ChatProvider;
+    let fixture: Value =
+        serde_json::from_str(include_str!("support/chat-provider-requests.json")).unwrap();
+    for scenario in fixture["cases"].as_array().unwrap() {
+        let provider = match scenario["provider"].as_str().unwrap() {
+            "qwen" => ChatProvider::Qwen,
+            "kimi" => ChatProvider::Kimi,
+            "xai" => ChatProvider::Xai,
+            "meta" => ChatProvider::Meta,
+            "mistral" => ChatProvider::Mistral,
+            "deepseek" => ChatProvider::DeepSeek,
+            other => panic!("unknown provider {other}"),
+        };
+        let mut input: TextGenerationRequest =
+            serde_json::from_value(fixture["input"].clone()).unwrap();
+        input.reasoning_effort = scenario["reasoningEffort"]
+            .as_str()
+            .unwrap_or_default()
+            .into();
+        input.temperature = scenario["temperature"].as_f64();
+        let result =
+            chat::encode_provider_request(&input, scenario["model"].as_str().unwrap(), provider);
+        if let Some(expected) = scenario.get("body") {
+            assert_eq!(result.unwrap(), *expected, "{scenario}");
+        } else {
+            assert!(result.is_err(), "{scenario}");
+        }
+    }
+}
+
+#[test]
+fn preserves_provider_error_rule_precedence() {
+    use dex_connector_superdurable_llm::chat_provider::ChatProvider::*;
+    use dex_connectors_sdk::{FailureKind::*, textgen::ErrorOutcome::*};
+    for (provider, status, tokens, expected) in [
+        (
+            Meta,
+            Some(501),
+            vec!["server_error"],
+            ProviderRejected(ProviderRejection),
+        ),
+        (Meta, None, vec!["rate_limit_exceeded"], Retry(RateLimit)),
+        (
+            Meta,
+            Some(400),
+            vec!["content_policy_violation", "server_error"],
+            Blocked,
+        ),
+        (
+            Kimi,
+            Some(400),
+            vec!["rate_limit_reached_error", "engine_overloaded_error"],
+            Retry(Availability),
+        ),
+        (
+            Kimi,
+            None,
+            vec!["exceeded_current_quota_error"],
+            ProviderRejected(QuotaExhausted),
+        ),
+        (Qwen, Some(429), vec!["Arrearage"], Retry(RateLimit)),
+        (
+            Qwen,
+            Some(400),
+            vec!["Arrearage"],
+            ProviderRejected(QuotaExhausted),
+        ),
+        (Qwen, None, vec!["DataInspectionFailed"], Blocked),
+        (Xai, None, vec!["other"], InvalidResponse),
+    ] {
+        assert_eq!(
+            provider.classify_error(
+                status,
+                &tokens.into_iter().map(String::from).collect::<Vec<_>>()
+            ),
+            expected
+        );
+    }
+}

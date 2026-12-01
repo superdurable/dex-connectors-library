@@ -244,4 +244,55 @@ class GenerationExchangeTest {
         }
         assertEquals(20, count);
     }
+
+    @Test
+    void xaiCountsReasoningOnlyWhenNotAlreadyInReportedOutput() throws Exception {
+        GenerationExchange exchange =
+                GenerationExchange.prepare(
+                        GenerationExchange.Protocol.XAI,
+                        "https://example.test",
+                        "grok-4.3",
+                        "",
+                        input());
+        for (long[] counts :
+                new long[][] {
+                    {2, 3, 4, 9, 7},
+                    {2, 7, 4, 9, 7},
+                    {0, 0, 4, 0, 4},
+                    {2, Long.MAX_VALUE, 4, 0, Long.MAX_VALUE}
+                }) {
+            for (boolean streaming : new boolean[] {false, true}) {
+                com.fasterxml.jackson.databind.node.ObjectNode body = JSON.createObjectNode();
+                body.putArray("choices")
+                        .addObject()
+                        .put("finish_reason", "end_turn")
+                        .putObject(streaming ? "delta" : "message")
+                        .put("content", "Hi");
+                body.putObject("usage")
+                        .put("prompt_tokens", counts[0])
+                        .put("completion_tokens", counts[1])
+                        .put("total_tokens", counts[3])
+                        .putObject("completion_tokens_details")
+                        .put("reasoning_tokens", counts[2]);
+                String payload =
+                        streaming ? "data: " + body + "\n\ndata: [DONE]\n\n" : body.toString();
+                ProviderHttpHeaders headers =
+                        new ProviderHttpHeaders(
+                                Collections.singletonMap(
+                                        "Content-Type",
+                                        Collections.singletonList(
+                                                streaming
+                                                        ? "text/event-stream"
+                                                        : "application/json")));
+                ProviderHttpResponse response =
+                        ProviderHttpResponse.buffered(
+                                200, headers, payload.getBytes(StandardCharsets.UTF_8));
+                assertEquals(
+                        counts[4],
+                        exchange.decodeSuccess(response, 65536, 4096, part -> {})
+                                .usage
+                                .outputTokens);
+            }
+        }
+    }
 }

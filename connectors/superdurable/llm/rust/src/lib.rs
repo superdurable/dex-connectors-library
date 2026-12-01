@@ -6,6 +6,7 @@ pub mod responses;
 mod responses_request;
 pub use responses_request::encode_responses_request;
 pub mod chat;
+pub mod chat_provider;
 pub mod exchange;
 pub mod messages;
 pub mod messages_request;

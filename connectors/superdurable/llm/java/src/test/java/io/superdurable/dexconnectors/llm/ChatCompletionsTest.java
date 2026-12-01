@@ -8,13 +8,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
 
+import io.superdurable.dexconnectors.sdk.FailureKind;
 import io.superdurable.dexconnectors.sdk.providerhttp.*;
+import io.superdurable.dexconnectors.sdk.textgen.ErrorOutcome.Disposition;
 import io.superdurable.dexconnectors.sdk.textgen.TextGenerationRequest;
 
 import org.junit.jupiter.api.Test;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 class ChatCompletionsTest {
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -153,5 +156,78 @@ class ChatCompletionsTest {
                 assertEquals(scenario.at("/expected/deltas"), parts);
             }
         }
+    }
+
+    @Test
+    void namedProviderRequestsMatchGo() throws Exception {
+        try (InputStream stream = getClass().getResourceAsStream("/chat-provider-requests.json")) {
+            JsonNode fixtures = JSON.readTree(stream);
+            for (JsonNode scenario : fixtures.required("cases")) {
+                ObjectNode input = fixtures.required("input").deepCopy();
+                if (scenario.has("temperature"))
+                    input.set("temperature", scenario.get("temperature"));
+                if (scenario.has("reasoningEffort"))
+                    input.set("reasoningEffort", scenario.get("reasoningEffort"));
+                ChatProvider provider =
+                        ChatProvider.valueOf(
+                                scenario.required("provider")
+                                        .asText()
+                                        .toUpperCase(java.util.Locale.ROOT));
+                String model = scenario.required("model").asText();
+                TextGenerationRequest request =
+                        JSON.treeToValue(input, TextGenerationRequest.class);
+                if (scenario.has("body"))
+                    assertEquals(
+                            scenario.required("body"),
+                            JSON.readTree(
+                                    JSON.writeValueAsBytes(
+                                            ChatCompletions.encode(request, model, provider))),
+                            scenario.toString());
+                else
+                    assertThrows(
+                            IllegalArgumentException.class,
+                            () -> ChatCompletions.encode(request, model, provider),
+                            scenario.toString());
+            }
+        }
+    }
+
+    @Test
+    void preservesProviderErrorRulePrecedence() {
+        assertEquals(
+                FailureKind.PROVIDER_REJECTION,
+                ChatProvider.META.classifyError(501, Arrays.asList("server_error")).kind);
+        assertEquals(
+                FailureKind.RATE_LIMIT,
+                ChatProvider.META.classifyError(null, Arrays.asList("rate_limit_exceeded")).kind);
+        assertEquals(
+                Disposition.BLOCKED,
+                ChatProvider.META.classifyError(
+                                400, Arrays.asList("server_error", "content_policy_violation"))
+                        .disposition);
+        assertEquals(
+                FailureKind.AVAILABILITY,
+                ChatProvider.KIMI.classifyError(
+                                400,
+                                Arrays.asList(
+                                        "rate_limit_reached_error", "engine_overloaded_error"))
+                        .kind);
+        assertEquals(
+                FailureKind.QUOTA_EXHAUSTED,
+                ChatProvider.KIMI.classifyError(null, Arrays.asList("exceeded_current_quota_error"))
+                        .kind);
+        assertEquals(
+                FailureKind.RATE_LIMIT,
+                ChatProvider.QWEN.classifyError(429, Arrays.asList("Arrearage")).kind);
+        assertEquals(
+                FailureKind.QUOTA_EXHAUSTED,
+                ChatProvider.QWEN.classifyError(400, Arrays.asList("Arrearage")).kind);
+        assertEquals(
+                Disposition.BLOCKED,
+                ChatProvider.QWEN.classifyError(null, Arrays.asList("DataInspectionFailed"))
+                        .disposition);
+        assertEquals(
+                Disposition.INVALID_RESPONSE,
+                ChatProvider.XAI.classifyError(null, Arrays.asList("other")).disposition);
     }
 }

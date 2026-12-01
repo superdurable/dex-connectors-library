@@ -17,6 +17,8 @@ use dex_connectors_sdk::{
     textgen::TextGenerationRequest,
 };
 
+use crate::chat_provider::ChatProvider;
+
 /// Selects the wire protocol and its supported request settings.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Protocol {
@@ -24,6 +26,8 @@ pub enum Protocol {
     Responses,
     /// OpenAI-compatible Chat Completions gateway.
     ChatGateway,
+    /// Named Chat Completions provider with model-specific request rules.
+    Chat(ChatProvider),
     /// Claude's native Messages API.
     Claude,
     /// Anthropic-compatible Messages gateway.
@@ -68,6 +72,14 @@ impl GenerationExchange {
             Protocol::ChatGateway => (
                 "/chat/completions",
                 chat::encode_request(input, connection_model)?,
+            ),
+            Protocol::Chat(provider) => (
+                if provider == ChatProvider::Meta {
+                    "/v1/chat/completions"
+                } else {
+                    "/chat/completions"
+                },
+                chat::encode_provider_request(input, connection_model, provider)?,
             ),
             Protocol::Claude | Protocol::MessagesGateway => (
                 "/v1/messages",
@@ -152,10 +164,13 @@ impl GenerationExchange {
                         .essence_str()
                         .eq_ignore_ascii_case("text/event-stream")
                 });
-        if stream {
+        let mut decoded = if stream {
             let mut events = response.events(maximum_bytes, maximum_event_bytes);
             match self.protocol {
                 Protocol::Responses => responses::decode_stream(&mut events, write_delta),
+                Protocol::Chat(provider) => {
+                    chat::decode_stream(&mut events, write_delta, provider.paths())
+                }
                 Protocol::ChatGateway => {
                     chat::decode_stream(&mut events, write_delta, &["/error/type", "/error/code"])
                 }
@@ -168,11 +183,25 @@ impl GenerationExchange {
                 read_bounded_body(&mut response, maximum_bytes).map_err(ExchangeError::Http)?;
             match self.protocol {
                 Protocol::Responses => responses::decode_body(&bytes),
+                Protocol::Chat(provider) => chat::decode_body(&bytes, provider.paths()),
                 Protocol::ChatGateway => chat::decode_body(&bytes, &["/error/type", "/error/code"]),
                 Protocol::Claude | Protocol::MessagesGateway => messages::decode_body(&bytes),
             }
         }
-        .map_err(ExchangeError::Decode)
+        .map_err(ExchangeError::Decode)?;
+        if self.protocol == Protocol::Chat(ChatProvider::Xai) {
+            let usage = &mut decoded.usage;
+            let already_counted = usage.total_tokens > 0
+                && usage.total_tokens.checked_sub(usage.input_tokens) == Some(usage.output_tokens);
+            if usage.reasoning_tokens > 0
+                && usage.output_tokens >= 0
+                && !already_counted
+                && let Some(total) = usage.output_tokens.checked_add(usage.reasoning_tokens)
+            {
+                usage.output_tokens = total;
+            }
+        }
+        Ok(decoded)
     }
 }
 

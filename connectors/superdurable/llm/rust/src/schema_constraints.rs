@@ -8,9 +8,20 @@ pub(crate) fn describe_constraints(
     schema: &mut Value,
     moves_format: bool,
 ) -> Result<(), ValidationError> {
+    transform_schema(schema, moves_format, false)
+}
+
+pub(crate) fn transform_schema(
+    schema: &mut Value,
+    moves_format: bool,
+    removes_title: bool,
+) -> Result<(), ValidationError> {
     let Some(node) = schema.as_object_mut() else {
         return Ok(());
     };
+    if removes_title {
+        node.remove("title");
+    }
     let mut notes = Vec::new();
     for keyword in [
         "format",
@@ -44,11 +55,11 @@ pub(crate) fn describe_constraints(
     }
     if let Some(properties) = node.get_mut("properties").and_then(Value::as_object_mut) {
         for child in properties.values_mut() {
-            describe_constraints(child, moves_format)?;
+            transform_schema(child, moves_format, removes_title)?;
         }
     }
     if let Some(items) = node.get_mut("items") {
-        describe_constraints(items, moves_format)?;
+        transform_schema(items, moves_format, removes_title)?;
     }
     Ok(())
 }
