@@ -1,6 +1,6 @@
 # Gemini connector for Python
 
-The Python package provides Gemini content generation and File Search store queries.
+The Python package provides Gemini content generation and File Search store queries and mutations.
 Run `uv sync` in this directory to install the checkout with its locked SDK dependencies.
 Application code imports `dex_connectors.google_gemini`.
 
@@ -11,6 +11,10 @@ Application code imports `dex_connectors.google_gemini`.
 | `generateContent` | `new_generate_content_step` | `generated` | `truncated`, `blocked`, `providerRejected`, `invalidResponse`, `defect` |
 | `listFileSearchStores` | `new_list_file_search_stores_step` | `listed` | `providerRejected`, `invalidResponse`, `defect` |
 | `getFileSearchStore` | `new_get_file_search_store_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `createFileSearchStore` | `new_create_file_search_store_step` | `created` | `providerRejected`, `uncertain`, `defect` |
+| `deleteFileSearchStore` | `new_delete_file_search_store_step` | `deleted` | `providerRejected`, `defect` |
+
+The [TemporaryGeminiFileSearchStore example](examples/file_search/flow.py) creates an empty store with the supplied display name, then deletes the store identified by Gemini's response. It leaves forced document deletion disabled.
 
 The example Worker also serves [InspectGeminiFileSearchStore](examples/file_search/flow.py)
 using the same `gemini-api` connection. Supply a page size and optional page token.

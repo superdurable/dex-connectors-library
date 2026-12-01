@@ -16,7 +16,13 @@ from dex_connectors import sdk
 
 ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
-from connector_scenarios import ExchangeRecorder, HeartbeatContext, replay  # noqa: E402
+from connector_scenarios import (  # noqa: E402
+    ExchangeRecorder,
+    HeartbeatContext,
+    invoke_production_mutation,
+    production_send_cap_arguments,
+    replay,
+)
 
 SCENARIOS = [
     scenario
@@ -27,7 +33,6 @@ SCENARIOS = [
             )
         ).read_text()
     )["scenarios"]
-    if scenario["operation"] in {"generateContent", "getFileSearchStore", "listFileSearchStores"}
 ]
 for scenario in SCENARIOS:
     if "pending" in scenario:
@@ -35,7 +40,7 @@ for scenario in SCENARIOS:
 CONNECTION = sdk.ConnectionRef("google", "gemini-api")
 
 
-async def invoke(scenario: dict[str, Any], recorder: ExchangeRecorder, _context: HeartbeatContext) -> object:
+async def invoke(scenario: dict[str, Any], recorder: ExchangeRecorder, context: HeartbeatContext) -> object:
     """Map the Go fixture's nested content into the public Python request type."""
     request = scenario["input"]
     async with httpx.AsyncClient(transport=httpx.MockTransport(recorder.answer)) as http_client:
@@ -46,6 +51,26 @@ async def invoke(scenario: dict[str, Any], recorder: ExchangeRecorder, _context:
             ),
             http_client,
         )
+        if scenario["operation"] in ("createFileSearchStore", "deleteFileSearchStore"):
+            if scenario["operation"] == "createFileSearchStore":
+                operation = client.create_file_search_store()
+                store_input = gemini.CreateFileSearchStoreInput(
+                    request["displayName"], request.get("embeddingModel", "")
+                )
+            else:
+                operation = client.delete_file_search_store()
+                store_input = gemini.DeleteFileSearchStoreInput(request["name"], request.get("force", False))
+            mutation_call = sdk.Call(
+                sdk.CallID(scenario["callId"]),
+                CONNECTION,
+                operation.definition().operation,
+                sdk.IdempotencyKey(""),
+                context=context,
+                **production_send_cap_arguments(operation.definition()),
+            )
+            return await invoke_production_mutation(
+                operation, mutation_call, store_input, scenario["idempotencyKey"]
+            )
         call = sdk.Call(
             sdk.CallID(scenario["callId"]),
             CONNECTION,

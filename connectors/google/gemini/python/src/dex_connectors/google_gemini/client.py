@@ -38,6 +38,7 @@ from dex_connectors.sdk.retry_policy import RetryPolicy
 
 from .file_search import GetFileSearchStoreOperation, ListFileSearchStoresOperation
 from .models import Content, GenerateContentRequest, GenerateContentResponse, Usage
+from .store_writes import CreateFileSearchStoreOperation, DeleteFileSearchStoreOperation
 
 CONNECTOR_ID = "gemini"
 PROVIDER = "google"
@@ -194,6 +195,14 @@ class Client:
             )
         except (httpx.HTTPError, ValueError):
             return _failure(FailureKind.LOCAL_DEFECT, "request could not be built")
+
+    def create_file_search_store(self) -> CreateFileSearchStoreOperation:
+        """Bind the bounded File Search store creation Mutation."""
+        return CreateFileSearchStoreOperation(self)
+
+    def delete_file_search_store(self) -> DeleteFileSearchStoreOperation:
+        """Bind the safe File Search store deletion Mutation."""
+        return DeleteFileSearchStoreOperation(self)
 
     def list_file_search_stores(self) -> ListFileSearchStoresOperation:
         """Bind the File Search store listing Query."""

@@ -3,14 +3,19 @@
 """Inspect the first Gemini File Search store on a requested page."""
 
 import dex
-from dex_connectors.sdk import QueryResult
+from dex_connectors.sdk import MutationResult, QueryResult
 
 from dex_connectors.google_gemini import (
     Connection,
+    CreateFileSearchStoreInput,
+    DeleteFileSearchStoreInput,
+    DeleteFileSearchStoreOutput,
     FileSearchStore,
     FileSearchStoresPage,
     GetFileSearchStoreInput,
     ListFileSearchStoresInput,
+    new_create_file_search_store_step,
+    new_delete_file_search_store_step,
     new_get_file_search_store_step,
     new_list_file_search_stores_step,
 )
@@ -85,6 +90,64 @@ class InspectFileSearchStoreFlow(dex.Flow[ListFileSearchStoresInput]):
         return dex.StepList.start_step(self.list_stores).other_steps(
             self.select, self.get_store, self.complete
         )
+
+    def get_persistence_schema(self) -> dex.PersistenceSchema:
+        return dex.PersistenceSchema.of()
+
+
+# dex:group group-id:stores group-label:"Gemini File Search"
+# dex:explanation text:"Return the resource name after Gemini confirms deletion."
+class _ReturnDeletedStore(dex.Step[MutationResult[DeleteFileSearchStoreOutput]]):
+    def get_step_type(self) -> str:
+        return "ReturnDeletedGeminiStore"
+
+    def execute(
+        self, context: dex.Context, input: MutationResult[DeleteFileSearchStoreOutput]
+    ) -> dex.StepDecision:
+        return dex.graceful_complete(input.value)
+
+
+class TemporaryFileSearchStoreFlow(dex.Flow[CreateFileSearchStoreInput]):
+    """Create an empty store and delete the resource identified in the creation response."""
+
+    def __init__(self, connection: Connection) -> None:
+        self.complete = _ReturnDeletedStore()
+        # dex:group group-id:stores group-label:"Gemini File Search"
+        # dex:explanation text:"Delete the empty store identified in the creation response."
+        self.remove = new_delete_file_search_store_step(
+            step_type="DeleteTemporaryGeminiStore",
+            step_input_type=MutationResult[FileSearchStore],
+            annotations={
+                "groupId": "stores",
+                "groupLabel": "Gemini File Search",
+                "explanation": "Delete the newly created store.",
+            },
+            connection=connection,
+            connection_name=CONNECTION_NAME,
+            map_to_operation_input=lambda result: DeleteFileSearchStoreInput(result.value.name),
+            deleted=self.complete,
+        )
+        # dex:group group-id:stores group-label:"Gemini File Search"
+        # dex:explanation text:"Create an empty store with the supplied display name."
+        self.create = new_create_file_search_store_step(
+            step_type="CreateTemporaryGeminiStore",
+            step_input_type=CreateFileSearchStoreInput,
+            annotations={
+                "groupId": "stores",
+                "groupLabel": "Gemini File Search",
+                "explanation": "Create an empty store.",
+            },
+            connection=connection,
+            connection_name=CONNECTION_NAME,
+            map_to_operation_input=lambda store: store,
+            created=self.remove,
+        )
+
+    def get_flow_type(self) -> str:
+        return "TemporaryGeminiFileSearchStore"
+
+    def get_steps(self) -> dex.StepList[CreateFileSearchStoreInput]:
+        return dex.StepList.start_step(self.create).other_steps(self.remove, self.complete)
 
     def get_persistence_schema(self) -> dex.PersistenceSchema:
         return dex.PersistenceSchema.of()

@@ -185,3 +185,37 @@ class GetFileSearchStoreInput:
 
 
 setattr(GetFileSearchStoreInput, '__module__', 'dex_connectors.google_gemini.models')
+
+
+# CreateFileSearchStoreInput describes the store to create.
+@dataclass(frozen=True, slots=True)
+class CreateFileSearchStoreInput:
+    # DisplayName is a nonempty human-readable name of at most 512 characters.
+    display_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'displayName'})
+    # EmbeddingModel is optional and has the form models/{model-id}.
+    embedding_model: str = _dataclass_field(default='', metadata={'dex_json_name': 'embeddingModel', 'dex_json_omit_default': True})
+
+
+setattr(CreateFileSearchStoreInput, '__module__', 'dex_connectors.google_gemini.models')
+
+
+# DeleteFileSearchStoreInput identifies a store and whether to delete its documents.
+@dataclass(frozen=True, slots=True)
+class DeleteFileSearchStoreInput:
+    # Name is the provider resource name of the store.
+    name: str = ''
+    # Force also deletes the store's documents when true.
+    force: bool = _dataclass_field(default=False, metadata={'dex_json_omit_default': True})
+
+
+setattr(DeleteFileSearchStoreInput, '__module__', 'dex_connectors.google_gemini.models')
+
+
+# DeleteFileSearchStoreOutput confirms which store was deleted.
+@dataclass(frozen=True, slots=True)
+class DeleteFileSearchStoreOutput:
+    # Name is the requested store name.
+    name: str = ''
+
+
+setattr(DeleteFileSearchStoreOutput, '__module__', 'dex_connectors.google_gemini.models')

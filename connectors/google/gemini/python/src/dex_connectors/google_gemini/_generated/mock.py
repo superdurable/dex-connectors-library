@@ -5,11 +5,11 @@
 from datetime import datetime
 
 from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
-from dex_connectors.sdk.connectormock import Case, Query
+from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import Content, FileSearchStore, FileSearchStoresPage, GenerateContentRequest, GenerateContentResponse, GetFileSearchStoreInput, ListFileSearchStoresInput, Part, Usage
-from .definitions import CONNECTOR_ID, PROVIDER, BLOCKED, DEFECT, FOUND, GENERATED, GENERATE_CONTENT_DEFINITION, GET_FILE_SEARCH_STORE_DEFINITION, INVALID_RESPONSE, LISTED, LIST_FILE_SEARCH_STORES_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, TRUNCATED
+from ..models import Content, CreateFileSearchStoreInput, DeleteFileSearchStoreInput, DeleteFileSearchStoreOutput, FileSearchStore, FileSearchStoresPage, GenerateContentRequest, GenerateContentResponse, GetFileSearchStoreInput, ListFileSearchStoresInput, Part, Usage
+from .definitions import CONNECTOR_ID, PROVIDER, BLOCKED, CREATED, CREATE_FILE_SEARCH_STORE_DEFINITION, DEFECT, DELETED, DELETE_FILE_SEARCH_STORE_DEFINITION, FOUND, GENERATED, GENERATE_CONTENT_DEFINITION, GET_FILE_SEARCH_STORE_DEFINITION, INVALID_RESPONSE, LISTED, LIST_FILE_SEARCH_STORES_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, TRUNCATED, UNCERTAIN
 
 def generate_content_generated(value: GenerateContentResponse, failure: Failure | None = None) -> Case[GenerateContentResponse]:
     return Case.branch_result(GENERATED, value, failure)
@@ -131,6 +131,61 @@ def get_file_search_store_found_default() -> Case[FileSearchStore]:
 
 setattr(get_file_search_store_found_default, '__module__', "dex_connectors.google_gemini.geminimock")
 
+def create_file_search_store_created(value: FileSearchStore, failure: Failure | None = None) -> Case[FileSearchStore]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_file_search_store_created, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def create_file_search_store_provider_rejected(value: FileSearchStore, failure: Failure | None = None) -> Case[FileSearchStore]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_file_search_store_provider_rejected, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def create_file_search_store_uncertain(value: FileSearchStore, failure: Failure) -> Case[FileSearchStore]:
+    return Case.uncertain(value, failure)
+
+setattr(create_file_search_store_uncertain, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def create_file_search_store_defect(value: FileSearchStore, failure: Failure | None = None) -> Case[FileSearchStore]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_file_search_store_defect, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def create_file_search_store_retry(failure: Failure, after_seconds: float = 0) -> Case[FileSearchStore]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_file_search_store_retry, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def create_file_search_store_created_default() -> Case[FileSearchStore]:
+    return Case.branch_result(CREATED, FileSearchStore(name='fileSearchStores/team-docs-abc123def456', display_name='Team docs'))
+
+setattr(create_file_search_store_created_default, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def delete_file_search_store_deleted(value: DeleteFileSearchStoreOutput, failure: Failure | None = None) -> Case[DeleteFileSearchStoreOutput]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_file_search_store_deleted, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def delete_file_search_store_provider_rejected(value: DeleteFileSearchStoreOutput, failure: Failure | None = None) -> Case[DeleteFileSearchStoreOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_file_search_store_provider_rejected, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def delete_file_search_store_defect(value: DeleteFileSearchStoreOutput, failure: Failure | None = None) -> Case[DeleteFileSearchStoreOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_file_search_store_defect, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def delete_file_search_store_retry(failure: Failure, after_seconds: float = 0) -> Case[DeleteFileSearchStoreOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_file_search_store_retry, '__module__', "dex_connectors.google_gemini.geminimock")
+
+def delete_file_search_store_deleted_default() -> Case[DeleteFileSearchStoreOutput]:
+    return Case.branch_result(DELETED, DeleteFileSearchStoreOutput(name='fileSearchStores/team-docs-abc123def456'))
+
+setattr(delete_file_search_store_deleted_default, '__module__', "dex_connectors.google_gemini.geminimock")
+
 
 class Mock:
 
@@ -141,10 +196,16 @@ class Mock:
         self.list_file_search_stores_script.default(list_file_search_stores_listed_default())
         self.get_file_search_store_script: Query[GetFileSearchStoreInput, FileSearchStore] = Query(GET_FILE_SEARCH_STORE_DEFINITION)
         self.get_file_search_store_script.default(get_file_search_store_found_default())
+        self.create_file_search_store_script: Mutation[CreateFileSearchStoreInput, FileSearchStore] = Mutation(CREATE_FILE_SEARCH_STORE_DEFINITION)
+        self.create_file_search_store_script.default(create_file_search_store_created_default())
+        self.delete_file_search_store_script: Mutation[DeleteFileSearchStoreInput, DeleteFileSearchStoreOutput] = Mutation(DELETE_FILE_SEARCH_STORE_DEFINITION)
+        self.delete_file_search_store_script.default(delete_file_search_store_deleted_default())
         self._connection = new_connection_with_operations(
             generate_content=self.generate_content_script,
             list_file_search_stores=self.list_file_search_stores_script,
             get_file_search_store=self.get_file_search_store_script,
+            create_file_search_store=self.create_file_search_store_script,
+            delete_file_search_store=self.delete_file_search_store_script,
             reference=ConnectionRef(PROVIDER, connection_name),
         )
 
@@ -179,4 +240,15 @@ __all__ = [
     "get_file_search_store_defect",
     "get_file_search_store_retry",
     "get_file_search_store_found_default",
+    "create_file_search_store_created",
+    "create_file_search_store_provider_rejected",
+    "create_file_search_store_uncertain",
+    "create_file_search_store_defect",
+    "create_file_search_store_retry",
+    "create_file_search_store_created_default",
+    "delete_file_search_store_deleted",
+    "delete_file_search_store_provider_rejected",
+    "delete_file_search_store_defect",
+    "delete_file_search_store_retry",
+    "delete_file_search_store_deleted_default",
 ]

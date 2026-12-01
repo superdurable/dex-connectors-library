@@ -15,6 +15,7 @@ from dex_connectors.sdk import (
     RetryError,
     SecretString,
     StaticCredentialProvider,
+    run_mutation,
     run_query,
 )
 
@@ -30,6 +31,7 @@ from dex_connectors.google_gemini import (
     Config,
     Content,
     Credentials,
+    DeleteFileSearchStoreInput,
     GenerateContentRequest,
     Part,
 )
@@ -379,3 +381,33 @@ def test_mock_answer_validation() -> None:
     )
     assert validate_generate_content_mock_answer(REQUEST, GenerateContentResponse())
     assert validate_generate_content_mock_request(REQUEST) is None
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "retry_kind"),
+    [
+        (404, b'{"error":{"code":404,"status":"NOT_FOUND"}}', None),
+        (404, b'{"error":{"code":400,"status":"INVALID_ARGUMENT"}}', FailureKind.AVAILABILITY),
+        (404, b"gateway route missing", FailureKind.AVAILABILITY),
+        (200, b'{"error":null}', FailureKind.PROTOCOL),
+        (204, b"{}", FailureKind.PROTOCOL),
+    ],
+)
+async def test_delete_requires_confirmed_absence(
+    status: int, body: bytes, retry_kind: FailureKind | None
+) -> None:
+    client = make_client(httpx.Response(status, content=body))
+    try:
+        operation = client.delete_file_search_store()
+        call = Call(CallID(str(uuid4())), CONNECTION, operation.definition().operation)
+        request = DeleteFileSearchStoreInput("fileSearchStores/temporary")
+        if retry_kind:
+            with pytest.raises(RetryError) as raised:
+                await run_mutation(operation, call, request)
+            assert raised.value.failure.kind == retry_kind
+        else:
+            result = await run_mutation(operation, call, request)
+            assert result.branch == "deleted"
+            assert result.value.name == request.name
+    finally:
+        await client.aclose()
