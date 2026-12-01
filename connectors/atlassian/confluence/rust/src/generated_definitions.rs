@@ -24,3 +24,26 @@ impl SearchPages {
         }
     }
 }
+
+pub struct GetPage;
+
+impl GetPage {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"confluence", r"getPage"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"The page was read.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The page does not exist or the connection cannot view it.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Confluence conclusively rejected the page read.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Confluence returned an invalid or oversized page.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}

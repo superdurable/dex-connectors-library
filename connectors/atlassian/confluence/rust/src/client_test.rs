@@ -68,7 +68,7 @@ impl ProviderHttpTransport for OAuthExchange {
         };
         Ok(ProviderHttpResponse::new(
             status,
-            ResponseHeaders::default(),
+            ResponseHeaders::new(vec![("Atl-Traceid".into(), "fixture-trace-id".into())]),
             Box::new(Cursor::new(serde_json::to_vec(&body).unwrap())),
         ))
     }
@@ -90,7 +90,8 @@ fn rotates_an_expired_oauth_pair_before_searching() {
 fn a_rejected_unexpired_bearer_token_preserves_the_stored_pair() {
     let (result, saved, requests) = run_project_search(false);
     assert!(
-        matches!(&result, QueryAttempt::Branch { branch, .. } if branch == "providerRejected"),
+        matches!(&result, QueryAttempt::Branch { branch, receipt, .. } if branch == "providerRejected"
+            && receipt.provider_request_id == "fixture-trace-id"),
         "{result:?}"
     );
     assert_eq!(requests, 1);

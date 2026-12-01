@@ -11,10 +11,10 @@ use std::{collections::HashMap, sync::Arc};
 mod http_query_operations;
 
 #[test]
-fn replay_go_search() {
+fn replay_go_queries() {
     let endpoint = "https://api.atlassian.com";
     http_query_operations::replay("confluence", endpoint, |scenario| {
-        if scenario.operation_id != "searchPages" {
+        if !matches!(scenario.operation_id, "searchPages" | "getPage") {
             return;
         }
         let credentials = StaticCredentialProvider::new(HashMap::from([(
@@ -34,7 +34,11 @@ fn replay_go_search() {
             Client::with_http_client(config, Arc::new(credentials), scenario.http.clone())
                 .unwrap_or_else(|error| panic!("{}: {error}", scenario.name)),
         );
-        scenario.check(client.search_pages());
+        match scenario.operation_id {
+            "searchPages" => scenario.check(client.search_pages()),
+            "getPage" => scenario.check(client.get_page()),
+            _ => unreachable!(),
+        }
     });
 }
 

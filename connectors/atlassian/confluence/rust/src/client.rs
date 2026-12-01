@@ -214,8 +214,8 @@ impl Client {
                 deadline,
             )
             .map_err(ReadError::for_site)?;
-        let document = reply
-            .document
+        let response = reply.document.map_err(ReadError::for_site)?;
+        let document = response
             .as_array()
             .ok_or_else(|| ReadError::malformed().for_site())?;
         let choices: BTreeSet<_> = document
@@ -301,6 +301,25 @@ impl Client {
             *credentials = replacement;
             response = send(credentials)?;
         }
+        let id = response
+            .headers()
+            .get("Atl-Traceid")
+            .filter(|value| {
+                (1..=128).contains(&value.len())
+                    && value.bytes().all(|b| b.is_ascii_graphic())
+                    && !credentials.contains_secret(value)
+            })
+            .unwrap_or_default()
+            .to_owned();
+        let document = self.read_response(response, credentials);
+        Ok(Reply { document, id })
+    }
+
+    fn read_response(
+        &self,
+        mut response: providerhttp::ProviderHttpResponse,
+        credentials: &Credentials,
+    ) -> Result<Value, ReadError> {
         let status = response.status();
         let delay = providerhttp::parse_retry_after(
             response.headers().get("Retry-After").unwrap_or_default(),
@@ -334,17 +353,6 @@ impl Client {
                 });
             }
         }
-        let id = response
-            .headers()
-            .get("Atl-Traceid")
-            .or_else(|| response.headers().get("X-Request-Id"))
-            .filter(|value| {
-                (1..=128).contains(&value.len())
-                    && value.bytes().all(|b| b.is_ascii_graphic())
-                    && !credentials.contains_secret(value)
-            })
-            .unwrap_or_default()
-            .to_owned();
         let body = providerhttp::read_bounded_body(&mut response, self.config.max_response_bytes)
             .map_err(|error| match error {
             ProviderHttpError::BodyTooLarge(_) => ReadError::Branch(
@@ -363,7 +371,7 @@ impl Client {
         if credentials.contains_secret(text) || credentials.is_reflected(&document) {
             return Err(ReadError::malformed());
         }
-        Ok(Reply { document, id })
+        Ok(document)
     }
 }
 
@@ -374,7 +382,7 @@ pub(crate) struct Session {
 }
 
 pub(crate) struct Reply {
-    pub(crate) document: Value,
+    pub(crate) document: Result<Value, ReadError>,
     id: String,
 }
 

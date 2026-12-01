@@ -111,6 +111,80 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "new_get_page_step",
+      "kind": "query",
+      "operationId": "getPage",
+      "inputType": "GetPageInput",
+      "description": "Read one page by ID with its current version number and its storage or Atlassian Document Format body converted to bounded Markdown or plain text.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPageInput identifies one page and how to return its body.",
+        "properties": {
+          "bodyFormat": {
+            "description": "BodyFormat selects the returned text; blank returns Markdown.",
+            "enum": [
+              "markdown",
+              "plainText"
+            ],
+            "type": "string"
+          },
+          "bodyRepresentation": {
+            "description": "BodyRepresentation selects the Confluence body to convert; blank reads storage format.",
+            "enum": [
+              "atlas_doc_format",
+              "storage"
+            ],
+            "type": "string"
+          },
+          "maxBodyCharacters": {
+            "description": "MaxBodyCharacters cuts Body after this many characters, 1 to 131072; zero keeps 32768.",
+            "type": "integer"
+          },
+          "pageId": {
+            "description": "PageID is the numeric page ID, such as 123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pageId"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

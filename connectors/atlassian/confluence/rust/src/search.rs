@@ -138,7 +138,11 @@ impl Query for SearchPagesOperation {
             Err(error) => return error.attempt(OPERATION, empty(), Receipt::default()),
         };
         let receipt = reply.receipt();
-        match decode_results(&reply.document, input.filter.modified_since.as_ref()) {
+        let document = match reply.document {
+            Ok(document) => document,
+            Err(error) => return error.attempt(OPERATION, empty(), receipt),
+        };
+        match decode_results(&document, input.filter.modified_since.as_ref()) {
             Some((pages, next_cursor)) => QueryAttempt::branch(
                 "searched",
                 SearchPagesOutput {
@@ -382,7 +386,7 @@ fn decode_results(
     Some((pages, cursor))
 }
 
-fn web_url(base: &str, path: &str) -> String {
+pub(crate) fn web_url(base: &str, path: &str) -> String {
     if !base.starts_with("https://")
         || !path.starts_with('/')
         || !path.bytes().all(|byte| byte.is_ascii_graphic())
@@ -436,7 +440,7 @@ fn valid_label(value: &str) -> bool {
         && !value.contains([' ', '\t', '\r', '\n', ','])
 }
 
-fn valid_id(value: &str) -> bool {
+pub(crate) fn valid_id(value: &str) -> bool {
     !value.is_empty()
         && !value.starts_with('0')
         && value.len() <= 19

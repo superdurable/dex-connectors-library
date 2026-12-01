@@ -31,8 +31,8 @@ endpoint.
 
 ## Rust package
 
-The Rust package implements `searchPages` through the same Atlassian OAuth
-gateway. See the [Rust package README](rust/README.md) for the runnable Flow.
+The Rust package implements `searchPages` and `getPage` through the Atlassian
+OAuth gateway. See the [Rust package README](rust/README.md) for runnable Flows.
 
 ## Python package
 
