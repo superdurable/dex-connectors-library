@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetSourceInput, SourceProfile } from './models.js';
-import { GetSourceInputSchema, SourceProfileSchema } from './models.js';
-import { ProviderID, GetSourceDefinition } from './definitions.js';
+import type { GetSourceInput, SourceProfile, ListSourcesInput, SourcePage, CreateSourceInput, UpdateSourceInput, DeleteSourceInput, DeletedSource } from './models.js';
+import { GetSourceInputSchema, SourceProfileSchema, ListSourcesInputSchema, SourcePageSchema, CreateSourceInputSchema, UpdateSourceInputSchema, DeleteSourceInputSchema, DeletedSourceSchema } from './models.js';
+import { ProviderID, GetSourceDefinition, ListSourcesDefinition, CreateSourceDefinition, UpdateSourceDefinition, DeleteSourceDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetSourceInput in scripted cases. */
@@ -18,6 +18,33 @@ export const emptySourceProfile: SourceProfile = SourceProfileSchema.parse({
   "id": '',
   "slug": '',
   "name": '',
+});
+/** Go zero value for ListSourcesInput in scripted cases. */
+export const emptyListSourcesInput: ListSourcesInput = ListSourcesInputSchema.parse({
+});
+/** Go zero value for SourcePage in scripted cases. */
+export const emptySourcePage: SourcePage = SourcePageSchema.parse({
+  "sources": [],
+  "currentCursor": '',
+  "totalEntries": 0,
+});
+/** Go zero value for CreateSourceInput in scripted cases. */
+export const emptyCreateSourceInput: CreateSourceInput = CreateSourceInputSchema.parse({
+  "slug": '',
+  "metadataId": '',
+  "enabled": false,
+});
+/** Go zero value for UpdateSourceInput in scripted cases. */
+export const emptyUpdateSourceInput: UpdateSourceInput = UpdateSourceInputSchema.parse({
+  "sourceId": '',
+});
+/** Go zero value for DeleteSourceInput in scripted cases. */
+export const emptyDeleteSourceInput: DeleteSourceInput = DeleteSourceInputSchema.parse({
+  "sourceId": '',
+});
+/** Go zero value for DeletedSource in scripted cases. */
+export const emptyDeletedSource: DeletedSource = DeletedSourceSchema.parse({
+  "sourceId": '',
 });
 
 /** Script the found branch. */
@@ -40,19 +67,105 @@ export function getSourceFoundDefault(): Case<SourceProfile> {
 /** Default getSource scenario. */
 export function getSourceDefault(): Case<SourceProfile> { return getSourceFoundDefault(); }
 
+/** Script the listed branch. */
+export function listSourcesListed(value: SourcePage, failure?: Failure): Case<SourcePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSourcesProviderRejected(value: SourcePage, failure?: Failure): Case<SourcePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSourcesInvalidResponse(value: SourcePage, failure?: Failure): Case<SourcePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSourcesDefect(value: SourcePage, failure?: Failure): Case<SourcePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSources. */
+export function listSourcesRetry(failure: Failure, retryAfterMs = 0): Case<SourcePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSources. */
+export function listSourcesListedDefault(): Case<SourcePage> {
+  const value = SourcePageSchema.parse({"currentCursor":"MA==","sources":[{"id":"source123","name":"My Source","slug":"my-source"}],"totalEntries":1});
+  return branchCase("listed", value);
+}
+/** Default listSources scenario. */
+export function listSourcesDefault(): Case<SourcePage> { return listSourcesListedDefault(); }
+
+/** Script the created branch. */
+export function createSourceCreated(value: SourceProfile, failure?: Failure): Case<SourceProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createSourceProviderRejected(value: SourceProfile, failure?: Failure): Case<SourceProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createSourceDefect(value: SourceProfile, failure?: Failure): Case<SourceProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSource. */
+export function createSourceRetry(failure: Failure, retryAfterMs = 0): Case<SourceProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createSource attempt. */
+export function createSourceUncertain(value: SourceProfile, failure: Failure): Case<SourceProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createSource. */
+export function createSourceCreatedDefault(): Case<SourceProfile> {
+  const value = SourceProfileSchema.parse({"id":"source123","name":"My Source","slug":"my-source"});
+  return branchCase("created", value);
+}
+/** Default createSource scenario. */
+export function createSourceDefault(): Case<SourceProfile> { return createSourceCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateSourceUpdated(value: SourceProfile, failure?: Failure): Case<SourceProfile> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSourceNotFound(value: SourceProfile, failure?: Failure): Case<SourceProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSourceProviderRejected(value: SourceProfile, failure?: Failure): Case<SourceProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateSourceDefect(value: SourceProfile, failure?: Failure): Case<SourceProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSource. */
+export function updateSourceRetry(failure: Failure, retryAfterMs = 0): Case<SourceProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSource. */
+export function updateSourceUpdatedDefault(): Case<SourceProfile> {
+  const value = SourceProfileSchema.parse({"id":"source123","name":"Updated Source","slug":"my-source"});
+  return branchCase("updated", value);
+}
+/** Default updateSource scenario. */
+export function updateSourceDefault(): Case<SourceProfile> { return updateSourceUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSourceDeleted(value: DeletedSource, failure?: Failure): Case<DeletedSource> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSourceProviderRejected(value: DeletedSource, failure?: Failure): Case<DeletedSource> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteSourceDefect(value: DeletedSource, failure?: Failure): Case<DeletedSource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSource. */
+export function deleteSourceRetry(failure: Failure, retryAfterMs = 0): Case<DeletedSource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSource. */
+export function deleteSourceDeletedDefault(): Case<DeletedSource> {
+  const value = DeletedSourceSchema.parse({"sourceId":"source123"});
+  return branchCase("deleted", value);
+}
+/** Default deleteSource scenario. */
+export function deleteSourceDefault(): Case<DeletedSource> { return deleteSourceDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getSource: MockQuery<GetSourceInput, SourceProfile>;
+  readonly #listSources: MockQuery<ListSourcesInput, SourcePage>;
+  readonly #createSource: MockMutation<CreateSourceInput, SourceProfile>;
+  readonly #updateSource: MockMutation<UpdateSourceInput, SourceProfile>;
+  readonly #deleteSource: MockMutation<DeleteSourceInput, DeletedSource>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getSource = newQuery<GetSourceInput, SourceProfile>(GetSourceDefinition).default(getSourceDefault());
+    this.#listSources = newQuery<ListSourcesInput, SourcePage>(ListSourcesDefinition).default(listSourcesDefault());
+    this.#createSource = newMutation<CreateSourceInput, SourceProfile>(CreateSourceDefinition).default(createSourceDefault());
+    this.#updateSource = newMutation<UpdateSourceInput, SourceProfile>(UpdateSourceDefinition).default(updateSourceDefault());
+    this.#deleteSource = newMutation<DeleteSourceInput, DeletedSource>(DeleteSourceDefinition).default(deleteSourceDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getSource(): MockQuery<GetSourceInput, SourceProfile> { return this.#getSource; }
+  listSources(): MockQuery<ListSourcesInput, SourcePage> { return this.#listSources; }
+  createSource(): MockMutation<CreateSourceInput, SourceProfile> { return this.#createSource; }
+  updateSource(): MockMutation<UpdateSourceInput, SourceProfile> { return this.#updateSource; }
+  deleteSource(): MockMutation<DeleteSourceInput, DeletedSource> { return this.#deleteSource; }
   assertNoFailures(): void {
     this.#getSource.assertNoFailures();
+    this.#listSources.assertNoFailures();
+    this.#createSource.assertNoFailures();
+    this.#updateSource.assertNoFailures();
+    this.#deleteSource.assertNoFailures();
   }
 }

@@ -20,7 +20,7 @@ FIXTURE_PATH = ROOT / "conformance/connectors/twilio/segment/scenarios.json"
 FIXTURE_DOCUMENT = json.loads(Path(os.environ.get("CONNECTOR_CONFORMANCE_FIXTURE", FIXTURE_PATH)).read_text())
 if any("pending" in scenario for scenario in FIXTURE_DOCUMENT["scenarios"]):
     raise ValueError("pending conformance scenario")
-SCENARIOS = [scenario for scenario in FIXTURE_DOCUMENT["scenarios"] if scenario["operation"] == "getSource"]
+SCENARIOS = FIXTURE_DOCUMENT["scenarios"]
 CONNECTION = sdk.ConnectionRef("segment", "segment")
 TEST_CREDENTIALS = segment.Credentials(sdk.SecretString("sample-segment-api-key"))
 ADAPTER = conformance.PythonOperationAdapter(
@@ -32,6 +32,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
         http_client,
     ),
+    with_context=True,
 )
 
 

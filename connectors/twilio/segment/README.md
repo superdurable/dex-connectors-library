@@ -1,6 +1,6 @@
 # Twilio Segment connector
 
-Go implements `getSource`, `listSources`, `createSource`, `updateSource`, and `deleteSource`. Python and TypeScript currently implement `getSource`. Read results exclude Source write keys and configuration.
+Go, Python, and TypeScript implement `getSource`, `listSources`, `createSource`, `updateSource`, and `deleteSource`. Read results exclude Source write keys and configuration.
 
 ## Connect
 
@@ -12,4 +12,4 @@ Leave `baseUrl` blank for a US Workspace. For an EU Workspace, use `https://eu1.
 
 ## Examples and verification
 
-Run the [Go](go/examples/source-inspection/README.md), [Python](python/examples/source_inspection/README.md), or [TypeScript](typescript/examples/source-inspection/README.md) Flow using the static `segment` connection. Go-recorded scenarios check exact requests, branches, retries, and outputs across all languages. Local integration tests exercise Dex against fixture providers. Real Segment authorization and retrieval have not been verified.
+Run the [Go](go/examples/source-inspection/README.md), [Python](python/examples/source_inspection/README.md), or [TypeScript](typescript/examples/source-inspection/README.md) Flow using the static `segment` connection. Go-recorded scenarios check exact requests, branches, retries, and outputs across all languages. Local integration tests exercise Dex against fixture providers. Python and TypeScript examples also exercise listing and a disposable Source lifecycle. Real Segment authorization and Source operations remain unverified.

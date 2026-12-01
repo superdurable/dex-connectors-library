@@ -2,12 +2,50 @@
 # SPDX-License-Identifier: MIT
 """Segment source Queries for Dex Flows."""
 
-from .client import Client, Config, Credentials, GetSourceOperation
+from .client import (
+    Client,
+    Config,
+    CreateSourceOperation,
+    Credentials,
+    DeleteSourceOperation,
+    GetSourceOperation,
+    ListSourcesOperation,
+    UpdateSourceOperation,
+)
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import GetSourceInput, SourceProfile
-from .steps import new_get_source_step
+from .models import (
+    CreateSourceInput,
+    DeletedSource,
+    DeleteSourceInput,
+    GetSourceInput,
+    ListSourcesInput,
+    SourcePage,
+    SourceProfile,
+    UpdateSourceInput,
+)
+from .steps import (
+    new_create_source_step,
+    new_delete_source_step,
+    new_get_source_step,
+    new_list_sources_step,
+    new_update_source_step,
+)
 
 __all__ = [
+    "CreateSourceOperation",
+    "DeleteSourceOperation",
+    "ListSourcesOperation",
+    "UpdateSourceOperation",
+    "CreateSourceInput",
+    "DeleteSourceInput",
+    "ListSourcesInput",
+    "UpdateSourceInput",
+    "DeletedSource",
+    "SourcePage",
+    "new_create_source_step",
+    "new_delete_source_step",
+    "new_list_sources_step",
+    "new_update_source_step",
     "SourceProfile",
     "Client",
     "Config",

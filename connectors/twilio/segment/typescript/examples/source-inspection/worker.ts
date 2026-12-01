@@ -7,12 +7,13 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, SourceInspectionFlow } from './flow.js';
+import { SourceLifecycleFlow, SourceListingFlow } from './lifecycle.js';
 
 /** Serve the source inspection Flow with its static project connection. */
 export async function runSegmentWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new SourceInspectionFlow(connection)]);
+  const registry = new Registry([new SourceInspectionFlow(connection), new SourceListingFlow(connection), new SourceLifecycleFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-segment-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

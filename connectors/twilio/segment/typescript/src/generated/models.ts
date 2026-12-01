@@ -78,6 +78,50 @@ export interface SourceProfile {
   /** Name is the optional display name, which may be blank. */
   "name": string;
 }
+/** ListSourcesInput selects a page of Sources in the token's Workspace. */
+export interface ListSourcesInput {
+  /** Count limits the page size; zero uses the provider default. */
+  "count"?: number | undefined;
+  /** Cursor is the opaque cursor returned by an earlier page; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** SourcePage contains public Source identities without write keys. */
+export interface SourcePage {
+  /** Sources contains one page of Source identities. */
+  "sources": Array<SourceProfile> | null;
+  /** CurrentCursor identifies this page for a subsequent list request. */
+  "currentCursor": string;
+  /** TotalEntries is the total count reported by Segment. */
+  "totalEntries": number;
+}
+/** CreateSourceInput creates a Source type whose metadata needs no secret settings. */
+export interface CreateSourceInput {
+  /** Slug is the unique Source slug in the Workspace. */
+  "slug": string;
+  /** MetadataID identifies a Source type from Segment's Source catalog. */
+  "metadataId": string;
+  /** Enabled controls whether the new Source accepts events. */
+  "enabled": boolean;
+}
+/** UpdateSourceInput replaces selected public Source fields. */
+export interface UpdateSourceInput {
+  /** SourceID identifies the Source to change. */
+  "sourceId": string;
+  /** Name changes the display name when provided; an empty string clears it. */
+  "name"?: string | undefined;
+  /** Enabled changes whether this Source accepts data when provided. */
+  "enabled"?: boolean | undefined;
+}
+/** DeleteSourceInput identifies one Source to delete. */
+export interface DeleteSourceInput {
+  /** SourceID is the opaque Segment Source ID. */
+  "sourceId": string;
+}
+/** DeletedSource identifies a Source that Segment deleted or found absent. */
+export interface DeletedSource {
+  /** SourceID is the opaque Segment Source ID. */
+  "sourceId": string;
+}
 
 /** Runtime validator for GetSourceInput. */
 export const GetSourceInputSchema = z.strictObject({
@@ -90,3 +134,40 @@ export const SourceProfileSchema = z.strictObject({
   "slug": z.string(),
   "name": z.string(),
 }) satisfies z.ZodType<SourceProfile>;
+
+/** Runtime validator for ListSourcesInput. */
+export const ListSourcesInputSchema = z.strictObject({
+  "count": z.number().int().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListSourcesInput>;
+
+/** Runtime validator for SourcePage. */
+export const SourcePageSchema = z.strictObject({
+  "sources": z.array(SourceProfileSchema).nullable(),
+  "currentCursor": z.string(),
+  "totalEntries": z.number().int(),
+}) satisfies z.ZodType<SourcePage>;
+
+/** Runtime validator for CreateSourceInput. */
+export const CreateSourceInputSchema = z.strictObject({
+  "slug": z.string(),
+  "metadataId": z.string(),
+  "enabled": z.boolean(),
+}) satisfies z.ZodType<CreateSourceInput>;
+
+/** Runtime validator for UpdateSourceInput. */
+export const UpdateSourceInputSchema = z.strictObject({
+  "sourceId": z.string(),
+  "name": z.string().optional(),
+  "enabled": z.boolean().optional(),
+}) satisfies z.ZodType<UpdateSourceInput>;
+
+/** Runtime validator for DeleteSourceInput. */
+export const DeleteSourceInputSchema = z.strictObject({
+  "sourceId": z.string(),
+}) satisfies z.ZodType<DeleteSourceInput>;
+
+/** Runtime validator for DeletedSource. */
+export const DeletedSourceSchema = z.strictObject({
+  "sourceId": z.string(),
+}) satisfies z.ZodType<DeletedSource>;
