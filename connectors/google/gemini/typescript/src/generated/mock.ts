@@ -4,11 +4,26 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { Part, Content, GenerateContentRequest, Usage, GenerateContentResponse } from './models.js';
-import { PartSchema, ContentSchema, GenerateContentRequestSchema, UsageSchema, GenerateContentResponseSchema } from './models.js';
-import { ProviderID, ConnectorID, GenerateContentDefinition } from './definitions.js';
+import type { ListFileSearchStoresInput, FileSearchStore, FileSearchStoresPage, GetFileSearchStoreInput, Part, Content, GenerateContentRequest, Usage, GenerateContentResponse } from './models.js';
+import { ListFileSearchStoresInputSchema, FileSearchStoreSchema, FileSearchStoresPageSchema, GetFileSearchStoreInputSchema, PartSchema, ContentSchema, GenerateContentRequestSchema, UsageSchema, GenerateContentResponseSchema } from './models.js';
+import { ProviderID, ConnectorID, ListFileSearchStoresDefinition, GetFileSearchStoreDefinition, GenerateContentDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListFileSearchStoresInput in scripted cases. */
+export const emptyListFileSearchStoresInput: ListFileSearchStoresInput = ListFileSearchStoresInputSchema.parse({
+});
+/** Go zero value for FileSearchStore in scripted cases. */
+export const emptyFileSearchStore: FileSearchStore = FileSearchStoreSchema.parse({
+  "name": '',
+});
+/** Go zero value for FileSearchStoresPage in scripted cases. */
+export const emptyFileSearchStoresPage: FileSearchStoresPage = FileSearchStoresPageSchema.parse({
+  "fileSearchStores": [],
+});
+/** Go zero value for GetFileSearchStoreInput in scripted cases. */
+export const emptyGetFileSearchStoreInput: GetFileSearchStoreInput = GetFileSearchStoreInputSchema.parse({
+  "name": '',
+});
 /** Go zero value for Part in scripted cases. */
 export const emptyPart: Part = PartSchema.parse({
   "text": '',
@@ -34,6 +49,44 @@ export const emptyGenerateContentResponse: GenerateContentResponse = GenerateCon
   "text": '',
   "usage": emptyUsage,
 });
+
+/** Script the listed branch. */
+export function listFileSearchStoresListed(value: FileSearchStoresPage, failure?: Failure): Case<FileSearchStoresPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listFileSearchStoresProviderRejected(value: FileSearchStoresPage, failure?: Failure): Case<FileSearchStoresPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listFileSearchStoresInvalidResponse(value: FileSearchStoresPage, failure?: Failure): Case<FileSearchStoresPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listFileSearchStoresDefect(value: FileSearchStoresPage, failure?: Failure): Case<FileSearchStoresPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listFileSearchStores. */
+export function listFileSearchStoresRetry(failure: Failure, retryAfterMs = 0): Case<FileSearchStoresPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listFileSearchStores. */
+export function listFileSearchStoresListedDefault(): Case<FileSearchStoresPage> {
+  const value = FileSearchStoresPageSchema.parse({"fileSearchStores":[{"displayName":"Team docs","name":"fileSearchStores/team-docs-abc123def456"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listFileSearchStores scenario. */
+export function listFileSearchStoresDefault(): Case<FileSearchStoresPage> { return listFileSearchStoresListedDefault(); }
+
+/** Script the found branch. */
+export function getFileSearchStoreFound(value: FileSearchStore, failure?: Failure): Case<FileSearchStore> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getFileSearchStoreNotFound(value: FileSearchStore, failure?: Failure): Case<FileSearchStore> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getFileSearchStoreProviderRejected(value: FileSearchStore, failure?: Failure): Case<FileSearchStore> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getFileSearchStoreInvalidResponse(value: FileSearchStore, failure?: Failure): Case<FileSearchStore> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getFileSearchStoreDefect(value: FileSearchStore, failure?: Failure): Case<FileSearchStore> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getFileSearchStore. */
+export function getFileSearchStoreRetry(failure: Failure, retryAfterMs = 0): Case<FileSearchStore> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getFileSearchStore. */
+export function getFileSearchStoreFoundDefault(): Case<FileSearchStore> {
+  const value = FileSearchStoreSchema.parse({"displayName":"Team docs","name":"fileSearchStores/team-docs-abc123def456"});
+  return branchCase("found", value);
+}
+/** Default getFileSearchStore scenario. */
+export function getFileSearchStoreDefault(): Case<FileSearchStore> { return getFileSearchStoreFoundDefault(); }
 
 /** Script the generated branch. */
 export function generateContentGenerated(value: GenerateContentResponse, failure?: Failure): Case<GenerateContentResponse> { return branchCase("generated", value, failure); }
@@ -74,17 +127,25 @@ export function generateContentModelAccessDenied(): Case<GenerateContentResponse
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listFileSearchStores: MockQuery<ListFileSearchStoresInput, FileSearchStoresPage>;
+  readonly #getFileSearchStore: MockQuery<GetFileSearchStoreInput, FileSearchStore>;
   readonly #generateContent: MockQuery<GenerateContentRequest, GenerateContentResponse>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listFileSearchStores = newQuery<ListFileSearchStoresInput, FileSearchStoresPage>(ListFileSearchStoresDefinition).default(listFileSearchStoresDefault());
+    this.#getFileSearchStore = newQuery<GetFileSearchStoreInput, FileSearchStore>(GetFileSearchStoreDefinition).default(getFileSearchStoreDefault());
     this.#generateContent = newQuery<GenerateContentRequest, GenerateContentResponse>(GenerateContentDefinition).default(generateContentDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listFileSearchStores(): MockQuery<ListFileSearchStoresInput, FileSearchStoresPage> { return this.#listFileSearchStores; }
+  getFileSearchStore(): MockQuery<GetFileSearchStoreInput, FileSearchStore> { return this.#getFileSearchStore; }
   generateContent(): MockQuery<GenerateContentRequest, GenerateContentResponse> { return this.#generateContent; }
   assertNoFailures(): void {
+    this.#listFileSearchStores.assertNoFailures();
+    this.#getFileSearchStore.assertNoFailures();
     this.#generateContent.assertNoFailures();
   }
 }

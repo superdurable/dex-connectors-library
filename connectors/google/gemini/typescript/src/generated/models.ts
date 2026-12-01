@@ -64,6 +64,36 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListFileSearchStoresInput requests one bounded page of stores. */
+export interface ListFileSearchStoresInput {
+  /** PageSize is the desired number of stores; zero uses the provider default. */
+  "pageSize"?: number | undefined;
+  /** PageToken is the cursor returned by a previous page; blank starts at the beginning. */
+  "pageToken"?: string | undefined;
+}
+/** FileSearchStore contains the stable identity and selected metadata of a Gemini File Search store. */
+export interface FileSearchStore {
+  /** Name is the provider resource name, beginning with fileSearchStores/. */
+  "name": string;
+  /** DisplayName is the human-readable name chosen at creation. */
+  "displayName"?: string | undefined;
+  /** EmbeddingModel is the model used to index documents, when specified. */
+  "embeddingModel"?: string | undefined;
+  /** CreateTime is the provider's RFC 3339 creation timestamp. */
+  "createTime"?: string | undefined;
+}
+/** FileSearchStoresPage contains one provider page and its next cursor. */
+export interface FileSearchStoresPage {
+  /** FileSearchStores contains the stores on this page. */
+  "fileSearchStores": Array<FileSearchStore> | null;
+  /** NextPageToken is blank on the last page. */
+  "nextPageToken"?: string | undefined;
+}
+/** GetFileSearchStoreInput identifies one store by its provider resource name. */
+export interface GetFileSearchStoreInput {
+  /** Name is a name such as fileSearchStores/my-store-abc123. */
+  "name": string;
+}
 /** Part is one text part of a Content. */
 export interface Part {
   /** Text is the part text. It must not be empty. */
@@ -148,6 +178,31 @@ export interface GenerateContentResponse {
   /** Usage is the token usage Gemini reported. */
   "usage": Usage;
 }
+
+/** Runtime validator for ListFileSearchStoresInput. */
+export const ListFileSearchStoresInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListFileSearchStoresInput>;
+
+/** Runtime validator for FileSearchStore. */
+export const FileSearchStoreSchema = z.strictObject({
+  "name": z.string(),
+  "displayName": z.string().optional(),
+  "embeddingModel": z.string().optional(),
+  "createTime": z.string().optional(),
+}) satisfies z.ZodType<FileSearchStore>;
+
+/** Runtime validator for FileSearchStoresPage. */
+export const FileSearchStoresPageSchema = z.strictObject({
+  "fileSearchStores": z.array(FileSearchStoreSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<FileSearchStoresPage>;
+
+/** Runtime validator for GetFileSearchStoreInput. */
+export const GetFileSearchStoreInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<GetFileSearchStoreInput>;
 
 /** Runtime validator for Part. */
 export const PartSchema = z.strictObject({

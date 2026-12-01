@@ -15,9 +15,9 @@ spec:
       operations: [generateContent]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-google-gemini'
-      operations: [generateContent]
+      operations: [generateContent, listFileSearchStores, getFileSearchStore]
       triggers: []
   codegen:
     go:

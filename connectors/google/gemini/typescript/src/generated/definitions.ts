@@ -9,6 +9,68 @@ export const ConnectorID = "gemini";
 /** Provider identity for named connections. */
 export const ProviderID = "google";
 
+/** Branch IDs for listFileSearchStores. */
+export const ListFileSearchStoresBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Gemini returned the requested File Search stores page. */
+export const ListFileSearchStoresBranchListed = ListFileSearchStoresBranch.Listed;
+/** Gemini conclusively rejected the listing. */
+export const ListFileSearchStoresBranchProviderRejected = ListFileSearchStoresBranch.ProviderRejected;
+/** Gemini returned malformed or oversized store JSON. */
+export const ListFileSearchStoresBranchInvalidResponse = ListFileSearchStoresBranch.InvalidResponse;
+/** Local page input or credentials are invalid. */
+export const ListFileSearchStoresBranchDefect = ListFileSearchStoresBranch.Defect;
+/** Manifest definition for listFileSearchStores. */
+export const ListFileSearchStoresDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listFileSearchStores" },
+  branches: [
+    { id: "listed", description: "Gemini returned the requested File Search stores page." },
+    { id: "providerRejected", description: "Gemini conclusively rejected the listing.", optional: true },
+    { id: "invalidResponse", description: "Gemini returned malformed or oversized store JSON.", optional: true },
+    { id: "defect", description: "Local page input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listFileSearchStores. */
+export const ListFileSearchStoresMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getFileSearchStore. */
+export const GetFileSearchStoreBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Gemini returned the store. */
+export const GetFileSearchStoreBranchFound = GetFileSearchStoreBranch.Found;
+/** No store has that name. */
+export const GetFileSearchStoreBranchNotFound = GetFileSearchStoreBranch.NotFound;
+/** Gemini conclusively rejected the read. */
+export const GetFileSearchStoreBranchProviderRejected = GetFileSearchStoreBranch.ProviderRejected;
+/** Gemini returned malformed or oversized store JSON. */
+export const GetFileSearchStoreBranchInvalidResponse = GetFileSearchStoreBranch.InvalidResponse;
+/** Local store name or credentials are invalid. */
+export const GetFileSearchStoreBranchDefect = GetFileSearchStoreBranch.Defect;
+/** Manifest definition for getFileSearchStore. */
+export const GetFileSearchStoreDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getFileSearchStore" },
+  branches: [
+    { id: "found", description: "Gemini returned the store." },
+    { id: "notFound", description: "No store has that name.", optional: true },
+    { id: "providerRejected", description: "Gemini conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Gemini returned malformed or oversized store JSON.", optional: true },
+    { id: "defect", description: "Local store name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getFileSearchStore. */
+export const GetFileSearchStoreMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for generateContent. */
 export const GenerateContentBranch = {
   Generated: "generated",
