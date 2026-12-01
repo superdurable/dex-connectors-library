@@ -591,7 +591,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: dtolnay/rust-toolchain@stable
-        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql'
+        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql' || matrix.connector == 'connectors/mysql'
       - name: Run native-driver integration suites
         env:
           CONNECTOR: ${{ matrix.connector }}
@@ -652,6 +652,7 @@ jobs:
           fi
           if [ "$CONNECTOR" = connectors/mysql ]; then
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test mysqlTest)
+            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test query_rows -- --include-ignored)
           fi
           if [ "$CONNECTOR" = connectors/postgresql ]; then
             (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test postgresqlTest)
@@ -698,7 +699,7 @@ jobs:
             fi
           fi
 
-      - name: Verify Java RETURNING on MariaDB
+      - name: Verify Java RETURNING and Rust queries on MariaDB
         if: matrix.connector == 'connectors/mysql'
         env:
           MYSQL_CONNECTOR_TEST_HOST: 127.0.0.1
@@ -719,6 +720,7 @@ jobs:
           published_address=$(docker port "$database" 3306/tcp)
           export MYSQL_CONNECTOR_TEST_PORT="${published_address##*:}"
           (cd connectors/mysql/java && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" mariaDbTest)
+          (cd connectors/mysql/rust && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test query_rows -- --ignored)
 
       - name: Run native database example Workers against Dex
         if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/mysql'
@@ -744,9 +746,7 @@ jobs:
           done
           (echo > /dev/tcp/127.0.0.1/19881) 2>/dev/null
           (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" dexDevTest)
-          if [ "$CONNECTOR" = connectors/mongodb ]; then
-            (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --examples -- --ignored)
-          fi
+          (cd "$CONNECTOR/rust" && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --examples -- --ignored)
 
   email-language-plan:
     runs-on: ubuntu-latest

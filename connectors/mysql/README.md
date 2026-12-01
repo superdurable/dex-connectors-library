@@ -33,6 +33,9 @@ The [Java package](java/README.md) runs all three operations through the
 MariaDB JDBC driver. Its runnable Dex Flows look up a refund, record a
 repeat-safe refund, and apply a fenced adjustment to a daily total.
 
+The [Rust crate](rust/README.md) provides the read-only `query` operation
+through a native MySQL driver and includes a runnable Dex refund lookup.
+
 The connector is built on the pure-Go `github.com/go-sql-driver/mysql`
 driver, pinned at v1.10.1, and uses it below `database/sql` so that it owns
 the transaction and the read bounds. Each operation opens one connection, runs
