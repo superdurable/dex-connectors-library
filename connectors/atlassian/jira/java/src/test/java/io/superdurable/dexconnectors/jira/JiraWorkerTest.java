@@ -30,20 +30,25 @@ import org.junit.jupiter.api.io.TempDir;
 class JiraWorkerTest {
     @TempDir Path directory;
 
-    @Test void retriesQueriesAndResolvesJiraSiteInDex() throws Exception {
+    @Test void retriesQueriesAndRecoversEarlierWritesInDex() throws Exception {
         Map<String, JsonNode> scenarios = readScenarios();
         JsonNode search = scenarios.get("search_searched");
         JsonNode issue = scenarios.get("get_found");
+        JsonNode create = scenarios.get("create_created");
+        JsonNode comment = scenarios.get("comment_added");
         Queue<JsonNode> exchanges = new ConcurrentLinkedQueue<>();
         exchanges.add(siteLookup());
         enqueueWithRetry(exchanges, search);
         enqueueWithRetry(exchanges, issue);
+        enqueueCreate(exchanges, create);
+        enqueueComment(exchanges, comment, scenarios.get("comment_unknown_resends"));
+        Map<String, String> markers = new ConcurrentHashMap<>();
 
         AtomicReference<Throwable> failure = new AtomicReference<>();
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", request -> {
             try {
-                respond(request, exchanges.remove());
+                respond(request, exchanges.remove(), markers);
             } catch (Exception | AssertionError unexpected) {
                 failure.compareAndSet(null, unexpected);
                 reply(request, 400, "{}");
@@ -77,6 +82,10 @@ class JiraWorkerTest {
                     searchInput.put("jql", filter.jql());
                     check(client, registered(flows, SearchIssuesFlow.class), SearchIssuesFlow.Search.class, SearchIssuesOutput.class, searchExample);
                     check(client, registered(flows, GetIssueFlow.class), GetIssueFlow.Lookup.class, Issue.class, issue);
+                    check(client, registered(flows, CreateIssueFlow.class), CreateIssueFlow.IssueRequest.class,
+                            CreateIssueOutput.class, create);
+                    check(client, registered(flows, AddCommentFlow.class), AddCommentFlow.CommentRequest.class,
+                            AddCommentOutput.class, comment);
                 }
                 serving.get(20, TimeUnit.SECONDS);
             }
@@ -116,7 +125,51 @@ class JiraWorkerTest {
         queue.add(recorded);
     }
 
-    private static void respond(HttpExchange request, JsonNode exchange) throws IOException {
+    private static void enqueueCreate(Queue<JsonNode> queue, JsonNode scenario) {
+        ObjectNode accepted = scenario.required("exchanges").get(0).deepCopy();
+        JsonNode result = scenario.required("expected").required("output");
+        String issueId = result.required("issueId").asText();
+        String path = "/issue/" + issueId;
+        accepted.put("captureMarker", "issue").put("body",
+                JiraClient.JSON.createObjectNode().put("id", issueId).putNull("key").toString());
+        queue.add(accepted);
+
+        ObjectNode found = JiraClient.JSON.createObjectNode().put("method", "GET").put("path", path).put("status", 200);
+        ObjectNode headers = found.putObject("requestHeaders");
+        headers.putArray("Accept").add("application/json");
+        headers.putArray("Authorization").add("Bearer " + ConnectorConformanceTest.ACCESS);
+        ObjectNode query = found.putObject("query");
+        query.putArray("fields").add("summary");
+        query.putArray("properties").add(JiraFencedMutation.CALL_PROPERTY);
+        ObjectNode resource = JiraClient.JSON.createObjectNode().put("id", issueId).put("key", result.required("issueKey").asText());
+        resource.putObject("fields").put("summary", result.required("summary").asText());
+        found.put("body", resource.toString());
+        ObjectNode unavailable = found.deepCopy();
+        queue.add(unavailable.put("status", 503).put("body", "{}"));
+        queue.add(found);
+
+        ObjectNode property = JiraClient.JSON.createObjectNode().put("method", "GET").put("status", 200)
+                .put("path", path + "/properties/" + JiraFencedMutation.CALL_PROPERTY).put("restoreMarker", "issue");
+        property.set("requestHeaders", headers);
+        property.put("body", JiraClient.JSON.createObjectNode()
+                .put("key", JiraFencedMutation.CALL_PROPERTY).put("value", "<call-marker>").toString());
+        queue.add(property);
+    }
+
+    private static void enqueueComment(Queue<JsonNode> queue, JsonNode success, JsonNode unknown) throws IOException {
+        ObjectNode failure = unknown.required("exchanges").get(0).deepCopy();
+        queue.add(failure.put("captureMarker", "comment"));
+        ObjectNode missing = unknown.required("exchanges").get(1).deepCopy();
+        queue.add(missing);
+        ObjectNode stored = (ObjectNode) JiraClient.JSON.readTree(success.required("exchanges").get(0).required("body").asText());
+        stored.putArray("properties").addObject().put("key", JiraFencedMutation.CALL_PROPERTY).put("value", "<call-marker>");
+        ObjectNode response = JiraClient.JSON.createObjectNode();
+        response.putArray("comments").add(stored);
+        ObjectNode recovered = missing.deepCopy();
+        queue.add(recovered.put("body", response.toString()).put("restoreMarker", "comment"));
+    }
+
+    private static void respond(HttpExchange request, JsonNode exchange, Map<String, String> markers) throws IOException {
         assertEquals(exchange.required("method").asText(), request.getRequestMethod());
         String path = exchange.required("path").asText();
         String expectedPath = path.startsWith("/oauth/") ? path
@@ -138,11 +191,26 @@ class JiraWorkerTest {
         exchange.required("requestHeaders").fields().forEachRemaining(entry -> assertEquals(
                 entry.getValue().get(0).asText(), request.getRequestHeaders().getFirst(entry.getKey())));
         if (exchange.has("requestBody")) {
-            assertEquals(exchange.required("requestBody"), JiraClient.JSON.readTree(request.getRequestBody()));
+            JsonNode actual = JiraClient.JSON.readTree(request.getRequestBody());
+            ObjectNode expectedBody = exchange.required("requestBody").deepCopy();
+            if (exchange.has("captureMarker")) {
+                String slot = exchange.required("captureMarker").asText();
+                String marker = actual.required("properties").get(0).required("value").asText();
+                assertTrue(marker.matches("[0-9a-f]{64}"));
+                assertNull(markers.putIfAbsent(slot, marker), "Jira received a second write");
+                ((ObjectNode) expectedBody.required("properties").get(0)).put("value", marker);
+            }
+            assertEquals(expectedBody, actual);
         } else {
             assertEquals(-1, request.getRequestBody().read());
         }
-        reply(request, exchange.required("status").asInt(), exchange.required("body").asText());
+        String body = exchange.required("body").asText();
+        if (exchange.has("restoreMarker")) {
+            String marker = markers.get(exchange.required("restoreMarker").asText());
+            assertNotNull(marker);
+            body = body.replace("<call-marker>", marker);
+        }
+        reply(request, exchange.required("status").asInt(), body);
     }
 
     private static void reply(HttpExchange exchange, int status, String body) throws IOException {

@@ -1,4 +1,93 @@
 {
+  "addComment": {
+    "branches": [
+      {
+        "description": "Jira added the comment and returned its ID.",
+        "id": "added",
+        "optional": false
+      },
+      {
+        "description": "The issue does not exist or the connection cannot browse it; nothing was added.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Jira conclusively rejected the comment, such as missing Add comments permission or the per-issue comment limit; nothing was added.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The send cap is reached, or Jira accepted the comment without a usable comment reference, and read-back could not confirm the comment; it may exist and must not be added again automatically.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "jira",
+      "operationId": "addComment"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 5,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 120000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createIssue": {
+    "branches": [
+      {
+        "description": "Jira created the issue and returned its key and ID.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Jira conclusively rejected the issue, such as a missing required field, an unknown project or issue type, or missing permission; nothing was created.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The send cap is reached, or Jira accepted the create without a usable issue reference, and read-back could not confirm the issue; it may exist and must not be created again automatically.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "jira",
+      "operationId": "createIssue"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 5,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 120000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "getIssue": {
     "branches": [
       {

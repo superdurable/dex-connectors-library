@@ -205,6 +205,145 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "newCreateIssueStep",
+      "kind": "mutation",
+      "operationId": "createIssue",
+      "inputType": "CreateIssueInput",
+      "description": "Create one issue in a project with a summary, a plain-text description converted to Atlassian Document Format, labels, and an optional assignee. A synchronous single-dispatch fence counts each send, and an unknown outcome is read back by a Call ID property before a resend within the send cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateIssueInput describes one issue. Set exactly one of ProjectKey and ProjectID, and exactly one of IssueTypeName and IssueTypeID.",
+        "properties": {
+          "assigneeAccountId": {
+            "description": "AssigneeAccountID assigns the issue to this Atlassian account ID; blank leaves the project default.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is plain text of at most 32767 characters. Blank lines separate paragraphs and other line breaks are kept; the text is never read as markup. Blank sends no description.",
+            "type": "string"
+          },
+          "issueTypeId": {
+            "description": "IssueTypeID is the numeric issue type ID.",
+            "type": "string"
+          },
+          "issueTypeName": {
+            "description": "IssueTypeName is an issue type available in the project, such as Task or Bug.",
+            "type": "string"
+          },
+          "labels": {
+            "description": "Labels lists labels without whitespace, such as incident or customer-reported.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "projectId": {
+            "description": "ProjectID is the numeric project ID, as the project picker stores it.",
+            "type": "string"
+          },
+          "projectKey": {
+            "description": "ProjectKey is the project key, such as OPS.",
+            "type": "string"
+          },
+          "summary": {
+            "description": "Summary is the one-line title, at most 255 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAddCommentStep",
+      "kind": "mutation",
+      "operationId": "addComment",
+      "inputType": "AddCommentInput",
+      "description": "Add one plain-text comment, converted to Atlassian Document Format, to an issue. A synchronous single-dispatch fence counts each send, and an unknown outcome is read back by a Call ID property before a resend within the send cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AddCommentInput describes one comment on one issue.",
+        "properties": {
+          "body": {
+            "description": "Body is plain text of at most 32767 characters. Blank lines separate paragraphs and other line breaks are kept; the text is never read as markup.",
+            "type": "string"
+          },
+          "issueIdOrKey": {
+            "description": "IssueIDOrKey is an issue key such as OPS-441 or a numeric issue ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "issueIdOrKey"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

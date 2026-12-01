@@ -53,14 +53,14 @@ public final class GetIssueFlow implements Flow<GetIssueFlow.Lookup> {
         @Override public Class<Lookup> getInputType() { return Lookup.class; }
 
         @Override public StepOptions getStepOptions() {
-            return JiraExampleQueries.stepOptions(operation.definition());
+            return JiraExampleSteps.stepOptions(operation.definition().getStepDefaults());
         }
 
         @Override public StepDecision execute(Context context, Lookup input) {
             Call call = Call.forStep(context, new ConnectionRef("atlassian", CONNECTION_NAME),
                     operation.definition().getOperation(), 1);
             GetIssueInput request = new GetIssueInput(input.issueIdOrKey, input.additionalFields);
-            QueryResult<Issue> result = JiraExampleQueries.run(operation, call, request);
+            QueryResult<Issue> result = JiraExampleSteps.run(operation, call, request);
             if (!"found".equals(result.getBranch())) {
                 return StepDecision.forceFail("Jira selected " + result.getBranch());
             }

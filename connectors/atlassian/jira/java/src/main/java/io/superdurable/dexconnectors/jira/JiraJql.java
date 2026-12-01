@@ -29,7 +29,7 @@ final class JiraJql {
             clauses.add("statusCategory in (" + String.join(", ", categories) + ")");
         }
         for (String id : filter.assigneeAccountIds) {
-            if (id == null || !id.matches("[A-Za-z0-9:_-]{1,128}"))
+            if (id == null || !JiraIssueWire.ACCOUNT_ID.matcher(id).matches())
                 throw new IllegalArgumentException("Jira assigneeAccountIds must be Atlassian account IDs");
         }
         String assignees = inClause("assignee", filter.assigneeAccountIds);
@@ -39,7 +39,7 @@ final class JiraJql {
             clauses.add(assignees);
         }
         String phrase = JiraIssueWire.trim(filter.summaryPhrase);
-        if (!phrase.isEmpty()) clauses.add("summary ~ " + quote(escape(phrase)));
+        if (!phrase.isEmpty()) clauses.add(summaryPhraseClause(phrase));
         if (clauses.isEmpty()) throw new IllegalArgumentException("Jira filters need at least one clause");
         String order;
         switch (filter.order) {
@@ -58,6 +58,10 @@ final class JiraJql {
                 || value.chars().anyMatch(character -> character < ' ' || character == 127))
             throw new IllegalArgumentException("Jira JQL values must be valid UTF-8, at most 1024 characters, without ASCII controls");
         return escape(value);
+    }
+
+    static String summaryPhraseClause(String phrase) {
+        return "summary ~ " + quote(escape(phrase));
     }
 
     private static String escape(String value) {

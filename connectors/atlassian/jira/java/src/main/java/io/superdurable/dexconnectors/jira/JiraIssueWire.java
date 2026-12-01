@@ -22,8 +22,10 @@ import java.util.regex.Pattern;
 
 final class JiraIssueWire {
     static final Pattern NUMERIC_ID = Pattern.compile("[1-9][0-9]{0,17}");
+    static final Pattern PROJECT_KEY = Pattern.compile("[A-Z][A-Z0-9_]{0,254}");
+    static final Pattern ACCOUNT_ID = Pattern.compile("[A-Za-z0-9:_-]{1,128}");
     static final Pattern ISSUE_KEY = Pattern.compile("[A-Za-z][A-Za-z0-9_]*-[1-9][0-9]{0,17}");
-    private static final Pattern FIELD_ID = Pattern.compile("[A-Za-z][A-Za-z0-9_.-]{0,63}");
+    static final Pattern FIELD_ID = Pattern.compile("[A-Za-z][A-Za-z0-9_.-]{0,63}");
     private static final Pattern EDGE_SPACE = Pattern.compile(
             "^[\\p{Z}\\t\\n\\x0B\\f\\r\\x85]+|[\\p{Z}\\t\\n\\x0B\\f\\r\\x85]+$");
     private static final List<String> STANDARD_FIELDS = Collections.unmodifiableList(Arrays.asList(
@@ -142,7 +144,7 @@ final class JiraIssueWire {
         return values;
     }
 
-    private static Rfc3339NanoTimestamp timestamp(String value) {
+    static Rfc3339NanoTimestamp timestamp(String value) {
         if (value.isEmpty()) return Rfc3339NanoTimestamp.ZERO;
         try {
             String rfc3339 = value.replaceFirst("([+-][0-9]{2})([0-9]{2})$", "$1:$2");

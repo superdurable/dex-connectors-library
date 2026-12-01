@@ -59,14 +59,14 @@ public final class SearchIssuesFlow implements Flow<SearchIssuesFlow.Search> {
         @Override public Class<Search> getInputType() { return Search.class; }
 
         @Override public StepOptions getStepOptions() {
-            return JiraExampleQueries.stepOptions(operation.definition());
+            return JiraExampleSteps.stepOptions(operation.definition().getStepDefaults());
         }
 
         @Override public StepDecision execute(Context context, Search input) {
             Call call = Call.forStep(context, new ConnectionRef("atlassian", CONNECTION_NAME),
                     operation.definition().getOperation(), 1);
             SearchIssuesInput request = new SearchIssuesInput(null, input.jql, input.additionalFields, input.pageSize, input.nextPageToken);
-            QueryResult<SearchIssuesOutput> result = JiraExampleQueries.run(operation, call, request);
+            QueryResult<SearchIssuesOutput> result = JiraExampleSteps.run(operation, call, request);
             if (!"searched".equals(result.getBranch())) {
                 return StepDecision.forceFail("Jira selected " + result.getBranch());
             }

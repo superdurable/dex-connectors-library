@@ -4,6 +4,8 @@
 | --- | --- | --- |
 | `getIssue` | `JiraSteps.newGetIssueStep` | An issue by key or numeric ID, its plain-text description, and any requested extra fields |
 | `searchIssues` | `JiraSteps.newSearchIssuesStep` | One page of issues with the exact JQL and an optional next-page token |
+| `createIssue` | `JiraSteps.newCreateIssueStep` | The new Jira issue key and numeric ID |
+| `addComment` | `JiraSteps.newAddCommentStep` | The new comment ID, author when available, and creation time |
 
 `JiraClient` uses Atlassian OAuth credentials from the Dex connection.
 A blank `cloudId` selects the only Jira site in the grant. Select the site in
@@ -14,6 +16,12 @@ Use `IssueSearchFilter` to construct bounded, escaped clauses, or give Jira
 application-owned JQL and quote interpolated values with
 `IssueSearchFilter.quoteJqlString`. Use unchanged search criteria with a
 next-page token. Jira search can lag behind a recent issue update.
+
+For creation, use one project key or ID and one issue type name or ID.
+Descriptions and comments accept plain text up to 32767 characters. Blank
+lines separate paragraphs. Each Mutation checks the Jira Call ID property
+before resending an unknown write. Handle `uncertain` without starting a new
+write because Jira may already have applied the original request.
 
 ## Run the examples
 
@@ -28,21 +36,29 @@ this directory run the Worker with JDK 17 or later.
 ./gradlew --include-build ../../../../sdkjava jiraWorker
 ```
 
-Start `JavaJiraGetIssue` with `{"issueIdOrKey":"OPS-43"}` or
-`JavaJiraSearchIssues` with `{"jql":"project = OPS ORDER BY created DESC","pageSize":25}`.
+Start a Flow with one of these inputs.
 
-Both examples have Flow Definition Graph 2.0 sources.
+- `JavaJiraGetIssue` takes `{"issueIdOrKey":"OPS-43"}`.
+- `JavaJiraSearchIssues` takes `{"jql":"project = OPS ORDER BY created DESC","pageSize":25}`.
+- `JavaJiraCreateIssue` takes `{"projectKey":"OPS","issueTypeName":"Task","summary":"Fire panel wiring"}`. The authorized user needs permission to create issues in the project.
+- `JavaJiraAddComment` takes `{"issueIdOrKey":"OPS-43","body":"Triage started."}`. The authorized user needs permission to add comments.
+
+Generate the Flow Definition Graph 2.0 for each example.
 
 ```bash
 dexcli visualize examples/io/superdurable/dexconnectors/jira/GetIssueFlow.java --language java --flow JavaJiraGetIssue --schema-version 2.0 --open=false --json --out -
 dexcli visualize examples/io/superdurable/dexconnectors/jira/SearchIssuesFlow.java --language java --flow JavaJiraSearchIssues --schema-version 2.0 --open=false --json --out -
+dexcli visualize examples/io/superdurable/dexconnectors/jira/CreateIssueFlow.java --language java --flow JavaJiraCreateIssue --schema-version 2.0 --open=false --json --out -
+dexcli visualize examples/io/superdurable/dexconnectors/jira/AddCommentFlow.java --language java --flow JavaJiraAddComment --schema-version 2.0 --open=false --json --out -
 ```
 
 ## Verification
 
 The Go conformance fixtures cover request content, outputs, failure branches,
-and retries. The integration test uses the examples against a running Dex
-Server and a local Jira HTTP fixture.
+retries, and write checkpoints. The integration test runs the examples against
+a Dex Server and a local Jira HTTP fixture. It verifies that the Worker
+recovers an accepted issue from its recorded numeric ID and finds a previously
+sent comment after an HTTP 500 without repeating either write.
 
 ```bash
 ./gradlew --include-build ../../../../sdkjava test

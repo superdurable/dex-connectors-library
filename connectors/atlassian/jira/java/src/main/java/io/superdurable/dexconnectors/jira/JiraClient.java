@@ -143,6 +143,24 @@ public final class JiraClient {
         return new JiraIssueQueries.Get(this);
     }
 
+    /**
+     * Bind issue creation to this Jira connection.
+     *
+     * @return the fenced creation Mutation for synchronous Dex Execute
+     */
+    public Mutation<CreateIssueInput, CreateIssueOutput> createIssue() {
+        return new JiraCreateIssue(this);
+    }
+
+    /**
+     * Bind comment creation to this Jira connection.
+     *
+     * @return the fenced comment Mutation for synchronous Dex Execute
+     */
+    public Mutation<AddCommentInput, AddCommentOutput> addComment() {
+        return new JiraAddComment(this);
+    }
+
     Session openSession(Call call) throws ReadFailure, InterruptedException {
         JiraCredentials credential;
         try {
@@ -228,6 +246,11 @@ public final class JiraClient {
             return exchange(method, endpoint + "/ex/jira/" + site + "/rest/api/3" + path, body, deadline);
         }
 
+        Exchange write(String path, byte[] body, Instant dispatchDeadline) throws InterruptedException {
+            Instant end = dispatchDeadline.isBefore(deadline) ? dispatchDeadline : deadline;
+            return send("POST", endpoint + "/ex/jira/" + site + "/rest/api/3" + path, body, end);
+        }
+
         Receipt receipt(Exchange response, String objectId) {
             return new Receipt(call.getId(), "jira", Rfc3339NanoTimestamp.now(),
                     call.getIdempotencyKey(), containsSecret(objectId) ? "" : objectId,
@@ -237,21 +260,25 @@ public final class JiraClient {
         private Exchange exchange(String method, String url, byte[] body, Instant end)
                 throws InterruptedException {
             Exchange first = send(method, url, body, end);
-            if (first.status != 401 || !(credentialProvider instanceof RejectedCredentialRefreshingProvider)) return first;
+            return first.status == 401 && refreshRejected() ? send(method, url, body, end) : first;
+        }
+
+        boolean refreshRejected() throws InterruptedException {
+            if (!(credentialProvider instanceof RejectedCredentialRefreshingProvider)) return false;
             try {
                 JiraCredentials replacement = Credentials.resolveCredentialAfterRejection(
                         credentialProvider, call, refresh);
-                if (replacement == null || !replacement.isAccessTokenValid()) return first;
+                if (replacement == null || !replacement.isAccessTokenValid()) return false;
                 credential = replacement;
+                return true;
             } catch (IOException | RuntimeException unavailable) {
-                return first;
+                return false;
             }
-            return send(method, url, body, end);
         }
 
         private Exchange send(String method, String url, byte[] body, Instant end) throws InterruptedException {
             Duration remaining = Duration.between(Instant.now(), end);
-            if (remaining.isNegative() || remaining.isZero()) return Exchange.transport();
+            if (remaining.isNegative() || remaining.isZero()) return Exchange.transport(true);
             ProviderHttpRequest.Builder request = ProviderHttpRequest.newBuilder(method, url)
                     .header("Authorization", "Bearer " + credential.accessToken.reveal())
                     .header("Accept", "application/json").timeout(remaining);
@@ -262,10 +289,13 @@ public final class JiraClient {
                 try {
                     boolean success = status >= 200 && status < 300;
                     byte[] wire = response.readBoundedBody(success ? responseLimit : ProviderHttp.MAX_ERROR_BODY_BYTES);
-                    if (!success) return exchange;
                     String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(wire)).toString();
+                    if (containsSecret(text)) {
+                        exchange.bodyFailure = FailureKind.PROTOCOL;
+                        return exchange;
+                    }
                     JsonNode decoded = JSON.readTree(text);
-                    if (decoded == null || containsSecret(text) || reflectsSecret(decoded)) {
+                    if (decoded != null && reflectsSecret(decoded)) {
                         exchange.bodyFailure = FailureKind.PROTOCOL;
                     } else {
                         exchange.document = decoded;
@@ -273,7 +303,8 @@ public final class JiraClient {
                 } catch (BodyTooLargeException oversized) {
                     exchange.bodyFailure = FailureKind.RESPONSE_TOO_LARGE;
                 } catch (java.nio.charset.CharacterCodingException | com.fasterxml.jackson.core.JacksonException malformed) {
-                    exchange.bodyFailure = FailureKind.PROTOCOL;
+                    // A fully read non-JSON refusal still has a definite status.
+                    exchange.document = null;
                 } catch (IOException interrupted) {
                     exchange.bodyFailure = FailureKind.TRANSPORT;
                 }
@@ -284,11 +315,11 @@ public final class JiraClient {
                     exchange.bodyFailure = FailureKind.TRANSPORT;
                     return exchange;
                 }
-                return Exchange.transport();
+                return Exchange.transport(error.isProvablyNotSent());
             } catch (AddressRefusalException refused) {
-                return Exchange.transport();
+                return Exchange.transport(true);
             } catch (IOException error) {
-                return Exchange.transport();
+                return Exchange.transport(false);
             }
         }
 
@@ -328,6 +359,7 @@ public final class JiraClient {
         final Duration retryAfter;
         JsonNode document;
         FailureKind bodyFailure;
+        boolean isProvablyNotSent;
 
         Exchange(int status, String requestId, Duration retryAfter) {
             this.status = status;
@@ -335,9 +367,10 @@ public final class JiraClient {
             this.retryAfter = retryAfter;
         }
 
-        static Exchange transport() {
+        static Exchange transport(boolean isProvablyNotSent) {
             Exchange failed = new Exchange(0, "", Duration.ZERO);
             failed.bodyFailure = FailureKind.TRANSPORT;
+            failed.isProvablyNotSent = isProvablyNotSent;
             return failed;
         }
 
@@ -399,6 +432,16 @@ public final class JiraClient {
         }
     }
 
+    static MutationDefinition mutationDefinition(String name) {
+        try {
+            MutationDefinition definition = JSON.treeToValue(DEFINITIONS.required(name), MutationDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException invalid) {
+            throw new IllegalStateException("Invalid Jira mutation declaration", invalid);
+        }
+    }
+
     static JsonNode resource(String name) {
         try (InputStream stream = JiraClient.class.getResourceAsStream(
                 "/META-INF/dex-connectors/atlassian/jira/" + name)) {
@@ -415,6 +458,9 @@ public final class JiraClient {
             case 403: return FailureKind.AUTHORIZATION;
             case 404: return FailureKind.NOT_FOUND;
             case 409: return FailureKind.CONFLICT;
+            case 429: return FailureKind.RATE_LIMIT;
+            case 503: return FailureKind.AVAILABILITY;
+
             default: return FailureKind.PROVIDER_REJECTION;
         }
     }
