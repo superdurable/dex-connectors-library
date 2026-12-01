@@ -20,11 +20,12 @@ import java.util.Iterator;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-/** Redirect-safe Trello helpdesk API binding with per-attempt credentials. */
+/** Redirect-safe Trello board and card API binding with per-attempt credentials. */
 public final class TrelloClient {
     static final String PROVIDER = "trello";
     static final ObjectMapper JSON =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final Duration DEFAULT_POLL_INTERVAL = Duration.ofSeconds(30);
     private static final Duration TIMEOUT = Duration.ofSeconds(20);
     private static final Pattern REQUEST_ID = Pattern.compile("[A-Za-z0-9-]{1,64}");
     private static final JsonNode DEFINITIONS = definitionsResource();
@@ -32,6 +33,8 @@ public final class TrelloClient {
     private final long maximumBytes;
     private final CredentialProvider<TrelloCredentials> credentials;
     private final ProviderHttpTransport transport;
+    final Duration pollInterval;
+    final TrelloPollQuota pollQuota = new TrelloPollQuota();
 
     /**
      * Bind an endpoint and Trello credentials. An empty endpoint selects Trello's public API. HTTP
@@ -39,11 +42,24 @@ public final class TrelloClient {
      */
     public TrelloClient(
             String endpoint, long maximumBytes, CredentialProvider<TrelloCredentials> credentials) {
+        this(endpoint, maximumBytes, DEFAULT_POLL_INTERVAL, credentials);
+    }
+
+    /**
+     * Bind an endpoint, response byte limit, and polling interval. Zero interval uses 30 seconds.
+     * Other intervals must be at least ten seconds.
+     */
+    public TrelloClient(
+            String endpoint,
+            long maximumBytes,
+            Duration pollInterval,
+            CredentialProvider<TrelloCredentials> credentials) {
         this(
                 providerEndpoint(endpoint),
                 maximumBytes,
                 credentials,
-                httpClient(providerEndpoint(endpoint)));
+                httpClient(providerEndpoint(endpoint)),
+                pollInterval);
     }
 
     TrelloClient(
@@ -51,11 +67,26 @@ public final class TrelloClient {
             long maximumBytes,
             CredentialProvider<TrelloCredentials> credentials,
             ProviderHttpTransport transport) {
+        this(endpoint, maximumBytes, credentials, transport, DEFAULT_POLL_INTERVAL);
+    }
+
+    TrelloClient(
+            String endpoint,
+            long maximumBytes,
+            CredentialProvider<TrelloCredentials> credentials,
+            ProviderHttpTransport transport,
+            Duration pollInterval) {
         this.endpoint = validateEndpoint(endpoint);
         if (maximumBytes < 0) throw new IllegalArgumentException("Invalid Trello response limit");
         this.maximumBytes = maximumBytes == 0 ? 4L << 20 : maximumBytes;
         this.credentials = Objects.requireNonNull(credentials);
         this.transport = Objects.requireNonNull(transport);
+        this.pollInterval = pollInterval.isZero() ? DEFAULT_POLL_INTERVAL : pollInterval;
+        if (this.pollInterval.compareTo(Duration.ofSeconds(10)) < 0
+                || this.pollInterval.compareTo(Duration.ofNanos(Long.MAX_VALUE)) > 0) {
+            throw new IllegalArgumentException(
+                    "Trello poll interval must be at least ten seconds and fit in nanoseconds");
+        }
     }
 
     /** Load a project's Trello connection and bind its credentials, including shared agents. */
@@ -78,8 +109,6 @@ public final class TrelloClient {
         String endpoint = providerEndpoint(endpointSetting.asText(""));
         long maximumBytes = optionalNumber(settings.path("maxResponseBytes"));
         long interval = optionalNumber(settings.path("pollInterval"));
-        if (interval != 0 && interval < Duration.ofSeconds(10).toNanos())
-            throw new IllegalArgumentException("Trello poll interval must be at least ten seconds");
         ProjectCredentialProvider<TrelloCredentials> key =
                 new ProjectCredentialProvider<>(
                         project.getConnections(),
@@ -89,7 +118,8 @@ public final class TrelloClient {
                                         new SecretString(requiredCredential(material, "api_key")),
                                         new SecretString(requiredCredential(material, "token"))),
                         null);
-        return new TrelloClient(endpoint, maximumBytes, key, httpClient(endpoint));
+        return new TrelloClient(
+                endpoint, maximumBytes, key, httpClient(endpoint), Duration.ofNanos(interval));
     }
 
     /** Read one Trello card including its public member profiles and list. */
@@ -186,7 +216,15 @@ public final class TrelloClient {
             }
             if (document != null && session.containsSecret(document))
                 return new Exchange(status, headers, null, success ? FailureKind.PROTOCOL : null);
-            return new Exchange(status, headers, document, null);
+            String lower = status == 400 ? text.toLowerCase(java.util.Locale.ROOT) : "";
+            return new Exchange(
+                    status,
+                    headers,
+                    document,
+                    null,
+                    false,
+                    false,
+                    lower.contains("since") || lower.contains("before"));
         } catch (BodyTooLargeException oversized) {
             return new Exchange(status, headers, null, FailureKind.RESPONSE_TOO_LARGE, false, true);
         } catch (IOException failed) {
@@ -280,6 +318,7 @@ public final class TrelloClient {
         final FailureKind readError;
         final boolean wasNotSent;
         final boolean hasIncompleteBody;
+        final boolean rejectedCursor;
 
         Exchange(int status, ProviderHttpHeaders headers, JsonNode body, FailureKind readError) {
             this(status, headers, body, readError, false, false);
@@ -292,12 +331,24 @@ public final class TrelloClient {
                 FailureKind readError,
                 boolean wasNotSent,
                 boolean hasIncompleteBody) {
+            this(status, headers, body, readError, wasNotSent, hasIncompleteBody, false);
+        }
+
+        Exchange(
+                int status,
+                ProviderHttpHeaders headers,
+                JsonNode body,
+                FailureKind readError,
+                boolean wasNotSent,
+                boolean hasIncompleteBody,
+                boolean rejectedCursor) {
             this.status = status;
             this.headers = headers == null ? ProviderHttpHeaders.EMPTY : headers;
             this.body = body;
             this.readError = readError;
             this.wasNotSent = wasNotSent;
             this.hasIncompleteBody = hasIncompleteBody;
+            this.rejectedCursor = rejectedCursor;
         }
 
         boolean accepted() {

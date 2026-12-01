@@ -49,7 +49,7 @@ The Rust package implements all five card operations and the `cardChanged` polli
 
 ## Java package
 
-The Java package provides typed Dex Step factories for all five card operations.
+The Java package implements all five card operations and the `cardChanged` polling Trigger.
 See the [Java package README](java/README.md) for runnable Flows and verification.
 
 ## Authentication

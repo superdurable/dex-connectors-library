@@ -419,6 +419,16 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "defineCardChangedTriggerBinding",
+      "kind": "trigger",
+      "triggerName": "cardChanged",
+      "fields": {
+        "connectionName": "connectionName",
+        "bindingName": "bindingName",
+        "configurationUI": "configurationUI"
+      }
     }
   ]
 }
