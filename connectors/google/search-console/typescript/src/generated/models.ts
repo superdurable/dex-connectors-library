@@ -102,8 +102,10 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** ListSitesInput requests properties visible to the connected Google user. */
-export interface ListSitesInput {
+/** GetSiteInput selects one accessible Search Console property. */
+export interface GetSiteInput {
+  /** SiteURL is the exact URL-prefix or sc-domain property identifier. */
+  "siteUrl": string;
 }
 /** Site describes one Search Console property and the user's permission. */
 export interface Site {
@@ -112,21 +114,146 @@ export interface Site {
   /** PermissionLevel is the Google-issued permission for this user. */
   "permissionLevel": string;
 }
+/** QuerySearchAnalyticsInput selects search traffic rows for one date range. */
+export interface QuerySearchAnalyticsInput {
+  /** SiteURL is the exact property identifier from Search Console. */
+  "siteUrl": string;
+  /** StartDate is the inclusive YYYY-MM-DD Pacific date. */
+  "startDate": string;
+  /** EndDate is the inclusive YYYY-MM-DD Pacific date. */
+  "endDate": string;
+  /** Dimensions group rows, for example date, query, page, country, or device. */
+  "dimensions"?: Array<string> | undefined;
+  /** SearchType selects web, image, video, news, discover, or googleNews; blank uses web. */
+  "type"?: string | undefined;
+  /** RowLimit is 1 through 25000; zero uses Google's default. */
+  "rowLimit"?: number | undefined;
+  /** StartRow is the non-negative zero-based pagination offset. */
+  "startRow"?: number | undefined;
+}
+/** SearchAnalyticsRow is one group of search performance metrics. */
+export interface SearchAnalyticsRow {
+  /** Keys contain dimension values in request order. */
+  "keys"?: Array<string> | undefined;
+  /** Clicks counts search result clicks. */
+  "clicks": number;
+  /** Impressions counts search result impressions. */
+  "impressions": number;
+  /** CTR is clicks divided by impressions. */
+  "ctr": number;
+  /** Position is the average search result position. */
+  "position": number;
+}
+/** SearchAnalyticsResult contains one bounded set of performance rows. */
+export interface SearchAnalyticsResult {
+  /** Rows are grouped search performance metrics. */
+  "rows": Array<SearchAnalyticsRow> | null;
+  /** ResponseAggregationType identifies Google's aggregation mode. */
+  "responseAggregationType"?: string | undefined;
+}
+/** InspectURLInput selects a page in one Search Console property. */
+export interface InspectURLInput {
+  /** SiteURL is the exact Search Console property identifier. */
+  "siteUrl": string;
+  /** InspectionURL is the full page URL under that property. */
+  "inspectionUrl": string;
+  /** LanguageCode is an optional BCP-47 translation language; blank uses English. */
+  "languageCode"?: string | undefined;
+}
+/** IndexStatusResult is Google's indexed status for one page URL. */
+export interface IndexStatusResult {
+  /** Verdict summarizes whether the URL is indexed. */
+  "verdict"?: string | undefined;
+  /** CoverageState describes Google's coverage result. */
+  "coverageState"?: string | undefined;
+  /** IndexingState describes indexing allowance. */
+  "indexingState"?: string | undefined;
+  /** PageFetchState describes Google's fetch result. */
+  "pageFetchState"?: string | undefined;
+  /** LastCrawlTime is the provider's last crawl timestamp. */
+  "lastCrawlTime"?: string | undefined;
+  /** GoogleCanonical is Google's selected canonical URL. */
+  "googleCanonical"?: string | undefined;
+  /** UserCanonical is the site's declared canonical URL. */
+  "userCanonical"?: string | undefined;
+}
+/** URLInspectionResult contains Google's index status for a page. */
+export interface URLInspectionResult {
+  /** IndexStatusResult is the indexed status, when available. */
+  "indexStatusResult": IndexStatusResult;
+}
+/** ListSitesInput requests properties visible to the connected Google user. */
+export interface ListSitesInput {
+}
 /** SitesPage contains the bounded set returned by Search Console. */
 export interface SitesPage {
   /** Sites are the accessible Search Console properties. */
   "sites": Array<Site> | null;
 }
 
-/** Runtime validator for ListSitesInput. */
-export const ListSitesInputSchema = z.strictObject({
-}) satisfies z.ZodType<ListSitesInput>;
+/** Runtime validator for GetSiteInput. */
+export const GetSiteInputSchema = z.strictObject({
+  "siteUrl": z.string(),
+}) satisfies z.ZodType<GetSiteInput>;
 
 /** Runtime validator for Site. */
 export const SiteSchema = z.strictObject({
   "siteUrl": z.string(),
   "permissionLevel": z.string(),
 }) satisfies z.ZodType<Site>;
+
+/** Runtime validator for QuerySearchAnalyticsInput. */
+export const QuerySearchAnalyticsInputSchema = z.strictObject({
+  "siteUrl": z.string(),
+  "startDate": z.string(),
+  "endDate": z.string(),
+  "dimensions": z.array(z.string()).optional(),
+  "type": z.string().optional(),
+  "rowLimit": z.number().int().optional(),
+  "startRow": z.number().int().optional(),
+}) satisfies z.ZodType<QuerySearchAnalyticsInput>;
+
+/** Runtime validator for SearchAnalyticsRow. */
+export const SearchAnalyticsRowSchema = z.strictObject({
+  "keys": z.array(z.string()).optional(),
+  "clicks": z.number(),
+  "impressions": z.number(),
+  "ctr": z.number(),
+  "position": z.number(),
+}) satisfies z.ZodType<SearchAnalyticsRow>;
+
+/** Runtime validator for SearchAnalyticsResult. */
+export const SearchAnalyticsResultSchema = z.strictObject({
+  "rows": z.array(SearchAnalyticsRowSchema).nullable(),
+  "responseAggregationType": z.string().optional(),
+}) satisfies z.ZodType<SearchAnalyticsResult>;
+
+/** Runtime validator for InspectURLInput. */
+export const InspectURLInputSchema = z.strictObject({
+  "siteUrl": z.string(),
+  "inspectionUrl": z.string(),
+  "languageCode": z.string().optional(),
+}) satisfies z.ZodType<InspectURLInput>;
+
+/** Runtime validator for IndexStatusResult. */
+export const IndexStatusResultSchema = z.strictObject({
+  "verdict": z.string().optional(),
+  "coverageState": z.string().optional(),
+  "indexingState": z.string().optional(),
+  "pageFetchState": z.string().optional(),
+  "lastCrawlTime": z.string().optional(),
+  "googleCanonical": z.string().optional(),
+  "userCanonical": z.string().optional(),
+}) satisfies z.ZodType<IndexStatusResult>;
+
+/** Runtime validator for URLInspectionResult. */
+export const URLInspectionResultSchema = z.strictObject({
+  "indexStatusResult": IndexStatusResultSchema,
+}) satisfies z.ZodType<URLInspectionResult>;
+
+/** Runtime validator for ListSitesInput. */
+export const ListSitesInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListSitesInput>;
 
 /** Runtime validator for SitesPage. */
 export const SitesPageSchema = z.strictObject({

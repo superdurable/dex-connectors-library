@@ -5,7 +5,100 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListSitesInput, SitesPage } from './models.js';
+import type { GetSiteInput, Site, QuerySearchAnalyticsInput, SearchAnalyticsResult, InspectURLInput, URLInspectionResult, ListSitesInput, SitesPage } from './models.js';
+
+/** Configuration for the getSite connector Step. */
+export interface GetSiteStepConfig<StepInput, OperationInput = GetSiteInput, OperationOutput = Site> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSite(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google returned the property. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The property is not accessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google returned malformed property JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local property URL or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSite Step from a named connection. */
+export function newGetSiteStep<StepInput, OperationInput = GetSiteInput, OperationOutput = Site>(configuration: GetSiteStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSite(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the querySearchAnalytics connector Step. */
+export interface QuerySearchAnalyticsStepConfig<StepInput, OperationInput = QuerySearchAnalyticsInput, OperationOutput = SearchAnalyticsResult> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ querySearchAnalytics(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google returned search performance rows. */
+  queried: StepTarget<QueryResult<OperationOutput>>;
+  /** The property is not accessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google conclusively rejected the query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google returned malformed analytics JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local property, date, row input, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the querySearchAnalytics Step from a named connection. */
+export function newQuerySearchAnalyticsStep<StepInput, OperationInput = QuerySearchAnalyticsInput, OperationOutput = SearchAnalyticsResult>(configuration: QuerySearchAnalyticsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, queried, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.querySearchAnalytics(), connection: connection.reference, branches: [
+    goToBranch("queried", queried),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the inspectURL connector Step. */
+export interface InspectURLStepConfig<StepInput, OperationInput = InspectURLInput, OperationOutput = URLInspectionResult> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ inspectURL(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google returned the indexed URL status. */
+  inspected: StepTarget<QueryResult<OperationOutput>>;
+  /** The property or URL is not accessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google conclusively rejected the inspection. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google returned malformed inspection JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local property or page URL or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the inspectURL Step from a named connection. */
+export function newInspectURLStep<StepInput, OperationInput = InspectURLInput, OperationOutput = URLInspectionResult>(configuration: InspectURLStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, inspected, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.inspectURL(), connection: connection.reference, branches: [
+    goToBranch("inspected", inspected),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listSites connector Step. */
 export interface ListSitesStepConfig<StepInput, OperationInput = ListSitesInput, OperationOutput = SitesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
