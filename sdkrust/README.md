@@ -372,7 +372,7 @@ follows:
   so the SDK cannot deliver one RPC per event. It waits on
   [superdurable/dex#1864](https://github.com/superdurable/dex/issues/1864). Only the Flow-start
   Trigger target exists; `trigger_rpc_request_id` derives the same IDs as the other SDKs.
-- There is no text generation (`textgen`) module.
+- `textgen` supplies the portable request, response and usage types, model-ID selection, and structured-output schema and answer validation. Provider calls and response decoding belong to the connector.
 - There is no built-in S3 client. Hosted configuration takes an application-supplied
   `projectconfig::S3Client` through `load_from_environment_values`.
 - The `pollingtrigger` module provides `new_trigger_credential_call` and `PollSchedule`.

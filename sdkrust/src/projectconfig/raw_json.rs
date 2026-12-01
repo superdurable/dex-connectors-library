@@ -136,9 +136,23 @@ impl RawJsonObject {
                 copied_until = start + lexeme.len();
                 continue;
             }
-            if let Some(distortion) = f64_distortion(lexeme, &exact) {
+            let float: f64 = serde_json::from_str(lexeme).map_err(|_| {
+                ProjectConfigError::invalid(
+                    "JSON settings hold a number outside the finite f64 range",
+                )
+            })?;
+            if let Some(distortion) = f64_distortion(float, &exact) {
                 return Err(ProjectConfigError::invalid(distortion));
             }
+            // JsonObject exposes ordinary f64 values even when a dependent crate enables arbitrary precision.
+            let canonical = serde_json::Number::from_f64(float).ok_or_else(|| {
+                ProjectConfigError::invalid(
+                    "JSON settings hold a number outside the finite f64 range",
+                )
+            })?;
+            parsed_text.push_str(&text[copied_until..start]);
+            parsed_text.push_str(&canonical.to_string());
+            copied_until = start + lexeme.len();
         }
         parsed_text.push_str(&text[copied_until..]);
         let Ok(Value::Object(object)) = serde_json::from_str(&parsed_text) else {
@@ -208,11 +222,10 @@ fn integer_within_64_bits(is_negative: bool, digits: &str) -> Option<String> {
 /// Describes how the `f64` of a float `lexeme`, or its serialized text, misstates `exact`.
 ///
 /// `None` also covers a lexeme beyond the finite `f64` range, which the full parse reports.
-fn f64_distortion(lexeme: &str, exact: &ExactDecimalValue) -> Option<&'static str> {
+fn f64_distortion(value: f64, exact: &ExactDecimalValue) -> Option<&'static str> {
     const UNDERFLOW: &str =
         "JSON settings hold a nonzero number that rounds to zero as the f64 a JsonObject keeps";
     const INEXACT_INTEGRAL: &str = "JSON settings hold an integral number that the f64 a JsonObject keeps cannot represent exactly";
-    let value: f64 = serde_json::from_str(lexeme).ok()?;
     match exact {
         ExactDecimalValue::Zero => None,
         _ if value == 0.0 => Some(UNDERFLOW),

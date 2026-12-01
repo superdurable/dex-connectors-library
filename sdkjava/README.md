@@ -35,6 +35,7 @@ hand-written connector Step.
 | --- | --- |
 | `io.superdurable.dexconnectors.sdk` | Identities (`CallId`, `ConnectionRef`, `OperationRef`), definitions, `Query`/`Mutation`, attempts and results, `QueryStep`/`MutationStep`, credentials, progress |
 | `...sdk.singledispatch` | `Fence`, `DispatchDecision`, `Marker`: bounded single dispatch of non-idempotent writes through Dex heartbeats |
+| `...sdk.textgen` | Portable `generateText` requests and responses, body and path model-ID rules, structured-output schema and answer validation, and token usage |
 | `...sdk.connectormock` | Scripted operation mocks and the call report |
 | `...sdk.projectconfig` | Hosted project connection storage, credential broker, project credential provider |
 | `...sdk.oauthtoken`, `...sdk.providerhttp` | Manifest-driven OAuth refresh and provider HTTP |

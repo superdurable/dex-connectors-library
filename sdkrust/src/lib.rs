@@ -21,6 +21,7 @@ pub mod projectconfig;
 pub mod providerhttp;
 pub mod relaysignature;
 pub mod singledispatch;
+pub mod textgen;
 pub mod trigger;
 pub mod webhooktrigger;
 
