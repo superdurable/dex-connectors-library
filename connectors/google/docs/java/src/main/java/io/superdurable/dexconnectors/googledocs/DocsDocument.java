@@ -14,7 +14,7 @@ final class DocsDocument {
       new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
   static final Pattern DRIVE_ID = Pattern.compile("[A-Za-z0-9_-]{1,256}");
   private static final Pattern TAB_ID = Pattern.compile("[A-Za-z0-9_.-]{1,256}");
-  final String documentId, title, revisionId;
+  final String documentId, title, revisionId, tabId;
   final JsonNode firstTab;
   final boolean hasOtherTabs;
 
@@ -22,6 +22,7 @@ final class DocsDocument {
     documentId = document.path("documentId").asText("");
     title = document.path("title").asText("");
     revisionId = document.path("revisionId").asText("");
+    tabId = tab.path("tabProperties").path("tabId").textValue();
     firstTab = tab.path("documentTab");
     hasOtherTabs = document.path("tabs").size() > 1 || tab.path("childTabs").size() > 0;
   }
@@ -43,6 +44,40 @@ final class DocsDocument {
     if (!last.path("paragraph").isObject() || last.path("endIndex").asLong() < 2)
       throw invalidDocument();
     return new DocsDocument(document, first);
+  }
+
+  long bodyStartIndex() {
+    JsonNode first = firstTab.path("body").path("content").path(0);
+    return first.path(first.has("sectionBreak") ? "endIndex" : "startIndex").asLong();
+  }
+
+  long bodyEndIndex() {
+    JsonNode content = firstTab.path("body").path("content");
+    return content.path(content.size() - 1).path("endIndex").longValue();
+  }
+
+  String bodyText() throws IOException {
+    StringBuilder text = new StringBuilder();
+    appendBodyText(firstTab.path("body").path("content"), 0, text);
+    return text.toString();
+  }
+
+  private static void appendBodyText(JsonNode content, int depth, StringBuilder text)
+      throws IOException {
+    if (depth > 16) throw new IOException("document tables are nested too deeply");
+    for (JsonNode element : content) {
+      if (element.hasNonNull("paragraph")) {
+        for (JsonNode part : element.path("paragraph").path("elements")) {
+          if (part.hasNonNull("textRun"))
+            text.append(part.path("textRun").path("content").asText(""));
+          else text.append('\ue907');
+        }
+      } else
+        for (JsonNode row : element.path("table").path("tableRows")) {
+          for (JsonNode cell : row.path("tableCells"))
+            appendBodyText(cell.path("content"), depth + 1, text);
+        }
+    }
   }
 
   private static void validateTab(JsonNode tab) throws IOException {
