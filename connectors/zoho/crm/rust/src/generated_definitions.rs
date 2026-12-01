@@ -71,6 +71,59 @@ impl ListModifiedRecords {
     }
 }
 
+pub struct UpsertRecord;
+
+impl UpsertRecord {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"zoho-crm", r"upsertRecord"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"upserted", r"Zoho CRM created the record or updated the record that holds the duplicate-check value.", false),
+                sdk::BranchDefinition::new(r"conflict", r"Another record already holds a value of a unique field the upsert sets, after one resend; nothing was written.", true),
+                sdk::BranchDefinition::new(r"recordRejected", r"Zoho CRM rejected the field values, such as MANDATORY_NOT_FOUND, INVALID_DATA, or RECORD_LOCKED; nothing was written.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Zoho CRM conclusively refused the request, such as an unknown module, a user without create or edit permission, a missing scope, or a revoked authorization.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Zoho CRM answered with an invalid or oversized response, so the record may have been written.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct UpdateRecord;
+
+impl UpdateRecord {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"zoho-crm", r"updateRecord"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Zoho CRM applied the field values to the record.", false),
+                sdk::BranchDefinition::new(r"notFound", r"No record of the module has the ID, or it is not visible to the connection's user; nothing was written.", true),
+                sdk::BranchDefinition::new(r"conflict", r"Another record already holds a value of a unique field the update sets; nothing was written.", true),
+                sdk::BranchDefinition::new(r"recordRejected", r"Zoho CRM rejected the field values, such as INVALID_DATA, RECORD_LOCKED, or a blueprint that forbids the change; nothing was written.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Zoho CRM conclusively refused the request, such as an unknown module, a user without edit permission, a missing scope, or a revoked authorization.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Zoho CRM answered with an invalid or oversized response, so the update may have been applied.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListModuleFields;
 
 impl ListModuleFields {

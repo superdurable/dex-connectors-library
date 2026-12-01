@@ -91,7 +91,7 @@ fn retries_a_provider_503_in_dex() -> Result<(), Box<dyn Error>> {
     use dex_connector_zoho_crm::ListModuleFieldsOutput;
     let fixture = support::fixture::RecordedProviderServer::start("listModuleFields")?;
     let client = fixture.client()?;
-    let result: ListModuleFieldsOutput = support::read_once(
+    let result: ListModuleFieldsOutput = support::run_flow_once(
         || {
             Ok(ListModuleFieldsFlow {
                 read: ReadModuleFields {

@@ -135,22 +135,37 @@ impl Client {
         path: &str,
         body: Option<&[u8]>,
     ) -> Response {
+        self.exchange_with_duplicate_retry(call, method, path, body, false)
+    }
+
+    pub(crate) fn exchange_with_duplicate_retry(
+        &self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+        body: Option<&[u8]>,
+        retry_duplicate: bool,
+    ) -> Response {
         let deadline = Instant::now() + ATTEMPT_TIMEOUT;
-        let material = match sdk::resolve_credential(self.credentials.as_ref(), call, &self.refresh)
-        {
-            Ok(material) => material,
-            Err(error) if sdk::is_reauthorization_required(error.as_ref()) => {
-                return Response::failed("providerRejected", FailureKind::Authentication);
-            }
-            Err(_) => return Response::failed("", FailureKind::Authentication),
-        };
-        self.exchange_with_material(call, &material, deadline, method, path, body)
+        let mut material =
+            match sdk::resolve_credential(self.credentials.as_ref(), call, &self.refresh) {
+                Ok(material) => material,
+                Err(error) if sdk::is_reauthorization_required(error.as_ref()) => {
+                    return Response::failed("providerRejected", FailureKind::Authentication);
+                }
+                Err(_) => return Response::failed("", FailureKind::Authentication),
+            };
+        let first = self.exchange_with_material(call, &mut material, deadline, method, path, body);
+        if retry_duplicate && first.is_duplicate_record() {
+            return self.exchange_with_material(call, &mut material, deadline, method, path, body);
+        }
+        first
     }
 
     fn exchange_with_material(
         &self,
         call: &Call<'_>,
-        material: &Credentials,
+        material: &mut Credentials,
         deadline: Instant,
         method: &str,
         path: &str,
@@ -169,7 +184,8 @@ impl Client {
             && self.auth_method(&replacement) == self.auth_method(material)
             && self.api_root(&replacement).is_some()
         {
-            return self.send(&replacement, deadline, method, path, body);
+            *material = replacement;
+            return self.send(material, deadline, method, path, body);
         }
         first
     }
@@ -309,6 +325,17 @@ pub(crate) struct Response {
 }
 
 impl Response {
+    fn is_duplicate_record(&self) -> bool {
+        if self.failure.is_some() {
+            return self.route == "providerRejected" && self.error.code == "DUPLICATE_DATA";
+        }
+        let Ok(document) = serde_json::from_slice::<Value>(&self.body) else {
+            return false;
+        };
+        matches!(document["data"].as_array().map(Vec::as_slice), Some([record])
+            if record["status"] == "error" && record["code"] == "DUPLICATE_DATA")
+    }
+
     fn failed(route: &'static str, failure: FailureKind) -> Self {
         Self {
             status: 0,
@@ -344,7 +371,8 @@ impl Response {
 #[derive(Default)]
 pub(crate) struct ErrorSummary {
     pub(crate) code: String,
-    field: String,
+    pub(crate) field: String,
+    pub(crate) duplicate_record_id: String,
     has_id: bool,
 }
 
@@ -372,7 +400,7 @@ fn describe_error(body: &[u8]) -> ErrorSummary {
         .unwrap_or_default()
 }
 
-fn error_object(value: &Value) -> Option<ErrorSummary> {
+pub(crate) fn error_object(value: &Value) -> Option<ErrorSummary> {
     let code = value["code"].as_str()?;
     if code.len() > 64
         || !code.as_bytes().first()?.is_ascii_uppercase()
@@ -387,14 +415,19 @@ fn error_object(value: &Value) -> Option<ErrorSummary> {
         .filter(|field| is_field_path(field))
         .unwrap_or("");
     let has_id = !value["details"]["id"].is_null();
+    let duplicate_record_id = value["details"]["duplicate_record"]["id"]
+        .as_str()
+        .filter(|record_id| crate::coql::is_record_id(record_id))
+        .unwrap_or_default();
     Some(ErrorSummary {
         code: code.into(),
         field: field.into(),
+        duplicate_record_id: duplicate_record_id.into(),
         has_id,
     })
 }
 
-fn rejected(status: u16, error: &ErrorSummary) -> FailureKind {
+pub(crate) fn rejected(status: u16, error: &ErrorSummary) -> FailureKind {
     match status {
         429 => FailureKind::RateLimit,
         408 | 500.. => FailureKind::Availability,
@@ -412,7 +445,7 @@ fn rejected(status: u16, error: &ErrorSummary) -> FailureKind {
         _ if error.code == "DUPLICATE_DATA" => FailureKind::Conflict,
         404 => FailureKind::NotFound,
         _ if error.is_invalid_record_id() => FailureKind::NotFound,
-        400 | 422 => FailureKind::Validation,
+        200..=299 | 400 | 422 => FailureKind::Validation,
         _ => FailureKind::ProviderRejection,
     }
 }

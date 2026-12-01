@@ -27,7 +27,7 @@ behavior with a real Dex Worker and a local Zoho stand-in. The
 
 The Java package supports all six operations through hosted OAuth for all seven data centers. [Java package and runnable Flows](java/README.md)
 
-The Rust package supports the four record queries through the same seven OAuth data centers. [Rust package and runnable Flows](rust/README.md)
+The Rust package supports all six operations through hosted OAuth for all seven data centers. [Rust package and runnable Flows](rust/README.md)
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/zoho/crm`.
 

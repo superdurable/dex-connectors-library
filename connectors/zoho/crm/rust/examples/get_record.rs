@@ -95,7 +95,7 @@ fn retries_a_provider_503_in_dex() -> Result<(), Box<dyn Error>> {
     use dex_connector_zoho_crm::ZohoRecord;
     let fixture = support::fixture::RecordedProviderServer::start("getRecord")?;
     let client = fixture.client()?;
-    let result: ZohoRecord = support::read_once(
+    let result: ZohoRecord = support::run_flow_once(
         || {
             Ok(GetRecordFlow {
                 read: ReadRecord {

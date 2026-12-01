@@ -99,7 +99,7 @@ fn retries_a_provider_503_in_dex() -> Result<(), Box<dyn Error>> {
     use dex_connector_zoho_crm::ListModifiedRecordsOutput;
     let fixture = support::fixture::RecordedProviderServer::start("listModifiedRecords")?;
     let client = fixture.client()?;
-    let result: ListModifiedRecordsOutput = support::read_once(
+    let result: ListModifiedRecordsOutput = support::run_flow_once(
         || {
             Ok(ListModifiedRecordsFlow {
                 read: ReadModifiedRecords {

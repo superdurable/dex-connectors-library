@@ -37,7 +37,7 @@ pub fn serve<F: Flow + 'static>(flow: F) -> Result<(), Box<dyn Error>> {
 }
 
 #[cfg(test)]
-pub fn read_once<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
+pub fn run_flow_once<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     new_flow: impl Fn() -> Result<F, ValidationError>,
     input: F::StartInput,
 ) -> Result<O, Box<dyn Error>> {

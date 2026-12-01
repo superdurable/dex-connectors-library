@@ -111,7 +111,7 @@ fn retries_a_provider_503_in_dex() -> Result<(), Box<dyn Error>> {
     use dex_connector_zoho_crm::FindRecordsOutput;
     let fixture = support::fixture::RecordedProviderServer::start("findRecords")?;
     let client = fixture.client()?;
-    let result: FindRecordsOutput = support::read_once(
+    let result: FindRecordsOutput = support::run_flow_once(
         || {
             Ok(FindRecordsFlow {
                 read: ReadFindRecords {

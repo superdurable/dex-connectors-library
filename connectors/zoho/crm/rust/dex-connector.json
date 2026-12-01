@@ -329,6 +329,195 @@
       }
     },
     {
+      "name": "new_upsert_record_step",
+      "kind": "mutation",
+      "operationId": "upsertRecord",
+      "inputType": "UpsertRecordInput",
+      "description": "Create one record, or update the record whose duplicate-check field, such as a contact's Email or a unique external ID field, already holds the value, so a retried Step updates the record an earlier attempt created instead of creating a duplicate.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "upserted",
+          "field": "upserted",
+          "optional": false
+        },
+        {
+          "id": "conflict",
+          "field": "conflict",
+          "optional": true
+        },
+        {
+          "id": "recordRejected",
+          "field": "record_rejected",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertRecordInput creates one record, or updates the record whose duplicate-check field already holds the value Fields gives it.",
+        "properties": {
+          "duplicateCheckFields": {
+            "description": "DuplicateCheckFields are 1 to 3 field API names Zoho CRM checks in order, such as Email for Contacts, Account_Name for Accounts, or a custom field marked Do not allow duplicate values. Each must be set in Fields to a non-empty value, so a repeated attempt finds the record.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields are 1 to 200 field values by API name, such as {\"Email\": \"\\\"jane@acme.example.com\\\"\"}; lookups are written as {\"id\": \"<record ID>\"} with LookupFieldValue. The record ID cannot be set.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "module": {
+            "description": "Module is the module API name, such as Contacts.",
+            "type": "string"
+          },
+          "shouldSkipAutomation": {
+            "description": "ShouldSkipAutomation runs no workflow rule, approval, or blueprint after the write.",
+            "type": "boolean"
+          },
+          "triggers": {
+            "description": "Triggers limits the automations Zoho CRM runs after the write; empty keeps Zoho CRM's default, which runs workflow rules, approvals, and blueprints.",
+            "items": {
+              "enum": [
+                "approval",
+                "blueprint",
+                "workflow"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "duplicateCheckFields",
+          "fields",
+          "module"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_record_step",
+      "kind": "mutation",
+      "operationId": "updateRecord",
+      "inputType": "UpdateRecordInput",
+      "description": "Set the named fields of one record by record ID, such as a deal's Stage or Owner, leaving every other field unchanged; repeating the update sets the same values again.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "conflict",
+          "field": "conflict",
+          "optional": true
+        },
+        {
+          "id": "recordRejected",
+          "field": "record_rejected",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateRecordInput sets named fields of one record; every other field keeps its value.",
+        "properties": {
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields are 1 to 200 field values by API name, such as Stage and Owner; JSON null clears a field, and lookups are written as {\"id\": \"<record ID>\"} with LookupFieldValue.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "module": {
+            "description": "Module is the module API name, such as Deals.",
+            "type": "string"
+          },
+          "recordId": {
+            "description": "RecordID is the record ID, such as 4150868000000376008.",
+            "type": "string"
+          },
+          "shouldSkipAutomation": {
+            "description": "ShouldSkipAutomation runs no workflow rule, approval, or blueprint after the write.",
+            "type": "boolean"
+          },
+          "triggers": {
+            "description": "Triggers limits the automations Zoho CRM runs after the write; empty keeps Zoho CRM's default, which runs workflow rules, approvals, and blueprints.",
+            "items": {
+              "enum": [
+                "approval",
+                "blueprint",
+                "workflow"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "fields",
+          "module",
+          "recordId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_module_fields_step",
       "kind": "query",
       "operationId": "listModuleFields",
