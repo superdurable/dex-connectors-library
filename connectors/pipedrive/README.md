@@ -4,6 +4,9 @@ The [Java package](java/README.md) implements all six operations for personal
 API token and company OAuth connections. Its Worker examples use Go-recorded
 responses through a local HTTP fixture.
 
+The [Rust package](rust/README.md) supports lookup, search, and list for both
+authorization methods. Each read has a runnable Worker example.
+
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/pipedrive/go@v0.24.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/pipedrive`.

@@ -1,0 +1,312 @@
+{
+  "connectorId": "pipedrive",
+  "releaseTag": "connectors/pipedrive/go/v0.24.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-pipedrive",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_search_objects_step",
+      "kind": "query",
+      "operationId": "searchObjects",
+      "inputType": "SearchObjectsInput",
+      "description": "Search one bounded page of Pipedrive persons, organizations, or deals by a term in chosen fields, optionally as an exact match, returning partial records with IDs and a next cursor.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchObjectsInput selects one bounded page of partial search results.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the NextCursor of the previous page; empty starts at the first result.",
+            "type": "string"
+          },
+          "exactMatch": {
+            "description": "ExactMatch returns only records whose field equals Term, ignoring case.",
+            "type": "boolean"
+          },
+          "fields": {
+            "description": "Fields limits where Term is searched; empty searches every field the object type supports.",
+            "items": {
+              "enum": [
+                "address",
+                "custom_fields",
+                "email",
+                "name",
+                "notes",
+                "phone",
+                "title"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "description": "Limit is the page size from 1 through 500; zero uses 25.",
+            "type": "integer"
+          },
+          "objectType": {
+            "description": "ObjectType is the object type to search.",
+            "enum": [
+              "deals",
+              "organizations",
+              "persons"
+            ],
+            "type": "string"
+          },
+          "organizationId": {
+            "description": "OrganizationID limits a persons or deals search to one organization.",
+            "type": "string"
+          },
+          "personId": {
+            "description": "PersonID limits a deals search to one person.",
+            "type": "string"
+          },
+          "statuses": {
+            "description": "Statuses limits a deals search to open, won, or lost deals.",
+            "items": {
+              "enum": [
+                "deleted",
+                "lost",
+                "open",
+                "won"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "term": {
+            "description": "Term is the search text, at least 2 characters, or 1 with ExactMatch.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "objectType",
+          "term"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_object_step",
+      "kind": "query",
+      "operationId": "getObject",
+      "inputType": "GetObjectInput",
+      "description": "Read one Pipedrive person, organization, or deal by ID with every standard and custom field.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetObjectInput identifies one record.",
+        "properties": {
+          "objectId": {
+            "description": "ObjectID is Pipedrive's positive decimal record ID.",
+            "type": "string"
+          },
+          "objectType": {
+            "description": "ObjectType is the record's object type.",
+            "enum": [
+              "deals",
+              "organizations",
+              "persons"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "objectId",
+          "objectType"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_objects_step",
+      "kind": "query",
+      "operationId": "listObjects",
+      "inputType": "ListObjectsInput",
+      "description": "List one bounded page of Pipedrive persons, organizations, or deals changed since a time or filtered by owner, person, organization, pipeline, stage, or deal status, with a next cursor.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListObjectsInput selects one bounded page of full records. Every filter is optional; filters combine with AND.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the NextCursor of the previous page; empty starts at the first record.",
+            "type": "string"
+          },
+          "customFieldKeys": {
+            "description": "CustomFieldKeys limits returned custom fields to at most 15 keys; empty returns all of them.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "description": "Limit is the page size from 1 through 500; zero uses 25.",
+            "type": "integer"
+          },
+          "objectType": {
+            "description": "ObjectType is the object type to list.",
+            "enum": [
+              "deals",
+              "organizations",
+              "persons"
+            ],
+            "type": "string"
+          },
+          "organizationId": {
+            "description": "OrganizationID keeps persons or deals linked to one organization.",
+            "type": "string"
+          },
+          "ownerId": {
+            "description": "OwnerID keeps records owned by one Pipedrive user.",
+            "type": "string"
+          },
+          "personId": {
+            "description": "PersonID keeps deals linked to one person.",
+            "type": "string"
+          },
+          "pipelineId": {
+            "description": "PipelineID keeps deals in one pipeline.",
+            "type": "string"
+          },
+          "sortBy": {
+            "description": "SortBy orders the page; empty uses id, or update_time when UpdatedSince is set.",
+            "enum": [
+              "add_time",
+              "id",
+              "update_time"
+            ],
+            "type": "string"
+          },
+          "sortDirection": {
+            "description": "SortDirection orders ascending or descending; empty is ascending.",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "type": "string"
+          },
+          "stageId": {
+            "description": "StageID keeps deals in one stage.",
+            "type": "string"
+          },
+          "statuses": {
+            "description": "Statuses keeps deals with one of these statuses; empty lists every deal that is not deleted.",
+            "items": {
+              "enum": [
+                "deleted",
+                "lost",
+                "open",
+                "won"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "updatedSince": {
+            "description": "UpdatedSince keeps records whose update_time is at or after this time; zero sets no lower bound.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedUntil": {
+            "description": "UpdatedUntil keeps records whose update_time is before this time; zero sets no upper bound.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "objectType"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
