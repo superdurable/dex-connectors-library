@@ -1,7 +1,7 @@
-# Topic discovery Flow (TypeScript)
+# Pub/Sub Flows (TypeScript)
 
-This runnable Flow calls `listTopics` through the static `google-pubsub` Dex Web connection. Configure OAuth in the [connector guide](../../../README.md), run `npm run example:worker`, then `npm run example:start`. The result is stored in a declared Attribute.
+The Worker registers the topic discovery Flow in `flow.ts` and one Flow for each remaining operation in `operations.ts`. Configure the static `google-pubsub` Dex Web connection using the [connector guide](../../../README.md). From the TypeScript package directory, run `npm run example:worker` and start the desired Flow with its operation input. The `npm run example:start` command starts topic discovery.
 
-For local FDG 2.0 generation, link this unreleased package under `node_modules/@superdurable/connector-google-pubsub`, then run `dexcli visualize examples/topics/flow.ts --schema-version 2.0 --lint app --json --out /tmp/google-pubsub-typescript-fdg --open=false` from the TypeScript package directory.
+For local FDG 2.0 generation, link the built package under `node_modules/@superdurable/connector-google-pubsub`. Then run `dexcli visualize examples/topics/operations.ts --flow GooglePubSubPublishMessageTypeScript --schema-version 2.0 --lint app --json --out /tmp/google-pubsub-typescript-fdg --open=false` from the package directory.
 
-With `dexcli dev` running, `npm run test:integration` exercises the Flow through a real Dex Worker and Client against a local provider fixture. Live PubSub authorization has not been verified.
+With `dexcli dev -open=false` running, set `DEX_FLOW_SERVICE_ADDRESS` and run `npm run test:integration` to exercise all operations through a Dex Worker and Client against local provider fixtures. Live Google OAuth and API calls have not been verified.

@@ -10,13 +10,13 @@ metadata:
 spec:
   languages:
     python:
-      version: v0.1.0
-      operations: [listTopics]
+      version: v0.2.0
+      operations: [publishMessage, pullMessages, acknowledgeMessages, listSubscriptions, getSubscription, createSubscription, updateSubscriptionLabels, deleteSubscription, getTopic, createTopic, updateTopicLabels, deleteTopic, listTopics]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-google-pubsub'
-      operations: [listTopics]
+      operations: [publishMessage, pullMessages, acknowledgeMessages, listSubscriptions, getSubscription, createSubscription, updateSubscriptionLabels, deleteSubscription, getTopic, createTopic, updateTopicLabels, deleteTopic, listTopics]
       triggers: []
   provider: google-pubsub
   codegen:

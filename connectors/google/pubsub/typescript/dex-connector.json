@@ -4,9 +4,693 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-google-pubsub",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newPublishMessageStep",
+      "kind": "mutation",
+      "operationId": "publishMessage",
+      "inputType": "PublishMessageInput",
+      "description": "Publish one text message to a topic.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "published",
+          "field": "published",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PublishMessageInput sends one UTF-8 text message.",
+        "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Attributes are optional message metadata.",
+            "type": "object"
+          },
+          "text": {
+            "description": "Text is the non-empty UTF-8 payload, encoded as base64 on the wire.",
+            "type": "string"
+          },
+          "topic": {
+            "description": "Topic is the full topic resource name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "topic"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newPullMessagesStep",
+      "kind": "query",
+      "operationId": "pullMessages",
+      "inputType": "PullMessagesInput",
+      "description": "Pull a bounded batch of messages from a subscription.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "pulled",
+          "field": "pulled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PullMessagesInput selects a bounded batch from a pull subscription.",
+        "properties": {
+          "maxMessages": {
+            "description": "MaxMessages is the maximum messages to return, from 1 through 1000.",
+            "type": "integer"
+          },
+          "subscription": {
+            "description": "Subscription is the full subscription resource name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "maxMessages",
+          "subscription"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAcknowledgeMessagesStep",
+      "kind": "mutation",
+      "operationId": "acknowledgeMessages",
+      "inputType": "AcknowledgeMessagesInput",
+      "description": "Acknowledge a bounded set of pulled messages.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "acknowledged",
+          "field": "acknowledged",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AcknowledgeMessagesInput confirms a bounded set of deliveries.",
+        "properties": {
+          "ackIds": {
+            "description": "AckIDs are temporary IDs returned by PullMessages.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "subscription": {
+            "description": "Subscription is the full subscription resource name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ackIds",
+          "subscription"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSubscriptionsStep",
+      "kind": "query",
+      "operationId": "listSubscriptions",
+      "inputType": "ListSubscriptionsInput",
+      "description": "List one page of subscriptions in a Google Cloud project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSubscriptionsInput selects one project page.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is 1 through 100; zero uses the provider default.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is a token from a previous page.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Google Cloud project ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSubscriptionStep",
+      "kind": "query",
+      "operationId": "getSubscription",
+      "inputType": "GetSubscriptionInput",
+      "description": "Read one subscription configuration.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSubscriptionInput identifies a subscription.",
+        "properties": {
+          "name": {
+            "description": "Name is the full subscription resource name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateSubscriptionStep",
+      "kind": "mutation",
+      "operationId": "createSubscription",
+      "inputType": "CreateSubscriptionInput",
+      "description": "Create a pull subscription at a stable resource name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSubscriptionInput creates a pull subscription at a stable name.",
+        "properties": {
+          "ackDeadlineSeconds": {
+            "description": "AckDeadlineSeconds is 10 through 600, or zero for the provider default.",
+            "type": "integer"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Labels are optional provider labels.",
+            "type": "object"
+          },
+          "name": {
+            "description": "Name is the full subscription resource name.",
+            "type": "string"
+          },
+          "topic": {
+            "description": "Topic is the full topic resource name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "topic"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateSubscriptionLabelsStep",
+      "kind": "mutation",
+      "operationId": "updateSubscriptionLabels",
+      "inputType": "UpdateSubscriptionLabelsInput",
+      "description": "Replace all labels on a subscription.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSubscriptionLabelsInput replaces all labels of one subscription.",
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Labels is the complete replacement map; empty clears the labels.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name is the full subscription resource name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteSubscriptionStep",
+      "kind": "mutation",
+      "operationId": "deleteSubscription",
+      "inputType": "DeleteSubscriptionInput",
+      "description": "Delete a subscription by its full resource name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSubscriptionInput identifies one subscription to delete.",
+        "properties": {
+          "name": {
+            "description": "Name is the full subscription resource name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTopicStep",
+      "kind": "query",
+      "operationId": "getTopic",
+      "inputType": "GetTopicInput",
+      "description": "Read a Pub/Sub topic by its full resource name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTopicInput identifies one Pub/Sub topic.",
+        "properties": {
+          "name": {
+            "description": "Name is a full projects/{project}/topics/{topic} resource name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateTopicStep",
+      "kind": "mutation",
+      "operationId": "createTopic",
+      "inputType": "CreateTopicInput",
+      "description": "Create a topic at a caller-chosen stable resource name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTopicInput creates a topic at a stable name.",
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Labels are optional provider labels assigned at creation.",
+            "type": "object"
+          },
+          "name": {
+            "description": "Name is the full resource name chosen by the caller.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateTopicLabelsStep",
+      "kind": "mutation",
+      "operationId": "updateTopicLabels",
+      "inputType": "UpdateTopicLabelsInput",
+      "description": "Replace a topic's labels absolutely with a Pub/Sub update mask.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTopicLabelsInput replaces all labels of an existing topic.",
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Labels is the complete replacement map; an empty map clears all labels.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name is the full resource name of the topic.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTopicStep",
+      "kind": "mutation",
+      "operationId": "deleteTopic",
+      "inputType": "DeleteTopicInput",
+      "description": "Delete a topic by its full resource name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTopicInput identifies a topic to delete.",
+        "properties": {
+          "name": {
+            "description": "Name is the full resource name of the topic.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListTopicsStep",
       "kind": "query",

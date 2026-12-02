@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { PubSubClient, type PubSubClientOptions } from './client.js';
 export { ListTopicsOperation } from './operations.js';
+export { PublishMessageOperation, PullMessagesOperation, AcknowledgeMessagesOperation, ListSubscriptionsOperation, GetSubscriptionOperation, CreateSubscriptionOperation, UpdateSubscriptionLabelsOperation, DeleteSubscriptionOperation, GetTopicOperation, CreateTopicOperation, UpdateTopicLabelsOperation, DeleteTopicOperation } from './management.js';

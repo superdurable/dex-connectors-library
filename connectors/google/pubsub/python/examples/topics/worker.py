@@ -13,6 +13,20 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.google_pubsub import new_project_connection
 
 from .flow import CONNECTION_NAME, TopicsFlow
+from .operations import (
+    AcknowledgeMessagesFlow,
+    CreateSubscriptionFlow,
+    CreateTopicFlow,
+    DeleteSubscriptionFlow,
+    DeleteTopicFlow,
+    GetSubscriptionFlow,
+    GetTopicFlow,
+    ListSubscriptionsFlow,
+    PublishMessageFlow,
+    PullMessagesFlow,
+    UpdateSubscriptionLabelsFlow,
+    UpdateTopicLabelsFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +36,24 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TopicsFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TopicsFlow(connection),
+                PublishMessageFlow(connection),
+                PullMessagesFlow(connection),
+                AcknowledgeMessagesFlow(connection),
+                ListSubscriptionsFlow(connection),
+                GetSubscriptionFlow(connection),
+                CreateSubscriptionFlow(connection),
+                UpdateSubscriptionLabelsFlow(connection),
+                DeleteSubscriptionFlow(connection),
+                GetTopicFlow(connection),
+                CreateTopicFlow(connection),
+                UpdateTopicLabelsFlow(connection),
+                DeleteTopicFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-google_pubsub-python-page-blobs"),
