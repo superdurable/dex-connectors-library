@@ -282,7 +282,7 @@ func (operation UpdateOrderTitleOperation) Invoke(call sdkgo.Call, input UpdateO
 		return sdkgo.NewMutationRetry[OrderProfile](keapFailure("updateOrderTitle", sdkgo.FailureTransport, "Keap write outcome is unknown"), response.retryAfter)
 	}
 	order, ok := decodeOrder(response.body)
-	if !ok {
+	if !ok || order.ID != input.OrderID || order.Title != input.Title {
 		return sdkgo.NewMutationRetry[OrderProfile](keapFailure("updateOrderTitle", sdkgo.FailureProtocol, "Keap returned invalid order JSON"), 0)
 	}
 	return sdkgo.NewMutationBranch(UpdateOrderTitleBranchUpdated, order, nil, sdkgo.Receipt{})

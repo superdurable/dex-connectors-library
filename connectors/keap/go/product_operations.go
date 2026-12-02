@@ -278,7 +278,7 @@ func (operation UpdateProductOperation) Invoke(call sdkgo.Call, input UpdateProd
 		return sdkgo.NewMutationRetry[ProductProfile](keapFailure("updateProduct", sdkgo.FailureTransport, "Keap write outcome is unknown"), response.retryAfter)
 	}
 	product, ok := decodeProduct(response.body)
-	if !ok {
+	if !ok || product.ID != input.ProductID || product.Name != input.Name || product.PriceMinor != input.PriceMinor {
 		return sdkgo.NewMutationRetry[ProductProfile](keapFailure("updateProduct", sdkgo.FailureProtocol, "Keap returned invalid product JSON"), 0)
 	}
 	return sdkgo.NewMutationBranch(UpdateProductBranchUpdated, product, nil, sdkgo.Receipt{})

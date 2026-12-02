@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetContactInput, ContactProfile, ListContactsInput, ContactsPage, CompanyIDInput, CompanyProfile, ListCompaniesInput, CompaniesPage, ContactNoteIDInput, ContactNote, ListContactNotesInput, ContactNotesPage, ListContactTagsInput, ContactTagsPage, OrderIDInput, OrderProfile, ListOrdersInput, OrdersPage, ProductIDInput, ProductProfile, ListProductsInput, ProductsPage, ListEmailsInput, EmailsPage, ListFilesInput, FilesPage } from './models.js';
+import type { GetContactInput, ContactProfile, ListContactsInput, ContactsPage, UpsertContactInput, ContactDeletion, CompanyIDInput, CompanyProfile, ListCompaniesInput, CompaniesPage, UpdateCompanyInput, CompanyDeletion, ContactNoteIDInput, ContactNote, ListContactNotesInput, ContactNotesPage, UpdateContactNoteInput, ContactNoteDeletion, ListContactTagsInput, ContactTagsPage, ContactTagInput, ContactTagChange, OrderIDInput, OrderProfile, ListOrdersInput, OrdersPage, UpdateOrderTitleInput, OrderDeletion, ProductIDInput, ProductProfile, ListProductsInput, ProductsPage, UpdateProductInput, ProductDeletion, ListEmailsInput, EmailsPage, EmailRecordIDInput, EmailRecordDeletion, ListFilesInput, FilesPage, FileIDInput, FileDeletion } from './models.js';
 
 /** Configuration for the getContact connector Step. */
 export interface GetContactStepConfig<StepInput, OperationInput = GetContactInput, OperationOutput = ContactProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -66,6 +66,71 @@ export function newListContactsStep<StepInput, OperationInput = ListContactsInpu
   ] });
 }
 
+/** Configuration for the upsertContact connector Step. */
+export interface UpsertContactStepConfig<StepInput, OperationInput = UpsertContactInput, OperationOutput = ContactProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ upsertContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap returned the created or updated contact. */
+  upserted: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap conclusively rejected the contact. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the upsertContact Step from a named connection. */
+export function newUpsertContactStep<StepInput, OperationInput = UpsertContactInput, OperationOutput = ContactProfile>(configuration: UpsertContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, upserted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.upsertContact(), connection: connection.reference, branches: [
+    goToBranch("upserted", upserted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteContact connector Step. */
+export interface DeleteContactStepConfig<StepInput, OperationInput = GetContactInput, OperationOutput = ContactDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap accepted the deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the contact. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap conclusively rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteContact Step from a named connection. */
+export function newDeleteContactStep<StepInput, OperationInput = GetContactInput, OperationOutput = ContactDeletion>(configuration: DeleteContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteContact(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the getCompany connector Step. */
 export interface GetCompanyStepConfig<StepInput, OperationInput = CompanyIDInput, OperationOutput = CompanyProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -119,6 +184,74 @@ export function newListCompaniesStep<StepInput, OperationInput = ListCompaniesIn
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCompanies(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateCompany connector Step. */
+export interface UpdateCompanyStepConfig<StepInput, OperationInput = UpdateCompanyInput, OperationOutput = CompanyProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCompany(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap updated the company. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the company. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCompany Step from a named connection. */
+export function newUpdateCompanyStep<StepInput, OperationInput = UpdateCompanyInput, OperationOutput = CompanyProfile>(configuration: UpdateCompanyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCompany(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteCompany connector Step. */
+export interface DeleteCompanyStepConfig<StepInput, OperationInput = CompanyIDInput, OperationOutput = CompanyDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteCompany(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap accepted the deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the company. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteCompany Step from a named connection. */
+export function newDeleteCompanyStep<StepInput, OperationInput = CompanyIDInput, OperationOutput = CompanyDeletion>(configuration: DeleteCompanyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteCompany(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
@@ -187,6 +320,74 @@ export function newListContactNotesStep<StepInput, OperationInput = ListContactN
   ] });
 }
 
+/** Configuration for the updateContactNote connector Step. */
+export interface UpdateContactNoteStepConfig<StepInput, OperationInput = UpdateContactNoteInput, OperationOutput = ContactNote> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateContactNote(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap updated the note. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the note. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateContactNote Step from a named connection. */
+export function newUpdateContactNoteStep<StepInput, OperationInput = UpdateContactNoteInput, OperationOutput = ContactNote>(configuration: UpdateContactNoteStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateContactNote(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteContactNote connector Step. */
+export interface DeleteContactNoteStepConfig<StepInput, OperationInput = ContactNoteIDInput, OperationOutput = ContactNoteDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteContactNote(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap accepted the note deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the note. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteContactNote Step from a named connection. */
+export function newDeleteContactNoteStep<StepInput, OperationInput = ContactNoteIDInput, OperationOutput = ContactNoteDeletion>(configuration: DeleteContactNoteStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteContactNote(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listContactTags connector Step. */
 export interface ListContactTagsStepConfig<StepInput, OperationInput = ListContactTagsInput, OperationOutput = ContactTagsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -211,6 +412,74 @@ export function newListContactTagsStep<StepInput, OperationInput = ListContactTa
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContactTags(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the applyContactTag connector Step. */
+export interface ApplyContactTagStepConfig<StepInput, OperationInput = ContactTagInput, OperationOutput = ContactTagChange> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ applyContactTag(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap accepted the tag application. */
+  applied: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the tag or contact. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the tag application. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the applyContactTag Step from a named connection. */
+export function newApplyContactTagStep<StepInput, OperationInput = ContactTagInput, OperationOutput = ContactTagChange>(configuration: ApplyContactTagStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, applied, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.applyContactTag(), connection: connection.reference, branches: [
+    goToBranch("applied", applied),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the removeContactTag connector Step. */
+export interface RemoveContactTagStepConfig<StepInput, OperationInput = ContactTagInput, OperationOutput = ContactTagChange> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ removeContactTag(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap accepted the tag removal. */
+  removed: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the tag or contact. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the tag removal. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the removeContactTag Step from a named connection. */
+export function newRemoveContactTagStep<StepInput, OperationInput = ContactTagInput, OperationOutput = ContactTagChange>(configuration: RemoveContactTagStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, removed, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.removeContactTag(), connection: connection.reference, branches: [
+    goToBranch("removed", removed),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
@@ -277,6 +546,74 @@ export function newListOrdersStep<StepInput, OperationInput = ListOrdersInput, O
   ] });
 }
 
+/** Configuration for the updateOrderTitle connector Step. */
+export interface UpdateOrderTitleStepConfig<StepInput, OperationInput = UpdateOrderTitleInput, OperationOutput = OrderProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateOrderTitle(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap updated the order. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the order. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateOrderTitle Step from a named connection. */
+export function newUpdateOrderTitleStep<StepInput, OperationInput = UpdateOrderTitleInput, OperationOutput = OrderProfile>(configuration: UpdateOrderTitleStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateOrderTitle(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteOrder connector Step. */
+export interface DeleteOrderStepConfig<StepInput, OperationInput = OrderIDInput, OperationOutput = OrderDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteOrder(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap accepted the order deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the order. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteOrder Step from a named connection. */
+export function newDeleteOrderStep<StepInput, OperationInput = OrderIDInput, OperationOutput = OrderDeletion>(configuration: DeleteOrderStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteOrder(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the getProduct connector Step. */
 export interface GetProductStepConfig<StepInput, OperationInput = ProductIDInput, OperationOutput = ProductProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -336,6 +673,74 @@ export function newListProductsStep<StepInput, OperationInput = ListProductsInpu
   ] });
 }
 
+/** Configuration for the updateProduct connector Step. */
+export interface UpdateProductStepConfig<StepInput, OperationInput = UpdateProductInput, OperationOutput = ProductProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateProduct(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap updated the product. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the product. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateProduct Step from a named connection. */
+export function newUpdateProductStep<StepInput, OperationInput = UpdateProductInput, OperationOutput = ProductProfile>(configuration: UpdateProductStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateProduct(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteProduct connector Step. */
+export interface DeleteProductStepConfig<StepInput, OperationInput = ProductIDInput, OperationOutput = ProductDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteProduct(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap accepted the product deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the product. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteProduct Step from a named connection. */
+export function newDeleteProductStep<StepInput, OperationInput = ProductIDInput, OperationOutput = ProductDeletion>(configuration: DeleteProductStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteProduct(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listEmails connector Step. */
 export interface ListEmailsStepConfig<StepInput, OperationInput = ListEmailsInput, OperationOutput = EmailsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -364,6 +769,40 @@ export function newListEmailsStep<StepInput, OperationInput = ListEmailsInput, O
   ] });
 }
 
+/** Configuration for the deleteEmailRecord connector Step. */
+export interface DeleteEmailRecordStepConfig<StepInput, OperationInput = EmailRecordIDInput, OperationOutput = EmailRecordDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteEmailRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap accepted the record deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the record. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteEmailRecord Step from a named connection. */
+export function newDeleteEmailRecordStep<StepInput, OperationInput = EmailRecordIDInput, OperationOutput = EmailRecordDeletion>(configuration: DeleteEmailRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteEmailRecord(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listFiles connector Step. */
 export interface ListFilesStepConfig<StepInput, OperationInput = ListFilesInput, OperationOutput = FilesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -386,6 +825,40 @@ export function newListFilesStep<StepInput, OperationInput = ListFilesInput, Ope
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listFiles(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteFile connector Step. */
+export interface DeleteFileStepConfig<StepInput, OperationInput = FileIDInput, OperationOutput = FileDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteFile(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap accepted the file deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap did not find the file. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteFile Step from a named connection. */
+export function newDeleteFileStep<StepInput, OperationInput = FileIDInput, OperationOutput = FileDeletion>(configuration: DeleteFileStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteFile(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

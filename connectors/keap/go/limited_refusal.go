@@ -4,9 +4,9 @@
 package keap
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
-	"strings"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
 	"github.com/superdurable/dex-connectors-library/sdkgo/singledispatch"
@@ -31,17 +31,28 @@ func definiteLimitedRefusal(status int, body []byte) bool {
 		}
 	}
 	for _, key := range []string{"id", "content", "data"} {
-		if value := strings.TrimSpace(string(envelope[key])); value != "" && value != "null" && value != "{}" {
+		if value := compactKeapResponseField(envelope[key]); value != "" && value != "null" && value != "{}" {
 			return false
 		}
 	}
 	for _, key := range []string{"error", "errors", "message"} {
-		value := strings.TrimSpace(string(envelope[key]))
+		value := compactKeapResponseField(envelope[key])
 		if value != "" && value != "null" && value != "\"\"" && value != "[]" && value != "{}" {
 			return true
 		}
 	}
 	return false
+}
+
+func compactKeapResponseField(value json.RawMessage) string {
+	if len(value) == 0 {
+		return ""
+	}
+	var compact bytes.Buffer
+	if err := json.Compact(&compact, value); err != nil {
+		return string(value)
+	}
+	return compact.String()
 }
 
 func classifyLimitedKeapRefusal[T any](fence *singledispatch.Fence, call sdkgo.Call, response providerResponse, priorSends int32, operation string, rejected sdkgo.BranchID, zero T) sdkgo.MutationAttempt[T] {

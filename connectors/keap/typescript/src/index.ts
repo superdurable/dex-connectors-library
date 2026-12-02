@@ -21,3 +21,19 @@ export {
   ListEmailsOperation,
   ListFilesOperation,
 } from './queries.js';
+export {
+  UpsertContactOperation,
+  DeleteContactOperation,
+  UpdateCompanyOperation,
+  DeleteCompanyOperation,
+  UpdateContactNoteOperation,
+  DeleteContactNoteOperation,
+  ApplyContactTagOperation,
+  RemoveContactTagOperation,
+  UpdateOrderTitleOperation,
+  DeleteOrderOperation,
+  UpdateProductOperation,
+  DeleteProductOperation,
+  DeleteEmailRecordOperation,
+  DeleteFileOperation,
+} from './mutations.js';

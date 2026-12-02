@@ -6,6 +6,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { GetContactDefinition } from './generated/definitions.js';
 import type { Config, Credentials, ContactProfile, GetContactInput } from './generated/models.js';
 
+import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
 const emptyContact = (): ContactProfile => ({ id: '', givenName: '', familyName: '' });
@@ -56,6 +57,21 @@ export class KeapClient {
   /** Bind the listEmails Query. */ listEmails(): queries.ListEmailsOperation { return new queries.ListEmailsOperation(this); }
   /** Bind the listFiles Query. */ listFiles(): queries.ListFilesOperation { return new queries.ListFilesOperation(this); }
 
+  /** Bind the upsertContact Mutation. */ upsertContact(): mutations.UpsertContactOperation { return new mutations.UpsertContactOperation(this); }
+  /** Bind the deleteContact Mutation. */ deleteContact(): mutations.DeleteContactOperation { return new mutations.DeleteContactOperation(this); }
+  /** Bind the updateCompany Mutation. */ updateCompany(): mutations.UpdateCompanyOperation { return new mutations.UpdateCompanyOperation(this); }
+  /** Bind the deleteCompany Mutation. */ deleteCompany(): mutations.DeleteCompanyOperation { return new mutations.DeleteCompanyOperation(this); }
+  /** Bind the updateContactNote Mutation. */ updateContactNote(): mutations.UpdateContactNoteOperation { return new mutations.UpdateContactNoteOperation(this); }
+  /** Bind the deleteContactNote Mutation. */ deleteContactNote(): mutations.DeleteContactNoteOperation { return new mutations.DeleteContactNoteOperation(this); }
+  /** Bind the applyContactTag Mutation. */ applyContactTag(): mutations.ApplyContactTagOperation { return new mutations.ApplyContactTagOperation(this); }
+  /** Bind the removeContactTag Mutation. */ removeContactTag(): mutations.RemoveContactTagOperation { return new mutations.RemoveContactTagOperation(this); }
+  /** Bind the updateOrderTitle Mutation. */ updateOrderTitle(): mutations.UpdateOrderTitleOperation { return new mutations.UpdateOrderTitleOperation(this); }
+  /** Bind the deleteOrder Mutation. */ deleteOrder(): mutations.DeleteOrderOperation { return new mutations.DeleteOrderOperation(this); }
+  /** Bind the updateProduct Mutation. */ updateProduct(): mutations.UpdateProductOperation { return new mutations.UpdateProductOperation(this); }
+  /** Bind the deleteProduct Mutation. */ deleteProduct(): mutations.DeleteProductOperation { return new mutations.DeleteProductOperation(this); }
+  /** Bind the deleteEmailRecord Mutation. */ deleteEmailRecord(): mutations.DeleteEmailRecordOperation { return new mutations.DeleteEmailRecordOperation(this); }
+  /** Bind the deleteFile Mutation. */ deleteFile(): mutations.DeleteFileOperation { return new mutations.DeleteFileOperation(this); }
+
   /** Resolve credentials and send one bounded contact lookup. */
   async get(call: Call, input: GetContactInput): Promise<Exchange> {
     return this.getPath(call, '/rest/v2/contacts/' + input.contactId + '?fields=id%2Cgiven_name%2Cfamily_name');
@@ -63,18 +79,25 @@ export class KeapClient {
 
   /** Resolve credentials and send one bounded Keap GET. */
   async getPath(call: Call, path: string): Promise<Exchange> {
+    return this.request(call, 'GET', path);
+  }
+
+  /** Resolve credentials and send one bounded Keap REST call. */
+  async request(call: Call, method: string, path: string, payload?: Record<string, unknown>,
+    signal = call.context.cancellationSignal): Promise<Exchange> {
     let personalAccessToken: string;
     try {
-      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const credentials = await this.credentials.resolve(call, signal);
       personalAccessToken = credentials.personalAccessToken instanceof SecretString ? credentials.personalAccessToken.reveal() : '';
     } catch { return emptyExchange('credential'); }
     if (!isHeaderSafeCredential(personalAccessToken)) return emptyExchange('credential');
     const request: ProviderRequest = {
-      url: this.baseURL + path, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Bearer ${personalAccessToken}` },
+      url: this.baseURL + path, method,
+      ...(payload === undefined ? {} : { body: Buffer.from(JSON.stringify(payload)) }),
+      headers: { Accept: 'application/json', ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }), Authorization: `Bearer ${personalAccessToken}` },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;

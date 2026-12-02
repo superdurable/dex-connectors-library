@@ -2,16 +2,21 @@
 // SPDX-License-Identifier: MIT
 
 import { it } from 'vitest';
-import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
+import { RetryError, runMutation, SecretString, StaticCredentialProvider, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { KeapClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
-import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
 const scenarios = loadScenarios(new URL('../../../../conformance/connectors/keap/scenarios.json', import.meta.url))
-  .filter(scenario => /^(get|list)/.test(scenario.operation));
+  .filter(scenario => !/^(create|send)/.test(scenario.operation));
 const connection = { provider: 'keap', name: 'keap' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeKeap, ''));
+
+function productionMutation<Input, Output>(operation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
+  return invokeProductionMutation(operation, key,
+    recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
+}
 
 async function invokeKeap(scenario: Scenario, recorder: ExchangeRecorder) {
   const credentials: Array<[typeof connection, { personalAccessToken: SecretString }]> = [[connection, { personalAccessToken: new SecretString('sample-keap-personal-access-token') }]];
@@ -36,5 +41,19 @@ async function invokeKeap(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'listProducts') return client.listProducts().invoke(call, models.ListProductsInputSchema.parse(scenario.input));
   if (scenario.operation === 'listEmails') return client.listEmails().invoke(call, models.ListEmailsInputSchema.parse(scenario.input));
   if (scenario.operation === 'listFiles') return client.listFiles().invoke(call, models.ListFilesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'upsertContact') return productionMutation(client.upsertContact(), call, models.UpsertContactInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteContact') return productionMutation(client.deleteContact(), call, models.GetContactInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateCompany') return productionMutation(client.updateCompany(), call, models.UpdateCompanyInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteCompany') return productionMutation(client.deleteCompany(), call, models.CompanyIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateContactNote') return productionMutation(client.updateContactNote(), call, models.UpdateContactNoteInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteContactNote') return productionMutation(client.deleteContactNote(), call, models.ContactNoteIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'applyContactTag') return productionMutation(client.applyContactTag(), call, models.ContactTagInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'removeContactTag') return productionMutation(client.removeContactTag(), call, models.ContactTagInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateOrderTitle') return productionMutation(client.updateOrderTitle(), call, models.UpdateOrderTitleInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteOrder') return productionMutation(client.deleteOrder(), call, models.OrderIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateProduct') return productionMutation(client.updateProduct(), call, models.UpdateProductInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteProduct') return productionMutation(client.deleteProduct(), call, models.ProductIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteEmailRecord') return productionMutation(client.deleteEmailRecord(), call, models.EmailRecordIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteFile') return productionMutation(client.deleteFile(), call, models.FileIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Keap operation ${scenario.operation}`);
 }

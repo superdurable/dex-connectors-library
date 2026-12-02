@@ -262,7 +262,7 @@ func (operation UpdateCompanyOperation) Invoke(call sdkgo.Call, input UpdateComp
 		return sdkgo.NewMutationRetry[CompanyProfile](keapFailure("updateCompany", sdkgo.FailureTransport, "Keap write outcome is unknown"), response.retryAfter)
 	}
 	company, ok := decodeCompany(response.body)
-	if !ok {
+	if !ok || company.ID != input.CompanyID || company.Name != input.Name {
 		return sdkgo.NewMutationRetry[CompanyProfile](keapFailure("updateCompany", sdkgo.FailureProtocol, "Keap returned invalid company JSON"), 0)
 	}
 	return sdkgo.NewMutationBranch(UpdateCompanyBranchUpdated, company, nil, sdkgo.Receipt{})

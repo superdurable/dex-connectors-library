@@ -65,7 +65,7 @@ function pagePath(path: string, pageSize = 0, pageToken = '', fields = ''): stri
   });
 }
 
-function object(value: unknown): Record<string, unknown> {
+export function object(value: unknown): Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Keap response is not an object');
   return value as Record<string, unknown>;
 }
@@ -102,17 +102,17 @@ function matchingID(row: Record<string, unknown>, key: string, expected?: string
   return value;
 }
 
-function contact(raw: unknown): models.ContactProfile {
+export function contact(raw: unknown): models.ContactProfile {
   const row = object(raw);
   return { id: matchingID(row, 'id'), givenName: text(row, 'given_name'), familyName: text(row, 'family_name') };
 }
 
-function company(raw: unknown, companyID?: string): models.CompanyProfile {
+export function company(raw: unknown, companyID?: string): models.CompanyProfile {
   const row = object(raw);
   return { id: matchingID(row, 'id', companyID), name: text(row, 'company_name') };
 }
 
-function note(raw: unknown, contactID?: string, noteID?: string): models.ContactNote {
+export function note(raw: unknown, contactID?: string, noteID?: string): models.ContactNote {
   const row = object(raw);
   return { id: matchingID(row, 'id', noteID), contactId: matchingID(row, 'contact_id', contactID),
     title: text(row, 'title'), text: text(row, 'text') };
@@ -123,12 +123,12 @@ function tag(raw: unknown): models.ContactTag {
   return { id: matchingID(row, 'id'), name: text(row, 'name') };
 }
 
-function order(raw: unknown, orderID?: string): models.OrderProfile {
+export function order(raw: unknown, orderID?: string): models.OrderProfile {
   const row = object(raw);
   return { id: matchingID(row, 'id', orderID), title: text(row, 'title'), status: text(row, 'status') };
 }
 
-function product(raw: unknown, productID?: string): models.ProductProfile {
+export function product(raw: unknown, productID?: string): models.ProductProfile {
   const row = object(raw);
   const name = text(row, 'name');
   if (!name.trim() || Buffer.byteLength(name) > 256) throw new TypeError('Keap product name is invalid');

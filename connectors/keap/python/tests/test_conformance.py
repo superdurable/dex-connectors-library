@@ -17,7 +17,7 @@ import connector_scenarios as conformance  # type: ignore[import-not-found]  # n
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/keap/scenarios.json")
-    if scenario["operation"].startswith(("get", "list"))
+    if not scenario["operation"].startswith(("create", "send"))
 ]
 CONNECTION = sdk.ConnectionRef("keap", "keap")
 TEST_CREDENTIALS = keap.Credentials(sdk.SecretString("sample-keap-personal-access-token"))
@@ -31,6 +31,15 @@ ADAPTER = conformance.PythonOperationAdapter(
         http_client,
     ),
     input_types={
+        "deleteContact": keap.GetContactInput,
+        "deleteCompany": keap.CompanyIDInput,
+        "deleteContactNote": keap.ContactNoteIDInput,
+        "applyContactTag": keap.ContactTagInput,
+        "removeContactTag": keap.ContactTagInput,
+        "deleteOrder": keap.OrderIDInput,
+        "deleteProduct": keap.ProductIDInput,
+        "deleteEmailRecord": keap.EmailRecordIDInput,
+        "deleteFile": keap.FileIDInput,
         "getCompany": keap.CompanyIDInput,
         "getContactNote": keap.ContactNoteIDInput,
         "getOrder": keap.OrderIDInput,

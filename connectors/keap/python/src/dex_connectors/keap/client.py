@@ -40,7 +40,7 @@ _CONTACT_ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 
 
 if TYPE_CHECKING:
-    from . import queries
+    from . import mutations, queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -181,6 +181,90 @@ class Client:
 
         return ListFilesOperation(self)
 
+    def upsert_contact(self) -> mutations.UpsertContactOperation:
+        """Bind the upsertContact Mutation."""
+        from .mutations import UpsertContactOperation
+
+        return UpsertContactOperation(self)
+
+    def delete_contact(self) -> mutations.DeleteContactOperation:
+        """Bind the deleteContact Mutation."""
+        from .mutations import DeleteContactOperation
+
+        return DeleteContactOperation(self)
+
+    def update_company(self) -> mutations.UpdateCompanyOperation:
+        """Bind the updateCompany Mutation."""
+        from .mutations import UpdateCompanyOperation
+
+        return UpdateCompanyOperation(self)
+
+    def delete_company(self) -> mutations.DeleteCompanyOperation:
+        """Bind the deleteCompany Mutation."""
+        from .mutations import DeleteCompanyOperation
+
+        return DeleteCompanyOperation(self)
+
+    def update_contact_note(self) -> mutations.UpdateContactNoteOperation:
+        """Bind the updateContactNote Mutation."""
+        from .mutations import UpdateContactNoteOperation
+
+        return UpdateContactNoteOperation(self)
+
+    def delete_contact_note(self) -> mutations.DeleteContactNoteOperation:
+        """Bind the deleteContactNote Mutation."""
+        from .mutations import DeleteContactNoteOperation
+
+        return DeleteContactNoteOperation(self)
+
+    def apply_contact_tag(self) -> mutations.ApplyContactTagOperation:
+        """Bind the applyContactTag Mutation."""
+        from .mutations import ApplyContactTagOperation
+
+        return ApplyContactTagOperation(self)
+
+    def remove_contact_tag(self) -> mutations.RemoveContactTagOperation:
+        """Bind the removeContactTag Mutation."""
+        from .mutations import RemoveContactTagOperation
+
+        return RemoveContactTagOperation(self)
+
+    def update_order_title(self) -> mutations.UpdateOrderTitleOperation:
+        """Bind the updateOrderTitle Mutation."""
+        from .mutations import UpdateOrderTitleOperation
+
+        return UpdateOrderTitleOperation(self)
+
+    def delete_order(self) -> mutations.DeleteOrderOperation:
+        """Bind the deleteOrder Mutation."""
+        from .mutations import DeleteOrderOperation
+
+        return DeleteOrderOperation(self)
+
+    def update_product(self) -> mutations.UpdateProductOperation:
+        """Bind the updateProduct Mutation."""
+        from .mutations import UpdateProductOperation
+
+        return UpdateProductOperation(self)
+
+    def delete_product(self) -> mutations.DeleteProductOperation:
+        """Bind the deleteProduct Mutation."""
+        from .mutations import DeleteProductOperation
+
+        return DeleteProductOperation(self)
+
+    def delete_email_record(self) -> mutations.DeleteEmailRecordOperation:
+        """Bind the deleteEmailRecord Mutation."""
+        from .mutations import DeleteEmailRecordOperation
+
+        return DeleteEmailRecordOperation(self)
+
+    def delete_file(self) -> mutations.DeleteFileOperation:
+        """Bind the deleteFile Mutation."""
+        from .mutations import DeleteFileOperation
+
+        return DeleteFileOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
@@ -191,6 +275,11 @@ class Client:
         return await self._get_path(call, path)
 
     async def _get_path(self, call: Call, path: str) -> _Exchange:
+        return await self._request(call, "GET", path)
+
+    async def _request(
+        self, call: Call, method: str, path: str, payload: dict[str, object] | None = None
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             access_token = credential.personal_access_token.reveal()
@@ -200,8 +289,9 @@ class Client:
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
+                method,
                 self.base_url + path,
+                json=payload,
                 headers={"Accept": "application/json", "Authorization": "Bearer " + access_token},
             )
             response, _ = await send_traced(self.http_client, request)

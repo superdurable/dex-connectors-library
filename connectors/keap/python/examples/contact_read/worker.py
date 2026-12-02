@@ -12,12 +12,12 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.keap import new_project_connection
 
-from . import reads
+from . import reads, writes
 from .flow import CONNECTION_NAME, ContactReadFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Keap reads."""
+    """Load the named Dex Web connection and serve Keap operations."""
     project = await load_from_environment()
     connection = None
     cache = None
@@ -38,6 +38,20 @@ async def run_worker() -> None:
                 reads.ListProductsFlow(connection),
                 reads.ListEmailsFlow(connection),
                 reads.ListFilesFlow(connection),
+                writes.UpsertContactFlow(connection),
+                writes.DeleteContactFlow(connection),
+                writes.UpdateCompanyFlow(connection),
+                writes.DeleteCompanyFlow(connection),
+                writes.UpdateContactNoteFlow(connection),
+                writes.DeleteContactNoteFlow(connection),
+                writes.ApplyContactTagFlow(connection),
+                writes.RemoveContactTagFlow(connection),
+                writes.UpdateOrderTitleFlow(connection),
+                writes.DeleteOrderFlow(connection),
+                writes.UpdateProductFlow(connection),
+                writes.DeleteProductFlow(connection),
+                writes.DeleteEmailRecordFlow(connection),
+                writes.DeleteFileFlow(connection),
             ],
             allow_async_handlers=True,
         )

@@ -66,6 +66,32 @@ ContactsPage.__dataclass_fields__['contacts'].type = tuple[ContactProfile, ...] 
 setattr(ContactsPage, '__module__', 'dex_connectors.keap.models')
 
 
+# UpsertContactInput supplies the email identity and names to replace.
+@dataclass(frozen=True, slots=True)
+class UpsertContactInput:
+    # Email is the non-secret contact email used for Keap duplicate matching.
+    email: str = ''
+    # GivenName is the contact's replacement first name.
+    given_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'givenName'})
+    # FamilyName is the contact's replacement surname.
+    family_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'familyName'})
+
+
+setattr(UpsertContactInput, '__module__', 'dex_connectors.keap.models')
+
+
+# ContactDeletion confirms a contact deletion.
+@dataclass(frozen=True, slots=True)
+class ContactDeletion:
+    # ContactID is the deleted provider contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Deleted reports Keap's acceptance of the deletion.
+    deleted: bool = False
+
+
+setattr(ContactDeletion, '__module__', 'dex_connectors.keap.models')
+
+
 # CompanyIDInput selects a company by its Keap ID.
 @dataclass(frozen=True, slots=True)
 class CompanyIDInput:
@@ -115,6 +141,30 @@ class CompaniesPage:
 CompaniesPage.__annotations__['companies'] = tuple[CompanyProfile, ...] | None
 CompaniesPage.__dataclass_fields__['companies'].type = tuple[CompanyProfile, ...] | None
 setattr(CompaniesPage, '__module__', 'dex_connectors.keap.models')
+
+
+# UpdateCompanyInput replaces the name of an existing company.
+@dataclass(frozen=True, slots=True)
+class UpdateCompanyInput:
+    # CompanyID is the existing company ID.
+    company_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'companyId'})
+    # Name is the replacement company name.
+    name: str = ''
+
+
+setattr(UpdateCompanyInput, '__module__', 'dex_connectors.keap.models')
+
+
+# CompanyDeletion confirms deletion of a company.
+@dataclass(frozen=True, slots=True)
+class CompanyDeletion:
+    # CompanyID is the deleted company ID.
+    company_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'companyId'})
+    # Deleted reports Keap's acceptance of the deletion.
+    deleted: bool = False
+
+
+setattr(CompanyDeletion, '__module__', 'dex_connectors.keap.models')
 
 
 # ContactNoteIDInput selects a note attached to one contact.
@@ -176,6 +226,36 @@ ContactNotesPage.__dataclass_fields__['notes'].type = tuple[ContactNote, ...] | 
 setattr(ContactNotesPage, '__module__', 'dex_connectors.keap.models')
 
 
+# UpdateContactNoteInput replaces a note's title and text.
+@dataclass(frozen=True, slots=True)
+class UpdateContactNoteInput:
+    # ContactID is the parent contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # NoteID is the note ID on that contact.
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+    # Title is the replacement title.
+    title: str = ''
+    # Text is the replacement body; blank clears it.
+    text: str = ''
+
+
+setattr(UpdateContactNoteInput, '__module__', 'dex_connectors.keap.models')
+
+
+# ContactNoteDeletion confirms deletion of one note.
+@dataclass(frozen=True, slots=True)
+class ContactNoteDeletion:
+    # ContactID is the parent contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # NoteID is the deleted note ID.
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+    # Deleted reports Keap's acceptance of the deletion.
+    deleted: bool = False
+
+
+setattr(ContactNoteDeletion, '__module__', 'dex_connectors.keap.models')
+
+
 # ListContactTagsInput selects one page of tags on a contact.
 @dataclass(frozen=True, slots=True)
 class ListContactTagsInput:
@@ -217,6 +297,32 @@ class ContactTagsPage:
 ContactTagsPage.__annotations__['tags'] = tuple[ContactTag, ...] | None
 ContactTagsPage.__dataclass_fields__['tags'].type = tuple[ContactTag, ...] | None
 setattr(ContactTagsPage, '__module__', 'dex_connectors.keap.models')
+
+
+# ContactTagInput selects a contact and an existing tag.
+@dataclass(frozen=True, slots=True)
+class ContactTagInput:
+    # ContactID is the contact ID in Keap CRM > Contacts.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # TagID is the tag ID in Keap CRM > Settings > Tags.
+    tag_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'tagId'})
+
+
+setattr(ContactTagInput, '__module__', 'dex_connectors.keap.models')
+
+
+# ContactTagChange confirms a tag assignment or removal.
+@dataclass(frozen=True, slots=True)
+class ContactTagChange:
+    # ContactID is the affected contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # TagID is the affected tag ID.
+    tag_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'tagId'})
+    # Changed reports Keap's acceptance of the requested state.
+    changed: bool = False
+
+
+setattr(ContactTagChange, '__module__', 'dex_connectors.keap.models')
 
 
 # OrderIDInput selects a Keap order by ID.
@@ -270,6 +376,30 @@ class OrdersPage:
 OrdersPage.__annotations__['orders'] = tuple[OrderProfile, ...] | None
 OrdersPage.__dataclass_fields__['orders'].type = tuple[OrderProfile, ...] | None
 setattr(OrdersPage, '__module__', 'dex_connectors.keap.models')
+
+
+# UpdateOrderTitleInput replaces an order's title.
+@dataclass(frozen=True, slots=True)
+class UpdateOrderTitleInput:
+    # OrderID is the existing Keap order ID.
+    order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderId'})
+    # Title is the replacement order title.
+    title: str = ''
+
+
+setattr(UpdateOrderTitleInput, '__module__', 'dex_connectors.keap.models')
+
+
+# OrderDeletion confirms deletion of one order.
+@dataclass(frozen=True, slots=True)
+class OrderDeletion:
+    # OrderID is the deleted Keap order ID.
+    order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderId'})
+    # Deleted reports Keap's acceptance of the deletion.
+    deleted: bool = False
+
+
+setattr(OrderDeletion, '__module__', 'dex_connectors.keap.models')
 
 
 # ProductIDInput selects a Keap product by ID.
@@ -327,6 +457,32 @@ ProductsPage.__dataclass_fields__['products'].type = tuple[ProductProfile, ...] 
 setattr(ProductsPage, '__module__', 'dex_connectors.keap.models')
 
 
+# UpdateProductInput replaces a product's name and price.
+@dataclass(frozen=True, slots=True)
+class UpdateProductInput:
+    # ProductID is the existing Keap product ID.
+    product_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'productId'})
+    # Name is the replacement non-empty name, at most 256 bytes.
+    name: str = ''
+    # PriceMinor is the replacement price in the smallest currency unit.
+    price_minor: int = _dataclass_field(default=0, metadata={'dex_json_name': 'priceMinor'})
+
+
+setattr(UpdateProductInput, '__module__', 'dex_connectors.keap.models')
+
+
+# ProductDeletion confirms deletion of one product.
+@dataclass(frozen=True, slots=True)
+class ProductDeletion:
+    # ProductID is the deleted Keap product ID.
+    product_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'productId'})
+    # Deleted reports Keap's acceptance of the deletion.
+    deleted: bool = False
+
+
+setattr(ProductDeletion, '__module__', 'dex_connectors.keap.models')
+
+
 # ListEmailsInput selects a bounded page of sent-email records.
 @dataclass(frozen=True, slots=True)
 class ListEmailsInput:
@@ -372,6 +528,28 @@ EmailsPage.__dataclass_fields__['emails'].type = tuple[EmailRecord, ...] | None
 setattr(EmailsPage, '__module__', 'dex_connectors.keap.models')
 
 
+# EmailRecordIDInput selects a sent-email record by ID.
+@dataclass(frozen=True, slots=True)
+class EmailRecordIDInput:
+    # EmailID is the Keap email-record ID.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+
+
+setattr(EmailRecordIDInput, '__module__', 'dex_connectors.keap.models')
+
+
+# EmailRecordDeletion confirms deletion of a sent-email record.
+@dataclass(frozen=True, slots=True)
+class EmailRecordDeletion:
+    # EmailID is the deleted record ID.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+    # Deleted reports Keap's acceptance of the deletion.
+    deleted: bool = False
+
+
+setattr(EmailRecordDeletion, '__module__', 'dex_connectors.keap.models')
+
+
 # ListFilesInput selects a bounded page of file metadata.
 @dataclass(frozen=True, slots=True)
 class ListFilesInput:
@@ -415,3 +593,25 @@ class FilesPage:
 FilesPage.__annotations__['files'] = tuple[FileMetadata, ...] | None
 FilesPage.__dataclass_fields__['files'].type = tuple[FileMetadata, ...] | None
 setattr(FilesPage, '__module__', 'dex_connectors.keap.models')
+
+
+# FileIDInput selects a Keap file by ID.
+@dataclass(frozen=True, slots=True)
+class FileIDInput:
+    # FileID is the Keap file ID.
+    file_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'fileId'})
+
+
+setattr(FileIDInput, '__module__', 'dex_connectors.keap.models')
+
+
+# FileDeletion confirms deletion of one Keap file.
+@dataclass(frozen=True, slots=True)
+class FileDeletion:
+    # FileID is the deleted file ID.
+    file_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'fileId'})
+    # Deleted reports Keap's acceptance of deletion.
+    deleted: bool = False
+
+
+setattr(FileDeletion, '__module__', 'dex_connectors.keap.models')

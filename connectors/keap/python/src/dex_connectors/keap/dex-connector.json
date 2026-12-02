@@ -112,6 +112,119 @@
       }
     },
     {
+      "name": "new_upsert_contact_step",
+      "kind": "mutation",
+      "operationId": "upsertContact",
+      "inputType": "UpsertContactInput",
+      "description": "Create or update a contact by email using Keap duplicate matching.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "upserted",
+          "field": "upserted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertContactInput supplies the email identity and names to replace.",
+        "properties": {
+          "email": {
+            "description": "Email is the non-secret contact email used for Keap duplicate matching.",
+            "type": "string"
+          },
+          "familyName": {
+            "description": "FamilyName is the contact's replacement surname.",
+            "type": "string"
+          },
+          "givenName": {
+            "description": "GivenName is the contact's replacement first name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "familyName",
+          "givenName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_step",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "GetContactInput",
+      "description": "Delete one Keap CRM v2 contact by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetContactInput identifies one Keap CRM contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the exact Keap contact ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_get_company_step",
       "kind": "query",
       "operationId": "getCompany",
@@ -212,6 +325,119 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_company_step",
+      "kind": "mutation",
+      "operationId": "updateCompany",
+      "inputType": "UpdateCompanyInput",
+      "description": "Replace a Keap company's name by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCompanyInput replaces the name of an existing company.",
+        "properties": {
+          "companyId": {
+            "description": "CompanyID is the existing company ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the replacement company name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_company_step",
+      "kind": "mutation",
+      "operationId": "deleteCompany",
+      "inputType": "CompanyIDInput",
+      "description": "Delete one Keap company by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CompanyIDInput selects a company by its Keap ID.",
+        "properties": {
+          "companyId": {
+            "description": "CompanyID is the company ID shown in Keap CRM.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyId"
+        ],
         "type": "object"
       }
     },
@@ -337,6 +563,134 @@
       }
     },
     {
+      "name": "new_update_contact_note_step",
+      "kind": "mutation",
+      "operationId": "updateContactNote",
+      "inputType": "UpdateContactNoteInput",
+      "description": "Replace a Keap contact note's title and text.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactNoteInput replaces a note's title and text.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the parent contact ID.",
+            "type": "string"
+          },
+          "noteId": {
+            "description": "NoteID is the note ID on that contact.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the replacement body; blank clears it.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the replacement title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "noteId",
+          "text",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_note_step",
+      "kind": "mutation",
+      "operationId": "deleteContactNote",
+      "inputType": "ContactNoteIDInput",
+      "description": "Delete a Keap contact note.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ContactNoteIDInput selects a note attached to one contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the parent contact ID shown in Keap CRM.",
+            "type": "string"
+          },
+          "noteId": {
+            "description": "NoteID is the note ID shown on that contact.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_contact_tags_step",
       "kind": "query",
       "operationId": "listContactTags",
@@ -394,6 +748,124 @@
         },
         "required": [
           "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_apply_contact_tag_step",
+      "kind": "mutation",
+      "operationId": "applyContactTag",
+      "inputType": "ContactTagInput",
+      "description": "Apply an existing Keap tag to one contact.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "applied",
+          "field": "applied",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ContactTagInput selects a contact and an existing tag.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the contact ID in Keap CRM > Contacts.",
+            "type": "string"
+          },
+          "tagId": {
+            "description": "TagID is the tag ID in Keap CRM > Settings > Tags.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_remove_contact_tag_step",
+      "kind": "mutation",
+      "operationId": "removeContactTag",
+      "inputType": "ContactTagInput",
+      "description": "Remove an existing Keap tag from one contact.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ContactTagInput selects a contact and an existing tag.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the contact ID in Keap CRM > Contacts.",
+            "type": "string"
+          },
+          "tagId": {
+            "description": "TagID is the tag ID in Keap CRM > Settings > Tags.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "tagId"
         ],
         "type": "object"
       }
@@ -503,6 +975,119 @@
       }
     },
     {
+      "name": "new_update_order_title_step",
+      "kind": "mutation",
+      "operationId": "updateOrderTitle",
+      "inputType": "UpdateOrderTitleInput",
+      "description": "Replace a Keap order's title by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOrderTitleInput replaces an order's title.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID is the existing Keap order ID.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the replacement order title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_order_step",
+      "kind": "mutation",
+      "operationId": "deleteOrder",
+      "inputType": "OrderIDInput",
+      "description": "Delete one Keap order by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "OrderIDInput selects a Keap order by ID.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID is the ID shown in Keap CRM > Sales > Orders.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_get_product_step",
       "kind": "query",
       "operationId": "getProduct",
@@ -607,6 +1192,124 @@
       }
     },
     {
+      "name": "new_update_product_step",
+      "kind": "mutation",
+      "operationId": "updateProduct",
+      "inputType": "UpdateProductInput",
+      "description": "Replace a Keap product's name and price.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProductInput replaces a product's name and price.",
+        "properties": {
+          "name": {
+            "description": "Name is the replacement non-empty name, at most 256 bytes.",
+            "type": "string"
+          },
+          "priceMinor": {
+            "description": "PriceMinor is the replacement price in the smallest currency unit.",
+            "type": "integer"
+          },
+          "productId": {
+            "description": "ProductID is the existing Keap product ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "priceMinor",
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_product_step",
+      "kind": "mutation",
+      "operationId": "deleteProduct",
+      "inputType": "ProductIDInput",
+      "description": "Delete one Keap product by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ProductIDInput selects a Keap product by ID.",
+        "properties": {
+          "productId": {
+            "description": "ProductID is the ID shown in Keap CRM > Products.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_emails_step",
       "kind": "query",
       "operationId": "listEmails",
@@ -657,6 +1360,60 @@
       }
     },
     {
+      "name": "new_delete_email_record_step",
+      "kind": "mutation",
+      "operationId": "deleteEmailRecord",
+      "inputType": "EmailRecordIDInput",
+      "description": "Delete one Keap sent-email record.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "EmailRecordIDInput selects a sent-email record by ID.",
+        "properties": {
+          "emailId": {
+            "description": "EmailID is the Keap email-record ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_files_step",
       "kind": "query",
       "operationId": "listFiles",
@@ -703,6 +1460,60 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_file_step",
+      "kind": "mutation",
+      "operationId": "deleteFile",
+      "inputType": "FileIDInput",
+      "description": "Delete one Keap file by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "FileIDInput selects a Keap file by ID.",
+        "properties": {
+          "fileId": {
+            "description": "FileID is the Keap file ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
         "type": "object"
       }
     }

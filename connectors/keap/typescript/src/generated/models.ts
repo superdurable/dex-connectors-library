@@ -92,6 +92,22 @@ export interface ContactsPage {
   /** NextPageToken selects the following page, when present. */
   "nextPageToken": string;
 }
+/** UpsertContactInput supplies the email identity and names to replace. */
+export interface UpsertContactInput {
+  /** Email is the non-secret contact email used for Keap duplicate matching. */
+  "email": string;
+  /** GivenName is the contact's replacement first name. */
+  "givenName": string;
+  /** FamilyName is the contact's replacement surname. */
+  "familyName": string;
+}
+/** ContactDeletion confirms a contact deletion. */
+export interface ContactDeletion {
+  /** ContactID is the deleted provider contact ID. */
+  "contactId": string;
+  /** Deleted reports Keap's acceptance of the deletion. */
+  "deleted": boolean;
+}
 /** CompanyIDInput selects a company by its Keap ID. */
 export interface CompanyIDInput {
   /** CompanyID is the company ID shown in Keap CRM. */
@@ -117,6 +133,20 @@ export interface CompaniesPage {
   "companies": Array<CompanyProfile> | null;
   /** NextPageToken selects the following page, when present. */
   "nextPageToken": string;
+}
+/** UpdateCompanyInput replaces the name of an existing company. */
+export interface UpdateCompanyInput {
+  /** CompanyID is the existing company ID. */
+  "companyId": string;
+  /** Name is the replacement company name. */
+  "name": string;
+}
+/** CompanyDeletion confirms deletion of a company. */
+export interface CompanyDeletion {
+  /** CompanyID is the deleted company ID. */
+  "companyId": string;
+  /** Deleted reports Keap's acceptance of the deletion. */
+  "deleted": boolean;
 }
 /** ContactNoteIDInput selects a note attached to one contact. */
 export interface ContactNoteIDInput {
@@ -152,6 +182,26 @@ export interface ContactNotesPage {
   /** NextPageToken selects the next page, when present. */
   "nextPageToken": string;
 }
+/** UpdateContactNoteInput replaces a note's title and text. */
+export interface UpdateContactNoteInput {
+  /** ContactID is the parent contact ID. */
+  "contactId": string;
+  /** NoteID is the note ID on that contact. */
+  "noteId": string;
+  /** Title is the replacement title. */
+  "title": string;
+  /** Text is the replacement body; blank clears it. */
+  "text": string;
+}
+/** ContactNoteDeletion confirms deletion of one note. */
+export interface ContactNoteDeletion {
+  /** ContactID is the parent contact ID. */
+  "contactId": string;
+  /** NoteID is the deleted note ID. */
+  "noteId": string;
+  /** Deleted reports Keap's acceptance of the deletion. */
+  "deleted": boolean;
+}
 /** ListContactTagsInput selects one page of tags on a contact. */
 export interface ListContactTagsInput {
   /** ContactID is the contact ID in Keap CRM > Contacts. */
@@ -174,6 +224,22 @@ export interface ContactTagsPage {
   "tags": Array<ContactTag> | null;
   /** NextPageToken selects the next page, when present. */
   "nextPageToken": string;
+}
+/** ContactTagInput selects a contact and an existing tag. */
+export interface ContactTagInput {
+  /** ContactID is the contact ID in Keap CRM > Contacts. */
+  "contactId": string;
+  /** TagID is the tag ID in Keap CRM > Settings > Tags. */
+  "tagId": string;
+}
+/** ContactTagChange confirms a tag assignment or removal. */
+export interface ContactTagChange {
+  /** ContactID is the affected contact ID. */
+  "contactId": string;
+  /** TagID is the affected tag ID. */
+  "tagId": string;
+  /** Changed reports Keap's acceptance of the requested state. */
+  "changed": boolean;
 }
 /** OrderIDInput selects a Keap order by ID. */
 export interface OrderIDInput {
@@ -202,6 +268,20 @@ export interface OrdersPage {
   "orders": Array<OrderProfile> | null;
   /** NextPageToken selects the next page, when present. */
   "nextPageToken": string;
+}
+/** UpdateOrderTitleInput replaces an order's title. */
+export interface UpdateOrderTitleInput {
+  /** OrderID is the existing Keap order ID. */
+  "orderId": string;
+  /** Title is the replacement order title. */
+  "title": string;
+}
+/** OrderDeletion confirms deletion of one order. */
+export interface OrderDeletion {
+  /** OrderID is the deleted Keap order ID. */
+  "orderId": string;
+  /** Deleted reports Keap's acceptance of the deletion. */
+  "deleted": boolean;
 }
 /** ProductIDInput selects a Keap product by ID. */
 export interface ProductIDInput {
@@ -233,6 +313,22 @@ export interface ProductsPage {
   /** NextPageToken selects the next page, when present. */
   "nextPageToken": string;
 }
+/** UpdateProductInput replaces a product's name and price. */
+export interface UpdateProductInput {
+  /** ProductID is the existing Keap product ID. */
+  "productId": string;
+  /** Name is the replacement non-empty name, at most 256 bytes. */
+  "name": string;
+  /** PriceMinor is the replacement price in the smallest currency unit. */
+  "priceMinor": number;
+}
+/** ProductDeletion confirms deletion of one product. */
+export interface ProductDeletion {
+  /** ProductID is the deleted Keap product ID. */
+  "productId": string;
+  /** Deleted reports Keap's acceptance of the deletion. */
+  "deleted": boolean;
+}
 /** ListEmailsInput selects a bounded page of sent-email records. */
 export interface ListEmailsInput {
   /** PageSize is the maximum records to return; zero uses 20. */
@@ -257,6 +353,18 @@ export interface EmailsPage {
   "emails": Array<EmailRecord> | null;
   /** NextPageToken selects the next page, when present. */
   "nextPageToken": string;
+}
+/** EmailRecordIDInput selects a sent-email record by ID. */
+export interface EmailRecordIDInput {
+  /** EmailID is the Keap email-record ID. */
+  "emailId": string;
+}
+/** EmailRecordDeletion confirms deletion of a sent-email record. */
+export interface EmailRecordDeletion {
+  /** EmailID is the deleted record ID. */
+  "emailId": string;
+  /** Deleted reports Keap's acceptance of the deletion. */
+  "deleted": boolean;
 }
 /** ListFilesInput selects a bounded page of file metadata. */
 export interface ListFilesInput {
@@ -283,6 +391,18 @@ export interface FilesPage {
   /** NextPageToken selects the next page, when present. */
   "nextPageToken": string;
 }
+/** FileIDInput selects a Keap file by ID. */
+export interface FileIDInput {
+  /** FileID is the Keap file ID. */
+  "fileId": string;
+}
+/** FileDeletion confirms deletion of one Keap file. */
+export interface FileDeletion {
+  /** FileID is the deleted file ID. */
+  "fileId": string;
+  /** Deleted reports Keap's acceptance of deletion. */
+  "deleted": boolean;
+}
 
 /** Runtime validator for GetContactInput. */
 export const GetContactInputSchema = z.strictObject({
@@ -308,6 +428,19 @@ export const ContactsPageSchema = z.strictObject({
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<ContactsPage>;
 
+/** Runtime validator for UpsertContactInput. */
+export const UpsertContactInputSchema = z.strictObject({
+  "email": z.string(),
+  "givenName": z.string(),
+  "familyName": z.string(),
+}) satisfies z.ZodType<UpsertContactInput>;
+
+/** Runtime validator for ContactDeletion. */
+export const ContactDeletionSchema = z.strictObject({
+  "contactId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<ContactDeletion>;
+
 /** Runtime validator for CompanyIDInput. */
 export const CompanyIDInputSchema = z.strictObject({
   "companyId": z.string(),
@@ -330,6 +463,18 @@ export const CompaniesPageSchema = z.strictObject({
   "companies": z.array(CompanyProfileSchema).nullable(),
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<CompaniesPage>;
+
+/** Runtime validator for UpdateCompanyInput. */
+export const UpdateCompanyInputSchema = z.strictObject({
+  "companyId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateCompanyInput>;
+
+/** Runtime validator for CompanyDeletion. */
+export const CompanyDeletionSchema = z.strictObject({
+  "companyId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<CompanyDeletion>;
 
 /** Runtime validator for ContactNoteIDInput. */
 export const ContactNoteIDInputSchema = z.strictObject({
@@ -358,6 +503,21 @@ export const ContactNotesPageSchema = z.strictObject({
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<ContactNotesPage>;
 
+/** Runtime validator for UpdateContactNoteInput. */
+export const UpdateContactNoteInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "noteId": z.string(),
+  "title": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<UpdateContactNoteInput>;
+
+/** Runtime validator for ContactNoteDeletion. */
+export const ContactNoteDeletionSchema = z.strictObject({
+  "contactId": z.string(),
+  "noteId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<ContactNoteDeletion>;
+
 /** Runtime validator for ListContactTagsInput. */
 export const ListContactTagsInputSchema = z.strictObject({
   "contactId": z.string(),
@@ -376,6 +536,19 @@ export const ContactTagsPageSchema = z.strictObject({
   "tags": z.array(ContactTagSchema).nullable(),
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<ContactTagsPage>;
+
+/** Runtime validator for ContactTagInput. */
+export const ContactTagInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "tagId": z.string(),
+}) satisfies z.ZodType<ContactTagInput>;
+
+/** Runtime validator for ContactTagChange. */
+export const ContactTagChangeSchema = z.strictObject({
+  "contactId": z.string(),
+  "tagId": z.string(),
+  "changed": z.boolean(),
+}) satisfies z.ZodType<ContactTagChange>;
 
 /** Runtime validator for OrderIDInput. */
 export const OrderIDInputSchema = z.strictObject({
@@ -400,6 +573,18 @@ export const OrdersPageSchema = z.strictObject({
   "orders": z.array(OrderProfileSchema).nullable(),
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<OrdersPage>;
+
+/** Runtime validator for UpdateOrderTitleInput. */
+export const UpdateOrderTitleInputSchema = z.strictObject({
+  "orderId": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<UpdateOrderTitleInput>;
+
+/** Runtime validator for OrderDeletion. */
+export const OrderDeletionSchema = z.strictObject({
+  "orderId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<OrderDeletion>;
 
 /** Runtime validator for ProductIDInput. */
 export const ProductIDInputSchema = z.strictObject({
@@ -426,6 +611,19 @@ export const ProductsPageSchema = z.strictObject({
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<ProductsPage>;
 
+/** Runtime validator for UpdateProductInput. */
+export const UpdateProductInputSchema = z.strictObject({
+  "productId": z.string(),
+  "name": z.string(),
+  "priceMinor": z.number().int(),
+}) satisfies z.ZodType<UpdateProductInput>;
+
+/** Runtime validator for ProductDeletion. */
+export const ProductDeletionSchema = z.strictObject({
+  "productId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<ProductDeletion>;
+
 /** Runtime validator for ListEmailsInput. */
 export const ListEmailsInputSchema = z.strictObject({
   "pageSize": z.number().int().optional(),
@@ -446,6 +644,17 @@ export const EmailsPageSchema = z.strictObject({
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<EmailsPage>;
 
+/** Runtime validator for EmailRecordIDInput. */
+export const EmailRecordIDInputSchema = z.strictObject({
+  "emailId": z.string(),
+}) satisfies z.ZodType<EmailRecordIDInput>;
+
+/** Runtime validator for EmailRecordDeletion. */
+export const EmailRecordDeletionSchema = z.strictObject({
+  "emailId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<EmailRecordDeletion>;
+
 /** Runtime validator for ListFilesInput. */
 export const ListFilesInputSchema = z.strictObject({
   "pageSize": z.number().int().optional(),
@@ -465,3 +674,14 @@ export const FilesPageSchema = z.strictObject({
   "files": z.array(FileMetadataSchema).nullable(),
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<FilesPage>;
+
+/** Runtime validator for FileIDInput. */
+export const FileIDInputSchema = z.strictObject({
+  "fileId": z.string(),
+}) satisfies z.ZodType<FileIDInput>;
+
+/** Runtime validator for FileDeletion. */
+export const FileDeletionSchema = z.strictObject({
+  "fileId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<FileDeletion>;

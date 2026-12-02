@@ -303,7 +303,7 @@ func (operation UpdateContactNoteOperation) Invoke(call sdkgo.Call, input Update
 		return sdkgo.NewMutationRetry[ContactNote](keapFailure("updateContactNote", sdkgo.FailureTransport, "Keap write outcome is unknown"), response.retryAfter)
 	}
 	note, ok := decodeContactNote(response.body)
-	if !ok {
+	if !ok || note.ID != input.NoteID || note.ContactID != input.ContactID || note.Title != input.Title || note.Text != input.Text {
 		return sdkgo.NewMutationRetry[ContactNote](keapFailure("updateContactNote", sdkgo.FailureProtocol, "Keap returned invalid note JSON"), 0)
 	}
 	return sdkgo.NewMutationBranch(UpdateContactNoteBranchUpdated, note, nil, sdkgo.Receipt{})
