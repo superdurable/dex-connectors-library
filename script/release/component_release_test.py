@@ -757,7 +757,10 @@ class ComponentReleaseTest(unittest.TestCase):
 
     def test_connectorctl_reads_language_capabilities(self) -> None:
         manifest = SCRIPT.parents[2] / "connectors/newsapi/connector.yaml"
-        self.assertEqual(release.read_declared_language_capabilities(manifest, "python"), ({"searchArticles"}, set()))
+        self.assertEqual(
+            release.read_declared_language_capabilities(manifest, "python"),
+            ({"searchArticles", "getTopHeadlines", "listSources"}, set()),
+        )
 
     def test_connector_archives_require_matching_dex_manifest(self) -> None:
         npm_asset = self.repository / "package.tgz"

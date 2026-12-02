@@ -9,8 +9,8 @@ from dex_connectors.sdk import QueryResult
 
 from dex_connectors.elastic_elasticsearch import (
     Connection,
-    IndexNameInput,
     IndexDetails,
+    IndexNameInput,
     new_get_index_step,
 )
 

@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """iFLYTEK Spark HTTP chat transport and Go-compatible Query decisions."""
 
-import json
 from datetime import UTC, datetime
 from typing import Any, cast
 from urllib.parse import urlsplit
@@ -109,7 +108,10 @@ class CreateChatCompletionOperation:
             return _branch(
                 "defect", FailureKind.VALIDATION, "Spark prompt must contain 1 to 2000 UTF-8 characters"
             )
-        if not any(not character.isspace() or "\x1c" <= character <= "\x1f" for character in input.prompt) or len(input.prompt) > 2000:
+        if (
+            not any(not character.isspace() or "\x1c" <= character <= "\x1f" for character in input.prompt)
+            or len(input.prompt) > 2000
+        ):
             return _branch(
                 "defect", FailureKind.VALIDATION, "Spark prompt must contain 1 to 2000 UTF-8 characters"
             )

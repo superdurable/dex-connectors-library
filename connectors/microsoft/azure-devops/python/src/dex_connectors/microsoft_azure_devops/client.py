@@ -228,7 +228,12 @@ class Client:
                     True,
                 )
             if _contains_access_token(body, token) or _contains_access_token(body, authorization):
-                return _failure(operation, "defect", FailureKind.AUTHENTICATION, "Azure DevOps returned the connection credential")
+                return _failure(
+                    operation,
+                    "defect",
+                    FailureKind.AUTHENTICATION,
+                    "Azure DevOps returned the connection credential",
+                )
             try:
                 if query_text is not None:
                     return json.loads(

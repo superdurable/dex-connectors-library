@@ -2,6 +2,15 @@
 # SPDX-License-Identifier: MIT
 """Elasticsearch index operations for Dex Python Flows."""
 
+from ._operations import (
+    CreateDocumentOperation,
+    CreateIndexOperation,
+    DeleteIndexOperation,
+    GetDocumentOperation,
+    GetIndexOperation,
+    ListIndicesOperation,
+    UpdateDocumentOperation,
+)
 from .client import (
     Client,
     Config,
@@ -10,45 +19,35 @@ from .client import (
     IndexDocumentOperation,
     SearchDocumentsOperation,
 )
-from ._operations import (
-    CreateIndexOperation,
-    DeleteIndexOperation,
-    GetIndexOperation,
-    ListIndicesOperation,
-    GetDocumentOperation,
-    CreateDocumentOperation,
-    UpdateDocumentOperation,
-)
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import (
-    IndexNameInput,
-    IndexResult,
-    IndexDetails,
-    ListIndicesInput,
-    IndexList,
-    GetDocumentInput,
-    RetrievedDocument,
     CreateDocumentInput,
-    UpdateDocumentInput,
-
     DeletedDocument,
     DeleteDocumentInput,
+    GetDocumentInput,
+    IndexDetails,
     IndexDocumentInput,
     IndexedDocument,
+    IndexList,
+    IndexNameInput,
+    IndexResult,
+    ListIndicesInput,
+    RetrievedDocument,
     SearchDocumentsInput,
     SearchHit,
     SearchPage,
+    UpdateDocumentInput,
 )
 from .steps import (
-    new_delete_document_step,
-    new_index_document_step,
-    new_search_documents_step,
-    new_create_index_step,
-    new_delete_index_step,
-    new_get_index_step,
-    new_list_indices_step,
-    new_get_document_step,
     new_create_document_step,
+    new_create_index_step,
+    new_delete_document_step,
+    new_delete_index_step,
+    new_get_document_step,
+    new_get_index_step,
+    new_index_document_step,
+    new_list_indices_step,
+    new_search_documents_step,
     new_update_document_step,
 )
 

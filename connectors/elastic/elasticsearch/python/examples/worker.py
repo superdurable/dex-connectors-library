@@ -12,15 +12,15 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.elastic_elasticsearch import new_project_connection
 
+from .create_document.flow import CreateDocumentFlow
+from .create_index.flow import CreateIndexFlow
+from .delete_index.flow import DeleteIndexFlow
 from .document_delete.flow import DocumentDeleteFlow
 from .document_index.flow import DocumentIndexFlow
 from .document_search.flow import DocumentSearchFlow
-from .create_index.flow import CreateIndexFlow
-from .delete_index.flow import DeleteIndexFlow
+from .get_document.flow import GetDocumentFlow
 from .get_index.flow import GetIndexFlow
 from .list_indices.flow import ListIndicesFlow
-from .get_document.flow import GetDocumentFlow
-from .create_document.flow import CreateDocumentFlow
 from .update_document.flow import UpdateDocumentFlow
 
 

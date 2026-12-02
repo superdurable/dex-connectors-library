@@ -12,15 +12,15 @@ from ._generated.connection import new_project_connection as _project_connection
 from .client import Client
 from .models import (
     CreateDocumentInput,
-    DeleteDocumentInput,
     DeletedDocument,
+    DeleteDocumentInput,
     GetDocumentInput,
     IndexDetails,
     IndexDocumentInput,
+    IndexedDocument,
     IndexList,
     IndexNameInput,
     IndexResult,
-    IndexedDocument,
     ListIndicesInput,
     RetrievedDocument,
     SearchDocumentsInput,

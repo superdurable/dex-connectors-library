@@ -44,7 +44,10 @@ _DEFAULT_BASE_URL = "https://fapiao-api.easyapi.com"
 _DEFAULT_TIMEOUT_SECONDS = 15
 _DEFAULT_MAX_RESPONSE_BYTES = 262_144
 _INT64_MAX = 2**63 - 1
-_GO_SPACE = "\t\n\v\f\r \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+_GO_SPACE = (
+    "\t\n\v\f\r \u0085\u00a0\u1680\u2000\u2001\u2002"
+    "\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+)
 
 
 def _valid_tax_number(value: str) -> bool:
@@ -214,10 +217,15 @@ class QueryShopOperation:
                 end_time = ""
             if not (
                 (shop_id is None or type(shop_id) is int and -_INT64_MAX - 1 <= shop_id <= _INT64_MAX)
-                and (api_state is None or type(api_state) is int and -_INT64_MAX - 1 <= api_state <= _INT64_MAX)
-                and (name is None or isinstance(name, str)) and isinstance(end_time, str)
+                and (
+                    api_state is None or type(api_state) is int and -_INT64_MAX - 1 <= api_state <= _INT64_MAX
+                )
+                and (name is None or isinstance(name, str))
+                and isinstance(end_time, str)
             ):
-                return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "EasyAPI returned an invalid company response")
+                return _branch(
+                    INVALID_RESPONSE, FailureKind.PROTOCOL, "EasyAPI returned an invalid company response"
+                )
             if code != 1:
                 return _branch(
                     PROVIDER_REJECTED, FailureKind.PROVIDER_REJECTION,
@@ -233,8 +241,16 @@ class QueryShopOperation:
                     INVALID_RESPONSE, FailureKind.PROTOCOL,
                     "EasyAPI returned an invalid company response",
                 )
-            if any(private in field for private in (app_key, app_secret, input.tax_number) for field in (name, end_time)):
-                return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "EasyAPI returned private data in company metadata")
+            if any(
+                private in field
+                for private in (app_key, app_secret, input.tax_number)
+                for field in (name, end_time)
+            ):
+                return _branch(
+                    INVALID_RESPONSE,
+                    FailureKind.PROTOCOL,
+                    "EasyAPI returned private data in company metadata",
+                )
             return QueryAttempt.branch_result(
                 FOUND, ShopResult(shop_id, name, api_state, end_time), Receipt()
             )

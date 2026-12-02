@@ -9,8 +9,8 @@ from dex_connectors.sdk import MutationResult
 
 from dex_connectors.elastic_elasticsearch import (
     Connection,
-    UpdateDocumentInput,
     IndexedDocument,
+    UpdateDocumentInput,
     new_update_document_step,
 )
 
@@ -28,7 +28,9 @@ class Request:
 
 def map_to_operation_input(input: Request) -> UpdateDocumentInput:
     """Build the provider input from the Flow request."""
-    return UpdateDocumentInput(index=input.index, document_id=input.document_id, fields={"title": input.title})
+    return UpdateDocumentInput(
+        index=input.index, document_id=input.document_id, fields={"title": input.title}
+    )
 
 
 # dex:group group-id:update-document group-label:"UpdateDocument"

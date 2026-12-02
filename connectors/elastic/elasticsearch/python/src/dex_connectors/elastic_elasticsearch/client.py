@@ -29,8 +29,8 @@ from dex_connectors.sdk.projectconfig.storage import ObjectNotFoundError
 from dex_connectors.sdk.providerhttp import (
     BodyTooLargeError,
     ProviderTransportError,
-    new_provider_http_client,
     is_header_safe_credential,
+    new_provider_http_client,
     parse_retry_after,
     read_bounded_body,
     send_traced,
@@ -52,14 +52,15 @@ from ._generated.definitions import (
     SEARCH_DOCUMENTS_DEFINITION,
 )
 from ._operations import (
+    CreateDocumentOperation,
     CreateIndexOperation,
     DeleteIndexOperation,
+    GetDocumentOperation,
     GetIndexOperation,
     ListIndicesOperation,
-    GetDocumentOperation,
-    CreateDocumentOperation,
     UpdateDocumentOperation,
 )
+from ._wire import _is_definite_refusal, _parse_json, _rejection_kind, _valid_document_id, _valid_index
 from .models import (
     DeletedDocument,
     DeleteDocumentInput,
@@ -69,8 +70,6 @@ from .models import (
     SearchHit,
     SearchPage,
 )
-
-from ._wire import _valid_index, _valid_document_id, _parse_json, _rejection_kind, _is_definite_refusal
 
 
 class Config(_GeneratedConfig):
@@ -175,7 +174,7 @@ class Client:
         if not is_header_safe_credential(password):
             return ""
         try:
-            pair = f"{username}:{password}".encode("utf-8")
+            pair = f"{username}:{password}".encode()
         except UnicodeEncodeError:
             return ""
         return "Basic " + base64.b64encode(pair).decode("ascii")
@@ -185,11 +184,15 @@ class Client:
     ) -> Exchange:
         authorization = await self._resolve_authorization(call)
         if not authorization:
-            return Exchange(error="credential_store" if authorization is None and document_read else "credentials")
+            return Exchange(
+                error="credential_store" if authorization is None and document_read else "credentials"
+            )
         headers = {"Accept": "application/json", "Authorization": authorization}
         if body is not None:
             headers["Content-Type"] = "application/json"
-        request = self.http_client.build_request(method, self.cluster_url + path, headers=headers, content=body)
+        request = self.http_client.build_request(
+            method, self.cluster_url + path, headers=headers, content=body
+        )
         return await self.request(request)
 
     async def request(self, request: httpx.Request) -> Exchange:

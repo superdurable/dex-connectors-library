@@ -41,9 +41,20 @@ async def test_web_search_retries_503(tmp_path: Path) -> None:
             return httpx.Response(503)
         return httpx.Response(
             200,
-            json={"code": 200, "data": {"webPages": {"value": [
-                {"name": "Example", "url": "https://example.com/a", "snippet": "test-bocha-key" if len(requests) == 3 else "Public excerpt"}
-            ]}}},
+            json={
+                "code": 200,
+                "data": {
+                    "webPages": {
+                        "value": [
+                            {
+                                "name": "Example",
+                                "url": "https://example.com/a",
+                                "snippet": "test-bocha-key" if len(requests) == 3 else "Public excerpt",
+                            }
+                        ]
+                    }
+                },
+            },
         )
 
     reference = ConnectionRef("bocha", CONNECTION_NAME)

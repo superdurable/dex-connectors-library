@@ -163,9 +163,9 @@ test-typescript-connectors: download-root-go-modules
 		python3 script/release/component_release.py validate-language-package --component-path "$$module/typescript" --language typescript --allow-pending-go-release || exit 1; \
 		npm ci --prefix "$$module/typescript" && npm run typecheck --prefix "$$module/typescript" && \
 		python3 script/typescript_first_release_example_imports.py "$$module/typescript" && \
-		npm run lint --prefix "$$module/typescript" && npm test --prefix "$$module/typescript" && \
-		"$$module/typescript/node_modules/.bin/tsx" script/typescript_input_schema_test.mts "$$module/typescript" && \
-		npm run build --prefix "$$module/typescript" || exit 1; \
+		npm run lint --prefix "$$module/typescript" && npm run build --prefix "$$module/typescript" && \
+		npm test --prefix "$$module/typescript" && \
+		"$$module/typescript/node_modules/.bin/tsx" script/typescript_input_schema_test.mts "$$module/typescript" || exit 1; \
 	done
 
 .PHONY: test-java-connectors test-rust-connectors

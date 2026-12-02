@@ -184,7 +184,10 @@ def _decode_detail(body: bytes, requested: str) -> tuple[DomainDetail, bool, int
     if not details:
         return DomainDetail(), False, 0
     detail = details[0]
-    if not all((detail.id, detail.type, detail.status, detail.cname)) or detail.domain.casefold() != requested:
+    if (
+        not all((detail.id, detail.type, detail.status, detail.cname))
+        or detail.domain.casefold() != requested
+    ):
         raise ValueError("invalid domain detail")
     return detail, True, 0
 

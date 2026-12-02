@@ -40,7 +40,7 @@
     "test:integration": "vitest run test/integration/*.integration.test.ts",
     "example:worker": "tsx examples/contact-inspection/worker.ts",
     "example:start": "tsx examples/contact-inspection/start.ts",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run build && npm test"
   },
   "dependencies": {
     "@superdurable/connectors-sdk": "0.13.0",

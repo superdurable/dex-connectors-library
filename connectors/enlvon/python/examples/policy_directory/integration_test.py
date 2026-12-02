@@ -38,15 +38,22 @@ async def test_policy_quota_retry_and_filtered_completion(monkeypatch: pytest.Mo
         assert "enl_test-secret" not in str(request.url)
         if len(requests) == 1:
             return httpx.Response(429, headers={"Retry-After": "1"})
-        return httpx.Response(200, json={
-            "count": 1,
-            "results": [{
-                "标题": "政策 A", "日期": "2026-01-01", "来源": "enl_test-secret" if len(requests) == 3 else "ndrc",
-                "原文链接": "https://www.ndrc.gov.cn/example",
-                "核心要点": ["private analysis"],
-                "电力实体": {"private": "omitted"},
-            }],
-        })
+        return httpx.Response(
+            200,
+            json={
+                "count": 1,
+                "results": [
+                    {
+                        "标题": "政策 A",
+                        "日期": "2026-01-01",
+                        "来源": "enl_test-secret" if len(requests) == 3 else "ndrc",
+                        "原文链接": "https://www.ndrc.gov.cn/example",
+                        "核心要点": ["private analysis"],
+                        "电力实体": {"private": "omitted"},
+                    }
+                ],
+            },
+        )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as provider_client:
         with tempfile.TemporaryDirectory(prefix="enlvon-python-dex-") as directory_name:

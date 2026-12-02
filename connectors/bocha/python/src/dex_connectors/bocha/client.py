@@ -54,7 +54,9 @@ def _valid_page_url(value: str) -> bool:
         if not value.lower().startswith("https://") or any(ord(c) < 32 or ord(c) == 127 for c in value):
             return False
         parsed = urlsplit(value)
-        if any(re.search(r"%(?![0-9a-fA-F]{2})", part) for part in (parsed.netloc, parsed.path, parsed.fragment)):
+        if any(
+            re.search(r"%(?![0-9a-fA-F]{2})", part) for part in (parsed.netloc, parsed.path, parsed.fragment)
+        ):
             return False
         authority = parsed.netloc.rsplit("]", 1)[-1] if parsed.netloc.startswith("[") else parsed.netloc
         if ":" in authority and not re.fullmatch(r"[0-9]*", authority.split(":", 1)[1]):

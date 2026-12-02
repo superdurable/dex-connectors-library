@@ -147,7 +147,7 @@ class Client:
         if not is_header_safe_credential(password):
             return ""
         try:
-            pair = f"{username}:{password}".encode("utf-8")
+            pair = f"{username}:{password}".encode()
         except UnicodeEncodeError:
             return ""
         return "Basic " + base64.b64encode(pair).decode("ascii")
@@ -418,7 +418,9 @@ class SearchDocumentsOperation:
                 not isinstance(body.get("_shards"), dict):
             return _search_failure(INVALID_RESPONSE, FailureKind.PROTOCOL)
         failed_shards = body["_shards"].get("failed")
-        if failed_shards is not None and (type(failed_shards) is not int or not -(1 << 63) <= failed_shards < (1 << 63)):
+        if failed_shards is not None and (
+            type(failed_shards) is not int or not -(1 << 63) <= failed_shards < (1 << 63)
+        ):
             return _search_failure(INVALID_RESPONSE, FailureKind.PROTOCOL)
         if body["timed_out"] or (failed_shards or 0) > 0:
             return _search_retry(FailureKind.AVAILABILITY)
@@ -443,7 +445,14 @@ class SearchDocumentsOperation:
 
 
 def _decode_hit(hit: Any) -> SearchHit:
-    if not isinstance(hit, dict) or not isinstance(hit.get("_index"), str) or not hit["_index"] or not isinstance(hit.get("_id"), str) or not hit["_id"] or "_source" not in hit:
+    if (
+        not isinstance(hit, dict)
+        or not isinstance(hit.get("_index"), str)
+        or not hit["_index"]
+        or not isinstance(hit.get("_id"), str)
+        or not hit["_id"]
+        or "_source" not in hit
+    ):
         raise ValueError("invalid hit")
     if hit.get("_score") is not None and type(hit["_score"]) not in (float, int):
         raise ValueError("invalid score")
@@ -515,7 +524,11 @@ def _is_definite_refusal(exchange: Exchange) -> bool:
     if exchange.status not in (400, 401, 403, 404, 411, 413, 414, 415, 422):
         return False
     body = _parse_json(exchange.body)
-    if not isinstance(body, dict) or body.get("_id") not in (None, "") or body.get("result") not in (None, ""):
+    if (
+        not isinstance(body, dict)
+        or body.get("_id") not in (None, "")
+        or body.get("result") not in (None, "")
+    ):
         return False
     error = body.get("error")
     if isinstance(error, str):
