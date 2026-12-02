@@ -644,7 +644,7 @@ var CreatePageDefinition = sdkgo.MutationDefinition{
 		{ID: CreatePageBranchCreated, Description: "WordPress created the page."},
 		{ID: CreatePageBranchNotFound, Description: "The page was not found.", Optional: true},
 		{ID: CreatePageBranchProviderRejected, Description: "WordPress conclusively rejected the request.", Optional: true},
-		{ID: CreatePageBranchInvalidResponse, Description: "WordPress returned malformed or oversized JSON.", Optional: true},
+		{ID: CreatePageBranchInvalidResponse, Description: "Unusable create confirmations retry within the send cap.", Optional: true},
 		{ID: CreatePageBranchUncertain, Description: "The capped create outcome could not be confirmed.", Optional: true},
 		{ID: CreatePageBranchDefect, Description: "Local input or connection credentials are invalid.", Optional: true},
 	},

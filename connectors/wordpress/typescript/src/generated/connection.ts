@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { CreatePostInput, CreatedPost, GetPostInput, Post, ListPostsInput, PostPage } from './models.js';
+import type { CreatePostInput, CreatedPost, GetPostInput, Post, ListPostsInput, PostPage, UpdatePostInput, DeletePostInput, CreatePageInput, Page, GetPageInput, ListPagesInput, PagePage, UpdatePageInput, DeletePageInput, GetUserInput, User, ListUsersInput, UserPage, UpdateUserInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -15,6 +15,26 @@ export interface Operations {
   getPost(): Query<GetPostInput, Post>;
   /** Invoke listPosts through this connection. */
   listPosts(): Query<ListPostsInput, PostPage>;
+  /** Invoke updatePost through this connection. */
+  updatePost(): Mutation<UpdatePostInput, CreatedPost>;
+  /** Invoke deletePost through this connection. */
+  deletePost(): Mutation<DeletePostInput, CreatedPost>;
+  /** Invoke createPage through this connection. */
+  createPage(): Mutation<CreatePageInput, Page>;
+  /** Invoke getPage through this connection. */
+  getPage(): Query<GetPageInput, Page>;
+  /** Invoke listPages through this connection. */
+  listPages(): Query<ListPagesInput, PagePage>;
+  /** Invoke updatePage through this connection. */
+  updatePage(): Mutation<UpdatePageInput, Page>;
+  /** Invoke deletePage through this connection. */
+  deletePage(): Mutation<DeletePageInput, Page>;
+  /** Invoke getUser through this connection. */
+  getUser(): Query<GetUserInput, User>;
+  /** Invoke listUsers through this connection. */
+  listUsers(): Query<ListUsersInput, UserPage>;
+  /** Invoke updateUser through this connection. */
+  updateUser(): Mutation<UpdateUserInput, User>;
 }
 
 /** Named connector connection kept outside Flow state. */

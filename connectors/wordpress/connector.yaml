@@ -11,14 +11,15 @@ spec:
   provider: wordpress
   languages:
     python:
-      version: v0.1.1
+      version: v0.2.0
       package: dex-connector-wordpress
-      operations: [createPost, getPost, listPosts]
+      operations: [createPost, getPost, listPosts, updatePost, deletePost, createPage, getPage, listPages, updatePage, deletePage, getUser, listUsers, updateUser]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: '@superdurable/connector-wordpress'
-      operations: [createPost, getPost, listPosts]
+      operations: [createPost, getPost, listPosts, updatePost, deletePost, createPage, getPage, listPages, updatePage, deletePage, getUser, listUsers, updateUser]
+      exactIntegerModels: [CreatedPost, UpdatePostInput, DeletePostInput, Page, GetPageInput, ListPagesInput, UpdatePageInput, DeletePageInput, User, GetUserInput, ListUsersInput, UpdateUserInput]
       triggers: []
   codegen:
     go:
@@ -197,7 +198,7 @@ spec:
         - {id: created, goName: Created, description: "WordPress created the page."}
         - {id: notFound, goName: NotFound, description: "The page was not found.", optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: "WordPress conclusively rejected the request.", optional: true}
-        - {id: invalidResponse, goName: InvalidResponse, description: "WordPress returned malformed or oversized JSON.", optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: "Unusable create confirmations retry within the send cap.", optional: true, retired: true, retiredReason: "An unusable response cannot confirm page creation. The operation retries within the send cap and then selects uncertain."}
         - {id: uncertain, goName: Uncertain, description: "The capped create outcome could not be confirmed.", optional: true}
         - {id: defect, goName: Defect, description: "Local input or connection credentials are invalid.", optional: true}
       execution:

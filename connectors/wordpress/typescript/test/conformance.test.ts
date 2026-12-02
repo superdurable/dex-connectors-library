@@ -6,6 +6,16 @@ import { RetryError, runMutation, SecretString, type Call, type Mutation } from 
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import {
   WordPressClient, CreatePostInputSchema, GetPostInputSchema, ListPostsInputSchema,
+  CreatePageInputSchema,
+  DeletePageInputSchema,
+  DeletePostInputSchema,
+  GetPageInputSchema,
+  GetUserInputSchema,
+  ListPagesInputSchema,
+  ListUsersInputSchema,
+  UpdatePageInputSchema,
+  UpdatePostInputSchema,
+  UpdateUserInputSchema,
   type CreatedPost,
 } from '../src/index.js';
 import {
@@ -13,8 +23,7 @@ import {
   type ExchangeRecorder, type HeartbeatContext, type Scenario,
 } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/wordpress/scenarios.json', import.meta.url))
-  .filter(scenario => ['createPost', 'getPost', 'listPosts'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/wordpress/scenarios.json', import.meta.url), { exactIntegerInputs: true });
 const connection = { provider: 'wordpress', name: 'wordpress' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeWordPress));
 
@@ -33,5 +42,20 @@ async function invokeWordPress(scenario: Scenario, recorder: ExchangeRecorder, c
   }
   if (scenario.operation === 'getPost') return client.getPost().invoke(call, GetPostInputSchema.parse(scenario.input));
   if (scenario.operation === 'listPosts') return client.listPosts().invoke(call, ListPostsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updatePost') return productionMutation(client.updatePost(), call, UpdatePostInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deletePost') return productionMutation(client.deletePost(), call, DeletePostInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createPage') return productionMutation(client.createPage(), call, CreatePageInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'getPage') return client.getPage().invoke(call, GetPageInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listPages') return client.listPages().invoke(call, ListPagesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updatePage') return productionMutation(client.updatePage(), call, UpdatePageInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deletePage') return productionMutation(client.deletePage(), call, DeletePageInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'getUser') return client.getUser().invoke(call, GetUserInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listUsers') return client.listUsers().invoke(call, ListUsersInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateUser') return productionMutation(client.updateUser(), call, UpdateUserInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown WordPress operation ${scenario.operation}`);
+}
+
+function productionMutation<Input, Output>(mutation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
+  return invokeProductionMutation(mutation, key,
+    recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
 }

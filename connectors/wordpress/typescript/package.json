@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-wordpress",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "WordPress post creation and published-post queries for Dex TypeScript applications",
   "repository": {

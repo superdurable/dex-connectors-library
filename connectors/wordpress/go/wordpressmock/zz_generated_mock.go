@@ -383,7 +383,7 @@ func CreatePageProviderRejected(value wordpress.Page, failure *sdkgo.Failure) co
 	return connectormock.Branch(wordpress.CreatePageBranchProviderRejected, value, failure)
 }
 
-// CreatePageInvalidResponse selects the invalidResponse branch: WordPress returned malformed or oversized JSON.
+// CreatePageInvalidResponse selects the invalidResponse branch: Unusable create confirmations retry within the send cap.
 func CreatePageInvalidResponse(value wordpress.Page, failure *sdkgo.Failure) connectormock.Case[wordpress.Page] {
 	return connectormock.Branch(wordpress.CreatePageBranchInvalidResponse, value, failure)
 }

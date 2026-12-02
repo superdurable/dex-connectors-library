@@ -12,20 +12,46 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.wordpress import new_project_connection
 
+from .operations import (
+    CreatePageFlow,
+    DeletePageFlow,
+    DeletePostFlow,
+    GetPageFlow,
+    GetUserFlow,
+    ListPagesFlow,
+    ListUsersFlow,
+    UpdatePageFlow,
+    UpdatePostFlow,
+    UpdateUserFlow,
+)
 from .post_creation.flow import PostCreationFlow
 from .post_list.flow import PostListFlow
 from .post_lookup.flow import PostLookupFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and register three WordPress Flows."""
+    """Load the named Dex Web connection and register WordPress Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, "wordpress")
         registry = dex.Registry(
-            [PostCreationFlow(connection), PostLookupFlow(connection), PostListFlow(connection)],
+            [
+                PostCreationFlow(connection),
+                PostLookupFlow(connection),
+                PostListFlow(connection),
+                UpdatePostFlow(connection),
+                DeletePostFlow(connection),
+                CreatePageFlow(connection),
+                GetPageFlow(connection),
+                ListPagesFlow(connection),
+                UpdatePageFlow(connection),
+                DeletePageFlow(connection),
+                GetUserFlow(connection),
+                ListUsersFlow(connection),
+                UpdateUserFlow(connection),
+            ],
             allow_async_handlers=True,
         )
         cache_directory = os.environ.get(

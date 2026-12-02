@@ -14,9 +14,22 @@ import {
 import { CheckpointError, DispatchNotAllowedError, InsufficientTimeError, newFence } from '@superdurable/connectors-sdk/singledispatch';
 import { CreatePostDefinition, GetPostDefinition, ListPostsDefinition } from './generated/definitions.js';
 import {
-  isCredentialMaterialError, type Config, type CreatePostInput, type CreatedPost, type Credentials, type GetPostInput,
+  decodeSignedInteger, isCredentialMaterialError, parseJSONNumberTokens, type Config, type CreatePostInput, type CreatedPost, type Credentials, type GetPostInput,
   type ListPostsInput, type Post, type PostPage,
 } from './generated/models.js';
+
+import {
+  UpdatePostOperation,
+  DeletePostOperation,
+  CreatePageOperation,
+  GetPageOperation,
+  ListPagesOperation,
+  UpdatePageOperation,
+  DeletePageOperation,
+  GetUserOperation,
+  ListUsersOperation,
+  UpdateUserOperation,
+} from './resources.js';
 
 const createdStatuses = new Set(['draft', 'publish', 'pending', 'private', 'future']);
 // Only these statuses prove WordPress refused a write; other 4xx statuses leave the outcome unknown.
@@ -82,6 +95,36 @@ export class WordPressClient {
     return new ListPostsOperation(this);
   }
 
+  /** Replace the editorial fields of a WordPress post. */
+  updatePost(): UpdatePostOperation { return new UpdatePostOperation(this); }
+
+  /** Move a WordPress post to Trash. */
+  deletePost(): DeletePostOperation { return new DeletePostOperation(this); }
+
+  /** Create a WordPress page. */
+  createPage(): CreatePageOperation { return new CreatePageOperation(this); }
+
+  /** Read one WordPress page by ID. */
+  getPage(): GetPageOperation { return new GetPageOperation(this); }
+
+  /** List one WordPress page of pages. */
+  listPages(): ListPagesOperation { return new ListPagesOperation(this); }
+
+  /** Replace the editorial fields of a WordPress page. */
+  updatePage(): UpdatePageOperation { return new UpdatePageOperation(this); }
+
+  /** Move a WordPress page to Trash. */
+  deletePage(): DeletePageOperation { return new DeletePageOperation(this); }
+
+  /** Read a WordPress user summary. */
+  getUser(): GetUserOperation { return new GetUserOperation(this); }
+
+  /** List one page of WordPress user summaries. */
+  listUsers(): ListUsersOperation { return new ListUsersOperation(this); }
+
+  /** Replace the display name of a WordPress user. */
+  updateUser(): UpdateUserOperation { return new UpdateUserOperation(this); }
+
   /** Resolve a Basic authorization header without exposing the password in failures. */
   async authorization(call: Call): Promise<string | undefined> {
     const resolution = await this.authorizationWithReason(call);
@@ -105,7 +148,7 @@ export class WordPressClient {
   }
 
   /** Send one bounded REST request and retain positive no-send evidence. */
-  async exchange(call: Call, method: 'GET' | 'POST', url: string,
+  async exchange(call: Call, method: 'GET' | 'POST' | 'DELETE', url: string,
     headers: Record<string, string>, body?: Uint8Array, signal?: AbortSignal): Promise<WordPressExchange> {
     const request: ProviderRequest = {
       url, method, headers, maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
@@ -205,9 +248,10 @@ export class CreatePostOperation implements Mutation<CreatePostInput, CreatedPos
     }
     const isSuccessStatus = exchange.status >= 200 && exchange.status < 300;
     const isBodyReadable = !exchange.error;
-    const body = isBodyReadable ? parseJSON(exchange.body) : undefined;
+    const body = isBodyReadable ? parseWriteResponse(exchange.body) : undefined;
     // A positive post ID in the body means WordPress created the post.
-    const isAccepted = isRecord(body) && Number.isSafeInteger(body.id) && (body.id as number) > 0;
+    const id = isRecord(body) ? createdPostID(body.id) : undefined;
+    const isAccepted = id !== undefined;
     // WordPress accepted the post, so a resend could duplicate it.
     if (isSuccessStatus && !isBodyReadable) return createUncertain('TRANSPORT');
     if (isSuccessStatus && !isAccepted) return createUncertain('PROTOCOL');
@@ -218,9 +262,8 @@ export class CreatePostOperation implements Mutation<CreatePostInput, CreatedPos
         return rejectOrSelectUncertain(fence, hasPossibleEarlierSend, rejectionKind(exchange.status));
       return resendOrSelectUncertain(canResendUnknownOutcome, 'AVAILABILITY', exchange.retryAfterMs);
     }
-    if (!isRecord(body)) return createUncertain('PROTOCOL');
-    const id = body.id as number;
-    try { await fence.recordProviderId(String(id)); }
+    if (!isRecord(body) || id === undefined) return createUncertain('PROTOCOL');
+    try { await fence.recordProviderId(typeof id === 'number' ? String(id) : id.rawJSON); }
     catch { /* A lost provider-ID checkpoint leaves the claim, which still counts this send. */ }
     // WordPress reported a post ID, so an unexpected response is never resent.
     if (exchange.status !== 201 || typeof body.status !== 'string' || !createdStatuses.has(body.status))
@@ -395,6 +438,20 @@ function headerValue(headers: ProviderResponse['headers'], name: string): string
   const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1];
   return Array.isArray(value) ? value[0] ?? '' : value ?? '';
 }
+function parseWriteResponse(body: Uint8Array): unknown {
+  try { return parseJSONNumberTokens(Buffer.from(body).toString('utf8')); }
+  catch { return undefined; }
+}
+
+function createdPostID(value: unknown): CreatedPost['id'] | undefined {
+  try {
+    const id = decodeSignedInteger(value);
+    return BigInt(typeof id === 'number' ? id : id.rawJSON) > 0n ? id : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function parseJSON(body: Uint8Array): unknown {
   try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; }
   catch { return undefined; }

@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { MutationResult } from '@superdurable/connectors-sdk';
-import { newCreatePostStep, type Connection, type CreatePostInput, type CreatedPost } from '@superdurable/connector-wordpress';
+import { exactIntegerJSONCodec, newCreatePostStep, type Connection, type CreatePostInput, type CreatedPost } from '@superdurable/connector-wordpress';
 
 export const ConnectionName = 'wordpress';
-const resultAttribute = new Attribute<CreatedPost>('wordpress-typescript-created-post', jsonCodec<CreatedPost>());
+const resultAttribute = new Attribute<CreatedPost>('wordpress-typescript-created-post', exactIntegerJSONCodec<CreatedPost>());
 
 /** Create one WordPress draft or published post. */
 export class PostCreationFlow implements Flow<CreatePostInput> {
@@ -32,7 +32,7 @@ export class PostCreationFlow implements Flow<CreatePostInput> {
 // dex:group group-id:post-creation group-label:"Post creation"
 // dex:explanation text:"Persist the confirmed WordPress result and complete the Flow."
 export class CompleteWordPressPostCreation implements Step<MutationResult<CreatedPost>> {
-  readonly inputCodec = jsonCodec<MutationResult<CreatedPost>>();
+  readonly inputCodec = exactIntegerJSONCodec<MutationResult<CreatedPost>>();
   getStepType(): string { return 'CompleteWordPressPostCreation'; }
   execute(context: Context, result: MutationResult<CreatedPost>): StepDecision {
     resultAttribute.set(context, result.value);

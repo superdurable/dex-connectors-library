@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-wordpress",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -170,6 +170,597 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_post_step",
+      "kind": "mutation",
+      "operationId": "updatePost",
+      "inputType": "UpdatePostInput",
+      "description": "UpdatePost through the WordPress REST API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePostInput replaces a post's editorial fields.",
+        "properties": {
+          "content": {
+            "description": "Content is the replacement body, which may contain HTML.",
+            "type": "string"
+          },
+          "postId": {
+            "description": "PostID identifies the post.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is draft or publish.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the replacement title, which may contain HTML.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "postId",
+          "status",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_post_step",
+      "kind": "mutation",
+      "operationId": "deletePost",
+      "inputType": "DeletePostInput",
+      "description": "DeletePost through the WordPress REST API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeletePostInput identifies a post to move to Trash.",
+        "properties": {
+          "postId": {
+            "description": "PostID identifies the post.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "postId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_page_step",
+      "kind": "mutation",
+      "operationId": "createPage",
+      "inputType": "CreatePageInput",
+      "description": "CreatePage through the WordPress REST API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreatePageInput describes a new page.",
+        "properties": {
+          "content": {
+            "description": "Content is the page body.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is draft or publish; blank uses draft.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the page title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_page_step",
+      "kind": "query",
+      "operationId": "getPage",
+      "inputType": "GetPageInput",
+      "description": "GetPage through the WordPress REST API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPageInput identifies one page.",
+        "properties": {
+          "pageId": {
+            "description": "PageID identifies the page.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_pages_step",
+      "kind": "query",
+      "operationId": "listPages",
+      "inputType": "ListPagesInput",
+      "description": "ListPages through the WordPress REST API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPagesInput selects a page of pages.",
+        "properties": {
+          "page": {
+            "description": "Page is one-based; zero uses the provider default.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is at most 100; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_page_step",
+      "kind": "mutation",
+      "operationId": "updatePage",
+      "inputType": "UpdatePageInput",
+      "description": "UpdatePage through the WordPress REST API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePageInput replaces a page's editorial fields.",
+        "properties": {
+          "content": {
+            "description": "Content is the replacement body.",
+            "type": "string"
+          },
+          "pageId": {
+            "description": "PageID identifies the page.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is draft or publish.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the replacement title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "pageId",
+          "status",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_page_step",
+      "kind": "mutation",
+      "operationId": "deletePage",
+      "inputType": "DeletePageInput",
+      "description": "DeletePage through the WordPress REST API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeletePageInput identifies a page to move to Trash.",
+        "properties": {
+          "pageId": {
+            "description": "PageID identifies the page.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_user_step",
+      "kind": "query",
+      "operationId": "getUser",
+      "inputType": "GetUserInput",
+      "description": "GetUser through the WordPress REST API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserInput identifies one user.",
+        "properties": {
+          "userId": {
+            "description": "UserID identifies the user.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_users_step",
+      "kind": "query",
+      "operationId": "listUsers",
+      "inputType": "ListUsersInput",
+      "description": "ListUsers through the WordPress REST API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListUsersInput selects a user page.",
+        "properties": {
+          "page": {
+            "description": "Page is one-based; zero uses the provider default.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is at most 100; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_user_step",
+      "kind": "mutation",
+      "operationId": "updateUser",
+      "inputType": "UpdateUserInput",
+      "description": "UpdateUser through the WordPress REST API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateUserInput replaces one user's display name.",
+        "properties": {
+          "name": {
+            "description": "Name is the replacement display name.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID identifies the user.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "userId"
+        ],
         "type": "object"
       }
     }

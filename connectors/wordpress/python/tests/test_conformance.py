@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/wordpress/scenarios.json")
-    if scenario["operation"] in {"createPost", "getPost", "listPosts"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/wordpress/scenarios.json")
 CONNECTION = sdk.ConnectionRef("wordpress", "wordpress")
 ADAPTER = PythonOperationAdapter(
     "wordpress",

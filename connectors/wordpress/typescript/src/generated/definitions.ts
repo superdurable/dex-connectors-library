@@ -101,3 +101,344 @@ export const ListPostsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listPosts. */
 export const ListPostsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updatePost. */
+export const UpdatePostBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** WordPress updated the post. */
+export const UpdatePostBranchUpdated = UpdatePostBranch.Updated;
+/** The post was not found. */
+export const UpdatePostBranchNotFound = UpdatePostBranch.NotFound;
+/** WordPress conclusively rejected the request. */
+export const UpdatePostBranchProviderRejected = UpdatePostBranch.ProviderRejected;
+/** WordPress returned malformed or oversized JSON. */
+export const UpdatePostBranchInvalidResponse = UpdatePostBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdatePostBranchDefect = UpdatePostBranch.Defect;
+/** Manifest definition for updatePost. */
+export const UpdatePostDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePost" },
+  branches: [
+    { id: "updated", description: "WordPress updated the post." },
+    { id: "notFound", description: "The post was not found.", optional: true },
+    { id: "providerRejected", description: "WordPress conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "WordPress returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePost. */
+export const UpdatePostMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deletePost. */
+export const DeletePostBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** WordPress deleted the post. */
+export const DeletePostBranchDeleted = DeletePostBranch.Deleted;
+/** The post was not found. */
+export const DeletePostBranchNotFound = DeletePostBranch.NotFound;
+/** WordPress conclusively rejected the request. */
+export const DeletePostBranchProviderRejected = DeletePostBranch.ProviderRejected;
+/** WordPress returned malformed or oversized JSON. */
+export const DeletePostBranchInvalidResponse = DeletePostBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeletePostBranchDefect = DeletePostBranch.Defect;
+/** Manifest definition for deletePost. */
+export const DeletePostDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePost" },
+  branches: [
+    { id: "deleted", description: "WordPress deleted the post." },
+    { id: "notFound", description: "The post was not found.", optional: true },
+    { id: "providerRejected", description: "WordPress conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "WordPress returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePost. */
+export const DeletePostMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createPage. */
+export const CreatePageBranch = {
+  Created: "created",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** WordPress created the page. */
+export const CreatePageBranchCreated = CreatePageBranch.Created;
+/** The page was not found. */
+export const CreatePageBranchNotFound = CreatePageBranch.NotFound;
+/** WordPress conclusively rejected the request. */
+export const CreatePageBranchProviderRejected = CreatePageBranch.ProviderRejected;
+/** Unusable create confirmations retry within the send cap. */
+export const CreatePageBranchInvalidResponse = CreatePageBranch.InvalidResponse;
+/** The capped create outcome could not be confirmed. */
+export const CreatePageBranchUncertain = CreatePageBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreatePageBranchDefect = CreatePageBranch.Defect;
+/** Manifest definition for createPage. */
+export const CreatePageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPage" },
+  branches: [
+    { id: "created", description: "WordPress created the page." },
+    { id: "notFound", description: "The page was not found.", optional: true },
+    { id: "providerRejected", description: "WordPress conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Unusable create confirmations retry within the send cap.", optional: true },
+    { id: "uncertain", description: "The capped create outcome could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createPage. */
+export const CreatePageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getPage. */
+export const GetPageBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** WordPress found the page. */
+export const GetPageBranchFound = GetPageBranch.Found;
+/** The page was not found. */
+export const GetPageBranchNotFound = GetPageBranch.NotFound;
+/** WordPress conclusively rejected the request. */
+export const GetPageBranchProviderRejected = GetPageBranch.ProviderRejected;
+/** WordPress returned malformed or oversized JSON. */
+export const GetPageBranchInvalidResponse = GetPageBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetPageBranchDefect = GetPageBranch.Defect;
+/** Manifest definition for getPage. */
+export const GetPageDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPage" },
+  branches: [
+    { id: "found", description: "WordPress found the page." },
+    { id: "notFound", description: "The page was not found.", optional: true },
+    { id: "providerRejected", description: "WordPress conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "WordPress returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPage. */
+export const GetPageMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPages. */
+export const ListPagesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** WordPress listed the page. */
+export const ListPagesBranchListed = ListPagesBranch.Listed;
+/** The page was not found. */
+export const ListPagesBranchNotFound = ListPagesBranch.NotFound;
+/** WordPress conclusively rejected the request. */
+export const ListPagesBranchProviderRejected = ListPagesBranch.ProviderRejected;
+/** WordPress returned malformed or oversized JSON. */
+export const ListPagesBranchInvalidResponse = ListPagesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListPagesBranchDefect = ListPagesBranch.Defect;
+/** Manifest definition for listPages. */
+export const ListPagesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPages" },
+  branches: [
+    { id: "listed", description: "WordPress listed the page." },
+    { id: "notFound", description: "The page was not found.", optional: true },
+    { id: "providerRejected", description: "WordPress conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "WordPress returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPages. */
+export const ListPagesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updatePage. */
+export const UpdatePageBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** WordPress updated the page. */
+export const UpdatePageBranchUpdated = UpdatePageBranch.Updated;
+/** The page was not found. */
+export const UpdatePageBranchNotFound = UpdatePageBranch.NotFound;
+/** WordPress conclusively rejected the request. */
+export const UpdatePageBranchProviderRejected = UpdatePageBranch.ProviderRejected;
+/** WordPress returned malformed or oversized JSON. */
+export const UpdatePageBranchInvalidResponse = UpdatePageBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdatePageBranchDefect = UpdatePageBranch.Defect;
+/** Manifest definition for updatePage. */
+export const UpdatePageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePage" },
+  branches: [
+    { id: "updated", description: "WordPress updated the page." },
+    { id: "notFound", description: "The page was not found.", optional: true },
+    { id: "providerRejected", description: "WordPress conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "WordPress returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePage. */
+export const UpdatePageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deletePage. */
+export const DeletePageBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** WordPress deleted the page. */
+export const DeletePageBranchDeleted = DeletePageBranch.Deleted;
+/** The page was not found. */
+export const DeletePageBranchNotFound = DeletePageBranch.NotFound;
+/** WordPress conclusively rejected the request. */
+export const DeletePageBranchProviderRejected = DeletePageBranch.ProviderRejected;
+/** WordPress returned malformed or oversized JSON. */
+export const DeletePageBranchInvalidResponse = DeletePageBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeletePageBranchDefect = DeletePageBranch.Defect;
+/** Manifest definition for deletePage. */
+export const DeletePageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePage" },
+  branches: [
+    { id: "deleted", description: "WordPress deleted the page." },
+    { id: "notFound", description: "The page was not found.", optional: true },
+    { id: "providerRejected", description: "WordPress conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "WordPress returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePage. */
+export const DeletePageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getUser. */
+export const GetUserBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** WordPress found the user. */
+export const GetUserBranchFound = GetUserBranch.Found;
+/** The user was not found. */
+export const GetUserBranchNotFound = GetUserBranch.NotFound;
+/** WordPress conclusively rejected the request. */
+export const GetUserBranchProviderRejected = GetUserBranch.ProviderRejected;
+/** WordPress returned malformed or oversized JSON. */
+export const GetUserBranchInvalidResponse = GetUserBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetUserBranchDefect = GetUserBranch.Defect;
+/** Manifest definition for getUser. */
+export const GetUserDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUser" },
+  branches: [
+    { id: "found", description: "WordPress found the user." },
+    { id: "notFound", description: "The user was not found.", optional: true },
+    { id: "providerRejected", description: "WordPress conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "WordPress returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUser. */
+export const GetUserMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listUsers. */
+export const ListUsersBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** WordPress listed the user. */
+export const ListUsersBranchListed = ListUsersBranch.Listed;
+/** The user was not found. */
+export const ListUsersBranchNotFound = ListUsersBranch.NotFound;
+/** WordPress conclusively rejected the request. */
+export const ListUsersBranchProviderRejected = ListUsersBranch.ProviderRejected;
+/** WordPress returned malformed or oversized JSON. */
+export const ListUsersBranchInvalidResponse = ListUsersBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListUsersBranchDefect = ListUsersBranch.Defect;
+/** Manifest definition for listUsers. */
+export const ListUsersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listUsers" },
+  branches: [
+    { id: "listed", description: "WordPress listed the user." },
+    { id: "notFound", description: "The user was not found.", optional: true },
+    { id: "providerRejected", description: "WordPress conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "WordPress returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listUsers. */
+export const ListUsersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateUser. */
+export const UpdateUserBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** WordPress updated the user. */
+export const UpdateUserBranchUpdated = UpdateUserBranch.Updated;
+/** The user was not found. */
+export const UpdateUserBranchNotFound = UpdateUserBranch.NotFound;
+/** WordPress conclusively rejected the request. */
+export const UpdateUserBranchProviderRejected = UpdateUserBranch.ProviderRejected;
+/** WordPress returned malformed or oversized JSON. */
+export const UpdateUserBranchInvalidResponse = UpdateUserBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateUserBranchDefect = UpdateUserBranch.Defect;
+/** Manifest definition for updateUser. */
+export const UpdateUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateUser" },
+  branches: [
+    { id: "updated", description: "WordPress updated the user." },
+    { id: "notFound", description: "The user was not found.", optional: true },
+    { id: "providerRejected", description: "WordPress conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "WordPress returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateUser. */
+export const UpdateUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
