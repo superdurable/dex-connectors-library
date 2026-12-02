@@ -71,6 +71,37 @@ export const GetCustomerDefinition: QueryDefinition = {
 /** Manifest metadata for getCustomer. */
 export const GetCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createCustomer. */
+export const CreateCustomerBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Paddle created the customer. */
+export const CreateCustomerBranchCreated = CreateCustomerBranch.Created;
+/** Customer creation may have succeeded but cannot be confirmed. */
+export const CreateCustomerBranchUncertain = CreateCustomerBranch.Uncertain;
+/** Paddle rejected creation. */
+export const CreateCustomerBranchProviderRejected = CreateCustomerBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateCustomerBranchDefect = CreateCustomerBranch.Defect;
+/** Manifest definition for createCustomer. */
+export const CreateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCustomer" },
+  branches: [
+    { id: "created", description: "Paddle created the customer." },
+    { id: "uncertain", description: "Customer creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "Paddle rejected creation.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCustomer. */
+export const CreateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateCustomer. */
 export const UpdateCustomerBranch = {
   Updated: "updated",
@@ -200,6 +231,37 @@ export const GetDiscountDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getDiscount. */
 export const GetDiscountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createDiscount. */
+export const CreateDiscountBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Paddle returned the createDiscount. */
+export const CreateDiscountBranchCreated = CreateDiscountBranch.Created;
+/** Discount creation may have succeeded but cannot be confirmed. */
+export const CreateDiscountBranchUncertain = CreateDiscountBranch.Uncertain;
+/** providerRejected outcome. */
+export const CreateDiscountBranchProviderRejected = CreateDiscountBranch.ProviderRejected;
+/** defect outcome. */
+export const CreateDiscountBranchDefect = CreateDiscountBranch.Defect;
+/** Manifest definition for createDiscount. */
+export const CreateDiscountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDiscount" },
+  branches: [
+    { id: "created", description: "Paddle returned the createDiscount." },
+    { id: "uncertain", description: "Discount creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDiscount. */
+export const CreateDiscountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for updateDiscount. */
 export const UpdateDiscountBranch = {
@@ -331,6 +393,37 @@ export const GetProductDefinition: QueryDefinition = {
 /** Manifest metadata for getProduct. */
 export const GetProductMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createProduct. */
+export const CreateProductBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Paddle returned the createProduct. */
+export const CreateProductBranchCreated = CreateProductBranch.Created;
+/** Product creation may have succeeded but cannot be confirmed. */
+export const CreateProductBranchUncertain = CreateProductBranch.Uncertain;
+/** providerRejected outcome. */
+export const CreateProductBranchProviderRejected = CreateProductBranch.ProviderRejected;
+/** defect outcome. */
+export const CreateProductBranchDefect = CreateProductBranch.Defect;
+/** Manifest definition for createProduct. */
+export const CreateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProduct" },
+  branches: [
+    { id: "created", description: "Paddle returned the createProduct." },
+    { id: "uncertain", description: "Product creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProduct. */
+export const CreateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateProduct. */
 export const UpdateProductBranch = {
   Updated: "updated",
@@ -461,6 +554,37 @@ export const GetPriceDefinition: QueryDefinition = {
 /** Manifest metadata for getPrice. */
 export const GetPriceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createPrice. */
+export const CreatePriceBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Paddle returned the createPrice. */
+export const CreatePriceBranchCreated = CreatePriceBranch.Created;
+/** Price creation may have succeeded but cannot be confirmed. */
+export const CreatePriceBranchUncertain = CreatePriceBranch.Uncertain;
+/** providerRejected outcome. */
+export const CreatePriceBranchProviderRejected = CreatePriceBranch.ProviderRejected;
+/** defect outcome. */
+export const CreatePriceBranchDefect = CreatePriceBranch.Defect;
+/** Manifest definition for createPrice. */
+export const CreatePriceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPrice" },
+  branches: [
+    { id: "created", description: "Paddle returned the createPrice." },
+    { id: "uncertain", description: "Price creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createPrice. */
+export const CreatePriceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updatePrice. */
 export const UpdatePriceBranch = {
   Updated: "updated",
@@ -557,6 +681,37 @@ export const ListTransactionsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listTransactions. */
 export const ListTransactionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTransaction. */
+export const CreateTransactionBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Paddle returned the createTransaction. */
+export const CreateTransactionBranchCreated = CreateTransactionBranch.Created;
+/** Draft transaction creation may have succeeded but cannot be confirmed. */
+export const CreateTransactionBranchUncertain = CreateTransactionBranch.Uncertain;
+/** providerRejected outcome. */
+export const CreateTransactionBranchProviderRejected = CreateTransactionBranch.ProviderRejected;
+/** defect outcome. */
+export const CreateTransactionBranchDefect = CreateTransactionBranch.Defect;
+/** Manifest definition for createTransaction. */
+export const CreateTransactionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTransaction" },
+  branches: [
+    { id: "created", description: "Paddle returned the createTransaction." },
+    { id: "uncertain", description: "Draft transaction creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTransaction. */
+export const CreateTransactionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for updateTransaction. */
 export const UpdateTransactionBranch = {

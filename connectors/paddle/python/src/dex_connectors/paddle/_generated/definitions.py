@@ -19,21 +19,26 @@ CONNECTOR_ID = "paddle"
 PROVIDER = "paddle"
 LIST_CUSTOMERS_OPERATION_ID = "listCustomers"
 GET_CUSTOMER_OPERATION_ID = "getCustomer"
+CREATE_CUSTOMER_OPERATION_ID = "createCustomer"
 UPDATE_CUSTOMER_OPERATION_ID = "updateCustomer"
 ARCHIVE_CUSTOMER_OPERATION_ID = "archiveCustomer"
 LIST_DISCOUNTS_OPERATION_ID = "listDiscounts"
 GET_DISCOUNT_OPERATION_ID = "getDiscount"
+CREATE_DISCOUNT_OPERATION_ID = "createDiscount"
 UPDATE_DISCOUNT_OPERATION_ID = "updateDiscount"
 ARCHIVE_DISCOUNT_OPERATION_ID = "archiveDiscount"
 LIST_PRODUCTS_OPERATION_ID = "listProducts"
 GET_PRODUCT_OPERATION_ID = "getProduct"
+CREATE_PRODUCT_OPERATION_ID = "createProduct"
 UPDATE_PRODUCT_OPERATION_ID = "updateProduct"
 ARCHIVE_PRODUCT_OPERATION_ID = "archiveProduct"
 LIST_PRICES_OPERATION_ID = "listPrices"
 GET_PRICE_OPERATION_ID = "getPrice"
+CREATE_PRICE_OPERATION_ID = "createPrice"
 UPDATE_PRICE_OPERATION_ID = "updatePrice"
 ARCHIVE_PRICE_OPERATION_ID = "archivePrice"
 LIST_TRANSACTIONS_OPERATION_ID = "listTransactions"
+CREATE_TRANSACTION_OPERATION_ID = "createTransaction"
 UPDATE_TRANSACTION_OPERATION_ID = "updateTransaction"
 CANCEL_TRANSACTION_OPERATION_ID = "cancelTransaction"
 LIST_SUBSCRIPTIONS_OPERATION_ID = "listSubscriptions"
@@ -42,12 +47,14 @@ SET_NEXT_BILLING_DATE_OPERATION_ID = "setNextBillingDate"
 GET_TRANSACTION_OPERATION_ID = "getTransaction"
 ARCHIVED = "archived"
 CANCELED = "canceled"
+CREATED = "created"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+UNCERTAIN = "uncertain"
 UPDATED = "updated"
 
 LIST_CUSTOMERS_DEFINITION = QueryDefinition(
@@ -79,6 +86,23 @@ GET_CUSTOMER_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+CREATE_CUSTOMER_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_CUSTOMER_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Paddle created the customer.", False),
+        BranchDefinition(UNCERTAIN, "Customer creation may have succeeded but cannot be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Paddle rejected creation.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 UPDATE_CUSTOMER_DEFINITION = MutationDefinition(
@@ -146,6 +170,23 @@ GET_DISCOUNT_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_DISCOUNT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_DISCOUNT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Paddle returned the createDiscount.", False),
+        BranchDefinition(UNCERTAIN, "Discount creation may have succeeded but cannot be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "providerRejected outcome.", True),
+        BranchDefinition(DEFECT, "defect outcome.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 UPDATE_DISCOUNT_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, UPDATE_DISCOUNT_OPERATION_ID),
     (
@@ -209,6 +250,23 @@ GET_PRODUCT_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+CREATE_PRODUCT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_PRODUCT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Paddle returned the createProduct.", False),
+        BranchDefinition(UNCERTAIN, "Product creation may have succeeded but cannot be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "providerRejected outcome.", True),
+        BranchDefinition(DEFECT, "defect outcome.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 UPDATE_PRODUCT_DEFINITION = MutationDefinition(
@@ -276,6 +334,23 @@ GET_PRICE_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_PRICE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_PRICE_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Paddle returned the createPrice.", False),
+        BranchDefinition(UNCERTAIN, "Price creation may have succeeded but cannot be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "providerRejected outcome.", True),
+        BranchDefinition(DEFECT, "defect outcome.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 UPDATE_PRICE_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, UPDATE_PRICE_OPERATION_ID),
     (
@@ -323,6 +398,23 @@ LIST_TRANSACTIONS_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+CREATE_TRANSACTION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TRANSACTION_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Paddle returned the createTransaction.", False),
+        BranchDefinition(UNCERTAIN, "Draft transaction creation may have succeeded but cannot be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "providerRejected outcome.", True),
+        BranchDefinition(DEFECT, "defect outcome.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 UPDATE_TRANSACTION_DEFINITION = MutationDefinition(

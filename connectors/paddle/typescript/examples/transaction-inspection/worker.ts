@@ -7,6 +7,7 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import * as operations from './operations.js';
+import * as limitedFlows from './limited-flows.js';
 import * as safeFlows from './safe-flows.js';
 import { ConnectionName, TransactionInspectionFlow } from './flow.js';
 
@@ -38,6 +39,11 @@ export async function runPaddleWorker(signal: AbortSignal): Promise<void> {
     new safeFlows.UpdateTransactionFlow(connection),
     new safeFlows.CancelTransactionFlow(connection),
     new safeFlows.SetNextBillingDateFlow(connection),
+    new limitedFlows.CreateCustomerFlow(connection),
+    new limitedFlows.CreateDiscountFlow(connection),
+    new limitedFlows.CreateProductFlow(connection),
+    new limitedFlows.CreatePriceFlow(connection),
+    new limitedFlows.CreateTransactionFlow(connection),
   ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-paddle-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });

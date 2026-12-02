@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListCustomersInput, CustomerPage, CustomerIDInput, PaddleCustomer, UpdateCustomerInput, ListDiscountsInput, DiscountPage, DiscountIDInput, PaddleDiscount, UpdateDiscountInput, ListProductsInput, ProductPage, ProductIDInput, PaddleProduct, UpdateProductInput, ListPricesInput, PricePage, PriceIDInput, PaddlePrice, UpdatePriceInput, ListTransactionsInput, TransactionPage, UpdateTransactionInput, TransactionStatus, GetTransactionInput, ListSubscriptionsInput, SubscriptionPage, SubscriptionIDInput, PaddleSubscription, SetNextBillingDateInput } from './models.js';
+import type { ListCustomersInput, CustomerPage, CustomerIDInput, PaddleCustomer, CreateCustomerInput, UpdateCustomerInput, ListDiscountsInput, DiscountPage, DiscountIDInput, PaddleDiscount, CreateDiscountInput, UpdateDiscountInput, ListProductsInput, ProductPage, ProductIDInput, PaddleProduct, CreateProductInput, UpdateProductInput, ListPricesInput, PricePage, PriceIDInput, PaddlePrice, CreatePriceInput, UpdatePriceInput, ListTransactionsInput, TransactionPage, CreateTransactionInput, TransactionStatus, UpdateTransactionInput, GetTransactionInput, ListSubscriptionsInput, SubscriptionPage, SubscriptionIDInput, PaddleSubscription, SetNextBillingDateInput } from './models.js';
 
 /** Configuration for the listCustomers connector Step. */
 export interface ListCustomersStepConfig<StepInput, OperationInput = ListCustomersInput, OperationOutput = CustomerPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -62,6 +62,34 @@ export function newGetCustomerStep<StepInput, OperationInput = CustomerIDInput, 
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createCustomer connector Step. */
+export interface CreateCustomerStepConfig<StepInput, OperationInput = CreateCustomerInput, OperationOutput = PaddleCustomer> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCustomer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle created the customer. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Customer creation may have succeeded but cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Paddle rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCustomer Step from a named connection. */
+export function newCreateCustomerStep<StepInput, OperationInput = CreateCustomerInput, OperationOutput = PaddleCustomer>(configuration: CreateCustomerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCustomer(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -193,6 +221,34 @@ export function newGetDiscountStep<StepInput, OperationInput = DiscountIDInput, 
   ] });
 }
 
+/** Configuration for the createDiscount connector Step. */
+export interface CreateDiscountStepConfig<StepInput, OperationInput = CreateDiscountInput, OperationOutput = PaddleDiscount> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDiscount(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the createDiscount. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Discount creation may have succeeded but cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDiscount Step from a named connection. */
+export function newCreateDiscountStep<StepInput, OperationInput = CreateDiscountInput, OperationOutput = PaddleDiscount>(configuration: CreateDiscountStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDiscount(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateDiscount connector Step. */
 export interface UpdateDiscountStepConfig<StepInput, OperationInput = UpdateDiscountInput, OperationOutput = PaddleDiscount> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -316,6 +372,34 @@ export function newGetProductStep<StepInput, OperationInput = ProductIDInput, Op
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createProduct connector Step. */
+export interface CreateProductStepConfig<StepInput, OperationInput = CreateProductInput, OperationOutput = PaddleProduct> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createProduct(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the createProduct. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Product creation may have succeeded but cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createProduct Step from a named connection. */
+export function newCreateProductStep<StepInput, OperationInput = CreateProductInput, OperationOutput = PaddleProduct>(configuration: CreateProductStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createProduct(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -447,6 +531,34 @@ export function newGetPriceStep<StepInput, OperationInput = PriceIDInput, Operat
   ] });
 }
 
+/** Configuration for the createPrice connector Step. */
+export interface CreatePriceStepConfig<StepInput, OperationInput = CreatePriceInput, OperationOutput = PaddlePrice> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPrice(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the createPrice. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Price creation may have succeeded but cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createPrice Step from a named connection. */
+export function newCreatePriceStep<StepInput, OperationInput = CreatePriceInput, OperationOutput = PaddlePrice>(configuration: CreatePriceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPrice(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updatePrice connector Step. */
 export interface UpdatePriceStepConfig<StepInput, OperationInput = UpdatePriceInput, OperationOutput = PaddlePrice> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -539,6 +651,34 @@ export function newListTransactionsStep<StepInput, OperationInput = ListTransact
     goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createTransaction connector Step. */
+export interface CreateTransactionStepConfig<StepInput, OperationInput = CreateTransactionInput, OperationOutput = TransactionStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTransaction(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the createTransaction. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Draft transaction creation may have succeeded but cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createTransaction Step from a named connection. */
+export function newCreateTransactionStep<StepInput, OperationInput = CreateTransactionInput, OperationOutput = TransactionStatus>(configuration: CreateTransactionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTransaction(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

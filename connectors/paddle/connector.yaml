@@ -13,12 +13,12 @@ spec:
     python:
       version: v0.2.0
       package: dex-connector-paddle
-      operations: [listCustomers, getCustomer, updateCustomer, archiveCustomer, listDiscounts, getDiscount, updateDiscount, archiveDiscount, listProducts, getProduct, updateProduct, archiveProduct, listPrices, getPrice, updatePrice, archivePrice, listTransactions, updateTransaction, cancelTransaction, listSubscriptions, getSubscription, setNextBillingDate, getTransaction]
+      operations: [listCustomers, getCustomer, createCustomer, updateCustomer, archiveCustomer, listDiscounts, getDiscount, createDiscount, updateDiscount, archiveDiscount, listProducts, getProduct, createProduct, updateProduct, archiveProduct, listPrices, getPrice, createPrice, updatePrice, archivePrice, listTransactions, createTransaction, updateTransaction, cancelTransaction, listSubscriptions, getSubscription, setNextBillingDate, getTransaction]
       triggers: []
     typescript:
       version: v0.2.0
       package: "@superdurable/connector-paddle"
-      operations: [listCustomers, getCustomer, updateCustomer, archiveCustomer, listDiscounts, getDiscount, updateDiscount, archiveDiscount, listProducts, getProduct, updateProduct, archiveProduct, listPrices, getPrice, updatePrice, archivePrice, listTransactions, updateTransaction, cancelTransaction, listSubscriptions, getSubscription, setNextBillingDate, getTransaction]
+      operations: [listCustomers, getCustomer, createCustomer, updateCustomer, archiveCustomer, listDiscounts, getDiscount, createDiscount, updateDiscount, archiveDiscount, listProducts, getProduct, createProduct, updateProduct, archiveProduct, listPrices, getPrice, createPrice, updatePrice, archivePrice, listTransactions, createTransaction, updateTransaction, cancelTransaction, listSubscriptions, getSubscription, setNextBillingDate, getTransaction]
       triggers: []
   codegen:
     go:

@@ -37,7 +37,7 @@ from ._generated.definitions import GET_TRANSACTION_DEFINITION
 from .models import GetTransactionInput, TransactionStatus
 
 if TYPE_CHECKING:
-    from . import mutations, queries
+    from . import limited, mutations, queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,12 +76,14 @@ def _decode_transaction(body: bytes, requested_transaction_id: str) -> Transacti
     if not isinstance(raw, dict) or not isinstance(raw.get("data"), dict):
         raise ValueError("transaction data missing")
     data = raw["data"]
+    identity = data.get("id")
     if (
-        data.get("id") != requested_transaction_id
+        not _valid_transaction_id(identity)
+        or (requested_transaction_id and identity != requested_transaction_id)
         or not isinstance(data.get("status"), str)
         or not data["status"].strip()
         or not isinstance(data.get("currency_code"), str)
-        or len(data["currency_code"]) != 3
+        or len(data["currency_code"].encode()) != 3
     ):
         raise ValueError("transaction identity, status, or currency missing")
     return TransactionStatus(data["id"], data["status"], data["currency_code"])
@@ -245,6 +247,36 @@ class Client:
         from .mutations import SetNextBillingDateOperation
 
         return SetNextBillingDateOperation(self)
+
+    def create_customer(self) -> limited.CreateCustomerOperation:
+        """Bind the createCustomer Mutation to this client."""
+        from .limited import CreateCustomerOperation
+
+        return CreateCustomerOperation(self)
+
+    def create_discount(self) -> limited.CreateDiscountOperation:
+        """Bind the createDiscount Mutation to this client."""
+        from .limited import CreateDiscountOperation
+
+        return CreateDiscountOperation(self)
+
+    def create_product(self) -> limited.CreateProductOperation:
+        """Bind the createProduct Mutation to this client."""
+        from .limited import CreateProductOperation
+
+        return CreateProductOperation(self)
+
+    def create_price(self) -> limited.CreatePriceOperation:
+        """Bind the createPrice Mutation to this client."""
+        from .limited import CreatePriceOperation
+
+        return CreatePriceOperation(self)
+
+    def create_transaction(self) -> limited.CreateTransactionOperation:
+        """Bind the createTransaction Mutation to this client."""
+        from .limited import CreateTransactionOperation
+
+        return CreateTransactionOperation(self)
 
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""

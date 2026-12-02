@@ -98,6 +98,13 @@ export interface CustomerIDInput {
   /** CustomerID is a ctm_ ID from the Paddle Customers page or an API response. */
   "customerId": string;
 }
+/** CreateCustomerInput supplies a customer's email and name. */
+export interface CreateCustomerInput {
+  /** Email is the unique customer email address. */
+  "email": string;
+  /** Name is the customer's full name; blank omits it. */
+  "name"?: string | undefined;
+}
 /** UpdateCustomerInput replaces a customer's name and email. */
 export interface UpdateCustomerInput {
   /** CustomerID identifies the customer to update. */
@@ -145,6 +152,15 @@ export interface DiscountIDInput {
   /** DiscountID is a dsc_ ID from Catalog > Discounts or an API response. */
   "discountId": string;
 }
+/** CreateDiscountInput specifies a percentage checkout discount. */
+export interface CreateDiscountInput {
+  /** Code is a unique 1–32 character alphanumeric checkout code. */
+  "code": string;
+  /** Description is a private reference label from 1–500 characters. */
+  "description": string;
+  /** Amount is a percentage from 0.01 through 100, represented as a decimal string. */
+  "amount": string;
+}
 /** UpdateDiscountInput replaces a discount's description and percentage amount. */
 export interface UpdateDiscountInput {
   /** DiscountID identifies the discount. */
@@ -185,6 +201,15 @@ export interface ProductPage {
 export interface ProductIDInput {
   /** ProductID is a pro_ ID from Catalog > Products or an API response. */
   "productId": string;
+}
+/** CreateProductInput specifies a reusable Paddle catalog product. */
+export interface CreateProductInput {
+  /** Name is a 1–200 character product name. */
+  "name": string;
+  /** TaxCategory is an enabled Paddle tax category, such as standard or saas. */
+  "taxCategory": string;
+  /** Description is an optional short product description. */
+  "description"?: string | undefined;
 }
 /** UpdateProductInput replaces a product's name and description. */
 export interface UpdateProductInput {
@@ -237,6 +262,26 @@ export interface PriceIDInput {
   /** PriceID is a pri_ ID from Catalog > Products > Prices or an API response. */
   "priceId": string;
 }
+/** PriceBillingCycle specifies how often a recurring price is charged. */
+export interface PriceBillingCycle {
+  /** Interval is day, week, month, or year. */
+  "interval": string;
+  /** Frequency is the positive number of intervals between charges. */
+  "frequency": number;
+}
+/** CreatePriceInput specifies a reusable product price. */
+export interface CreatePriceInput {
+  /** ProductID is the related pro_ catalog product ID. */
+  "productId": string;
+  /** Description is a private merchant reference of 2–500 characters. */
+  "description": string;
+  /** Amount is the positive minor-unit amount as an integer string. */
+  "amount": string;
+  /** CurrencyCode is a three-letter uppercase ISO 4217 currency code. */
+  "currencyCode": string;
+  /** BillingCycle is omitted for a one-time price. */
+  "billingCycle"?: PriceBillingCycle | undefined;
+}
 /** UpdatePriceInput replaces a price's description and base amount. */
 export interface UpdatePriceInput {
   /** PriceID identifies the price. */
@@ -274,6 +319,13 @@ export interface TransactionPage {
   "hasMore": boolean;
   /** NextCursor is the next page's txn_ ID or blank after the last page. */
   "nextCursor": string;
+}
+/** CreateTransactionInput creates a draft transaction with one catalog price. */
+export interface CreateTransactionInput {
+  /** PriceID is a pri_ catalog price ID. */
+  "priceId": string;
+  /** Quantity is the positive number of units. */
+  "quantity": number;
 }
 /** UpdateTransactionInput attaches a customer and billing address to a draft transaction. */
 export interface UpdateTransactionInput {
@@ -354,6 +406,12 @@ export const CustomerIDInputSchema = z.strictObject({
   "customerId": z.string(),
 }) satisfies z.ZodType<CustomerIDInput>;
 
+/** Runtime validator for CreateCustomerInput. */
+export const CreateCustomerInputSchema = z.strictObject({
+  "email": z.string(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<CreateCustomerInput>;
+
 /** Runtime validator for UpdateCustomerInput. */
 export const UpdateCustomerInputSchema = z.strictObject({
   "customerId": z.string(),
@@ -390,6 +448,13 @@ export const DiscountIDInputSchema = z.strictObject({
   "discountId": z.string(),
 }) satisfies z.ZodType<DiscountIDInput>;
 
+/** Runtime validator for CreateDiscountInput. */
+export const CreateDiscountInputSchema = z.strictObject({
+  "code": z.string(),
+  "description": z.string(),
+  "amount": z.string(),
+}) satisfies z.ZodType<CreateDiscountInput>;
+
 /** Runtime validator for UpdateDiscountInput. */
 export const UpdateDiscountInputSchema = z.strictObject({
   "discountId": z.string(),
@@ -422,6 +487,13 @@ export const ProductPageSchema = z.strictObject({
 export const ProductIDInputSchema = z.strictObject({
   "productId": z.string(),
 }) satisfies z.ZodType<ProductIDInput>;
+
+/** Runtime validator for CreateProductInput. */
+export const CreateProductInputSchema = z.strictObject({
+  "name": z.string(),
+  "taxCategory": z.string(),
+  "description": z.string().optional(),
+}) satisfies z.ZodType<CreateProductInput>;
 
 /** Runtime validator for UpdateProductInput. */
 export const UpdateProductInputSchema = z.strictObject({
@@ -461,6 +533,21 @@ export const PriceIDInputSchema = z.strictObject({
   "priceId": z.string(),
 }) satisfies z.ZodType<PriceIDInput>;
 
+/** Runtime validator for PriceBillingCycle. */
+export const PriceBillingCycleSchema = z.strictObject({
+  "interval": z.string(),
+  "frequency": z.number().int(),
+}) satisfies z.ZodType<PriceBillingCycle>;
+
+/** Runtime validator for CreatePriceInput. */
+export const CreatePriceInputSchema = z.strictObject({
+  "productId": z.string(),
+  "description": z.string(),
+  "amount": z.string(),
+  "currencyCode": z.string(),
+  "billingCycle": PriceBillingCycleSchema.optional(),
+}) satisfies z.ZodType<CreatePriceInput>;
+
 /** Runtime validator for UpdatePriceInput. */
 export const UpdatePriceInputSchema = z.strictObject({
   "priceId": z.string(),
@@ -489,6 +576,12 @@ export const TransactionPageSchema = z.strictObject({
   "hasMore": z.boolean(),
   "nextCursor": z.string(),
 }) satisfies z.ZodType<TransactionPage>;
+
+/** Runtime validator for CreateTransactionInput. */
+export const CreateTransactionInputSchema = z.strictObject({
+  "priceId": z.string(),
+  "quantity": z.number().int(),
+}) satisfies z.ZodType<CreateTransactionInput>;
 
 /** Runtime validator for UpdateTransactionInput. */
 export const UpdateTransactionInputSchema = z.strictObject({

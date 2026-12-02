@@ -6,6 +6,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { GetTransactionDefinition } from './generated/definitions.js';
 import type { Config, Credentials, TransactionStatus, GetTransactionInput } from './generated/models.js';
 
+import * as limited from './limited.js';
 import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
@@ -69,6 +70,12 @@ export class PaddleClient {
   /** Bind the cancelTransaction Mutation. */ cancelTransaction(): mutations.CancelTransactionOperation { return new mutations.CancelTransactionOperation(this); }
   /** Bind the setNextBillingDate Mutation. */ setNextBillingDate(): mutations.SetNextBillingDateOperation { return new mutations.SetNextBillingDateOperation(this); }
 
+  /** Bind the createCustomer Mutation. */ createCustomer(): limited.CreateCustomerOperation { return new limited.CreateCustomerOperation(this); }
+  /** Bind the createDiscount Mutation. */ createDiscount(): limited.CreateDiscountOperation { return new limited.CreateDiscountOperation(this); }
+  /** Bind the createProduct Mutation. */ createProduct(): limited.CreateProductOperation { return new limited.CreateProductOperation(this); }
+  /** Bind the createPrice Mutation. */ createPrice(): limited.CreatePriceOperation { return new limited.CreatePriceOperation(this); }
+  /** Bind the createTransaction Mutation. */ createTransaction(): limited.CreateTransactionOperation { return new limited.CreateTransactionOperation(this); }
+
   /** Resolve the API key and send one bounded transaction lookup. */
   async get(call: Call, transactionID: string): Promise<Exchange> {
     return this.getPath(call, `/transactions/${encodeURIComponent(transactionID)}`);
@@ -81,7 +88,7 @@ export class PaddleClient {
 
   /** Resolve credentials and send a bounded request to a connector-owned endpoint. */
   async request(call: Call, method: 'GET' | 'PATCH' | 'POST', path: string,
-    payload?: Record<string, unknown>): Promise<Exchange> {
+    payload?: Record<string, unknown>, signal = call.context.cancellationSignal): Promise<Exchange> {
     if (!path.startsWith('/')) return emptyExchange('request');
     let apiKey: string;
     try {
@@ -95,7 +102,7 @@ export class PaddleClient {
       ...(payload ? { body: Buffer.from(JSON.stringify(payload)) } : {}),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -141,7 +148,7 @@ export class GetTransactionOperation implements Query<GetTransactionInput, Trans
 }
 
 function isValidTransactionID(value: unknown): value is string {
-  return typeof value === 'string' && /^txn_[a-z0-9]{26}$/.test(value);
+  return typeof value === 'string' && value.length === 30 && /^txn_[a-z0-9]{26}$/.test(value);
 }
 function emptyExchange(error: NonNullable<Exchange['error']>): Exchange { return { status: 0, body: new Uint8Array(), retryAfterMs: 0, error }; }
 function failure(kind: Failure['kind'], message: string): Failure { return { provider: 'paddle', operation: 'getTransaction', kind, message }; }
@@ -158,7 +165,7 @@ export function decodeTransaction(body: Uint8Array, transactionID: string): Tran
   try { raw = JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; }
   if (!isObject(raw) || !isObject(raw.data)) return undefined;
   const data = raw.data;
-  if (data.id !== transactionID || typeof data.status !== 'string' || !data.status.trim() ||
-    typeof data.currency_code !== 'string' || data.currency_code.length !== 3) return undefined;
-  return { id: transactionID, status: data.status, currencyCode: data.currency_code };
+  if (!isValidTransactionID(data.id) || (transactionID && data.id !== transactionID) || typeof data.status !== 'string' || !data.status.trim() ||
+    typeof data.currency_code !== 'string' || Buffer.byteLength(data.currency_code) !== 3) return undefined;
+  return { id: data.id, status: data.status, currencyCode: data.currency_code };
 }

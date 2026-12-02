@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListCustomersInput, PaddleCustomer, CustomerPage, CustomerIDInput, UpdateCustomerInput, ListDiscountsInput, PaddleDiscount, DiscountPage, DiscountIDInput, UpdateDiscountInput, ListProductsInput, PaddleProduct, ProductPage, ProductIDInput, UpdateProductInput, ListPricesInput, PaddlePrice, PricePage, PriceIDInput, UpdatePriceInput, ListTransactionsInput, TransactionStatus, TransactionPage, UpdateTransactionInput, GetTransactionInput, ListSubscriptionsInput, PaddleSubscription, SubscriptionPage, SubscriptionIDInput, SetNextBillingDateInput } from './models.js';
-import { ListCustomersInputSchema, PaddleCustomerSchema, CustomerPageSchema, CustomerIDInputSchema, UpdateCustomerInputSchema, ListDiscountsInputSchema, PaddleDiscountSchema, DiscountPageSchema, DiscountIDInputSchema, UpdateDiscountInputSchema, ListProductsInputSchema, PaddleProductSchema, ProductPageSchema, ProductIDInputSchema, UpdateProductInputSchema, ListPricesInputSchema, PaddlePriceSchema, PricePageSchema, PriceIDInputSchema, UpdatePriceInputSchema, ListTransactionsInputSchema, TransactionStatusSchema, TransactionPageSchema, UpdateTransactionInputSchema, GetTransactionInputSchema, ListSubscriptionsInputSchema, PaddleSubscriptionSchema, SubscriptionPageSchema, SubscriptionIDInputSchema, SetNextBillingDateInputSchema } from './models.js';
-import { ProviderID, ListCustomersDefinition, GetCustomerDefinition, UpdateCustomerDefinition, ArchiveCustomerDefinition, ListDiscountsDefinition, GetDiscountDefinition, UpdateDiscountDefinition, ArchiveDiscountDefinition, ListProductsDefinition, GetProductDefinition, UpdateProductDefinition, ArchiveProductDefinition, ListPricesDefinition, GetPriceDefinition, UpdatePriceDefinition, ArchivePriceDefinition, ListTransactionsDefinition, UpdateTransactionDefinition, CancelTransactionDefinition, ListSubscriptionsDefinition, GetSubscriptionDefinition, SetNextBillingDateDefinition, GetTransactionDefinition } from './definitions.js';
+import type { ListCustomersInput, PaddleCustomer, CustomerPage, CustomerIDInput, CreateCustomerInput, UpdateCustomerInput, ListDiscountsInput, PaddleDiscount, DiscountPage, DiscountIDInput, CreateDiscountInput, UpdateDiscountInput, ListProductsInput, PaddleProduct, ProductPage, ProductIDInput, CreateProductInput, UpdateProductInput, ListPricesInput, PaddlePrice, PricePage, PriceIDInput, PriceBillingCycle, CreatePriceInput, UpdatePriceInput, ListTransactionsInput, TransactionStatus, TransactionPage, CreateTransactionInput, UpdateTransactionInput, GetTransactionInput, ListSubscriptionsInput, PaddleSubscription, SubscriptionPage, SubscriptionIDInput, SetNextBillingDateInput } from './models.js';
+import { ListCustomersInputSchema, PaddleCustomerSchema, CustomerPageSchema, CustomerIDInputSchema, CreateCustomerInputSchema, UpdateCustomerInputSchema, ListDiscountsInputSchema, PaddleDiscountSchema, DiscountPageSchema, DiscountIDInputSchema, CreateDiscountInputSchema, UpdateDiscountInputSchema, ListProductsInputSchema, PaddleProductSchema, ProductPageSchema, ProductIDInputSchema, CreateProductInputSchema, UpdateProductInputSchema, ListPricesInputSchema, PaddlePriceSchema, PricePageSchema, PriceIDInputSchema, PriceBillingCycleSchema, CreatePriceInputSchema, UpdatePriceInputSchema, ListTransactionsInputSchema, TransactionStatusSchema, TransactionPageSchema, CreateTransactionInputSchema, UpdateTransactionInputSchema, GetTransactionInputSchema, ListSubscriptionsInputSchema, PaddleSubscriptionSchema, SubscriptionPageSchema, SubscriptionIDInputSchema, SetNextBillingDateInputSchema } from './models.js';
+import { ProviderID, ListCustomersDefinition, GetCustomerDefinition, CreateCustomerDefinition, UpdateCustomerDefinition, ArchiveCustomerDefinition, ListDiscountsDefinition, GetDiscountDefinition, CreateDiscountDefinition, UpdateDiscountDefinition, ArchiveDiscountDefinition, ListProductsDefinition, GetProductDefinition, CreateProductDefinition, UpdateProductDefinition, ArchiveProductDefinition, ListPricesDefinition, GetPriceDefinition, CreatePriceDefinition, UpdatePriceDefinition, ArchivePriceDefinition, ListTransactionsDefinition, CreateTransactionDefinition, UpdateTransactionDefinition, CancelTransactionDefinition, ListSubscriptionsDefinition, GetSubscriptionDefinition, SetNextBillingDateDefinition, GetTransactionDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListCustomersInput in scripted cases. */
@@ -29,6 +29,10 @@ export const emptyCustomerPage: CustomerPage = CustomerPageSchema.parse({
 /** Go zero value for CustomerIDInput in scripted cases. */
 export const emptyCustomerIDInput: CustomerIDInput = CustomerIDInputSchema.parse({
   "customerId": '',
+});
+/** Go zero value for CreateCustomerInput in scripted cases. */
+export const emptyCreateCustomerInput: CreateCustomerInput = CreateCustomerInputSchema.parse({
+  "email": '',
 });
 /** Go zero value for UpdateCustomerInput in scripted cases. */
 export const emptyUpdateCustomerInput: UpdateCustomerInput = UpdateCustomerInputSchema.parse({
@@ -59,6 +63,12 @@ export const emptyDiscountPage: DiscountPage = DiscountPageSchema.parse({
 export const emptyDiscountIDInput: DiscountIDInput = DiscountIDInputSchema.parse({
   "discountId": '',
 });
+/** Go zero value for CreateDiscountInput in scripted cases. */
+export const emptyCreateDiscountInput: CreateDiscountInput = CreateDiscountInputSchema.parse({
+  "code": '',
+  "description": '',
+  "amount": '',
+});
 /** Go zero value for UpdateDiscountInput in scripted cases. */
 export const emptyUpdateDiscountInput: UpdateDiscountInput = UpdateDiscountInputSchema.parse({
   "discountId": '',
@@ -85,6 +95,11 @@ export const emptyProductPage: ProductPage = ProductPageSchema.parse({
 /** Go zero value for ProductIDInput in scripted cases. */
 export const emptyProductIDInput: ProductIDInput = ProductIDInputSchema.parse({
   "productId": '',
+});
+/** Go zero value for CreateProductInput in scripted cases. */
+export const emptyCreateProductInput: CreateProductInput = CreateProductInputSchema.parse({
+  "name": '',
+  "taxCategory": '',
 });
 /** Go zero value for UpdateProductInput in scripted cases. */
 export const emptyUpdateProductInput: UpdateProductInput = UpdateProductInputSchema.parse({
@@ -117,6 +132,18 @@ export const emptyPricePage: PricePage = PricePageSchema.parse({
 export const emptyPriceIDInput: PriceIDInput = PriceIDInputSchema.parse({
   "priceId": '',
 });
+/** Go zero value for PriceBillingCycle in scripted cases. */
+export const emptyPriceBillingCycle: PriceBillingCycle = PriceBillingCycleSchema.parse({
+  "interval": '',
+  "frequency": 0,
+});
+/** Go zero value for CreatePriceInput in scripted cases. */
+export const emptyCreatePriceInput: CreatePriceInput = CreatePriceInputSchema.parse({
+  "productId": '',
+  "description": '',
+  "amount": '',
+  "currencyCode": '',
+});
 /** Go zero value for UpdatePriceInput in scripted cases. */
 export const emptyUpdatePriceInput: UpdatePriceInput = UpdatePriceInputSchema.parse({
   "priceId": '',
@@ -139,6 +166,11 @@ export const emptyTransactionPage: TransactionPage = TransactionPageSchema.parse
   "items": [],
   "hasMore": false,
   "nextCursor": '',
+});
+/** Go zero value for CreateTransactionInput in scripted cases. */
+export const emptyCreateTransactionInput: CreateTransactionInput = CreateTransactionInputSchema.parse({
+  "priceId": '',
+  "quantity": 0,
 });
 /** Go zero value for UpdateTransactionInput in scripted cases. */
 export const emptyUpdateTransactionInput: UpdateTransactionInput = UpdateTransactionInputSchema.parse({
@@ -213,6 +245,24 @@ export function getCustomerFoundDefault(): Case<PaddleCustomer> {
 }
 /** Default getCustomer scenario. */
 export function getCustomerDefault(): Case<PaddleCustomer> { return getCustomerFoundDefault(); }
+
+/** Script the created branch. */
+export function createCustomerCreated(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCustomerProviderRejected(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCustomerDefect(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCustomer. */
+export function createCustomerRetry(failure: Failure, retryAfterMs = 0): Case<PaddleCustomer> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCustomer attempt. */
+export function createCustomerUncertain(value: PaddleCustomer, failure: Failure): Case<PaddleCustomer> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCustomer. */
+export function createCustomerCreatedDefault(): Case<PaddleCustomer> {
+  const value = PaddleCustomerSchema.parse({"email":"customer@example.com","id":"ctm_01hv8wptq8987qeep44cyrewp9","name":"Sample Customer","status":"active"});
+  return branchCase("created", value);
+}
+/** Default createCustomer scenario. */
+export function createCustomerDefault(): Case<PaddleCustomer> { return createCustomerCreatedDefault(); }
 
 /** Script the updated branch. */
 export function updateCustomerUpdated(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("updated", value, failure); }
@@ -292,6 +342,24 @@ export function getDiscountFoundDefault(): Case<PaddleDiscount> {
 /** Default getDiscount scenario. */
 export function getDiscountDefault(): Case<PaddleDiscount> { return getDiscountFoundDefault(); }
 
+/** Script the created branch. */
+export function createDiscountCreated(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createDiscountProviderRejected(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createDiscountDefect(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDiscount. */
+export function createDiscountRetry(failure: Failure, retryAfterMs = 0): Case<PaddleDiscount> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDiscount attempt. */
+export function createDiscountUncertain(value: PaddleDiscount, failure: Failure): Case<PaddleDiscount> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createDiscount. */
+export function createDiscountCreatedDefault(): Case<PaddleDiscount> {
+  const value = PaddleDiscountSchema.parse({"amount":"10","code":"SAVE10","description":"Sample discount","id":"dsc_01gtgztp8fpchantd5g1wrksa3","status":"active","type":"percentage"});
+  return branchCase("created", value);
+}
+/** Default createDiscount scenario. */
+export function createDiscountDefault(): Case<PaddleDiscount> { return createDiscountCreatedDefault(); }
+
 /** Script the updated branch. */
 export function updateDiscountUpdated(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("updated", value, failure); }
 /** Script the notFound branch. */
@@ -369,6 +437,24 @@ export function getProductFoundDefault(): Case<PaddleProduct> {
 }
 /** Default getProduct scenario. */
 export function getProductDefault(): Case<PaddleProduct> { return getProductFoundDefault(); }
+
+/** Script the created branch. */
+export function createProductCreated(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createProductProviderRejected(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createProductDefect(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createProduct. */
+export function createProductRetry(failure: Failure, retryAfterMs = 0): Case<PaddleProduct> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createProduct attempt. */
+export function createProductUncertain(value: PaddleProduct, failure: Failure): Case<PaddleProduct> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createProduct. */
+export function createProductCreatedDefault(): Case<PaddleProduct> {
+  const value = PaddleProductSchema.parse({"id":"pro_01htz88xpr0mm7b3ta2pjkr7w2","name":"Sample Product","status":"active","taxCategory":"standard"});
+  return branchCase("created", value);
+}
+/** Default createProduct scenario. */
+export function createProductDefault(): Case<PaddleProduct> { return createProductCreatedDefault(); }
 
 /** Script the updated branch. */
 export function updateProductUpdated(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("updated", value, failure); }
@@ -448,6 +534,24 @@ export function getPriceFoundDefault(): Case<PaddlePrice> {
 /** Default getPrice scenario. */
 export function getPriceDefault(): Case<PaddlePrice> { return getPriceFoundDefault(); }
 
+/** Script the created branch. */
+export function createPriceCreated(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPriceProviderRejected(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createPriceDefect(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPrice. */
+export function createPriceRetry(failure: Failure, retryAfterMs = 0): Case<PaddlePrice> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createPrice attempt. */
+export function createPriceUncertain(value: PaddlePrice, failure: Failure): Case<PaddlePrice> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createPrice. */
+export function createPriceCreatedDefault(): Case<PaddlePrice> {
+  const value = PaddlePriceSchema.parse({"amount":"500","billingFrequency":1,"billingInterval":"month","currencyCode":"USD","description":"Monthly price","id":"pri_01hv0vax6rv18t4tamj848ne4d","productId":"pro_01htz88xpr0mm7b3ta2pjkr7w2","status":"active"});
+  return branchCase("created", value);
+}
+/** Default createPrice scenario. */
+export function createPriceDefault(): Case<PaddlePrice> { return createPriceCreatedDefault(); }
+
 /** Script the updated branch. */
 export function updatePriceUpdated(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("updated", value, failure); }
 /** Script the notFound branch. */
@@ -505,6 +609,24 @@ export function listTransactionsListedDefault(): Case<TransactionPage> {
 }
 /** Default listTransactions scenario. */
 export function listTransactionsDefault(): Case<TransactionPage> { return listTransactionsListedDefault(); }
+
+/** Script the created branch. */
+export function createTransactionCreated(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTransactionProviderRejected(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createTransactionDefect(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTransaction. */
+export function createTransactionRetry(failure: Failure, retryAfterMs = 0): Case<TransactionStatus> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createTransaction attempt. */
+export function createTransactionUncertain(value: TransactionStatus, failure: Failure): Case<TransactionStatus> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createTransaction. */
+export function createTransactionCreatedDefault(): Case<TransactionStatus> {
+  const value = TransactionStatusSchema.parse({"currencyCode":"USD","id":"txn_01hv8wptq8987qeep44cyrewp9","status":"draft"});
+  return branchCase("created", value);
+}
+/** Default createTransaction scenario. */
+export function createTransactionDefault(): Case<TransactionStatus> { return createTransactionCreatedDefault(); }
 
 /** Script the updated branch. */
 export function updateTransactionUpdated(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("updated", value, failure); }
@@ -628,21 +750,26 @@ export function getTransactionDefault(): Case<TransactionStatus> { return getTra
 export class GeneratedMock implements Operations {
   readonly #listCustomers: MockQuery<ListCustomersInput, CustomerPage>;
   readonly #getCustomer: MockQuery<CustomerIDInput, PaddleCustomer>;
+  readonly #createCustomer: MockMutation<CreateCustomerInput, PaddleCustomer>;
   readonly #updateCustomer: MockMutation<UpdateCustomerInput, PaddleCustomer>;
   readonly #archiveCustomer: MockMutation<CustomerIDInput, PaddleCustomer>;
   readonly #listDiscounts: MockQuery<ListDiscountsInput, DiscountPage>;
   readonly #getDiscount: MockQuery<DiscountIDInput, PaddleDiscount>;
+  readonly #createDiscount: MockMutation<CreateDiscountInput, PaddleDiscount>;
   readonly #updateDiscount: MockMutation<UpdateDiscountInput, PaddleDiscount>;
   readonly #archiveDiscount: MockMutation<DiscountIDInput, PaddleDiscount>;
   readonly #listProducts: MockQuery<ListProductsInput, ProductPage>;
   readonly #getProduct: MockQuery<ProductIDInput, PaddleProduct>;
+  readonly #createProduct: MockMutation<CreateProductInput, PaddleProduct>;
   readonly #updateProduct: MockMutation<UpdateProductInput, PaddleProduct>;
   readonly #archiveProduct: MockMutation<ProductIDInput, PaddleProduct>;
   readonly #listPrices: MockQuery<ListPricesInput, PricePage>;
   readonly #getPrice: MockQuery<PriceIDInput, PaddlePrice>;
+  readonly #createPrice: MockMutation<CreatePriceInput, PaddlePrice>;
   readonly #updatePrice: MockMutation<UpdatePriceInput, PaddlePrice>;
   readonly #archivePrice: MockMutation<PriceIDInput, PaddlePrice>;
   readonly #listTransactions: MockQuery<ListTransactionsInput, TransactionPage>;
+  readonly #createTransaction: MockMutation<CreateTransactionInput, TransactionStatus>;
   readonly #updateTransaction: MockMutation<UpdateTransactionInput, TransactionStatus>;
   readonly #cancelTransaction: MockMutation<GetTransactionInput, TransactionStatus>;
   readonly #listSubscriptions: MockQuery<ListSubscriptionsInput, SubscriptionPage>;
@@ -654,21 +781,26 @@ export class GeneratedMock implements Operations {
   constructor(connectionName: string) {
     this.#listCustomers = newQuery<ListCustomersInput, CustomerPage>(ListCustomersDefinition).default(listCustomersDefault());
     this.#getCustomer = newQuery<CustomerIDInput, PaddleCustomer>(GetCustomerDefinition).default(getCustomerDefault());
+    this.#createCustomer = newMutation<CreateCustomerInput, PaddleCustomer>(CreateCustomerDefinition).default(createCustomerDefault());
     this.#updateCustomer = newMutation<UpdateCustomerInput, PaddleCustomer>(UpdateCustomerDefinition).default(updateCustomerDefault());
     this.#archiveCustomer = newMutation<CustomerIDInput, PaddleCustomer>(ArchiveCustomerDefinition).default(archiveCustomerDefault());
     this.#listDiscounts = newQuery<ListDiscountsInput, DiscountPage>(ListDiscountsDefinition).default(listDiscountsDefault());
     this.#getDiscount = newQuery<DiscountIDInput, PaddleDiscount>(GetDiscountDefinition).default(getDiscountDefault());
+    this.#createDiscount = newMutation<CreateDiscountInput, PaddleDiscount>(CreateDiscountDefinition).default(createDiscountDefault());
     this.#updateDiscount = newMutation<UpdateDiscountInput, PaddleDiscount>(UpdateDiscountDefinition).default(updateDiscountDefault());
     this.#archiveDiscount = newMutation<DiscountIDInput, PaddleDiscount>(ArchiveDiscountDefinition).default(archiveDiscountDefault());
     this.#listProducts = newQuery<ListProductsInput, ProductPage>(ListProductsDefinition).default(listProductsDefault());
     this.#getProduct = newQuery<ProductIDInput, PaddleProduct>(GetProductDefinition).default(getProductDefault());
+    this.#createProduct = newMutation<CreateProductInput, PaddleProduct>(CreateProductDefinition).default(createProductDefault());
     this.#updateProduct = newMutation<UpdateProductInput, PaddleProduct>(UpdateProductDefinition).default(updateProductDefault());
     this.#archiveProduct = newMutation<ProductIDInput, PaddleProduct>(ArchiveProductDefinition).default(archiveProductDefault());
     this.#listPrices = newQuery<ListPricesInput, PricePage>(ListPricesDefinition).default(listPricesDefault());
     this.#getPrice = newQuery<PriceIDInput, PaddlePrice>(GetPriceDefinition).default(getPriceDefault());
+    this.#createPrice = newMutation<CreatePriceInput, PaddlePrice>(CreatePriceDefinition).default(createPriceDefault());
     this.#updatePrice = newMutation<UpdatePriceInput, PaddlePrice>(UpdatePriceDefinition).default(updatePriceDefault());
     this.#archivePrice = newMutation<PriceIDInput, PaddlePrice>(ArchivePriceDefinition).default(archivePriceDefault());
     this.#listTransactions = newQuery<ListTransactionsInput, TransactionPage>(ListTransactionsDefinition).default(listTransactionsDefault());
+    this.#createTransaction = newMutation<CreateTransactionInput, TransactionStatus>(CreateTransactionDefinition).default(createTransactionDefault());
     this.#updateTransaction = newMutation<UpdateTransactionInput, TransactionStatus>(UpdateTransactionDefinition).default(updateTransactionDefault());
     this.#cancelTransaction = newMutation<GetTransactionInput, TransactionStatus>(CancelTransactionDefinition).default(cancelTransactionDefault());
     this.#listSubscriptions = newQuery<ListSubscriptionsInput, SubscriptionPage>(ListSubscriptionsDefinition).default(listSubscriptionsDefault());
@@ -681,21 +813,26 @@ export class GeneratedMock implements Operations {
   connection(): Connection { return this.#connection; }
   listCustomers(): MockQuery<ListCustomersInput, CustomerPage> { return this.#listCustomers; }
   getCustomer(): MockQuery<CustomerIDInput, PaddleCustomer> { return this.#getCustomer; }
+  createCustomer(): MockMutation<CreateCustomerInput, PaddleCustomer> { return this.#createCustomer; }
   updateCustomer(): MockMutation<UpdateCustomerInput, PaddleCustomer> { return this.#updateCustomer; }
   archiveCustomer(): MockMutation<CustomerIDInput, PaddleCustomer> { return this.#archiveCustomer; }
   listDiscounts(): MockQuery<ListDiscountsInput, DiscountPage> { return this.#listDiscounts; }
   getDiscount(): MockQuery<DiscountIDInput, PaddleDiscount> { return this.#getDiscount; }
+  createDiscount(): MockMutation<CreateDiscountInput, PaddleDiscount> { return this.#createDiscount; }
   updateDiscount(): MockMutation<UpdateDiscountInput, PaddleDiscount> { return this.#updateDiscount; }
   archiveDiscount(): MockMutation<DiscountIDInput, PaddleDiscount> { return this.#archiveDiscount; }
   listProducts(): MockQuery<ListProductsInput, ProductPage> { return this.#listProducts; }
   getProduct(): MockQuery<ProductIDInput, PaddleProduct> { return this.#getProduct; }
+  createProduct(): MockMutation<CreateProductInput, PaddleProduct> { return this.#createProduct; }
   updateProduct(): MockMutation<UpdateProductInput, PaddleProduct> { return this.#updateProduct; }
   archiveProduct(): MockMutation<ProductIDInput, PaddleProduct> { return this.#archiveProduct; }
   listPrices(): MockQuery<ListPricesInput, PricePage> { return this.#listPrices; }
   getPrice(): MockQuery<PriceIDInput, PaddlePrice> { return this.#getPrice; }
+  createPrice(): MockMutation<CreatePriceInput, PaddlePrice> { return this.#createPrice; }
   updatePrice(): MockMutation<UpdatePriceInput, PaddlePrice> { return this.#updatePrice; }
   archivePrice(): MockMutation<PriceIDInput, PaddlePrice> { return this.#archivePrice; }
   listTransactions(): MockQuery<ListTransactionsInput, TransactionPage> { return this.#listTransactions; }
+  createTransaction(): MockMutation<CreateTransactionInput, TransactionStatus> { return this.#createTransaction; }
   updateTransaction(): MockMutation<UpdateTransactionInput, TransactionStatus> { return this.#updateTransaction; }
   cancelTransaction(): MockMutation<GetTransactionInput, TransactionStatus> { return this.#cancelTransaction; }
   listSubscriptions(): MockQuery<ListSubscriptionsInput, SubscriptionPage> { return this.#listSubscriptions; }
@@ -705,21 +842,26 @@ export class GeneratedMock implements Operations {
   assertNoFailures(): void {
     this.#listCustomers.assertNoFailures();
     this.#getCustomer.assertNoFailures();
+    this.#createCustomer.assertNoFailures();
     this.#updateCustomer.assertNoFailures();
     this.#archiveCustomer.assertNoFailures();
     this.#listDiscounts.assertNoFailures();
     this.#getDiscount.assertNoFailures();
+    this.#createDiscount.assertNoFailures();
     this.#updateDiscount.assertNoFailures();
     this.#archiveDiscount.assertNoFailures();
     this.#listProducts.assertNoFailures();
     this.#getProduct.assertNoFailures();
+    this.#createProduct.assertNoFailures();
     this.#updateProduct.assertNoFailures();
     this.#archiveProduct.assertNoFailures();
     this.#listPrices.assertNoFailures();
     this.#getPrice.assertNoFailures();
+    this.#createPrice.assertNoFailures();
     this.#updatePrice.assertNoFailures();
     this.#archivePrice.assertNoFailures();
     this.#listTransactions.assertNoFailures();
+    this.#createTransaction.assertNoFailures();
     this.#updateTransaction.assertNoFailures();
     this.#cancelTransaction.assertNoFailures();
     this.#listSubscriptions.assertNoFailures();

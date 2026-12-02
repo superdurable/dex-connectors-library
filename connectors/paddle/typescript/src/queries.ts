@@ -48,7 +48,7 @@ abstract class ResourceQuery<Input, Output> implements Query<Input, Output> {
 const catalogStates = ['active', 'archived'];
 const transactionStates = ['draft', 'ready', 'billed', 'paid', 'completed', 'canceled', 'past_due'];
 const subscriptionStates = ['active', 'canceled', 'past_due', 'paused', 'trialing'];
-const taxCategories = ['digital-goods', 'ebooks', 'implementation-services', 'professional-services', 'saas',
+export const taxCategories = ['digital-goods', 'ebooks', 'implementation-services', 'professional-services', 'saas',
   'software-programming-services', 'standard', 'training-services', 'website-hosting'];
 
 /** Check the Paddle provider contract for isValidID. */
@@ -62,7 +62,7 @@ export function isValidEmail(value: string): boolean {
   return size > 2 && size <= 320 && value.split('@').length === 2 && !/[ \r\n\t]/.test(value);
 }
 
-function isValidCode(value: string): boolean { return /^[A-Za-z0-9]{1,32}$/.test(value); }
+export function isValidCode(value: string): boolean { return /^[A-Za-z0-9]{1,32}$/.test(value); }
 
 /** Check the Paddle provider contract for isValidTimestamp. */
 export function isValidTimestamp(value: string): boolean {
@@ -76,7 +76,7 @@ export function isValidTimestamp(value: string): boolean {
     && Number(match[7] ?? 0) <= 24 && Number(match[8] ?? 0) <= 60;
 }
 
-function pagePath(path: string, prefix: string, perPage: number, after: string, maxSize: number,
+export function pagePath(path: string, prefix: string, perPage: number, after: string, maxSize: number,
   filters: Record<string, string> = {}): string {
   if (!Number.isInteger(perPage) || perPage < 1 || perPage > maxSize || (after && !isValidID(after, prefix))) return '';
   const params = new URLSearchParams();
@@ -110,7 +110,7 @@ function resourceStatus(value: Record<string, unknown>, allowed = catalogStates)
   return status;
 }
 
-function page(raw: unknown, path: string, prefix: string): { items: unknown[]; hasMore: boolean; nextCursor: string } {
+export function page(raw: unknown, path: string, prefix: string): { items: unknown[]; hasMore: boolean; nextCursor: string } {
   const envelope = object(raw);
   if (!Array.isArray(envelope.data)) throw new TypeError('Paddle returned an invalid page');
   const pagination = object(object(envelope.meta ?? {}).pagination ?? {});

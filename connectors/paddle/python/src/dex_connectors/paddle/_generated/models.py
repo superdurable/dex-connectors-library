@@ -72,6 +72,18 @@ class CustomerIDInput:
 setattr(CustomerIDInput, '__module__', 'dex_connectors.paddle.models')
 
 
+# CreateCustomerInput supplies a customer's email and name.
+@dataclass(frozen=True, slots=True)
+class CreateCustomerInput:
+    # Email is the unique customer email address.
+    email: str = ''
+    # Name is the customer's full name; blank omits it.
+    name: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateCustomerInput, '__module__', 'dex_connectors.paddle.models')
+
+
 # UpdateCustomerInput replaces a customer's name and email.
 @dataclass(frozen=True, slots=True)
 class UpdateCustomerInput:
@@ -149,6 +161,20 @@ class DiscountIDInput:
 setattr(DiscountIDInput, '__module__', 'dex_connectors.paddle.models')
 
 
+# CreateDiscountInput specifies a percentage checkout discount.
+@dataclass(frozen=True, slots=True)
+class CreateDiscountInput:
+    # Code is a unique 1–32 character alphanumeric checkout code.
+    code: str = ''
+    # Description is a private reference label from 1–500 characters.
+    description: str = ''
+    # Amount is a percentage from 0.01 through 100, represented as a decimal string.
+    amount: str = ''
+
+
+setattr(CreateDiscountInput, '__module__', 'dex_connectors.paddle.models')
+
+
 # UpdateDiscountInput replaces a discount's description and percentage amount.
 @dataclass(frozen=True, slots=True)
 class UpdateDiscountInput:
@@ -218,6 +244,20 @@ class ProductIDInput:
 
 
 setattr(ProductIDInput, '__module__', 'dex_connectors.paddle.models')
+
+
+# CreateProductInput specifies a reusable Paddle catalog product.
+@dataclass(frozen=True, slots=True)
+class CreateProductInput:
+    # Name is a 1–200 character product name.
+    name: str = ''
+    # TaxCategory is an enabled Paddle tax category, such as standard or saas.
+    tax_category: str = _dataclass_field(default='', metadata={'dex_json_name': 'taxCategory'})
+    # Description is an optional short product description.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateProductInput, '__module__', 'dex_connectors.paddle.models')
 
 
 # UpdateProductInput replaces a product's name and description.
@@ -301,6 +341,36 @@ class PriceIDInput:
 setattr(PriceIDInput, '__module__', 'dex_connectors.paddle.models')
 
 
+# PriceBillingCycle specifies how often a recurring price is charged.
+@dataclass(frozen=True, slots=True)
+class PriceBillingCycle:
+    # Interval is day, week, month, or year.
+    interval: str = ''
+    # Frequency is the positive number of intervals between charges.
+    frequency: int = 0
+
+
+setattr(PriceBillingCycle, '__module__', 'dex_connectors.paddle.models')
+
+
+# CreatePriceInput specifies a reusable product price.
+@dataclass(frozen=True, slots=True)
+class CreatePriceInput:
+    # ProductID is the related pro_ catalog product ID.
+    product_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'productId'})
+    # Description is a private merchant reference of 2–500 characters.
+    description: str = ''
+    # Amount is the positive minor-unit amount as an integer string.
+    amount: str = ''
+    # CurrencyCode is a three-letter uppercase ISO 4217 currency code.
+    currency_code: str = _dataclass_field(default='', metadata={'dex_json_name': 'currencyCode'})
+    # BillingCycle is omitted for a one-time price.
+    billing_cycle: PriceBillingCycle | None = _dataclass_field(default=None, metadata={'dex_json_name': 'billingCycle', 'dex_json_omit_default': True})
+
+
+setattr(CreatePriceInput, '__module__', 'dex_connectors.paddle.models')
+
+
 # UpdatePriceInput replaces a price's description and base amount.
 @dataclass(frozen=True, slots=True)
 class UpdatePriceInput:
@@ -362,6 +432,18 @@ class TransactionPage:
 TransactionPage.__annotations__['items'] = tuple[TransactionStatus, ...] | None
 TransactionPage.__dataclass_fields__['items'].type = tuple[TransactionStatus, ...] | None
 setattr(TransactionPage, '__module__', 'dex_connectors.paddle.models')
+
+
+# CreateTransactionInput creates a draft transaction with one catalog price.
+@dataclass(frozen=True, slots=True)
+class CreateTransactionInput:
+    # PriceID is a pri_ catalog price ID.
+    price_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'priceId'})
+    # Quantity is the positive number of units.
+    quantity: int = 0
+
+
+setattr(CreateTransactionInput, '__module__', 'dex_connectors.paddle.models')
 
 
 # UpdateTransactionInput attaches a customer and billing address to a draft transaction.

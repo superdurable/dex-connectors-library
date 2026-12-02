@@ -102,7 +102,7 @@ export function isValidPercentage(value: string): boolean {
   return !value.startsWith('-') && number >= 0.01 && number <= 100;
 }
 
-function requiredTransaction(body: Uint8Array, identity: string): models.TransactionStatus {
+export function requiredTransaction(body: Uint8Array, identity: string): models.TransactionStatus {
   const transaction = decodeTransaction(body, identity);
   if (!transaction) throw new TypeError('Paddle returned an invalid transaction');
   return transaction;

@@ -119,6 +119,59 @@
       }
     },
     {
+      "name": "new_create_customer_step",
+      "kind": "mutation",
+      "operationId": "createCustomer",
+      "inputType": "CreateCustomerInput",
+      "description": "Create a Paddle customer by unique email address.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCustomerInput supplies a customer's email and name.",
+        "properties": {
+          "email": {
+            "description": "Email is the unique customer email address.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the customer's full name; blank omits it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_update_customer_step",
       "kind": "mutation",
       "operationId": "updateCustomer",
@@ -348,6 +401,65 @@
       }
     },
     {
+      "name": "new_create_discount_step",
+      "kind": "mutation",
+      "operationId": "createDiscount",
+      "inputType": "CreateDiscountInput",
+      "description": "Create a percentage discount with a unique checkout code.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDiscountInput specifies a percentage checkout discount.",
+        "properties": {
+          "amount": {
+            "description": "Amount is a percentage from 0.01 through 100, represented as a decimal string.",
+            "type": "string"
+          },
+          "code": {
+            "description": "Code is a unique 1–32 character alphanumeric checkout code.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is a private reference label from 1–500 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "code",
+          "description"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_update_discount_step",
       "kind": "mutation",
       "operationId": "updateDiscount",
@@ -568,6 +680,64 @@
         },
         "required": [
           "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_product_step",
+      "kind": "mutation",
+      "operationId": "createProduct",
+      "inputType": "CreateProductInput",
+      "description": "Create a Paddle catalog product.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProductInput specifies a reusable Paddle catalog product.",
+        "properties": {
+          "description": {
+            "description": "Description is an optional short product description.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is a 1–200 character product name.",
+            "type": "string"
+          },
+          "taxCategory": {
+            "description": "TaxCategory is an enabled Paddle tax category, such as standard or saas.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "taxCategory"
         ],
         "type": "object"
       }
@@ -802,6 +972,95 @@
       }
     },
     {
+      "name": "new_create_price_step",
+      "kind": "mutation",
+      "operationId": "createPrice",
+      "inputType": "CreatePriceInput",
+      "description": "Create a product price.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "PriceBillingCycle": {
+            "additionalProperties": false,
+            "description": "PriceBillingCycle specifies how often a recurring price is charged.",
+            "properties": {
+              "frequency": {
+                "description": "Frequency is the positive number of intervals between charges.",
+                "type": "integer"
+              },
+              "interval": {
+                "description": "Interval is day, week, month, or year.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "frequency",
+              "interval"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreatePriceInput specifies a reusable product price.",
+        "properties": {
+          "amount": {
+            "description": "Amount is the positive minor-unit amount as an integer string.",
+            "type": "string"
+          },
+          "billingCycle": {
+            "$ref": "#/$defs/PriceBillingCycle",
+            "description": "BillingCycle is omitted for a one-time price."
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is a three-letter uppercase ISO 4217 currency code.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is a private merchant reference of 2–500 characters.",
+            "type": "string"
+          },
+          "productId": {
+            "description": "ProductID is the related pro_ catalog product ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currencyCode",
+          "description",
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_update_price_step",
       "kind": "mutation",
       "operationId": "updatePrice",
@@ -977,6 +1236,60 @@
         },
         "required": [
           "perPage"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_transaction_step",
+      "kind": "mutation",
+      "operationId": "createTransaction",
+      "inputType": "CreateTransactionInput",
+      "description": "Create a draft transaction for one catalog price.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTransactionInput creates a draft transaction with one catalog price.",
+        "properties": {
+          "priceId": {
+            "description": "PriceID is a pri_ catalog price ID.",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Quantity is the positive number of units.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "priceId",
+          "quantity"
         ],
         "type": "object"
       }

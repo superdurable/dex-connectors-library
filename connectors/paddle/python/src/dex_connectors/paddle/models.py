@@ -4,6 +4,11 @@
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
+from ._generated.models import CreateCustomerInput as CreateCustomerInput
+from ._generated.models import CreateDiscountInput as CreateDiscountInput
+from ._generated.models import CreatePriceInput as CreatePriceInput
+from ._generated.models import CreateProductInput as CreateProductInput
+from ._generated.models import CreateTransactionInput as CreateTransactionInput
 from ._generated.models import CustomerIDInput as CustomerIDInput
 from ._generated.models import CustomerPage as CustomerPage
 from ._generated.models import DiscountIDInput as DiscountIDInput
@@ -20,6 +25,7 @@ from ._generated.models import PaddleDiscount as PaddleDiscount
 from ._generated.models import PaddlePrice as PaddlePrice
 from ._generated.models import PaddleProduct as PaddleProduct
 from ._generated.models import PaddleSubscription as PaddleSubscription
+from ._generated.models import PriceBillingCycle as PriceBillingCycle
 from ._generated.models import PriceIDInput as PriceIDInput
 from ._generated.models import PricePage as PricePage
 from ._generated.models import ProductIDInput as ProductIDInput
