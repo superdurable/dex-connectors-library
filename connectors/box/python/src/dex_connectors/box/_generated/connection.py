@@ -11,37 +11,142 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, DOWNLOAD_FILE_DEFINITION, UPLOAD_FILE_DEFINITION
+from .definitions import CONNECTOR_ID, COPY_FILE_DEFINITION, COPY_FOLDER_DEFINITION, CREATE_FILE_DEFINITION, CREATE_FOLDER_DEFINITION, DELETE_FILE_DEFINITION, DELETE_FOLDER_DEFINITION, DOWNLOAD_FILE_DEFINITION, GET_FILE_DEFINITION, GET_FOLDER_DEFINITION, LIST_FOLDER_ITEMS_DEFINITION, SEARCH_FILES_DEFINITION, SEARCH_FOLDERS_DEFINITION, SHARE_FILE_DEFINITION, SHARE_FOLDER_DEFINITION, UPDATE_FILE_DEFINITION, UPDATE_FOLDER_DEFINITION, UPLOAD_FILE_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile
+from ..models import BoxFile, BoxFolder, BoxItemPage, CopyBoxFileInput, CopyBoxFolderInput, CreateBoxFileInput, CreateBoxFolderInput, CreatedBoxFile, CreatedBoxItem, DeleteFileInput, DeleteFolderInput, DeletedBoxItem, DownloadFileInput, DownloadedFile, GetFileInput, GetFolderInput, ListFolderItemsInput, SearchFilesInput, SearchFoldersInput, ShareBoxFileInput, ShareBoxFolderInput, UpdateBoxFileInput, UpdateBoxFolderInput, UpdatedBoxItem, UploadFileInput, UploadedFile
 
 class Connection:
 
-    __slots__ = ('_download_file', '_upload_file', '_client', 'reference')
+    __slots__ = ('_create_folder', '_copy_file', '_copy_folder', '_update_file', '_update_folder', '_share_file', '_share_folder', '_create_file', '_download_file', '_upload_file', '_get_file', '_get_folder', '_list_folder_items', '_search_files', '_search_folders', '_delete_file', '_delete_folder', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        create_folder: Mutation[CreateBoxFolderInput, CreatedBoxItem],
+        copy_file: Mutation[CopyBoxFileInput, CreatedBoxItem],
+        copy_folder: Mutation[CopyBoxFolderInput, CreatedBoxItem],
+        update_file: Mutation[UpdateBoxFileInput, UpdatedBoxItem],
+        update_folder: Mutation[UpdateBoxFolderInput, UpdatedBoxItem],
+        share_file: Mutation[ShareBoxFileInput, UpdatedBoxItem],
+        share_folder: Mutation[ShareBoxFolderInput, UpdatedBoxItem],
+        create_file: Mutation[CreateBoxFileInput, CreatedBoxFile],
         download_file: Query[DownloadFileInput, DownloadedFile],
         upload_file: Mutation[UploadFileInput, UploadedFile],
+        get_file: Query[GetFileInput, BoxFile],
+        get_folder: Query[GetFolderInput, BoxFolder],
+        list_folder_items: Query[ListFolderItemsInput, BoxItemPage],
+        search_files: Query[SearchFilesInput, BoxItemPage],
+        search_folders: Query[SearchFoldersInput, BoxItemPage],
+        delete_file: Mutation[DeleteFileInput, DeletedBoxItem],
+        delete_folder: Mutation[DeleteFolderInput, DeletedBoxItem],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or download_file is None or upload_file is None:
+        if reference.provider != CONNECTOR_ID or create_folder is None or copy_file is None or copy_folder is None or update_file is None or update_folder is None or share_file is None or share_folder is None or create_file is None or download_file is None or upload_file is None or get_file is None or get_folder is None or list_folder_items is None or search_files is None or search_folders is None or delete_file is None or delete_folder is None:
             raise ValueError("Box connection provider and operations are required")
+        if create_folder.definition().operation != CREATE_FOLDER_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if copy_file.definition().operation != COPY_FILE_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if copy_folder.definition().operation != COPY_FOLDER_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if update_file.definition().operation != UPDATE_FILE_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if update_folder.definition().operation != UPDATE_FOLDER_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if share_file.definition().operation != SHARE_FILE_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if share_folder.definition().operation != SHARE_FOLDER_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if create_file.definition().operation != CREATE_FILE_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
         if download_file.definition().operation != DOWNLOAD_FILE_DEFINITION.operation:
             raise ValueError("Box connection operation identity differs")
         if upload_file.definition().operation != UPLOAD_FILE_DEFINITION.operation:
             raise ValueError("Box connection operation identity differs")
+        if get_file.definition().operation != GET_FILE_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if get_folder.definition().operation != GET_FOLDER_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if list_folder_items.definition().operation != LIST_FOLDER_ITEMS_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if search_files.definition().operation != SEARCH_FILES_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if search_folders.definition().operation != SEARCH_FOLDERS_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if delete_file.definition().operation != DELETE_FILE_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
+        if delete_folder.definition().operation != DELETE_FOLDER_DEFINITION.operation:
+            raise ValueError("Box connection operation identity differs")
         self.reference = reference
+        self._create_folder = create_folder
+        self._copy_file = copy_file
+        self._copy_folder = copy_folder
+        self._update_file = update_file
+        self._update_folder = update_folder
+        self._share_file = share_file
+        self._share_folder = share_folder
+        self._create_file = create_file
         self._download_file = download_file
         self._upload_file = upload_file
+        self._get_file = get_file
+        self._get_folder = get_folder
+        self._list_folder_items = list_folder_items
+        self._search_files = search_files
+        self._search_folders = search_folders
+        self._delete_file = delete_file
+        self._delete_folder = delete_folder
         self._client = client
+
+    def create_folder(self) -> Mutation[CreateBoxFolderInput, CreatedBoxItem]:
+        return self._create_folder
+
+    def copy_file(self) -> Mutation[CopyBoxFileInput, CreatedBoxItem]:
+        return self._copy_file
+
+    def copy_folder(self) -> Mutation[CopyBoxFolderInput, CreatedBoxItem]:
+        return self._copy_folder
+
+    def update_file(self) -> Mutation[UpdateBoxFileInput, UpdatedBoxItem]:
+        return self._update_file
+
+    def update_folder(self) -> Mutation[UpdateBoxFolderInput, UpdatedBoxItem]:
+        return self._update_folder
+
+    def share_file(self) -> Mutation[ShareBoxFileInput, UpdatedBoxItem]:
+        return self._share_file
+
+    def share_folder(self) -> Mutation[ShareBoxFolderInput, UpdatedBoxItem]:
+        return self._share_folder
+
+    def create_file(self) -> Mutation[CreateBoxFileInput, CreatedBoxFile]:
+        return self._create_file
 
     def download_file(self) -> Query[DownloadFileInput, DownloadedFile]:
         return self._download_file
 
     def upload_file(self) -> Mutation[UploadFileInput, UploadedFile]:
         return self._upload_file
+
+    def get_file(self) -> Query[GetFileInput, BoxFile]:
+        return self._get_file
+
+    def get_folder(self) -> Query[GetFolderInput, BoxFolder]:
+        return self._get_folder
+
+    def list_folder_items(self) -> Query[ListFolderItemsInput, BoxItemPage]:
+        return self._list_folder_items
+
+    def search_files(self) -> Query[SearchFilesInput, BoxItemPage]:
+        return self._search_files
+
+    def search_folders(self) -> Query[SearchFoldersInput, BoxItemPage]:
+        return self._search_folders
+
+    def delete_file(self) -> Mutation[DeleteFileInput, DeletedBoxItem]:
+        return self._delete_file
+
+    def delete_folder(self) -> Mutation[DeleteFolderInput, DeletedBoxItem]:
+        return self._delete_folder
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -59,17 +164,32 @@ setattr(Connection, '__module__', 'dex_connectors.box.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Box client is required")
-    return Connection(reference, client.download_file(), client.upload_file(), client)
+    return Connection(reference, client.create_folder(), client.copy_file(), client.copy_folder(), client.update_file(), client.update_folder(), client.share_file(), client.share_folder(), client.create_file(), client.download_file(), client.upload_file(), client.get_file(), client.get_folder(), client.list_folder_items(), client.search_files(), client.search_folders(), client.delete_file(), client.delete_folder(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.box.connection')
 
 
 def new_connection_with_operations(
+    create_folder: Mutation[CreateBoxFolderInput, CreatedBoxItem],
+    copy_file: Mutation[CopyBoxFileInput, CreatedBoxItem],
+    copy_folder: Mutation[CopyBoxFolderInput, CreatedBoxItem],
+    update_file: Mutation[UpdateBoxFileInput, UpdatedBoxItem],
+    update_folder: Mutation[UpdateBoxFolderInput, UpdatedBoxItem],
+    share_file: Mutation[ShareBoxFileInput, UpdatedBoxItem],
+    share_folder: Mutation[ShareBoxFolderInput, UpdatedBoxItem],
+    create_file: Mutation[CreateBoxFileInput, CreatedBoxFile],
     download_file: Query[DownloadFileInput, DownloadedFile],
     upload_file: Mutation[UploadFileInput, UploadedFile],
+    get_file: Query[GetFileInput, BoxFile],
+    get_folder: Query[GetFolderInput, BoxFolder],
+    list_folder_items: Query[ListFolderItemsInput, BoxItemPage],
+    search_files: Query[SearchFilesInput, BoxItemPage],
+    search_folders: Query[SearchFoldersInput, BoxItemPage],
+    delete_file: Mutation[DeleteFileInput, DeletedBoxItem],
+    delete_folder: Mutation[DeleteFolderInput, DeletedBoxItem],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, download_file, upload_file)
+    return Connection(reference, create_folder, copy_file, copy_folder, update_file, update_folder, share_file, share_folder, create_file, download_file, upload_file, get_file, get_folder, list_folder_items, search_files, search_folders, delete_file, delete_folder)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.box.connection')
 

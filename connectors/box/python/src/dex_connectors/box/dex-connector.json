@@ -4,9 +4,490 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-box",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_create_folder_step",
+      "kind": "mutation",
+      "operationId": "createFolder",
+      "inputType": "CreateBoxFolderInput",
+      "description": "Create one named Box folder under a parent folder.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateBoxFolderInput creates one named folder under a parent.",
+        "properties": {
+          "name": {
+            "description": "Name is the new folder name, unique within the parent.",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "ParentID is a decimal Box folder ID; 0 is root.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "parentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_copy_file_step",
+      "kind": "mutation",
+      "operationId": "copyFile",
+      "inputType": "CopyBoxFileInput",
+      "description": "Copy a Box file to a parent folder under an explicit name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "copied",
+          "field": "copied",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CopyBoxFileInput copies one file under an explicit destination name.",
+        "properties": {
+          "fileId": {
+            "description": "FileID is the source file's decimal ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the destination file name, unique within the parent.",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "ParentID is the destination folder ID; 0 is root.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId",
+          "name",
+          "parentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_copy_folder_step",
+      "kind": "mutation",
+      "operationId": "copyFolder",
+      "inputType": "CopyBoxFolderInput",
+      "description": "Copy a Box folder to a parent folder under an explicit name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "copied",
+          "field": "copied",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CopyBoxFolderInput copies one folder under an explicit destination name.",
+        "properties": {
+          "folderId": {
+            "description": "FolderID is the source folder's decimal ID; root cannot be copied.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the destination folder name, unique within the parent.",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "ParentID is the destination folder ID; 0 is root.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId",
+          "name",
+          "parentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_file_step",
+      "kind": "mutation",
+      "operationId": "updateFile",
+      "inputType": "UpdateBoxFileInput",
+      "description": "Rename or move a file, or create or change its shared link.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateBoxFileInput selects a file and absolute fields to replace.",
+        "properties": {
+          "fileId": {
+            "description": "FileID appears in Box Web's /files/<ID> URL.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the desired file name; blank leaves it unchanged.",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "ParentID is the destination folder ID; blank leaves the parent unchanged and 0 selects root.",
+            "type": "string"
+          },
+          "sharedLinkAccess": {
+            "description": "SharedLinkAccess is open, company, or collaborators; blank leaves sharing unchanged.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_folder_step",
+      "kind": "mutation",
+      "operationId": "updateFolder",
+      "inputType": "UpdateBoxFolderInput",
+      "description": "Rename or move a folder, or create or change its shared link.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateBoxFolderInput selects a folder and absolute fields to replace.",
+        "properties": {
+          "folderId": {
+            "description": "FolderID appears in Box Web's /folders/<ID> URL; root cannot be updated.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the desired folder name; blank leaves it unchanged.",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "ParentID is the destination folder ID; blank leaves the parent unchanged and 0 selects root.",
+            "type": "string"
+          },
+          "sharedLinkAccess": {
+            "description": "SharedLinkAccess is open, company, or collaborators; blank leaves sharing unchanged.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_share_file_step",
+      "kind": "mutation",
+      "operationId": "shareFile",
+      "inputType": "ShareBoxFileInput",
+      "description": "Create or replace a Box file's shared link access.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "shared",
+          "field": "shared",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ShareBoxFileInput selects a file and desired shared link access.",
+        "properties": {
+          "access": {
+            "description": "Access is open, company, or collaborators.",
+            "type": "string"
+          },
+          "fileId": {
+            "description": "FileID is the decimal ID from Box Web's /files/<ID> URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access",
+          "fileId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_share_folder_step",
+      "kind": "mutation",
+      "operationId": "shareFolder",
+      "inputType": "ShareBoxFolderInput",
+      "description": "Create or replace a Box folder's shared link access.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "shared",
+          "field": "shared",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ShareBoxFolderInput selects a folder and desired shared link access.",
+        "properties": {
+          "access": {
+            "description": "Access is open, company, or collaborators.",
+            "type": "string"
+          },
+          "folderId": {
+            "description": "FolderID is the decimal ID from Box Web's /folders/<ID> URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access",
+          "folderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_file_step",
+      "kind": "mutation",
+      "operationId": "createFile",
+      "inputType": "CreateBoxFileInput",
+      "description": "Upload one new bounded file under a Box folder.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateBoxFileInput uploads one new bounded file under a parent folder.",
+        "properties": {
+          "contentBase64": {
+            "description": "ContentBase64 holds the complete file bytes encoded as Base64.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the new file name, unique within the parent.",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "ParentID is a decimal Box folder ID; 0 is root.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentBase64",
+          "name",
+          "parentId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_download_file_step",
       "kind": "query",
@@ -121,6 +602,398 @@
         "required": [
           "contentBase64",
           "fileId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_file_step",
+      "kind": "query",
+      "operationId": "getFile",
+      "inputType": "GetFileInput",
+      "description": "Retrieve one Box file's metadata.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFileInput selects one Box file by its decimal ID.",
+        "properties": {
+          "fileId": {
+            "description": "FileID appears in Box Web's /files/<ID> URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_folder_step",
+      "kind": "query",
+      "operationId": "getFolder",
+      "inputType": "GetFolderInput",
+      "description": "Retrieve one Box folder's metadata.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFolderInput selects one Box folder by its decimal ID.",
+        "properties": {
+          "folderId": {
+            "description": "FolderID appears in Box Web's /folders/<ID> URL; 0 is the root folder.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_folder_items_step",
+      "kind": "query",
+      "operationId": "listFolderItems",
+      "inputType": "ListFolderItemsInput",
+      "description": "List one page of files and folders in a Box folder.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFolderItemsInput selects one offset page in a Box folder.",
+        "properties": {
+          "folderId": {
+            "description": "FolderID appears in Box Web's /folders/<ID> URL; 0 is the root folder.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 1000 items; zero uses Box's default.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based page offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "folderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_files_step",
+      "kind": "query",
+      "operationId": "searchFiles",
+      "inputType": "SearchFilesInput",
+      "description": "Search accessible Box files by a text query.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchFilesInput searches accessible files by name or content.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 through 200 results; zero uses Box's default.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based result offset.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is Box search text; blank is invalid.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_folders_step",
+      "kind": "query",
+      "operationId": "searchFolders",
+      "inputType": "SearchFoldersInput",
+      "description": "Search accessible Box folders by a text query.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchFoldersInput searches accessible folders by name.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 through 200 results; zero uses Box's default.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based result offset.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is Box search text; blank is invalid.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_file_step",
+      "kind": "mutation",
+      "operationId": "deleteFile",
+      "inputType": "DeleteFileInput",
+      "description": "Delete one Box file by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteFileInput selects one Box file for deletion.",
+        "properties": {
+          "fileId": {
+            "description": "FileID appears in Box Web's /files/<ID> URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_folder_step",
+      "kind": "mutation",
+      "operationId": "deleteFolder",
+      "inputType": "DeleteFolderInput",
+      "description": "Delete one empty Box folder by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteFolderInput selects one empty Box folder for deletion.",
+        "properties": {
+          "folderId": {
+            "description": "FolderID appears in Box Web's /folders/<ID> URL; root is not deletable.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId"
         ],
         "type": "object"
       }

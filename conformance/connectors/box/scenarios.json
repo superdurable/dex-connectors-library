@@ -7513,6 +7513,83 @@
         "name": "report.txt",
         "parentId": "0"
       },
+      "name": "createFile-conflict-unknown",
+      "operation": "createFile"
+    },
+    {
+      "callId": "cf8b7ca5-7c75-592d-abe2-a1b465fa6576",
+      "exchanges": [
+        {
+          "body": "{\"type\":\"error\",\"code\":\"access_denied_insufficient_permissions\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/files/content",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "eyJuYW1lIjoicmVwb3J0LnR4dCIsInBhcmVudCI6eyJpZCI6IjAifX0=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"attributes\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "SGVsbG8=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"file\"; filename=\"report.txt\""
+                  ],
+                  "Content-Type": [
+                    "application/octet-stream"
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "cf8b7ca5-7c75-592d-abe2-a1b465fa6576",
+          "state": "canResend"
+        },
+        "output": {
+          "fileId": "",
+          "name": "",
+          "parentId": "",
+          "sha1": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf8b7ca5-7c75-592d-abe2-a1b465fa6576",
+      "input": {
+        "contentBase64": "SGVsbG8=",
+        "name": "report.txt",
+        "parentId": "0"
+      },
       "name": "createFile-providerRejected",
       "operation": "createFile"
     },

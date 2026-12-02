@@ -2,19 +2,18 @@
 
 The Go, [Python](python/README.md), and [TypeScript](typescript/README.md) connectors download one bounded Box file by numeric file ID through `downloadFile` and replace an existing file's current content through `uploadFile`. Download returns the ID, Base64 content, and decoded byte count. Upload returns the ID, name, and SHA-1, without retaining content or tokens in its result. The [Go file-download Flow](go/examples/file-download/README.md), [Go file-upload Flow](go/examples/file-upload/README.md), [Python file-download Flow](python/examples/file_download/README.md), and [TypeScript file-download Flow](typescript/examples/file-download/README.md) are runnable consumers.
 
-Go `v0.2.0` also adds `getFile`, `getFolder`, `listFolderItems`, `searchFiles`,
+All three packages also provide `getFile`, `getFolder`, `listFolderItems`, `searchFiles`,
 `searchFolders`, `deleteFile`, and `deleteFolder`. All seven use the `safe`
 repeat tier. The first five return bounded metadata or offset pages; the
 delete operations accept only decimal IDs, delete a file or empty folder,
 and return the accepted ID on Box HTTP 204. Box's enterprise settings decide
-whether deletion moves an item to trash or removes it permanently. Python and
-TypeScript remain on their declared `downloadFile` and `uploadFile` capabilities.
+whether deletion moves an item to trash or removes it permanently.
 For these safe deletions and the absolute updates below, a listed refusal
 status selects `notFound` or `providerRejected` only when Box returns a complete
 error body with a refusal code. Empty error bodies, HTTP 409 and other unlisted
 statuses, and malformed or contradictory success bodies return Retry.
 
-Go `updateFile` and `updateFolder` use absolute PUT fields and the `safe`
+`updateFile` and `updateFolder` use absolute PUT fields and the `safe`
 repeat tier. Each can rename an item, move it to a parent folder, or create
 or change a shared link in one call. Supply a decimal item ID from its Box Web
 URL. Leave `name`, `parentId`, or `sharedLinkAccess` blank to preserve that
@@ -23,7 +22,7 @@ for root. Shared link access is `open`, `company`, or `collaborators`; Box
 enterprise policy may restrict these choices. The result includes the current
 name and parent ID. Shared link URLs are omitted because they grant access.
 
-Go `shareFile` and `shareFolder` expose sharing as dedicated safe mutations.
+`shareFile` and `shareFolder` expose sharing as dedicated safe mutations.
 Open the selected item in Box Web, copy its decimal ID from `/files/<ID>` or
 `/folders/<ID>`, then choose `open`, `company`, or `collaborators` access.
 Both operations set an absolute shared link access and return item metadata;
@@ -31,20 +30,15 @@ company policies can reject a chosen audience. The
 [`file-share` Flow](go/examples/file-share/README.md) exercises the factory
 through a real Dex Worker with a provider mock.
 
-Go `createFolder`, `copyFile`, and `copyFolder` use the `limited` repeat tier
+`createFolder`, `copyFile`, and `copyFolder` use the `limited` repeat tier
 with a cap of three possible sends. They require a destination parent ID and
 an explicit name. After an unknown result, they list the destination folder
-by name before resending. A matching name cannot prove this call created the
-item, so the result remains `uncertain`. An unconfirmed result at the cap also
-selects `uncertain`.
+by name before resending. A matching name alone cannot confirm the write. An unconfirmed result at the cap selects `uncertain`.
 Box does not expose a provider idempotency key for these POST requests.
-Go `createFile` uploads a new file through Box's direct multipart API. Provide
+`createFile` uploads a new file through Box's direct multipart API. Provide
 a destination parent ID, unique name, and bounded Base64 content. It uses the
 `limited` tier with at most three possible sends; after an unknown result it
-lists the destination and compares name, SHA-1, and size before resending. Those
-values cannot prove this call uploaded the file; a match selects `uncertain`. A
-conflicting name is a definite rejection on the first send and an uncertain
-outcome after a possible earlier send. The
+lists the destination and compares name, SHA-1, and size before resending. Those values do not identify the originating call. A match or name conflict still leaves an unconfirmed write `uncertain` at the send cap. The
 [`file-create` Flow](go/examples/file-create/README.md) exercises it through
 real Dex with a provider mock.
 

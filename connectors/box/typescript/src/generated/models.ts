@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { RefreshingCredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -108,6 +174,109 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** CreateBoxFolderInput creates one named folder under a parent. */
+export interface CreateBoxFolderInput {
+  /** ParentID is a decimal Box folder ID; 0 is root. */
+  "parentId": string;
+  /** Name is the new folder name, unique within the parent. */
+  "name": string;
+}
+/** CreatedBoxItem identifies a created or copied item. */
+export interface CreatedBoxItem {
+  /** ID is the stable Box item ID. */
+  "id": string;
+  /** Type is file or folder. */
+  "type": string;
+  /** Name is the created item's name. */
+  "name": string;
+  /** ParentID is the destination folder ID. */
+  "parentId": string;
+}
+/** CopyBoxFileInput copies one file under an explicit destination name. */
+export interface CopyBoxFileInput {
+  /** FileID is the source file's decimal ID. */
+  "fileId": string;
+  /** ParentID is the destination folder ID; 0 is root. */
+  "parentId": string;
+  /** Name is the destination file name, unique within the parent. */
+  "name": string;
+}
+/** CopyBoxFolderInput copies one folder under an explicit destination name. */
+export interface CopyBoxFolderInput {
+  /** FolderID is the source folder's decimal ID; root cannot be copied. */
+  "folderId": string;
+  /** ParentID is the destination folder ID; 0 is root. */
+  "parentId": string;
+  /** Name is the destination folder name, unique within the parent. */
+  "name": string;
+}
+/** UpdateBoxFileInput selects a file and absolute fields to replace. */
+export interface UpdateBoxFileInput {
+  /** FileID appears in Box Web's /files/<ID> URL. */
+  "fileId": string;
+  /** Name is the desired file name; blank leaves it unchanged. */
+  "name"?: string | undefined;
+  /** ParentID is the destination folder ID; blank leaves the parent unchanged and 0 selects root. */
+  "parentId"?: string | undefined;
+  /** SharedLinkAccess is open, company, or collaborators; blank leaves sharing unchanged. */
+  "sharedLinkAccess"?: string | undefined;
+}
+/** UpdatedBoxItem contains the selected Box metadata after an update. */
+export interface UpdatedBoxItem {
+  /** ID is the stable file or folder ID. */
+  "id": string;
+  /** Type is file or folder. */
+  "type": string;
+  /** Name is the current item name. */
+  "name": string;
+  /** ParentID is the current parent folder ID, when returned by Box. */
+  "parentId"?: string | undefined;
+}
+/** UpdateBoxFolderInput selects a folder and absolute fields to replace. */
+export interface UpdateBoxFolderInput {
+  /** FolderID appears in Box Web's /folders/<ID> URL; root cannot be updated. */
+  "folderId": string;
+  /** Name is the desired folder name; blank leaves it unchanged. */
+  "name"?: string | undefined;
+  /** ParentID is the destination folder ID; blank leaves the parent unchanged and 0 selects root. */
+  "parentId"?: string | undefined;
+  /** SharedLinkAccess is open, company, or collaborators; blank leaves sharing unchanged. */
+  "sharedLinkAccess"?: string | undefined;
+}
+/** ShareBoxFileInput selects a file and desired shared link access. */
+export interface ShareBoxFileInput {
+  /** FileID is the decimal ID from Box Web's /files/<ID> URL. */
+  "fileId": string;
+  /** Access is open, company, or collaborators. */
+  "access": string;
+}
+/** ShareBoxFolderInput selects a folder and desired shared link access. */
+export interface ShareBoxFolderInput {
+  /** FolderID is the decimal ID from Box Web's /folders/<ID> URL. */
+  "folderId": string;
+  /** Access is open, company, or collaborators. */
+  "access": string;
+}
+/** CreateBoxFileInput uploads one new bounded file under a parent folder. */
+export interface CreateBoxFileInput {
+  /** ParentID is a decimal Box folder ID; 0 is root. */
+  "parentId": string;
+  /** Name is the new file name, unique within the parent. */
+  "name": string;
+  /** ContentBase64 holds the complete file bytes encoded as Base64. */
+  "contentBase64": string;
+}
+/** CreatedBoxFile identifies a newly uploaded file without retaining its bytes. */
+export interface CreatedBoxFile {
+  /** FileID is the new Box file ID. */
+  "fileId": string;
+  /** Name is the file name. */
+  "name": string;
+  /** SHA1 is Box's hexadecimal digest of the content. */
+  "sha1": string;
+  /** ParentID is the destination folder ID. */
+  "parentId": string;
+}
 /** DownloadFileInput selects one Box file by its numeric ID. */
 export interface DownloadFileInput {
   /** FileID appears in Box Web's /files/<ID> URL. */
@@ -138,6 +307,179 @@ export interface UploadedFile {
   /** SHA1 is Box's hexadecimal digest of current content. */
   "sha1": string;
 }
+/** GetFileInput selects one Box file by its decimal ID. */
+export interface GetFileInput {
+  /** FileID appears in Box Web's /files/<ID> URL. */
+  "fileId": string;
+}
+/** BoxFile contains selected metadata for one Box file. */
+export interface BoxFile {
+  /** ID is the stable Box file ID. */
+  "id": string;
+  /** Type is always file. */
+  "type": string;
+  /** Name is the current file name. */
+  "name": string;
+  /** Size is the file size in bytes. */
+  "size": SignedInteger;
+  /** SHA1 is the provider content digest when available. */
+  "sha1": string;
+}
+/** GetFolderInput selects one Box folder by its decimal ID. */
+export interface GetFolderInput {
+  /** FolderID appears in Box Web's /folders/<ID> URL; 0 is the root folder. */
+  "folderId": string;
+}
+/** BoxFolder contains selected metadata for one Box folder. */
+export interface BoxFolder {
+  /** ID is the stable Box folder ID. */
+  "id": string;
+  /** Type is always folder. */
+  "type": string;
+  /** Name is the current folder name. */
+  "name": string;
+}
+/** ListFolderItemsInput selects one offset page in a Box folder. */
+export interface ListFolderItemsInput {
+  /** FolderID appears in Box Web's /folders/<ID> URL; 0 is the root folder. */
+  "folderId": string;
+  /** Limit is 1 through 1000 items; zero uses Box's default. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based page offset. */
+  "offset"?: number | undefined;
+}
+/** BoxItem contains selected metadata for one folder or search result. */
+export interface BoxItem {
+  /** ID is the stable Box item ID. */
+  "id": string;
+  /** Type is file, folder, or web_link. */
+  "type": string;
+  /** Name is the current item name. */
+  "name": string;
+}
+/** BoxItemPage contains one offset page of Box items. */
+export interface BoxItemPage {
+  /** Entries are the items in this page. */
+  "entries": Array<BoxItem> | null;
+  /** Limit is the provider page size. */
+  "limit": SignedInteger;
+  /** Offset is the zero-based provider page offset. */
+  "offset": SignedInteger;
+  /** TotalCount is Box's total-count bound for this listing. */
+  "total_count": SignedInteger;
+}
+/** SearchFilesInput searches accessible files by name or content. */
+export interface SearchFilesInput {
+  /** Query is Box search text; blank is invalid. */
+  "query": string;
+  /** Limit is 1 through 200 results; zero uses Box's default. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based result offset. */
+  "offset"?: number | undefined;
+}
+/** SearchFoldersInput searches accessible folders by name. */
+export interface SearchFoldersInput {
+  /** Query is Box search text; blank is invalid. */
+  "query": string;
+  /** Limit is 1 through 200 results; zero uses Box's default. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based result offset. */
+  "offset"?: number | undefined;
+}
+/** DeleteFileInput selects one Box file for deletion. */
+export interface DeleteFileInput {
+  /** FileID appears in Box Web's /files/<ID> URL. */
+  "fileId": string;
+}
+/** DeletedBoxItem records an item ID after Box accepts deletion. */
+export interface DeletedBoxItem {
+  /** ID is the file or folder ID accepted by Box. */
+  "id": string;
+}
+/** DeleteFolderInput selects one empty Box folder for deletion. */
+export interface DeleteFolderInput {
+  /** FolderID appears in Box Web's /folders/<ID> URL; root is not deletable. */
+  "folderId": string;
+}
+
+/** Runtime validator for CreateBoxFolderInput. */
+export const CreateBoxFolderInputSchema = z.strictObject({
+  "parentId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateBoxFolderInput>;
+
+/** Runtime validator for CreatedBoxItem. */
+export const CreatedBoxItemSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "name": z.string(),
+  "parentId": z.string(),
+}) satisfies z.ZodType<CreatedBoxItem>;
+
+/** Runtime validator for CopyBoxFileInput. */
+export const CopyBoxFileInputSchema = z.strictObject({
+  "fileId": z.string(),
+  "parentId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CopyBoxFileInput>;
+
+/** Runtime validator for CopyBoxFolderInput. */
+export const CopyBoxFolderInputSchema = z.strictObject({
+  "folderId": z.string(),
+  "parentId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CopyBoxFolderInput>;
+
+/** Runtime validator for UpdateBoxFileInput. */
+export const UpdateBoxFileInputSchema = z.strictObject({
+  "fileId": z.string(),
+  "name": z.string().optional(),
+  "parentId": z.string().optional(),
+  "sharedLinkAccess": z.string().optional(),
+}) satisfies z.ZodType<UpdateBoxFileInput>;
+
+/** Runtime validator for UpdatedBoxItem. */
+export const UpdatedBoxItemSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "name": z.string(),
+  "parentId": z.string().optional(),
+}) satisfies z.ZodType<UpdatedBoxItem>;
+
+/** Runtime validator for UpdateBoxFolderInput. */
+export const UpdateBoxFolderInputSchema = z.strictObject({
+  "folderId": z.string(),
+  "name": z.string().optional(),
+  "parentId": z.string().optional(),
+  "sharedLinkAccess": z.string().optional(),
+}) satisfies z.ZodType<UpdateBoxFolderInput>;
+
+/** Runtime validator for ShareBoxFileInput. */
+export const ShareBoxFileInputSchema = z.strictObject({
+  "fileId": z.string(),
+  "access": z.string(),
+}) satisfies z.ZodType<ShareBoxFileInput>;
+
+/** Runtime validator for ShareBoxFolderInput. */
+export const ShareBoxFolderInputSchema = z.strictObject({
+  "folderId": z.string(),
+  "access": z.string(),
+}) satisfies z.ZodType<ShareBoxFolderInput>;
+
+/** Runtime validator for CreateBoxFileInput. */
+export const CreateBoxFileInputSchema = z.strictObject({
+  "parentId": z.string(),
+  "name": z.string(),
+  "contentBase64": z.string(),
+}) satisfies z.ZodType<CreateBoxFileInput>;
+
+/** Runtime validator for CreatedBoxFile. */
+export const CreatedBoxFileSchema = z.strictObject({
+  "fileId": z.string(),
+  "name": z.string(),
+  "sha1": z.string(),
+  "parentId": z.string(),
+}) satisfies z.ZodType<CreatedBoxFile>;
 
 /** Runtime validator for DownloadFileInput. */
 export const DownloadFileInputSchema = z.strictObject({
@@ -163,3 +505,80 @@ export const UploadedFileSchema = z.strictObject({
   "name": z.string(),
   "sha1": z.string(),
 }) satisfies z.ZodType<UploadedFile>;
+
+/** Runtime validator for GetFileInput. */
+export const GetFileInputSchema = z.strictObject({
+  "fileId": z.string(),
+}) satisfies z.ZodType<GetFileInput>;
+
+/** Runtime validator for BoxFile. */
+export const BoxFileSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "name": z.string(),
+  "size": signedIntegerSchema,
+  "sha1": z.string(),
+}) satisfies z.ZodType<BoxFile>;
+
+/** Runtime validator for GetFolderInput. */
+export const GetFolderInputSchema = z.strictObject({
+  "folderId": z.string(),
+}) satisfies z.ZodType<GetFolderInput>;
+
+/** Runtime validator for BoxFolder. */
+export const BoxFolderSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<BoxFolder>;
+
+/** Runtime validator for ListFolderItemsInput. */
+export const ListFolderItemsInputSchema = z.strictObject({
+  "folderId": z.string(),
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<ListFolderItemsInput>;
+
+/** Runtime validator for BoxItem. */
+export const BoxItemSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<BoxItem>;
+
+/** Runtime validator for BoxItemPage. */
+export const BoxItemPageSchema = z.strictObject({
+  "entries": z.array(BoxItemSchema).nullable(),
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+  "total_count": signedIntegerSchema,
+}) satisfies z.ZodType<BoxItemPage>;
+
+/** Runtime validator for SearchFilesInput. */
+export const SearchFilesInputSchema = z.strictObject({
+  "query": z.string(),
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<SearchFilesInput>;
+
+/** Runtime validator for SearchFoldersInput. */
+export const SearchFoldersInputSchema = z.strictObject({
+  "query": z.string(),
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<SearchFoldersInput>;
+
+/** Runtime validator for DeleteFileInput. */
+export const DeleteFileInputSchema = z.strictObject({
+  "fileId": z.string(),
+}) satisfies z.ZodType<DeleteFileInput>;
+
+/** Runtime validator for DeletedBoxItem. */
+export const DeletedBoxItemSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedBoxItem>;
+
+/** Runtime validator for DeleteFolderInput. */
+export const DeleteFolderInputSchema = z.strictObject({
+  "folderId": z.string(),
+}) satisfies z.ZodType<DeleteFolderInput>;

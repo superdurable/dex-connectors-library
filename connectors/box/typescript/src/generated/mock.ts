@@ -2,13 +2,74 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile } from './models.js';
-import { DownloadFileInputSchema, DownloadedFileSchema, UploadFileInputSchema, UploadedFileSchema } from './models.js';
-import { ProviderID, DownloadFileDefinition, UploadFileDefinition } from './definitions.js';
+import type { CreateBoxFolderInput, CreatedBoxItem, CopyBoxFileInput, CopyBoxFolderInput, UpdateBoxFileInput, UpdatedBoxItem, UpdateBoxFolderInput, ShareBoxFileInput, ShareBoxFolderInput, CreateBoxFileInput, CreatedBoxFile, DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile, GetFileInput, BoxFile, GetFolderInput, BoxFolder, ListFolderItemsInput, BoxItem, BoxItemPage, SearchFilesInput, SearchFoldersInput, DeleteFileInput, DeletedBoxItem, DeleteFolderInput } from './models.js';
+import { parseExactIntegerJSON, CreateBoxFolderInputSchema, CreatedBoxItemSchema, CopyBoxFileInputSchema, CopyBoxFolderInputSchema, UpdateBoxFileInputSchema, UpdatedBoxItemSchema, UpdateBoxFolderInputSchema, ShareBoxFileInputSchema, ShareBoxFolderInputSchema, CreateBoxFileInputSchema, CreatedBoxFileSchema, DownloadFileInputSchema, DownloadedFileSchema, UploadFileInputSchema, UploadedFileSchema, GetFileInputSchema, BoxFileSchema, GetFolderInputSchema, BoxFolderSchema, ListFolderItemsInputSchema, BoxItemSchema, BoxItemPageSchema, SearchFilesInputSchema, SearchFoldersInputSchema, DeleteFileInputSchema, DeletedBoxItemSchema, DeleteFolderInputSchema } from './models.js';
+import { ProviderID, CreateFolderDefinition, CopyFileDefinition, CopyFolderDefinition, UpdateFileDefinition, UpdateFolderDefinition, ShareFileDefinition, ShareFolderDefinition, CreateFileDefinition, DownloadFileDefinition, UploadFileDefinition, GetFileDefinition, GetFolderDefinition, ListFolderItemsDefinition, SearchFilesDefinition, SearchFoldersDefinition, DeleteFileDefinition, DeleteFolderDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateBoxFolderInput in scripted cases. */
+export const emptyCreateBoxFolderInput: CreateBoxFolderInput = CreateBoxFolderInputSchema.parse({
+  "parentId": '',
+  "name": '',
+});
+/** Go zero value for CreatedBoxItem in scripted cases. */
+export const emptyCreatedBoxItem: CreatedBoxItem = CreatedBoxItemSchema.parse({
+  "id": '',
+  "type": '',
+  "name": '',
+  "parentId": '',
+});
+/** Go zero value for CopyBoxFileInput in scripted cases. */
+export const emptyCopyBoxFileInput: CopyBoxFileInput = CopyBoxFileInputSchema.parse({
+  "fileId": '',
+  "parentId": '',
+  "name": '',
+});
+/** Go zero value for CopyBoxFolderInput in scripted cases. */
+export const emptyCopyBoxFolderInput: CopyBoxFolderInput = CopyBoxFolderInputSchema.parse({
+  "folderId": '',
+  "parentId": '',
+  "name": '',
+});
+/** Go zero value for UpdateBoxFileInput in scripted cases. */
+export const emptyUpdateBoxFileInput: UpdateBoxFileInput = UpdateBoxFileInputSchema.parse({
+  "fileId": '',
+});
+/** Go zero value for UpdatedBoxItem in scripted cases. */
+export const emptyUpdatedBoxItem: UpdatedBoxItem = UpdatedBoxItemSchema.parse({
+  "id": '',
+  "type": '',
+  "name": '',
+});
+/** Go zero value for UpdateBoxFolderInput in scripted cases. */
+export const emptyUpdateBoxFolderInput: UpdateBoxFolderInput = UpdateBoxFolderInputSchema.parse({
+  "folderId": '',
+});
+/** Go zero value for ShareBoxFileInput in scripted cases. */
+export const emptyShareBoxFileInput: ShareBoxFileInput = ShareBoxFileInputSchema.parse({
+  "fileId": '',
+  "access": '',
+});
+/** Go zero value for ShareBoxFolderInput in scripted cases. */
+export const emptyShareBoxFolderInput: ShareBoxFolderInput = ShareBoxFolderInputSchema.parse({
+  "folderId": '',
+  "access": '',
+});
+/** Go zero value for CreateBoxFileInput in scripted cases. */
+export const emptyCreateBoxFileInput: CreateBoxFileInput = CreateBoxFileInputSchema.parse({
+  "parentId": '',
+  "name": '',
+  "contentBase64": '',
+});
+/** Go zero value for CreatedBoxFile in scripted cases. */
+export const emptyCreatedBoxFile: CreatedBoxFile = CreatedBoxFileSchema.parse({
+  "fileId": '',
+  "name": '',
+  "sha1": '',
+  "parentId": '',
+});
 /** Go zero value for DownloadFileInput in scripted cases. */
 export const emptyDownloadFileInput: DownloadFileInput = DownloadFileInputSchema.parse({
   "fileId": '',
@@ -30,6 +91,217 @@ export const emptyUploadedFile: UploadedFile = UploadedFileSchema.parse({
   "name": '',
   "sha1": '',
 });
+/** Go zero value for GetFileInput in scripted cases. */
+export const emptyGetFileInput: GetFileInput = GetFileInputSchema.parse({
+  "fileId": '',
+});
+/** Go zero value for BoxFile in scripted cases. */
+export const emptyBoxFile: BoxFile = BoxFileSchema.parse({
+  "id": '',
+  "type": '',
+  "name": '',
+  "size": 0,
+  "sha1": '',
+});
+/** Go zero value for GetFolderInput in scripted cases. */
+export const emptyGetFolderInput: GetFolderInput = GetFolderInputSchema.parse({
+  "folderId": '',
+});
+/** Go zero value for BoxFolder in scripted cases. */
+export const emptyBoxFolder: BoxFolder = BoxFolderSchema.parse({
+  "id": '',
+  "type": '',
+  "name": '',
+});
+/** Go zero value for ListFolderItemsInput in scripted cases. */
+export const emptyListFolderItemsInput: ListFolderItemsInput = ListFolderItemsInputSchema.parse({
+  "folderId": '',
+});
+/** Go zero value for BoxItem in scripted cases. */
+export const emptyBoxItem: BoxItem = BoxItemSchema.parse({
+  "id": '',
+  "type": '',
+  "name": '',
+});
+/** Go zero value for BoxItemPage in scripted cases. */
+export const emptyBoxItemPage: BoxItemPage = BoxItemPageSchema.parse({
+  "entries": [],
+  "limit": 0,
+  "offset": 0,
+  "total_count": 0,
+});
+/** Go zero value for SearchFilesInput in scripted cases. */
+export const emptySearchFilesInput: SearchFilesInput = SearchFilesInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for SearchFoldersInput in scripted cases. */
+export const emptySearchFoldersInput: SearchFoldersInput = SearchFoldersInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for DeleteFileInput in scripted cases. */
+export const emptyDeleteFileInput: DeleteFileInput = DeleteFileInputSchema.parse({
+  "fileId": '',
+});
+/** Go zero value for DeletedBoxItem in scripted cases. */
+export const emptyDeletedBoxItem: DeletedBoxItem = DeletedBoxItemSchema.parse({
+  "id": '',
+});
+/** Go zero value for DeleteFolderInput in scripted cases. */
+export const emptyDeleteFolderInput: DeleteFolderInput = DeleteFolderInputSchema.parse({
+  "folderId": '',
+});
+
+/** Script the created branch. */
+export function createFolderCreated(value: CreatedBoxItem, failure?: Failure): Case<CreatedBoxItem> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createFolderProviderRejected(value: CreatedBoxItem, failure?: Failure): Case<CreatedBoxItem> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createFolderDefect(value: CreatedBoxItem, failure?: Failure): Case<CreatedBoxItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createFolder. */
+export function createFolderRetry(failure: Failure, retryAfterMs = 0): Case<CreatedBoxItem> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createFolder attempt. */
+export function createFolderUncertain(value: CreatedBoxItem, failure: Failure): Case<CreatedBoxItem> { return uncertainCase(value, failure); }
+/** Manifest scenario createFolderDefault for createFolder. */
+export function createFolderCreateFolderDefault(): Case<CreatedBoxItem> {
+  const value = CreatedBoxItemSchema.parse(parseExactIntegerJSON("{\"id\":\"54321\",\"name\":\"New folder\",\"parentId\":\"0\",\"type\":\"folder\"}"));
+  return branchCase("created", value);
+}
+/** Default createFolder scenario. */
+export function createFolderDefault(): Case<CreatedBoxItem> { return createFolderCreateFolderDefault(); }
+
+/** Script the copied branch. */
+export function copyFileCopied(value: CreatedBoxItem, failure?: Failure): Case<CreatedBoxItem> { return branchCase("copied", value, failure); }
+/** Script the providerRejected branch. */
+export function copyFileProviderRejected(value: CreatedBoxItem, failure?: Failure): Case<CreatedBoxItem> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function copyFileDefect(value: CreatedBoxItem, failure?: Failure): Case<CreatedBoxItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of copyFile. */
+export function copyFileRetry(failure: Failure, retryAfterMs = 0): Case<CreatedBoxItem> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain copyFile attempt. */
+export function copyFileUncertain(value: CreatedBoxItem, failure: Failure): Case<CreatedBoxItem> { return uncertainCase(value, failure); }
+/** Manifest scenario copyFileDefault for copyFile. */
+export function copyFileCopyFileDefault(): Case<CreatedBoxItem> {
+  const value = CreatedBoxItemSchema.parse(parseExactIntegerJSON("{\"id\":\"67890\",\"name\":\"Copy.txt\",\"parentId\":\"0\",\"type\":\"file\"}"));
+  return branchCase("copied", value);
+}
+/** Default copyFile scenario. */
+export function copyFileDefault(): Case<CreatedBoxItem> { return copyFileCopyFileDefault(); }
+
+/** Script the copied branch. */
+export function copyFolderCopied(value: CreatedBoxItem, failure?: Failure): Case<CreatedBoxItem> { return branchCase("copied", value, failure); }
+/** Script the providerRejected branch. */
+export function copyFolderProviderRejected(value: CreatedBoxItem, failure?: Failure): Case<CreatedBoxItem> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function copyFolderDefect(value: CreatedBoxItem, failure?: Failure): Case<CreatedBoxItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of copyFolder. */
+export function copyFolderRetry(failure: Failure, retryAfterMs = 0): Case<CreatedBoxItem> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain copyFolder attempt. */
+export function copyFolderUncertain(value: CreatedBoxItem, failure: Failure): Case<CreatedBoxItem> { return uncertainCase(value, failure); }
+/** Manifest scenario copyFolderDefault for copyFolder. */
+export function copyFolderCopyFolderDefault(): Case<CreatedBoxItem> {
+  const value = CreatedBoxItemSchema.parse(parseExactIntegerJSON("{\"id\":\"67891\",\"name\":\"Copy folder\",\"parentId\":\"0\",\"type\":\"folder\"}"));
+  return branchCase("copied", value);
+}
+/** Default copyFolder scenario. */
+export function copyFolderDefault(): Case<CreatedBoxItem> { return copyFolderCopyFolderDefault(); }
+
+/** Script the updated branch. */
+export function updateFileUpdated(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateFileNotFound(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateFileProviderRejected(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateFileInvalidResponse(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateFileDefect(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateFile. */
+export function updateFileRetry(failure: Failure, retryAfterMs = 0): Case<UpdatedBoxItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateFileDefault for updateFile. */
+export function updateFileUpdateFileDefault(): Case<UpdatedBoxItem> {
+  const value = UpdatedBoxItemSchema.parse(parseExactIntegerJSON("{\"id\":\"12345\",\"name\":\"renamed.txt\",\"parentId\":\"0\",\"type\":\"file\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateFile scenario. */
+export function updateFileDefault(): Case<UpdatedBoxItem> { return updateFileUpdateFileDefault(); }
+
+/** Script the updated branch. */
+export function updateFolderUpdated(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateFolderNotFound(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateFolderProviderRejected(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateFolderInvalidResponse(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateFolderDefect(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateFolder. */
+export function updateFolderRetry(failure: Failure, retryAfterMs = 0): Case<UpdatedBoxItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateFolderDefault for updateFolder. */
+export function updateFolderUpdateFolderDefault(): Case<UpdatedBoxItem> {
+  const value = UpdatedBoxItemSchema.parse(parseExactIntegerJSON("{\"id\":\"54321\",\"name\":\"Renamed\",\"parentId\":\"0\",\"type\":\"folder\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateFolder scenario. */
+export function updateFolderDefault(): Case<UpdatedBoxItem> { return updateFolderUpdateFolderDefault(); }
+
+/** Script the shared branch. */
+export function shareFileShared(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("shared", value, failure); }
+/** Script the notFound branch. */
+export function shareFileNotFound(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function shareFileProviderRejected(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function shareFileInvalidResponse(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function shareFileDefect(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of shareFile. */
+export function shareFileRetry(failure: Failure, retryAfterMs = 0): Case<UpdatedBoxItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario shareFileDefault for shareFile. */
+export function shareFileShareFileDefault(): Case<UpdatedBoxItem> {
+  const value = UpdatedBoxItemSchema.parse(parseExactIntegerJSON("{\"id\":\"12345\",\"name\":\"report.txt\",\"parentId\":\"0\",\"type\":\"file\"}"));
+  return branchCase("shared", value);
+}
+/** Default shareFile scenario. */
+export function shareFileDefault(): Case<UpdatedBoxItem> { return shareFileShareFileDefault(); }
+
+/** Script the shared branch. */
+export function shareFolderShared(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("shared", value, failure); }
+/** Script the notFound branch. */
+export function shareFolderNotFound(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function shareFolderProviderRejected(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function shareFolderInvalidResponse(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function shareFolderDefect(value: UpdatedBoxItem, failure?: Failure): Case<UpdatedBoxItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of shareFolder. */
+export function shareFolderRetry(failure: Failure, retryAfterMs = 0): Case<UpdatedBoxItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario shareFolderDefault for shareFolder. */
+export function shareFolderShareFolderDefault(): Case<UpdatedBoxItem> {
+  const value = UpdatedBoxItemSchema.parse(parseExactIntegerJSON("{\"id\":\"54321\",\"name\":\"Reports\",\"parentId\":\"0\",\"type\":\"folder\"}"));
+  return branchCase("shared", value);
+}
+/** Default shareFolder scenario. */
+export function shareFolderDefault(): Case<UpdatedBoxItem> { return shareFolderShareFolderDefault(); }
+
+/** Script the created branch. */
+export function createFileCreated(value: CreatedBoxFile, failure?: Failure): Case<CreatedBoxFile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createFileProviderRejected(value: CreatedBoxFile, failure?: Failure): Case<CreatedBoxFile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createFileDefect(value: CreatedBoxFile, failure?: Failure): Case<CreatedBoxFile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createFile. */
+export function createFileRetry(failure: Failure, retryAfterMs = 0): Case<CreatedBoxFile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createFile attempt. */
+export function createFileUncertain(value: CreatedBoxFile, failure: Failure): Case<CreatedBoxFile> { return uncertainCase(value, failure); }
+/** Manifest scenario createFileDefault for createFile. */
+export function createFileCreateFileDefault(): Case<CreatedBoxFile> {
+  const value = CreatedBoxFileSchema.parse(parseExactIntegerJSON("{\"fileId\":\"12345\",\"name\":\"report.txt\",\"parentId\":\"0\",\"sha1\":\"F7FF9E8B7BB2E09B70935A5D785E0CC5D9D0ABF0\"}"));
+  return branchCase("created", value);
+}
+/** Default createFile scenario. */
+export function createFileDefault(): Case<CreatedBoxFile> { return createFileCreateFileDefault(); }
 
 /** Script the downloaded branch. */
 export function downloadFileDownloaded(value: DownloadedFile, failure?: Failure): Case<DownloadedFile> { return branchCase("downloaded", value, failure); }
@@ -47,7 +319,7 @@ export function downloadFileDefect(value: DownloadedFile, failure?: Failure): Ca
 export function downloadFileRetry(failure: Failure, retryAfterMs = 0): Case<DownloadedFile> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario downloadedDefault for downloadFile. */
 export function downloadFileDownloadedDefault(): Case<DownloadedFile> {
-  const value = DownloadedFileSchema.parse({"contentBase64":"SGVsbG8=","contentBytes":5,"fileId":"12345"});
+  const value = DownloadedFileSchema.parse(parseExactIntegerJSON("{\"contentBase64\":\"SGVsbG8=\",\"contentBytes\":5,\"fileId\":\"12345\"}"));
   return branchCase("downloaded", value);
 }
 /** Default downloadFile scenario. */
@@ -67,29 +339,225 @@ export function uploadFileDefect(value: UploadedFile, failure?: Failure): Case<U
 export function uploadFileRetry(failure: Failure, retryAfterMs = 0): Case<UploadedFile> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario uploadedDefault for uploadFile. */
 export function uploadFileUploadedDefault(): Case<UploadedFile> {
-  const value = UploadedFileSchema.parse({"fileId":"12345","name":"example.txt","sha1":"F7FF9E8B7BB2E09B70935A5D785E0CC5D9D0ABF0"});
+  const value = UploadedFileSchema.parse(parseExactIntegerJSON("{\"fileId\":\"12345\",\"name\":\"example.txt\",\"sha1\":\"F7FF9E8B7BB2E09B70935A5D785E0CC5D9D0ABF0\"}"));
   return branchCase("uploaded", value);
 }
 /** Default uploadFile scenario. */
 export function uploadFileDefault(): Case<UploadedFile> { return uploadFileUploadedDefault(); }
 
+/** Script the found branch. */
+export function getFileFound(value: BoxFile, failure?: Failure): Case<BoxFile> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getFileNotFound(value: BoxFile, failure?: Failure): Case<BoxFile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getFileProviderRejected(value: BoxFile, failure?: Failure): Case<BoxFile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getFileInvalidResponse(value: BoxFile, failure?: Failure): Case<BoxFile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getFileDefect(value: BoxFile, failure?: Failure): Case<BoxFile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getFile. */
+export function getFileRetry(failure: Failure, retryAfterMs = 0): Case<BoxFile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getFileDefault for getFile. */
+export function getFileGetFileDefault(): Case<BoxFile> {
+  const value = BoxFileSchema.parse(parseExactIntegerJSON("{\"id\":\"12345\",\"name\":\"example.txt\",\"sha1\":\"\",\"size\":0,\"type\":\"file\"}"));
+  return branchCase("found", value);
+}
+/** Default getFile scenario. */
+export function getFileDefault(): Case<BoxFile> { return getFileGetFileDefault(); }
+
+/** Script the found branch. */
+export function getFolderFound(value: BoxFolder, failure?: Failure): Case<BoxFolder> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getFolderNotFound(value: BoxFolder, failure?: Failure): Case<BoxFolder> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getFolderProviderRejected(value: BoxFolder, failure?: Failure): Case<BoxFolder> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getFolderInvalidResponse(value: BoxFolder, failure?: Failure): Case<BoxFolder> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getFolderDefect(value: BoxFolder, failure?: Failure): Case<BoxFolder> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getFolder. */
+export function getFolderRetry(failure: Failure, retryAfterMs = 0): Case<BoxFolder> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getFolderDefault for getFolder. */
+export function getFolderGetFolderDefault(): Case<BoxFolder> {
+  const value = BoxFolderSchema.parse(parseExactIntegerJSON("{\"id\":\"54321\",\"name\":\"Documents\",\"type\":\"folder\"}"));
+  return branchCase("found", value);
+}
+/** Default getFolder scenario. */
+export function getFolderDefault(): Case<BoxFolder> { return getFolderGetFolderDefault(); }
+
+/** Script the listed branch. */
+export function listFolderItemsListed(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listFolderItemsNotFound(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listFolderItemsProviderRejected(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listFolderItemsInvalidResponse(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listFolderItemsDefect(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listFolderItems. */
+export function listFolderItemsRetry(failure: Failure, retryAfterMs = 0): Case<BoxItemPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listFolderItemsDefault for listFolderItems. */
+export function listFolderItemsListFolderItemsDefault(): Case<BoxItemPage> {
+  const value = BoxItemPageSchema.parse(parseExactIntegerJSON("{\"entries\":[{\"id\":\"12345\",\"name\":\"example.txt\",\"type\":\"file\"}],\"limit\":100,\"offset\":0,\"total_count\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listFolderItems scenario. */
+export function listFolderItemsDefault(): Case<BoxItemPage> { return listFolderItemsListFolderItemsDefault(); }
+
+/** Script the found branch. */
+export function searchFilesFound(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function searchFilesProviderRejected(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchFilesInvalidResponse(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchFilesDefect(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchFiles. */
+export function searchFilesRetry(failure: Failure, retryAfterMs = 0): Case<BoxItemPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario searchFilesDefault for searchFiles. */
+export function searchFilesSearchFilesDefault(): Case<BoxItemPage> {
+  const value = BoxItemPageSchema.parse(parseExactIntegerJSON("{\"entries\":[{\"id\":\"12345\",\"name\":\"example.txt\",\"type\":\"file\"}],\"limit\":30,\"offset\":0,\"total_count\":1}"));
+  return branchCase("found", value);
+}
+/** Default searchFiles scenario. */
+export function searchFilesDefault(): Case<BoxItemPage> { return searchFilesSearchFilesDefault(); }
+
+/** Script the found branch. */
+export function searchFoldersFound(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function searchFoldersProviderRejected(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchFoldersInvalidResponse(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchFoldersDefect(value: BoxItemPage, failure?: Failure): Case<BoxItemPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchFolders. */
+export function searchFoldersRetry(failure: Failure, retryAfterMs = 0): Case<BoxItemPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario searchFoldersDefault for searchFolders. */
+export function searchFoldersSearchFoldersDefault(): Case<BoxItemPage> {
+  const value = BoxItemPageSchema.parse(parseExactIntegerJSON("{\"entries\":[{\"id\":\"54321\",\"name\":\"Documents\",\"type\":\"folder\"}],\"limit\":30,\"offset\":0,\"total_count\":1}"));
+  return branchCase("found", value);
+}
+/** Default searchFolders scenario. */
+export function searchFoldersDefault(): Case<BoxItemPage> { return searchFoldersSearchFoldersDefault(); }
+
+/** Script the deleted branch. */
+export function deleteFileDeleted(value: DeletedBoxItem, failure?: Failure): Case<DeletedBoxItem> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteFileNotFound(value: DeletedBoxItem, failure?: Failure): Case<DeletedBoxItem> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteFileProviderRejected(value: DeletedBoxItem, failure?: Failure): Case<DeletedBoxItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteFileInvalidResponse(value: DeletedBoxItem, failure?: Failure): Case<DeletedBoxItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteFileDefect(value: DeletedBoxItem, failure?: Failure): Case<DeletedBoxItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteFile. */
+export function deleteFileRetry(failure: Failure, retryAfterMs = 0): Case<DeletedBoxItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deleteFileDefault for deleteFile. */
+export function deleteFileDeleteFileDefault(): Case<DeletedBoxItem> {
+  const value = DeletedBoxItemSchema.parse(parseExactIntegerJSON("{\"id\":\"12345\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteFile scenario. */
+export function deleteFileDefault(): Case<DeletedBoxItem> { return deleteFileDeleteFileDefault(); }
+
+/** Script the deleted branch. */
+export function deleteFolderDeleted(value: DeletedBoxItem, failure?: Failure): Case<DeletedBoxItem> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteFolderNotFound(value: DeletedBoxItem, failure?: Failure): Case<DeletedBoxItem> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteFolderProviderRejected(value: DeletedBoxItem, failure?: Failure): Case<DeletedBoxItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteFolderInvalidResponse(value: DeletedBoxItem, failure?: Failure): Case<DeletedBoxItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteFolderDefect(value: DeletedBoxItem, failure?: Failure): Case<DeletedBoxItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteFolder. */
+export function deleteFolderRetry(failure: Failure, retryAfterMs = 0): Case<DeletedBoxItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deleteFolderDefault for deleteFolder. */
+export function deleteFolderDeleteFolderDefault(): Case<DeletedBoxItem> {
+  const value = DeletedBoxItemSchema.parse(parseExactIntegerJSON("{\"id\":\"54321\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteFolder scenario. */
+export function deleteFolderDefault(): Case<DeletedBoxItem> { return deleteFolderDeleteFolderDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createFolder: MockMutation<CreateBoxFolderInput, CreatedBoxItem>;
+  readonly #copyFile: MockMutation<CopyBoxFileInput, CreatedBoxItem>;
+  readonly #copyFolder: MockMutation<CopyBoxFolderInput, CreatedBoxItem>;
+  readonly #updateFile: MockMutation<UpdateBoxFileInput, UpdatedBoxItem>;
+  readonly #updateFolder: MockMutation<UpdateBoxFolderInput, UpdatedBoxItem>;
+  readonly #shareFile: MockMutation<ShareBoxFileInput, UpdatedBoxItem>;
+  readonly #shareFolder: MockMutation<ShareBoxFolderInput, UpdatedBoxItem>;
+  readonly #createFile: MockMutation<CreateBoxFileInput, CreatedBoxFile>;
   readonly #downloadFile: MockQuery<DownloadFileInput, DownloadedFile>;
   readonly #uploadFile: MockMutation<UploadFileInput, UploadedFile>;
+  readonly #getFile: MockQuery<GetFileInput, BoxFile>;
+  readonly #getFolder: MockQuery<GetFolderInput, BoxFolder>;
+  readonly #listFolderItems: MockQuery<ListFolderItemsInput, BoxItemPage>;
+  readonly #searchFiles: MockQuery<SearchFilesInput, BoxItemPage>;
+  readonly #searchFolders: MockQuery<SearchFoldersInput, BoxItemPage>;
+  readonly #deleteFile: MockMutation<DeleteFileInput, DeletedBoxItem>;
+  readonly #deleteFolder: MockMutation<DeleteFolderInput, DeletedBoxItem>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createFolder = newMutation<CreateBoxFolderInput, CreatedBoxItem>(CreateFolderDefinition).default(createFolderDefault());
+    this.#copyFile = newMutation<CopyBoxFileInput, CreatedBoxItem>(CopyFileDefinition).default(copyFileDefault());
+    this.#copyFolder = newMutation<CopyBoxFolderInput, CreatedBoxItem>(CopyFolderDefinition).default(copyFolderDefault());
+    this.#updateFile = newMutation<UpdateBoxFileInput, UpdatedBoxItem>(UpdateFileDefinition).default(updateFileDefault());
+    this.#updateFolder = newMutation<UpdateBoxFolderInput, UpdatedBoxItem>(UpdateFolderDefinition).default(updateFolderDefault());
+    this.#shareFile = newMutation<ShareBoxFileInput, UpdatedBoxItem>(ShareFileDefinition).default(shareFileDefault());
+    this.#shareFolder = newMutation<ShareBoxFolderInput, UpdatedBoxItem>(ShareFolderDefinition).default(shareFolderDefault());
+    this.#createFile = newMutation<CreateBoxFileInput, CreatedBoxFile>(CreateFileDefinition).default(createFileDefault());
     this.#downloadFile = newQuery<DownloadFileInput, DownloadedFile>(DownloadFileDefinition).default(downloadFileDefault());
     this.#uploadFile = newMutation<UploadFileInput, UploadedFile>(UploadFileDefinition).default(uploadFileDefault());
+    this.#getFile = newQuery<GetFileInput, BoxFile>(GetFileDefinition).default(getFileDefault());
+    this.#getFolder = newQuery<GetFolderInput, BoxFolder>(GetFolderDefinition).default(getFolderDefault());
+    this.#listFolderItems = newQuery<ListFolderItemsInput, BoxItemPage>(ListFolderItemsDefinition).default(listFolderItemsDefault());
+    this.#searchFiles = newQuery<SearchFilesInput, BoxItemPage>(SearchFilesDefinition).default(searchFilesDefault());
+    this.#searchFolders = newQuery<SearchFoldersInput, BoxItemPage>(SearchFoldersDefinition).default(searchFoldersDefault());
+    this.#deleteFile = newMutation<DeleteFileInput, DeletedBoxItem>(DeleteFileDefinition).default(deleteFileDefault());
+    this.#deleteFolder = newMutation<DeleteFolderInput, DeletedBoxItem>(DeleteFolderDefinition).default(deleteFolderDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createFolder(): MockMutation<CreateBoxFolderInput, CreatedBoxItem> { return this.#createFolder; }
+  copyFile(): MockMutation<CopyBoxFileInput, CreatedBoxItem> { return this.#copyFile; }
+  copyFolder(): MockMutation<CopyBoxFolderInput, CreatedBoxItem> { return this.#copyFolder; }
+  updateFile(): MockMutation<UpdateBoxFileInput, UpdatedBoxItem> { return this.#updateFile; }
+  updateFolder(): MockMutation<UpdateBoxFolderInput, UpdatedBoxItem> { return this.#updateFolder; }
+  shareFile(): MockMutation<ShareBoxFileInput, UpdatedBoxItem> { return this.#shareFile; }
+  shareFolder(): MockMutation<ShareBoxFolderInput, UpdatedBoxItem> { return this.#shareFolder; }
+  createFile(): MockMutation<CreateBoxFileInput, CreatedBoxFile> { return this.#createFile; }
   downloadFile(): MockQuery<DownloadFileInput, DownloadedFile> { return this.#downloadFile; }
   uploadFile(): MockMutation<UploadFileInput, UploadedFile> { return this.#uploadFile; }
+  getFile(): MockQuery<GetFileInput, BoxFile> { return this.#getFile; }
+  getFolder(): MockQuery<GetFolderInput, BoxFolder> { return this.#getFolder; }
+  listFolderItems(): MockQuery<ListFolderItemsInput, BoxItemPage> { return this.#listFolderItems; }
+  searchFiles(): MockQuery<SearchFilesInput, BoxItemPage> { return this.#searchFiles; }
+  searchFolders(): MockQuery<SearchFoldersInput, BoxItemPage> { return this.#searchFolders; }
+  deleteFile(): MockMutation<DeleteFileInput, DeletedBoxItem> { return this.#deleteFile; }
+  deleteFolder(): MockMutation<DeleteFolderInput, DeletedBoxItem> { return this.#deleteFolder; }
   assertNoFailures(): void {
+    this.#createFolder.assertNoFailures();
+    this.#copyFile.assertNoFailures();
+    this.#copyFolder.assertNoFailures();
+    this.#updateFile.assertNoFailures();
+    this.#updateFolder.assertNoFailures();
+    this.#shareFile.assertNoFailures();
+    this.#shareFolder.assertNoFailures();
+    this.#createFile.assertNoFailures();
     this.#downloadFile.assertNoFailures();
     this.#uploadFile.assertNoFailures();
+    this.#getFile.assertNoFailures();
+    this.#getFolder.assertNoFailures();
+    this.#listFolderItems.assertNoFailures();
+    this.#searchFiles.assertNoFailures();
+    this.#searchFolders.assertNoFailures();
+    this.#deleteFile.assertNoFailures();
+    this.#deleteFolder.assertNoFailures();
   }
 }

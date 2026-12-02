@@ -8,3 +8,4 @@ export * from './operations.js';
 export * from './connection.js';
 export * from './project.js';
 export * from './steps.js';
+export * from './management.js';

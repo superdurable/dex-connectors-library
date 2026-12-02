@@ -16,6 +16,7 @@ import { isCredentialMaterialError } from './generated/models.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './models.js';
 import { DownloadFileOperation, UploadFileOperation } from './operations.js';
+import * as management from './management.js';
 
 /** One bounded provider response or classified transport failure. */
 export interface BoxExchange {
@@ -70,6 +71,51 @@ export class BoxClient {
   /** Bind the bounded download Query. */ downloadFile(): DownloadFileOperation { return new DownloadFileOperation(this); }
   /** Bind the bounded replacement Mutation. */ uploadFile(): UploadFileOperation { return new UploadFileOperation(this); }
 
+  /** Bind the createFolder operation. */
+  createFolder(): management.CreateFolderOperation { return new management.CreateFolderOperation(this); }
+
+  /** Bind the copyFile operation. */
+  copyFile(): management.CopyFileOperation { return new management.CopyFileOperation(this); }
+
+  /** Bind the copyFolder operation. */
+  copyFolder(): management.CopyFolderOperation { return new management.CopyFolderOperation(this); }
+
+  /** Bind the updateFile operation. */
+  updateFile(): management.UpdateFileOperation { return new management.UpdateFileOperation(this); }
+
+  /** Bind the updateFolder operation. */
+  updateFolder(): management.UpdateFolderOperation { return new management.UpdateFolderOperation(this); }
+
+  /** Bind the shareFile operation. */
+  shareFile(): management.ShareFileOperation { return new management.ShareFileOperation(this); }
+
+  /** Bind the shareFolder operation. */
+  shareFolder(): management.ShareFolderOperation { return new management.ShareFolderOperation(this); }
+
+  /** Bind the createFile operation. */
+  createFile(): management.CreateFileOperation { return new management.CreateFileOperation(this); }
+
+  /** Bind the getFile operation. */
+  getFile(): management.GetFileOperation { return new management.GetFileOperation(this); }
+
+  /** Bind the getFolder operation. */
+  getFolder(): management.GetFolderOperation { return new management.GetFolderOperation(this); }
+
+  /** Bind the listFolderItems operation. */
+  listFolderItems(): management.ListFolderItemsOperation { return new management.ListFolderItemsOperation(this); }
+
+  /** Bind the searchFiles operation. */
+  searchFiles(): management.SearchFilesOperation { return new management.SearchFilesOperation(this); }
+
+  /** Bind the searchFolders operation. */
+  searchFolders(): management.SearchFoldersOperation { return new management.SearchFoldersOperation(this); }
+
+  /** Bind the deleteFile operation. */
+  deleteFile(): management.DeleteFileOperation { return new management.DeleteFileOperation(this); }
+
+  /** Bind the deleteFolder operation. */
+  deleteFolder(): management.DeleteFolderOperation { return new management.DeleteFolderOperation(this); }
+
   /** Download one file, following only Box's signed HTTPS content URL. */
   async download(call: Call, fileID: string): Promise<BoxExchange> {
     const token = await this.resolveToken(call);
@@ -97,16 +143,36 @@ export class BoxClient {
   async upload(call: Call, fileID: string, name: string, content: Uint8Array): Promise<BoxExchange> {
     const token = await this.resolveToken(call);
     if (typeof token !== 'string') return token;
-    const boundary = 'dexbox' + randomBytes(12).toString('hex');
-    const escapedName = name.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]/g, '_');
-    const body = Buffer.concat([
-      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="attributes"\r\n\r\n${JSON.stringify({ name })}\r\n`),
-      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${escapedName}"\r\nContent-Type: application/octet-stream\r\n\r\n`),
-      Buffer.from(content), Buffer.from(`\r\n--${boundary}--\r\n`),
-    ]);
+    const { body, contentType } = encodeBoxMultipart({ name }, name, content);
     return this.request(call, 'POST', this.uploadBaseURL + `/2.0/files/${fileID}/content`, {
-      Authorization: 'Bearer ' + token, Accept: 'application/json', 'Content-Type': `multipart/form-data; boundary=${boundary}`,
+      Authorization: 'Bearer ' + token, Accept: 'application/json', 'Content-Type': contentType,
     }, this.maxResponseBytes, token, body);
+  }
+
+  /** Send a bounded request against the configured Box API. */
+  async itemRequest(call: Call, method: string, path: string, payload?: object): Promise<BoxExchange> {
+    const send = await this.prepareItemRequest(call, method, path, payload);
+    return typeof send === 'function' ? send(call.context.cancellationSignal) : send;
+  }
+
+  /** Resolve credentials outside the fence and bind them to one metadata request. */
+  async prepareItemRequest(call: Call, method: string, path: string, payload?: object,
+    file?: { name: string; content: Uint8Array }): Promise<BoxExchange | ((signal: AbortSignal) => Promise<BoxExchange>)> {
+    if (!path.startsWith('/2.0/')) return emptyExchange('request');
+    const token = await this.resolveToken(call);
+    if (typeof token !== 'string') return token;
+    const headers: Record<string, string> = { Authorization: 'Bearer ' + token, Accept: 'application/json' };
+    let body: Uint8Array | undefined;
+    if (file) {
+      const multipart = encodeBoxMultipart(payload ?? {}, file.name, file.content);
+      body = multipart.body;
+      headers['Content-Type'] = multipart.contentType;
+    } else if (payload !== undefined) {
+      body = Buffer.from(JSON.stringify(payload));
+      headers['Content-Type'] = 'application/json';
+    }
+    const url = (file ? this.uploadBaseURL : this.baseURL) + path;
+    return signal => this.request(call, method, url, headers, this.maxResponseBytes, token, body, signal, false);
   }
 
   private async resolveToken(call: Call): Promise<string | BoxExchange> {
@@ -124,12 +190,13 @@ export class BoxClient {
   }
 
   private async request(call: Call, method: string, url: string, headers: Record<string, string>,
-    successLimit: number, token: string, body?: Uint8Array): Promise<BoxExchange> {
+    successLimit: number, token: string, body?: Uint8Array, signal = call.context.cancellationSignal,
+    captureRedirect = true): Promise<BoxExchange> {
     const request: ProviderRequest = {
       url, method, headers: { ...headers, 'User-Agent': 'Dex Connector (https://superdurable.io)' },
       maxResponseBytes: Math.max(successLimit, this.maxResponseBytes),
       addressPolicy: new URL(url).protocol === 'http:' ? 'privateNetworkHTTP' : 'publicHTTPS',
-      timeoutMs: this.timeoutMs, signal: call.context.cancellationSignal,
+      timeoutMs: this.timeoutMs, signal,
       ...(body === undefined ? {} : { body }),
     };
     let response: ProviderResponse;
@@ -139,19 +206,34 @@ export class BoxClient {
         ...emptyExchange('tooLarge'), status: error.status ?? 0, requestSent: true,
         retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after'), this.now()),
       };
+      if (error instanceof ProviderTransportError && !captureRedirect && error.status !== undefined) return {
+        ...emptyExchange('read'), status: error.status, requestSent: true,
+        retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after'), this.now()),
+      };
       if (error instanceof ProviderTransportError) return {
         ...emptyExchange('request'), requestSent: !error.isProvablyNotSent,
       };
       return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'), this.now());
-    const location = response.status === 302 ? header(response.headers, 'location') : '';
+    const location = captureRedirect && response.status === 302 ? header(response.headers, 'location') : '';
     if (location.includes(token) || Buffer.from(response.body).includes(token))
       return { status: response.status, body: new Uint8Array(), retryAfterMs, requestSent: true, error: 'credential' };
     const limit = response.status === 200 ? successLimit : this.maxResponseBytes;
     if (response.body.length > limit) return { status: response.status, body: new Uint8Array(), retryAfterMs, requestSent: true, error: 'tooLarge' };
     return { status: response.status, body: response.body, retryAfterMs, requestSent: true, ...(location ? { location } : {}) };
   }
+}
+
+function encodeBoxMultipart(attributes: object, name: string, content: Uint8Array): { body: Uint8Array; contentType: string } {
+  const boundary = 'dexbox' + randomBytes(12).toString('hex');
+  const escapedName = name.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]/g, '_');
+  const body = Buffer.concat([
+    Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="attributes"\r\n\r\n${JSON.stringify(attributes)}\r\n`),
+    Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${escapedName}"\r\nContent-Type: application/octet-stream\r\n\r\n`),
+    Buffer.from(content), Buffer.from(`\r\n--${boundary}--\r\n`),
+  ]);
+  return { body, contentType: `multipart/form-data; boundary=${boundary}` };
 }
 
 function emptyExchange(error: NonNullable<BoxExchange['error']>): BoxExchange {

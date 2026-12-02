@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Worker entrypoint for the Box file download Flow."""
+"""Worker entrypoint for the Box file and folder Flows."""
 
 import asyncio
 import os
@@ -13,16 +13,53 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.box import new_project_connection
 
 from .flow import CONNECTION_NAME, DownloadFileFlow
+from .operations import (
+    CopyFileFlow,
+    CopyFolderFlow,
+    CreateFileFlow,
+    CreateFolderFlow,
+    DeleteFileFlow,
+    DeleteFolderFlow,
+    GetFileFlow,
+    GetFolderFlow,
+    ListFolderItemsFlow,
+    SearchFilesFlow,
+    SearchFoldersFlow,
+    ShareFileFlow,
+    ShareFolderFlow,
+    UpdateFileFlow,
+    UpdateFolderFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the Box connection and serve file downloads."""
+    """Load the Box connection and serve the registered Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([DownloadFileFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                DownloadFileFlow(connection),
+                CreateFolderFlow(connection),
+                CopyFileFlow(connection),
+                CopyFolderFlow(connection),
+                UpdateFileFlow(connection),
+                UpdateFolderFlow(connection),
+                ShareFileFlow(connection),
+                ShareFolderFlow(connection),
+                CreateFileFlow(connection),
+                GetFileFlow(connection),
+                GetFolderFlow(connection),
+                ListFolderItemsFlow(connection),
+                SearchFilesFlow(connection),
+                SearchFoldersFlow(connection),
+                DeleteFileFlow(connection),
+                DeleteFolderFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-box-python-download-blobs")
         )
