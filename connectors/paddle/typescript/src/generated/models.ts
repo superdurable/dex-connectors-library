@@ -98,6 +98,15 @@ export interface CustomerIDInput {
   /** CustomerID is a ctm_ ID from the Paddle Customers page or an API response. */
   "customerId": string;
 }
+/** UpdateCustomerInput replaces a customer's name and email. */
+export interface UpdateCustomerInput {
+  /** CustomerID identifies the customer to update. */
+  "customerId": string;
+  /** Email is the replacement email address. */
+  "email": string;
+  /** Name is the replacement full name. */
+  "name": string;
+}
 /** ListDiscountsInput selects one page of discounts. */
 export interface ListDiscountsInput {
   /** PerPage is the page size from 1 through 200. */
@@ -136,6 +145,15 @@ export interface DiscountIDInput {
   /** DiscountID is a dsc_ ID from Catalog > Discounts or an API response. */
   "discountId": string;
 }
+/** UpdateDiscountInput replaces a discount's description and percentage amount. */
+export interface UpdateDiscountInput {
+  /** DiscountID identifies the discount. */
+  "discountId": string;
+  /** Description is the replacement private reference label. */
+  "description": string;
+  /** Amount is the replacement percentage as a decimal string. */
+  "amount": string;
+}
 /** ListProductsInput selects one page of products. */
 export interface ListProductsInput {
   /** PerPage is the page size from 1 through 200. */
@@ -167,6 +185,15 @@ export interface ProductPage {
 export interface ProductIDInput {
   /** ProductID is a pro_ ID from Catalog > Products or an API response. */
   "productId": string;
+}
+/** UpdateProductInput replaces a product's name and description. */
+export interface UpdateProductInput {
+  /** ProductID identifies the product to update. */
+  "productId": string;
+  /** Name is the replacement product name. */
+  "name": string;
+  /** Description is the replacement description; blank clears it. */
+  "description": string;
 }
 /** ListPricesInput selects a page of product prices. */
 export interface ListPricesInput {
@@ -210,6 +237,17 @@ export interface PriceIDInput {
   /** PriceID is a pri_ ID from Catalog > Products > Prices or an API response. */
   "priceId": string;
 }
+/** UpdatePriceInput replaces a price's description and base amount. */
+export interface UpdatePriceInput {
+  /** PriceID identifies the price. */
+  "priceId": string;
+  /** Description is the replacement private merchant reference. */
+  "description": string;
+  /** Amount is the replacement positive minor-unit amount. */
+  "amount": string;
+  /** CurrencyCode is the replacement ISO 4217 currency code. */
+  "currencyCode": string;
+}
 /** ListTransactionsInput selects one page of Paddle transactions. */
 export interface ListTransactionsInput {
   /** PerPage is the page size from 1 through 30. */
@@ -236,6 +274,20 @@ export interface TransactionPage {
   "hasMore": boolean;
   /** NextCursor is the next page's txn_ ID or blank after the last page. */
   "nextCursor": string;
+}
+/** UpdateTransactionInput attaches a customer and billing address to a draft transaction. */
+export interface UpdateTransactionInput {
+  /** TransactionID identifies a draft or ready transaction. */
+  "transactionId": string;
+  /** CustomerID identifies the customer to bill. */
+  "customerId": string;
+  /** AddressID identifies that customer's billing address. */
+  "addressId": string;
+}
+/** GetTransactionInput selects a transaction by its non-secret Paddle ID. */
+export interface GetTransactionInput {
+  /** TransactionID is a Paddle Billing transaction ID prefixed txn_. */
+  "transactionId": string;
 }
 /** ListSubscriptionsInput selects a page of subscriptions. */
 export interface ListSubscriptionsInput {
@@ -267,10 +319,12 @@ export interface SubscriptionIDInput {
   /** SubscriptionID is a Paddle sub_ identifier. */
   "subscriptionId": string;
 }
-/** GetTransactionInput selects a transaction by its non-secret Paddle ID. */
-export interface GetTransactionInput {
-  /** TransactionID is a Paddle Billing transaction ID prefixed txn_. */
-  "transactionId": string;
+/** SetNextBillingDateInput shifts the next renewal without an immediate charge. */
+export interface SetNextBillingDateInput {
+  /** SubscriptionID is the Paddle sub_ identifier. */
+  "subscriptionId": string;
+  /** NextBilledAt is the new next renewal time in RFC 3339 format. */
+  "nextBilledAt": string;
 }
 
 /** Runtime validator for ListCustomersInput. */
@@ -299,6 +353,13 @@ export const CustomerPageSchema = z.strictObject({
 export const CustomerIDInputSchema = z.strictObject({
   "customerId": z.string(),
 }) satisfies z.ZodType<CustomerIDInput>;
+
+/** Runtime validator for UpdateCustomerInput. */
+export const UpdateCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "email": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateCustomerInput>;
 
 /** Runtime validator for ListDiscountsInput. */
 export const ListDiscountsInputSchema = z.strictObject({
@@ -329,6 +390,13 @@ export const DiscountIDInputSchema = z.strictObject({
   "discountId": z.string(),
 }) satisfies z.ZodType<DiscountIDInput>;
 
+/** Runtime validator for UpdateDiscountInput. */
+export const UpdateDiscountInputSchema = z.strictObject({
+  "discountId": z.string(),
+  "description": z.string(),
+  "amount": z.string(),
+}) satisfies z.ZodType<UpdateDiscountInput>;
+
 /** Runtime validator for ListProductsInput. */
 export const ListProductsInputSchema = z.strictObject({
   "perPage": z.number().int(),
@@ -354,6 +422,13 @@ export const ProductPageSchema = z.strictObject({
 export const ProductIDInputSchema = z.strictObject({
   "productId": z.string(),
 }) satisfies z.ZodType<ProductIDInput>;
+
+/** Runtime validator for UpdateProductInput. */
+export const UpdateProductInputSchema = z.strictObject({
+  "productId": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdateProductInput>;
 
 /** Runtime validator for ListPricesInput. */
 export const ListPricesInputSchema = z.strictObject({
@@ -386,6 +461,14 @@ export const PriceIDInputSchema = z.strictObject({
   "priceId": z.string(),
 }) satisfies z.ZodType<PriceIDInput>;
 
+/** Runtime validator for UpdatePriceInput. */
+export const UpdatePriceInputSchema = z.strictObject({
+  "priceId": z.string(),
+  "description": z.string(),
+  "amount": z.string(),
+  "currencyCode": z.string(),
+}) satisfies z.ZodType<UpdatePriceInput>;
+
 /** Runtime validator for ListTransactionsInput. */
 export const ListTransactionsInputSchema = z.strictObject({
   "perPage": z.number().int(),
@@ -406,6 +489,18 @@ export const TransactionPageSchema = z.strictObject({
   "hasMore": z.boolean(),
   "nextCursor": z.string(),
 }) satisfies z.ZodType<TransactionPage>;
+
+/** Runtime validator for UpdateTransactionInput. */
+export const UpdateTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+  "customerId": z.string(),
+  "addressId": z.string(),
+}) satisfies z.ZodType<UpdateTransactionInput>;
+
+/** Runtime validator for GetTransactionInput. */
+export const GetTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+}) satisfies z.ZodType<GetTransactionInput>;
 
 /** Runtime validator for ListSubscriptionsInput. */
 export const ListSubscriptionsInputSchema = z.strictObject({
@@ -432,7 +527,8 @@ export const SubscriptionIDInputSchema = z.strictObject({
   "subscriptionId": z.string(),
 }) satisfies z.ZodType<SubscriptionIDInput>;
 
-/** Runtime validator for GetTransactionInput. */
-export const GetTransactionInputSchema = z.strictObject({
-  "transactionId": z.string(),
-}) satisfies z.ZodType<GetTransactionInput>;
+/** Runtime validator for SetNextBillingDateInput. */
+export const SetNextBillingDateInputSchema = z.strictObject({
+  "subscriptionId": z.string(),
+  "nextBilledAt": z.string(),
+}) satisfies z.ZodType<SetNextBillingDateInput>;

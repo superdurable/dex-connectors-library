@@ -12,7 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.paddle import new_project_connection
 
-from . import operations
+from . import operations, safe_flows
 from .flow import CONNECTION_NAME, TransactionInspectionFlow
 
 
@@ -37,6 +37,17 @@ async def run_worker() -> None:
                 operations.ListTransactionsFlow(connection),
                 operations.ListSubscriptionsFlow(connection),
                 operations.GetSubscriptionFlow(connection),
+                safe_flows.UpdateCustomerFlow(connection),
+                safe_flows.ArchiveCustomerFlow(connection),
+                safe_flows.UpdateDiscountFlow(connection),
+                safe_flows.ArchiveDiscountFlow(connection),
+                safe_flows.UpdateProductFlow(connection),
+                safe_flows.ArchiveProductFlow(connection),
+                safe_flows.UpdatePriceFlow(connection),
+                safe_flows.ArchivePriceFlow(connection),
+                safe_flows.UpdateTransactionFlow(connection),
+                safe_flows.CancelTransactionFlow(connection),
+                safe_flows.SetNextBillingDateFlow(connection),
             ],
             allow_async_handlers=True,
         )

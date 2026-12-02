@@ -15,6 +15,18 @@ sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
 OPERATIONS = {
+    "updateCustomer",
+    "archiveCustomer",
+    "updateDiscount",
+    "archiveDiscount",
+    "updateProduct",
+    "archiveProduct",
+    "updatePrice",
+    "archivePrice",
+    "updateTransaction",
+    "cancelTransaction",
+    "setNextBillingDate",
+
     "getCustomer",
     "getDiscount",
     "getPrice",
@@ -45,6 +57,12 @@ ADAPTER = conformance.PythonOperationAdapter(
         http_client,
     ),
     input_types={
+        "archiveCustomer": paddle.CustomerIDInput,
+        "archiveDiscount": paddle.DiscountIDInput,
+        "archiveProduct": paddle.ProductIDInput,
+        "archivePrice": paddle.PriceIDInput,
+        "cancelTransaction": paddle.GetTransactionInput,
+
         "getCustomer": paddle.CustomerIDInput,
         "getDiscount": paddle.DiscountIDInput,
         "getProduct": paddle.ProductIDInput,

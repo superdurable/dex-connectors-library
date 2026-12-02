@@ -72,6 +72,20 @@ class CustomerIDInput:
 setattr(CustomerIDInput, '__module__', 'dex_connectors.paddle.models')
 
 
+# UpdateCustomerInput replaces a customer's name and email.
+@dataclass(frozen=True, slots=True)
+class UpdateCustomerInput:
+    # CustomerID identifies the customer to update.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+    # Email is the replacement email address.
+    email: str = ''
+    # Name is the replacement full name.
+    name: str = ''
+
+
+setattr(UpdateCustomerInput, '__module__', 'dex_connectors.paddle.models')
+
+
 # ListDiscountsInput selects one page of discounts.
 @dataclass(frozen=True, slots=True)
 class ListDiscountsInput:
@@ -135,6 +149,20 @@ class DiscountIDInput:
 setattr(DiscountIDInput, '__module__', 'dex_connectors.paddle.models')
 
 
+# UpdateDiscountInput replaces a discount's description and percentage amount.
+@dataclass(frozen=True, slots=True)
+class UpdateDiscountInput:
+    # DiscountID identifies the discount.
+    discount_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'discountId'})
+    # Description is the replacement private reference label.
+    description: str = ''
+    # Amount is the replacement percentage as a decimal string.
+    amount: str = ''
+
+
+setattr(UpdateDiscountInput, '__module__', 'dex_connectors.paddle.models')
+
+
 # ListProductsInput selects one page of products.
 @dataclass(frozen=True, slots=True)
 class ListProductsInput:
@@ -190,6 +218,20 @@ class ProductIDInput:
 
 
 setattr(ProductIDInput, '__module__', 'dex_connectors.paddle.models')
+
+
+# UpdateProductInput replaces a product's name and description.
+@dataclass(frozen=True, slots=True)
+class UpdateProductInput:
+    # ProductID identifies the product to update.
+    product_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'productId'})
+    # Name is the replacement product name.
+    name: str = ''
+    # Description is the replacement description; blank clears it.
+    description: str = ''
+
+
+setattr(UpdateProductInput, '__module__', 'dex_connectors.paddle.models')
 
 
 # ListPricesInput selects a page of product prices.
@@ -259,6 +301,22 @@ class PriceIDInput:
 setattr(PriceIDInput, '__module__', 'dex_connectors.paddle.models')
 
 
+# UpdatePriceInput replaces a price's description and base amount.
+@dataclass(frozen=True, slots=True)
+class UpdatePriceInput:
+    # PriceID identifies the price.
+    price_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'priceId'})
+    # Description is the replacement private merchant reference.
+    description: str = ''
+    # Amount is the replacement positive minor-unit amount.
+    amount: str = ''
+    # CurrencyCode is the replacement ISO 4217 currency code.
+    currency_code: str = _dataclass_field(default='', metadata={'dex_json_name': 'currencyCode'})
+
+
+setattr(UpdatePriceInput, '__module__', 'dex_connectors.paddle.models')
+
+
 # ListTransactionsInput selects one page of Paddle transactions.
 @dataclass(frozen=True, slots=True)
 class ListTransactionsInput:
@@ -304,6 +362,30 @@ class TransactionPage:
 TransactionPage.__annotations__['items'] = tuple[TransactionStatus, ...] | None
 TransactionPage.__dataclass_fields__['items'].type = tuple[TransactionStatus, ...] | None
 setattr(TransactionPage, '__module__', 'dex_connectors.paddle.models')
+
+
+# UpdateTransactionInput attaches a customer and billing address to a draft transaction.
+@dataclass(frozen=True, slots=True)
+class UpdateTransactionInput:
+    # TransactionID identifies a draft or ready transaction.
+    transaction_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'transactionId'})
+    # CustomerID identifies the customer to bill.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+    # AddressID identifies that customer's billing address.
+    address_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'addressId'})
+
+
+setattr(UpdateTransactionInput, '__module__', 'dex_connectors.paddle.models')
+
+
+# GetTransactionInput selects a transaction by its non-secret Paddle ID.
+@dataclass(frozen=True, slots=True)
+class GetTransactionInput:
+    # TransactionID is a Paddle Billing transaction ID prefixed txn_.
+    transaction_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'transactionId'})
+
+
+setattr(GetTransactionInput, '__module__', 'dex_connectors.paddle.models')
 
 
 # ListSubscriptionsInput selects a page of subscriptions.
@@ -361,11 +443,13 @@ class SubscriptionIDInput:
 setattr(SubscriptionIDInput, '__module__', 'dex_connectors.paddle.models')
 
 
-# GetTransactionInput selects a transaction by its non-secret Paddle ID.
+# SetNextBillingDateInput shifts the next renewal without an immediate charge.
 @dataclass(frozen=True, slots=True)
-class GetTransactionInput:
-    # TransactionID is a Paddle Billing transaction ID prefixed txn_.
-    transaction_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'transactionId'})
+class SetNextBillingDateInput:
+    # SubscriptionID is the Paddle sub_ identifier.
+    subscription_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'subscriptionId'})
+    # NextBilledAt is the new next renewal time in RFC 3339 format.
+    next_billed_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextBilledAt'})
 
 
-setattr(GetTransactionInput, '__module__', 'dex_connectors.paddle.models')
+setattr(SetNextBillingDateInput, '__module__', 'dex_connectors.paddle.models')

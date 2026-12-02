@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Paddle Queries for Dex Flows."""
+"""Paddle Queries and Mutations for Dex Flows."""
 
 from .client import Client, Config, Credentials, GetTransactionOperation
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
@@ -25,10 +25,29 @@ from .models import (
     PricePage,
     ProductIDInput,
     ProductPage,
+    SetNextBillingDateInput,
     SubscriptionIDInput,
     SubscriptionPage,
     TransactionPage,
     TransactionStatus,
+    UpdateCustomerInput,
+    UpdateDiscountInput,
+    UpdatePriceInput,
+    UpdateProductInput,
+    UpdateTransactionInput,
+)
+from .mutations import (
+    ArchiveCustomerOperation,
+    ArchiveDiscountOperation,
+    ArchivePriceOperation,
+    ArchiveProductOperation,
+    CancelTransactionOperation,
+    SetNextBillingDateOperation,
+    UpdateCustomerOperation,
+    UpdateDiscountOperation,
+    UpdatePriceOperation,
+    UpdateProductOperation,
+    UpdateTransactionOperation,
 )
 from .queries import (
     GetCustomerOperation,
@@ -44,6 +63,11 @@ from .queries import (
     ListTransactionsOperation,
 )
 from .steps import (
+    new_archive_customer_step,
+    new_archive_discount_step,
+    new_archive_price_step,
+    new_archive_product_step,
+    new_cancel_transaction_step,
     new_get_customer_step,
     new_get_discount_step,
     new_get_price_step,
@@ -56,9 +80,43 @@ from .steps import (
     new_list_products_step,
     new_list_subscriptions_step,
     new_list_transactions_step,
+    new_set_next_billing_date_step,
+    new_update_customer_step,
+    new_update_discount_step,
+    new_update_price_step,
+    new_update_product_step,
+    new_update_transaction_step,
 )
 
 __all__ = [
+    "ArchiveCustomerOperation",
+    "ArchiveDiscountOperation",
+    "ArchivePriceOperation",
+    "ArchiveProductOperation",
+    "CancelTransactionOperation",
+    "SetNextBillingDateOperation",
+    "UpdateCustomerOperation",
+    "UpdateDiscountOperation",
+    "UpdatePriceOperation",
+    "UpdateProductOperation",
+    "UpdateTransactionOperation",
+    "new_archive_customer_step",
+    "new_archive_discount_step",
+    "new_archive_price_step",
+    "new_archive_product_step",
+    "new_cancel_transaction_step",
+    "new_set_next_billing_date_step",
+    "new_update_customer_step",
+    "new_update_discount_step",
+    "new_update_price_step",
+    "new_update_product_step",
+    "new_update_transaction_step",
+    "SetNextBillingDateInput",
+    "UpdateCustomerInput",
+    "UpdateDiscountInput",
+    "UpdatePriceInput",
+    "UpdateProductInput",
+    "UpdateTransactionInput",
     "GetCustomerOperation",
     "GetDiscountOperation",
     "GetPriceOperation",

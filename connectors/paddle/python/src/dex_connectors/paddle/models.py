@@ -24,7 +24,13 @@ from ._generated.models import PriceIDInput as PriceIDInput
 from ._generated.models import PricePage as PricePage
 from ._generated.models import ProductIDInput as ProductIDInput
 from ._generated.models import ProductPage as ProductPage
+from ._generated.models import SetNextBillingDateInput as SetNextBillingDateInput
 from ._generated.models import SubscriptionIDInput as SubscriptionIDInput
 from ._generated.models import SubscriptionPage as SubscriptionPage
 from ._generated.models import TransactionPage as TransactionPage
 from ._generated.models import TransactionStatus as TransactionStatus
+from ._generated.models import UpdateCustomerInput as UpdateCustomerInput
+from ._generated.models import UpdateDiscountInput as UpdateDiscountInput
+from ._generated.models import UpdatePriceInput as UpdatePriceInput
+from ._generated.models import UpdateProductInput as UpdateProductInput
+from ._generated.models import UpdateTransactionInput as UpdateTransactionInput

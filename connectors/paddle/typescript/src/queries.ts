@@ -51,18 +51,21 @@ const subscriptionStates = ['active', 'canceled', 'past_due', 'paused', 'trialin
 const taxCategories = ['digital-goods', 'ebooks', 'implementation-services', 'professional-services', 'saas',
   'software-programming-services', 'standard', 'training-services', 'website-hosting'];
 
-function isValidID(value: unknown, prefix: string): value is string {
+/** Check the Paddle provider contract for isValidID. */
+export function isValidID(value: unknown, prefix: string): value is string {
   return typeof value === 'string' && value.length === prefix.length + 26 && value.startsWith(prefix) && /^[a-z0-9]{26}$/.test(value.slice(prefix.length));
 }
 
-function isValidEmail(value: string): boolean {
+/** Check the Paddle provider contract for isValidEmail. */
+export function isValidEmail(value: string): boolean {
   const size = Buffer.byteLength(value);
   return size > 2 && size <= 320 && value.split('@').length === 2 && !/[ \r\n\t]/.test(value);
 }
 
 function isValidCode(value: string): boolean { return /^[A-Za-z0-9]{1,32}$/.test(value); }
 
-function isValidTimestamp(value: string): boolean {
+/** Check the Paddle provider contract for isValidTimestamp. */
+export function isValidTimestamp(value: string): boolean {
   const match = /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2}))$/.exec(value);
   if (!match || match[0] !== value) return false;
   const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
@@ -122,26 +125,30 @@ function page(raw: unknown, path: string, prefix: string): { items: unknown[]; h
   return { items: envelope.data, hasMore, nextCursor };
 }
 
-function customer(raw: unknown, expected = ''): models.PaddleCustomer {
+/** Check the Paddle provider contract for customer. */
+export function customer(raw: unknown, expected = ''): models.PaddleCustomer {
   const data = object(raw), email = string(data, 'email');
   if (!isValidEmail(email)) throw new TypeError('Paddle returned an invalid customer email');
   return { id: resourceID(data, 'ctm_', expected), email, name: string(data, 'name'), status: resourceStatus(data) };
 }
 
-function discount(raw: unknown, expected = ''): models.PaddleDiscount {
+/** Check the Paddle provider contract for discount. */
+export function discount(raw: unknown, expected = ''): models.PaddleDiscount {
   const data = object(raw), description = string(data, 'description'), type = string(data, 'type'), amount = string(data, 'amount');
   if (!description || !type || !amount) throw new TypeError('Paddle returned incomplete discount data');
   return { id: resourceID(data, 'dsc_', expected), code: string(data, 'code'), description, type, amount, status: resourceStatus(data) };
 }
 
-function product(raw: unknown, expected = ''): models.PaddleProduct {
+/** Check the Paddle provider contract for product. */
+export function product(raw: unknown, expected = ''): models.PaddleProduct {
   const data = object(raw), name = string(data, 'name'), taxCategory = string(data, 'tax_category');
   if (!name.trim() || Buffer.byteLength(name) > 200 || !taxCategories.includes(taxCategory))
     throw new TypeError('Paddle returned invalid product details');
   return { id: resourceID(data, 'pro_', expected), name, taxCategory, status: resourceStatus(data) };
 }
 
-function price(raw: unknown, expected = ''): models.PaddlePrice {
+/** Check the Paddle provider contract for price. */
+export function price(raw: unknown, expected = ''): models.PaddlePrice {
   const data = object(raw), unit = object(data.unit_price), cycle = object(data.billing_cycle ?? {});
   const description = string(data, 'description'), amount = string(unit, 'amount'), currencyCode = string(unit, 'currency_code');
   const billingInterval = string(cycle, 'interval'), billingFrequency = cycle.frequency ?? 0;
@@ -155,7 +162,8 @@ function price(raw: unknown, expected = ''): models.PaddlePrice {
     description, amount, currencyCode, status: resourceStatus(data), billingInterval, billingFrequency };
 }
 
-function subscription(raw: unknown, expected = ''): models.PaddleSubscription {
+/** Check the Paddle provider contract for subscription. */
+export function subscription(raw: unknown, expected = ''): models.PaddleSubscription {
   const data = object(raw), nextBilledAt = string(data, 'next_billed_at');
   if (data.next_billed_at != null && !isValidTimestamp(nextBilledAt)) throw new TypeError('Paddle returned an invalid renewal time');
   return { id: resourceID(data, 'sub_', expected), status: resourceStatus(data, subscriptionStates), nextBilledAt };

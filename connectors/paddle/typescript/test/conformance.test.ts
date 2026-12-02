@@ -2,13 +2,25 @@
 // SPDX-License-Identifier: MIT
 
 import { it } from 'vitest';
-import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
+import { RetryError, runMutation, SecretString, StaticCredentialProvider, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { PaddleClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
-import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
 const operations = new Set([
+  'updateCustomer',
+  'archiveCustomer',
+  'updateDiscount',
+  'archiveDiscount',
+  'updateProduct',
+  'archiveProduct',
+  'updatePrice',
+  'archivePrice',
+  'updateTransaction',
+  'cancelTransaction',
+  'setNextBillingDate',
+
   'getCustomer',
   'getDiscount',
   'getPrice',
@@ -25,6 +37,11 @@ const operations = new Set([
 const scenarios = loadScenarios(new URL('../../../../conformance/connectors/paddle/scenarios.json', import.meta.url)).filter(scenario => operations.has(scenario.operation));
 const connection = { provider: 'paddle', name: 'paddle' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokePaddle, '/api'));
+
+function productionMutation<Input, Output>(operation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
+  return invokeProductionMutation(operation, key,
+    recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
+}
 
 async function invokePaddle(scenario: Scenario, recorder: ExchangeRecorder) {
   const credentials: Array<[typeof connection, { apiKey: SecretString }]> = [[connection, { apiKey: new SecretString('sample-paddle-api-key') }]];
@@ -48,5 +65,16 @@ async function invokePaddle(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'listTransactions') return client.listTransactions().invoke(call, models.ListTransactionsInputSchema.parse(scenario.input));
   if (scenario.operation === 'listSubscriptions') return client.listSubscriptions().invoke(call, models.ListSubscriptionsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getSubscription') return client.getSubscription().invoke(call, models.SubscriptionIDInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateCustomer') return productionMutation(client.updateCustomer(), call, models.UpdateCustomerInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'archiveCustomer') return productionMutation(client.archiveCustomer(), call, models.CustomerIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateDiscount') return productionMutation(client.updateDiscount(), call, models.UpdateDiscountInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'archiveDiscount') return productionMutation(client.archiveDiscount(), call, models.DiscountIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateProduct') return productionMutation(client.updateProduct(), call, models.UpdateProductInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'archiveProduct') return productionMutation(client.archiveProduct(), call, models.ProductIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updatePrice') return productionMutation(client.updatePrice(), call, models.UpdatePriceInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'archivePrice') return productionMutation(client.archivePrice(), call, models.PriceIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateTransaction') return productionMutation(client.updateTransaction(), call, models.UpdateTransactionInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'cancelTransaction') return productionMutation(client.cancelTransaction(), call, models.GetTransactionInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'setNextBillingDate') return productionMutation(client.setNextBillingDate(), call, models.SetNextBillingDateInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Paddle operation ${scenario.operation}`);
 }

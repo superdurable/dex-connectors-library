@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListCustomersInput, CustomerPage, CustomerIDInput, PaddleCustomer, ListDiscountsInput, DiscountPage, DiscountIDInput, PaddleDiscount, ListProductsInput, ProductPage, ProductIDInput, PaddleProduct, ListPricesInput, PricePage, PriceIDInput, PaddlePrice, ListTransactionsInput, TransactionPage, ListSubscriptionsInput, SubscriptionPage, SubscriptionIDInput, PaddleSubscription, GetTransactionInput, TransactionStatus } from './models.js';
+import type { ListCustomersInput, CustomerPage, CustomerIDInput, PaddleCustomer, UpdateCustomerInput, ListDiscountsInput, DiscountPage, DiscountIDInput, PaddleDiscount, UpdateDiscountInput, ListProductsInput, ProductPage, ProductIDInput, PaddleProduct, UpdateProductInput, ListPricesInput, PricePage, PriceIDInput, PaddlePrice, UpdatePriceInput, ListTransactionsInput, TransactionPage, UpdateTransactionInput, TransactionStatus, GetTransactionInput, ListSubscriptionsInput, SubscriptionPage, SubscriptionIDInput, PaddleSubscription, SetNextBillingDateInput } from './models.js';
 
 /** Configuration for the listCustomers connector Step. */
 export interface ListCustomersStepConfig<StepInput, OperationInput = ListCustomersInput, OperationOutput = CustomerPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -59,6 +59,74 @@ export function newGetCustomerStep<StepInput, OperationInput = CustomerIDInput, 
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCustomer(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateCustomer connector Step. */
+export interface UpdateCustomerStepConfig<StepInput, OperationInput = UpdateCustomerInput, OperationOutput = PaddleCustomer> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCustomer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle updated the customer. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Customer is absent. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Paddle rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Paddle returned malformed customer JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCustomer Step from a named connection. */
+export function newUpdateCustomerStep<StepInput, OperationInput = UpdateCustomerInput, OperationOutput = PaddleCustomer>(configuration: UpdateCustomerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCustomer(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the archiveCustomer connector Step. */
+export interface ArchiveCustomerStepConfig<StepInput, OperationInput = CustomerIDInput, OperationOutput = PaddleCustomer> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ archiveCustomer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle archived the customer. */
+  archived: StepTarget<MutationResult<OperationOutput>>;
+  /** Customer is absent. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Paddle rejected archival. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Paddle returned malformed customer JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the archiveCustomer Step from a named connection. */
+export function newArchiveCustomerStep<StepInput, OperationInput = CustomerIDInput, OperationOutput = PaddleCustomer>(configuration: ArchiveCustomerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, archived, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.archiveCustomer(), connection: connection.reference, branches: [
+    goToBranch("archived", archived),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
@@ -125,6 +193,74 @@ export function newGetDiscountStep<StepInput, OperationInput = DiscountIDInput, 
   ] });
 }
 
+/** Configuration for the updateDiscount connector Step. */
+export interface UpdateDiscountStepConfig<StepInput, OperationInput = UpdateDiscountInput, OperationOutput = PaddleDiscount> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateDiscount(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the updateDiscount. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateDiscount Step from a named connection. */
+export function newUpdateDiscountStep<StepInput, OperationInput = UpdateDiscountInput, OperationOutput = PaddleDiscount>(configuration: UpdateDiscountStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateDiscount(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the archiveDiscount connector Step. */
+export interface ArchiveDiscountStepConfig<StepInput, OperationInput = DiscountIDInput, OperationOutput = PaddleDiscount> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ archiveDiscount(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the archiveDiscount. */
+  archived: StepTarget<MutationResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the archiveDiscount Step from a named connection. */
+export function newArchiveDiscountStep<StepInput, OperationInput = DiscountIDInput, OperationOutput = PaddleDiscount>(configuration: ArchiveDiscountStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, archived, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.archiveDiscount(), connection: connection.reference, branches: [
+    goToBranch("archived", archived),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listProducts connector Step. */
 export interface ListProductsStepConfig<StepInput, OperationInput = ListProductsInput, OperationOutput = ProductPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -177,6 +313,74 @@ export function newGetProductStep<StepInput, OperationInput = ProductIDInput, Op
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getProduct(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateProduct connector Step. */
+export interface UpdateProductStepConfig<StepInput, OperationInput = UpdateProductInput, OperationOutput = PaddleProduct> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateProduct(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the updateProduct. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateProduct Step from a named connection. */
+export function newUpdateProductStep<StepInput, OperationInput = UpdateProductInput, OperationOutput = PaddleProduct>(configuration: UpdateProductStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateProduct(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the archiveProduct connector Step. */
+export interface ArchiveProductStepConfig<StepInput, OperationInput = ProductIDInput, OperationOutput = PaddleProduct> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ archiveProduct(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the archiveProduct. */
+  archived: StepTarget<MutationResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the archiveProduct Step from a named connection. */
+export function newArchiveProductStep<StepInput, OperationInput = ProductIDInput, OperationOutput = PaddleProduct>(configuration: ArchiveProductStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, archived, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.archiveProduct(), connection: connection.reference, branches: [
+    goToBranch("archived", archived),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
@@ -243,6 +447,74 @@ export function newGetPriceStep<StepInput, OperationInput = PriceIDInput, Operat
   ] });
 }
 
+/** Configuration for the updatePrice connector Step. */
+export interface UpdatePriceStepConfig<StepInput, OperationInput = UpdatePriceInput, OperationOutput = PaddlePrice> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updatePrice(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the updatePrice. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updatePrice Step from a named connection. */
+export function newUpdatePriceStep<StepInput, OperationInput = UpdatePriceInput, OperationOutput = PaddlePrice>(configuration: UpdatePriceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updatePrice(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the archivePrice connector Step. */
+export interface ArchivePriceStepConfig<StepInput, OperationInput = PriceIDInput, OperationOutput = PaddlePrice> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ archivePrice(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the archivePrice. */
+  archived: StepTarget<MutationResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the archivePrice Step from a named connection. */
+export function newArchivePriceStep<StepInput, OperationInput = PriceIDInput, OperationOutput = PaddlePrice>(configuration: ArchivePriceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, archived, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.archivePrice(), connection: connection.reference, branches: [
+    goToBranch("archived", archived),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listTransactions connector Step. */
 export interface ListTransactionsStepConfig<StepInput, OperationInput = ListTransactionsInput, OperationOutput = TransactionPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -265,6 +537,74 @@ export function newListTransactionsStep<StepInput, OperationInput = ListTransact
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTransactions(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateTransaction connector Step. */
+export interface UpdateTransactionStepConfig<StepInput, OperationInput = UpdateTransactionInput, OperationOutput = TransactionStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateTransaction(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the updateTransaction. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateTransaction Step from a named connection. */
+export function newUpdateTransactionStep<StepInput, OperationInput = UpdateTransactionInput, OperationOutput = TransactionStatus>(configuration: UpdateTransactionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateTransaction(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelTransaction connector Step. */
+export interface CancelTransactionStepConfig<StepInput, OperationInput = GetTransactionInput, OperationOutput = TransactionStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelTransaction(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the cancelTransaction. */
+  canceled: StepTarget<MutationResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelTransaction Step from a named connection. */
+export function newCancelTransactionStep<StepInput, OperationInput = GetTransactionInput, OperationOutput = TransactionStatus>(configuration: CancelTransactionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, canceled, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelTransaction(), connection: connection.reference, branches: [
+    goToBranch("canceled", canceled),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
@@ -323,6 +663,40 @@ export function newGetSubscriptionStep<StepInput, OperationInput = SubscriptionI
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSubscription(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setNextBillingDate connector Step. */
+export interface SetNextBillingDateStepConfig<StepInput, OperationInput = SetNextBillingDateInput, OperationOutput = PaddleSubscription> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setNextBillingDate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle moved the next renewal. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Paddle did not find the subscription. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Paddle rejected the date change. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Paddle returned malformed data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setNextBillingDate Step from a named connection. */
+export function newSetNextBillingDateStep<StepInput, OperationInput = SetNextBillingDateInput, OperationOutput = PaddleSubscription>(configuration: SetNextBillingDateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setNextBillingDate(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

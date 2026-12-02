@@ -1395,6 +1395,94 @@
       "callId": "19b7a499-c9f6-5841-b445-f897d46681aa",
       "exchanges": [
         {
+          "body": "{\"error\":{\"detail\":\"provider refused\"},\"Data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/customers/ctm_01hv8wptq8987qeep44cyrewp9",
+          "requestBody": {
+            "email": "customer@example.com",
+            "name": "Sample Customer"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-paddle-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "19b7a499-c9f6-5841-b445-f897d46681aa",
+      "input": {
+        "customerId": "ctm_01hv8wptq8987qeep44cyrewp9",
+        "email": "customer@example.com",
+        "name": "Sample Customer"
+      },
+      "name": "updateCustomer-refusalWithNullData",
+      "operation": "updateCustomer"
+    },
+    {
+      "callId": "19b7a499-c9f6-5841-b445-f897d46681aa",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"ctm_01hv8wptq8987qeep44cyrewp9\",\"email\":\"customer@example.com\",\"name\":\"Sample Customer\",\"status\":\"active\"},\"Error\":{\"detail\":\"provider rejected the write\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/customers/ctm_01hv8wptq8987qeep44cyrewp9",
+          "requestBody": {
+            "email": "customer@example.com",
+            "name": "Sample Customer"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-paddle-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "19b7a499-c9f6-5841-b445-f897d46681aa",
+      "input": {
+        "customerId": "ctm_01hv8wptq8987qeep44cyrewp9",
+        "email": "customer@example.com",
+        "name": "Sample Customer"
+      },
+      "name": "updateCustomer-contradictorySuccess",
+      "operation": "updateCustomer"
+    },
+    {
+      "callId": "19b7a499-c9f6-5841-b445-f897d46681aa",
+      "exchanges": [
+        {
           "body": "{\"error\":{\"detail\":\"Paddle refused this request\"}}",
           "headers": {},
           "keyMode": "absent",
@@ -10814,6 +10902,109 @@
         "subscriptionId": "sub_01hv8y5ehszzq0yv20ttx3166y"
       },
       "name": "setNextBillingDate-updated",
+      "operation": "setNextBillingDate"
+    },
+    {
+      "callId": "41a89241-8772-50cd-aee8-cbf857da352d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "nextBilledAt": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "41a89241-8772-50cd-aee8-cbf857da352d",
+      "input": {
+        "nextBilledAt": "2020-05-12T10:37:59Z",
+        "subscriptionId": "sub_01hv8y5ehszzq0yv20ttx3166y"
+      },
+      "name": "setNextBillingDate-pastDate",
+      "operation": "setNextBillingDate"
+    },
+    {
+      "attempts": 2,
+      "callId": "41a89241-8772-50cd-aee8-cbf857da352d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/subscriptions/sub_01hv8y5ehszzq0yv20ttx3166y",
+          "requestBody": {
+            "next_billed_at": "2030-06-12T10:37:59Z",
+            "proration_billing_mode": "do_not_bill"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-paddle-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"data\":{\"id\":\"sub_01hv8y5ehszzq0yv20ttx3166y\",\"status\":\"active\",\"next_billed_at\":\"2030-06-12T10:37:59Z\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/subscriptions/sub_01hv8y5ehszzq0yv20ttx3166y",
+          "requestBody": {
+            "next_billed_at": "2030-06-12T10:37:59Z",
+            "proration_billing_mode": "do_not_bill"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-paddle-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "sub_01hv8y5ehszzq0yv20ttx3166y",
+          "nextBilledAt": "2030-06-12T10:37:59Z",
+          "status": "active"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "41a89241-8772-50cd-aee8-cbf857da352d",
+      "input": {
+        "nextBilledAt": "2030-06-12T10:37:59Z",
+        "subscriptionId": "sub_01hv8y5ehszzq0yv20ttx3166y"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "setNextBillingDate-serverFailureThenSuccess",
       "operation": "setNextBillingDate"
     },
     {

@@ -37,7 +37,7 @@ from ._generated.definitions import GET_TRANSACTION_DEFINITION
 from .models import GetTransactionInput, TransactionStatus
 
 if TYPE_CHECKING:
-    from . import queries
+    from . import mutations, queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,6 +180,72 @@ class Client:
 
         return GetSubscriptionOperation(self)
 
+    def update_customer(self) -> mutations.UpdateCustomerOperation:
+        """Bind the updateCustomer Mutation to this client."""
+        from .mutations import UpdateCustomerOperation
+
+        return UpdateCustomerOperation(self)
+
+    def archive_customer(self) -> mutations.ArchiveCustomerOperation:
+        """Bind the archiveCustomer Mutation to this client."""
+        from .mutations import ArchiveCustomerOperation
+
+        return ArchiveCustomerOperation(self)
+
+    def update_discount(self) -> mutations.UpdateDiscountOperation:
+        """Bind the updateDiscount Mutation to this client."""
+        from .mutations import UpdateDiscountOperation
+
+        return UpdateDiscountOperation(self)
+
+    def archive_discount(self) -> mutations.ArchiveDiscountOperation:
+        """Bind the archiveDiscount Mutation to this client."""
+        from .mutations import ArchiveDiscountOperation
+
+        return ArchiveDiscountOperation(self)
+
+    def update_product(self) -> mutations.UpdateProductOperation:
+        """Bind the updateProduct Mutation to this client."""
+        from .mutations import UpdateProductOperation
+
+        return UpdateProductOperation(self)
+
+    def archive_product(self) -> mutations.ArchiveProductOperation:
+        """Bind the archiveProduct Mutation to this client."""
+        from .mutations import ArchiveProductOperation
+
+        return ArchiveProductOperation(self)
+
+    def update_price(self) -> mutations.UpdatePriceOperation:
+        """Bind the updatePrice Mutation to this client."""
+        from .mutations import UpdatePriceOperation
+
+        return UpdatePriceOperation(self)
+
+    def archive_price(self) -> mutations.ArchivePriceOperation:
+        """Bind the archivePrice Mutation to this client."""
+        from .mutations import ArchivePriceOperation
+
+        return ArchivePriceOperation(self)
+
+    def update_transaction(self) -> mutations.UpdateTransactionOperation:
+        """Bind the updateTransaction Mutation to this client."""
+        from .mutations import UpdateTransactionOperation
+
+        return UpdateTransactionOperation(self)
+
+    def cancel_transaction(self) -> mutations.CancelTransactionOperation:
+        """Bind the cancelTransaction Mutation to this client."""
+        from .mutations import CancelTransactionOperation
+
+        return CancelTransactionOperation(self)
+
+    def set_next_billing_date(self) -> mutations.SetNextBillingDateOperation:
+        """Bind the setNextBillingDate Mutation to this client."""
+        from .mutations import SetNextBillingDateOperation
+
+        return SetNextBillingDateOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
@@ -189,6 +255,11 @@ class Client:
         return await self._get_path(call, "/transactions/" + quote(transaction_id, safe=""))
 
     async def _get_path(self, call: Call, path: str) -> _Exchange:
+        return await self._request(call, "GET", path)
+
+    async def _request(
+        self, call: Call, method: str, path: str, payload: dict[str, object] | None = None
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -198,8 +269,9 @@ class Client:
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
+                method,
                 self.base_url + path,
+                json=payload,
                 headers={"Accept": "application/json", "Authorization": "Bearer " + api_key},
             )
             response, _ = await send_traced(self.http_client, request)
@@ -213,6 +285,8 @@ class Client:
                 return _Exchange(status=response.status_code, retry_after=retry_after, error="too_large")
             except ProviderTransportError:
                 return _Exchange(status=response.status_code, retry_after=retry_after, error="interrupted")
+            if api_key.encode() in body:
+                return _Exchange(error="credential")
             return _Exchange(status=response.status_code, body=body, retry_after=retry_after)
         finally:
             await response.aclose()

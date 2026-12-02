@@ -7,6 +7,7 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import * as operations from './operations.js';
+import * as safeFlows from './safe-flows.js';
 import { ConnectionName, TransactionInspectionFlow } from './flow.js';
 
 /** Serve the transaction inspection Flow with its static project connection. */
@@ -26,6 +27,17 @@ export async function runPaddleWorker(signal: AbortSignal): Promise<void> {
     new operations.ListTransactionsFlow(connection),
     new operations.ListSubscriptionsFlow(connection),
     new operations.GetSubscriptionFlow(connection),
+    new safeFlows.UpdateCustomerFlow(connection),
+    new safeFlows.ArchiveCustomerFlow(connection),
+    new safeFlows.UpdateDiscountFlow(connection),
+    new safeFlows.ArchiveDiscountFlow(connection),
+    new safeFlows.UpdateProductFlow(connection),
+    new safeFlows.ArchiveProductFlow(connection),
+    new safeFlows.UpdatePriceFlow(connection),
+    new safeFlows.ArchivePriceFlow(connection),
+    new safeFlows.UpdateTransactionFlow(connection),
+    new safeFlows.CancelTransactionFlow(connection),
+    new safeFlows.SetNextBillingDateFlow(connection),
   ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-paddle-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });

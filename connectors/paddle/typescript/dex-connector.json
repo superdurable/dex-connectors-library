@@ -119,6 +119,124 @@
       }
     },
     {
+      "name": "newUpdateCustomerStep",
+      "kind": "mutation",
+      "operationId": "updateCustomer",
+      "inputType": "UpdateCustomerInput",
+      "description": "Replace a Paddle customer's name and email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCustomerInput replaces a customer's name and email.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID identifies the customer to update.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the replacement email address.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the replacement full name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId",
+          "email",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newArchiveCustomerStep",
+      "kind": "mutation",
+      "operationId": "archiveCustomer",
+      "inputType": "CustomerIDInput",
+      "description": "Archive a Paddle customer.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "archived",
+          "field": "archived",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CustomerIDInput selects one Paddle customer by its non-secret ID.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is a ctm_ ID from the Paddle Customers page or an API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListDiscountsStep",
       "kind": "query",
       "operationId": "listDiscounts",
@@ -230,6 +348,124 @@
       }
     },
     {
+      "name": "newUpdateDiscountStep",
+      "kind": "mutation",
+      "operationId": "updateDiscount",
+      "inputType": "UpdateDiscountInput",
+      "description": "Replace a Paddle discount description and percentage amount.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateDiscountInput replaces a discount's description and percentage amount.",
+        "properties": {
+          "amount": {
+            "description": "Amount is the replacement percentage as a decimal string.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is the replacement private reference label.",
+            "type": "string"
+          },
+          "discountId": {
+            "description": "DiscountID identifies the discount.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "description",
+          "discountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newArchiveDiscountStep",
+      "kind": "mutation",
+      "operationId": "archiveDiscount",
+      "inputType": "DiscountIDInput",
+      "description": "Archive a Paddle discount.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "archived",
+          "field": "archived",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DiscountIDInput identifies one Paddle discount.",
+        "properties": {
+          "discountId": {
+            "description": "DiscountID is a dsc_ ID from Catalog > Discounts or an API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "discountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListProductsStep",
       "kind": "query",
       "operationId": "listProducts",
@@ -298,6 +534,124 @@
         {
           "id": "found",
           "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ProductIDInput identifies one Paddle catalog product.",
+        "properties": {
+          "productId": {
+            "description": "ProductID is a pro_ ID from Catalog > Products or an API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateProductStep",
+      "kind": "mutation",
+      "operationId": "updateProduct",
+      "inputType": "UpdateProductInput",
+      "description": "Replace a Paddle product name and description.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProductInput replaces a product's name and description.",
+        "properties": {
+          "description": {
+            "description": "Description is the replacement description; blank clears it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the replacement product name.",
+            "type": "string"
+          },
+          "productId": {
+            "description": "ProductID identifies the product to update.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "name",
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newArchiveProductStep",
+      "kind": "mutation",
+      "operationId": "archiveProduct",
+      "inputType": "ProductIDInput",
+      "description": "Archive a Paddle catalog product.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "archived",
+          "field": "archived",
           "optional": false
         },
         {
@@ -448,6 +802,129 @@
       }
     },
     {
+      "name": "newUpdatePriceStep",
+      "kind": "mutation",
+      "operationId": "updatePrice",
+      "inputType": "UpdatePriceInput",
+      "description": "Replace a price description and unit amount.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePriceInput replaces a price's description and base amount.",
+        "properties": {
+          "amount": {
+            "description": "Amount is the replacement positive minor-unit amount.",
+            "type": "string"
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is the replacement ISO 4217 currency code.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is the replacement private merchant reference.",
+            "type": "string"
+          },
+          "priceId": {
+            "description": "PriceID identifies the price.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currencyCode",
+          "description",
+          "priceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newArchivePriceStep",
+      "kind": "mutation",
+      "operationId": "archivePrice",
+      "inputType": "PriceIDInput",
+      "description": "Archive a Paddle price.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "archived",
+          "field": "archived",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PriceIDInput identifies one Paddle price.",
+        "properties": {
+          "priceId": {
+            "description": "PriceID is a pri_ ID from Catalog > Products > Prices or an API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "priceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListTransactionsStep",
       "kind": "query",
       "operationId": "listTransactions",
@@ -500,6 +977,124 @@
         },
         "required": [
           "perPage"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateTransactionStep",
+      "kind": "mutation",
+      "operationId": "updateTransaction",
+      "inputType": "UpdateTransactionInput",
+      "description": "Attach a customer and billing address to a draft transaction.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTransactionInput attaches a customer and billing address to a draft transaction.",
+        "properties": {
+          "addressId": {
+            "description": "AddressID identifies that customer's billing address.",
+            "type": "string"
+          },
+          "customerId": {
+            "description": "CustomerID identifies the customer to bill.",
+            "type": "string"
+          },
+          "transactionId": {
+            "description": "TransactionID identifies a draft or ready transaction.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addressId",
+          "customerId",
+          "transactionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCancelTransactionStep",
+      "kind": "mutation",
+      "operationId": "cancelTransaction",
+      "inputType": "GetTransactionInput",
+      "description": "Cancel an eligible Paddle transaction.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "canceled",
+          "field": "canceled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTransactionInput selects a transaction by its non-secret Paddle ID.",
+        "properties": {
+          "transactionId": {
+            "description": "TransactionID is a Paddle Billing transaction ID prefixed txn_.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transactionId"
         ],
         "type": "object"
       }
@@ -606,6 +1201,65 @@
           }
         },
         "required": [
+          "subscriptionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetNextBillingDateStep",
+      "kind": "mutation",
+      "operationId": "setNextBillingDate",
+      "inputType": "SetNextBillingDateInput",
+      "description": "Move the next subscription renewal without immediate collection.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetNextBillingDateInput shifts the next renewal without an immediate charge.",
+        "properties": {
+          "nextBilledAt": {
+            "description": "NextBilledAt is the new next renewal time in RFC 3339 format.",
+            "type": "string"
+          },
+          "subscriptionId": {
+            "description": "SubscriptionID is the Paddle sub_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nextBilledAt",
           "subscriptionId"
         ],
         "type": "object"

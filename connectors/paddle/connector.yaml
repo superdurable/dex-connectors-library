@@ -13,12 +13,12 @@ spec:
     python:
       version: v0.2.0
       package: dex-connector-paddle
-      operations: [listCustomers, getCustomer, listDiscounts, getDiscount, listProducts, getProduct, listPrices, getPrice, listTransactions, listSubscriptions, getSubscription, getTransaction]
+      operations: [listCustomers, getCustomer, updateCustomer, archiveCustomer, listDiscounts, getDiscount, updateDiscount, archiveDiscount, listProducts, getProduct, updateProduct, archiveProduct, listPrices, getPrice, updatePrice, archivePrice, listTransactions, updateTransaction, cancelTransaction, listSubscriptions, getSubscription, setNextBillingDate, getTransaction]
       triggers: []
     typescript:
       version: v0.2.0
       package: "@superdurable/connector-paddle"
-      operations: [listCustomers, getCustomer, listDiscounts, getDiscount, listProducts, getProduct, listPrices, getPrice, listTransactions, listSubscriptions, getSubscription, getTransaction]
+      operations: [listCustomers, getCustomer, updateCustomer, archiveCustomer, listDiscounts, getDiscount, updateDiscount, archiveDiscount, listProducts, getProduct, updateProduct, archiveProduct, listPrices, getPrice, updatePrice, archivePrice, listTransactions, updateTransaction, cancelTransaction, listSubscriptions, getSubscription, setNextBillingDate, getTransaction]
       triggers: []
   codegen:
     go:
