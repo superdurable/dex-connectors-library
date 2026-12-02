@@ -11,14 +11,15 @@ spec:
   provider: onespan-sign
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-onespan-sign
-      operations: [getPackage]
+      operations: [getPackage, listPackages, createDraftPackage, updatePackageName, sendPackage, trashPackage, deletePackage, listSignerRoles, getSignerRole, addSigner, updateSigner, removeSigner]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-onespan-sign"
-      operations: [getPackage]
+      exactIntegerModels: [ListPackagesInput, PackagesPage]
+      operations: [getPackage, listPackages, createDraftPackage, updatePackageName, sendPackage, trashPackage, deletePackage, listSignerRoles, getSignerRole, addSigner, updateSigner, removeSigner]
       triggers: []
   codegen:
     go:

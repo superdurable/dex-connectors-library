@@ -2,15 +2,37 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetPackageInput, PackageStatus } from './models.js';
+import type { GetPackageInput, PackageStatus, ListPackagesInput, PackagesPage, CreateDraftPackageInput, CreatedPackage, UpdatePackageNameInput, UpdatedPackage, SendPackageInput, SentPackage, TrashPackageInput, TrashedPackage, DeletePackageInput, DeletedPackage, ListSignerRolesInput, SignerRoleIDsPage, GetSignerRoleInput, SignerRoleID, AddSignerInput, UpdateSignerInput, RemoveSignerInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke getPackage through this connection. */
   getPackage(): Query<GetPackageInput, PackageStatus>;
+  /** Invoke listPackages through this connection. */
+  listPackages(): Query<ListPackagesInput, PackagesPage>;
+  /** Invoke createDraftPackage through this connection. */
+  createDraftPackage(): Mutation<CreateDraftPackageInput, CreatedPackage>;
+  /** Invoke updatePackageName through this connection. */
+  updatePackageName(): Mutation<UpdatePackageNameInput, UpdatedPackage>;
+  /** Invoke sendPackage through this connection. */
+  sendPackage(): Mutation<SendPackageInput, SentPackage>;
+  /** Invoke trashPackage through this connection. */
+  trashPackage(): Mutation<TrashPackageInput, TrashedPackage>;
+  /** Invoke deletePackage through this connection. */
+  deletePackage(): Mutation<DeletePackageInput, DeletedPackage>;
+  /** Invoke listSignerRoles through this connection. */
+  listSignerRoles(): Query<ListSignerRolesInput, SignerRoleIDsPage>;
+  /** Invoke getSignerRole through this connection. */
+  getSignerRole(): Query<GetSignerRoleInput, SignerRoleID>;
+  /** Invoke addSigner through this connection. */
+  addSigner(): Mutation<AddSignerInput, SignerRoleID>;
+  /** Invoke updateSigner through this connection. */
+  updateSigner(): Mutation<UpdateSignerInput, SignerRoleID>;
+  /** Invoke removeSigner through this connection. */
+  removeSigner(): Mutation<RemoveSignerInput, SignerRoleID>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetPackageInput, PackageStatus } from './models.js';
+import type { GetPackageInput, PackageStatus, ListPackagesInput, PackagesPage, CreateDraftPackageInput, CreatedPackage, UpdatePackageNameInput, UpdatedPackage, SendPackageInput, SentPackage, TrashPackageInput, TrashedPackage, DeletePackageInput, DeletedPackage, ListSignerRolesInput, SignerRoleIDsPage, GetSignerRoleInput, SignerRoleID, AddSignerInput, UpdateSignerInput, RemoveSignerInput } from './models.js';
 
 /** Configuration for the getPackage connector Step. */
 export interface GetPackageStepConfig<StepInput, OperationInput = GetPackageInput, OperationOutput = PackageStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -31,6 +31,350 @@ export function newGetPackageStep<StepInput, OperationInput = GetPackageInput, O
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPackage(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPackages connector Step. */
+export interface ListPackagesStepConfig<StepInput, OperationInput = ListPackagesInput, OperationOutput = PackagesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPackages(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the package outcome. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** OneSpan Sign rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** OneSpan Sign returned invalid package data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPackages Step from a named connection. */
+export function newListPackagesStep<StepInput, OperationInput = ListPackagesInput, OperationOutput = PackagesPage>(configuration: ListPackagesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPackages(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createDraftPackage connector Step. */
+export interface CreateDraftPackageStepConfig<StepInput, OperationInput = CreateDraftPackageInput, OperationOutput = CreatedPackage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDraftPackage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the package outcome. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Package outcome may be committed but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDraftPackage Step from a named connection. */
+export function newCreateDraftPackageStep<StepInput, OperationInput = CreateDraftPackageInput, OperationOutput = CreatedPackage>(configuration: CreateDraftPackageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDraftPackage(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updatePackageName connector Step. */
+export interface UpdatePackageNameStepConfig<StepInput, OperationInput = UpdatePackageNameInput, OperationOutput = UpdatedPackage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updatePackageName(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the package outcome. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign did not find the package. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign returned invalid package data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updatePackageName Step from a named connection. */
+export function newUpdatePackageNameStep<StepInput, OperationInput = UpdatePackageNameInput, OperationOutput = UpdatedPackage>(configuration: UpdatePackageNameStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updatePackageName(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendPackage connector Step. */
+export interface SendPackageStepConfig<StepInput, OperationInput = SendPackageInput, OperationOutput = SentPackage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendPackage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the package outcome. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign did not find the package. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Package outcome may be committed but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendPackage Step from a named connection. */
+export function newSendPackageStep<StepInput, OperationInput = SendPackageInput, OperationOutput = SentPackage>(configuration: SendPackageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, notFound, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendPackage(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the trashPackage connector Step. */
+export interface TrashPackageStepConfig<StepInput, OperationInput = TrashPackageInput, OperationOutput = TrashedPackage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trashPackage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the package outcome. */
+  trashed: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign did not find the package. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign returned invalid package data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the trashPackage Step from a named connection. */
+export function newTrashPackageStep<StepInput, OperationInput = TrashPackageInput, OperationOutput = TrashedPackage>(configuration: TrashPackageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, trashed, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trashPackage(), connection: connection.reference, branches: [
+    goToBranch("trashed", trashed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deletePackage connector Step. */
+export interface DeletePackageStepConfig<StepInput, OperationInput = DeletePackageInput, OperationOutput = DeletedPackage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePackage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the package outcome. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign did not find the package. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign returned invalid package data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePackage Step from a named connection. */
+export function newDeletePackageStep<StepInput, OperationInput = DeletePackageInput, OperationOutput = DeletedPackage>(configuration: DeletePackageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePackage(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSignerRoles connector Step. */
+export interface ListSignerRolesStepConfig<StepInput, OperationInput = ListSignerRolesInput, OperationOutput = SignerRoleIDsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSignerRoles(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the signer role outcome. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** OneSpan Sign rejected the signer role request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** OneSpan Sign returned invalid role data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSignerRoles Step from a named connection. */
+export function newListSignerRolesStep<StepInput, OperationInput = ListSignerRolesInput, OperationOutput = SignerRoleIDsPage>(configuration: ListSignerRolesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSignerRoles(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSignerRole connector Step. */
+export interface GetSignerRoleStepConfig<StepInput, OperationInput = GetSignerRoleInput, OperationOutput = SignerRoleID> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSignerRole(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the signer role outcome. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** OneSpan Sign did not find the signer role. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** OneSpan Sign rejected the signer role request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** OneSpan Sign returned invalid role data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSignerRole Step from a named connection. */
+export function newGetSignerRoleStep<StepInput, OperationInput = GetSignerRoleInput, OperationOutput = SignerRoleID>(configuration: GetSignerRoleStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSignerRole(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the addSigner connector Step. */
+export interface AddSignerStepConfig<StepInput, OperationInput = AddSignerInput, OperationOutput = SignerRoleID> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ addSigner(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the signer role outcome. */
+  added: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign rejected the signer role request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Signer addition may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the addSigner Step from a named connection. */
+export function newAddSignerStep<StepInput, OperationInput = AddSignerInput, OperationOutput = SignerRoleID>(configuration: AddSignerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, added, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.addSigner(), connection: connection.reference, branches: [
+    goToBranch("added", added),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateSigner connector Step. */
+export interface UpdateSignerStepConfig<StepInput, OperationInput = UpdateSignerInput, OperationOutput = SignerRoleID> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateSigner(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the signer role outcome. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign did not find the signer role. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign rejected the signer role request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign returned invalid role data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateSigner Step from a named connection. */
+export function newUpdateSignerStep<StepInput, OperationInput = UpdateSignerInput, OperationOutput = SignerRoleID>(configuration: UpdateSignerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateSigner(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the removeSigner connector Step. */
+export interface RemoveSignerStepConfig<StepInput, OperationInput = RemoveSignerInput, OperationOutput = SignerRoleID> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ removeSigner(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OneSpan Sign returned the signer role outcome. */
+  removed: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign did not find the signer role. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign rejected the signer role request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** OneSpan Sign returned invalid role data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the removeSigner Step from a named connection. */
+export function newRemoveSignerStep<StepInput, OperationInput = RemoveSignerInput, OperationOutput = SignerRoleID>(configuration: RemoveSignerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, removed, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.removeSigner(), connection: connection.reference, branches: [
+    goToBranch("removed", removed),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

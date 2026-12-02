@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, ProviderStalledError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { ListPackagesOperation, CreateDraftPackageOperation, UpdatePackageNameOperation, SendPackageOperation, TrashPackageOperation, DeletePackageOperation, ListSignerRolesOperation, GetSignerRoleOperation, AddSignerOperation, UpdateSignerOperation, RemoveSignerOperation } from './management.js';
 import { GetPackageDefinition } from './generated/definitions.js';
 import type { Config, Credentials, PackageStatus, GetPackageInput } from './generated/models.js';
 
@@ -14,14 +15,15 @@ export interface OneSpanSignClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
-  status: number;
-  body: Uint8Array;
-  retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+/** Bounded OneSpan Sign HTTP response or classified transport failure. */
+export interface Exchange {
+  /** HTTP status, or zero before response headers. */ status: number;
+  /** Response bytes for this attempt. */ body: Uint8Array;
+  /** Retry-After in milliseconds. */ retryAfterMs: number;
+  /** Safe failure classification. */ error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
-/** Authenticated OneSpan Sign REST API client for package metadata. */
+/** Authenticated OneSpan Sign REST API client for package and signer operations. */
 export class OneSpanSignClient {
   private readonly baseURL: string;
   private readonly timeoutMs: number;
@@ -42,8 +44,46 @@ export class OneSpanSignClient {
 
   /** Bind the getPackage Query. */ getPackage(): GetPackageOperation { return new GetPackageOperation(this); }
 
+  /** Bind the list packages operation. */
+  listPackages(): ListPackagesOperation { return new ListPackagesOperation(this); }
+
+  /** Bind the create draft package operation. */
+  createDraftPackage(): CreateDraftPackageOperation { return new CreateDraftPackageOperation(this); }
+
+  /** Bind the update package name operation. */
+  updatePackageName(): UpdatePackageNameOperation { return new UpdatePackageNameOperation(this); }
+
+  /** Bind the send package operation. */
+  sendPackage(): SendPackageOperation { return new SendPackageOperation(this); }
+
+  /** Bind the trash package operation. */
+  trashPackage(): TrashPackageOperation { return new TrashPackageOperation(this); }
+
+  /** Bind the delete package operation. */
+  deletePackage(): DeletePackageOperation { return new DeletePackageOperation(this); }
+
+  /** Bind the list signer roles operation. */
+  listSignerRoles(): ListSignerRolesOperation { return new ListSignerRolesOperation(this); }
+
+  /** Bind the get signer role operation. */
+  getSignerRole(): GetSignerRoleOperation { return new GetSignerRoleOperation(this); }
+
+  /** Bind the add signer operation. */
+  addSigner(): AddSignerOperation { return new AddSignerOperation(this); }
+
+  /** Bind the update signer operation. */
+  updateSigner(): UpdateSignerOperation { return new UpdateSignerOperation(this); }
+
+  /** Bind the remove signer operation. */
+  removeSigner(): RemoveSignerOperation { return new RemoveSignerOperation(this); }
+
   /** Resolve the API key and send one bounded package lookup. */
   async get(call: Call, packageID: string): Promise<Exchange> {
+    return this.request(call, 'GET', `/packages/${encodeURIComponent(packageID)}`);
+  }
+
+  /** Resolve the API key and send one bounded provider request. */
+  async request(call: Call, method: string, path: string, payload?: Record<string, unknown>, signal = call.context.cancellationSignal): Promise<Exchange> {
     let apiKey: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -51,11 +91,13 @@ export class OneSpanSignClient {
     } catch { return emptyExchange('credential'); }
     if (!apiKey || !isHeaderSafeCredential(apiKey)) return emptyExchange('credential');
     const request: ProviderRequest = {
-      url: `${this.baseURL}/packages/${encodeURIComponent(packageID)}`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Basic ${apiKey}` },
+      url: this.baseURL + path, method,
+      headers: { Accept: 'application/json', Authorization: `Basic ${apiKey}`,
+        ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      ...(payload === undefined ? {} : { body: Buffer.from(JSON.stringify(payload)) }),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -64,6 +106,9 @@ export class OneSpanSignClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if ((error instanceof ProviderTransportError || error instanceof ProviderStalledError) && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(),
+          retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'interrupted' };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -89,13 +134,15 @@ export class GetPackageOperation implements Query<GetPackageInput, PackageStatus
     if (exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'OneSpan Sign did not expose the package');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `OneSpan Sign rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'OneSpan Sign response exceeded the configured limit');
+    if (exchange.error === 'interrupted') return retry('TRANSPORT', 'OneSpan Sign response was interrupted');
     const packageStatus = decodePackage(exchange.body, input.packageId);
     if (!packageStatus) return terminal('invalidResponse', 'PROTOCOL', 'OneSpan Sign returned invalid package JSON');
     return newQueryBranch('found', packageStatus);
   }
 }
 
-function isValidPackageID(value: unknown): value is string {
+/** Validate a package or role ID before building a provider path. */
+export function isValidPackageID(value: unknown): value is string {
   if (typeof value !== 'string' || !value || Buffer.byteLength(value, 'utf8') > 256) return false;
   for (const character of value) {
     const codePoint = character.codePointAt(0) ?? 0;

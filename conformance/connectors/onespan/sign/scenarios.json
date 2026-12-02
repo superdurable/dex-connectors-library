@@ -5618,6 +5618,158 @@
       },
       "name": "updateSigner-valid-200",
       "operation": "updateSigner"
+    },
+    {
+      "callId": "onespan-listPackages-success",
+      "exchanges": [
+        {
+          "body": "{\"results\":[{\"id\":\"9sKhW-h-qS9m6Ho3zRv3n2a-rkI=\",\"name\":\"Example agreement\",\"status\":\"DRAFT\"}],\"count\":9223372036854775807}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/packages",
+          "query": {
+            "from": [
+              "9007199254740993"
+            ],
+            "query": [
+              "DRAFT"
+            ],
+            "to": [
+              "9007199254740997"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic sample-onespan-sign-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "count": 9223372036854775807,
+          "packages": [
+            {
+              "id": "9sKhW-h-qS9m6Ho3zRv3n2a-rkI=",
+              "name": "Example agreement",
+              "status": "DRAFT"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": 9007199254740993,
+        "status": "DRAFT",
+        "to": 9007199254740997
+      },
+      "name": "listPackages-exact-integers",
+      "operation": "listPackages"
+    },
+    {
+      "attempts": 2,
+      "callId": "6b631a37-50a9-57b1-bd1f-97cb001028cb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/packages/9sKhW-h-qS9m6Ho3zRv3n2a-rkI=/status",
+          "requestBody": {
+            "status": "SENT"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic sample-onespan-sign-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/packages/9sKhW-h-qS9m6Ho3zRv3n2a-rkI=/status",
+          "requestBody": {
+            "status": "SENT"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic sample-onespan-sign-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "singleDispatchMarkers": {
+            "6b631a37-50a9-57b1-bd1f-97cb001028cb": {
+              "attempt": 2,
+              "callId": "6b631a37-50a9-57b1-bd1f-97cb001028cb",
+              "sendCount": 1,
+              "state": "claimed"
+            }
+          }
+        },
+        "output": {
+          "id": "9sKhW-h-qS9m6Ho3zRv3n2a-rkI=",
+          "status": "SENT"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6b631a37-50a9-57b1-bd1f-97cb001028cb",
+      "input": {
+        "packageId": "9sKhW-h-qS9m6Ho3zRv3n2a-rkI="
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "singleDispatchMarkers": {
+              "6b631a37-50a9-57b1-bd1f-97cb001028cb": {
+                "attempt": 1,
+                "callId": "6b631a37-50a9-57b1-bd1f-97cb001028cb",
+                "sendCount": 0,
+                "state": "canResend"
+              }
+            }
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "sendPackage-retry-then-sent",
+      "operation": "sendPackage"
     }
   ],
   "schemaVersion": 1

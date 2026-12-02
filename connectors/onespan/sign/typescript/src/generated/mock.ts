@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetPackageInput, PackageStatus } from './models.js';
-import { GetPackageInputSchema, PackageStatusSchema } from './models.js';
-import { ProviderID, GetPackageDefinition } from './definitions.js';
+import type { GetPackageInput, PackageStatus, ListPackagesInput, PackagesPage, CreateDraftPackageInput, CreatedPackage, UpdatePackageNameInput, UpdatedPackage, SendPackageInput, SentPackage, TrashPackageInput, TrashedPackage, DeletePackageInput, DeletedPackage, ListSignerRolesInput, SignerRoleIDsPage, GetSignerRoleInput, SignerRoleID, AddSignerInput, UpdateSignerInput, RemoveSignerInput } from './models.js';
+import { parseExactIntegerJSON, GetPackageInputSchema, PackageStatusSchema, ListPackagesInputSchema, PackagesPageSchema, CreateDraftPackageInputSchema, CreatedPackageSchema, UpdatePackageNameInputSchema, UpdatedPackageSchema, SendPackageInputSchema, SentPackageSchema, TrashPackageInputSchema, TrashedPackageSchema, DeletePackageInputSchema, DeletedPackageSchema, ListSignerRolesInputSchema, SignerRoleIDsPageSchema, GetSignerRoleInputSchema, SignerRoleIDSchema, AddSignerInputSchema, UpdateSignerInputSchema, RemoveSignerInputSchema } from './models.js';
+import { ProviderID, GetPackageDefinition, ListPackagesDefinition, CreateDraftPackageDefinition, UpdatePackageNameDefinition, SendPackageDefinition, TrashPackageDefinition, DeletePackageDefinition, ListSignerRolesDefinition, GetSignerRoleDefinition, AddSignerDefinition, UpdateSignerDefinition, RemoveSignerDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetPackageInput in scripted cases. */
@@ -18,6 +18,98 @@ export const emptyPackageStatus: PackageStatus = PackageStatusSchema.parse({
   "id": '',
   "name": '',
   "status": '',
+});
+/** Go zero value for ListPackagesInput in scripted cases. */
+export const emptyListPackagesInput: ListPackagesInput = ListPackagesInputSchema.parse({
+  "from": 0,
+  "to": 0,
+  "status": '',
+});
+/** Go zero value for PackagesPage in scripted cases. */
+export const emptyPackagesPage: PackagesPage = PackagesPageSchema.parse({
+  "packages": [],
+  "count": 0,
+});
+/** Go zero value for CreateDraftPackageInput in scripted cases. */
+export const emptyCreateDraftPackageInput: CreateDraftPackageInput = CreateDraftPackageInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for CreatedPackage in scripted cases. */
+export const emptyCreatedPackage: CreatedPackage = CreatedPackageSchema.parse({
+  "id": '',
+});
+/** Go zero value for UpdatePackageNameInput in scripted cases. */
+export const emptyUpdatePackageNameInput: UpdatePackageNameInput = UpdatePackageNameInputSchema.parse({
+  "packageId": '',
+  "name": '',
+});
+/** Go zero value for UpdatedPackage in scripted cases. */
+export const emptyUpdatedPackage: UpdatedPackage = UpdatedPackageSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for SendPackageInput in scripted cases. */
+export const emptySendPackageInput: SendPackageInput = SendPackageInputSchema.parse({
+  "packageId": '',
+});
+/** Go zero value for SentPackage in scripted cases. */
+export const emptySentPackage: SentPackage = SentPackageSchema.parse({
+  "id": '',
+  "status": '',
+});
+/** Go zero value for TrashPackageInput in scripted cases. */
+export const emptyTrashPackageInput: TrashPackageInput = TrashPackageInputSchema.parse({
+  "packageId": '',
+});
+/** Go zero value for TrashedPackage in scripted cases. */
+export const emptyTrashedPackage: TrashedPackage = TrashedPackageSchema.parse({
+  "id": '',
+});
+/** Go zero value for DeletePackageInput in scripted cases. */
+export const emptyDeletePackageInput: DeletePackageInput = DeletePackageInputSchema.parse({
+  "packageId": '',
+});
+/** Go zero value for DeletedPackage in scripted cases. */
+export const emptyDeletedPackage: DeletedPackage = DeletedPackageSchema.parse({
+  "id": '',
+});
+/** Go zero value for ListSignerRolesInput in scripted cases. */
+export const emptyListSignerRolesInput: ListSignerRolesInput = ListSignerRolesInputSchema.parse({
+  "packageId": '',
+});
+/** Go zero value for SignerRoleIDsPage in scripted cases. */
+export const emptySignerRoleIDsPage: SignerRoleIDsPage = SignerRoleIDsPageSchema.parse({
+  "roleIds": [],
+});
+/** Go zero value for GetSignerRoleInput in scripted cases. */
+export const emptyGetSignerRoleInput: GetSignerRoleInput = GetSignerRoleInputSchema.parse({
+  "packageId": '',
+  "roleId": '',
+});
+/** Go zero value for SignerRoleID in scripted cases. */
+export const emptySignerRoleID: SignerRoleID = SignerRoleIDSchema.parse({
+  "roleId": '',
+});
+/** Go zero value for AddSignerInput in scripted cases. */
+export const emptyAddSignerInput: AddSignerInput = AddSignerInputSchema.parse({
+  "packageId": '',
+  "roleId": '',
+  "email": '',
+  "firstName": '',
+  "lastName": '',
+});
+/** Go zero value for UpdateSignerInput in scripted cases. */
+export const emptyUpdateSignerInput: UpdateSignerInput = UpdateSignerInputSchema.parse({
+  "packageId": '',
+  "roleId": '',
+  "email": '',
+  "firstName": '',
+  "lastName": '',
+});
+/** Go zero value for RemoveSignerInput in scripted cases. */
+export const emptyRemoveSignerInput: RemoveSignerInput = RemoveSignerInputSchema.parse({
+  "packageId": '',
+  "roleId": '',
 });
 
 /** Script the found branch. */
@@ -34,25 +126,281 @@ export function getPackageDefect(value: PackageStatus, failure?: Failure): Case<
 export function getPackageRetry(failure: Failure, retryAfterMs = 0): Case<PackageStatus> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getPackage. */
 export function getPackageFoundDefault(): Case<PackageStatus> {
-  const value = PackageStatusSchema.parse({"id":"9sKhW-h-qS9m6Ho3zRv3n2a-rkI=","name":"Example agreement","status":"COMPLETED"});
+  const value = PackageStatusSchema.parse(parseExactIntegerJSON("{\"id\":\"9sKhW-h-qS9m6Ho3zRv3n2a-rkI=\",\"name\":\"Example agreement\",\"status\":\"COMPLETED\"}"));
   return branchCase("found", value);
 }
 /** Default getPackage scenario. */
 export function getPackageDefault(): Case<PackageStatus> { return getPackageFoundDefault(); }
 
+/** Script the listed branch. */
+export function listPackagesListed(value: PackagesPage, failure?: Failure): Case<PackagesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listPackagesProviderRejected(value: PackagesPage, failure?: Failure): Case<PackagesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPackagesInvalidResponse(value: PackagesPage, failure?: Failure): Case<PackagesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPackagesDefect(value: PackagesPage, failure?: Failure): Case<PackagesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPackages. */
+export function listPackagesRetry(failure: Failure, retryAfterMs = 0): Case<PackagesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listPackages. */
+export function listPackagesListedDefault(): Case<PackagesPage> {
+  const value = PackagesPageSchema.parse(parseExactIntegerJSON("{\"count\":1,\"packages\":[{\"id\":\"9sKhW-h-qS9m6Ho3zRv3n2a-rkI=\",\"name\":\"Example agreement\",\"status\":\"DRAFT\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listPackages scenario. */
+export function listPackagesDefault(): Case<PackagesPage> { return listPackagesListedDefault(); }
+
+/** Script the created branch. */
+export function createDraftPackageCreated(value: CreatedPackage, failure?: Failure): Case<CreatedPackage> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createDraftPackageProviderRejected(value: CreatedPackage, failure?: Failure): Case<CreatedPackage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createDraftPackageDefect(value: CreatedPackage, failure?: Failure): Case<CreatedPackage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDraftPackage. */
+export function createDraftPackageRetry(failure: Failure, retryAfterMs = 0): Case<CreatedPackage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDraftPackage attempt. */
+export function createDraftPackageUncertain(value: CreatedPackage, failure: Failure): Case<CreatedPackage> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createDraftPackage. */
+export function createDraftPackageCreatedDefault(): Case<CreatedPackage> {
+  const value = CreatedPackageSchema.parse(parseExactIntegerJSON("{\"id\":\"9sKhW-h-qS9m6Ho3zRv3n2a-rkI=\"}"));
+  return branchCase("created", value);
+}
+/** Default createDraftPackage scenario. */
+export function createDraftPackageDefault(): Case<CreatedPackage> { return createDraftPackageCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updatePackageNameUpdated(value: UpdatedPackage, failure?: Failure): Case<UpdatedPackage> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePackageNameNotFound(value: UpdatedPackage, failure?: Failure): Case<UpdatedPackage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePackageNameProviderRejected(value: UpdatedPackage, failure?: Failure): Case<UpdatedPackage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updatePackageNameInvalidResponse(value: UpdatedPackage, failure?: Failure): Case<UpdatedPackage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updatePackageNameDefect(value: UpdatedPackage, failure?: Failure): Case<UpdatedPackage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePackageName. */
+export function updatePackageNameRetry(failure: Failure, retryAfterMs = 0): Case<UpdatedPackage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updatePackageName. */
+export function updatePackageNameUpdatedDefault(): Case<UpdatedPackage> {
+  const value = UpdatedPackageSchema.parse(parseExactIntegerJSON("{\"id\":\"9sKhW-h-qS9m6Ho3zRv3n2a-rkI=\",\"name\":\"Example agreement\"}"));
+  return branchCase("updated", value);
+}
+/** Default updatePackageName scenario. */
+export function updatePackageNameDefault(): Case<UpdatedPackage> { return updatePackageNameUpdatedDefault(); }
+
+/** Script the sent branch. */
+export function sendPackageSent(value: SentPackage, failure?: Failure): Case<SentPackage> { return branchCase("sent", value, failure); }
+/** Script the notFound branch. */
+export function sendPackageNotFound(value: SentPackage, failure?: Failure): Case<SentPackage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function sendPackageProviderRejected(value: SentPackage, failure?: Failure): Case<SentPackage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendPackageDefect(value: SentPackage, failure?: Failure): Case<SentPackage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendPackage. */
+export function sendPackageRetry(failure: Failure, retryAfterMs = 0): Case<SentPackage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendPackage attempt. */
+export function sendPackageUncertain(value: SentPackage, failure: Failure): Case<SentPackage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendPackage. */
+export function sendPackageSentDefault(): Case<SentPackage> {
+  const value = SentPackageSchema.parse(parseExactIntegerJSON("{\"id\":\"9sKhW-h-qS9m6Ho3zRv3n2a-rkI=\",\"status\":\"SENT\"}"));
+  return branchCase("sent", value);
+}
+/** Default sendPackage scenario. */
+export function sendPackageDefault(): Case<SentPackage> { return sendPackageSentDefault(); }
+
+/** Script the trashed branch. */
+export function trashPackageTrashed(value: TrashedPackage, failure?: Failure): Case<TrashedPackage> { return branchCase("trashed", value, failure); }
+/** Script the notFound branch. */
+export function trashPackageNotFound(value: TrashedPackage, failure?: Failure): Case<TrashedPackage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function trashPackageProviderRejected(value: TrashedPackage, failure?: Failure): Case<TrashedPackage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function trashPackageInvalidResponse(value: TrashedPackage, failure?: Failure): Case<TrashedPackage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function trashPackageDefect(value: TrashedPackage, failure?: Failure): Case<TrashedPackage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of trashPackage. */
+export function trashPackageRetry(failure: Failure, retryAfterMs = 0): Case<TrashedPackage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario trashedDefault for trashPackage. */
+export function trashPackageTrashedDefault(): Case<TrashedPackage> {
+  const value = TrashedPackageSchema.parse(parseExactIntegerJSON("{\"id\":\"9sKhW-h-qS9m6Ho3zRv3n2a-rkI=\"}"));
+  return branchCase("trashed", value);
+}
+/** Default trashPackage scenario. */
+export function trashPackageDefault(): Case<TrashedPackage> { return trashPackageTrashedDefault(); }
+
+/** Script the deleted branch. */
+export function deletePackageDeleted(value: DeletedPackage, failure?: Failure): Case<DeletedPackage> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deletePackageNotFound(value: DeletedPackage, failure?: Failure): Case<DeletedPackage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePackageProviderRejected(value: DeletedPackage, failure?: Failure): Case<DeletedPackage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deletePackageInvalidResponse(value: DeletedPackage, failure?: Failure): Case<DeletedPackage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deletePackageDefect(value: DeletedPackage, failure?: Failure): Case<DeletedPackage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePackage. */
+export function deletePackageRetry(failure: Failure, retryAfterMs = 0): Case<DeletedPackage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deletePackage. */
+export function deletePackageDeletedDefault(): Case<DeletedPackage> {
+  const value = DeletedPackageSchema.parse(parseExactIntegerJSON("{\"id\":\"9sKhW-h-qS9m6Ho3zRv3n2a-rkI=\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deletePackage scenario. */
+export function deletePackageDefault(): Case<DeletedPackage> { return deletePackageDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listSignerRolesListed(value: SignerRoleIDsPage, failure?: Failure): Case<SignerRoleIDsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSignerRolesProviderRejected(value: SignerRoleIDsPage, failure?: Failure): Case<SignerRoleIDsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSignerRolesInvalidResponse(value: SignerRoleIDsPage, failure?: Failure): Case<SignerRoleIDsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSignerRolesDefect(value: SignerRoleIDsPage, failure?: Failure): Case<SignerRoleIDsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSignerRoles. */
+export function listSignerRolesRetry(failure: Failure, retryAfterMs = 0): Case<SignerRoleIDsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSignerRoles. */
+export function listSignerRolesListedDefault(): Case<SignerRoleIDsPage> {
+  const value = SignerRoleIDsPageSchema.parse(parseExactIntegerJSON("{\"roleIds\":[\"Signer1\"]}"));
+  return branchCase("listed", value);
+}
+/** Default listSignerRoles scenario. */
+export function listSignerRolesDefault(): Case<SignerRoleIDsPage> { return listSignerRolesListedDefault(); }
+
+/** Script the found branch. */
+export function getSignerRoleFound(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSignerRoleNotFound(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSignerRoleProviderRejected(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSignerRoleInvalidResponse(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSignerRoleDefect(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSignerRole. */
+export function getSignerRoleRetry(failure: Failure, retryAfterMs = 0): Case<SignerRoleID> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSignerRole. */
+export function getSignerRoleFoundDefault(): Case<SignerRoleID> {
+  const value = SignerRoleIDSchema.parse(parseExactIntegerJSON("{\"roleId\":\"Signer1\"}"));
+  return branchCase("found", value);
+}
+/** Default getSignerRole scenario. */
+export function getSignerRoleDefault(): Case<SignerRoleID> { return getSignerRoleFoundDefault(); }
+
+/** Script the added branch. */
+export function addSignerAdded(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("added", value, failure); }
+/** Script the providerRejected branch. */
+export function addSignerProviderRejected(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function addSignerDefect(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("defect", value, failure); }
+/** Script a safe retry of addSigner. */
+export function addSignerRetry(failure: Failure, retryAfterMs = 0): Case<SignerRoleID> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain addSigner attempt. */
+export function addSignerUncertain(value: SignerRoleID, failure: Failure): Case<SignerRoleID> { return uncertainCase(value, failure); }
+/** Manifest scenario addedDefault for addSigner. */
+export function addSignerAddedDefault(): Case<SignerRoleID> {
+  const value = SignerRoleIDSchema.parse(parseExactIntegerJSON("{\"roleId\":\"Signer1\"}"));
+  return branchCase("added", value);
+}
+/** Default addSigner scenario. */
+export function addSignerDefault(): Case<SignerRoleID> { return addSignerAddedDefault(); }
+
+/** Script the updated branch. */
+export function updateSignerUpdated(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSignerNotFound(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSignerProviderRejected(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateSignerInvalidResponse(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateSignerDefect(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSigner. */
+export function updateSignerRetry(failure: Failure, retryAfterMs = 0): Case<SignerRoleID> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSigner. */
+export function updateSignerUpdatedDefault(): Case<SignerRoleID> {
+  const value = SignerRoleIDSchema.parse(parseExactIntegerJSON("{\"roleId\":\"Signer1\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateSigner scenario. */
+export function updateSignerDefault(): Case<SignerRoleID> { return updateSignerUpdatedDefault(); }
+
+/** Script the removed branch. */
+export function removeSignerRemoved(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("removed", value, failure); }
+/** Script the notFound branch. */
+export function removeSignerNotFound(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function removeSignerProviderRejected(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function removeSignerInvalidResponse(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function removeSignerDefect(value: SignerRoleID, failure?: Failure): Case<SignerRoleID> { return branchCase("defect", value, failure); }
+/** Script a safe retry of removeSigner. */
+export function removeSignerRetry(failure: Failure, retryAfterMs = 0): Case<SignerRoleID> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario removedDefault for removeSigner. */
+export function removeSignerRemovedDefault(): Case<SignerRoleID> {
+  const value = SignerRoleIDSchema.parse(parseExactIntegerJSON("{\"roleId\":\"Signer1\"}"));
+  return branchCase("removed", value);
+}
+/** Default removeSigner scenario. */
+export function removeSignerDefault(): Case<SignerRoleID> { return removeSignerRemovedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getPackage: MockQuery<GetPackageInput, PackageStatus>;
+  readonly #listPackages: MockQuery<ListPackagesInput, PackagesPage>;
+  readonly #createDraftPackage: MockMutation<CreateDraftPackageInput, CreatedPackage>;
+  readonly #updatePackageName: MockMutation<UpdatePackageNameInput, UpdatedPackage>;
+  readonly #sendPackage: MockMutation<SendPackageInput, SentPackage>;
+  readonly #trashPackage: MockMutation<TrashPackageInput, TrashedPackage>;
+  readonly #deletePackage: MockMutation<DeletePackageInput, DeletedPackage>;
+  readonly #listSignerRoles: MockQuery<ListSignerRolesInput, SignerRoleIDsPage>;
+  readonly #getSignerRole: MockQuery<GetSignerRoleInput, SignerRoleID>;
+  readonly #addSigner: MockMutation<AddSignerInput, SignerRoleID>;
+  readonly #updateSigner: MockMutation<UpdateSignerInput, SignerRoleID>;
+  readonly #removeSigner: MockMutation<RemoveSignerInput, SignerRoleID>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getPackage = newQuery<GetPackageInput, PackageStatus>(GetPackageDefinition).default(getPackageDefault());
+    this.#listPackages = newQuery<ListPackagesInput, PackagesPage>(ListPackagesDefinition).default(listPackagesDefault());
+    this.#createDraftPackage = newMutation<CreateDraftPackageInput, CreatedPackage>(CreateDraftPackageDefinition).default(createDraftPackageDefault());
+    this.#updatePackageName = newMutation<UpdatePackageNameInput, UpdatedPackage>(UpdatePackageNameDefinition).default(updatePackageNameDefault());
+    this.#sendPackage = newMutation<SendPackageInput, SentPackage>(SendPackageDefinition).default(sendPackageDefault());
+    this.#trashPackage = newMutation<TrashPackageInput, TrashedPackage>(TrashPackageDefinition).default(trashPackageDefault());
+    this.#deletePackage = newMutation<DeletePackageInput, DeletedPackage>(DeletePackageDefinition).default(deletePackageDefault());
+    this.#listSignerRoles = newQuery<ListSignerRolesInput, SignerRoleIDsPage>(ListSignerRolesDefinition).default(listSignerRolesDefault());
+    this.#getSignerRole = newQuery<GetSignerRoleInput, SignerRoleID>(GetSignerRoleDefinition).default(getSignerRoleDefault());
+    this.#addSigner = newMutation<AddSignerInput, SignerRoleID>(AddSignerDefinition).default(addSignerDefault());
+    this.#updateSigner = newMutation<UpdateSignerInput, SignerRoleID>(UpdateSignerDefinition).default(updateSignerDefault());
+    this.#removeSigner = newMutation<RemoveSignerInput, SignerRoleID>(RemoveSignerDefinition).default(removeSignerDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getPackage(): MockQuery<GetPackageInput, PackageStatus> { return this.#getPackage; }
+  listPackages(): MockQuery<ListPackagesInput, PackagesPage> { return this.#listPackages; }
+  createDraftPackage(): MockMutation<CreateDraftPackageInput, CreatedPackage> { return this.#createDraftPackage; }
+  updatePackageName(): MockMutation<UpdatePackageNameInput, UpdatedPackage> { return this.#updatePackageName; }
+  sendPackage(): MockMutation<SendPackageInput, SentPackage> { return this.#sendPackage; }
+  trashPackage(): MockMutation<TrashPackageInput, TrashedPackage> { return this.#trashPackage; }
+  deletePackage(): MockMutation<DeletePackageInput, DeletedPackage> { return this.#deletePackage; }
+  listSignerRoles(): MockQuery<ListSignerRolesInput, SignerRoleIDsPage> { return this.#listSignerRoles; }
+  getSignerRole(): MockQuery<GetSignerRoleInput, SignerRoleID> { return this.#getSignerRole; }
+  addSigner(): MockMutation<AddSignerInput, SignerRoleID> { return this.#addSigner; }
+  updateSigner(): MockMutation<UpdateSignerInput, SignerRoleID> { return this.#updateSigner; }
+  removeSigner(): MockMutation<RemoveSignerInput, SignerRoleID> { return this.#removeSigner; }
   assertNoFailures(): void {
     this.#getPackage.assertNoFailures();
+    this.#listPackages.assertNoFailures();
+    this.#createDraftPackage.assertNoFailures();
+    this.#updatePackageName.assertNoFailures();
+    this.#sendPackage.assertNoFailures();
+    this.#trashPackage.assertNoFailures();
+    this.#deletePackage.assertNoFailures();
+    this.#listSignerRoles.assertNoFailures();
+    this.#getSignerRole.assertNoFailures();
+    this.#addSigner.assertNoFailures();
+    this.#updateSigner.assertNoFailures();
+    this.#removeSigner.assertNoFailures();
   }
 }

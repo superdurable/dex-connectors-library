@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "onespan-sign";
@@ -41,3 +41,361 @@ export const GetPackageDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getPackage. */
 export const GetPackageMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPackages. */
+export const ListPackagesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OneSpan Sign returned the package outcome. */
+export const ListPackagesBranchListed = ListPackagesBranch.Listed;
+/** OneSpan Sign rejected the request. */
+export const ListPackagesBranchProviderRejected = ListPackagesBranch.ProviderRejected;
+/** OneSpan Sign returned invalid package data. */
+export const ListPackagesBranchInvalidResponse = ListPackagesBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const ListPackagesBranchDefect = ListPackagesBranch.Defect;
+/** Manifest definition for listPackages. */
+export const ListPackagesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPackages" },
+  branches: [
+    { id: "listed", description: "OneSpan Sign returned the package outcome." },
+    { id: "providerRejected", description: "OneSpan Sign rejected the request.", optional: true },
+    { id: "invalidResponse", description: "OneSpan Sign returned invalid package data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPackages. */
+export const ListPackagesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createDraftPackage. */
+export const CreateDraftPackageBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** OneSpan Sign returned the package outcome. */
+export const CreateDraftPackageBranchCreated = CreateDraftPackageBranch.Created;
+/** OneSpan Sign rejected the request. */
+export const CreateDraftPackageBranchProviderRejected = CreateDraftPackageBranch.ProviderRejected;
+/** Invalid input or credentials. */
+export const CreateDraftPackageBranchDefect = CreateDraftPackageBranch.Defect;
+/** Package outcome may be committed but could not be confirmed. */
+export const CreateDraftPackageBranchUncertain = CreateDraftPackageBranch.Uncertain;
+/** Manifest definition for createDraftPackage. */
+export const CreateDraftPackageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDraftPackage" },
+  branches: [
+    { id: "created", description: "OneSpan Sign returned the package outcome." },
+    { id: "providerRejected", description: "OneSpan Sign rejected the request.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+    { id: "uncertain", description: "Package outcome may be committed but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDraftPackage. */
+export const CreateDraftPackageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updatePackageName. */
+export const UpdatePackageNameBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OneSpan Sign returned the package outcome. */
+export const UpdatePackageNameBranchUpdated = UpdatePackageNameBranch.Updated;
+/** OneSpan Sign did not find the package. */
+export const UpdatePackageNameBranchNotFound = UpdatePackageNameBranch.NotFound;
+/** OneSpan Sign rejected the request. */
+export const UpdatePackageNameBranchProviderRejected = UpdatePackageNameBranch.ProviderRejected;
+/** OneSpan Sign returned invalid package data. */
+export const UpdatePackageNameBranchInvalidResponse = UpdatePackageNameBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const UpdatePackageNameBranchDefect = UpdatePackageNameBranch.Defect;
+/** Manifest definition for updatePackageName. */
+export const UpdatePackageNameDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePackageName" },
+  branches: [
+    { id: "updated", description: "OneSpan Sign returned the package outcome." },
+    { id: "notFound", description: "OneSpan Sign did not find the package.", optional: true },
+    { id: "providerRejected", description: "OneSpan Sign rejected the request.", optional: true },
+    { id: "invalidResponse", description: "OneSpan Sign returned invalid package data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePackageName. */
+export const UpdatePackageNameMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendPackage. */
+export const SendPackageBranch = {
+  Sent: "sent",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** OneSpan Sign returned the package outcome. */
+export const SendPackageBranchSent = SendPackageBranch.Sent;
+/** OneSpan Sign did not find the package. */
+export const SendPackageBranchNotFound = SendPackageBranch.NotFound;
+/** OneSpan Sign rejected the request. */
+export const SendPackageBranchProviderRejected = SendPackageBranch.ProviderRejected;
+/** Invalid input or credentials. */
+export const SendPackageBranchDefect = SendPackageBranch.Defect;
+/** Package outcome may be committed but could not be confirmed. */
+export const SendPackageBranchUncertain = SendPackageBranch.Uncertain;
+/** Manifest definition for sendPackage. */
+export const SendPackageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendPackage" },
+  branches: [
+    { id: "sent", description: "OneSpan Sign returned the package outcome." },
+    { id: "notFound", description: "OneSpan Sign did not find the package.", optional: true },
+    { id: "providerRejected", description: "OneSpan Sign rejected the request.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+    { id: "uncertain", description: "Package outcome may be committed but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendPackage. */
+export const SendPackageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for trashPackage. */
+export const TrashPackageBranch = {
+  Trashed: "trashed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OneSpan Sign returned the package outcome. */
+export const TrashPackageBranchTrashed = TrashPackageBranch.Trashed;
+/** OneSpan Sign did not find the package. */
+export const TrashPackageBranchNotFound = TrashPackageBranch.NotFound;
+/** OneSpan Sign rejected the request. */
+export const TrashPackageBranchProviderRejected = TrashPackageBranch.ProviderRejected;
+/** OneSpan Sign returned invalid package data. */
+export const TrashPackageBranchInvalidResponse = TrashPackageBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const TrashPackageBranchDefect = TrashPackageBranch.Defect;
+/** Manifest definition for trashPackage. */
+export const TrashPackageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trashPackage" },
+  branches: [
+    { id: "trashed", description: "OneSpan Sign returned the package outcome." },
+    { id: "notFound", description: "OneSpan Sign did not find the package.", optional: true },
+    { id: "providerRejected", description: "OneSpan Sign rejected the request.", optional: true },
+    { id: "invalidResponse", description: "OneSpan Sign returned invalid package data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for trashPackage. */
+export const TrashPackageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deletePackage. */
+export const DeletePackageBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OneSpan Sign returned the package outcome. */
+export const DeletePackageBranchDeleted = DeletePackageBranch.Deleted;
+/** OneSpan Sign did not find the package. */
+export const DeletePackageBranchNotFound = DeletePackageBranch.NotFound;
+/** OneSpan Sign rejected the request. */
+export const DeletePackageBranchProviderRejected = DeletePackageBranch.ProviderRejected;
+/** OneSpan Sign returned invalid package data. */
+export const DeletePackageBranchInvalidResponse = DeletePackageBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const DeletePackageBranchDefect = DeletePackageBranch.Defect;
+/** Manifest definition for deletePackage. */
+export const DeletePackageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePackage" },
+  branches: [
+    { id: "deleted", description: "OneSpan Sign returned the package outcome." },
+    { id: "notFound", description: "OneSpan Sign did not find the package.", optional: true },
+    { id: "providerRejected", description: "OneSpan Sign rejected the request.", optional: true },
+    { id: "invalidResponse", description: "OneSpan Sign returned invalid package data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePackage. */
+export const DeletePackageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listSignerRoles. */
+export const ListSignerRolesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OneSpan Sign returned the signer role outcome. */
+export const ListSignerRolesBranchListed = ListSignerRolesBranch.Listed;
+/** OneSpan Sign rejected the signer role request. */
+export const ListSignerRolesBranchProviderRejected = ListSignerRolesBranch.ProviderRejected;
+/** OneSpan Sign returned invalid role data. */
+export const ListSignerRolesBranchInvalidResponse = ListSignerRolesBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const ListSignerRolesBranchDefect = ListSignerRolesBranch.Defect;
+/** Manifest definition for listSignerRoles. */
+export const ListSignerRolesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSignerRoles" },
+  branches: [
+    { id: "listed", description: "OneSpan Sign returned the signer role outcome." },
+    { id: "providerRejected", description: "OneSpan Sign rejected the signer role request.", optional: true },
+    { id: "invalidResponse", description: "OneSpan Sign returned invalid role data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSignerRoles. */
+export const ListSignerRolesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSignerRole. */
+export const GetSignerRoleBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OneSpan Sign returned the signer role outcome. */
+export const GetSignerRoleBranchFound = GetSignerRoleBranch.Found;
+/** OneSpan Sign did not find the signer role. */
+export const GetSignerRoleBranchNotFound = GetSignerRoleBranch.NotFound;
+/** OneSpan Sign rejected the signer role request. */
+export const GetSignerRoleBranchProviderRejected = GetSignerRoleBranch.ProviderRejected;
+/** OneSpan Sign returned invalid role data. */
+export const GetSignerRoleBranchInvalidResponse = GetSignerRoleBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const GetSignerRoleBranchDefect = GetSignerRoleBranch.Defect;
+/** Manifest definition for getSignerRole. */
+export const GetSignerRoleDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSignerRole" },
+  branches: [
+    { id: "found", description: "OneSpan Sign returned the signer role outcome." },
+    { id: "notFound", description: "OneSpan Sign did not find the signer role.", optional: true },
+    { id: "providerRejected", description: "OneSpan Sign rejected the signer role request.", optional: true },
+    { id: "invalidResponse", description: "OneSpan Sign returned invalid role data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSignerRole. */
+export const GetSignerRoleMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for addSigner. */
+export const AddSignerBranch = {
+  Added: "added",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** OneSpan Sign returned the signer role outcome. */
+export const AddSignerBranchAdded = AddSignerBranch.Added;
+/** OneSpan Sign rejected the signer role request. */
+export const AddSignerBranchProviderRejected = AddSignerBranch.ProviderRejected;
+/** Invalid input or credentials. */
+export const AddSignerBranchDefect = AddSignerBranch.Defect;
+/** Signer addition may have succeeded but could not be confirmed. */
+export const AddSignerBranchUncertain = AddSignerBranch.Uncertain;
+/** Manifest definition for addSigner. */
+export const AddSignerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addSigner" },
+  branches: [
+    { id: "added", description: "OneSpan Sign returned the signer role outcome." },
+    { id: "providerRejected", description: "OneSpan Sign rejected the signer role request.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+    { id: "uncertain", description: "Signer addition may have succeeded but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for addSigner. */
+export const AddSignerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSigner. */
+export const UpdateSignerBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OneSpan Sign returned the signer role outcome. */
+export const UpdateSignerBranchUpdated = UpdateSignerBranch.Updated;
+/** OneSpan Sign did not find the signer role. */
+export const UpdateSignerBranchNotFound = UpdateSignerBranch.NotFound;
+/** OneSpan Sign rejected the signer role request. */
+export const UpdateSignerBranchProviderRejected = UpdateSignerBranch.ProviderRejected;
+/** OneSpan Sign returned invalid role data. */
+export const UpdateSignerBranchInvalidResponse = UpdateSignerBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const UpdateSignerBranchDefect = UpdateSignerBranch.Defect;
+/** Manifest definition for updateSigner. */
+export const UpdateSignerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSigner" },
+  branches: [
+    { id: "updated", description: "OneSpan Sign returned the signer role outcome." },
+    { id: "notFound", description: "OneSpan Sign did not find the signer role.", optional: true },
+    { id: "providerRejected", description: "OneSpan Sign rejected the signer role request.", optional: true },
+    { id: "invalidResponse", description: "OneSpan Sign returned invalid role data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSigner. */
+export const UpdateSignerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeSigner. */
+export const RemoveSignerBranch = {
+  Removed: "removed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OneSpan Sign returned the signer role outcome. */
+export const RemoveSignerBranchRemoved = RemoveSignerBranch.Removed;
+/** OneSpan Sign did not find the signer role. */
+export const RemoveSignerBranchNotFound = RemoveSignerBranch.NotFound;
+/** OneSpan Sign rejected the signer role request. */
+export const RemoveSignerBranchProviderRejected = RemoveSignerBranch.ProviderRejected;
+/** OneSpan Sign returned invalid role data. */
+export const RemoveSignerBranchInvalidResponse = RemoveSignerBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const RemoveSignerBranchDefect = RemoveSignerBranch.Defect;
+/** Manifest definition for removeSigner. */
+export const RemoveSignerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeSigner" },
+  branches: [
+    { id: "removed", description: "OneSpan Sign returned the signer role outcome." },
+    { id: "notFound", description: "OneSpan Sign did not find the signer role.", optional: true },
+    { id: "providerRejected", description: "OneSpan Sign rejected the signer role request.", optional: true },
+    { id: "invalidResponse", description: "OneSpan Sign returned invalid role data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeSigner. */
+export const RemoveSignerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

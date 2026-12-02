@@ -13,6 +13,19 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.onespan_sign import new_project_connection
 
 from .flow import CONNECTION_NAME, PackageInspectionFlow
+from .operations import (
+    AddSignerFlow,
+    CreateDraftPackageFlow,
+    DeletePackageFlow,
+    GetSignerRoleFlow,
+    ListPackagesFlow,
+    ListSignerRolesFlow,
+    RemoveSignerFlow,
+    SendPackageFlow,
+    TrashPackageFlow,
+    UpdatePackageNameFlow,
+    UpdateSignerFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +35,23 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([PackageInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                PackageInspectionFlow(connection),
+                ListPackagesFlow(connection),
+                CreateDraftPackageFlow(connection),
+                UpdatePackageNameFlow(connection),
+                SendPackageFlow(connection),
+                TrashPackageFlow(connection),
+                DeletePackageFlow(connection),
+                ListSignerRolesFlow(connection),
+                GetSignerRoleFlow(connection),
+                AddSignerFlow(connection),
+                UpdateSignerFlow(connection),
+                RemoveSignerFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-onespan-sign-package-inspection-blobs"),
