@@ -171,7 +171,7 @@ func CreateCalendarProviderRejected(value outlookcalendar.Calendar, failure *sdk
 	return connectormock.Branch(outlookcalendar.CreateCalendarBranchProviderRejected, value, failure)
 }
 
-// CreateCalendarInvalidResponse selects the invalidResponse branch: Graph returned invalid calendar metadata.
+// CreateCalendarInvalidResponse selects the invalidResponse branch: Retained for compatibility. Invalid create responses retry.
 func CreateCalendarInvalidResponse(value outlookcalendar.Calendar, failure *sdkgo.Failure) connectormock.Case[outlookcalendar.Calendar] {
 	return connectormock.Branch(outlookcalendar.CreateCalendarBranchInvalidResponse, value, failure)
 }

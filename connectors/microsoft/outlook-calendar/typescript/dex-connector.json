@@ -4,9 +4,314 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-microsoft-outlook-calendar",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "newCreateCalendarStep",
+      "kind": "mutation",
+      "operationId": "createCalendar",
+      "inputType": "CreateCalendarInput",
+      "description": "Create a calendar by name; an unknown POST may repeat at most three times.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCalendarInput names a calendar in the connection's mailbox.",
+        "properties": {
+          "name": {
+            "description": "Name is the new calendar display name, 1 to 255 UTF-8 bytes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCalendarStep",
+      "kind": "mutation",
+      "operationId": "updateCalendar",
+      "inputType": "UpdateCalendarInput",
+      "description": "Set a calendar's name absolutely by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCalendarInput sets a calendar's name.",
+        "properties": {
+          "calendarId": {
+            "description": "CalendarID is a non-default Graph calendar ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the desired display name, 1 to 255 UTF-8 bytes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendarId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCalendarStep",
+      "kind": "mutation",
+      "operationId": "deleteCalendar",
+      "inputType": "DeleteCalendarInput",
+      "description": "Delete a non-default calendar by ID; repeat safely until absent.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCalendarInput identifies a non-default calendar.",
+        "properties": {
+          "calendarId": {
+            "description": "CalendarID is the Graph calendar ID; the default calendar cannot be deleted.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendarId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCalendarsStep",
+      "kind": "query",
+      "operationId": "listCalendars",
+      "inputType": "ListCalendarsInput",
+      "description": "List one bounded page of calendars in the connection's mailbox.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCalendarsInput requests one page of calendars.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize limits one response to 1 through 100 calendars; zero selects 50.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque nextPageToken from the preceding page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCalendarStep",
+      "kind": "query",
+      "operationId": "getCalendar",
+      "inputType": "GetCalendarInput",
+      "description": "Read one calendar by its Graph ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCalendarInput identifies one calendar.",
+        "properties": {
+          "calendarId": {
+            "description": "CalendarID is the Graph calendar ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendarId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteEventStep",
+      "kind": "mutation",
+      "operationId": "deleteEvent",
+      "inputType": "DeleteEventInput",
+      "description": "Delete an event by ID; repeat deletion safely until Graph confirms the event is absent.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteEventInput identifies an event to delete. Graph sends cancellation notices to attendees.",
+        "properties": {
+          "eventId": {
+            "description": "EventID is the Graph event ID, including an occurrence ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListEventsStep",
       "kind": "query",

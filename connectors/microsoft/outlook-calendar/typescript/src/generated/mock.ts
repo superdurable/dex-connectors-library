@@ -4,11 +4,53 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListEventsInput, EventDateTime, EventAttendee, EventOnlineMeeting, Event, ListEventsOutput, GetEventInput, EventAttendeeInput, CreateEventInput, CreateEventOutput, UpdateEventInput, UpdateEventOutput, QueryFreeBusyInput, ScheduleItem, ScheduleAvailability, QueryFreeBusyOutput } from './models.js';
-import { ListEventsInputSchema, EventDateTimeSchema, EventAttendeeSchema, EventOnlineMeetingSchema, EventSchema, ListEventsOutputSchema, GetEventInputSchema, EventAttendeeInputSchema, CreateEventInputSchema, CreateEventOutputSchema, UpdateEventInputSchema, UpdateEventOutputSchema, QueryFreeBusyInputSchema, ScheduleItemSchema, ScheduleAvailabilitySchema, QueryFreeBusyOutputSchema } from './models.js';
-import { ProviderID, ConnectorID, ListEventsDefinition, GetEventDefinition, CreateEventDefinition, UpdateEventDefinition, QueryFreeBusyDefinition } from './definitions.js';
+import type { CreateCalendarInput, Calendar, UpdateCalendarInput, DeleteCalendarInput, DeleteCalendarOutput, ListCalendarsInput, ListCalendarsOutput, GetCalendarInput, DeleteEventInput, DeleteEventOutput, ListEventsInput, EventDateTime, EventAttendee, EventOnlineMeeting, Event, ListEventsOutput, GetEventInput, EventAttendeeInput, CreateEventInput, CreateEventOutput, UpdateEventInput, UpdateEventOutput, QueryFreeBusyInput, ScheduleItem, ScheduleAvailability, QueryFreeBusyOutput } from './models.js';
+import { CreateCalendarInputSchema, CalendarSchema, UpdateCalendarInputSchema, DeleteCalendarInputSchema, DeleteCalendarOutputSchema, ListCalendarsInputSchema, ListCalendarsOutputSchema, GetCalendarInputSchema, DeleteEventInputSchema, DeleteEventOutputSchema, ListEventsInputSchema, EventDateTimeSchema, EventAttendeeSchema, EventOnlineMeetingSchema, EventSchema, ListEventsOutputSchema, GetEventInputSchema, EventAttendeeInputSchema, CreateEventInputSchema, CreateEventOutputSchema, UpdateEventInputSchema, UpdateEventOutputSchema, QueryFreeBusyInputSchema, ScheduleItemSchema, ScheduleAvailabilitySchema, QueryFreeBusyOutputSchema } from './models.js';
+import { ProviderID, ConnectorID, CreateCalendarDefinition, UpdateCalendarDefinition, DeleteCalendarDefinition, ListCalendarsDefinition, GetCalendarDefinition, DeleteEventDefinition, ListEventsDefinition, GetEventDefinition, CreateEventDefinition, UpdateEventDefinition, QueryFreeBusyDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateCalendarInput in scripted cases. */
+export const emptyCreateCalendarInput: CreateCalendarInput = CreateCalendarInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for Calendar in scripted cases. */
+export const emptyCalendar: Calendar = CalendarSchema.parse({
+  "id": '',
+  "name": '',
+  "canEdit": false,
+});
+/** Go zero value for UpdateCalendarInput in scripted cases. */
+export const emptyUpdateCalendarInput: UpdateCalendarInput = UpdateCalendarInputSchema.parse({
+  "calendarId": '',
+  "name": '',
+});
+/** Go zero value for DeleteCalendarInput in scripted cases. */
+export const emptyDeleteCalendarInput: DeleteCalendarInput = DeleteCalendarInputSchema.parse({
+  "calendarId": '',
+});
+/** Go zero value for DeleteCalendarOutput in scripted cases. */
+export const emptyDeleteCalendarOutput: DeleteCalendarOutput = DeleteCalendarOutputSchema.parse({
+  "calendarId": '',
+});
+/** Go zero value for ListCalendarsInput in scripted cases. */
+export const emptyListCalendarsInput: ListCalendarsInput = ListCalendarsInputSchema.parse({
+});
+/** Go zero value for ListCalendarsOutput in scripted cases. */
+export const emptyListCalendarsOutput: ListCalendarsOutput = ListCalendarsOutputSchema.parse({
+  "calendars": [],
+});
+/** Go zero value for GetCalendarInput in scripted cases. */
+export const emptyGetCalendarInput: GetCalendarInput = GetCalendarInputSchema.parse({
+  "calendarId": '',
+});
+/** Go zero value for DeleteEventInput in scripted cases. */
+export const emptyDeleteEventInput: DeleteEventInput = DeleteEventInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for DeleteEventOutput in scripted cases. */
+export const emptyDeleteEventOutput: DeleteEventOutput = DeleteEventOutputSchema.parse({
+  "eventId": '',
+});
 /** Go zero value for ListEventsInput in scripted cases. */
 export const emptyListEventsInput: ListEventsInput = ListEventsInputSchema.parse({
   "timeMin": '',
@@ -99,6 +141,116 @@ export const emptyQueryFreeBusyOutput: QueryFreeBusyOutput = QueryFreeBusyOutput
   "availabilityViewInterval": 0,
   "schedules": [],
 });
+
+/** Script the created branch. */
+export function createCalendarCreated(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCalendarProviderRejected(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createCalendarInvalidResponse(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createCalendarDefect(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCalendar. */
+export function createCalendarRetry(failure: Failure, retryAfterMs = 0): Case<Calendar> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCalendar attempt. */
+export function createCalendarUncertain(value: Calendar, failure: Failure): Case<Calendar> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefaultAnswer for createCalendar. */
+export function createCalendarCreatedDefaultAnswer(): Case<Calendar> {
+  const value = CalendarSchema.parse({"canEdit":true,"id":"team-calendar","name":"Ops Team"});
+  return branchCase("created", value);
+}
+/** Default createCalendar scenario. */
+export function createCalendarDefault(): Case<Calendar> { return createCalendarCreatedDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updateCalendarUpdated(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCalendarNotFound(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCalendarProviderRejected(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCalendarInvalidResponse(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCalendarDefect(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCalendar. */
+export function updateCalendarRetry(failure: Failure, retryAfterMs = 0): Case<Calendar> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefaultAnswer for updateCalendar. */
+export function updateCalendarUpdatedDefaultAnswer(): Case<Calendar> {
+  const value = CalendarSchema.parse({"canEdit":true,"id":"team-calendar","name":"Operations"});
+  return branchCase("updated", value);
+}
+/** Default updateCalendar scenario. */
+export function updateCalendarDefault(): Case<Calendar> { return updateCalendarUpdatedDefaultAnswer(); }
+
+/** Script the deleted branch. */
+export function deleteCalendarDeleted(value: DeleteCalendarOutput, failure?: Failure): Case<DeleteCalendarOutput> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCalendarProviderRejected(value: DeleteCalendarOutput, failure?: Failure): Case<DeleteCalendarOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteCalendarDefect(value: DeleteCalendarOutput, failure?: Failure): Case<DeleteCalendarOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCalendar. */
+export function deleteCalendarRetry(failure: Failure, retryAfterMs = 0): Case<DeleteCalendarOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefaultAnswer for deleteCalendar. */
+export function deleteCalendarDeletedDefaultAnswer(): Case<DeleteCalendarOutput> {
+  const value = DeleteCalendarOutputSchema.parse({"calendarId":"team-calendar"});
+  return branchCase("deleted", value);
+}
+/** Default deleteCalendar scenario. */
+export function deleteCalendarDefault(): Case<DeleteCalendarOutput> { return deleteCalendarDeletedDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listCalendarsListed(value: ListCalendarsOutput, failure?: Failure): Case<ListCalendarsOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCalendarsProviderRejected(value: ListCalendarsOutput, failure?: Failure): Case<ListCalendarsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCalendarsInvalidResponse(value: ListCalendarsOutput, failure?: Failure): Case<ListCalendarsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCalendarsDefect(value: ListCalendarsOutput, failure?: Failure): Case<ListCalendarsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCalendars. */
+export function listCalendarsRetry(failure: Failure, retryAfterMs = 0): Case<ListCalendarsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefaultAnswer for listCalendars. */
+export function listCalendarsListedDefaultAnswer(): Case<ListCalendarsOutput> {
+  const value = ListCalendarsOutputSchema.parse({"calendars":[{"canEdit":true,"id":"team-calendar","name":"Ops Team"}]});
+  return branchCase("listed", value);
+}
+/** Default listCalendars scenario. */
+export function listCalendarsDefault(): Case<ListCalendarsOutput> { return listCalendarsListedDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getCalendarFound(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCalendarNotFound(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCalendarProviderRejected(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCalendarInvalidResponse(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCalendarDefect(value: Calendar, failure?: Failure): Case<Calendar> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCalendar. */
+export function getCalendarRetry(failure: Failure, retryAfterMs = 0): Case<Calendar> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefaultAnswer for getCalendar. */
+export function getCalendarFoundDefaultAnswer(): Case<Calendar> {
+  const value = CalendarSchema.parse({"canEdit":true,"id":"team-calendar","name":"Ops Team"});
+  return branchCase("found", value);
+}
+/** Default getCalendar scenario. */
+export function getCalendarDefault(): Case<Calendar> { return getCalendarFoundDefaultAnswer(); }
+
+/** Script the deleted branch. */
+export function deleteEventDeleted(value: DeleteEventOutput, failure?: Failure): Case<DeleteEventOutput> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteEventProviderRejected(value: DeleteEventOutput, failure?: Failure): Case<DeleteEventOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteEventDefect(value: DeleteEventOutput, failure?: Failure): Case<DeleteEventOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteEvent. */
+export function deleteEventRetry(failure: Failure, retryAfterMs = 0): Case<DeleteEventOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefaultAnswer for deleteEvent. */
+export function deleteEventDeletedDefaultAnswer(): Case<DeleteEventOutput> {
+  const value = DeleteEventOutputSchema.parse({"eventId":"hold-1"});
+  return branchCase("deleted", value);
+}
+/** Default deleteEvent scenario. */
+export function deleteEventDefault(): Case<DeleteEventOutput> { return deleteEventDeletedDefaultAnswer(); }
 
 /** Script the listed branch. */
 export function listEventsListed(value: ListEventsOutput, failure?: Failure): Case<ListEventsOutput> { return branchCase("listed", value, failure); }
@@ -247,6 +399,12 @@ export function queryFreeBusyDeniedSchedule(): Case<QueryFreeBusyOutput> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createCalendar: MockMutation<CreateCalendarInput, Calendar>;
+  readonly #updateCalendar: MockMutation<UpdateCalendarInput, Calendar>;
+  readonly #deleteCalendar: MockMutation<DeleteCalendarInput, DeleteCalendarOutput>;
+  readonly #listCalendars: MockQuery<ListCalendarsInput, ListCalendarsOutput>;
+  readonly #getCalendar: MockQuery<GetCalendarInput, Calendar>;
+  readonly #deleteEvent: MockMutation<DeleteEventInput, DeleteEventOutput>;
   readonly #listEvents: MockQuery<ListEventsInput, ListEventsOutput>;
   readonly #getEvent: MockQuery<GetEventInput, Event>;
   readonly #createEvent: MockMutation<CreateEventInput, CreateEventOutput>;
@@ -255,6 +413,12 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createCalendar = newMutation<CreateCalendarInput, Calendar>(CreateCalendarDefinition).default(createCalendarDefault());
+    this.#updateCalendar = newMutation<UpdateCalendarInput, Calendar>(UpdateCalendarDefinition).default(updateCalendarDefault());
+    this.#deleteCalendar = newMutation<DeleteCalendarInput, DeleteCalendarOutput>(DeleteCalendarDefinition).default(deleteCalendarDefault());
+    this.#listCalendars = newQuery<ListCalendarsInput, ListCalendarsOutput>(ListCalendarsDefinition).default(listCalendarsDefault());
+    this.#getCalendar = newQuery<GetCalendarInput, Calendar>(GetCalendarDefinition).default(getCalendarDefault());
+    this.#deleteEvent = newMutation<DeleteEventInput, DeleteEventOutput>(DeleteEventDefinition).default(deleteEventDefault());
     this.#listEvents = newQuery<ListEventsInput, ListEventsOutput>(ListEventsDefinition).default(listEventsDefault());
     this.#getEvent = newQuery<GetEventInput, Event>(GetEventDefinition).default(getEventDefault());
     this.#createEvent = newMutation<CreateEventInput, CreateEventOutput>(CreateEventDefinition).default(createEventDefault());
@@ -264,12 +428,24 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  createCalendar(): MockMutation<CreateCalendarInput, Calendar> { return this.#createCalendar; }
+  updateCalendar(): MockMutation<UpdateCalendarInput, Calendar> { return this.#updateCalendar; }
+  deleteCalendar(): MockMutation<DeleteCalendarInput, DeleteCalendarOutput> { return this.#deleteCalendar; }
+  listCalendars(): MockQuery<ListCalendarsInput, ListCalendarsOutput> { return this.#listCalendars; }
+  getCalendar(): MockQuery<GetCalendarInput, Calendar> { return this.#getCalendar; }
+  deleteEvent(): MockMutation<DeleteEventInput, DeleteEventOutput> { return this.#deleteEvent; }
   listEvents(): MockQuery<ListEventsInput, ListEventsOutput> { return this.#listEvents; }
   getEvent(): MockQuery<GetEventInput, Event> { return this.#getEvent; }
   createEvent(): MockMutation<CreateEventInput, CreateEventOutput> { return this.#createEvent; }
   updateEvent(): MockMutation<UpdateEventInput, UpdateEventOutput> { return this.#updateEvent; }
   queryFreeBusy(): MockQuery<QueryFreeBusyInput, QueryFreeBusyOutput> { return this.#queryFreeBusy; }
   assertNoFailures(): void {
+    this.#createCalendar.assertNoFailures();
+    this.#updateCalendar.assertNoFailures();
+    this.#deleteCalendar.assertNoFailures();
+    this.#listCalendars.assertNoFailures();
+    this.#getCalendar.assertNoFailures();
+    this.#deleteEvent.assertNoFailures();
     this.#listEvents.assertNoFailures();
     this.#getEvent.assertNoFailures();
     this.#createEvent.assertNoFailures();

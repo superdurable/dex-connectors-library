@@ -11,13 +11,13 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, PROVIDER, CREATE_EVENT_DEFINITION, GET_EVENT_DEFINITION, LIST_EVENTS_DEFINITION, QUERY_FREE_BUSY_DEFINITION, UPDATE_EVENT_DEFINITION
+from .definitions import CONNECTOR_ID, PROVIDER, CREATE_CALENDAR_DEFINITION, CREATE_EVENT_DEFINITION, DELETE_CALENDAR_DEFINITION, DELETE_EVENT_DEFINITION, GET_CALENDAR_DEFINITION, GET_EVENT_DEFINITION, LIST_CALENDARS_DEFINITION, LIST_EVENTS_DEFINITION, QUERY_FREE_BUSY_DEFINITION, UPDATE_CALENDAR_DEFINITION, UPDATE_EVENT_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import CreateEventInput, CreateEventOutput, Event, GetEventInput, ListEventsInput, ListEventsOutput, QueryFreeBusyInput, QueryFreeBusyOutput, UpdateEventInput, UpdateEventOutput
+from ..models import Calendar, CreateCalendarInput, CreateEventInput, CreateEventOutput, DeleteCalendarInput, DeleteCalendarOutput, DeleteEventInput, DeleteEventOutput, Event, GetCalendarInput, GetEventInput, ListCalendarsInput, ListCalendarsOutput, ListEventsInput, ListEventsOutput, QueryFreeBusyInput, QueryFreeBusyOutput, UpdateCalendarInput, UpdateEventInput, UpdateEventOutput
 
 class Connection:
 
-    __slots__ = ('_list_events', '_get_event', '_create_event', '_update_event', '_query_free_busy', '_client', 'reference')
+    __slots__ = ('_list_events', '_get_event', '_create_event', '_update_event', '_query_free_busy', '_list_calendars', '_get_calendar', '_create_calendar', '_update_calendar', '_delete_calendar', '_delete_event', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -26,10 +26,16 @@ class Connection:
         create_event: Mutation[CreateEventInput, CreateEventOutput],
         update_event: Mutation[UpdateEventInput, UpdateEventOutput],
         query_free_busy: Query[QueryFreeBusyInput, QueryFreeBusyOutput],
+        list_calendars: Query[ListCalendarsInput, ListCalendarsOutput],
+        get_calendar: Query[GetCalendarInput, Calendar],
+        create_calendar: Mutation[CreateCalendarInput, Calendar],
+        update_calendar: Mutation[UpdateCalendarInput, Calendar],
+        delete_calendar: Mutation[DeleteCalendarInput, DeleteCalendarOutput],
+        delete_event: Mutation[DeleteEventInput, DeleteEventOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != PROVIDER or list_events is None or get_event is None or create_event is None or update_event is None or query_free_busy is None:
+        if reference.provider != PROVIDER or list_events is None or get_event is None or create_event is None or update_event is None or query_free_busy is None or list_calendars is None or get_calendar is None or create_calendar is None or update_calendar is None or delete_calendar is None or delete_event is None:
             raise ValueError("Microsoft Outlook Calendar connection provider and operations are required")
         if list_events.definition().operation != LIST_EVENTS_DEFINITION.operation:
             raise ValueError("Microsoft Outlook Calendar connection operation identity differs")
@@ -41,12 +47,30 @@ class Connection:
             raise ValueError("Microsoft Outlook Calendar connection operation identity differs")
         if query_free_busy.definition().operation != QUERY_FREE_BUSY_DEFINITION.operation:
             raise ValueError("Microsoft Outlook Calendar connection operation identity differs")
+        if list_calendars.definition().operation != LIST_CALENDARS_DEFINITION.operation:
+            raise ValueError("Microsoft Outlook Calendar connection operation identity differs")
+        if get_calendar.definition().operation != GET_CALENDAR_DEFINITION.operation:
+            raise ValueError("Microsoft Outlook Calendar connection operation identity differs")
+        if create_calendar.definition().operation != CREATE_CALENDAR_DEFINITION.operation:
+            raise ValueError("Microsoft Outlook Calendar connection operation identity differs")
+        if update_calendar.definition().operation != UPDATE_CALENDAR_DEFINITION.operation:
+            raise ValueError("Microsoft Outlook Calendar connection operation identity differs")
+        if delete_calendar.definition().operation != DELETE_CALENDAR_DEFINITION.operation:
+            raise ValueError("Microsoft Outlook Calendar connection operation identity differs")
+        if delete_event.definition().operation != DELETE_EVENT_DEFINITION.operation:
+            raise ValueError("Microsoft Outlook Calendar connection operation identity differs")
         self.reference = reference
         self._list_events = list_events
         self._get_event = get_event
         self._create_event = create_event
         self._update_event = update_event
         self._query_free_busy = query_free_busy
+        self._list_calendars = list_calendars
+        self._get_calendar = get_calendar
+        self._create_calendar = create_calendar
+        self._update_calendar = update_calendar
+        self._delete_calendar = delete_calendar
+        self._delete_event = delete_event
         self._client = client
 
     def list_events(self) -> Query[ListEventsInput, ListEventsOutput]:
@@ -64,6 +88,24 @@ class Connection:
     def query_free_busy(self) -> Query[QueryFreeBusyInput, QueryFreeBusyOutput]:
         return self._query_free_busy
 
+    def list_calendars(self) -> Query[ListCalendarsInput, ListCalendarsOutput]:
+        return self._list_calendars
+
+    def get_calendar(self) -> Query[GetCalendarInput, Calendar]:
+        return self._get_calendar
+
+    def create_calendar(self) -> Mutation[CreateCalendarInput, Calendar]:
+        return self._create_calendar
+
+    def update_calendar(self) -> Mutation[UpdateCalendarInput, Calendar]:
+        return self._update_calendar
+
+    def delete_calendar(self) -> Mutation[DeleteCalendarInput, DeleteCalendarOutput]:
+        return self._delete_calendar
+
+    def delete_event(self) -> Mutation[DeleteEventInput, DeleteEventOutput]:
+        return self._delete_event
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -80,7 +122,7 @@ setattr(Connection, '__module__', 'dex_connectors.microsoft_outlook_calendar.con
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Microsoft Outlook Calendar client is required")
-    return Connection(reference, client.list_events(), client.get_event(), client.create_event(), client.update_event(), client.query_free_busy(), client)
+    return Connection(reference, client.list_events(), client.get_event(), client.create_event(), client.update_event(), client.query_free_busy(), client.list_calendars(), client.get_calendar(), client.create_calendar(), client.update_calendar(), client.delete_calendar(), client.delete_event(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.microsoft_outlook_calendar.connection')
 
@@ -91,9 +133,15 @@ def new_connection_with_operations(
     create_event: Mutation[CreateEventInput, CreateEventOutput],
     update_event: Mutation[UpdateEventInput, UpdateEventOutput],
     query_free_busy: Query[QueryFreeBusyInput, QueryFreeBusyOutput],
+    list_calendars: Query[ListCalendarsInput, ListCalendarsOutput],
+    get_calendar: Query[GetCalendarInput, Calendar],
+    create_calendar: Mutation[CreateCalendarInput, Calendar],
+    update_calendar: Mutation[UpdateCalendarInput, Calendar],
+    delete_calendar: Mutation[DeleteCalendarInput, DeleteCalendarOutput],
+    delete_event: Mutation[DeleteEventInput, DeleteEventOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_events, get_event, create_event, update_event, query_free_busy)
+    return Connection(reference, list_events, get_event, create_event, update_event, query_free_busy, list_calendars, get_calendar, create_calendar, update_calendar, delete_calendar, delete_event)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.microsoft_outlook_calendar.connection')
 

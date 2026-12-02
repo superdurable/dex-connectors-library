@@ -31,7 +31,7 @@ const scenarios = loadScenarios(
     "../../../../../conformance/connectors/microsoft/outlook-calendar/scenarios.json",
     import.meta.url,
   ),
-).filter((scenario) => ["listEvents", "getEvent", "createEvent", "updateEvent", "queryFreeBusy"].includes(scenario.operation));
+);
 const connection = {
   provider: "microsoft",
   name: "outlook-calendar-scheduler",
@@ -115,5 +115,17 @@ async function invokeAttempt(
       input as never,
       scenario.idempotencyKey!,
     );
+  if (scenario.operation === "listCalendars")
+    return client.listCalendars().invoke(call, input as never);
+  if (scenario.operation === "getCalendar")
+    return client.getCalendar().invoke(call, input as never);
+  if (scenario.operation === "createCalendar")
+    return productionMutation(client.createCalendar(), call, input as never, scenario.idempotencyKey!);
+  if (scenario.operation === "updateCalendar")
+    return productionMutation(client.updateCalendar(), call, input as never, scenario.idempotencyKey!);
+  if (scenario.operation === "deleteCalendar")
+    return productionMutation(client.deleteCalendar(), call, input as never, scenario.idempotencyKey!);
+  if (scenario.operation === "deleteEvent")
+    return productionMutation(client.deleteEvent(), call, input as never, scenario.idempotencyKey!);
   throw new Error(`unknown operation ${scenario.operation}`);
 }

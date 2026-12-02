@@ -5,7 +5,187 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListEventsInput, ListEventsOutput, GetEventInput, Event, CreateEventInput, CreateEventOutput, UpdateEventInput, UpdateEventOutput, QueryFreeBusyInput, QueryFreeBusyOutput } from './models.js';
+import type { CreateCalendarInput, Calendar, UpdateCalendarInput, DeleteCalendarInput, DeleteCalendarOutput, ListCalendarsInput, ListCalendarsOutput, GetCalendarInput, DeleteEventInput, DeleteEventOutput, ListEventsInput, ListEventsOutput, GetEventInput, Event, CreateEventInput, CreateEventOutput, UpdateEventInput, UpdateEventOutput, QueryFreeBusyInput, QueryFreeBusyOutput } from './models.js';
+
+/** Configuration for the createCalendar connector Step. */
+export interface CreateCalendarStepConfig<StepInput, OperationInput = CreateCalendarInput, OperationOutput = Calendar> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCalendar(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Graph created the calendar. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph rejected calendar creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retained for compatibility. Invalid create responses retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached without confirmation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCalendar Step from a named connection. */
+export function newCreateCalendarStep<StepInput, OperationInput = CreateCalendarInput, OperationOutput = Calendar>(configuration: CreateCalendarStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, invalidResponse, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCalendar(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateCalendar connector Step. */
+export interface UpdateCalendarStepConfig<StepInput, OperationInput = UpdateCalendarInput, OperationOutput = Calendar> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCalendar(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The calendar was renamed. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The calendar is absent. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph rejected the rename. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph returned invalid calendar metadata. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCalendar Step from a named connection. */
+export function newUpdateCalendarStep<StepInput, OperationInput = UpdateCalendarInput, OperationOutput = Calendar>(configuration: UpdateCalendarStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCalendar(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteCalendar connector Step. */
+export interface DeleteCalendarStepConfig<StepInput, OperationInput = DeleteCalendarInput, OperationOutput = DeleteCalendarOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteCalendar(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The calendar is absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph rejected deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteCalendar Step from a named connection. */
+export function newDeleteCalendarStep<StepInput, OperationInput = DeleteCalendarInput, OperationOutput = DeleteCalendarOutput>(configuration: DeleteCalendarStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteCalendar(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCalendars connector Step. */
+export interface ListCalendarsStepConfig<StepInput, OperationInput = ListCalendarsInput, OperationOutput = ListCalendarsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCalendars(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** A page of calendars was listed. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the calendar list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned invalid calendar metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCalendars Step from a named connection. */
+export function newListCalendarsStep<StepInput, OperationInput = ListCalendarsInput, OperationOutput = ListCalendarsOutput>(configuration: ListCalendarsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCalendars(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCalendar connector Step. */
+export interface GetCalendarStepConfig<StepInput, OperationInput = GetCalendarInput, OperationOutput = Calendar> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCalendar(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The calendar was found. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The calendar is absent. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the calendar read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned invalid calendar metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCalendar Step from a named connection. */
+export function newGetCalendarStep<StepInput, OperationInput = GetCalendarInput, OperationOutput = Calendar>(configuration: GetCalendarStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCalendar(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteEvent connector Step. */
+export interface DeleteEventStepConfig<StepInput, OperationInput = DeleteEventInput, OperationOutput = DeleteEventOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The event is absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Graph rejected event deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteEvent Step from a named connection. */
+export function newDeleteEventStep<StepInput, OperationInput = DeleteEventInput, OperationOutput = DeleteEventOutput>(configuration: DeleteEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteEvent(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listEvents connector Step. */
 export interface ListEventsStepConfig<StepInput, OperationInput = ListEventsInput, OperationOutput = ListEventsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

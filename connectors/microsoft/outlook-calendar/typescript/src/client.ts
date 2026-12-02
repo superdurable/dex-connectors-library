@@ -88,6 +88,8 @@ import {
   windowTimes,
 } from "./event.js";
 
+import { ListCalendarsOperation, GetCalendarOperation, CreateCalendarOperation, UpdateCalendarOperation, DeleteCalendarOperation, DeleteEventOperation } from "./calendars.js";
+
 /** Testable transport, clock, and generated OAuth driver. */
 export interface ClientOptions {
   transport?: Transport;
@@ -136,6 +138,18 @@ export class Client {
   /** Bind queryFreeBusy. */ queryFreeBusy(): QueryFreeBusyOperation {
     return new QueryFreeBusyOperation(this.http);
   }
+  /** Bind listCalendars. */
+  listCalendars(): ListCalendarsOperation { return new ListCalendarsOperation(this.http); }
+  /** Bind getCalendar. */
+  getCalendar(): GetCalendarOperation { return new GetCalendarOperation(this.http); }
+  /** Bind createCalendar. */
+  createCalendar(): CreateCalendarOperation { return new CreateCalendarOperation(this.http); }
+  /** Bind updateCalendar. */
+  updateCalendar(): UpdateCalendarOperation { return new UpdateCalendarOperation(this.http); }
+  /** Bind deleteCalendar. */
+  deleteCalendar(): DeleteCalendarOperation { return new DeleteCalendarOperation(this.http); }
+  /** Bind deleteEvent. */
+  deleteEvent(): DeleteEventOperation { return new DeleteEventOperation(this.http); }
 }
 function failedQuery<T>(
   op: string,

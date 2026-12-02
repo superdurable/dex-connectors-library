@@ -376,3 +376,118 @@ class QueryFreeBusyOutput:
 QueryFreeBusyOutput.__annotations__['schedules'] = tuple[ScheduleAvailability, ...] | None
 QueryFreeBusyOutput.__dataclass_fields__['schedules'].type = tuple[ScheduleAvailability, ...] | None
 setattr(QueryFreeBusyOutput, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')
+
+
+# ListCalendarsInput requests one page of calendars.
+@dataclass(frozen=True, slots=True)
+class ListCalendarsInput:
+    # PageSize limits one response to 1 through 100 calendars; zero selects 50.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # PageToken is the opaque nextPageToken from the preceding page.
+    page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'pageToken', 'dex_json_omit_default': True})
+
+
+setattr(ListCalendarsInput, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')
+
+
+# Calendar is the non-secret identity and editability of one Outlook calendar.
+@dataclass(frozen=True, slots=True)
+class Calendar:
+    # ID is the stable Graph calendar ID.
+    id: str = ''
+    # Name is the calendar's display name.
+    name: str = ''
+    # CanEdit reports whether Graph permits changes to this calendar.
+    can_edit: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'canEdit'})
+
+
+setattr(Calendar, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')
+
+
+# ListCalendarsOutput contains one calendar page.
+@dataclass(frozen=True, slots=True)
+class ListCalendarsOutput:
+    # Calendars lists the returned calendars.
+    calendars: tuple[Calendar, ...] = ()
+    # NextPageToken is Graph's opaque link for another page, or blank.
+    next_page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextPageToken', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'calendars', _replace_nil_slices(self.calendars, 1))
+
+
+ListCalendarsOutput.__annotations__['calendars'] = tuple[Calendar, ...] | None
+ListCalendarsOutput.__dataclass_fields__['calendars'].type = tuple[Calendar, ...] | None
+setattr(ListCalendarsOutput, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')
+
+
+# GetCalendarInput identifies one calendar.
+@dataclass(frozen=True, slots=True)
+class GetCalendarInput:
+    # CalendarID is the Graph calendar ID.
+    calendar_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'calendarId'})
+
+
+setattr(GetCalendarInput, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')
+
+
+# CreateCalendarInput names a calendar in the connection's mailbox.
+@dataclass(frozen=True, slots=True)
+class CreateCalendarInput:
+    # Name is the new calendar display name, 1 to 255 UTF-8 bytes.
+    name: str = ''
+
+
+setattr(CreateCalendarInput, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')
+
+
+# UpdateCalendarInput sets a calendar's name.
+@dataclass(frozen=True, slots=True)
+class UpdateCalendarInput:
+    # CalendarID is a non-default Graph calendar ID.
+    calendar_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'calendarId'})
+    # Name is the desired display name, 1 to 255 UTF-8 bytes.
+    name: str = ''
+
+
+setattr(UpdateCalendarInput, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')
+
+
+# DeleteCalendarInput identifies a non-default calendar.
+@dataclass(frozen=True, slots=True)
+class DeleteCalendarInput:
+    # CalendarID is the Graph calendar ID; the default calendar cannot be deleted.
+    calendar_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'calendarId'})
+
+
+setattr(DeleteCalendarInput, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')
+
+
+# DeleteCalendarOutput identifies the absent calendar.
+@dataclass(frozen=True, slots=True)
+class DeleteCalendarOutput:
+    # CalendarID is the deleted or already absent calendar ID.
+    calendar_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'calendarId'})
+
+
+setattr(DeleteCalendarOutput, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')
+
+
+# DeleteEventInput identifies an event to delete. Graph sends cancellation notices to attendees.
+@dataclass(frozen=True, slots=True)
+class DeleteEventInput:
+    # EventID is the Graph event ID, including an occurrence ID.
+    event_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'eventId'})
+
+
+setattr(DeleteEventInput, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')
+
+
+# DeleteEventOutput identifies the deleted or already absent event.
+@dataclass(frozen=True, slots=True)
+class DeleteEventOutput:
+    # EventID is the event ID that is now absent.
+    event_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'eventId'})
+
+
+setattr(DeleteEventOutput, '__module__', 'dex_connectors.microsoft_outlook_calendar.models')

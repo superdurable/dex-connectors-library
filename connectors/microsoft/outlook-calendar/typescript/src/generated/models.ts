@@ -127,6 +127,66 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** CreateCalendarInput names a calendar in the connection's mailbox. */
+export interface CreateCalendarInput {
+  /** Name is the new calendar display name, 1 to 255 UTF-8 bytes. */
+  "name": string;
+}
+/** Calendar is the non-secret identity and editability of one Outlook calendar. */
+export interface Calendar {
+  /** ID is the stable Graph calendar ID. */
+  "id": string;
+  /** Name is the calendar's display name. */
+  "name": string;
+  /** CanEdit reports whether Graph permits changes to this calendar. */
+  "canEdit": boolean;
+}
+/** UpdateCalendarInput sets a calendar's name. */
+export interface UpdateCalendarInput {
+  /** CalendarID is a non-default Graph calendar ID. */
+  "calendarId": string;
+  /** Name is the desired display name, 1 to 255 UTF-8 bytes. */
+  "name": string;
+}
+/** DeleteCalendarInput identifies a non-default calendar. */
+export interface DeleteCalendarInput {
+  /** CalendarID is the Graph calendar ID; the default calendar cannot be deleted. */
+  "calendarId": string;
+}
+/** DeleteCalendarOutput identifies the absent calendar. */
+export interface DeleteCalendarOutput {
+  /** CalendarID is the deleted or already absent calendar ID. */
+  "calendarId": string;
+}
+/** ListCalendarsInput requests one page of calendars. */
+export interface ListCalendarsInput {
+  /** PageSize limits one response to 1 through 100 calendars; zero selects 50. */
+  "pageSize"?: number | undefined;
+  /** PageToken is the opaque nextPageToken from the preceding page. */
+  "pageToken"?: string | undefined;
+}
+/** ListCalendarsOutput contains one calendar page. */
+export interface ListCalendarsOutput {
+  /** Calendars lists the returned calendars. */
+  "calendars": Array<Calendar> | null;
+  /** NextPageToken is Graph's opaque link for another page, or blank. */
+  "nextPageToken"?: string | undefined;
+}
+/** GetCalendarInput identifies one calendar. */
+export interface GetCalendarInput {
+  /** CalendarID is the Graph calendar ID. */
+  "calendarId": string;
+}
+/** DeleteEventInput identifies an event to delete. Graph sends cancellation notices to attendees. */
+export interface DeleteEventInput {
+  /** EventID is the Graph event ID, including an occurrence ID. */
+  "eventId": string;
+}
+/** DeleteEventOutput identifies the deleted or already absent event. */
+export interface DeleteEventOutput {
+  /** EventID is the event ID that is now absent. */
+  "eventId": string;
+}
 /** ListEventsInput selects one page of a calendar view: the occurrences, exceptions, and
    * single instances of events that overlap a bounded window, with recurring series expanded. */
 export interface ListEventsInput {
@@ -392,6 +452,61 @@ export interface QueryFreeBusyOutput {
   /** Schedules lists one entry per requested address. */
   "schedules": Array<ScheduleAvailability> | null;
 }
+
+/** Runtime validator for CreateCalendarInput. */
+export const CreateCalendarInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateCalendarInput>;
+
+/** Runtime validator for Calendar. */
+export const CalendarSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "canEdit": z.boolean(),
+}) satisfies z.ZodType<Calendar>;
+
+/** Runtime validator for UpdateCalendarInput. */
+export const UpdateCalendarInputSchema = z.strictObject({
+  "calendarId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateCalendarInput>;
+
+/** Runtime validator for DeleteCalendarInput. */
+export const DeleteCalendarInputSchema = z.strictObject({
+  "calendarId": z.string(),
+}) satisfies z.ZodType<DeleteCalendarInput>;
+
+/** Runtime validator for DeleteCalendarOutput. */
+export const DeleteCalendarOutputSchema = z.strictObject({
+  "calendarId": z.string(),
+}) satisfies z.ZodType<DeleteCalendarOutput>;
+
+/** Runtime validator for ListCalendarsInput. */
+export const ListCalendarsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListCalendarsInput>;
+
+/** Runtime validator for ListCalendarsOutput. */
+export const ListCalendarsOutputSchema = z.strictObject({
+  "calendars": z.array(CalendarSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<ListCalendarsOutput>;
+
+/** Runtime validator for GetCalendarInput. */
+export const GetCalendarInputSchema = z.strictObject({
+  "calendarId": z.string(),
+}) satisfies z.ZodType<GetCalendarInput>;
+
+/** Runtime validator for DeleteEventInput. */
+export const DeleteEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+}) satisfies z.ZodType<DeleteEventInput>;
+
+/** Runtime validator for DeleteEventOutput. */
+export const DeleteEventOutputSchema = z.strictObject({
+  "eventId": z.string(),
+}) satisfies z.ZodType<DeleteEventOutput>;
 
 /** Runtime validator for ListEventsInput. */
 export const ListEventsInputSchema = z.strictObject({

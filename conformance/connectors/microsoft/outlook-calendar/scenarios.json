@@ -4397,7 +4397,7 @@
       "operation": "updateEvent"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000301",
+      "callId": "5340b70d-ccfb-54c5-8c98-15d300c9e2a1",
       "exchanges": [
         {
           "body": "{\"value\":[{\"id\":\"team-calendar\",\"name\":\"Ops Team\",\"canEdit\":true}]}",
@@ -4455,7 +4455,152 @@
       "operation": "listCalendars"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000301",
+      "callId": "5340b70d-ccfb-54c5-8c98-15d300c9e2a1",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "calendars": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 101
+      },
+      "name": "listCalendars-defect",
+      "operation": "listCalendars"
+    },
+    {
+      "callId": "5340b70d-ccfb-54c5-8c98-15d300c9e2a1",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "calendars": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "https://graph.microsoft.com.example/v1.0/me/calendars"
+      },
+      "name": "listCalendars-foreignPageToken",
+      "operation": "listCalendars"
+    },
+    {
+      "callId": "5340b70d-ccfb-54c5-8c98-15d300c9e2a1",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"ErrorAccessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/calendars",
+          "query": {
+            "$select": [
+              "id,name,canEdit"
+            ],
+            "$top": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "5340b70d-ccfb-54c5-8c98-15d300c9e2a1"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "calendars": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2
+      },
+      "name": "listCalendars-providerRejected",
+      "operation": "listCalendars"
+    },
+    {
+      "callId": "5340b70d-ccfb-54c5-8c98-15d300c9e2a1",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"\",\"name\":\"Ops\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/calendars",
+          "query": {
+            "$select": [
+              "id,name,canEdit"
+            ],
+            "$top": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "5340b70d-ccfb-54c5-8c98-15d300c9e2a1"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "calendars": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2
+      },
+      "name": "listCalendars-invalidResponse",
+      "operation": "listCalendars"
+    },
+    {
+      "callId": "5340b70d-ccfb-54c5-8c98-15d300c9e2a1",
       "exchanges": [
         {
           "body": "{\"value\":[{\"id\":\"team-calendar\",\"name\":\"Ops Team\",\"canEdit\":true}]}",
@@ -4511,7 +4656,7 @@
       "operation": "listCalendars"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000301",
+      "callId": "5340b70d-ccfb-54c5-8c98-15d300c9e2a1",
       "exchanges": [
         {
           "body": "{}",
@@ -4560,7 +4705,7 @@
       "operation": "listCalendars"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000301",
+      "callId": "5340b70d-ccfb-54c5-8c98-15d300c9e2a1",
       "exchanges": [
         {
           "body": "{}",
@@ -4609,7 +4754,7 @@
       "operation": "listCalendars"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000301",
+      "callId": "5340b70d-ccfb-54c5-8c98-15d300c9e2a1",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -4656,7 +4801,7 @@
       "operation": "listCalendars"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000302",
+      "callId": "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8",
       "exchanges": [
         {
           "body": "{\"id\":\"team-calendar\",\"name\":\"Ops Team\",\"canEdit\":true}",
@@ -4707,7 +4852,182 @@
       "operation": "getCalendar"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000302",
+      "callId": "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "canEdit": false,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "calendarId": " "
+      },
+      "name": "getCalendar-defect",
+      "operation": "getCalendar"
+    },
+    {
+      "callId": "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"ErrorItemNotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/calendars/team-calendar",
+          "query": {
+            "$select": [
+              "id,name,canEdit"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 410
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "canEdit": false,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "calendarId": "team-calendar"
+      },
+      "name": "getCalendar-notFound",
+      "operation": "getCalendar"
+    },
+    {
+      "callId": "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"ErrorAccessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/calendars/team-calendar",
+          "query": {
+            "$select": [
+              "id,name,canEdit"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "canEdit": false,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "calendarId": "team-calendar"
+      },
+      "name": "getCalendar-providerRejected",
+      "operation": "getCalendar"
+    },
+    {
+      "callId": "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"other\",\"name\":\"Ops\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/calendars/team-calendar",
+          "query": {
+            "$select": [
+              "id,name,canEdit"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "canEdit": false,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "calendarId": "team-calendar"
+      },
+      "name": "getCalendar-invalidResponse",
+      "operation": "getCalendar"
+    },
+    {
+      "callId": "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8",
       "exchanges": [
         {
           "body": "{}",
@@ -4753,7 +5073,7 @@
       "operation": "getCalendar"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000302",
+      "callId": "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8",
       "exchanges": [
         {
           "body": "{}",
@@ -4799,7 +5119,7 @@
       "operation": "getCalendar"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000302",
+      "callId": "2be4fd0a-d6a7-5694-bc5e-a088c57dd7e8",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -4899,6 +5219,141 @@
         "name": "Ops Team"
       },
       "name": "createCalendar-success",
+      "operation": "createCalendar"
+    },
+    {
+      "callId": "45538397-3f91-5de5-b4f7-6dc4d4d9a6b8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "canEdit": false,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "45538397-3f91-5de5-b4f7-6dc4d4d9a6b8",
+      "input": {
+        "name": " "
+      },
+      "name": "createCalendar-defect",
+      "operation": "createCalendar"
+    },
+    {
+      "callId": "45538397-3f91-5de5-b4f7-6dc4d4d9a6b8",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"ErrorAccessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/me/calendars",
+          "requestBody": {
+            "name": "Ops Team"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "45538397-3f91-5de5-b4f7-6dc4d4d9a6b8"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "45538397-3f91-5de5-b4f7-6dc4d4d9a6b8",
+          "state": "canResend"
+        },
+        "output": {
+          "canEdit": false,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "45538397-3f91-5de5-b4f7-6dc4d4d9a6b8",
+      "input": {
+        "name": "Ops Team"
+      },
+      "name": "createCalendar-providerRejected",
+      "operation": "createCalendar"
+    },
+    {
+      "callId": "45538397-3f91-5de5-b4f7-6dc4d4d9a6b8",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"new-id\",\"name\":\"other\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/me/calendars",
+          "requestBody": {
+            "name": "Ops Team"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "45538397-3f91-5de5-b4f7-6dc4d4d9a6b8"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "45538397-3f91-5de5-b4f7-6dc4d4d9a6b8",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "45538397-3f91-5de5-b4f7-6dc4d4d9a6b8",
+      "input": {
+        "name": "Ops Team"
+      },
+      "name": "createCalendar-invalidCreatedResponse",
       "operation": "createCalendar"
     },
     {
@@ -5116,6 +5571,187 @@
     },
     {
       "callId": "5f768ff6-a4fa-581b-a76e-29bd7fe51be4",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "canEdit": false,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5f768ff6-a4fa-581b-a76e-29bd7fe51be4",
+      "input": {
+        "calendarId": " ",
+        "name": "Operations"
+      },
+      "name": "updateCalendar-defect",
+      "operation": "updateCalendar"
+    },
+    {
+      "callId": "5f768ff6-a4fa-581b-a76e-29bd7fe51be4",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"ErrorItemNotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/me/calendars/team-calendar",
+          "requestBody": {
+            "name": "Operations"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "5f768ff6-a4fa-581b-a76e-29bd7fe51be4"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "canEdit": false,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5f768ff6-a4fa-581b-a76e-29bd7fe51be4",
+      "input": {
+        "calendarId": "team-calendar",
+        "name": "Operations"
+      },
+      "name": "updateCalendar-notFound",
+      "operation": "updateCalendar"
+    },
+    {
+      "callId": "5f768ff6-a4fa-581b-a76e-29bd7fe51be4",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/me/calendars/team-calendar",
+          "requestBody": {
+            "name": "Operations"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "5f768ff6-a4fa-581b-a76e-29bd7fe51be4"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "NOT_FOUND",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5f768ff6-a4fa-581b-a76e-29bd7fe51be4",
+      "input": {
+        "calendarId": "team-calendar",
+        "name": "Operations"
+      },
+      "name": "updateCalendar-unproved404",
+      "operation": "updateCalendar"
+    },
+    {
+      "callId": "5f768ff6-a4fa-581b-a76e-29bd7fe51be4",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"ErrorAccessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/me/calendars/team-calendar",
+          "requestBody": {
+            "name": "Operations"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "5f768ff6-a4fa-581b-a76e-29bd7fe51be4"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "canEdit": false,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5f768ff6-a4fa-581b-a76e-29bd7fe51be4",
+      "input": {
+        "calendarId": "team-calendar",
+        "name": "Operations"
+      },
+      "name": "updateCalendar-providerRejected",
+      "operation": "updateCalendar"
+    },
+    {
+      "callId": "5f768ff6-a4fa-581b-a76e-29bd7fe51be4",
       "exchanges": [
         {
           "body": "{}",
@@ -5306,6 +5942,117 @@
     },
     {
       "callId": "e3f6bdf3-9b79-59c7-91c6-67a38048f369",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "calendarId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e3f6bdf3-9b79-59c7-91c6-67a38048f369",
+      "input": {
+        "calendarId": " "
+      },
+      "name": "deleteCalendar-defect",
+      "operation": "deleteCalendar"
+    },
+    {
+      "callId": "e3f6bdf3-9b79-59c7-91c6-67a38048f369",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"ErrorAccessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/me/calendars/team-calendar",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "e3f6bdf3-9b79-59c7-91c6-67a38048f369"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "calendarId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e3f6bdf3-9b79-59c7-91c6-67a38048f369",
+      "input": {
+        "calendarId": "team-calendar"
+      },
+      "name": "deleteCalendar-providerRejected",
+      "operation": "deleteCalendar"
+    },
+    {
+      "callId": "e3f6bdf3-9b79-59c7-91c6-67a38048f369",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/me/calendars/team-calendar",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "e3f6bdf3-9b79-59c7-91c6-67a38048f369"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "calendarId": "team-calendar"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e3f6bdf3-9b79-59c7-91c6-67a38048f369",
+      "input": {
+        "calendarId": "team-calendar"
+      },
+      "name": "deleteCalendar-alreadyAbsent",
+      "operation": "deleteCalendar"
+    },
+    {
+      "callId": "e3f6bdf3-9b79-59c7-91c6-67a38048f369",
       "exchanges": [
         {
           "body": "{}",
@@ -5471,6 +6218,117 @@
         "eventId": "hold-1"
       },
       "name": "deleteEvent-success",
+      "operation": "deleteEvent"
+    },
+    {
+      "callId": "4ee8593d-e147-536b-9b5b-f15598c38fe3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "eventId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4ee8593d-e147-536b-9b5b-f15598c38fe3",
+      "input": {
+        "eventId": " "
+      },
+      "name": "deleteEvent-defect",
+      "operation": "deleteEvent"
+    },
+    {
+      "callId": "4ee8593d-e147-536b-9b5b-f15598c38fe3",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"ErrorAccessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/me/events/hold-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "4ee8593d-e147-536b-9b5b-f15598c38fe3"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "eventId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4ee8593d-e147-536b-9b5b-f15598c38fe3",
+      "input": {
+        "eventId": "hold-1"
+      },
+      "name": "deleteEvent-providerRejected",
+      "operation": "deleteEvent"
+    },
+    {
+      "callId": "4ee8593d-e147-536b-9b5b-f15598c38fe3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/me/events/hold-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer calendar-token"
+            ],
+            "Client-Request-Id": [
+              "4ee8593d-e147-536b-9b5b-f15598c38fe3"
+            ],
+            "Prefer": [
+              "outlook.timezone=\"UTC\"",
+              "outlook.body-content-type=\"text\""
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "eventId": "hold-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4ee8593d-e147-536b-9b5b-f15598c38fe3",
+      "input": {
+        "eventId": "hold-1"
+      },
+      "name": "deleteEvent-alreadyAbsent",
       "operation": "deleteEvent"
     },
     {
