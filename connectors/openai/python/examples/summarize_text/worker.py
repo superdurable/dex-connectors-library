@@ -20,6 +20,15 @@ from .flow import (
     SummarizeTextFlow,
     SummaryModelConfiguration,
 )
+from .operations import (
+    CreateConversationFlow,
+    DeleteConversationFlow,
+    DeleteFileFlow,
+    DeleteResponseFlow,
+    ListFilesFlow,
+    RetrieveConversationFlow,
+    UpdateConversationFlow,
+)
 
 
 def load_summary_model_configuration(project: LoadedProject) -> SummaryModelConfiguration:
@@ -40,14 +49,26 @@ def load_summary_model_configuration(project: LoadedProject) -> SummaryModelConf
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve text summaries."""
+    """Load the named Dex Web connection and serve the OpenAI example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
         flow = SummarizeTextFlow(connection, load_summary_model_configuration(project))
-        registry = dex.Registry([flow], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                flow,
+                DeleteResponseFlow(connection),
+                CreateConversationFlow(connection),
+                RetrieveConversationFlow(connection),
+                UpdateConversationFlow(connection),
+                DeleteConversationFlow(connection),
+                ListFilesFlow(connection),
+                DeleteFileFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-openai-summarize-text-blobs")
         )

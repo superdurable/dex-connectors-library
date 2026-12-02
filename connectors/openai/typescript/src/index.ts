@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { OpenAIClient, type OpenAIClientOptions, type OpenAIRequestSender } from './client.js';
 export { CreateResponseOperation, RetrieveResponseOperation } from './operations.js';
+export { CreateConversationOperation, DeleteConversationOperation, DeleteFileOperation, DeleteResponseOperation, ListFilesOperation, RetrieveConversationOperation, UpdateConversationOperation } from './resources.js';

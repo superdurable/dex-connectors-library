@@ -2,6 +2,15 @@
 # SPDX-License-Identifier: MIT
 """OpenAI Responses operations for Dex connector Steps."""
 
+from ._generated.definitions import (
+    CREATE_CONVERSATION_DEFINITION,
+    DELETE_CONVERSATION_DEFINITION,
+    DELETE_FILE_DEFINITION,
+    DELETE_RESPONSE_DEFINITION,
+    LIST_FILES_DEFINITION,
+    RETRIEVE_CONVERSATION_DEFINITION,
+    UPDATE_CONVERSATION_DEFINITION,
+)
 from .client import (
     COMPLETED,
     CONNECTOR_ID,
@@ -23,10 +32,78 @@ from .client import (
     RetrieveResponseOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import CreateRequest, Response, RetrieveRequest, StructuredOutput, Usage
-from .steps import new_create_response_step, new_retrieve_response_step
+from .models import (
+    Conversation,
+    ConversationIDRequest,
+    ConversationMessage,
+    CreateConversationRequest,
+    CreateRequest,
+    DeletedResponse,
+    DeleteResponseRequest,
+    File,
+    FileIDRequest,
+    FilePage,
+    ListFilesRequest,
+    Response,
+    RetrieveRequest,
+    StructuredOutput,
+    UpdateConversationRequest,
+    Usage,
+)
+from .resources import (
+    CreateConversationOperation,
+    DeleteConversationOperation,
+    DeleteFileOperation,
+    DeleteResponseOperation,
+    ListFilesOperation,
+    RetrieveConversationOperation,
+    UpdateConversationOperation,
+)
+from .steps import (
+    new_create_conversation_step,
+    new_create_response_step,
+    new_delete_conversation_step,
+    new_delete_file_step,
+    new_delete_response_step,
+    new_list_files_step,
+    new_retrieve_conversation_step,
+    new_retrieve_response_step,
+    new_update_conversation_step,
+)
 
 __all__ = [
+    "CREATE_CONVERSATION_DEFINITION",
+    "Conversation",
+    "ConversationIDRequest",
+    "ConversationMessage",
+    "CreateConversationOperation",
+    "CreateConversationRequest",
+    "DELETE_CONVERSATION_DEFINITION",
+    "DELETE_FILE_DEFINITION",
+    "DELETE_RESPONSE_DEFINITION",
+    "DeleteConversationOperation",
+    "DeleteFileOperation",
+    "DeleteResponseOperation",
+    "DeleteResponseRequest",
+    "DeletedResponse",
+    "File",
+    "FileIDRequest",
+    "FilePage",
+    "LIST_FILES_DEFINITION",
+    "ListFilesOperation",
+    "ListFilesRequest",
+    "RETRIEVE_CONVERSATION_DEFINITION",
+    "RetrieveConversationOperation",
+    "UPDATE_CONVERSATION_DEFINITION",
+    "UpdateConversationOperation",
+    "UpdateConversationRequest",
+    "new_create_conversation_step",
+    "new_delete_conversation_step",
+    "new_delete_file_step",
+    "new_delete_response_step",
+    "new_list_files_step",
+    "new_retrieve_conversation_step",
+    "new_update_conversation_step",
     "Client",
     "Config",
     "Connection",

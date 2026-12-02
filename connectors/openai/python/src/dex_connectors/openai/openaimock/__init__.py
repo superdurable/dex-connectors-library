@@ -1,11 +1,61 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-# connectorctl: handwritten facade
 """Manifest-backed OpenAI scripts for consuming Flow tests."""
 
 from dex_connectors.sdk import Call, ConnectionRef, Failure, FailureKind, MutationAttempt, Receipt
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
+from .._generated import mock as generated_mock
+from .._generated.mock import (
+    create_conversation_conversation_created,
+    create_conversation_created,
+    create_conversation_defect,
+    create_conversation_provider_rejected,
+    create_conversation_retry,
+    create_conversation_uncertain,
+    delete_conversation_conversation_deleted,
+    delete_conversation_defect,
+    delete_conversation_deleted,
+    delete_conversation_invalid_response,
+    delete_conversation_not_found,
+    delete_conversation_provider_rejected,
+    delete_conversation_retry,
+    delete_file_defect,
+    delete_file_deleted,
+    delete_file_file_deleted,
+    delete_file_invalid_response,
+    delete_file_not_found,
+    delete_file_provider_rejected,
+    delete_file_retry,
+    delete_response_defect,
+    delete_response_deleted,
+    delete_response_invalid_response,
+    delete_response_not_found,
+    delete_response_provider_rejected,
+    delete_response_response_already_absent,
+    delete_response_response_deleted,
+    delete_response_retry,
+    list_files_defect,
+    list_files_file_page,
+    list_files_found,
+    list_files_invalid_response,
+    list_files_provider_rejected,
+    list_files_retry,
+    retrieve_conversation_conversation_found,
+    retrieve_conversation_defect,
+    retrieve_conversation_found,
+    retrieve_conversation_invalid_response,
+    retrieve_conversation_not_found,
+    retrieve_conversation_provider_rejected,
+    retrieve_conversation_retry,
+    update_conversation_conversation_updated,
+    update_conversation_defect,
+    update_conversation_invalid_response,
+    update_conversation_not_found,
+    update_conversation_provider_rejected,
+    update_conversation_retry,
+    update_conversation_updated,
+)
 from ..client import (
     COMPLETED,
     CONNECTOR_ID,
@@ -120,10 +170,11 @@ class _CheckedCreateResponse(Mutation[CreateRequest, Response]):
         return attempt
 
 
-class Mock:
+class Mock(generated_mock.Mock):
     """Script OpenAI operations, defaulting to the manifest's default answers."""
 
     def __init__(self, connection_name: str = "openai") -> None:
+        super().__init__(connection_name)
         self.create_response_script: Mutation[CreateRequest, Response] = _CheckedCreateResponse(
             CREATE_RESPONSE_DEFINITION
         )
@@ -133,6 +184,13 @@ class Mock:
         self._connection = new_connection_with_operations(
             self.create_response_script,
             self.retrieve_response_script,
+            self.delete_response_script,
+            self.create_conversation_script,
+            self.retrieve_conversation_script,
+            self.update_conversation_script,
+            self.delete_conversation_script,
+            self.list_files_script,
+            self.delete_file_script,
             ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -143,6 +201,54 @@ class Mock:
 
 __all__ = [
     "Mock",
+    "delete_response_deleted",
+    "delete_response_not_found",
+    "delete_response_provider_rejected",
+    "delete_response_invalid_response",
+    "delete_response_defect",
+    "delete_response_retry",
+    "delete_response_response_deleted",
+    "delete_response_response_already_absent",
+    "create_conversation_created",
+    "create_conversation_provider_rejected",
+    "create_conversation_uncertain",
+    "create_conversation_defect",
+    "create_conversation_retry",
+    "create_conversation_conversation_created",
+    "retrieve_conversation_found",
+    "retrieve_conversation_not_found",
+    "retrieve_conversation_provider_rejected",
+    "retrieve_conversation_invalid_response",
+    "retrieve_conversation_defect",
+    "retrieve_conversation_retry",
+    "retrieve_conversation_conversation_found",
+    "update_conversation_updated",
+    "update_conversation_not_found",
+    "update_conversation_provider_rejected",
+    "update_conversation_invalid_response",
+    "update_conversation_defect",
+    "update_conversation_retry",
+    "update_conversation_conversation_updated",
+    "delete_conversation_deleted",
+    "delete_conversation_not_found",
+    "delete_conversation_provider_rejected",
+    "delete_conversation_invalid_response",
+    "delete_conversation_defect",
+    "delete_conversation_retry",
+    "delete_conversation_conversation_deleted",
+    "list_files_found",
+    "list_files_provider_rejected",
+    "list_files_invalid_response",
+    "list_files_defect",
+    "list_files_retry",
+    "list_files_file_page",
+    "delete_file_deleted",
+    "delete_file_not_found",
+    "delete_file_provider_rejected",
+    "delete_file_invalid_response",
+    "delete_file_defect",
+    "delete_file_retry",
+    "delete_file_file_deleted",
     "create_response_completed",
     "create_response_failed",
     "create_response_provider_rejected",

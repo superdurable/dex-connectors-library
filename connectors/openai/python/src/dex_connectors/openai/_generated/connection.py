@@ -9,29 +9,57 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, CREATE_RESPONSE_DEFINITION, RETRIEVE_RESPONSE_DEFINITION
-from ..models import CreateRequest, Response, RetrieveRequest
+from .definitions import CONNECTOR_ID, CREATE_CONVERSATION_DEFINITION, CREATE_RESPONSE_DEFINITION, DELETE_CONVERSATION_DEFINITION, DELETE_FILE_DEFINITION, DELETE_RESPONSE_DEFINITION, LIST_FILES_DEFINITION, RETRIEVE_CONVERSATION_DEFINITION, RETRIEVE_RESPONSE_DEFINITION, UPDATE_CONVERSATION_DEFINITION
+from ..models import Conversation, ConversationIDRequest, CreateConversationRequest, CreateRequest, DeleteResponseRequest, DeletedResponse, FileIDRequest, FilePage, ListFilesRequest, Response, RetrieveRequest, UpdateConversationRequest
 
 class Connection:
 
-    __slots__ = ('_create_response', '_retrieve_response', '_client', 'reference')
+    __slots__ = ('_create_response', '_retrieve_response', '_delete_response', '_create_conversation', '_retrieve_conversation', '_update_conversation', '_delete_conversation', '_list_files', '_delete_file', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         create_response: Mutation[CreateRequest, Response],
         retrieve_response: Query[RetrieveRequest, Response],
+        delete_response: Mutation[DeleteResponseRequest, DeletedResponse],
+        create_conversation: Mutation[CreateConversationRequest, Conversation],
+        retrieve_conversation: Query[ConversationIDRequest, Conversation],
+        update_conversation: Mutation[UpdateConversationRequest, Conversation],
+        delete_conversation: Mutation[ConversationIDRequest, DeletedResponse],
+        list_files: Query[ListFilesRequest, FilePage],
+        delete_file: Mutation[FileIDRequest, DeletedResponse],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or create_response is None or retrieve_response is None:
+        if reference.provider != CONNECTOR_ID or create_response is None or retrieve_response is None or delete_response is None or create_conversation is None or retrieve_conversation is None or update_conversation is None or delete_conversation is None or list_files is None or delete_file is None:
             raise ValueError("OpenAI connection provider and operations are required")
         if create_response.definition().operation != CREATE_RESPONSE_DEFINITION.operation:
             raise ValueError("OpenAI connection operation identity differs")
         if retrieve_response.definition().operation != RETRIEVE_RESPONSE_DEFINITION.operation:
             raise ValueError("OpenAI connection operation identity differs")
+        if delete_response.definition().operation != DELETE_RESPONSE_DEFINITION.operation:
+            raise ValueError("OpenAI connection operation identity differs")
+        if create_conversation.definition().operation != CREATE_CONVERSATION_DEFINITION.operation:
+            raise ValueError("OpenAI connection operation identity differs")
+        if retrieve_conversation.definition().operation != RETRIEVE_CONVERSATION_DEFINITION.operation:
+            raise ValueError("OpenAI connection operation identity differs")
+        if update_conversation.definition().operation != UPDATE_CONVERSATION_DEFINITION.operation:
+            raise ValueError("OpenAI connection operation identity differs")
+        if delete_conversation.definition().operation != DELETE_CONVERSATION_DEFINITION.operation:
+            raise ValueError("OpenAI connection operation identity differs")
+        if list_files.definition().operation != LIST_FILES_DEFINITION.operation:
+            raise ValueError("OpenAI connection operation identity differs")
+        if delete_file.definition().operation != DELETE_FILE_DEFINITION.operation:
+            raise ValueError("OpenAI connection operation identity differs")
         self.reference = reference
         self._create_response = create_response
         self._retrieve_response = retrieve_response
+        self._delete_response = delete_response
+        self._create_conversation = create_conversation
+        self._retrieve_conversation = retrieve_conversation
+        self._update_conversation = update_conversation
+        self._delete_conversation = delete_conversation
+        self._list_files = list_files
+        self._delete_file = delete_file
         self._client = client
 
     def create_response(self) -> Mutation[CreateRequest, Response]:
@@ -39,6 +67,27 @@ class Connection:
 
     def retrieve_response(self) -> Query[RetrieveRequest, Response]:
         return self._retrieve_response
+
+    def delete_response(self) -> Mutation[DeleteResponseRequest, DeletedResponse]:
+        return self._delete_response
+
+    def create_conversation(self) -> Mutation[CreateConversationRequest, Conversation]:
+        return self._create_conversation
+
+    def retrieve_conversation(self) -> Query[ConversationIDRequest, Conversation]:
+        return self._retrieve_conversation
+
+    def update_conversation(self) -> Mutation[UpdateConversationRequest, Conversation]:
+        return self._update_conversation
+
+    def delete_conversation(self) -> Mutation[ConversationIDRequest, DeletedResponse]:
+        return self._delete_conversation
+
+    def list_files(self) -> Query[ListFilesRequest, FilePage]:
+        return self._list_files
+
+    def delete_file(self) -> Mutation[FileIDRequest, DeletedResponse]:
+        return self._delete_file
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +105,7 @@ setattr(Connection, '__module__', 'dex_connectors.openai.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("OpenAI client is required")
-    return Connection(reference, client.create_response(), client.retrieve_response(), client)
+    return Connection(reference, client.create_response(), client.retrieve_response(), client.delete_response(), client.create_conversation(), client.retrieve_conversation(), client.update_conversation(), client.delete_conversation(), client.list_files(), client.delete_file(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.openai.connection')
 
@@ -64,9 +113,16 @@ setattr(new_connection, '__module__', 'dex_connectors.openai.connection')
 def new_connection_with_operations(
     create_response: Mutation[CreateRequest, Response],
     retrieve_response: Query[RetrieveRequest, Response],
+    delete_response: Mutation[DeleteResponseRequest, DeletedResponse],
+    create_conversation: Mutation[CreateConversationRequest, Conversation],
+    retrieve_conversation: Query[ConversationIDRequest, Conversation],
+    update_conversation: Mutation[UpdateConversationRequest, Conversation],
+    delete_conversation: Mutation[ConversationIDRequest, DeletedResponse],
+    list_files: Query[ListFilesRequest, FilePage],
+    delete_file: Mutation[FileIDRequest, DeletedResponse],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, create_response, retrieve_response)
+    return Connection(reference, create_response, retrieve_response, delete_response, create_conversation, retrieve_conversation, update_conversation, delete_conversation, list_files, delete_file)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.openai.connection')
 

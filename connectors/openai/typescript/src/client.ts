@@ -7,6 +7,8 @@ import { MaxErrorBodyBytes, isHeaderSafeCredential, parseRetryAfter, sendProvide
 import { isCredentialMaterialError, type Config, type Credentials, type Response } from './generated/models.js';
 import { CreateResponseOperation, RetrieveResponseOperation } from './operations.js';
 
+import { CreateConversationOperation, DeleteConversationOperation, DeleteFileOperation, DeleteResponseOperation, ListFilesOperation, RetrieveConversationOperation, UpdateConversationOperation } from './resources.js';
+
 const defaultEndpoint = 'https://api.openai.com/v1';
 const rateLimitHeaders = ['x-ratelimit-limit-requests', 'x-ratelimit-remaining-requests', 'x-ratelimit-reset-requests', 'x-ratelimit-limit-tokens', 'x-ratelimit-remaining-tokens', 'x-ratelimit-reset-tokens'];
 
@@ -52,6 +54,21 @@ export class OpenAIClient {
   createResponse(): CreateResponseOperation { return new CreateResponseOperation(this); }
   /** Bind the stored-response retrieval Query. */
   retrieveResponse(): RetrieveResponseOperation { return new RetrieveResponseOperation(this); }
+
+  /** Delete a stored OpenAI response. */
+  deleteResponse(): DeleteResponseOperation { return new DeleteResponseOperation(this); }
+  /** Create an OpenAI conversation with optional messages and labels. */
+  createConversation(): CreateConversationOperation { return new CreateConversationOperation(this); }
+  /** Read one stored OpenAI conversation. */
+  retrieveConversation(): RetrieveConversationOperation { return new RetrieveConversationOperation(this); }
+  /** Replace the labels on a stored OpenAI conversation. */
+  updateConversation(): UpdateConversationOperation { return new UpdateConversationOperation(this); }
+  /** Delete a stored OpenAI conversation. */
+  deleteConversation(): DeleteConversationOperation { return new DeleteConversationOperation(this); }
+  /** List one bounded page of OpenAI file metadata. */
+  listFiles(): ListFilesOperation { return new ListFilesOperation(this); }
+  /** Delete a stored OpenAI file. */
+  deleteFile(): DeleteFileOperation { return new DeleteFileOperation(this); }
 
   /** Resolve credentials and encode one request before dispatch. */
   async prepareRequest(call: Call, method: string, path: string, payload?: unknown, onResponseChunk?: ProviderRequest['onResponseChunk'], timeoutMs = 120_000): Promise<ProviderRequest> {
@@ -148,7 +165,9 @@ export class InvalidResponseError extends Error { constructor() { super('provide
 /** Construct a secret-safe connector failure. */
 export function openAIFailure(kind: FailureKind, operation: string, message: string): Failure { return { kind, provider: 'openai', operation, message }; }
 /** Validate a provider response ID before read-back. */
-export function isSafeResponseID(id: string): boolean { return /^[A-Za-z0-9_-]{1,128}$/.test(id); }
+export function isSafeResponseID(id: string): boolean {
+  return typeof id === "string" && id.length >= 1 && id.length <= 128 && !/[^A-Za-z0-9_-]/.test(id);
+}
 /** Validate OpenAI model identifiers as the Go connector does. */
 export function isPrintableModelID(model: string): boolean { return model.length >= 1 && model.length <= 256 && /^[!-~]+$/.test(model); }
 /** Escape one path segment like Go's url.PathEscape. */

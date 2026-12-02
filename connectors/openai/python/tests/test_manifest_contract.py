@@ -12,7 +12,12 @@ import dex
 import yaml
 from dex_connectors.sdk import RetryPolicy, default_connector_step_execute_retry_policy
 
-from dex_connectors.openai import CREATE_RESPONSE_DEFINITION, RETRIEVE_RESPONSE_DEFINITION, Response
+from dex_connectors.openai import (
+    CREATE_RESPONSE_DEFINITION,
+    RETRIEVE_RESPONSE_DEFINITION,
+    Response,
+    openaimock,
+)
 from dex_connectors.openai.openaimock import (
     Mock,
     create_response_create_rejected,
@@ -69,10 +74,7 @@ def test_mocks_match_manifest() -> None:
     manifest = yaml.safe_load((CONNECTOR_DIRECTORY / "connector.yaml").read_text())
     operations = {operation["name"]: operation for operation in manifest["spec"]["operations"]}
     declared_python_operations = manifest["spec"]["languages"]["python"]["operations"]
-    assert set(declared_python_operations) == {
-        CREATE_RESPONSE_DEFINITION.operation.operation_id,
-        RETRIEVE_RESPONSE_DEFINITION.operation.operation_id,
-    }
+    assert set(declared_python_operations) == set(operations)
     cases = {
         "storedSummary": create_response_stored_summary(),
         "incompleteSummary": create_response_incomplete_summary(),
@@ -80,6 +82,14 @@ def test_mocks_match_manifest() -> None:
         "storedResponse": retrieve_response_stored_response(),
         "responseNotFound": retrieve_response_not_found(),
         "retrieveRejected": retrieve_response_rejected(),
+        "responseDeleted": openaimock.delete_response_response_deleted(),
+        "responseAlreadyAbsent": openaimock.delete_response_response_already_absent(),
+        "conversationCreated": openaimock.create_conversation_conversation_created(),
+        "conversationFound": openaimock.retrieve_conversation_conversation_found(),
+        "conversationUpdated": openaimock.update_conversation_conversation_updated(),
+        "conversationDeleted": openaimock.delete_conversation_conversation_deleted(),
+        "filePage": openaimock.list_files_file_page(),
+        "fileDeleted": openaimock.delete_file_file_deleted(),
     }
     mocks = [mock for name in declared_python_operations for mock in operations[name]["mocks"]]
     assert {mock["name"] for mock in mocks} == set(cases)
@@ -87,9 +97,15 @@ def test_mocks_match_manifest() -> None:
         case = cases[mock["name"]]
         assert case.branch == mock["branch"]
         if "output" in mock:
-            assert case.value is not None and response_wire(case.value) == mock["output"]
+            assert case.value is not None
+            if isinstance(case.value, Response):
+                output = response_wire(case.value)
+            else:
+                encoded = dex.CodecRegistry().resolve(type(case.value)).encode(case.value)
+                output = json.loads(encoded.data)
+            assert output == mock["output"]
         else:
-            assert case.value == Response()
+            assert case.value is not None and case.value == type(case.value)()
         if "failure" in mock:
             assert case.failure is not None
             assert {"kind": case.failure.kind.value, "message": case.failure.message} == mock["failure"]

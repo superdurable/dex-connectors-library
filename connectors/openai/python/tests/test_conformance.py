@@ -17,18 +17,37 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/openai/scenarios.json")
-    if scenario["operation"] in {"createResponse", "retrieveResponse"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/openai/scenarios.json")
 CONNECTION = sdk.ConnectionRef("openai", "openai")
+RESOURCE_ADAPTER = conformance.PythonOperationAdapter(
+    "openai",
+    CONNECTION,
+    openai,
+    lambda http_client, _recorder: openai.Client(
+        openai.Config(endpoint="http://127.0.0.1:12345/v1"),
+        conformance.static_credentials(CONNECTION, openai.Credentials(sdk.SecretString("test-secret-key"))),
+        http_client,
+    ),
+    with_context=True,
+    decode_input_with_dex=True,
+    input_types={
+        "deleteResponse": openai.DeleteResponseRequest,
+        "createConversation": openai.CreateConversationRequest,
+        "retrieveConversation": openai.ConversationIDRequest,
+        "updateConversation": openai.UpdateConversationRequest,
+        "deleteConversation": openai.ConversationIDRequest,
+        "listFiles": openai.ListFilesRequest,
+        "deleteFile": openai.FileIDRequest,
+    },
+)
 
 
 async def invoke_openai(
     scenario: dict[str, Any], recorder: conformance.ExchangeRecorder, context: conformance.HeartbeatContext
 ) -> object:
     """Construct a real operation and use the SDK mutation path."""
+    if scenario["operation"] not in {"createResponse", "retrieveResponse"}:
+        return await RESOURCE_ADAPTER.invoke(scenario, recorder, context)
     async with httpx.AsyncClient(transport=httpx.MockTransport(recorder.answer)) as http_client:
         client = openai.Client(
             openai.Config(endpoint="http://127.0.0.1:12345/v1"),

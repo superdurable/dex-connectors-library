@@ -365,3 +365,27 @@ it('uses portable schema checks only in mock answer validation', () => {
   expect(() => validateCreateResponseAnswer(request, { id: 'resp_1', model: 'gpt-test', status: 'completed', outputText: '{"other":"bad"}', usage: { inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, reasoningOutputTokens: 0, totalTokens: 0 } })).toThrow();
   expect(new Mock('openai').connection().reference.name).toBe('openai');
 });
+
+
+describe('OpenAI resource operations', () => {
+  it('rejects an ID containing a newline before dispatching a delete', async () => {
+    const send = vi.fn<(request: ProviderRequest) => Promise<ProviderResponse>>();
+    const provider = client(send);
+    const invocation = {
+      ...call().invocation, operation: { connectorId: 'openai', operationId: 'deleteFile' },
+    };
+    const result = await provider.deleteFile().invoke(invocation, { fileId: 'file_123\n' });
+    expect(result).toMatchObject({ kind: 'branch', branch: 'defect', failure: { kind: 'VALIDATION' } });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('keeps a 503 retry delay when the create response body is interrupted', async () => {
+    const provider = client(async () => { throw new ProviderTransportError(false, 503, { 'retry-after': '7' }); });
+    const { invocation, heartbeats } = call();
+    const result = await provider.createConversation().invoke({
+      ...invocation, operation: { connectorId: 'openai', operationId: 'createConversation' },
+    }, { metadata: { topic: 'fixture' } });
+    expect(result).toMatchObject({ kind: 'retry', retryAfterMs: 7000, failure: { kind: 'AVAILABILITY' } });
+    expect(heartbeats.at(-1)).toMatchObject({ singleDispatchMarkers: { [invocation.id]: { state: 'canResend', sendCount: 0 } } });
+  });
+});

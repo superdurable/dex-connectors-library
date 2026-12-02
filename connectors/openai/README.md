@@ -2,7 +2,7 @@
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/openai`.
 
-The OpenAI Connector is an independent Go module for stored Responses of the
+The OpenAI connector supports Go, Python, and TypeScript for stored responses, conversations, and file metadata. It uses the
 [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create).
 It provides:
 
@@ -11,6 +11,7 @@ It provides:
   and explicit uncertainty;
 - `openai.NewRetrieveResponseStep` for query-first reconciliation of a stored
   Response.
+- Operation-specific Steps to delete a stored response, create, retrieve, update, and delete a conversation, and list or delete files.
 
 Text generation Steps that need no stored Response use the
 [llm connector](../superdurable/llm/README.md) with `provider: openai`. Its

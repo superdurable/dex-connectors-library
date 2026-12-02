@@ -76,3 +76,232 @@ export const RetrieveResponseDefinition: QueryDefinition = {
 };
 /** Manifest metadata for retrieveResponse. */
 export const RetrieveResponseMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteResponse. */
+export const DeleteResponseBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OpenAI deleted the stored response. */
+export const DeleteResponseBranchDeleted = DeleteResponseBranch.Deleted;
+/** The response no longer exists. */
+export const DeleteResponseBranchNotFound = DeleteResponseBranch.NotFound;
+/** OpenAI rejected deletion. */
+export const DeleteResponseBranchProviderRejected = DeleteResponseBranch.ProviderRejected;
+/** OpenAI returned an invalid deletion receipt. */
+export const DeleteResponseBranchInvalidResponse = DeleteResponseBranch.InvalidResponse;
+/** The response ID or connection is invalid. */
+export const DeleteResponseBranchDefect = DeleteResponseBranch.Defect;
+/** Manifest definition for deleteResponse. */
+export const DeleteResponseDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteResponse" },
+  branches: [
+    { id: "deleted", description: "OpenAI deleted the stored response." },
+    { id: "notFound", description: "The response no longer exists.", optional: true },
+    { id: "providerRejected", description: "OpenAI rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "OpenAI returned an invalid deletion receipt.", optional: true },
+    { id: "defect", description: "The response ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteResponse. */
+export const DeleteResponseMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createConversation. */
+export const CreateConversationBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** OpenAI created the conversation. */
+export const CreateConversationBranchCreated = CreateConversationBranch.Created;
+/** OpenAI rejected the conversation request. */
+export const CreateConversationBranchProviderRejected = CreateConversationBranch.ProviderRejected;
+/** A sent request may have created a conversation that cannot be found without its ID. */
+export const CreateConversationBranchUncertain = CreateConversationBranch.Uncertain;
+/** Input or connection is invalid. */
+export const CreateConversationBranchDefect = CreateConversationBranch.Defect;
+/** Manifest definition for createConversation. */
+export const CreateConversationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createConversation" },
+  branches: [
+    { id: "created", description: "OpenAI created the conversation." },
+    { id: "providerRejected", description: "OpenAI rejected the conversation request.", optional: true },
+    { id: "uncertain", description: "A sent request may have created a conversation that cannot be found without its ID.", optional: true },
+    { id: "defect", description: "Input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createConversation. */
+export const CreateConversationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for retrieveConversation. */
+export const RetrieveConversationBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OpenAI returned the conversation. */
+export const RetrieveConversationBranchFound = RetrieveConversationBranch.Found;
+/** The conversation does not exist. */
+export const RetrieveConversationBranchNotFound = RetrieveConversationBranch.NotFound;
+/** OpenAI rejected the lookup. */
+export const RetrieveConversationBranchProviderRejected = RetrieveConversationBranch.ProviderRejected;
+/** OpenAI returned invalid conversation data. */
+export const RetrieveConversationBranchInvalidResponse = RetrieveConversationBranch.InvalidResponse;
+/** Input or connection is invalid. */
+export const RetrieveConversationBranchDefect = RetrieveConversationBranch.Defect;
+/** Manifest definition for retrieveConversation. */
+export const RetrieveConversationDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "retrieveConversation" },
+  branches: [
+    { id: "found", description: "OpenAI returned the conversation." },
+    { id: "notFound", description: "The conversation does not exist.", optional: true },
+    { id: "providerRejected", description: "OpenAI rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "OpenAI returned invalid conversation data.", optional: true },
+    { id: "defect", description: "Input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for retrieveConversation. */
+export const RetrieveConversationMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateConversation. */
+export const UpdateConversationBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OpenAI updated the conversation. */
+export const UpdateConversationBranchUpdated = UpdateConversationBranch.Updated;
+/** The conversation does not exist. */
+export const UpdateConversationBranchNotFound = UpdateConversationBranch.NotFound;
+/** OpenAI rejected the update. */
+export const UpdateConversationBranchProviderRejected = UpdateConversationBranch.ProviderRejected;
+/** OpenAI returned invalid conversation data. */
+export const UpdateConversationBranchInvalidResponse = UpdateConversationBranch.InvalidResponse;
+/** Input or connection is invalid. */
+export const UpdateConversationBranchDefect = UpdateConversationBranch.Defect;
+/** Manifest definition for updateConversation. */
+export const UpdateConversationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateConversation" },
+  branches: [
+    { id: "updated", description: "OpenAI updated the conversation." },
+    { id: "notFound", description: "The conversation does not exist.", optional: true },
+    { id: "providerRejected", description: "OpenAI rejected the update.", optional: true },
+    { id: "invalidResponse", description: "OpenAI returned invalid conversation data.", optional: true },
+    { id: "defect", description: "Input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateConversation. */
+export const UpdateConversationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteConversation. */
+export const DeleteConversationBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OpenAI deleted the conversation. */
+export const DeleteConversationBranchDeleted = DeleteConversationBranch.Deleted;
+/** The conversation no longer exists. */
+export const DeleteConversationBranchNotFound = DeleteConversationBranch.NotFound;
+/** OpenAI rejected deletion. */
+export const DeleteConversationBranchProviderRejected = DeleteConversationBranch.ProviderRejected;
+/** OpenAI returned an invalid deletion receipt. */
+export const DeleteConversationBranchInvalidResponse = DeleteConversationBranch.InvalidResponse;
+/** Input or connection is invalid. */
+export const DeleteConversationBranchDefect = DeleteConversationBranch.Defect;
+/** Manifest definition for deleteConversation. */
+export const DeleteConversationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteConversation" },
+  branches: [
+    { id: "deleted", description: "OpenAI deleted the conversation." },
+    { id: "notFound", description: "The conversation no longer exists.", optional: true },
+    { id: "providerRejected", description: "OpenAI rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "OpenAI returned an invalid deletion receipt.", optional: true },
+    { id: "defect", description: "Input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteConversation. */
+export const DeleteConversationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listFiles. */
+export const ListFilesBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OpenAI returned a file page. */
+export const ListFilesBranchFound = ListFilesBranch.Found;
+/** OpenAI rejected the file list. */
+export const ListFilesBranchProviderRejected = ListFilesBranch.ProviderRejected;
+/** OpenAI returned an invalid file page. */
+export const ListFilesBranchInvalidResponse = ListFilesBranch.InvalidResponse;
+/** Page parameters or connection are invalid. */
+export const ListFilesBranchDefect = ListFilesBranch.Defect;
+/** Manifest definition for listFiles. */
+export const ListFilesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listFiles" },
+  branches: [
+    { id: "found", description: "OpenAI returned a file page." },
+    { id: "providerRejected", description: "OpenAI rejected the file list.", optional: true },
+    { id: "invalidResponse", description: "OpenAI returned an invalid file page.", optional: true },
+    { id: "defect", description: "Page parameters or connection are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listFiles. */
+export const ListFilesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteFile. */
+export const DeleteFileBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** OpenAI deleted the file. */
+export const DeleteFileBranchDeleted = DeleteFileBranch.Deleted;
+/** The file no longer exists. */
+export const DeleteFileBranchNotFound = DeleteFileBranch.NotFound;
+/** OpenAI rejected file deletion. */
+export const DeleteFileBranchProviderRejected = DeleteFileBranch.ProviderRejected;
+/** OpenAI returned an invalid deletion receipt. */
+export const DeleteFileBranchInvalidResponse = DeleteFileBranch.InvalidResponse;
+/** File ID or connection is invalid. */
+export const DeleteFileBranchDefect = DeleteFileBranch.Defect;
+/** Manifest definition for deleteFile. */
+export const DeleteFileDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteFile" },
+  branches: [
+    { id: "deleted", description: "OpenAI deleted the file." },
+    { id: "notFound", description: "The file no longer exists.", optional: true },
+    { id: "providerRejected", description: "OpenAI rejected file deletion.", optional: true },
+    { id: "invalidResponse", description: "OpenAI returned an invalid deletion receipt.", optional: true },
+    { id: "defect", description: "File ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteFile. */
+export const DeleteFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

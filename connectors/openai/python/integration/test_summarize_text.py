@@ -69,7 +69,7 @@ class ScriptedOpenAI:
 
 @pytest.mark.asyncio
 async def test_summarize_text_real_dex_worker(tmp_path: Path) -> None:
-    """Exercise streamed completion, a fenced 503 resend, and an unresent uncertain 500."""
+    """Verify streamed completion, a fenced 503 resend, and uncertainty at the send cap."""
     server_address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
     provider = ScriptedOpenAI()
     reference = ConnectionRef(CONNECTOR_ID, CONNECTION_NAME)
@@ -113,15 +113,19 @@ async def test_summarize_text_real_dex_worker(tmp_path: Path) -> None:
                 assert len({request.headers["X-Client-Request-Id"] for request in posts}) == 1
 
             uncertain_text = f"uncertain after 500 {uuid4()}"
-            provider.statuses_by_input[uncertain_text] = [500, 500]
+            provider.statuses_by_input[uncertain_text] = [500, 500, 500]
             uncertain_id = f"openai-python-uncertain-{uuid4()}"
             await client.start_flow(flow, uncertain_id, SummaryRequest(uncertain_text))
             uncertain = await client.wait_for_flow(uncertain_id, timedelta(seconds=60))
             assert uncertain.status == dex.FlowStatus.FAILED
             assert uncertain.error_message is not None and "uncertain" in uncertain.error_message
-            assert [json.loads(request.content)["input"] for request in provider.requests].count(
-                uncertain_text
-            ) == 1
+            uncertain_posts = [
+                request
+                for request in provider.requests
+                if json.loads(request.content)["input"] == uncertain_text
+            ]
+            assert len(uncertain_posts) == 3
+            assert len({request.headers["X-Client-Request-Id"] for request in uncertain_posts}) == 1
     finally:
         await worker.stop()
         await worker_task

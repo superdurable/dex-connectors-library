@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { CreateRequest, Response, RetrieveRequest } from './models.js';
+import type { CreateRequest, Response, RetrieveRequest, DeleteResponseRequest, DeletedResponse, CreateConversationRequest, Conversation, ConversationIDRequest, UpdateConversationRequest, ListFilesRequest, FilePage, FileIDRequest } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,20 @@ export interface Operations {
   createResponse(): Mutation<CreateRequest, Response>;
   /** Invoke retrieveResponse through this connection. */
   retrieveResponse(): Query<RetrieveRequest, Response>;
+  /** Invoke deleteResponse through this connection. */
+  deleteResponse(): Mutation<DeleteResponseRequest, DeletedResponse>;
+  /** Invoke createConversation through this connection. */
+  createConversation(): Mutation<CreateConversationRequest, Conversation>;
+  /** Invoke retrieveConversation through this connection. */
+  retrieveConversation(): Query<ConversationIDRequest, Conversation>;
+  /** Invoke updateConversation through this connection. */
+  updateConversation(): Mutation<UpdateConversationRequest, Conversation>;
+  /** Invoke deleteConversation through this connection. */
+  deleteConversation(): Mutation<ConversationIDRequest, DeletedResponse>;
+  /** Invoke listFiles through this connection. */
+  listFiles(): Query<ListFilesRequest, FilePage>;
+  /** Invoke deleteFile through this connection. */
+  deleteFile(): Mutation<FileIDRequest, DeletedResponse>;
 }
 
 /** Named connector connection kept outside Flow state. */

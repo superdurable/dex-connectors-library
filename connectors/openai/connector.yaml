@@ -11,14 +11,14 @@ spec:
   provider: openai
   languages:
     python:
-      version: v0.2.2
+      version: v0.3.0
       package: dex-connector-openai
-      operations: [createResponse, retrieveResponse]
+      operations: [createResponse, retrieveResponse, deleteResponse, createConversation, retrieveConversation, updateConversation, deleteConversation, listFiles, deleteFile]
       triggers: []
     typescript:
-      version: v0.2.2
+      version: v0.3.0
       package: "@superdurable/connector-openai"
-      operations: [createResponse, retrieveResponse]
+      operations: [createResponse, retrieveResponse, deleteResponse, createConversation, retrieveConversation, updateConversation, deleteConversation, listFiles, deleteFile]
       triggers: []
   codegen:
     go:

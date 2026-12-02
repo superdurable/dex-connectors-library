@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { CreateRequest, Response, RetrieveRequest } from './models.js';
+import type { CreateRequest, Response, RetrieveRequest, DeleteResponseRequest, DeletedResponse, CreateConversationRequest, Conversation, ConversationIDRequest, UpdateConversationRequest, ListFilesRequest, FilePage, FileIDRequest } from './models.js';
 
 /** Configuration for the createResponse connector Step. */
 export interface CreateResponseStepConfig<StepInput, OperationInput = CreateRequest, OperationOutput = Response> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -62,6 +62,229 @@ export function newRetrieveResponseStep<StepInput, OperationInput = RetrieveRequ
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.retrieveResponse(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteResponse connector Step. */
+export interface DeleteResponseStepConfig<StepInput, OperationInput = DeleteResponseRequest, OperationOutput = DeletedResponse> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteResponse(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OpenAI deleted the stored response. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The response no longer exists. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** OpenAI rejected deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** OpenAI returned an invalid deletion receipt. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The response ID or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteResponse Step from a named connection. */
+export function newDeleteResponseStep<StepInput, OperationInput = DeleteResponseRequest, OperationOutput = DeletedResponse>(configuration: DeleteResponseStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteResponse(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createConversation connector Step. */
+export interface CreateConversationStepConfig<StepInput, OperationInput = CreateConversationRequest, OperationOutput = Conversation> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createConversation(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OpenAI created the conversation. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** OpenAI rejected the conversation request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A sent request may have created a conversation that cannot be found without its ID. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createConversation Step from a named connection. */
+export function newCreateConversationStep<StepInput, OperationInput = CreateConversationRequest, OperationOutput = Conversation>(configuration: CreateConversationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createConversation(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the retrieveConversation connector Step. */
+export interface RetrieveConversationStepConfig<StepInput, OperationInput = ConversationIDRequest, OperationOutput = Conversation> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ retrieveConversation(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OpenAI returned the conversation. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The conversation does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** OpenAI rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** OpenAI returned invalid conversation data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the retrieveConversation Step from a named connection. */
+export function newRetrieveConversationStep<StepInput, OperationInput = ConversationIDRequest, OperationOutput = Conversation>(configuration: RetrieveConversationStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.retrieveConversation(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateConversation connector Step. */
+export interface UpdateConversationStepConfig<StepInput, OperationInput = UpdateConversationRequest, OperationOutput = Conversation> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateConversation(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OpenAI updated the conversation. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The conversation does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** OpenAI rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** OpenAI returned invalid conversation data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateConversation Step from a named connection. */
+export function newUpdateConversationStep<StepInput, OperationInput = UpdateConversationRequest, OperationOutput = Conversation>(configuration: UpdateConversationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateConversation(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteConversation connector Step. */
+export interface DeleteConversationStepConfig<StepInput, OperationInput = ConversationIDRequest, OperationOutput = DeletedResponse> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteConversation(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OpenAI deleted the conversation. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The conversation no longer exists. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** OpenAI rejected deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** OpenAI returned an invalid deletion receipt. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteConversation Step from a named connection. */
+export function newDeleteConversationStep<StepInput, OperationInput = ConversationIDRequest, OperationOutput = DeletedResponse>(configuration: DeleteConversationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteConversation(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listFiles connector Step. */
+export interface ListFilesStepConfig<StepInput, OperationInput = ListFilesRequest, OperationOutput = FilePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listFiles(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OpenAI returned a file page. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** OpenAI rejected the file list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** OpenAI returned an invalid file page. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Page parameters or connection are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listFiles Step from a named connection. */
+export function newListFilesStep<StepInput, OperationInput = ListFilesRequest, OperationOutput = FilePage>(configuration: ListFilesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listFiles(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteFile connector Step. */
+export interface DeleteFileStepConfig<StepInput, OperationInput = FileIDRequest, OperationOutput = DeletedResponse> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteFile(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** OpenAI deleted the file. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The file no longer exists. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** OpenAI rejected file deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** OpenAI returned an invalid deletion receipt. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** File ID or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteFile Step from a named connection. */
+export function newDeleteFileStep<StepInput, OperationInput = FileIDRequest, OperationOutput = DeletedResponse>(configuration: DeleteFileStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteFile(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

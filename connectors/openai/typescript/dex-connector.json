@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-openai",
-    "version": "0.2.2"
+    "version": "0.3.0"
   },
   "factories": [
     {
@@ -165,6 +165,423 @@
         },
         "required": [
           "ResponseID"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteResponseStep",
+      "kind": "mutation",
+      "operationId": "deleteResponse",
+      "inputType": "DeleteResponseRequest",
+      "description": "Delete a stored model response by provider response ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteResponseRequest identifies a stored response to remove.",
+        "properties": {
+          "responseId": {
+            "description": "ResponseID is the ID shown on the response in the OpenAI Platform or returned by createResponse.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "responseId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateConversationStep",
+      "kind": "mutation",
+      "operationId": "createConversation",
+      "inputType": "CreateConversationRequest",
+      "description": "Create a conversation with optional initial messages and metadata.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "ConversationMessage": {
+            "additionalProperties": false,
+            "description": "ConversationMessage is one initial message in a new conversation.",
+            "properties": {
+              "content": {
+                "description": "Content is the text of the message.",
+                "type": "string"
+              },
+              "role": {
+                "description": "Role is user, assistant, system, or developer.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is always message.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "content",
+              "role",
+              "type"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateConversationRequest supplies initial messages and up to sixteen metadata pairs.",
+        "properties": {
+          "items": {
+            "description": "Items are messages to store when creating the conversation.",
+            "items": {
+              "$ref": "#/$defs/ConversationMessage"
+            },
+            "type": "array"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Metadata is a set of non-secret labels used to organize conversations.",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRetrieveConversationStep",
+      "kind": "query",
+      "operationId": "retrieveConversation",
+      "inputType": "ConversationIDRequest",
+      "description": "Retrieve a conversation by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ConversationIDRequest identifies a conversation.",
+        "properties": {
+          "conversationId": {
+            "description": "ConversationID is the ID returned by createConversation or shown in the OpenAI Platform.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateConversationStep",
+      "kind": "mutation",
+      "operationId": "updateConversation",
+      "inputType": "UpdateConversationRequest",
+      "description": "Replace a conversation's metadata.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateConversationRequest replaces the metadata map of a conversation.",
+        "properties": {
+          "conversationId": {
+            "description": "ConversationID identifies the conversation.",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Metadata is the complete replacement set of up to sixteen non-secret labels.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "conversationId",
+          "metadata"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteConversationStep",
+      "kind": "mutation",
+      "operationId": "deleteConversation",
+      "inputType": "ConversationIDRequest",
+      "description": "Delete a conversation while retaining its items according to OpenAI's API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ConversationIDRequest identifies a conversation.",
+        "properties": {
+          "conversationId": {
+            "description": "ConversationID is the ID returned by createConversation or shown in the OpenAI Platform.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListFilesStep",
+      "kind": "query",
+      "operationId": "listFiles",
+      "inputType": "ListFilesRequest",
+      "description": "List one bounded page of OpenAI files, optionally filtered by purpose.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFilesRequest selects one bounded page of stored files.",
+        "properties": {
+          "after": {
+            "description": "After is the previous page's last file ID; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 100, or zero for 100 files.",
+            "type": "integer"
+          },
+          "purpose": {
+            "description": "Purpose filters files by their OpenAI purpose; blank lists all purposes.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteFileStep",
+      "kind": "mutation",
+      "operationId": "deleteFile",
+      "inputType": "FileIDRequest",
+      "description": "Delete a file and remove it from vector stores.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "FileIDRequest identifies one stored file.",
+        "properties": {
+          "fileId": {
+            "description": "FileID is returned by listFiles or shown in the OpenAI Platform Files page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
         ],
         "type": "object"
       }
