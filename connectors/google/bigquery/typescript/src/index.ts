@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { BigQueryClient, type BigQueryClientOptions } from './client.js';
 export { ListDatasetsOperation } from './operations.js';
+export { GetDatasetOperation, ListTablesOperation, GetTableOperation, ListTableRowsOperation, RunReadQueryOperation, GetQueryResultsOperation } from './reads.js';

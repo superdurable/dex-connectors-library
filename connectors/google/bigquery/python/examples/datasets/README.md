@@ -1,5 +1,21 @@
-# Dataset discovery Flow (Python)
+# Google BigQuery Python examples
 
-This runnable Flow calls `listDatasets` through the static `google-bigquery` Dex Web connection. Configure OAuth in the [connector guide](../../../README.md), then run `uv run python -m examples.datasets.worker` from the Python package directory. The result is stored in a declared Attribute.
+The Worker registers seven Flows on the static `google-bigquery` connection. Configure Google OAuth with the [connector guide](../../../README.md). From this package run `uv sync --locked` and `uv run python -m examples.datasets.worker` with a running `dexcli dev` and the project's `DEX_PROJECT_*` environment.
 
-Run `dexcli visualize python/examples/datasets/flow.py --schema-version 2.0 --lint app --json --python python/.venv/bin/python --out /tmp/google_bigquery-python-fdg --open=false` from the connector directory. With `dexcli dev` running, set `DEX_FLOW_SERVICE_ADDRESS` and run `uv run pytest examples/datasets/integration_test.py` from the Python package directory to verify the real Worker and Client path against a local provider fixture. Live BigQuery authorization has not been verified.
+Start a Flow in Dex Web with a unique Flow ID. Replace the sample project, dataset, and table IDs with your own. Use the job ID returned by BigQuery for `GetQueryResults`.
+
+| Flow type | Sample input |
+| --- | --- |
+| `BigQueryDatasetsListPython` | `{"projectId":"sample-project"}` |
+| `BigQueryGetDatasetPython` | `{"projectId":"sample-project","datasetId":"reporting"}` |
+| `BigQueryListTablesPython` | `{"projectId":"sample-project","datasetId":"reporting"}` |
+| `BigQueryGetTablePython` | `{"projectId":"sample-project","datasetId":"reporting","tableId":"daily"}` |
+| `BigQueryListTableRowsPython` | `{"projectId":"sample-project","datasetId":"reporting","tableId":"daily","maxResults":10}` |
+| `BigQueryRunReadQueryPython` | `{"projectId":"sample-project","query":"SELECT 1","maximumBytesBilled":1000000}` |
+| `BigQueryGetQueryResultsPython` | `{"projectId":"sample-project","jobId":"sample-job","location":"US"}` |
+
+The examples wire the completed query branch. Applications that need to keep waiting on a pending job can handle the `pending` branch and call `getQueryResults` using the returned job ID and location.
+
+Run `dexcli visualize examples/datasets/operations.py --python .venv/bin/python --flow BigQueryListTableRowsPython --lint app --json --open=false --out /tmp/bigquery-row-fdg` for the row listing graph.
+
+Set `DEX_FLOW_SERVICE_ADDRESS` to a running local Dex service and run `uv run pytest examples/datasets/integration_test.py` to exercise the examples with simulated provider responses, including a 503 retry on a result read.

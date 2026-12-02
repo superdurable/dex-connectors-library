@@ -4,14 +4,15 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListDatasetsInput, Dataset, DatasetsPage } from './models.js';
-import { ListDatasetsInputSchema, DatasetSchema, DatasetsPageSchema } from './models.js';
-import { ProviderID, ListDatasetsDefinition } from './definitions.js';
+import type { GetDatasetInput, Dataset, ListTablesInput, TableField, Table, TablesPage, GetTableInput, ListTableRowsInput, BigQueryCell, BigQueryRow, TableRowsPage, RunReadQueryInput, QueryResultsPage, GetQueryResultsInput, ListDatasetsInput, DatasetsPage } from './models.js';
+import { GetDatasetInputSchema, DatasetSchema, ListTablesInputSchema, TableFieldSchema, TableSchema, TablesPageSchema, GetTableInputSchema, ListTableRowsInputSchema, BigQueryCellSchema, BigQueryRowSchema, TableRowsPageSchema, RunReadQueryInputSchema, QueryResultsPageSchema, GetQueryResultsInputSchema, ListDatasetsInputSchema, DatasetsPageSchema } from './models.js';
+import { ProviderID, GetDatasetDefinition, ListTablesDefinition, GetTableDefinition, ListTableRowsDefinition, RunReadQueryDefinition, GetQueryResultsDefinition, ListDatasetsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListDatasetsInput in scripted cases. */
-export const emptyListDatasetsInput: ListDatasetsInput = ListDatasetsInputSchema.parse({
+/** Go zero value for GetDatasetInput in scripted cases. */
+export const emptyGetDatasetInput: GetDatasetInput = GetDatasetInputSchema.parse({
   "projectId": '',
+  "datasetId": '',
 });
 /** Go zero value for Dataset in scripted cases. */
 export const emptyDataset: Dataset = DatasetSchema.parse({
@@ -19,11 +20,198 @@ export const emptyDataset: Dataset = DatasetSchema.parse({
   "projectId": '',
   "friendlyName": '',
 });
+/** Go zero value for ListTablesInput in scripted cases. */
+export const emptyListTablesInput: ListTablesInput = ListTablesInputSchema.parse({
+  "projectId": '',
+  "datasetId": '',
+});
+/** Go zero value for TableField in scripted cases. */
+export const emptyTableField: TableField = TableFieldSchema.parse({
+  "name": '',
+  "type": '',
+});
+/** Go zero value for Table in scripted cases. */
+export const emptyTable: Table = TableSchema.parse({
+  "id": '',
+  "datasetId": '',
+  "projectId": '',
+  "type": '',
+});
+/** Go zero value for TablesPage in scripted cases. */
+export const emptyTablesPage: TablesPage = TablesPageSchema.parse({
+  "tables": [],
+});
+/** Go zero value for GetTableInput in scripted cases. */
+export const emptyGetTableInput: GetTableInput = GetTableInputSchema.parse({
+  "projectId": '',
+  "datasetId": '',
+  "tableId": '',
+});
+/** Go zero value for ListTableRowsInput in scripted cases. */
+export const emptyListTableRowsInput: ListTableRowsInput = ListTableRowsInputSchema.parse({
+  "projectId": '',
+  "datasetId": '',
+  "tableId": '',
+});
+/** Go zero value for BigQueryCell in scripted cases. */
+export const emptyBigQueryCell: BigQueryCell = BigQueryCellSchema.parse({
+  "value": null,
+});
+/** Go zero value for BigQueryRow in scripted cases. */
+export const emptyBigQueryRow: BigQueryRow = BigQueryRowSchema.parse({
+  "cells": [],
+});
+/** Go zero value for TableRowsPage in scripted cases. */
+export const emptyTableRowsPage: TableRowsPage = TableRowsPageSchema.parse({
+  "rows": [],
+});
+/** Go zero value for RunReadQueryInput in scripted cases. */
+export const emptyRunReadQueryInput: RunReadQueryInput = RunReadQueryInputSchema.parse({
+  "projectId": '',
+  "query": '',
+  "maximumBytesBilled": 0,
+});
+/** Go zero value for QueryResultsPage in scripted cases. */
+export const emptyQueryResultsPage: QueryResultsPage = QueryResultsPageSchema.parse({
+  "jobId": '',
+  "rows": [],
+});
+/** Go zero value for GetQueryResultsInput in scripted cases. */
+export const emptyGetQueryResultsInput: GetQueryResultsInput = GetQueryResultsInputSchema.parse({
+  "projectId": '',
+  "jobId": '',
+});
+/** Go zero value for ListDatasetsInput in scripted cases. */
+export const emptyListDatasetsInput: ListDatasetsInput = ListDatasetsInputSchema.parse({
+  "projectId": '',
+});
 /** Go zero value for DatasetsPage in scripted cases. */
 export const emptyDatasetsPage: DatasetsPage = DatasetsPageSchema.parse({
   "datasets": [],
   "nextPageToken": '',
 });
+
+/** Script the found branch. */
+export function getDatasetFound(value: Dataset, failure?: Failure): Case<Dataset> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDatasetNotFound(value: Dataset, failure?: Failure): Case<Dataset> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDatasetProviderRejected(value: Dataset, failure?: Failure): Case<Dataset> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDatasetInvalidResponse(value: Dataset, failure?: Failure): Case<Dataset> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDatasetDefect(value: Dataset, failure?: Failure): Case<Dataset> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDataset. */
+export function getDatasetRetry(failure: Failure, retryAfterMs = 0): Case<Dataset> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDataset. */
+export function getDatasetFoundDefault(): Case<Dataset> {
+  const value = DatasetSchema.parse({"friendlyName":"Reporting","id":"reporting","projectId":"sample-project"});
+  return branchCase("found", value);
+}
+/** Default getDataset scenario. */
+export function getDatasetDefault(): Case<Dataset> { return getDatasetFoundDefault(); }
+
+/** Script the listed branch. */
+export function listTablesListed(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listTablesNotFound(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listTablesProviderRejected(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTablesInvalidResponse(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTablesDefect(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTables. */
+export function listTablesRetry(failure: Failure, retryAfterMs = 0): Case<TablesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTables. */
+export function listTablesListedDefault(): Case<TablesPage> {
+  const value = TablesPageSchema.parse({"tables":[{"datasetId":"reporting","id":"daily","projectId":"sample-project","type":"TABLE"}]});
+  return branchCase("listed", value);
+}
+/** Default listTables scenario. */
+export function listTablesDefault(): Case<TablesPage> { return listTablesListedDefault(); }
+
+/** Script the found branch. */
+export function getTableFound(value: Table, failure?: Failure): Case<Table> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTableNotFound(value: Table, failure?: Failure): Case<Table> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTableProviderRejected(value: Table, failure?: Failure): Case<Table> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTableInvalidResponse(value: Table, failure?: Failure): Case<Table> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTableDefect(value: Table, failure?: Failure): Case<Table> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTable. */
+export function getTableRetry(failure: Failure, retryAfterMs = 0): Case<Table> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTable. */
+export function getTableFoundDefault(): Case<Table> {
+  const value = TableSchema.parse({"datasetId":"reporting","fields":[{"name":"country","type":"STRING"}],"id":"daily","projectId":"sample-project","type":"TABLE"});
+  return branchCase("found", value);
+}
+/** Default getTable scenario. */
+export function getTableDefault(): Case<Table> { return getTableFoundDefault(); }
+
+/** Script the listed branch. */
+export function listTableRowsListed(value: TableRowsPage, failure?: Failure): Case<TableRowsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listTableRowsNotFound(value: TableRowsPage, failure?: Failure): Case<TableRowsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listTableRowsProviderRejected(value: TableRowsPage, failure?: Failure): Case<TableRowsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTableRowsInvalidResponse(value: TableRowsPage, failure?: Failure): Case<TableRowsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTableRowsDefect(value: TableRowsPage, failure?: Failure): Case<TableRowsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTableRows. */
+export function listTableRowsRetry(failure: Failure, retryAfterMs = 0): Case<TableRowsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTableRows. */
+export function listTableRowsListedDefault(): Case<TableRowsPage> {
+  const value = TableRowsPageSchema.parse({"rows":[{"cells":[{"value":"US"}]}]});
+  return branchCase("listed", value);
+}
+/** Default listTableRows scenario. */
+export function listTableRowsDefault(): Case<TableRowsPage> { return listTableRowsListedDefault(); }
+
+/** Script the completed branch. */
+export function runReadQueryCompleted(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("completed", value, failure); }
+/** Script the pending branch. */
+export function runReadQueryPending(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("pending", value, failure); }
+/** Script the providerRejected branch. */
+export function runReadQueryProviderRejected(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function runReadQueryInvalidResponse(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function runReadQueryDefect(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of runReadQuery. */
+export function runReadQueryRetry(failure: Failure, retryAfterMs = 0): Case<QueryResultsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario completedDefault for runReadQuery. */
+export function runReadQueryCompletedDefault(): Case<QueryResultsPage> {
+  const value = QueryResultsPageSchema.parse({"jobId":"sample-job","rows":[{"cells":[{"value":"US"}]}]});
+  return branchCase("completed", value);
+}
+/** Default runReadQuery scenario. */
+export function runReadQueryDefault(): Case<QueryResultsPage> { return runReadQueryCompletedDefault(); }
+
+/** Script the completed branch. */
+export function getQueryResultsCompleted(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("completed", value, failure); }
+/** Script the pending branch. */
+export function getQueryResultsPending(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("pending", value, failure); }
+/** Script the notFound branch. */
+export function getQueryResultsNotFound(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getQueryResultsProviderRejected(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getQueryResultsInvalidResponse(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getQueryResultsDefect(value: QueryResultsPage, failure?: Failure): Case<QueryResultsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getQueryResults. */
+export function getQueryResultsRetry(failure: Failure, retryAfterMs = 0): Case<QueryResultsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario completedDefault for getQueryResults. */
+export function getQueryResultsCompletedDefault(): Case<QueryResultsPage> {
+  const value = QueryResultsPageSchema.parse({"jobId":"sample-job","rows":[{"cells":[{"value":"US"}]}]});
+  return branchCase("completed", value);
+}
+/** Default getQueryResults scenario. */
+export function getQueryResultsDefault(): Case<QueryResultsPage> { return getQueryResultsCompletedDefault(); }
 
 /** Script the listed branch. */
 export function listDatasetsListed(value: DatasetsPage, failure?: Failure): Case<DatasetsPage> { return branchCase("listed", value, failure); }
@@ -45,17 +233,41 @@ export function listDatasetsDefault(): Case<DatasetsPage> { return listDatasetsL
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getDataset: MockQuery<GetDatasetInput, Dataset>;
+  readonly #listTables: MockQuery<ListTablesInput, TablesPage>;
+  readonly #getTable: MockQuery<GetTableInput, Table>;
+  readonly #listTableRows: MockQuery<ListTableRowsInput, TableRowsPage>;
+  readonly #runReadQuery: MockQuery<RunReadQueryInput, QueryResultsPage>;
+  readonly #getQueryResults: MockQuery<GetQueryResultsInput, QueryResultsPage>;
   readonly #listDatasets: MockQuery<ListDatasetsInput, DatasetsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getDataset = newQuery<GetDatasetInput, Dataset>(GetDatasetDefinition).default(getDatasetDefault());
+    this.#listTables = newQuery<ListTablesInput, TablesPage>(ListTablesDefinition).default(listTablesDefault());
+    this.#getTable = newQuery<GetTableInput, Table>(GetTableDefinition).default(getTableDefault());
+    this.#listTableRows = newQuery<ListTableRowsInput, TableRowsPage>(ListTableRowsDefinition).default(listTableRowsDefault());
+    this.#runReadQuery = newQuery<RunReadQueryInput, QueryResultsPage>(RunReadQueryDefinition).default(runReadQueryDefault());
+    this.#getQueryResults = newQuery<GetQueryResultsInput, QueryResultsPage>(GetQueryResultsDefinition).default(getQueryResultsDefault());
     this.#listDatasets = newQuery<ListDatasetsInput, DatasetsPage>(ListDatasetsDefinition).default(listDatasetsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getDataset(): MockQuery<GetDatasetInput, Dataset> { return this.#getDataset; }
+  listTables(): MockQuery<ListTablesInput, TablesPage> { return this.#listTables; }
+  getTable(): MockQuery<GetTableInput, Table> { return this.#getTable; }
+  listTableRows(): MockQuery<ListTableRowsInput, TableRowsPage> { return this.#listTableRows; }
+  runReadQuery(): MockQuery<RunReadQueryInput, QueryResultsPage> { return this.#runReadQuery; }
+  getQueryResults(): MockQuery<GetQueryResultsInput, QueryResultsPage> { return this.#getQueryResults; }
   listDatasets(): MockQuery<ListDatasetsInput, DatasetsPage> { return this.#listDatasets; }
   assertNoFailures(): void {
+    this.#getDataset.assertNoFailures();
+    this.#listTables.assertNoFailures();
+    this.#getTable.assertNoFailures();
+    this.#listTableRows.assertNoFailures();
+    this.#runReadQuery.assertNoFailures();
+    this.#getQueryResults.assertNoFailures();
     this.#listDatasets.assertNoFailures();
   }
 }

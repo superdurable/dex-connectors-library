@@ -4,9 +4,419 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-google-bigquery",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_get_dataset_step",
+      "kind": "query",
+      "operationId": "getDataset",
+      "inputType": "GetDatasetInput",
+      "description": "Read one dataset identity and display name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDatasetInput selects one dataset in a Google Cloud project.",
+        "properties": {
+          "datasetId": {
+            "description": "DatasetID is the dataset ID within the project.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Google Cloud project ID shown in BigQuery Studio.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "datasetId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_tables_step",
+      "kind": "query",
+      "operationId": "listTables",
+      "inputType": "ListTablesInput",
+      "description": "List one bounded page of tables in a dataset.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTablesInput selects a bounded page of tables in a dataset.",
+        "properties": {
+          "datasetId": {
+            "description": "DatasetID is the dataset ID.",
+            "type": "string"
+          },
+          "maxResults": {
+            "description": "MaxResults is 1 to 100; zero uses 100.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the prior page's cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Google Cloud project ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "datasetId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_table_step",
+      "kind": "query",
+      "operationId": "getTable",
+      "inputType": "GetTableInput",
+      "description": "Read one table's identity, type, and schema field names.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTableInput selects one table in a dataset.",
+        "properties": {
+          "datasetId": {
+            "description": "DatasetID is the dataset ID.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Google Cloud project ID.",
+            "type": "string"
+          },
+          "tableId": {
+            "description": "TableID is the table ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "datasetId",
+          "projectId",
+          "tableId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_table_rows_step",
+      "kind": "query",
+      "operationId": "listTableRows",
+      "inputType": "ListTableRowsInput",
+      "description": "List a bounded page of table rows.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTableRowsInput selects a bounded page of table data.",
+        "properties": {
+          "datasetId": {
+            "description": "DatasetID is the dataset ID.",
+            "type": "string"
+          },
+          "maxResults": {
+            "description": "MaxResults is 1 to 100; zero uses 100.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the prior page's cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Google Cloud project ID.",
+            "type": "string"
+          },
+          "tableId": {
+            "description": "TableID is the table ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "datasetId",
+          "projectId",
+          "tableId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_run_read_query_step",
+      "kind": "query",
+      "operationId": "runReadQuery",
+      "inputType": "RunReadQueryInput",
+      "description": "Run one bounded SELECT query and return results or a pending job ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "completed",
+          "field": "completed",
+          "optional": false
+        },
+        {
+          "id": "pending",
+          "field": "pending",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RunReadQueryInput submits one SELECT statement with a billing cap.",
+        "properties": {
+          "location": {
+            "description": "Location is the dataset location such as US or us-central1; blank lets BigQuery infer it.",
+            "type": "string"
+          },
+          "maxResults": {
+            "description": "MaxResults is 1 to 100; zero uses 100.",
+            "type": "integer"
+          },
+          "maximumBytesBilled": {
+            "description": "MaximumBytesBilled is a positive ceiling for scanned bytes.",
+            "type": "integer"
+          },
+          "projectId": {
+            "description": "ProjectID is the billing and job project ID.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query is one Google Standard SQL SELECT statement without comments or semicolons.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "maximumBytesBilled",
+          "projectId",
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_query_results_step",
+      "kind": "query",
+      "operationId": "getQueryResults",
+      "inputType": "GetQueryResultsInput",
+      "description": "Read a page of results from an existing query job.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "completed",
+          "field": "completed",
+          "optional": false
+        },
+        {
+          "id": "pending",
+          "field": "pending",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetQueryResultsInput selects a page from a previously created query job.",
+        "properties": {
+          "jobId": {
+            "description": "JobID is the ID returned by runReadQuery.",
+            "type": "string"
+          },
+          "location": {
+            "description": "Location is the job location returned by runReadQuery; blank uses BigQuery's default.",
+            "type": "string"
+          },
+          "maxResults": {
+            "description": "MaxResults is 1 to 100; zero uses 100.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the prior result page cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the project that owns the job.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_datasets_step",
       "kind": "query",

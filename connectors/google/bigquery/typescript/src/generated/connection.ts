@@ -5,11 +5,23 @@
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListDatasetsInput, DatasetsPage } from './models.js';
+import type { GetDatasetInput, Dataset, ListTablesInput, TablesPage, GetTableInput, Table, ListTableRowsInput, TableRowsPage, RunReadQueryInput, QueryResultsPage, GetQueryResultsInput, ListDatasetsInput, DatasetsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getDataset through this connection. */
+  getDataset(): Query<GetDatasetInput, Dataset>;
+  /** Invoke listTables through this connection. */
+  listTables(): Query<ListTablesInput, TablesPage>;
+  /** Invoke getTable through this connection. */
+  getTable(): Query<GetTableInput, Table>;
+  /** Invoke listTableRows through this connection. */
+  listTableRows(): Query<ListTableRowsInput, TableRowsPage>;
+  /** Invoke runReadQuery through this connection. */
+  runReadQuery(): Query<RunReadQueryInput, QueryResultsPage>;
+  /** Invoke getQueryResults through this connection. */
+  getQueryResults(): Query<GetQueryResultsInput, QueryResultsPage>;
   /** Invoke listDatasets through this connection. */
   listDatasets(): Query<ListDatasetsInput, DatasetsPage>;
 }

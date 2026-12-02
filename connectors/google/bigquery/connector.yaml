@@ -11,13 +11,13 @@ spec:
   provider: google-bigquery
   languages:
     python:
-      version: v0.1.0
-      operations: [listDatasets]
+      version: v0.2.0
+      operations: [getDataset, listTables, getTable, listTableRows, runReadQuery, getQueryResults, listDatasets]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-google-bigquery'
-      operations: [listDatasets]
+      operations: [getDataset, listTables, getTable, listTableRows, runReadQuery, getQueryResults, listDatasets]
       triggers: []
   codegen:
     go:

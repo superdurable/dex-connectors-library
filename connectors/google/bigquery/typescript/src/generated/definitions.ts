@@ -9,6 +9,208 @@ export const ConnectorID = "google-bigquery";
 /** Provider identity for named connections. */
 export const ProviderID = "google-bigquery";
 
+/** Branch IDs for getDataset. */
+export const GetDatasetBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** BigQuery returned the dataset. */
+export const GetDatasetBranchFound = GetDatasetBranch.Found;
+/** The dataset was not found. */
+export const GetDatasetBranchNotFound = GetDatasetBranch.NotFound;
+/** BigQuery rejected the read. */
+export const GetDatasetBranchProviderRejected = GetDatasetBranch.ProviderRejected;
+/** BigQuery returned malformed or oversized JSON. */
+export const GetDatasetBranchInvalidResponse = GetDatasetBranch.InvalidResponse;
+/** Dataset identity or credentials are invalid. */
+export const GetDatasetBranchDefect = GetDatasetBranch.Defect;
+/** Manifest definition for getDataset. */
+export const GetDatasetDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDataset" },
+  branches: [
+    { id: "found", description: "BigQuery returned the dataset." },
+    { id: "notFound", description: "The dataset was not found.", optional: true },
+    { id: "providerRejected", description: "BigQuery rejected the read.", optional: true },
+    { id: "invalidResponse", description: "BigQuery returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Dataset identity or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDataset. */
+export const GetDatasetMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTables. */
+export const ListTablesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** BigQuery returned the table page. */
+export const ListTablesBranchListed = ListTablesBranch.Listed;
+/** The dataset was not found. */
+export const ListTablesBranchNotFound = ListTablesBranch.NotFound;
+/** BigQuery rejected the read. */
+export const ListTablesBranchProviderRejected = ListTablesBranch.ProviderRejected;
+/** BigQuery returned malformed or oversized JSON. */
+export const ListTablesBranchInvalidResponse = ListTablesBranch.InvalidResponse;
+/** Dataset or page input is invalid. */
+export const ListTablesBranchDefect = ListTablesBranch.Defect;
+/** Manifest definition for listTables. */
+export const ListTablesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTables" },
+  branches: [
+    { id: "listed", description: "BigQuery returned the table page." },
+    { id: "notFound", description: "The dataset was not found.", optional: true },
+    { id: "providerRejected", description: "BigQuery rejected the read.", optional: true },
+    { id: "invalidResponse", description: "BigQuery returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Dataset or page input is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTables. */
+export const ListTablesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTable. */
+export const GetTableBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** BigQuery returned the table. */
+export const GetTableBranchFound = GetTableBranch.Found;
+/** The table was not found. */
+export const GetTableBranchNotFound = GetTableBranch.NotFound;
+/** BigQuery rejected the read. */
+export const GetTableBranchProviderRejected = GetTableBranch.ProviderRejected;
+/** BigQuery returned malformed or oversized JSON. */
+export const GetTableBranchInvalidResponse = GetTableBranch.InvalidResponse;
+/** Table identity or credentials are invalid. */
+export const GetTableBranchDefect = GetTableBranch.Defect;
+/** Manifest definition for getTable. */
+export const GetTableDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTable" },
+  branches: [
+    { id: "found", description: "BigQuery returned the table." },
+    { id: "notFound", description: "The table was not found.", optional: true },
+    { id: "providerRejected", description: "BigQuery rejected the read.", optional: true },
+    { id: "invalidResponse", description: "BigQuery returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Table identity or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTable. */
+export const GetTableMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTableRows. */
+export const ListTableRowsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** BigQuery returned table rows. */
+export const ListTableRowsBranchListed = ListTableRowsBranch.Listed;
+/** The table was not found. */
+export const ListTableRowsBranchNotFound = ListTableRowsBranch.NotFound;
+/** BigQuery rejected the read. */
+export const ListTableRowsBranchProviderRejected = ListTableRowsBranch.ProviderRejected;
+/** BigQuery returned malformed or oversized JSON. */
+export const ListTableRowsBranchInvalidResponse = ListTableRowsBranch.InvalidResponse;
+/** Table or page input is invalid. */
+export const ListTableRowsBranchDefect = ListTableRowsBranch.Defect;
+/** Manifest definition for listTableRows. */
+export const ListTableRowsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTableRows" },
+  branches: [
+    { id: "listed", description: "BigQuery returned table rows." },
+    { id: "notFound", description: "The table was not found.", optional: true },
+    { id: "providerRejected", description: "BigQuery rejected the read.", optional: true },
+    { id: "invalidResponse", description: "BigQuery returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Table or page input is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTableRows. */
+export const ListTableRowsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for runReadQuery. */
+export const RunReadQueryBranch = {
+  Completed: "completed",
+  Pending: "pending",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** BigQuery returned completed query results. */
+export const RunReadQueryBranchCompleted = RunReadQueryBranch.Completed;
+/** BigQuery created a job still running. */
+export const RunReadQueryBranchPending = RunReadQueryBranch.Pending;
+/** BigQuery rejected the query. */
+export const RunReadQueryBranchProviderRejected = RunReadQueryBranch.ProviderRejected;
+/** BigQuery returned malformed or oversized JSON. */
+export const RunReadQueryBranchInvalidResponse = RunReadQueryBranch.InvalidResponse;
+/** Query input or credentials are invalid. */
+export const RunReadQueryBranchDefect = RunReadQueryBranch.Defect;
+/** Manifest definition for runReadQuery. */
+export const RunReadQueryDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "runReadQuery" },
+  branches: [
+    { id: "completed", description: "BigQuery returned completed query results." },
+    { id: "pending", description: "BigQuery created a job still running.", optional: true },
+    { id: "providerRejected", description: "BigQuery rejected the query.", optional: true },
+    { id: "invalidResponse", description: "BigQuery returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Query input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for runReadQuery. */
+export const RunReadQueryMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getQueryResults. */
+export const GetQueryResultsBranch = {
+  Completed: "completed",
+  Pending: "pending",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** BigQuery returned query results. */
+export const GetQueryResultsBranchCompleted = GetQueryResultsBranch.Completed;
+/** The query job is still running. */
+export const GetQueryResultsBranchPending = GetQueryResultsBranch.Pending;
+/** The query job was not found. */
+export const GetQueryResultsBranchNotFound = GetQueryResultsBranch.NotFound;
+/** BigQuery rejected the read. */
+export const GetQueryResultsBranchProviderRejected = GetQueryResultsBranch.ProviderRejected;
+/** BigQuery returned malformed or oversized JSON. */
+export const GetQueryResultsBranchInvalidResponse = GetQueryResultsBranch.InvalidResponse;
+/** Job or page input is invalid. */
+export const GetQueryResultsBranchDefect = GetQueryResultsBranch.Defect;
+/** Manifest definition for getQueryResults. */
+export const GetQueryResultsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getQueryResults" },
+  branches: [
+    { id: "completed", description: "BigQuery returned query results." },
+    { id: "pending", description: "The query job is still running.", optional: true },
+    { id: "notFound", description: "The query job was not found.", optional: true },
+    { id: "providerRejected", description: "BigQuery rejected the read.", optional: true },
+    { id: "invalidResponse", description: "BigQuery returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Job or page input is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getQueryResults. */
+export const GetQueryResultsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listDatasets. */
 export const ListDatasetsBranch = {
   Listed: "listed",

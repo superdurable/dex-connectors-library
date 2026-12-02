@@ -26,6 +26,14 @@ from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
     from .operations import ListDatasetsOperation
+    from .reads import (
+        GetDatasetOperation,
+        GetQueryResultsOperation,
+        GetTableOperation,
+        ListTableRowsOperation,
+        ListTablesOperation,
+        RunReadQueryOperation,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,12 +70,57 @@ class Client:
 
         return ListDatasetsOperation(self)
 
+    def get_dataset(self) -> GetDatasetOperation:
+        """Read one dataset by project and dataset ID."""
+        from .reads import GetDatasetOperation
+
+        return GetDatasetOperation(self)
+
+    def list_tables(self) -> ListTablesOperation:
+        """Read one page of table identities from a dataset."""
+        from .reads import ListTablesOperation
+
+        return ListTablesOperation(self)
+
+    def get_table(self) -> GetTableOperation:
+        """Read one table and its top-level schema."""
+        from .reads import GetTableOperation
+
+        return GetTableOperation(self)
+
+    def list_table_rows(self) -> ListTableRowsOperation:
+        """Read one bounded page of table rows."""
+        from .reads import ListTableRowsOperation
+
+        return ListTableRowsOperation(self)
+
+    def run_read_query(self) -> RunReadQueryOperation:
+        """Submit one SELECT statement with a billing ceiling."""
+        from .reads import RunReadQueryOperation
+
+        return RunReadQueryOperation(self)
+
+    def get_query_results(self) -> GetQueryResultsOperation:
+        """Read one result page for a query job."""
+        from .reads import GetQueryResultsOperation
+
+        return GetQueryResultsOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""
         await self.http_client.aclose()
 
     async def get(self, call: Call, path: str) -> Exchange:
-        """Send one GET without returning provider error text or tokens."""
+        """Send one bounded GET with the project's bearer credential."""
+        return await self._request(call, "GET", path)
+
+    async def post_query(self, call: Call, path: str, payload: dict[str, str | int | bool]) -> Exchange:
+        """Submit one bounded query request with the project's bearer credential."""
+        return await self._request(call, "POST", path, payload)
+
+    async def _request(
+        self, call: Call, method: str, path: str, payload: dict[str, str | int | bool] | None = None
+    ) -> Exchange:
         try:
             credentials = await self.credentials.resolve(call)
         except ReauthorizationRequiredError:
@@ -79,8 +132,9 @@ class Client:
             return Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
+                method,
                 self.base_url + path,
+                json=payload,
                 headers={"Accept": "application/json", "Authorization": "Bearer " + token},
             )
             response, _ = await send_traced(self.http_client, request)

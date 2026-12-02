@@ -7,6 +7,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './generated/models.js';
 import { ListDatasetsOperation } from './operations.js';
+import { GetDatasetOperation, ListTablesOperation, GetTableOperation, ListTableRowsOperation, RunReadQueryOperation, GetQueryResultsOperation } from './reads.js';
 
 /** Injectable BigQuery transport and OAuth refresh dependencies. */
 export interface BigQueryClientOptions {
@@ -49,8 +50,35 @@ export class BigQueryClient {
 
   /** Bind the dataset page Query. */ listDatasets(): ListDatasetsOperation { return new ListDatasetsOperation(this); }
 
+  /** Read one dataset by project and dataset ID. */
+  getDataset(): GetDatasetOperation { return new GetDatasetOperation(this); }
+
+  /** Read one page of table identities from a dataset. */
+  listTables(): ListTablesOperation { return new ListTablesOperation(this); }
+
+  /** Read one table and its top-level schema. */
+  getTable(): GetTableOperation { return new GetTableOperation(this); }
+
+  /** Read one bounded page of table rows. */
+  listTableRows(): ListTableRowsOperation { return new ListTableRowsOperation(this); }
+
+  /** Submit one SELECT statement with a billing ceiling. */
+  runReadQuery(): RunReadQueryOperation { return new RunReadQueryOperation(this); }
+
+  /** Read one result page for a query job. */
+  getQueryResults(): GetQueryResultsOperation { return new GetQueryResultsOperation(this); }
+
   /** Send one bounded GET with a bearer token held outside Flow state. */
   async get(call: Call, path: string): Promise<BigQueryExchange> {
+    return this.request(call, 'GET', path);
+  }
+
+  /** Submit one bounded query request with the project's bearer credential. */
+  async postQuery(call: Call, path: string, payload: Record<string, string | number | boolean>): Promise<BigQueryExchange> {
+    return this.request(call, 'POST', path, Buffer.from(JSON.stringify(payload)));
+  }
+
+  private async request(call: Call, method: 'GET' | 'POST', path: string, body?: Uint8Array): Promise<BigQueryExchange> {
     let token: string;
     try {
       const resolved = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
@@ -60,7 +88,10 @@ export class BigQueryClient {
       return failedExchange(error instanceof ReauthorizationRequiredError ? 'credential' : 'refresh');
     }
     const request: ProviderRequest = {
-      url: this.baseURL + path, method: 'GET', headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      url: this.baseURL + path, method, headers: {
+        Accept: 'application/json', Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(body ? { body } : {}),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,
@@ -74,6 +105,8 @@ export class BigQueryClient {
       return failedExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'), this.now());
+    if (response.body.byteLength > this.maxResponseBytes)
+      return { ...failedExchange('tooLarge'), status: response.status, retryAfterMs };
     if (Buffer.from(response.body).includes(token)) return { ...failedExchange('credential'), status: response.status, retryAfterMs };
     return { status: response.status, body: response.body, retryAfterMs };
   }
