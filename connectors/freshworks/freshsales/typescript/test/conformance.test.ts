@@ -2,17 +2,21 @@
 // SPDX-License-Identifier: MIT
 
 import { it } from 'vitest';
-import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
+import { RetryError, runMutation, SecretString, StaticCredentialProvider, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { FreshsalesClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
-import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const operations = new Set(['listContactViews', 'getContact', 'listContacts', 'listAccountViews', 'getAccount', 'listAccounts', 'listDealViews', 'getDeal', 'listDeals', 'getAppointment', 'listAppointments', 'getSalesActivity', 'listSalesActivities']);
 const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/freshworks/freshsales/scenarios.json', import.meta.url))
-  .filter(scenario => operations.has(scenario.operation));
+  .filter(scenario => !scenario.operation.startsWith('create'));
 const connection = { provider: 'freshsales', name: 'freshsales' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeFreshsales, '/crm/sales/api'));
+
+function productionMutation<Input, Output>(operation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
+  return invokeProductionMutation(operation, key,
+    recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
+}
 
 async function invokeFreshsales(scenario: Scenario, recorder: ExchangeRecorder) {
   const credentials: Array<[typeof connection, { apiKey: SecretString }]> = scenario.expected.failureKind === 'AUTHENTICATION' ? [] : [[connection, { apiKey: new SecretString('test-token') }]];
@@ -37,5 +41,17 @@ async function invokeFreshsales(scenario: Scenario, recorder: ExchangeRecorder) 
   if (scenario.operation === 'listAppointments') return client.listAppointments().invoke(call, models.ListAppointmentsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getSalesActivity') return client.getSalesActivity().invoke(call, models.GetSalesActivityInputSchema.parse(scenario.input));
   if (scenario.operation === 'listSalesActivities') return client.listSalesActivities().invoke(call, models.ListSalesActivitiesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateContact') return productionMutation(client.updateContact(), call, models.UpdateContactInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteContact') return productionMutation(client.deleteContact(), call, models.DeleteContactInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateAccount') return productionMutation(client.updateAccount(), call, models.UpdateAccountInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteAccount') return productionMutation(client.deleteAccount(), call, models.DeleteAccountInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateDeal') return productionMutation(client.updateDeal(), call, models.UpdateDealInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteDeal') return productionMutation(client.deleteDeal(), call, models.DeleteDealInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateNote') return productionMutation(client.updateNote(), call, models.UpdateNoteInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteNote') return productionMutation(client.deleteNote(), call, models.DeleteNoteInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateAppointment') return productionMutation(client.updateAppointment(), call, models.UpdateAppointmentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteAppointment') return productionMutation(client.deleteAppointment(), call, models.DeleteAppointmentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateSalesActivity') return productionMutation(client.updateSalesActivity(), call, models.UpdateSalesActivityInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteSalesActivity') return productionMutation(client.deleteSalesActivity(), call, models.DeleteSalesActivityInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Freshsales operation ${scenario.operation}`);
 }

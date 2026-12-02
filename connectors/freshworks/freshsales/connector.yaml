@@ -11,11 +11,11 @@ spec:
   languages:
     python:
       version: v0.2.0
-      operations: [listContactViews, getContact, listContacts, listAccountViews, getAccount, listAccounts, listDealViews, getDeal, listDeals, getAppointment, listAppointments, getSalesActivity, listSalesActivities]
+      operations: [listContactViews, getContact, listContacts, updateContact, deleteContact, listAccountViews, getAccount, listAccounts, updateAccount, deleteAccount, listDealViews, getDeal, listDeals, updateDeal, deleteDeal, updateNote, deleteNote, getAppointment, listAppointments, updateAppointment, deleteAppointment, getSalesActivity, listSalesActivities, updateSalesActivity, deleteSalesActivity]
       triggers: []
     typescript:
       version: v0.2.0
-      operations: [listContactViews, getContact, listContacts, listAccountViews, getAccount, listAccounts, listDealViews, getDeal, listDeals, getAppointment, listAppointments, getSalesActivity, listSalesActivities]
+      operations: [listContactViews, getContact, listContacts, updateContact, deleteContact, listAccountViews, getAccount, listAccounts, updateAccount, deleteAccount, listDealViews, getDeal, listDeals, updateDeal, deleteDeal, updateNote, deleteNote, getAppointment, listAppointments, updateAppointment, deleteAppointment, getSalesActivity, listSalesActivities, updateSalesActivity, deleteSalesActivity]
       triggers: []
   provider: freshsales
   codegen:

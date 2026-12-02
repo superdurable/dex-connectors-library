@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListContactViewsInput, ContactViews, GetContactInput, ContactMetadata, ListContactsInput, ContactsPage, ListAccountViewsInput, CRMViews, GetAccountInput, CRMRecordMetadata, ListAccountsInput, CRMRecordsPage, ListDealViewsInput, GetDealInput, ListDealsInput, GetAppointmentInput, AppointmentMetadata, ListAppointmentsInput, AppointmentPage, GetSalesActivityInput, SalesActivityMetadata, ListSalesActivitiesInput, SalesActivityPage } from './models.js';
+import type { ListContactViewsInput, ContactViews, GetContactInput, ContactMetadata, ListContactsInput, ContactsPage, UpdateContactInput, DeleteContactInput, DeletedContact, ListAccountViewsInput, CRMViews, GetAccountInput, CRMRecordMetadata, ListAccountsInput, CRMRecordsPage, UpdateAccountInput, DeleteAccountInput, DeletedCRMRecord, ListDealViewsInput, GetDealInput, ListDealsInput, UpdateDealInput, DeleteDealInput, UpdateNoteInput, NoteMetadata, DeleteNoteInput, GetAppointmentInput, AppointmentMetadata, ListAppointmentsInput, AppointmentPage, UpdateAppointmentInput, DeleteAppointmentInput, GetSalesActivityInput, SalesActivityMetadata, ListSalesActivitiesInput, SalesActivityPage, UpdateSalesActivityInput, DeleteSalesActivityInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -15,26 +15,50 @@ export interface Operations {
   getContact(): Query<GetContactInput, ContactMetadata>;
   /** Invoke listContacts through this connection. */
   listContacts(): Query<ListContactsInput, ContactsPage>;
+  /** Invoke updateContact through this connection. */
+  updateContact(): Mutation<UpdateContactInput, ContactMetadata>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, DeletedContact>;
   /** Invoke listAccountViews through this connection. */
   listAccountViews(): Query<ListAccountViewsInput, CRMViews>;
   /** Invoke getAccount through this connection. */
   getAccount(): Query<GetAccountInput, CRMRecordMetadata>;
   /** Invoke listAccounts through this connection. */
   listAccounts(): Query<ListAccountsInput, CRMRecordsPage>;
+  /** Invoke updateAccount through this connection. */
+  updateAccount(): Mutation<UpdateAccountInput, CRMRecordMetadata>;
+  /** Invoke deleteAccount through this connection. */
+  deleteAccount(): Mutation<DeleteAccountInput, DeletedCRMRecord>;
   /** Invoke listDealViews through this connection. */
   listDealViews(): Query<ListDealViewsInput, CRMViews>;
   /** Invoke getDeal through this connection. */
   getDeal(): Query<GetDealInput, CRMRecordMetadata>;
   /** Invoke listDeals through this connection. */
   listDeals(): Query<ListDealsInput, CRMRecordsPage>;
+  /** Invoke updateDeal through this connection. */
+  updateDeal(): Mutation<UpdateDealInput, CRMRecordMetadata>;
+  /** Invoke deleteDeal through this connection. */
+  deleteDeal(): Mutation<DeleteDealInput, DeletedCRMRecord>;
+  /** Invoke updateNote through this connection. */
+  updateNote(): Mutation<UpdateNoteInput, NoteMetadata>;
+  /** Invoke deleteNote through this connection. */
+  deleteNote(): Mutation<DeleteNoteInput, DeletedCRMRecord>;
   /** Invoke getAppointment through this connection. */
   getAppointment(): Query<GetAppointmentInput, AppointmentMetadata>;
   /** Invoke listAppointments through this connection. */
   listAppointments(): Query<ListAppointmentsInput, AppointmentPage>;
+  /** Invoke updateAppointment through this connection. */
+  updateAppointment(): Mutation<UpdateAppointmentInput, AppointmentMetadata>;
+  /** Invoke deleteAppointment through this connection. */
+  deleteAppointment(): Mutation<DeleteAppointmentInput, DeletedCRMRecord>;
   /** Invoke getSalesActivity through this connection. */
   getSalesActivity(): Query<GetSalesActivityInput, SalesActivityMetadata>;
   /** Invoke listSalesActivities through this connection. */
   listSalesActivities(): Query<ListSalesActivitiesInput, SalesActivityPage>;
+  /** Invoke updateSalesActivity through this connection. */
+  updateSalesActivity(): Mutation<UpdateSalesActivityInput, SalesActivityMetadata>;
+  /** Invoke deleteSalesActivity through this connection. */
+  deleteSalesActivity(): Mutation<DeleteSalesActivityInput, DeletedCRMRecord>;
 }
 
 /** Named connector connection kept outside Flow state. */

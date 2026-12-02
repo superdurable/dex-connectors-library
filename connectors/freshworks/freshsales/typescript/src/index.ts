@@ -20,3 +20,17 @@ export {
   GetSalesActivityOperation,
   ListSalesActivitiesOperation,
 } from './queries.js';
+export {
+  UpdateContactOperation,
+  DeleteContactOperation,
+  UpdateAccountOperation,
+  DeleteAccountOperation,
+  UpdateDealOperation,
+  DeleteDealOperation,
+  UpdateNoteOperation,
+  DeleteNoteOperation,
+  UpdateAppointmentOperation,
+  DeleteAppointmentOperation,
+  UpdateSalesActivityOperation,
+  DeleteSalesActivityOperation,
+} from './mutations.js';

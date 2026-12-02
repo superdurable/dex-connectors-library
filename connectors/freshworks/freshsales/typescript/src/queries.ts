@@ -50,17 +50,17 @@ function appointmentPath(input: models.ListAppointmentsInput): string | undefine
   return pagePath('/appointments?filter=' + input.filter, input.page, '&');
 }
 
-function object(value: unknown): Record<string, unknown> {
+export function object(value: unknown): Record<string, unknown> {
   if (!isObject(value)) throw new TypeError('Freshsales response object missing');
   return value;
 }
 
-function positiveID(record: Record<string, unknown>): number {
+export function positiveID(record: Record<string, unknown>): number {
   if (!isPositiveSafeInteger(record.id)) throw new TypeError('Freshsales record ID is invalid');
   return record.id;
 }
 
-function wireText(record: Record<string, unknown>, field: string, required = false): string {
+export function wireText(record: Record<string, unknown>, field: string, required = false): string {
   const value = record[field];
   if (value == null && !required) return '';
   if (typeof value !== 'string' || (required && value === '')) throw new TypeError('Freshsales record text is invalid');
@@ -80,7 +80,7 @@ function total(document: Record<string, unknown>, required = false): number {
   return count;
 }
 
-function crmRecord(raw: unknown): models.CRMRecordMetadata {
+export function crmRecord(raw: unknown): models.CRMRecordMetadata {
   const record = object(raw);
   return { id: positiveID(record), name: wireText(record, 'name', true) };
 }
@@ -90,7 +90,7 @@ function crmPage(raw: unknown, envelope: string, page = 0): models.CRMRecordsPag
   return { records: records(document, envelope, crmRecord), page: page || 1, total: total(document, true) };
 }
 
-function contactRecord(raw: unknown): models.ContactMetadata {
+export function contactRecord(raw: unknown): models.ContactMetadata {
   const record = object(raw);
   return { id: positiveID(record), firstName: wireText(record, 'first_name'), lastName: wireText(record, 'last_name'), emailAddress: wireText(record, 'email') };
 }
@@ -100,7 +100,7 @@ function contactPage(raw: unknown, page = 0): models.ContactsPage {
   return { contacts: records(document, 'contacts', contactRecord), page: page || 1, total: total(document) };
 }
 
-function appointment(raw: unknown): models.AppointmentMetadata {
+export function appointment(raw: unknown): models.AppointmentMetadata {
   const record = object(raw);
   return { id: positiveID(record), title: wireText(record, 'title', true), fromDate: wireText(record, 'from_date'), endDate: wireText(record, 'end_date') };
 }
@@ -110,7 +110,7 @@ function appointmentPage(raw: unknown): models.AppointmentPage {
   return { appointments: records(document, 'appointments', appointment), total: total(document) };
 }
 
-function salesActivity(raw: unknown): models.SalesActivityMetadata {
+export function salesActivity(raw: unknown): models.SalesActivityMetadata {
   const record = object(raw);
   return { id: positiveID(record), title: wireText(record, 'title', true), startDate: wireText(record, 'start_date'), endDate: wireText(record, 'end_date') };
 }

@@ -1,12 +1,12 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Authenticated Freshsales contact reads with Go-compatible decisions."""
+"""Authenticated Freshsales CRM requests."""
 
 import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, Literal, TypeVar
 
 import httpx
 from dex_connectors.sdk import (
@@ -35,7 +35,7 @@ from ._generated.definitions import GET_CONTACT_DEFINITION, LIST_CONTACT_VIEWS_D
 from .models import ContactMetadata, ContactViewMetadata, ContactViews, GetContactInput, ListContactViewsInput
 
 if TYPE_CHECKING:
-    from . import queries
+    from . import mutations, queries
 
 Output = TypeVar("Output")
 USER_AGENT = "Dex Connector (https://superdurable.io)"
@@ -55,6 +55,14 @@ class _Outcome:
         if self.is_retry:
             return QueryAttempt.retry(self.failure, self.retry_after_seconds)
         return QueryAttempt.branch_result(self.branch, empty, Receipt(), self.failure)
+
+
+@dataclass(frozen=True, slots=True)
+class _ProviderResponse:
+    status: int = 0
+    body: bytes = b""
+    retry_after: float = 0
+    error: Literal["credential", "request", "interrupted", "oversized"] | None = None
 
 
 def _failure(operation: str, branch: str, kind: FailureKind, message: str) -> _Outcome:
@@ -162,6 +170,78 @@ class Client:
 
         return ListSalesActivitiesOperation(self)
 
+    def update_contact(self) -> "mutations.UpdateContactOperation":
+        """Bind the updateContact Mutation."""
+        from .mutations import UpdateContactOperation
+
+        return UpdateContactOperation(self)
+
+    def delete_contact(self) -> "mutations.DeleteContactOperation":
+        """Bind the deleteContact Mutation."""
+        from .mutations import DeleteContactOperation
+
+        return DeleteContactOperation(self)
+
+    def update_account(self) -> "mutations.UpdateAccountOperation":
+        """Bind the updateAccount Mutation."""
+        from .mutations import UpdateAccountOperation
+
+        return UpdateAccountOperation(self)
+
+    def delete_account(self) -> "mutations.DeleteAccountOperation":
+        """Bind the deleteAccount Mutation."""
+        from .mutations import DeleteAccountOperation
+
+        return DeleteAccountOperation(self)
+
+    def update_deal(self) -> "mutations.UpdateDealOperation":
+        """Bind the updateDeal Mutation."""
+        from .mutations import UpdateDealOperation
+
+        return UpdateDealOperation(self)
+
+    def delete_deal(self) -> "mutations.DeleteDealOperation":
+        """Bind the deleteDeal Mutation."""
+        from .mutations import DeleteDealOperation
+
+        return DeleteDealOperation(self)
+
+    def update_note(self) -> "mutations.UpdateNoteOperation":
+        """Bind the updateNote Mutation."""
+        from .mutations import UpdateNoteOperation
+
+        return UpdateNoteOperation(self)
+
+    def delete_note(self) -> "mutations.DeleteNoteOperation":
+        """Bind the deleteNote Mutation."""
+        from .mutations import DeleteNoteOperation
+
+        return DeleteNoteOperation(self)
+
+    def update_appointment(self) -> "mutations.UpdateAppointmentOperation":
+        """Bind the updateAppointment Mutation."""
+        from .mutations import UpdateAppointmentOperation
+
+        return UpdateAppointmentOperation(self)
+
+    def delete_appointment(self) -> "mutations.DeleteAppointmentOperation":
+        """Bind the deleteAppointment Mutation."""
+        from .mutations import DeleteAppointmentOperation
+
+        return DeleteAppointmentOperation(self)
+
+    def update_sales_activity(self) -> "mutations.UpdateSalesActivityOperation":
+        """Bind the updateSalesActivity Mutation."""
+        from .mutations import UpdateSalesActivityOperation
+
+        return UpdateSalesActivityOperation(self)
+
+    def delete_sales_activity(self) -> "mutations.DeleteSalesActivityOperation":
+        """Bind the deleteSalesActivity Mutation."""
+        from .mutations import DeleteSalesActivityOperation
+
+        return DeleteSalesActivityOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport when this client created it."""
         if self._owns_client:
@@ -169,96 +249,107 @@ class Client:
 
     async def get(self, call: Call, operation: str, path: str, has_not_found: bool) -> Any:
         """Fetch JSON or classify a provider failure without retaining its body."""
-        try:
-            credential = await self.credentials.resolve(call)
-            api_key = credential.api_key.reveal()
-            if not is_header_safe_credential(api_key):
-                raise ValueError("invalid Freshsales API key")
-        except (ValueError, LookupError, OSError, AttributeError):
+        response = await self._request(call, "GET", path)
+        status = response.status
+        retry_after = response.retry_after
+        if response.error == "credential":
             return _failure(
                 operation,
                 "defect",
                 FailureKind.AUTHENTICATION,
                 "connection credentials are unavailable or invalid",
             )
+        if response.error == "request":
+            return _Outcome(
+                "", Failure(FailureKind.TRANSPORT, "freshsales", operation, "Freshsales request failed"), True
+            )
+        if status == 429:
+            return _Outcome(
+                "",
+                Failure(
+                    FailureKind.RATE_LIMIT, "freshsales", operation, "Freshsales rate limited the request"
+                ),
+                True,
+                retry_after,
+            )
+        if status == 408 or status >= 500:
+            return _Outcome(
+                "",
+                Failure(
+                    FailureKind.AVAILABILITY, "freshsales", operation, "Freshsales is temporarily unavailable"
+                ),
+                True,
+                retry_after,
+            )
+        if status == 404 and has_not_found:
+            return _failure(
+                operation, "notFound", FailureKind.NOT_FOUND, "Freshsales did not find the resource"
+            )
+        if status != 200:
+            return _failure(
+                operation,
+                "providerRejected",
+                FailureKind.PROVIDER_REJECTION,
+                f"Freshsales rejected HTTP {status}",
+            )
+        if response.error == "oversized":
+            return _failure(
+                operation,
+                "invalidResponse",
+                FailureKind.RESPONSE_TOO_LARGE,
+                "Freshsales response exceeded the configured limit",
+            )
+        if response.error:
+            return _Outcome(
+                "",
+                Failure(
+                    FailureKind.TRANSPORT, "freshsales", operation, "Freshsales response was interrupted"
+                ),
+                True,
+            )
+        try:
+            return json.loads(response.body)
+        except ValueError:
+            return _failure(
+                operation, "invalidResponse", FailureKind.PROTOCOL, "Freshsales returned invalid JSON"
+            )
+
+    async def _request(
+        self, call: Call, method: str, path: str, payload: dict[str, object] | None = None
+    ) -> _ProviderResponse:
+        try:
+            credential = await self.credentials.resolve(call)
+            api_key = credential.api_key.reveal()
+            if not is_header_safe_credential(api_key):
+                return _ProviderResponse(error="credential")
+        except (ValueError, LookupError, OSError, AttributeError):
+            return _ProviderResponse(error="credential")
+
         try:
             request = self.http_client.build_request(
-                "GET",
+                method,
                 self.base_url + path,
                 headers={
                     "Accept": "application/json",
                     "Authorization": "Token token=" + api_key,
                     "User-Agent": USER_AGENT,
                 },
+                json=payload,
             )
-        except (httpx.HTTPError, ValueError):
-            return _Outcome(
-                "", Failure(FailureKind.TRANSPORT, "freshsales", operation, "Freshsales request failed"), True
-            )
-        try:
             response, _ = await send_traced(self.http_client, request)
-        except ProviderTransportError:
-            return _Outcome(
-                "", Failure(FailureKind.TRANSPORT, "freshsales", operation, "Freshsales request failed"), True
-            )
+        except (httpx.HTTPError, ProviderTransportError, ValueError):
+            return _ProviderResponse(error="request")
+
         try:
             status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-            if status == 429:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.RATE_LIMIT, "freshsales", operation, "Freshsales rate limited the request"
-                    ),
-                    True,
-                    retry_after,
-                )
-            if status == 408 or status >= 500:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.AVAILABILITY,
-                        "freshsales",
-                        operation,
-                        "Freshsales is temporarily unavailable",
-                    ),
-                    True,
-                    retry_after,
-                )
-            if status == 404 and has_not_found:
-                return _failure(
-                    operation, "notFound", FailureKind.NOT_FOUND, "Freshsales did not find the resource"
-                )
-            if status != 200:
-                return _failure(
-                    operation,
-                    "providerRejected",
-                    FailureKind.PROVIDER_REJECTION,
-                    f"Freshsales rejected HTTP {status}",
-                )
             try:
                 body = await read_bounded_body(response, self.max_response_bytes)
             except BodyTooLargeError:
-                return _failure(
-                    operation,
-                    "invalidResponse",
-                    FailureKind.RESPONSE_TOO_LARGE,
-                    "Freshsales response exceeded the configured limit",
-                )
+                return _ProviderResponse(status, retry_after=retry_after, error="oversized")
             except ProviderTransportError:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.TRANSPORT, "freshsales", operation, "Freshsales response was interrupted"
-                    ),
-                    True,
-                )
-            try:
-                return json.loads(body)
-            except (ValueError, UnicodeDecodeError):
-                return _failure(
-                    operation, "invalidResponse", FailureKind.PROTOCOL, "Freshsales returned invalid JSON"
-                )
+                return _ProviderResponse(status, retry_after=retry_after, error="interrupted")
+            return _ProviderResponse(status, body, retry_after)
         finally:
             await response.aclose()
 

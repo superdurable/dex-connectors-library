@@ -101,6 +101,36 @@ ContactsPage.__dataclass_fields__['contacts'].type = tuple[ContactMetadata, ...]
 setattr(ContactsPage, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
+# UpdateContactInput replaces a contact's first and last names.
+@dataclass(frozen=True, slots=True)
+class UpdateContactInput:
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
+
+
+setattr(UpdateContactInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# DeleteContactInput identifies the contact to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteContactInput:
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+
+
+setattr(DeleteContactInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# DeletedContact confirms that a contact ID is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedContact:
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    deleted: bool = False
+
+
+setattr(DeletedContact, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
 # ListAccountViewsInput requests accessible sales account views.
 @dataclass(frozen=True, slots=True)
 class ListAccountViewsInput:
@@ -179,6 +209,35 @@ CRMRecordsPage.__dataclass_fields__['records'].type = tuple[CRMRecordMetadata, .
 setattr(CRMRecordsPage, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
+# UpdateAccountInput replaces one sales account name.
+@dataclass(frozen=True, slots=True)
+class UpdateAccountInput:
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    name: str = ''
+
+
+setattr(UpdateAccountInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# DeleteAccountInput identifies the sales account to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteAccountInput:
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+
+
+setattr(DeleteAccountInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# DeletedCRMRecord confirms a sales account or deal ID is absent.
+@dataclass(frozen=True, slots=True)
+class DeletedCRMRecord:
+    id: int = 0
+    deleted: bool = False
+
+
+setattr(DeletedCRMRecord, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
 # ListDealViewsInput requests accessible deal views.
 @dataclass(frozen=True, slots=True)
 class ListDealViewsInput:
@@ -205,6 +264,54 @@ class ListDealsInput:
 
 
 setattr(ListDealsInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# UpdateDealInput replaces one deal name.
+@dataclass(frozen=True, slots=True)
+class UpdateDealInput:
+    deal_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'dealId'})
+    name: str = ''
+
+
+setattr(UpdateDealInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# DeleteDealInput identifies the deal to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteDealInput:
+    deal_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'dealId'})
+
+
+setattr(DeleteDealInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# UpdateNoteInput replaces text on an existing note.
+@dataclass(frozen=True, slots=True)
+class UpdateNoteInput:
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+    description: str = ''
+
+
+setattr(UpdateNoteInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# NoteMetadata contains a note identity and text.
+@dataclass(frozen=True, slots=True)
+class NoteMetadata:
+    id: int = 0
+    description: str = ''
+
+
+setattr(NoteMetadata, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# DeleteNoteInput identifies a note to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteNoteInput:
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+
+
+setattr(DeleteNoteInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
 # GetAppointmentInput identifies one appointment.
@@ -253,6 +360,25 @@ AppointmentPage.__dataclass_fields__['appointments'].type = tuple[AppointmentMet
 setattr(AppointmentPage, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
+# UpdateAppointmentInput replaces an appointment title.
+@dataclass(frozen=True, slots=True)
+class UpdateAppointmentInput:
+    appointment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'appointmentId'})
+    title: str = ''
+
+
+setattr(UpdateAppointmentInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# DeleteAppointmentInput identifies an appointment to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteAppointmentInput:
+    appointment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'appointmentId'})
+
+
+setattr(DeleteAppointmentInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
 # GetSalesActivityInput identifies one sales activity.
 @dataclass(frozen=True, slots=True)
 class GetSalesActivityInput:
@@ -296,3 +422,22 @@ class SalesActivityPage:
 SalesActivityPage.__annotations__['activities'] = tuple[SalesActivityMetadata, ...] | None
 SalesActivityPage.__dataclass_fields__['activities'].type = tuple[SalesActivityMetadata, ...] | None
 setattr(SalesActivityPage, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# UpdateSalesActivityInput replaces a sales activity title.
+@dataclass(frozen=True, slots=True)
+class UpdateSalesActivityInput:
+    sales_activity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'salesActivityId'})
+    title: str = ''
+
+
+setattr(UpdateSalesActivityInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# DeleteSalesActivityInput identifies a sales activity to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteSalesActivityInput:
+    sales_activity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'salesActivityId'})
+
+
+setattr(DeleteSalesActivityInput, '__module__', 'dex_connectors.freshworks_freshsales.models')

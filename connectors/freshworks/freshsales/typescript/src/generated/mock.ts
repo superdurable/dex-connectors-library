@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListContactViewsInput, ContactViewMetadata, ContactViews, GetContactInput, ContactMetadata, ListContactsInput, ContactsPage, ListAccountViewsInput, CRMViewMetadata, CRMViews, GetAccountInput, CRMRecordMetadata, ListAccountsInput, CRMRecordsPage, ListDealViewsInput, GetDealInput, ListDealsInput, GetAppointmentInput, AppointmentMetadata, ListAppointmentsInput, AppointmentPage, GetSalesActivityInput, SalesActivityMetadata, ListSalesActivitiesInput, SalesActivityPage } from './models.js';
-import { ListContactViewsInputSchema, ContactViewMetadataSchema, ContactViewsSchema, GetContactInputSchema, ContactMetadataSchema, ListContactsInputSchema, ContactsPageSchema, ListAccountViewsInputSchema, CRMViewMetadataSchema, CRMViewsSchema, GetAccountInputSchema, CRMRecordMetadataSchema, ListAccountsInputSchema, CRMRecordsPageSchema, ListDealViewsInputSchema, GetDealInputSchema, ListDealsInputSchema, GetAppointmentInputSchema, AppointmentMetadataSchema, ListAppointmentsInputSchema, AppointmentPageSchema, GetSalesActivityInputSchema, SalesActivityMetadataSchema, ListSalesActivitiesInputSchema, SalesActivityPageSchema } from './models.js';
-import { ProviderID, ListContactViewsDefinition, GetContactDefinition, ListContactsDefinition, ListAccountViewsDefinition, GetAccountDefinition, ListAccountsDefinition, ListDealViewsDefinition, GetDealDefinition, ListDealsDefinition, GetAppointmentDefinition, ListAppointmentsDefinition, GetSalesActivityDefinition, ListSalesActivitiesDefinition } from './definitions.js';
+import type { ListContactViewsInput, ContactViewMetadata, ContactViews, GetContactInput, ContactMetadata, ListContactsInput, ContactsPage, UpdateContactInput, DeleteContactInput, DeletedContact, ListAccountViewsInput, CRMViewMetadata, CRMViews, GetAccountInput, CRMRecordMetadata, ListAccountsInput, CRMRecordsPage, UpdateAccountInput, DeleteAccountInput, DeletedCRMRecord, ListDealViewsInput, GetDealInput, ListDealsInput, UpdateDealInput, DeleteDealInput, UpdateNoteInput, NoteMetadata, DeleteNoteInput, GetAppointmentInput, AppointmentMetadata, ListAppointmentsInput, AppointmentPage, UpdateAppointmentInput, DeleteAppointmentInput, GetSalesActivityInput, SalesActivityMetadata, ListSalesActivitiesInput, SalesActivityPage, UpdateSalesActivityInput, DeleteSalesActivityInput } from './models.js';
+import { ListContactViewsInputSchema, ContactViewMetadataSchema, ContactViewsSchema, GetContactInputSchema, ContactMetadataSchema, ListContactsInputSchema, ContactsPageSchema, UpdateContactInputSchema, DeleteContactInputSchema, DeletedContactSchema, ListAccountViewsInputSchema, CRMViewMetadataSchema, CRMViewsSchema, GetAccountInputSchema, CRMRecordMetadataSchema, ListAccountsInputSchema, CRMRecordsPageSchema, UpdateAccountInputSchema, DeleteAccountInputSchema, DeletedCRMRecordSchema, ListDealViewsInputSchema, GetDealInputSchema, ListDealsInputSchema, UpdateDealInputSchema, DeleteDealInputSchema, UpdateNoteInputSchema, NoteMetadataSchema, DeleteNoteInputSchema, GetAppointmentInputSchema, AppointmentMetadataSchema, ListAppointmentsInputSchema, AppointmentPageSchema, UpdateAppointmentInputSchema, DeleteAppointmentInputSchema, GetSalesActivityInputSchema, SalesActivityMetadataSchema, ListSalesActivitiesInputSchema, SalesActivityPageSchema, UpdateSalesActivityInputSchema, DeleteSalesActivityInputSchema } from './models.js';
+import { ProviderID, ListContactViewsDefinition, GetContactDefinition, ListContactsDefinition, UpdateContactDefinition, DeleteContactDefinition, ListAccountViewsDefinition, GetAccountDefinition, ListAccountsDefinition, UpdateAccountDefinition, DeleteAccountDefinition, ListDealViewsDefinition, GetDealDefinition, ListDealsDefinition, UpdateDealDefinition, DeleteDealDefinition, UpdateNoteDefinition, DeleteNoteDefinition, GetAppointmentDefinition, ListAppointmentsDefinition, UpdateAppointmentDefinition, DeleteAppointmentDefinition, GetSalesActivityDefinition, ListSalesActivitiesDefinition, UpdateSalesActivityDefinition, DeleteSalesActivityDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListContactViewsInput in scripted cases. */
@@ -42,6 +42,21 @@ export const emptyContactsPage: ContactsPage = ContactsPageSchema.parse({
   "page": 0,
   "total": 0,
 });
+/** Go zero value for UpdateContactInput in scripted cases. */
+export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
+  "contactId": '',
+  "firstName": '',
+  "lastName": '',
+});
+/** Go zero value for DeleteContactInput in scripted cases. */
+export const emptyDeleteContactInput: DeleteContactInput = DeleteContactInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for DeletedContact in scripted cases. */
+export const emptyDeletedContact: DeletedContact = DeletedContactSchema.parse({
+  "contactId": '',
+  "deleted": false,
+});
 /** Go zero value for ListAccountViewsInput in scripted cases. */
 export const emptyListAccountViewsInput: ListAccountViewsInput = ListAccountViewsInputSchema.parse({
 });
@@ -73,6 +88,20 @@ export const emptyCRMRecordsPage: CRMRecordsPage = CRMRecordsPageSchema.parse({
   "page": 0,
   "total": 0,
 });
+/** Go zero value for UpdateAccountInput in scripted cases. */
+export const emptyUpdateAccountInput: UpdateAccountInput = UpdateAccountInputSchema.parse({
+  "accountId": '',
+  "name": '',
+});
+/** Go zero value for DeleteAccountInput in scripted cases. */
+export const emptyDeleteAccountInput: DeleteAccountInput = DeleteAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for DeletedCRMRecord in scripted cases. */
+export const emptyDeletedCRMRecord: DeletedCRMRecord = DeletedCRMRecordSchema.parse({
+  "id": 0,
+  "deleted": false,
+});
 /** Go zero value for ListDealViewsInput in scripted cases. */
 export const emptyListDealViewsInput: ListDealViewsInput = ListDealViewsInputSchema.parse({
 });
@@ -83,6 +112,29 @@ export const emptyGetDealInput: GetDealInput = GetDealInputSchema.parse({
 /** Go zero value for ListDealsInput in scripted cases. */
 export const emptyListDealsInput: ListDealsInput = ListDealsInputSchema.parse({
   "viewId": '',
+});
+/** Go zero value for UpdateDealInput in scripted cases. */
+export const emptyUpdateDealInput: UpdateDealInput = UpdateDealInputSchema.parse({
+  "dealId": '',
+  "name": '',
+});
+/** Go zero value for DeleteDealInput in scripted cases. */
+export const emptyDeleteDealInput: DeleteDealInput = DeleteDealInputSchema.parse({
+  "dealId": '',
+});
+/** Go zero value for UpdateNoteInput in scripted cases. */
+export const emptyUpdateNoteInput: UpdateNoteInput = UpdateNoteInputSchema.parse({
+  "noteId": '',
+  "description": '',
+});
+/** Go zero value for NoteMetadata in scripted cases. */
+export const emptyNoteMetadata: NoteMetadata = NoteMetadataSchema.parse({
+  "id": 0,
+  "description": '',
+});
+/** Go zero value for DeleteNoteInput in scripted cases. */
+export const emptyDeleteNoteInput: DeleteNoteInput = DeleteNoteInputSchema.parse({
+  "noteId": '',
 });
 /** Go zero value for GetAppointmentInput in scripted cases. */
 export const emptyGetAppointmentInput: GetAppointmentInput = GetAppointmentInputSchema.parse({
@@ -104,6 +156,15 @@ export const emptyAppointmentPage: AppointmentPage = AppointmentPageSchema.parse
   "appointments": [],
   "total": 0,
 });
+/** Go zero value for UpdateAppointmentInput in scripted cases. */
+export const emptyUpdateAppointmentInput: UpdateAppointmentInput = UpdateAppointmentInputSchema.parse({
+  "appointmentId": '',
+  "title": '',
+});
+/** Go zero value for DeleteAppointmentInput in scripted cases. */
+export const emptyDeleteAppointmentInput: DeleteAppointmentInput = DeleteAppointmentInputSchema.parse({
+  "appointmentId": '',
+});
 /** Go zero value for GetSalesActivityInput in scripted cases. */
 export const emptyGetSalesActivityInput: GetSalesActivityInput = GetSalesActivityInputSchema.parse({
   "salesActivityId": '',
@@ -122,6 +183,15 @@ export const emptyListSalesActivitiesInput: ListSalesActivitiesInput = ListSales
 export const emptySalesActivityPage: SalesActivityPage = SalesActivityPageSchema.parse({
   "activities": [],
   "total": 0,
+});
+/** Go zero value for UpdateSalesActivityInput in scripted cases. */
+export const emptyUpdateSalesActivityInput: UpdateSalesActivityInput = UpdateSalesActivityInputSchema.parse({
+  "salesActivityId": '',
+  "title": '',
+});
+/** Go zero value for DeleteSalesActivityInput in scripted cases. */
+export const emptyDeleteSalesActivityInput: DeleteSalesActivityInput = DeleteSalesActivityInputSchema.parse({
+  "salesActivityId": '',
 });
 
 /** Script the listed branch. */
@@ -182,6 +252,42 @@ export function listContactsListedDefault(): Case<ContactsPage> {
 /** Default listContacts scenario. */
 export function listContactsDefault(): Case<ContactsPage> { return listContactsListedDefault(); }
 
+/** Script the updated branch. */
+export function updateContactUpdated(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNotFound(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactProviderRejected(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateContactInvalidResponse(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateContactDefect(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContact. */
+export function updateContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateContact. */
+export function updateContactUpdatedDefault(): Case<ContactMetadata> {
+  const value = ContactMetadataSchema.parse({"emailAddress":"ada@example.com","firstName":"Ada","id":144,"lastName":"Byron"});
+  return branchCase("updated", value);
+}
+/** Default updateContact scenario. */
+export function updateContactDefault(): Case<ContactMetadata> { return updateContactUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteContactDeleted(value: DeletedContact, failure?: Failure): Case<DeletedContact> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteContactProviderRejected(value: DeletedContact, failure?: Failure): Case<DeletedContact> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteContactDefect(value: DeletedContact, failure?: Failure): Case<DeletedContact> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteContact. */
+export function deleteContactRetry(failure: Failure, retryAfterMs = 0): Case<DeletedContact> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteContact. */
+export function deleteContactDeletedDefault(): Case<DeletedContact> {
+  const value = DeletedContactSchema.parse({"contactId":"144","deleted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteContact scenario. */
+export function deleteContactDefault(): Case<DeletedContact> { return deleteContactDeletedDefault(); }
+
 /** Script the listed branch. */
 export function listAccountViewsListed(value: CRMViews, failure?: Failure): Case<CRMViews> { return branchCase("listed", value, failure); }
 /** Script the providerRejected branch. */
@@ -239,6 +345,42 @@ export function listAccountsListedDefault(): Case<CRMRecordsPage> {
 }
 /** Default listAccounts scenario. */
 export function listAccountsDefault(): Case<CRMRecordsPage> { return listAccountsListedDefault(); }
+
+/** Script the updated branch. */
+export function updateAccountUpdated(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateAccountNotFound(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAccountProviderRejected(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateAccountInvalidResponse(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateAccountDefect(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAccount. */
+export function updateAccountRetry(failure: Failure, retryAfterMs = 0): Case<CRMRecordMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAccount. */
+export function updateAccountUpdatedDefault(): Case<CRMRecordMetadata> {
+  const value = CRMRecordMetadataSchema.parse({"id":301,"name":"Acme Updated"});
+  return branchCase("updated", value);
+}
+/** Default updateAccount scenario. */
+export function updateAccountDefault(): Case<CRMRecordMetadata> { return updateAccountUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteAccountDeleted(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAccountProviderRejected(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteAccountDefect(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAccount. */
+export function deleteAccountRetry(failure: Failure, retryAfterMs = 0): Case<DeletedCRMRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAccount. */
+export function deleteAccountDeletedDefault(): Case<DeletedCRMRecord> {
+  const value = DeletedCRMRecordSchema.parse({"deleted":true,"id":301});
+  return branchCase("deleted", value);
+}
+/** Default deleteAccount scenario. */
+export function deleteAccountDefault(): Case<DeletedCRMRecord> { return deleteAccountDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listDealViewsListed(value: CRMViews, failure?: Failure): Case<CRMViews> { return branchCase("listed", value, failure); }
@@ -298,6 +440,76 @@ export function listDealsListedDefault(): Case<CRMRecordsPage> {
 /** Default listDeals scenario. */
 export function listDealsDefault(): Case<CRMRecordsPage> { return listDealsListedDefault(); }
 
+/** Script the updated branch. */
+export function updateDealUpdated(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateDealNotFound(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateDealProviderRejected(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateDealInvalidResponse(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateDealDefect(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateDeal. */
+export function updateDealRetry(failure: Failure, retryAfterMs = 0): Case<CRMRecordMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateDeal. */
+export function updateDealUpdatedDefault(): Case<CRMRecordMetadata> {
+  const value = CRMRecordMetadataSchema.parse({"id":401,"name":"Updated Deal"});
+  return branchCase("updated", value);
+}
+/** Default updateDeal scenario. */
+export function updateDealDefault(): Case<CRMRecordMetadata> { return updateDealUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteDealDeleted(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteDealProviderRejected(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteDealDefect(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteDeal. */
+export function deleteDealRetry(failure: Failure, retryAfterMs = 0): Case<DeletedCRMRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteDeal. */
+export function deleteDealDeletedDefault(): Case<DeletedCRMRecord> {
+  const value = DeletedCRMRecordSchema.parse({"deleted":true,"id":401});
+  return branchCase("deleted", value);
+}
+/** Default deleteDeal scenario. */
+export function deleteDealDefault(): Case<DeletedCRMRecord> { return deleteDealDeletedDefault(); }
+
+/** Script the updated branch. */
+export function updateNoteUpdated(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateNoteNotFound(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateNoteProviderRejected(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateNoteDefect(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateNote. */
+export function updateNoteRetry(failure: Failure, retryAfterMs = 0): Case<NoteMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateNote. */
+export function updateNoteUpdatedDefault(): Case<NoteMetadata> {
+  const value = NoteMetadataSchema.parse({"description":"Updated note","id":501});
+  return branchCase("updated", value);
+}
+/** Default updateNote scenario. */
+export function updateNoteDefault(): Case<NoteMetadata> { return updateNoteUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteNoteDeleted(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteNoteProviderRejected(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteNoteDefect(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteNote. */
+export function deleteNoteRetry(failure: Failure, retryAfterMs = 0): Case<DeletedCRMRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteNote. */
+export function deleteNoteDeletedDefault(): Case<DeletedCRMRecord> {
+  const value = DeletedCRMRecordSchema.parse({"deleted":true,"id":501});
+  return branchCase("deleted", value);
+}
+/** Default deleteNote scenario. */
+export function deleteNoteDefault(): Case<DeletedCRMRecord> { return deleteNoteDeletedDefault(); }
+
 /** Script the found branch. */
 export function getAppointmentFound(value: AppointmentMetadata, failure?: Failure): Case<AppointmentMetadata> { return branchCase("found", value, failure); }
 /** Script the notFound branch. */
@@ -335,6 +547,40 @@ export function listAppointmentsListedDefault(): Case<AppointmentPage> {
 }
 /** Default listAppointments scenario. */
 export function listAppointmentsDefault(): Case<AppointmentPage> { return listAppointmentsListedDefault(); }
+
+/** Script the updated branch. */
+export function updateAppointmentUpdated(value: AppointmentMetadata, failure?: Failure): Case<AppointmentMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateAppointmentNotFound(value: AppointmentMetadata, failure?: Failure): Case<AppointmentMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAppointmentProviderRejected(value: AppointmentMetadata, failure?: Failure): Case<AppointmentMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateAppointmentDefect(value: AppointmentMetadata, failure?: Failure): Case<AppointmentMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAppointment. */
+export function updateAppointmentRetry(failure: Failure, retryAfterMs = 0): Case<AppointmentMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAppointment. */
+export function updateAppointmentUpdatedDefault(): Case<AppointmentMetadata> {
+  const value = AppointmentMetadataSchema.parse({"endDate":"2026-11-20T11:00:00Z","fromDate":"2026-11-20T10:00:00Z","id":601,"title":"Expansion Appointment"});
+  return branchCase("updated", value);
+}
+/** Default updateAppointment scenario. */
+export function updateAppointmentDefault(): Case<AppointmentMetadata> { return updateAppointmentUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteAppointmentDeleted(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAppointmentProviderRejected(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteAppointmentDefect(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAppointment. */
+export function deleteAppointmentRetry(failure: Failure, retryAfterMs = 0): Case<DeletedCRMRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAppointment. */
+export function deleteAppointmentDeletedDefault(): Case<DeletedCRMRecord> {
+  const value = DeletedCRMRecordSchema.parse({"deleted":true,"id":601});
+  return branchCase("deleted", value);
+}
+/** Default deleteAppointment scenario. */
+export function deleteAppointmentDefault(): Case<DeletedCRMRecord> { return deleteAppointmentDeletedDefault(); }
 
 /** Script the found branch. */
 export function getSalesActivityFound(value: SalesActivityMetadata, failure?: Failure): Case<SalesActivityMetadata> { return branchCase("found", value, failure); }
@@ -374,37 +620,95 @@ export function listSalesActivitiesListedDefault(): Case<SalesActivityPage> {
 /** Default listSalesActivities scenario. */
 export function listSalesActivitiesDefault(): Case<SalesActivityPage> { return listSalesActivitiesListedDefault(); }
 
+/** Script the updated branch. */
+export function updateSalesActivityUpdated(value: SalesActivityMetadata, failure?: Failure): Case<SalesActivityMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSalesActivityNotFound(value: SalesActivityMetadata, failure?: Failure): Case<SalesActivityMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSalesActivityProviderRejected(value: SalesActivityMetadata, failure?: Failure): Case<SalesActivityMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateSalesActivityDefect(value: SalesActivityMetadata, failure?: Failure): Case<SalesActivityMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSalesActivity. */
+export function updateSalesActivityRetry(failure: Failure, retryAfterMs = 0): Case<SalesActivityMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSalesActivity. */
+export function updateSalesActivityUpdatedDefault(): Case<SalesActivityMetadata> {
+  const value = SalesActivityMetadataSchema.parse({"endDate":"2026-11-20T11:00:00Z","id":701,"startDate":"2026-11-20T10:00:00Z","title":"Expansion Call"});
+  return branchCase("updated", value);
+}
+/** Default updateSalesActivity scenario. */
+export function updateSalesActivityDefault(): Case<SalesActivityMetadata> { return updateSalesActivityUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSalesActivityDeleted(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSalesActivityProviderRejected(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteSalesActivityDefect(value: DeletedCRMRecord, failure?: Failure): Case<DeletedCRMRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSalesActivity. */
+export function deleteSalesActivityRetry(failure: Failure, retryAfterMs = 0): Case<DeletedCRMRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSalesActivity. */
+export function deleteSalesActivityDeletedDefault(): Case<DeletedCRMRecord> {
+  const value = DeletedCRMRecordSchema.parse({"deleted":true,"id":701});
+  return branchCase("deleted", value);
+}
+/** Default deleteSalesActivity scenario. */
+export function deleteSalesActivityDefault(): Case<DeletedCRMRecord> { return deleteSalesActivityDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listContactViews: MockQuery<ListContactViewsInput, ContactViews>;
   readonly #getContact: MockQuery<GetContactInput, ContactMetadata>;
   readonly #listContacts: MockQuery<ListContactsInput, ContactsPage>;
+  readonly #updateContact: MockMutation<UpdateContactInput, ContactMetadata>;
+  readonly #deleteContact: MockMutation<DeleteContactInput, DeletedContact>;
   readonly #listAccountViews: MockQuery<ListAccountViewsInput, CRMViews>;
   readonly #getAccount: MockQuery<GetAccountInput, CRMRecordMetadata>;
   readonly #listAccounts: MockQuery<ListAccountsInput, CRMRecordsPage>;
+  readonly #updateAccount: MockMutation<UpdateAccountInput, CRMRecordMetadata>;
+  readonly #deleteAccount: MockMutation<DeleteAccountInput, DeletedCRMRecord>;
   readonly #listDealViews: MockQuery<ListDealViewsInput, CRMViews>;
   readonly #getDeal: MockQuery<GetDealInput, CRMRecordMetadata>;
   readonly #listDeals: MockQuery<ListDealsInput, CRMRecordsPage>;
+  readonly #updateDeal: MockMutation<UpdateDealInput, CRMRecordMetadata>;
+  readonly #deleteDeal: MockMutation<DeleteDealInput, DeletedCRMRecord>;
+  readonly #updateNote: MockMutation<UpdateNoteInput, NoteMetadata>;
+  readonly #deleteNote: MockMutation<DeleteNoteInput, DeletedCRMRecord>;
   readonly #getAppointment: MockQuery<GetAppointmentInput, AppointmentMetadata>;
   readonly #listAppointments: MockQuery<ListAppointmentsInput, AppointmentPage>;
+  readonly #updateAppointment: MockMutation<UpdateAppointmentInput, AppointmentMetadata>;
+  readonly #deleteAppointment: MockMutation<DeleteAppointmentInput, DeletedCRMRecord>;
   readonly #getSalesActivity: MockQuery<GetSalesActivityInput, SalesActivityMetadata>;
   readonly #listSalesActivities: MockQuery<ListSalesActivitiesInput, SalesActivityPage>;
+  readonly #updateSalesActivity: MockMutation<UpdateSalesActivityInput, SalesActivityMetadata>;
+  readonly #deleteSalesActivity: MockMutation<DeleteSalesActivityInput, DeletedCRMRecord>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listContactViews = newQuery<ListContactViewsInput, ContactViews>(ListContactViewsDefinition).default(listContactViewsDefault());
     this.#getContact = newQuery<GetContactInput, ContactMetadata>(GetContactDefinition).default(getContactDefault());
     this.#listContacts = newQuery<ListContactsInput, ContactsPage>(ListContactsDefinition).default(listContactsDefault());
+    this.#updateContact = newMutation<UpdateContactInput, ContactMetadata>(UpdateContactDefinition).default(updateContactDefault());
+    this.#deleteContact = newMutation<DeleteContactInput, DeletedContact>(DeleteContactDefinition).default(deleteContactDefault());
     this.#listAccountViews = newQuery<ListAccountViewsInput, CRMViews>(ListAccountViewsDefinition).default(listAccountViewsDefault());
     this.#getAccount = newQuery<GetAccountInput, CRMRecordMetadata>(GetAccountDefinition).default(getAccountDefault());
     this.#listAccounts = newQuery<ListAccountsInput, CRMRecordsPage>(ListAccountsDefinition).default(listAccountsDefault());
+    this.#updateAccount = newMutation<UpdateAccountInput, CRMRecordMetadata>(UpdateAccountDefinition).default(updateAccountDefault());
+    this.#deleteAccount = newMutation<DeleteAccountInput, DeletedCRMRecord>(DeleteAccountDefinition).default(deleteAccountDefault());
     this.#listDealViews = newQuery<ListDealViewsInput, CRMViews>(ListDealViewsDefinition).default(listDealViewsDefault());
     this.#getDeal = newQuery<GetDealInput, CRMRecordMetadata>(GetDealDefinition).default(getDealDefault());
     this.#listDeals = newQuery<ListDealsInput, CRMRecordsPage>(ListDealsDefinition).default(listDealsDefault());
+    this.#updateDeal = newMutation<UpdateDealInput, CRMRecordMetadata>(UpdateDealDefinition).default(updateDealDefault());
+    this.#deleteDeal = newMutation<DeleteDealInput, DeletedCRMRecord>(DeleteDealDefinition).default(deleteDealDefault());
+    this.#updateNote = newMutation<UpdateNoteInput, NoteMetadata>(UpdateNoteDefinition).default(updateNoteDefault());
+    this.#deleteNote = newMutation<DeleteNoteInput, DeletedCRMRecord>(DeleteNoteDefinition).default(deleteNoteDefault());
     this.#getAppointment = newQuery<GetAppointmentInput, AppointmentMetadata>(GetAppointmentDefinition).default(getAppointmentDefault());
     this.#listAppointments = newQuery<ListAppointmentsInput, AppointmentPage>(ListAppointmentsDefinition).default(listAppointmentsDefault());
+    this.#updateAppointment = newMutation<UpdateAppointmentInput, AppointmentMetadata>(UpdateAppointmentDefinition).default(updateAppointmentDefault());
+    this.#deleteAppointment = newMutation<DeleteAppointmentInput, DeletedCRMRecord>(DeleteAppointmentDefinition).default(deleteAppointmentDefault());
     this.#getSalesActivity = newQuery<GetSalesActivityInput, SalesActivityMetadata>(GetSalesActivityDefinition).default(getSalesActivityDefault());
     this.#listSalesActivities = newQuery<ListSalesActivitiesInput, SalesActivityPage>(ListSalesActivitiesDefinition).default(listSalesActivitiesDefault());
+    this.#updateSalesActivity = newMutation<UpdateSalesActivityInput, SalesActivityMetadata>(UpdateSalesActivityDefinition).default(updateSalesActivityDefault());
+    this.#deleteSalesActivity = newMutation<DeleteSalesActivityInput, DeletedCRMRecord>(DeleteSalesActivityDefinition).default(deleteSalesActivityDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
@@ -412,29 +716,53 @@ export class GeneratedMock implements Operations {
   listContactViews(): MockQuery<ListContactViewsInput, ContactViews> { return this.#listContactViews; }
   getContact(): MockQuery<GetContactInput, ContactMetadata> { return this.#getContact; }
   listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
+  updateContact(): MockMutation<UpdateContactInput, ContactMetadata> { return this.#updateContact; }
+  deleteContact(): MockMutation<DeleteContactInput, DeletedContact> { return this.#deleteContact; }
   listAccountViews(): MockQuery<ListAccountViewsInput, CRMViews> { return this.#listAccountViews; }
   getAccount(): MockQuery<GetAccountInput, CRMRecordMetadata> { return this.#getAccount; }
   listAccounts(): MockQuery<ListAccountsInput, CRMRecordsPage> { return this.#listAccounts; }
+  updateAccount(): MockMutation<UpdateAccountInput, CRMRecordMetadata> { return this.#updateAccount; }
+  deleteAccount(): MockMutation<DeleteAccountInput, DeletedCRMRecord> { return this.#deleteAccount; }
   listDealViews(): MockQuery<ListDealViewsInput, CRMViews> { return this.#listDealViews; }
   getDeal(): MockQuery<GetDealInput, CRMRecordMetadata> { return this.#getDeal; }
   listDeals(): MockQuery<ListDealsInput, CRMRecordsPage> { return this.#listDeals; }
+  updateDeal(): MockMutation<UpdateDealInput, CRMRecordMetadata> { return this.#updateDeal; }
+  deleteDeal(): MockMutation<DeleteDealInput, DeletedCRMRecord> { return this.#deleteDeal; }
+  updateNote(): MockMutation<UpdateNoteInput, NoteMetadata> { return this.#updateNote; }
+  deleteNote(): MockMutation<DeleteNoteInput, DeletedCRMRecord> { return this.#deleteNote; }
   getAppointment(): MockQuery<GetAppointmentInput, AppointmentMetadata> { return this.#getAppointment; }
   listAppointments(): MockQuery<ListAppointmentsInput, AppointmentPage> { return this.#listAppointments; }
+  updateAppointment(): MockMutation<UpdateAppointmentInput, AppointmentMetadata> { return this.#updateAppointment; }
+  deleteAppointment(): MockMutation<DeleteAppointmentInput, DeletedCRMRecord> { return this.#deleteAppointment; }
   getSalesActivity(): MockQuery<GetSalesActivityInput, SalesActivityMetadata> { return this.#getSalesActivity; }
   listSalesActivities(): MockQuery<ListSalesActivitiesInput, SalesActivityPage> { return this.#listSalesActivities; }
+  updateSalesActivity(): MockMutation<UpdateSalesActivityInput, SalesActivityMetadata> { return this.#updateSalesActivity; }
+  deleteSalesActivity(): MockMutation<DeleteSalesActivityInput, DeletedCRMRecord> { return this.#deleteSalesActivity; }
   assertNoFailures(): void {
     this.#listContactViews.assertNoFailures();
     this.#getContact.assertNoFailures();
     this.#listContacts.assertNoFailures();
+    this.#updateContact.assertNoFailures();
+    this.#deleteContact.assertNoFailures();
     this.#listAccountViews.assertNoFailures();
     this.#getAccount.assertNoFailures();
     this.#listAccounts.assertNoFailures();
+    this.#updateAccount.assertNoFailures();
+    this.#deleteAccount.assertNoFailures();
     this.#listDealViews.assertNoFailures();
     this.#getDeal.assertNoFailures();
     this.#listDeals.assertNoFailures();
+    this.#updateDeal.assertNoFailures();
+    this.#deleteDeal.assertNoFailures();
+    this.#updateNote.assertNoFailures();
+    this.#deleteNote.assertNoFailures();
     this.#getAppointment.assertNoFailures();
     this.#listAppointments.assertNoFailures();
+    this.#updateAppointment.assertNoFailures();
+    this.#deleteAppointment.assertNoFailures();
     this.#getSalesActivity.assertNoFailures();
     this.#listSalesActivities.assertNoFailures();
+    this.#updateSalesActivity.assertNoFailures();
+    this.#deleteSalesActivity.assertNoFailures();
   }
 }

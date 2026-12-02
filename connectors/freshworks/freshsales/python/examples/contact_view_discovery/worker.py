@@ -12,12 +12,12 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.freshworks_freshsales import new_project_connection
 
-from . import reads
+from . import reads, writes
 from .flow import CONNECTION_NAME, ContactViewDiscoveryFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Freshsales reads."""
+    """Load the named Dex Web connection and serve Freshsales operations."""
     project = await load_from_environment()
     connection = None
     cache = None
@@ -37,6 +37,18 @@ async def run_worker() -> None:
                 reads.ListAppointmentsFlow(connection),
                 reads.GetSalesActivityFlow(connection),
                 reads.ListSalesActivitiesFlow(connection),
+                writes.UpdateContactFlow(connection),
+                writes.DeleteContactFlow(connection),
+                writes.UpdateAccountFlow(connection),
+                writes.DeleteAccountFlow(connection),
+                writes.UpdateDealFlow(connection),
+                writes.DeleteDealFlow(connection),
+                writes.UpdateNoteFlow(connection),
+                writes.DeleteNoteFlow(connection),
+                writes.UpdateAppointmentFlow(connection),
+                writes.DeleteAppointmentFlow(connection),
+                writes.UpdateSalesActivityFlow(connection),
+                writes.DeleteSalesActivityFlow(connection),
             ],
             allow_async_handlers=True,
         )

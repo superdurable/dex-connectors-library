@@ -7,6 +7,7 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import * as reads from './reads.js';
+import * as writes from './writes.js';
 import { ConnectionName, ContactViewDiscoveryFlow } from './flow.js';
 
 /** Run the Freshsales example with its static project connection. */
@@ -26,6 +27,18 @@ export async function runFreshsalesWorker(signal: AbortSignal): Promise<void> {
     new reads.ListAppointmentsFlow(connection),
     new reads.GetSalesActivityFlow(connection),
     new reads.ListSalesActivitiesFlow(connection),
+    new writes.UpdateContactFlow(connection),
+    new writes.DeleteContactFlow(connection),
+    new writes.UpdateAccountFlow(connection),
+    new writes.DeleteAccountFlow(connection),
+    new writes.UpdateDealFlow(connection),
+    new writes.DeleteDealFlow(connection),
+    new writes.UpdateNoteFlow(connection),
+    new writes.DeleteNoteFlow(connection),
+    new writes.UpdateAppointmentFlow(connection),
+    new writes.DeleteAppointmentFlow(connection),
+    new writes.UpdateSalesActivityFlow(connection),
+    new writes.DeleteSalesActivityFlow(connection),
   ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-freshsales-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });

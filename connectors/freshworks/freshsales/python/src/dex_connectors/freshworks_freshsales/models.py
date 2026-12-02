@@ -12,6 +12,14 @@ from ._generated.models import CRMRecordMetadata as CRMRecordMetadata
 from ._generated.models import CRMRecordsPage as CRMRecordsPage
 from ._generated.models import CRMViewMetadata as CRMViewMetadata
 from ._generated.models import CRMViews as CRMViews
+from ._generated.models import DeleteAccountInput as DeleteAccountInput
+from ._generated.models import DeleteAppointmentInput as DeleteAppointmentInput
+from ._generated.models import DeleteContactInput as DeleteContactInput
+from ._generated.models import DeletedContact as DeletedContact
+from ._generated.models import DeletedCRMRecord as DeletedCRMRecord
+from ._generated.models import DeleteDealInput as DeleteDealInput
+from ._generated.models import DeleteNoteInput as DeleteNoteInput
+from ._generated.models import DeleteSalesActivityInput as DeleteSalesActivityInput
 from ._generated.models import GetAccountInput as GetAccountInput
 from ._generated.models import GetAppointmentInput as GetAppointmentInput
 from ._generated.models import GetContactInput as GetContactInput
@@ -25,5 +33,12 @@ from ._generated.models import ListContactViewsInput as ListContactViewsInput
 from ._generated.models import ListDealsInput as ListDealsInput
 from ._generated.models import ListDealViewsInput as ListDealViewsInput
 from ._generated.models import ListSalesActivitiesInput as ListSalesActivitiesInput
+from ._generated.models import NoteMetadata as NoteMetadata
 from ._generated.models import SalesActivityMetadata as SalesActivityMetadata
 from ._generated.models import SalesActivityPage as SalesActivityPage
+from ._generated.models import UpdateAccountInput as UpdateAccountInput
+from ._generated.models import UpdateAppointmentInput as UpdateAppointmentInput
+from ._generated.models import UpdateContactInput as UpdateContactInput
+from ._generated.models import UpdateDealInput as UpdateDealInput
+from ._generated.models import UpdateNoteInput as UpdateNoteInput
+from ._generated.models import UpdateSalesActivityInput as UpdateSalesActivityInput

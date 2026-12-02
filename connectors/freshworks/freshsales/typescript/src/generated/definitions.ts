@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "freshsales";
@@ -104,6 +104,66 @@ export const ListContactsDefinition: QueryDefinition = {
 /** Manifest metadata for listContacts. */
 export const ListContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateContact. */
+export const UpdateContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the requested names. */
+export const UpdateContactBranchUpdated = UpdateContactBranch.Updated;
+/** The contact is unavailable. */
+export const UpdateContactBranchNotFound = UpdateContactBranch.NotFound;
+/** Freshsales conclusively rejected the update. */
+export const UpdateContactBranchProviderRejected = UpdateContactBranch.ProviderRejected;
+/** Freshsales returned malformed or oversized JSON. */
+export const UpdateContactBranchInvalidResponse = UpdateContactBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateContactBranchDefect = UpdateContactBranch.Defect;
+/** Manifest definition for updateContact. */
+export const UpdateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContact" },
+  branches: [
+    { id: "updated", description: "Freshsales confirmed the requested names." },
+    { id: "notFound", description: "The contact is unavailable.", optional: true },
+    { id: "providerRejected", description: "Freshsales conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Freshsales returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContact. */
+export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The contact is absent. */
+export const DeleteContactBranchDeleted = DeleteContactBranch.Deleted;
+/** Freshsales conclusively rejected the deletion. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "deleted", description: "The contact is absent." },
+    { id: "providerRejected", description: "Freshsales conclusively rejected the deletion.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listAccountViews. */
 export const ListAccountViewsBranch = {
   Listed: "listed",
@@ -198,6 +258,66 @@ export const ListAccountsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listAccounts. */
 export const ListAccountsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateAccount. */
+export const UpdateAccountBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the updateAccount outcome. */
+export const UpdateAccountBranchUpdated = UpdateAccountBranch.Updated;
+/** Freshsales could not complete the requested operation. */
+export const UpdateAccountBranchNotFound = UpdateAccountBranch.NotFound;
+/** Freshsales could not complete the requested operation. */
+export const UpdateAccountBranchProviderRejected = UpdateAccountBranch.ProviderRejected;
+/** Freshsales could not complete the requested operation. */
+export const UpdateAccountBranchInvalidResponse = UpdateAccountBranch.InvalidResponse;
+/** Freshsales could not complete the requested operation. */
+export const UpdateAccountBranchDefect = UpdateAccountBranch.Defect;
+/** Manifest definition for updateAccount. */
+export const UpdateAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAccount" },
+  branches: [
+    { id: "updated", description: "Freshsales confirmed the updateAccount outcome." },
+    { id: "notFound", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "providerRejected", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "invalidResponse", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "defect", description: "Freshsales could not complete the requested operation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAccount. */
+export const UpdateAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteAccount. */
+export const DeleteAccountBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the deleteAccount outcome. */
+export const DeleteAccountBranchDeleted = DeleteAccountBranch.Deleted;
+/** Freshsales could not complete the requested operation. */
+export const DeleteAccountBranchProviderRejected = DeleteAccountBranch.ProviderRejected;
+/** Freshsales could not complete the requested operation. */
+export const DeleteAccountBranchDefect = DeleteAccountBranch.Defect;
+/** Manifest definition for deleteAccount. */
+export const DeleteAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteAccount" },
+  branches: [
+    { id: "deleted", description: "Freshsales confirmed the deleteAccount outcome." },
+    { id: "providerRejected", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "defect", description: "Freshsales could not complete the requested operation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteAccount. */
+export const DeleteAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listDealViews. */
 export const ListDealViewsBranch = {
@@ -294,6 +414,122 @@ export const ListDealsDefinition: QueryDefinition = {
 /** Manifest metadata for listDeals. */
 export const ListDealsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateDeal. */
+export const UpdateDealBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the updateDeal outcome. */
+export const UpdateDealBranchUpdated = UpdateDealBranch.Updated;
+/** Freshsales could not complete the requested operation. */
+export const UpdateDealBranchNotFound = UpdateDealBranch.NotFound;
+/** Freshsales could not complete the requested operation. */
+export const UpdateDealBranchProviderRejected = UpdateDealBranch.ProviderRejected;
+/** Freshsales could not complete the requested operation. */
+export const UpdateDealBranchInvalidResponse = UpdateDealBranch.InvalidResponse;
+/** Freshsales could not complete the requested operation. */
+export const UpdateDealBranchDefect = UpdateDealBranch.Defect;
+/** Manifest definition for updateDeal. */
+export const UpdateDealDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateDeal" },
+  branches: [
+    { id: "updated", description: "Freshsales confirmed the updateDeal outcome." },
+    { id: "notFound", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "providerRejected", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "invalidResponse", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "defect", description: "Freshsales could not complete the requested operation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateDeal. */
+export const UpdateDealMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteDeal. */
+export const DeleteDealBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the deleteDeal outcome. */
+export const DeleteDealBranchDeleted = DeleteDealBranch.Deleted;
+/** Freshsales could not complete the requested operation. */
+export const DeleteDealBranchProviderRejected = DeleteDealBranch.ProviderRejected;
+/** Freshsales could not complete the requested operation. */
+export const DeleteDealBranchDefect = DeleteDealBranch.Defect;
+/** Manifest definition for deleteDeal. */
+export const DeleteDealDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteDeal" },
+  branches: [
+    { id: "deleted", description: "Freshsales confirmed the deleteDeal outcome." },
+    { id: "providerRejected", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "defect", description: "Freshsales could not complete the requested operation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteDeal. */
+export const DeleteDealMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateNote. */
+export const UpdateNoteBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the updateNote outcome. */
+export const UpdateNoteBranchUpdated = UpdateNoteBranch.Updated;
+/** The note is absent. */
+export const UpdateNoteBranchNotFound = UpdateNoteBranch.NotFound;
+/** Freshsales rejected the note update. */
+export const UpdateNoteBranchProviderRejected = UpdateNoteBranch.ProviderRejected;
+/** The note input or connection is invalid. */
+export const UpdateNoteBranchDefect = UpdateNoteBranch.Defect;
+/** Manifest definition for updateNote. */
+export const UpdateNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateNote" },
+  branches: [
+    { id: "updated", description: "Freshsales confirmed the updateNote outcome." },
+    { id: "notFound", description: "The note is absent.", optional: true },
+    { id: "providerRejected", description: "Freshsales rejected the note update.", optional: true },
+    { id: "defect", description: "The note input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateNote. */
+export const UpdateNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteNote. */
+export const DeleteNoteBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the deleteNote outcome. */
+export const DeleteNoteBranchDeleted = DeleteNoteBranch.Deleted;
+/** Freshsales rejected the note deletion. */
+export const DeleteNoteBranchProviderRejected = DeleteNoteBranch.ProviderRejected;
+/** The note input or connection is invalid. */
+export const DeleteNoteBranchDefect = DeleteNoteBranch.Defect;
+/** Manifest definition for deleteNote. */
+export const DeleteNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteNote" },
+  branches: [
+    { id: "deleted", description: "Freshsales confirmed the deleteNote outcome." },
+    { id: "providerRejected", description: "Freshsales rejected the note deletion.", optional: true },
+    { id: "defect", description: "The note input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteNote. */
+export const DeleteNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getAppointment. */
 export const GetAppointmentBranch = {
   Found: "found",
@@ -356,6 +592,62 @@ export const ListAppointmentsDefinition: QueryDefinition = {
 /** Manifest metadata for listAppointments. */
 export const ListAppointmentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateAppointment. */
+export const UpdateAppointmentBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the updateAppointment outcome. */
+export const UpdateAppointmentBranchUpdated = UpdateAppointmentBranch.Updated;
+/** The appointment is absent. */
+export const UpdateAppointmentBranchNotFound = UpdateAppointmentBranch.NotFound;
+/** Freshsales rejected the request. */
+export const UpdateAppointmentBranchProviderRejected = UpdateAppointmentBranch.ProviderRejected;
+/** The request input or connection is invalid. */
+export const UpdateAppointmentBranchDefect = UpdateAppointmentBranch.Defect;
+/** Manifest definition for updateAppointment. */
+export const UpdateAppointmentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAppointment" },
+  branches: [
+    { id: "updated", description: "Freshsales confirmed the updateAppointment outcome." },
+    { id: "notFound", description: "The appointment is absent.", optional: true },
+    { id: "providerRejected", description: "Freshsales rejected the request.", optional: true },
+    { id: "defect", description: "The request input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAppointment. */
+export const UpdateAppointmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteAppointment. */
+export const DeleteAppointmentBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the deleteAppointment outcome. */
+export const DeleteAppointmentBranchDeleted = DeleteAppointmentBranch.Deleted;
+/** Freshsales rejected the request. */
+export const DeleteAppointmentBranchProviderRejected = DeleteAppointmentBranch.ProviderRejected;
+/** The request input or connection is invalid. */
+export const DeleteAppointmentBranchDefect = DeleteAppointmentBranch.Defect;
+/** Manifest definition for deleteAppointment. */
+export const DeleteAppointmentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteAppointment" },
+  branches: [
+    { id: "deleted", description: "Freshsales confirmed the deleteAppointment outcome." },
+    { id: "providerRejected", description: "Freshsales rejected the request.", optional: true },
+    { id: "defect", description: "The request input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteAppointment. */
+export const DeleteAppointmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getSalesActivity. */
 export const GetSalesActivityBranch = {
   Found: "found",
@@ -417,3 +709,59 @@ export const ListSalesActivitiesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listSalesActivities. */
 export const ListSalesActivitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateSalesActivity. */
+export const UpdateSalesActivityBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the updateSalesActivity outcome. */
+export const UpdateSalesActivityBranchUpdated = UpdateSalesActivityBranch.Updated;
+/** The sales activity is absent. */
+export const UpdateSalesActivityBranchNotFound = UpdateSalesActivityBranch.NotFound;
+/** Freshsales rejected the request. */
+export const UpdateSalesActivityBranchProviderRejected = UpdateSalesActivityBranch.ProviderRejected;
+/** The request input or connection is invalid. */
+export const UpdateSalesActivityBranchDefect = UpdateSalesActivityBranch.Defect;
+/** Manifest definition for updateSalesActivity. */
+export const UpdateSalesActivityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSalesActivity" },
+  branches: [
+    { id: "updated", description: "Freshsales confirmed the updateSalesActivity outcome." },
+    { id: "notFound", description: "The sales activity is absent.", optional: true },
+    { id: "providerRejected", description: "Freshsales rejected the request.", optional: true },
+    { id: "defect", description: "The request input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSalesActivity. */
+export const UpdateSalesActivityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSalesActivity. */
+export const DeleteSalesActivityBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the deleteSalesActivity outcome. */
+export const DeleteSalesActivityBranchDeleted = DeleteSalesActivityBranch.Deleted;
+/** Freshsales rejected the request. */
+export const DeleteSalesActivityBranchProviderRejected = DeleteSalesActivityBranch.ProviderRejected;
+/** The request input or connection is invalid. */
+export const DeleteSalesActivityBranchDefect = DeleteSalesActivityBranch.Defect;
+/** Manifest definition for deleteSalesActivity. */
+export const DeleteSalesActivityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSalesActivity" },
+  branches: [
+    { id: "deleted", description: "Freshsales confirmed the deleteSalesActivity outcome." },
+    { id: "providerRejected", description: "Freshsales rejected the request.", optional: true },
+    { id: "defect", description: "The request input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSalesActivity. */
+export const DeleteSalesActivityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

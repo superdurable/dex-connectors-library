@@ -12664,6 +12664,1342 @@
       },
       "name": "getContact-serverFailure",
       "operation": "getContact"
+    },
+    {
+      "callId": "485f3049-5545-5afd-a9e3-04d9b49ef6f2",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/contacts/144",
+          "requestBody": {
+            "contact": {
+              "first_name": "Ada",
+              "last_name": "Byron"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "emailAddress": "",
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "485f3049-5545-5afd-a9e3-04d9b49ef6f2",
+      "input": {
+        "contactId": "144",
+        "firstName": "Ada",
+        "lastName": "Byron"
+      },
+      "name": "updateContact-definite-providerRejected",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "485f3049-5545-5afd-a9e3-04d9b49ef6f2",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/contacts/144",
+          "requestBody": {
+            "contact": {
+              "first_name": "Ada",
+              "last_name": "Byron"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "emailAddress": "",
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "485f3049-5545-5afd-a9e3-04d9b49ef6f2",
+      "input": {
+        "contactId": "144",
+        "firstName": "Ada",
+        "lastName": "Byron"
+      },
+      "name": "updateContact-definite-notFound",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "b5ce1368-5a94-508b-9c80-b025ab92570b",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/144",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "contactId": "",
+          "deleted": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b5ce1368-5a94-508b-9c80-b025ab92570b",
+      "input": {
+        "contactId": "144"
+      },
+      "name": "deleteContact-definite-providerRejected",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "b5ce1368-5a94-508b-9c80-b025ab92570b",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/144",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "contactId": "144",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b5ce1368-5a94-508b-9c80-b025ab92570b",
+      "input": {
+        "contactId": "144"
+      },
+      "name": "deleteContact-definite-alreadyMissing",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "e182023a-e45d-56a7-8589-571a2a1a34e1",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/sales_accounts/301",
+          "requestBody": {
+            "sales_account": {
+              "name": "Acme Updated"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e182023a-e45d-56a7-8589-571a2a1a34e1",
+      "input": {
+        "accountId": "301",
+        "name": "Acme Updated"
+      },
+      "name": "updateAccount-definite-providerRejected",
+      "operation": "updateAccount"
+    },
+    {
+      "callId": "e182023a-e45d-56a7-8589-571a2a1a34e1",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/sales_accounts/301",
+          "requestBody": {
+            "sales_account": {
+              "name": "Acme Updated"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e182023a-e45d-56a7-8589-571a2a1a34e1",
+      "input": {
+        "accountId": "301",
+        "name": "Acme Updated"
+      },
+      "name": "updateAccount-definite-notFound",
+      "operation": "updateAccount"
+    },
+    {
+      "callId": "f0397142-dc1a-59aa-979f-c0e52ff1978c",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/sales_accounts/301",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0397142-dc1a-59aa-979f-c0e52ff1978c",
+      "input": {
+        "accountId": "301"
+      },
+      "name": "deleteAccount-definite-providerRejected",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "f0397142-dc1a-59aa-979f-c0e52ff1978c",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/sales_accounts/301",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "deleted": true,
+          "id": 301
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0397142-dc1a-59aa-979f-c0e52ff1978c",
+      "input": {
+        "accountId": "301"
+      },
+      "name": "deleteAccount-definite-alreadyMissing",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "ed84d67d-5026-54d5-b128-56c95bd83810",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/401",
+          "requestBody": {
+            "deal": {
+              "name": "Updated Deal"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ed84d67d-5026-54d5-b128-56c95bd83810",
+      "input": {
+        "dealId": "401",
+        "name": "Updated Deal"
+      },
+      "name": "updateDeal-definite-providerRejected",
+      "operation": "updateDeal"
+    },
+    {
+      "callId": "ed84d67d-5026-54d5-b128-56c95bd83810",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/401",
+          "requestBody": {
+            "deal": {
+              "name": "Updated Deal"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ed84d67d-5026-54d5-b128-56c95bd83810",
+      "input": {
+        "dealId": "401",
+        "name": "Updated Deal"
+      },
+      "name": "updateDeal-definite-notFound",
+      "operation": "updateDeal"
+    },
+    {
+      "callId": "6a59b448-9108-5a71-9254-4c6c166d6b74",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/401",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6a59b448-9108-5a71-9254-4c6c166d6b74",
+      "input": {
+        "dealId": "401"
+      },
+      "name": "deleteDeal-definite-providerRejected",
+      "operation": "deleteDeal"
+    },
+    {
+      "callId": "6a59b448-9108-5a71-9254-4c6c166d6b74",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/401",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "deleted": true,
+          "id": 401
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6a59b448-9108-5a71-9254-4c6c166d6b74",
+      "input": {
+        "dealId": "401"
+      },
+      "name": "deleteDeal-definite-alreadyMissing",
+      "operation": "deleteDeal"
+    },
+    {
+      "callId": "452216a8-9346-5217-bf82-bc9f97530432",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/notes/501",
+          "requestBody": {
+            "note": {
+              "description": "Updated note"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "description": "",
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "452216a8-9346-5217-bf82-bc9f97530432",
+      "input": {
+        "description": "Updated note",
+        "noteId": "501"
+      },
+      "name": "updateNote-definite-providerRejected",
+      "operation": "updateNote"
+    },
+    {
+      "callId": "452216a8-9346-5217-bf82-bc9f97530432",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/notes/501",
+          "requestBody": {
+            "note": {
+              "description": "Updated note"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "description": "",
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "452216a8-9346-5217-bf82-bc9f97530432",
+      "input": {
+        "description": "Updated note",
+        "noteId": "501"
+      },
+      "name": "updateNote-definite-notFound",
+      "operation": "updateNote"
+    },
+    {
+      "callId": "09d20ab7-82a0-5fbc-9def-13ec5624ffc8",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/notes/501",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "09d20ab7-82a0-5fbc-9def-13ec5624ffc8",
+      "input": {
+        "noteId": "501"
+      },
+      "name": "deleteNote-definite-providerRejected",
+      "operation": "deleteNote"
+    },
+    {
+      "callId": "09d20ab7-82a0-5fbc-9def-13ec5624ffc8",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/notes/501",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "deleted": true,
+          "id": 501
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "09d20ab7-82a0-5fbc-9def-13ec5624ffc8",
+      "input": {
+        "noteId": "501"
+      },
+      "name": "deleteNote-definite-alreadyMissing",
+      "operation": "deleteNote"
+    },
+    {
+      "callId": "fb70ce5c-0f8f-56a6-9275-a796f9969aec",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/appointments/601",
+          "requestBody": {
+            "appointment": {
+              "title": "Updated Appointment"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "endDate": "",
+          "fromDate": "",
+          "id": 0,
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fb70ce5c-0f8f-56a6-9275-a796f9969aec",
+      "input": {
+        "appointmentId": "601",
+        "title": "Updated Appointment"
+      },
+      "name": "updateAppointment-definite-providerRejected",
+      "operation": "updateAppointment"
+    },
+    {
+      "callId": "fb70ce5c-0f8f-56a6-9275-a796f9969aec",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/appointments/601",
+          "requestBody": {
+            "appointment": {
+              "title": "Updated Appointment"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "endDate": "",
+          "fromDate": "",
+          "id": 0,
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fb70ce5c-0f8f-56a6-9275-a796f9969aec",
+      "input": {
+        "appointmentId": "601",
+        "title": "Updated Appointment"
+      },
+      "name": "updateAppointment-definite-notFound",
+      "operation": "updateAppointment"
+    },
+    {
+      "callId": "ace856b8-dd66-50d8-b06d-4c2c46cc656d",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/appointments/601",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ace856b8-dd66-50d8-b06d-4c2c46cc656d",
+      "input": {
+        "appointmentId": "601"
+      },
+      "name": "deleteAppointment-definite-providerRejected",
+      "operation": "deleteAppointment"
+    },
+    {
+      "callId": "ace856b8-dd66-50d8-b06d-4c2c46cc656d",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/appointments/601",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "deleted": true,
+          "id": 601
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ace856b8-dd66-50d8-b06d-4c2c46cc656d",
+      "input": {
+        "appointmentId": "601"
+      },
+      "name": "deleteAppointment-definite-alreadyMissing",
+      "operation": "deleteAppointment"
+    },
+    {
+      "callId": "e4a7eae8-7e62-5e14-a445-5977e8f0d6f6",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/sales_activities/701",
+          "requestBody": {
+            "sales_activity": {
+              "title": "Updated Call"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "endDate": "",
+          "id": 0,
+          "startDate": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e4a7eae8-7e62-5e14-a445-5977e8f0d6f6",
+      "input": {
+        "salesActivityId": "701",
+        "title": "Updated Call"
+      },
+      "name": "updateSalesActivity-definite-providerRejected",
+      "operation": "updateSalesActivity"
+    },
+    {
+      "callId": "e4a7eae8-7e62-5e14-a445-5977e8f0d6f6",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/sales_activities/701",
+          "requestBody": {
+            "sales_activity": {
+              "title": "Updated Call"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "endDate": "",
+          "id": 0,
+          "startDate": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e4a7eae8-7e62-5e14-a445-5977e8f0d6f6",
+      "input": {
+        "salesActivityId": "701",
+        "title": "Updated Call"
+      },
+      "name": "updateSalesActivity-definite-notFound",
+      "operation": "updateSalesActivity"
+    },
+    {
+      "callId": "983df780-a335-59a1-b0b8-b051c8f325cf",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"invalid_request\",\"message\":\"Freshsales refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/sales_activities/701",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "983df780-a335-59a1-b0b8-b051c8f325cf",
+      "input": {
+        "salesActivityId": "701"
+      },
+      "name": "deleteSalesActivity-definite-providerRejected",
+      "operation": "deleteSalesActivity"
+    },
+    {
+      "callId": "983df780-a335-59a1-b0b8-b051c8f325cf",
+      "exchanges": [
+        {
+          "body": "{\"errors\":{\"code\":\"record_not_found\",\"message\":\"The resource does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/sales_activities/701",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "deleted": true,
+          "id": 701
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "983df780-a335-59a1-b0b8-b051c8f325cf",
+      "input": {
+        "salesActivityId": "701"
+      },
+      "name": "deleteSalesActivity-definite-alreadyMissing",
+      "operation": "deleteSalesActivity"
+    },
+    {
+      "callId": "b5ce1368-5a94-508b-9c80-b025ab92570b",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/144",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "contactId": "144",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b5ce1368-5a94-508b-9c80-b025ab92570b",
+      "input": {
+        "contactId": "144"
+      },
+      "name": "deleteContact-empty-confirmation",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "b5ce1368-5a94-508b-9c80-b025ab92570b",
+      "exchanges": [
+        {
+          "body": "{\"id\":144,\"errors\":{\"code\":\"invalid_request\",\"message\":\"Request rejected\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/144",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b5ce1368-5a94-508b-9c80-b025ab92570b",
+      "input": {
+        "contactId": "144"
+      },
+      "name": "deleteContact-contradictory-refusal",
+      "operation": "deleteContact"
+    },
+    {
+      "attempts": 2,
+      "callId": "e182023a-e45d-56a7-8589-571a2a1a34e1",
+      "exchanges": [
+        {
+          "body": "{\"sales_account\":{\"id\":301,\"name\":\"Acme Updated\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/sales_accounts/301",
+          "requestBody": {
+            "sales_account": {
+              "name": "Acme Updated"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"sales_account\":{\"id\":301,\"name\":\"Acme Previous\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/sales_accounts/301",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"sales_account\":{\"id\":301,\"name\":\"Acme Updated\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/sales_accounts/301",
+          "requestBody": {
+            "sales_account": {
+              "name": "Acme Updated"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"sales_account\":{\"id\":301,\"name\":\"Acme Updated\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/sales_accounts/301",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": 301,
+          "name": "Acme Updated"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e182023a-e45d-56a7-8589-571a2a1a34e1",
+      "input": {
+        "accountId": "301",
+        "name": "Acme Updated"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "PROTOCOL",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateAccount-stale-read-then-confirmed",
+      "operation": "updateAccount"
     }
   ],
   "schemaVersion": 1

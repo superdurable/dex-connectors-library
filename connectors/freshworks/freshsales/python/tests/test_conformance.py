@@ -19,22 +19,7 @@ SCENARIOS = [
     for scenario in conformance.load_scenarios(
         ROOT / "conformance/connectors/freshworks/freshsales/scenarios.json"
     )
-    if scenario["operation"]
-    in {
-        "listContactViews",
-        "getContact",
-        "listContacts",
-        "listAccountViews",
-        "getAccount",
-        "listAccounts",
-        "listDealViews",
-        "getDeal",
-        "listDeals",
-        "getAppointment",
-        "listAppointments",
-        "getSalesActivity",
-        "listSalesActivities",
-    }
+    if not scenario["operation"].startswith("create")
 ]
 CONNECTION = sdk.ConnectionRef("freshsales", "freshsales")
 TEST_CREDENTIALS = freshsales.Credentials(sdk.SecretString("test-token"))
