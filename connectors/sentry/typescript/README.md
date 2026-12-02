@@ -1,9 +1,17 @@
 # Sentry TypeScript connector
 
-Install `@superdurable/connector-sentry` to use Sentry issue operations in Dex TypeScript Flows. The package implements `listIssues`, `getIssue`, and `updateIssueStatus`; the manifest's Go connector version remains independent of this package's `v0.1.1` release.
+Install `@superdurable/connector-sentry` 0.2.0 with `@superdurable/connectors-sdk` 0.12.0. The package
+supports all 30 Sentry operations through generated Step factories on the
+named connection. The [connector README](../README.md) describes each
+operation and the [example Worker](examples/issue-review/README.md) shows how to register
+the Steps and verify them through a local Dex server.
 
-`SentryClient` accepts generated `Config` and a live `CredentialProvider<Credentials>`. It resolves the secret at invocation time and sends it only in the Authorization header. `newProjectConnection` reads a named connection and its `api_key` from the Dex project. Project `timeout` accepts a positive Go duration string such as `45s` or a nanosecond count and controls each provider request timeout. `newListIssuesStep`, `newGetIssueStep`, and `newUpdateIssueStatusStep` are the generated operation factories. `./mock` exports scripted operations.
+Store the Sentry token in Dex Web Connections as `api_key`. The client
+resolves it on every provider attempt and sends it in the Authorization
+header. Custom connection builders now bind all generated operations.
 
-The runnable [issue-review example](examples/issue-review/README.md) lists one organization issue page through a Dex Worker. The issue search query is provider syntax; the example sends no credentials in Flow input. The status mutation uses an absolute PUT and a stable Call ID key. Local invalid input or unavailable credentials select `defect`; 408, 429, 5xx, and transport failures retry. Definite provider rejection, missing detail resources, and malformed successful Query responses select their manifest branches. `updateIssueStatus` is declared `repeatOnUnknown: safe`: only HTTP 400, 401, 403, 404, 411, 413, 414, 415, or 422 rejects it, and every other unknown answer, including 409 and a malformed response, retries.
+Use `exactIntegerJSONCodec` with `UpdateProjectInput` to preserve digest delays beyond JavaScript’s safe integer range.
 
-`npm run check` runs the package suite, typecheck, and lint. `npm run test:integration` requires a local `dexcli dev` address in `DEX_FLOW_SERVICE_ADDRESS` and exercises the example against a local HTTP fixture through a real Dex Worker. Go-recorded scenarios in `conformance/connectors/sentry/scenarios.json` are replayed by the TypeScript suite. Real Sentry authorization, API responses, and Dex Web Connections fields remain unverified.
+The suites replay Go-recorded provider requests and outcomes. The integration
+tests use a local Dex Worker and Client with an HTTP fixture. Live Sentry
+authorization and API behavior remain unverified.

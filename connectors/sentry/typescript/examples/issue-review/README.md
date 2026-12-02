@@ -33,4 +33,17 @@ cd examples/issue-review
 dexcli visualize flow/workflow.ts --language typescript --schema-version 2.0 --lint app --json --out - --open=false
 ```
 
-The example has no operation-specific Dex Web ConfigurationUI fields. Its visible setup fields are the manifest's token and optional base URL, timeout, and response limit, with guidance in the connector authorization guide. Real Sentry authorization and Dex Web Connections rendering remain unverified.
+The example has no operation-specific Dex Web ConfigurationUI fields. Its visible setup fields are the manifest's token and optional base URL, timeout, and response limit, with guidance in the connector authorization guide. The local Dex Web form was checked for token masking, provider links, and displayed defaults. Live Sentry authorization remains unverified.
+
+## Management Flows
+
+[operations.ts](operations.ts) defines one runnable Flow for each management
+operation. The same Worker registers these Flows on the named connection.
+Run the integration test from the TypeScript package directory with
+`dexcli dev -open=false` running.
+
+```sh
+DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 npm run test:integration
+ln -sfn ../.. node_modules/@superdurable/connector-sentry
+dexcli visualize examples/issue-review/operations.ts --flow SentryListTeamsTypeScript --schema-version 2.0 --lint app --open=false
+```

@@ -18,15 +18,42 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_assign_issue_step as new_assign_issue_step
+from ._generated.steps import new_create_organization_step as new_create_organization_step
+from ._generated.steps import new_create_project_step as new_create_project_step
+from ._generated.steps import new_create_release_step as new_create_release_step
+from ._generated.steps import new_create_team_step as new_create_team_step
+from ._generated.steps import new_delete_issue_step as new_delete_issue_step
+from ._generated.steps import new_delete_project_step as new_delete_project_step
+from ._generated.steps import new_delete_release_step as new_delete_release_step
+from ._generated.steps import new_delete_team_step as new_delete_team_step
+from ._generated.steps import new_get_issue_event_step as new_get_issue_event_step
 from ._generated.steps import (
     new_get_issue_step as new_get_issue_step,
 )
+from ._generated.steps import new_get_organization_step as new_get_organization_step
+from ._generated.steps import new_get_project_event_step as new_get_project_event_step
+from ._generated.steps import new_get_project_step as new_get_project_step
+from ._generated.steps import new_get_release_step as new_get_release_step
+from ._generated.steps import new_get_team_step as new_get_team_step
+from ._generated.steps import new_list_issue_events_step as new_list_issue_events_step
 from ._generated.steps import (
     new_list_issues_step as new_list_issues_step,
 )
+from ._generated.steps import new_list_organizations_step as new_list_organizations_step
+from ._generated.steps import new_list_project_events_step as new_list_project_events_step
+from ._generated.steps import new_list_projects_step as new_list_projects_step
+from ._generated.steps import new_list_releases_step as new_list_releases_step
+from ._generated.steps import new_list_teams_step as new_list_teams_step
+from ._generated.steps import new_rename_project_step as new_rename_project_step
 from ._generated.steps import (
     new_update_issue_status_step as new_update_issue_status_step,
 )
+from ._generated.steps import new_update_issue_step as new_update_issue_step
+from ._generated.steps import new_update_organization_step as new_update_organization_step
+from ._generated.steps import new_update_project_step as new_update_project_step
+from ._generated.steps import new_update_release_step as new_update_release_step
+from ._generated.steps import new_update_team_step as new_update_team_step
 from .connection import Connection as Connection
 from .models import GetIssueInput as GetIssueInput
 from .models import Issue as Issue

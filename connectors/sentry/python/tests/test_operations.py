@@ -149,9 +149,9 @@ async def test_update_puts_absolute_status() -> None:
 @pytest.mark.parametrize(
     ("response", "branch"),
     [
-        (httpx.Response(404), NOT_FOUND),
-        (httpx.Response(400), PROVIDER_REJECTED),
-        (httpx.Response(422), PROVIDER_REJECTED),
+        (httpx.Response(404, json={"detail": "Issue not found"}), NOT_FOUND),
+        (httpx.Response(400, json={"detail": "Invalid issue"}), PROVIDER_REJECTED),
+        (httpx.Response(422, json={"detail": "Invalid status"}), PROVIDER_REJECTED),
         (httpx.Response(202, json=ISSUE), UPDATED),
     ],
 )
@@ -174,6 +174,7 @@ async def test_update_branches(response: httpx.Response, branch: str) -> None:
         (httpx.Response(409, json={"name": "invalid_idempotent_request"}), FailureKind.AVAILABILITY),
         (httpx.Response(302), FailureKind.AVAILABILITY),
         (httpx.Response(425), FailureKind.AVAILABILITY),
+        (httpx.Response(422), FailureKind.AVAILABILITY),
         (httpx.Response(200, content=b"[]"), FailureKind.PROTOCOL),
         (httpx.Response(200, content=b"x" * 300), FailureKind.RESPONSE_TOO_LARGE),
     ],

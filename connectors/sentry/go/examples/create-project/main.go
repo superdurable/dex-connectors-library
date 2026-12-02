@@ -40,9 +40,9 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	registry, err := dex.NewRegistry([]dex.Flow{example.NewFlow(connection)})
+	registry, err := dex.NewRegistry([]dex.Flow{example.NewFlow(connection), example.NewDeleteFlow(connection)})
 	if err != nil {
-		return fmt.Errorf("register example Flow: %w", err)
+		return fmt.Errorf("register example Flows: %w", err)
 	}
 	cache, err := blobcache.New(&blobcache.Config{Dir: filepath.Join(os.TempDir(), "dex-sentry-create-project-blobs"), MaxBytes: 1 << 30})
 	if err != nil {

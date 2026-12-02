@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { SentryClient, type SentryClientOptions, type SentryRequestSender } from './client.js';
 export { GetIssueOperation, ListIssuesOperation, UpdateIssueStatusOperation } from './operations.js';
+export * from './management.js';

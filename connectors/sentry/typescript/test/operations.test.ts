@@ -54,7 +54,8 @@ describe('Sentry provider adapter', () => {
     [425, '{}', 'retry'],
     [302, '', 'retry'],
     [200, '[]', 'retry'],
-    [422, '{}', 'providerRejected'],
+    [422, '{}', 'retry'],
+    [422, '{"detail":"Invalid status"}', 'providerRejected'],
   ])('classifies status write HTTP %s as %s', async (status, body, expected) => {
     const client = new SentryClient({ baseUrl: 'http://127.0.0.1:12345' }, {
       resolve: async () => ({ apiKey: new SecretString('test-secret-token') }),

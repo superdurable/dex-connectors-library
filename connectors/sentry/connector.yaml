@@ -6,18 +6,19 @@ metadata:
   description: Inspect Sentry issues, events, projects, and organizations and update issue status.
   company: Sentry
   categories: [developer-tools]
-  version: v0.3.0
+  version: v0.3.1
 spec:
   provider: sentry
   languages:
     python:
-      version: v0.1.1
-      operations: [listIssues, getIssue, updateIssueStatus]
+      version: v0.2.0
+      operations: [createTeam, getTeam, listTeams, updateTeam, deleteTeam, createRelease, getRelease, listReleases, updateRelease, deleteRelease, createProject, assignIssue, deleteIssue, renameProject, deleteProject, listIssues, getIssue, updateIssueStatus, listIssueEvents, getIssueEvent, listProjects, getProject, listOrganizations, createOrganization, getOrganization, updateOrganization, updateIssue, updateProject, listProjectEvents, getProjectEvent]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: '@superdurable/connector-sentry'
-      operations: [listIssues, getIssue, updateIssueStatus]
+      operations: [createTeam, getTeam, listTeams, updateTeam, deleteTeam, createRelease, getRelease, listReleases, updateRelease, deleteRelease, createProject, assignIssue, deleteIssue, renameProject, deleteProject, listIssues, getIssue, updateIssueStatus, listIssueEvents, getIssueEvent, listProjects, getProject, listOrganizations, createOrganization, getOrganization, updateOrganization, updateIssue, updateProject, listProjectEvents, getProjectEvent]
+      exactIntegerModels: [UpdateProjectInput]
       triggers: []
   codegen:
     go:

@@ -1,11 +1,11 @@
 # Sentry connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/sentry/go@v0.3.0`.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/sentry/go@v0.3.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/sentry`.
 
 This Dex connector calls the public Sentry JSON API. Its
-manifest version is `v0.3.0`; the Go module requires connector SDK `v0.38.0`
+manifest version is `v0.3.1`; the Go module requires connector SDK `v0.38.0`
     and Dex Go SDK `v1.5.0` or newer. The runnable
 [`issue-review` example](go/examples/issue-review/README.md) shows a
 complete Worker and the generated operation-specific Step factory.
@@ -18,9 +18,18 @@ bounded release creation through a real Dex Worker in its mock test.
 The [`create-team` example](go/examples/create-team/README.md) exercises
 bounded team creation through a real Dex Worker in its mock test.
 
-The Python package is [`dex-connector-sentry`](python/README.md), imported as
-`dex_connectors.sentry`. The TypeScript package is
-[`@superdurable/connector-sentry`](typescript/README.md).
+The [Python](python/README.md) and [TypeScript](typescript/README.md)
+packages support all 30 operations. Their example Workers register the
+issue, event, project, organization, team, and release Flows. Both suites
+replay the Go provider cases and run the new operations through local Dex
+Workers and Clients.
+
+Team, project, and release deletion accept Sentry’s HTTP 204 response.
+Issue deletion accepts HTTP 202 when Sentry queues the request.
+[Delete a team](https://docs.sentry.io/api/teams/delete-a-team/)
+[Delete a project](https://docs.sentry.io/api/projects/delete-a-project/)
+[Delete a release](https://docs.sentry.io/api/releases/delete-an-organizations-release/)
+[Remove an issue](https://docs.sentry.io/api/events/remove-an-issue/)
 
 ## Operations
 
@@ -175,9 +184,8 @@ flow := NewFlow(mock.Connection())
 - [https://docs.sentry.io/api/releases/](https://docs.sentry.io/api/releases/)
 - [https://docs.sentry.io/api/teams/](https://docs.sentry.io/api/teams/)
 
-The HTTP unit tests verify request shapes and local classification against
-an `httptest` server. The TypeScript example runs against a local HTTP fixture
-through a real Dex Worker. Provider authorization, live API response variations,
-and Dex Web Connections rendering remain unverified. CI also runs the Go mock
-backed real Dex test; a user-controlled live connection is needed to confirm
-the provider account and permissions.
+The HTTP tests verify request shapes and failure classification. Local Dex
+integration tests verify the Go deletion Flow and the Python and TypeScript
+management Flows against provider fixtures. Dex Web Connections renders the
+token, provider link, scope guidance, and default settings from the release
+metadata. Live Sentry authorization and API behavior remain unverified.
