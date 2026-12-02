@@ -41,7 +41,7 @@ class _NumberToken(str):
     """Retain the provider's decimal spelling for account IDs."""
 
 
-class _ObjectFields(list):
+class _ObjectFields(list[tuple[str, object]]):
     """Preserve field order when the provider repeats part of its status record."""
 
 
