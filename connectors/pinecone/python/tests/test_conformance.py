@@ -41,10 +41,18 @@ ADAPTER = PythonOperationAdapter(
     "pinecone",
     CONNECTION,
     pinecone,
-    lambda http_client, _: pinecone.Client(
+    lambda http_client, recorder: pinecone.Client(
         pinecone.Config(base_url="http://127.0.0.1:12345"),
         sdk.StaticCredentialProvider(
-            {CONNECTION: pinecone.Credentials(sdk.SecretString("pinecone-test-key"))}
+            {
+                CONNECTION: pinecone.Credentials(
+                    sdk.SecretString(
+                        "invalid\nkey"
+                        if recorder.scenario["name"] == "describeIndexStats-invalidCredential"
+                        else "pinecone-test-key"
+                    )
+                )
+            }
         ),
         http_client,
     ),

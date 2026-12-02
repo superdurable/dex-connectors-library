@@ -15,8 +15,9 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokePinecone(scenario: Scenario, recorder: ExchangeRecorder) {
   const sender = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
+  const apiKey = scenario.name === 'describeIndexStats-invalidCredential' ? 'invalid\nkey' : 'pinecone-test-key';
   const client = new PineconeClient({ baseUrl: 'http://127.0.0.1:12345' }, {
-    resolve: async () => ({ apiKey: new SecretString('pinecone-test-key') }),
+    resolve: async () => ({ apiKey: new SecretString(apiKey) }),
   }, { send: sender });
   const call = scenarioCall(scenario, connection, 'pinecone', {
     flowId: 'pinecone-conformance', cancellationSignal: new AbortController().signal,

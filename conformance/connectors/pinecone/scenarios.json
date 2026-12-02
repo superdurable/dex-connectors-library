@@ -841,6 +841,25 @@
     },
     {
       "callId": "33333333-3333-5333-8333-000000000015",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "dimension": 0,
+          "totalVectorCount": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeIndexStats-invalidCredential",
+      "operation": "describeIndexStats"
+    },
+    {
+      "callId": "33333333-3333-5333-8333-000000000015",
       "exchanges": [
         {
           "body": "{\"dimension\":2,\"totalVectorCount\":1.0}",
