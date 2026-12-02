@@ -1,6 +1,6 @@
 {
   "connectorId": "upstash-redis",
-  "releaseTag": "connectors/upstash/redis/go/v0.2.0",
+  "releaseTag": "connectors/upstash/redis/go/v0.2.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-upstash-redis",
@@ -113,7 +113,6 @@
           }
         },
         "required": [
-          "expireAtUnixSeconds",
           "key",
           "value"
         ],

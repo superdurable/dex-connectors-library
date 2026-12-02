@@ -22,7 +22,7 @@ type CreateUserInput struct {
 	// Email is one bare email address.
 	Email string `json:"email"`
 	// ExternalID is a stable account-unique identifier; blank derives one from the Dex call ID.
-	ExternalID string `json:"externalId"`
+	ExternalID string `json:"externalId,omitempty"`
 }
 
 // CreateUserOutput contains the created or confirmed end user.

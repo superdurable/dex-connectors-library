@@ -37325,14 +37325,15 @@
         "projectId": "1201000000000001",
         "sectionId": "1201000000000101"
       },
-      "name": "createTask-checkpoint-foreign-call",
+      "name": "createTask-checkpoint-claimed-count-exceeds-attempts",
       "operation": "createTask",
       "priorHeartbeat": {
         "attempt": 1,
         "value": {
           "attempt": 1,
-          "callId": "foreign",
-          "state": "canResend"
+          "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+          "sendCount": 2,
+          "state": "claimed"
         }
       }
     },
@@ -37377,14 +37378,15 @@
         "projectId": "1201000000000001",
         "sectionId": "1201000000000101"
       },
-      "name": "createTask-checkpoint-unknown-state",
+      "name": "createTask-checkpoint-unsent-count-includes-own-attempt",
       "operation": "createTask",
       "priorHeartbeat": {
         "attempt": 1,
         "value": {
           "attempt": 1,
           "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
-          "state": "foreign"
+          "sendCount": 1,
+          "state": "notSent"
         }
       }
     },
@@ -37818,14 +37820,15 @@
         "taskId": "1204567890123456",
         "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
       },
-      "name": "addComment-checkpoint-foreign-call",
+      "name": "addComment-checkpoint-claimed-count-exceeds-attempts",
       "operation": "addComment",
       "priorHeartbeat": {
         "attempt": 1,
         "value": {
           "attempt": 1,
-          "callId": "foreign",
-          "state": "canResend"
+          "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+          "sendCount": 2,
+          "state": "claimed"
         }
       }
     },
@@ -37845,14 +37848,15 @@
         "taskId": "1204567890123456",
         "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
       },
-      "name": "addComment-checkpoint-unknown-state",
+      "name": "addComment-checkpoint-unsent-count-includes-own-attempt",
       "operation": "addComment",
       "priorHeartbeat": {
         "attempt": 1,
         "value": {
           "attempt": 1,
           "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
-          "state": "foreign"
+          "sendCount": 1,
+          "state": "notSent"
         }
       }
     },

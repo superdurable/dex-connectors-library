@@ -19,7 +19,7 @@ From the repository root, build a local release override, then start a Dex stack
 
 ```sh
 mkdir -p /tmp/square-release
-go run ./cmd/connectorctl release-artifact --manifest connectors/square/connector.yaml --module-path github.com/superdurable/dex-connectors-library/connectors/square/go --version v0.3.0 --tag connectors/square/go/v0.3.0 --source-sha "$(git rev-parse HEAD)" --output /tmp/square-release/connector-release.json --digest-output /tmp/square-release/connector-release.json.sha256
+go run ./cmd/connectorctl release-artifact --manifest connectors/square/connector.yaml --module-path github.com/superdurable/dex-connectors-library/connectors/square/go --version v0.3.1 --tag connectors/square/go/v0.3.1 --source-sha "$(git rev-parse HEAD)" --output /tmp/square-release/connector-release.json --digest-output /tmp/square-release/connector-release.json.sha256
 dexcli dev -open=false --flow-rendering-dir "$PWD/connectors/square/go/build" --connector-release-override square=/tmp/square-release
 ```
 

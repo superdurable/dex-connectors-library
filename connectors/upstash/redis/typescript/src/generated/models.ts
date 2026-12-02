@@ -85,7 +85,7 @@ export interface SetKeyInput {
   /** Value is the complete replacement string, including an empty string. */
   "value": string;
   /** ExpireAtUnixSeconds is a positive Unix time in seconds; zero keeps the key indefinitely. */
-  "expireAtUnixSeconds": number;
+  "expireAtUnixSeconds"?: number | undefined;
 }
 /** KeyWrite identifies a key whose requested value was accepted. */
 export interface KeyWrite {
@@ -181,7 +181,7 @@ export const KeyLookupSchema = z.strictObject({
 export const SetKeyInputSchema = z.strictObject({
   "key": z.string(),
   "value": z.string(),
-  "expireAtUnixSeconds": z.number().int(),
+  "expireAtUnixSeconds": z.number().int().optional(),
 }) satisfies z.ZodType<SetKeyInput>;
 
 /** Runtime validator for KeyWrite. */

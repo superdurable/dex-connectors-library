@@ -936,6 +936,7 @@ func TestPythonGenerateWritesAndRemovesTriggerBindings(t *testing.T) {
 	}
 	specification := manifestDocument["spec"].(map[string]any)
 	python := specification["languages"].(map[string]any)["python"].(map[string]any)
+	python["operations"] = []any{"listRepositories", "listPullRequests"}
 	specification["languages"] = map[string]any{"python": python}
 	specification["triggers"] = []any{map[string]any{
 		"name": "repositoryPushed", "goName": "RepositoryPushed", "eventType": "RepositoryPushedEvent",

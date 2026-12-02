@@ -19,7 +19,7 @@ mkdir -p /tmp/smartsheet-release
 go run ./cmd/connectorctl release-artifact \
   --manifest connectors/smartsheet/connector.yaml \
   --module-path github.com/superdurable/dex-connectors-library/connectors/smartsheet/go \
-  --version v0.3.0 --tag connectors/smartsheet/go/v0.3.0 \
+  --version v0.3.1 --tag connectors/smartsheet/go/v0.3.1 \
   --source-sha "$(git rev-parse HEAD)" \
   --output /tmp/smartsheet-release/connector-release.json \
   --digest-output /tmp/smartsheet-release/connector-release.json.sha256

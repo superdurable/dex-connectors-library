@@ -23,7 +23,7 @@ type SetKeyInput struct {
 	// Value is the complete replacement string, including an empty string.
 	Value string `json:"value"`
 	// ExpireAtUnixSeconds is a positive Unix time in seconds; zero keeps the key indefinitely.
-	ExpireAtUnixSeconds int64 `json:"expireAtUnixSeconds"`
+	ExpireAtUnixSeconds int64 `json:"expireAtUnixSeconds,omitempty"`
 }
 
 // KeyWrite identifies a key whose requested value was accepted.

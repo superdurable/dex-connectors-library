@@ -355,7 +355,7 @@ export interface CreateUserInput {
   /** Email is one bare email address. */
   "email": string;
   /** ExternalID is a stable account-unique identifier; blank derives one from the Dex call ID. */
-  "externalId": string;
+  "externalId"?: string | undefined;
 }
 /** CreateUserOutput contains the created or confirmed end user. */
 export interface CreateUserOutput {
@@ -490,7 +490,7 @@ export interface CreateOrganizationInput {
   /** Name is the nonempty Zendesk organization name. */
   "name": string;
   /** ExternalID is account-unique; blank derives one from the Dex call ID. */
-  "externalId": string;
+  "externalId"?: string | undefined;
   /** DomainNames are domains Zendesk uses for automatic organization matching. */
   "domainNames"?: Array<string> | undefined;
 }
@@ -826,7 +826,7 @@ export const SearchUsersOutputSchema = z.strictObject({
 export const CreateUserInputSchema = z.strictObject({
   "name": z.string(),
   "email": z.string(),
-  "externalId": z.string(),
+  "externalId": z.string().optional(),
 }) satisfies z.ZodType<CreateUserInput>;
 
 /** Runtime validator for CreateUserOutput. */
@@ -941,7 +941,7 @@ export const GetUserRelatedOutputSchema = z.strictObject({
 /** Runtime validator for CreateOrganizationInput. */
 export const CreateOrganizationInputSchema = z.strictObject({
   "name": z.string(),
-  "externalId": z.string(),
+  "externalId": z.string().optional(),
   "domainNames": z.array(z.string()).optional(),
 }) satisfies z.ZodType<CreateOrganizationInput>;
 

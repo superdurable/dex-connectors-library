@@ -14,6 +14,10 @@ from dex_connectors.sdk import (
     StepAnnotations,
 )
 
+from ._generated.steps import new_create_file_search_store_step as new_create_file_search_store_step
+from ._generated.steps import new_delete_file_search_store_step as new_delete_file_search_store_step
+from ._generated.steps import new_get_file_search_store_step as new_get_file_search_store_step
+from ._generated.steps import new_list_file_search_stores_step as new_list_file_search_stores_step
 from .connection import Connection
 from .models import GenerateContentRequest, GenerateContentResponse
 

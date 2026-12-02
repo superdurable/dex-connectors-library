@@ -45,7 +45,7 @@ class SetKeyInput:
     # Value is the complete replacement string, including an empty string.
     value: str = ''
     # ExpireAtUnixSeconds is a positive Unix time in seconds; zero keeps the key indefinitely.
-    expire_at_unix_seconds: int = _dataclass_field(default=0, metadata={'dex_json_name': 'expireAtUnixSeconds'})
+    expire_at_unix_seconds: int = _dataclass_field(default=0, metadata={'dex_json_name': 'expireAtUnixSeconds', 'dex_json_omit_default': True})
 
 
 setattr(SetKeyInput, '__module__', 'dex_connectors.upstash_redis.models')

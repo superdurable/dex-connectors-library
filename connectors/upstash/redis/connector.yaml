@@ -6,7 +6,7 @@ metadata:
   description: Read and manage Redis keys through an Upstash database REST endpoint.
   company: Upstash
   categories: [databases-storage]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: upstash-redis
   languages:

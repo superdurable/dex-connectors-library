@@ -20,7 +20,7 @@ type CreateOrganizationInput struct {
 	// Name is the nonempty Zendesk organization name.
 	Name string `json:"name"`
 	// ExternalID is account-unique; blank derives one from the Dex call ID.
-	ExternalID string `json:"externalId"`
+	ExternalID string `json:"externalId,omitempty"`
 	// DomainNames are domains Zendesk uses for automatic organization matching.
 	DomainNames []string `json:"domainNames,omitempty" connectorInputDefault:"absent"`
 }

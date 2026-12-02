@@ -100,7 +100,6 @@ export const emptySearchUsersOutput: SearchUsersOutput = SearchUsersOutputSchema
 export const emptyCreateUserInput: CreateUserInput = CreateUserInputSchema.parse({
   "name": '',
   "email": '',
-  "externalId": '',
 });
 /** Go zero value for CreateUserOutput in scripted cases. */
 export const emptyCreateUserOutput: CreateUserOutput = CreateUserOutputSchema.parse({
@@ -184,7 +183,6 @@ export const emptyGetUserRelatedOutput: GetUserRelatedOutput = GetUserRelatedOut
 /** Go zero value for CreateOrganizationInput in scripted cases. */
 export const emptyCreateOrganizationInput: CreateOrganizationInput = CreateOrganizationInputSchema.parse({
   "name": '',
-  "externalId": '',
 });
 /** Go zero value for CreateOrganizationOutput in scripted cases. */
 export const emptyCreateOrganizationOutput: CreateOrganizationOutput = CreateOrganizationOutputSchema.parse({

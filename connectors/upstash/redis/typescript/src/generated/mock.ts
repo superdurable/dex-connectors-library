@@ -23,7 +23,6 @@ export const emptyKeyLookup: KeyLookup = KeyLookupSchema.parse({
 export const emptySetKeyInput: SetKeyInput = SetKeyInputSchema.parse({
   "key": '',
   "value": '',
-  "expireAtUnixSeconds": 0,
 });
 /** Go zero value for KeyWrite in scripted cases. */
 export const emptyKeyWrite: KeyWrite = KeyWriteSchema.parse({

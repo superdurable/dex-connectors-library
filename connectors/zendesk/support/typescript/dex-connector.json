@@ -1,6 +1,6 @@
 {
   "connectorId": "zendesk-support",
-  "releaseTag": "connectors/zendesk/support/go/v0.26.0",
+  "releaseTag": "connectors/zendesk/support/go/v0.26.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-zendesk-support",
@@ -478,7 +478,6 @@
         },
         "required": [
           "email",
-          "externalId",
           "name"
         ],
         "type": "object"
@@ -971,7 +970,6 @@
           }
         },
         "required": [
-          "externalId",
           "name"
         ],
         "type": "object"

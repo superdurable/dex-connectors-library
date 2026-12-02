@@ -1,6 +1,6 @@
 # Postmark connector for TypeScript
 
-Install `@superdurable/connector-postmark@0.2.0`. This package implements
+Install `@superdurable/connector-postmark@0.3.0`. This package implements
 `listOutboundMessages` and `getMessageDetails` as Dex Queries. The generated
 Step factories are `newListOutboundMessagesStep` and
 `newGetMessageDetailsStep`; `GeneratedMock` supplies manifest defaults.

@@ -2,12 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Gemini models.generateContent for Dex connector Steps."""
 
-from ._generated.steps import (
-    new_create_file_search_store_step,
-    new_delete_file_search_store_step,
-    new_get_file_search_store_step,
-    new_list_file_search_stores_step,
-)
 from .client import (
     BLOCKED,
     CONNECTOR_ID,
@@ -43,7 +37,13 @@ from .models import (
     Part,
     Usage,
 )
-from .steps import new_generate_content_step
+from .steps import (
+    new_create_file_search_store_step,
+    new_delete_file_search_store_step,
+    new_generate_content_step,
+    new_get_file_search_store_step,
+    new_list_file_search_stores_step,
+)
 
 __all__ = [
     "CreateFileSearchStoreInput",

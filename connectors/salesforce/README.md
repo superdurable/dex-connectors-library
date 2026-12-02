@@ -383,7 +383,7 @@ Flow, which reads the record back, or records that it was deleted first.
 
 The [Python record changes](python/examples/record_changes) example ports
 `record-changes` to the Python package, which implements `recordModifiedPolled`
-from `dex-connector-salesforce==0.2.1` with cursor documents and event IDs
+from `dex-connector-salesforce==0.3.0` with cursor documents and event IDs
 that match Go's byte for byte. Its real Dex integration tests cover the
 baseline, one Flow per change, `Id` paging of a bulk load, a
 `REQUEST_LIMIT_EXCEEDED` pause, a record deleted before the read-back, restart

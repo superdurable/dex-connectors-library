@@ -332,7 +332,7 @@ class CreateUserInput:
     # Email is one bare email address.
     email: str = ''
     # ExternalID is a stable account-unique identifier; blank derives one from the Dex call ID.
-    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId'})
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
 
 
 setattr(CreateUserInput, '__module__', 'dex_connectors.zendesk_support.models')
@@ -579,7 +579,7 @@ class CreateOrganizationInput:
     # Name is the nonempty Zendesk organization name.
     name: str = ''
     # ExternalID is account-unique; blank derives one from the Dex call ID.
-    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId'})
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
     # DomainNames are domains Zendesk uses for automatic organization matching.
     domain_names: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'domainNames', 'dex_json_omit_default': True})
 
