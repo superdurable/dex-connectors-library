@@ -11,13 +11,13 @@ spec:
   provider: linkedin-ads
   languages:
     python:
-      version: v0.1.0
-      operations: [listAdAccounts]
+      version: v0.2.0
+      operations: [listAdAccounts, listCampaignGroups, listCampaigns, listCreatives, getAdAccount, getCampaignGroup, getCampaign, getCreative]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-linkedin-ads'
-      operations: [listAdAccounts]
+      operations: [listAdAccounts, listCampaignGroups, listCampaigns, listCreatives, getAdAccount, getCampaignGroup, getCampaign, getCreative]
       triggers: []
   codegen:
     go:

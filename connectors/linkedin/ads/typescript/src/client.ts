@@ -6,7 +6,7 @@ import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oa
 import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './generated/models.js';
-import { ListAdAccountsOperation } from './operations.js';
+import { ListAdAccountsOperation, ListCampaignGroupsOperation, ListCampaignsOperation, ListCreativesOperation, GetAdAccountOperation, GetCampaignGroupOperation, GetCampaignOperation, GetCreativeOperation } from './operations.js';
 
 /** Injectable Ads transport and OAuth refresh dependencies. */
 export interface AdsClientOptions {
@@ -52,8 +52,29 @@ export class AdsClient {
 
   /** Bind the ad account page Query. */ listAdAccounts(): ListAdAccountsOperation { return new ListAdAccountsOperation(this); }
 
+  /** Read campaign groups by status. */
+  listCampaignGroups(): ListCampaignGroupsOperation { return new ListCampaignGroupsOperation(this); }
+
+  /** Read campaigns by status. */
+  listCampaigns(): ListCampaignsOperation { return new ListCampaignsOperation(this); }
+
+  /** Read creatives for one campaign. */
+  listCreatives(): ListCreativesOperation { return new ListCreativesOperation(this); }
+
+  /** Read one advertising account. */
+  getAdAccount(): GetAdAccountOperation { return new GetAdAccountOperation(this); }
+
+  /** Read one campaign group. */
+  getCampaignGroup(): GetCampaignGroupOperation { return new GetCampaignGroupOperation(this); }
+
+  /** Read one campaign. */
+  getCampaign(): GetCampaignOperation { return new GetCampaignOperation(this); }
+
+  /** Read one creative by its sponsored creative URN. */
+  getCreative(): GetCreativeOperation { return new GetCreativeOperation(this); }
+
   /** Send one bounded GET with a bearer token held outside Flow state. */
-  async get(call: Call, path: string): Promise<AdsExchange> {
+  async get(call: Call, path: string, finder = false): Promise<AdsExchange> {
     let token: string;
     try {
       const resolved = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
@@ -66,6 +87,7 @@ export class AdsClient {
       url: this.baseURL + path, method: 'GET', headers: {
         Accept: 'application/json', Authorization: `Bearer ${token}`,
         'Linkedin-Version': this.marketingVersion, 'X-Restli-Protocol-Version': '2.0.0',
+        ...(finder ? { 'X-RestLi-Method': 'FINDER' } : {}),
       },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
@@ -80,6 +102,8 @@ export class AdsClient {
       return failedExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'), this.now());
+    if (response.body.byteLength > this.maxResponseBytes)
+      return { ...failedExchange('tooLarge'), status: response.status, retryAfterMs };
     if (Buffer.from(response.body).includes(token)) return { ...failedExchange('credential'), status: response.status, retryAfterMs };
     return { status: response.status, body: response.body, retryAfterMs };
   }

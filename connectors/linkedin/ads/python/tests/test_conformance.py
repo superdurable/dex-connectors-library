@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/linkedin/ads/scenarios.json")
-    if scenario["operation"] == "listAdAccounts"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/linkedin/ads/scenarios.json")
 CONNECTION = sdk.ConnectionRef("linkedin-ads", "linkedin-ads")
 ADAPTER = conformance.PythonOperationAdapter(
     "linkedin-ads",
@@ -27,9 +23,7 @@ ADAPTER = conformance.PythonOperationAdapter(
     lambda http_client, recorder: linkedin_ads.Client(
         linkedin_ads.Config(
             base_url="http://127.0.0.1:8848",
-            max_response_bytes=16
-            if str(recorder.scenario["name"]).startswith("listAdAccounts-oversized")
-            else 2_097_152,
+            max_response_bytes=16 if "-oversized" in str(recorder.scenario["name"]) else 2_097_152,
         ),
         conformance.static_credentials(
             CONNECTION,

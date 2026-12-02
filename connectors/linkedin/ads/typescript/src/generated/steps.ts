@@ -5,7 +5,7 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListAdAccountsInput, AdAccountsPage } from './models.js';
+import type { ListAdAccountsInput, AdAccountsPage, ListCampaignGroupsInput, CampaignGroupsPage, ListCampaignsInput, CampaignsPage, ListCreativesInput, CreativesPage, GetAdAccountInput, AdAccount, GetCampaignGroupInput, CampaignGroup, GetCampaignInput, Campaign, GetCreativeInput, Creative } from './models.js';
 
 /** Configuration for the listAdAccounts connector Step. */
 export interface ListAdAccountsStepConfig<StepInput, OperationInput = ListAdAccountsInput, OperationOutput = AdAccountsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -29,6 +29,214 @@ export function newListAdAccountsStep<StepInput, OperationInput = ListAdAccounts
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAdAccounts(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCampaignGroups connector Step. */
+export interface ListCampaignGroupsStepConfig<StepInput, OperationInput = ListCampaignGroupsInput, OperationOutput = CampaignGroupsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCampaignGroups(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** LinkedIn returned the matching campaign groups. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Search input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCampaignGroups Step from a named connection. */
+export function newListCampaignGroupsStep<StepInput, OperationInput = ListCampaignGroupsInput, OperationOutput = CampaignGroupsPage>(configuration: ListCampaignGroupsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCampaignGroups(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCampaigns connector Step. */
+export interface ListCampaignsStepConfig<StepInput, OperationInput = ListCampaignsInput, OperationOutput = CampaignsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCampaigns(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** LinkedIn returned the matching campaigns. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Search input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCampaigns Step from a named connection. */
+export function newListCampaignsStep<StepInput, OperationInput = ListCampaignsInput, OperationOutput = CampaignsPage>(configuration: ListCampaignsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCampaigns(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCreatives connector Step. */
+export interface ListCreativesStepConfig<StepInput, OperationInput = ListCreativesInput, OperationOutput = CreativesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCreatives(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** LinkedIn returned the matching creatives. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Search input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCreatives Step from a named connection. */
+export function newListCreativesStep<StepInput, OperationInput = ListCreativesInput, OperationOutput = CreativesPage>(configuration: ListCreativesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCreatives(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getAdAccount connector Step. */
+export interface GetAdAccountStepConfig<StepInput, OperationInput = GetAdAccountInput, OperationOutput = AdAccount> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getAdAccount(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** LinkedIn returned the account. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn did not expose the account. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn returned invalid account JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Account ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getAdAccount Step from a named connection. */
+export function newGetAdAccountStep<StepInput, OperationInput = GetAdAccountInput, OperationOutput = AdAccount>(configuration: GetAdAccountStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAdAccount(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCampaignGroup connector Step. */
+export interface GetCampaignGroupStepConfig<StepInput, OperationInput = GetCampaignGroupInput, OperationOutput = CampaignGroup> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCampaignGroup(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** LinkedIn returned the campaign group. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn did not expose the group. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn returned invalid group JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Account or group ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCampaignGroup Step from a named connection. */
+export function newGetCampaignGroupStep<StepInput, OperationInput = GetCampaignGroupInput, OperationOutput = CampaignGroup>(configuration: GetCampaignGroupStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCampaignGroup(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCampaign connector Step. */
+export interface GetCampaignStepConfig<StepInput, OperationInput = GetCampaignInput, OperationOutput = Campaign> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCampaign(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** LinkedIn returned the campaign. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn did not expose the campaign. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn returned invalid campaign JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Account or campaign ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCampaign Step from a named connection. */
+export function newGetCampaignStep<StepInput, OperationInput = GetCampaignInput, OperationOutput = Campaign>(configuration: GetCampaignStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCampaign(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCreative connector Step. */
+export interface GetCreativeStepConfig<StepInput, OperationInput = GetCreativeInput, OperationOutput = Creative> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCreative(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** LinkedIn returned the creative. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn did not expose the creative. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** LinkedIn returned invalid creative JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Account ID or creative URN is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCreative Step from a named connection. */
+export function newGetCreativeStep<StepInput, OperationInput = GetCreativeInput, OperationOutput = Creative>(configuration: GetCreativeStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCreative(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

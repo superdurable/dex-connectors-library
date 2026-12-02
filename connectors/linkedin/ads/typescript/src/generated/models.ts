@@ -122,6 +122,86 @@ export interface AdAccountsPage {
   /** NextPageToken is blank when LinkedIn reported no further page. */
   "nextPageToken": string;
 }
+/** ListCampaignGroupsInput selects campaign groups in one account and status. */
+export interface ListCampaignGroupsInput {
+  "accountId": string;
+  "status": string;
+  "pageSize"?: number | undefined;
+  "pageToken"?: string | undefined;
+}
+/** CampaignGroup identifies a LinkedIn campaign group and its current status. */
+export interface CampaignGroup {
+  "id": string;
+  "name": string;
+  "status": string;
+}
+/** CampaignGroupsPage contains one matching group page and continuation cursor. */
+export interface CampaignGroupsPage {
+  "groups": Array<CampaignGroup> | null;
+  "nextPageToken": string;
+}
+/** ListCampaignsInput selects campaigns in one account and status. */
+export interface ListCampaignsInput {
+  "accountId": string;
+  "status": string;
+  "pageSize"?: number | undefined;
+  "pageToken"?: string | undefined;
+}
+/** Campaign identifies a LinkedIn campaign and its current status. */
+export interface Campaign {
+  "id": string;
+  "name": string;
+  "status": string;
+}
+/** CampaignsPage contains one matching campaign page and continuation cursor. */
+export interface CampaignsPage {
+  "campaigns": Array<Campaign> | null;
+  "nextPageToken": string;
+}
+/** ListCreativesInput selects creatives for one campaign in an account. */
+export interface ListCreativesInput {
+  "accountId": string;
+  "campaignId": string;
+  "pageSize"?: number | undefined;
+  "pageToken"?: string | undefined;
+}
+/** Creative identifies a LinkedIn creative and its campaign and status. */
+export interface Creative {
+  "id": string;
+  "campaign": string;
+  "intendedStatus": string;
+}
+/** CreativesPage contains one matching creative page and continuation cursor. */
+export interface CreativesPage {
+  "creatives": Array<Creative> | null;
+  "nextPageToken": string;
+}
+/** GetAdAccountInput identifies one Advertising account. */
+export interface GetAdAccountInput {
+  /** ID is the decimal account ID from listAdAccounts. */
+  "id": string;
+}
+/** GetCampaignGroupInput identifies one campaign group in an account. */
+export interface GetCampaignGroupInput {
+  /** AccountID is the decimal Advertising account ID. */
+  "accountId": string;
+  /** GroupID is the decimal campaign group ID. */
+  "groupId": string;
+}
+/** GetCampaignInput identifies one campaign in an account. */
+export interface GetCampaignInput {
+  /** AccountID is the decimal Advertising account ID. */
+  "accountId": string;
+  /** CampaignID is the decimal campaign ID. */
+  "campaignId": string;
+}
+/** GetCreativeInput identifies one creative in an account. */
+export interface GetCreativeInput {
+  /** AccountID is the decimal Advertising account ID. */
+  "accountId": string;
+  /** CreativeURN is the full sponsoredCreative URN from listCreatives. */
+  "creativeUrn": string;
+}
 
 /** Runtime validator for ListAdAccountsInput. */
 export const ListAdAccountsInputSchema = z.strictObject({
@@ -140,3 +220,89 @@ export const AdAccountsPageSchema = z.strictObject({
   "accounts": z.array(AdAccountSchema).nullable(),
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<AdAccountsPage>;
+
+/** Runtime validator for ListCampaignGroupsInput. */
+export const ListCampaignGroupsInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "status": z.string(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListCampaignGroupsInput>;
+
+/** Runtime validator for CampaignGroup. */
+export const CampaignGroupSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<CampaignGroup>;
+
+/** Runtime validator for CampaignGroupsPage. */
+export const CampaignGroupsPageSchema = z.strictObject({
+  "groups": z.array(CampaignGroupSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<CampaignGroupsPage>;
+
+/** Runtime validator for ListCampaignsInput. */
+export const ListCampaignsInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "status": z.string(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListCampaignsInput>;
+
+/** Runtime validator for Campaign. */
+export const CampaignSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<Campaign>;
+
+/** Runtime validator for CampaignsPage. */
+export const CampaignsPageSchema = z.strictObject({
+  "campaigns": z.array(CampaignSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<CampaignsPage>;
+
+/** Runtime validator for ListCreativesInput. */
+export const ListCreativesInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListCreativesInput>;
+
+/** Runtime validator for Creative. */
+export const CreativeSchema = z.strictObject({
+  "id": z.string(),
+  "campaign": z.string(),
+  "intendedStatus": z.string(),
+}) satisfies z.ZodType<Creative>;
+
+/** Runtime validator for CreativesPage. */
+export const CreativesPageSchema = z.strictObject({
+  "creatives": z.array(CreativeSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<CreativesPage>;
+
+/** Runtime validator for GetAdAccountInput. */
+export const GetAdAccountInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetAdAccountInput>;
+
+/** Runtime validator for GetCampaignGroupInput. */
+export const GetCampaignGroupInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "groupId": z.string(),
+}) satisfies z.ZodType<GetCampaignGroupInput>;
+
+/** Runtime validator for GetCampaignInput. */
+export const GetCampaignInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+}) satisfies z.ZodType<GetCampaignInput>;
+
+/** Runtime validator for GetCreativeInput. */
+export const GetCreativeInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "creativeUrn": z.string(),
+}) satisfies z.ZodType<GetCreativeInput>;

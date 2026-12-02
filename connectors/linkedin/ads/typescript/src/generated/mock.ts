@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListAdAccountsInput, AdAccount, AdAccountsPage } from './models.js';
-import { ListAdAccountsInputSchema, AdAccountSchema, AdAccountsPageSchema } from './models.js';
-import { ProviderID, ListAdAccountsDefinition } from './definitions.js';
+import type { ListAdAccountsInput, AdAccount, AdAccountsPage, ListCampaignGroupsInput, CampaignGroup, CampaignGroupsPage, ListCampaignsInput, Campaign, CampaignsPage, ListCreativesInput, Creative, CreativesPage, GetAdAccountInput, GetCampaignGroupInput, GetCampaignInput, GetCreativeInput } from './models.js';
+import { ListAdAccountsInputSchema, AdAccountSchema, AdAccountsPageSchema, ListCampaignGroupsInputSchema, CampaignGroupSchema, CampaignGroupsPageSchema, ListCampaignsInputSchema, CampaignSchema, CampaignsPageSchema, ListCreativesInputSchema, CreativeSchema, CreativesPageSchema, GetAdAccountInputSchema, GetCampaignGroupInputSchema, GetCampaignInputSchema, GetCreativeInputSchema } from './models.js';
+import { ProviderID, ListAdAccountsDefinition, ListCampaignGroupsDefinition, ListCampaignsDefinition, ListCreativesDefinition, GetAdAccountDefinition, GetCampaignGroupDefinition, GetCampaignDefinition, GetCreativeDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListAdAccountsInput in scripted cases. */
@@ -21,6 +21,73 @@ export const emptyAdAccount: AdAccount = AdAccountSchema.parse({
 export const emptyAdAccountsPage: AdAccountsPage = AdAccountsPageSchema.parse({
   "accounts": [],
   "nextPageToken": '',
+});
+/** Go zero value for ListCampaignGroupsInput in scripted cases. */
+export const emptyListCampaignGroupsInput: ListCampaignGroupsInput = ListCampaignGroupsInputSchema.parse({
+  "accountId": '',
+  "status": '',
+});
+/** Go zero value for CampaignGroup in scripted cases. */
+export const emptyCampaignGroup: CampaignGroup = CampaignGroupSchema.parse({
+  "id": '',
+  "name": '',
+  "status": '',
+});
+/** Go zero value for CampaignGroupsPage in scripted cases. */
+export const emptyCampaignGroupsPage: CampaignGroupsPage = CampaignGroupsPageSchema.parse({
+  "groups": [],
+  "nextPageToken": '',
+});
+/** Go zero value for ListCampaignsInput in scripted cases. */
+export const emptyListCampaignsInput: ListCampaignsInput = ListCampaignsInputSchema.parse({
+  "accountId": '',
+  "status": '',
+});
+/** Go zero value for Campaign in scripted cases. */
+export const emptyCampaign: Campaign = CampaignSchema.parse({
+  "id": '',
+  "name": '',
+  "status": '',
+});
+/** Go zero value for CampaignsPage in scripted cases. */
+export const emptyCampaignsPage: CampaignsPage = CampaignsPageSchema.parse({
+  "campaigns": [],
+  "nextPageToken": '',
+});
+/** Go zero value for ListCreativesInput in scripted cases. */
+export const emptyListCreativesInput: ListCreativesInput = ListCreativesInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+});
+/** Go zero value for Creative in scripted cases. */
+export const emptyCreative: Creative = CreativeSchema.parse({
+  "id": '',
+  "campaign": '',
+  "intendedStatus": '',
+});
+/** Go zero value for CreativesPage in scripted cases. */
+export const emptyCreativesPage: CreativesPage = CreativesPageSchema.parse({
+  "creatives": [],
+  "nextPageToken": '',
+});
+/** Go zero value for GetAdAccountInput in scripted cases. */
+export const emptyGetAdAccountInput: GetAdAccountInput = GetAdAccountInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for GetCampaignGroupInput in scripted cases. */
+export const emptyGetCampaignGroupInput: GetCampaignGroupInput = GetCampaignGroupInputSchema.parse({
+  "accountId": '',
+  "groupId": '',
+});
+/** Go zero value for GetCampaignInput in scripted cases. */
+export const emptyGetCampaignInput: GetCampaignInput = GetCampaignInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+});
+/** Go zero value for GetCreativeInput in scripted cases. */
+export const emptyGetCreativeInput: GetCreativeInput = GetCreativeInputSchema.parse({
+  "accountId": '',
+  "creativeUrn": '',
 });
 
 /** Script the listed branch. */
@@ -41,19 +108,181 @@ export function listAdAccountsListedDefault(): Case<AdAccountsPage> {
 /** Default listAdAccounts scenario. */
 export function listAdAccountsDefault(): Case<AdAccountsPage> { return listAdAccountsListedDefault(); }
 
+/** Script the listed branch. */
+export function listCampaignGroupsListed(value: CampaignGroupsPage, failure?: Failure): Case<CampaignGroupsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCampaignGroupsProviderRejected(value: CampaignGroupsPage, failure?: Failure): Case<CampaignGroupsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCampaignGroupsInvalidResponse(value: CampaignGroupsPage, failure?: Failure): Case<CampaignGroupsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCampaignGroupsDefect(value: CampaignGroupsPage, failure?: Failure): Case<CampaignGroupsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCampaignGroups. */
+export function listCampaignGroupsRetry(failure: Failure, retryAfterMs = 0): Case<CampaignGroupsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCampaignGroups. */
+export function listCampaignGroupsListedDefault(): Case<CampaignGroupsPage> {
+  const value = CampaignGroupsPageSchema.parse({"groups":[{"id":"603407684","name":"Example Group","status":"ACTIVE"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listCampaignGroups scenario. */
+export function listCampaignGroupsDefault(): Case<CampaignGroupsPage> { return listCampaignGroupsListedDefault(); }
+
+/** Script the listed branch. */
+export function listCampaignsListed(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCampaignsProviderRejected(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCampaignsInvalidResponse(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCampaignsDefect(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCampaigns. */
+export function listCampaignsRetry(failure: Failure, retryAfterMs = 0): Case<CampaignsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCampaigns. */
+export function listCampaignsListedDefault(): Case<CampaignsPage> {
+  const value = CampaignsPageSchema.parse({"campaigns":[{"id":"360035215","name":"Example Campaign","status":"ACTIVE"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listCampaigns scenario. */
+export function listCampaignsDefault(): Case<CampaignsPage> { return listCampaignsListedDefault(); }
+
+/** Script the listed branch. */
+export function listCreativesListed(value: CreativesPage, failure?: Failure): Case<CreativesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCreativesProviderRejected(value: CreativesPage, failure?: Failure): Case<CreativesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCreativesInvalidResponse(value: CreativesPage, failure?: Failure): Case<CreativesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCreativesDefect(value: CreativesPage, failure?: Failure): Case<CreativesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCreatives. */
+export function listCreativesRetry(failure: Failure, retryAfterMs = 0): Case<CreativesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCreatives. */
+export function listCreativesListedDefault(): Case<CreativesPage> {
+  const value = CreativesPageSchema.parse({"creatives":[{"campaign":"urn:li:sponsoredCampaign:360035215","id":"urn:li:sponsoredCreative:119962155","intendedStatus":"DRAFT"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listCreatives scenario. */
+export function listCreativesDefault(): Case<CreativesPage> { return listCreativesListedDefault(); }
+
+/** Script the found branch. */
+export function getAdAccountFound(value: AdAccount, failure?: Failure): Case<AdAccount> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAdAccountNotFound(value: AdAccount, failure?: Failure): Case<AdAccount> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAdAccountProviderRejected(value: AdAccount, failure?: Failure): Case<AdAccount> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAdAccountInvalidResponse(value: AdAccount, failure?: Failure): Case<AdAccount> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAdAccountDefect(value: AdAccount, failure?: Failure): Case<AdAccount> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAdAccount. */
+export function getAdAccountRetry(failure: Failure, retryAfterMs = 0): Case<AdAccount> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAdAccount. */
+export function getAdAccountFoundDefault(): Case<AdAccount> {
+  const value = AdAccountSchema.parse({"id":"507404993","name":"Example Account"});
+  return branchCase("found", value);
+}
+/** Default getAdAccount scenario. */
+export function getAdAccountDefault(): Case<AdAccount> { return getAdAccountFoundDefault(); }
+
+/** Script the found branch. */
+export function getCampaignGroupFound(value: CampaignGroup, failure?: Failure): Case<CampaignGroup> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCampaignGroupNotFound(value: CampaignGroup, failure?: Failure): Case<CampaignGroup> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCampaignGroupProviderRejected(value: CampaignGroup, failure?: Failure): Case<CampaignGroup> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCampaignGroupInvalidResponse(value: CampaignGroup, failure?: Failure): Case<CampaignGroup> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCampaignGroupDefect(value: CampaignGroup, failure?: Failure): Case<CampaignGroup> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCampaignGroup. */
+export function getCampaignGroupRetry(failure: Failure, retryAfterMs = 0): Case<CampaignGroup> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCampaignGroup. */
+export function getCampaignGroupFoundDefault(): Case<CampaignGroup> {
+  const value = CampaignGroupSchema.parse({"id":"603407684","name":"Example Group","status":"ACTIVE"});
+  return branchCase("found", value);
+}
+/** Default getCampaignGroup scenario. */
+export function getCampaignGroupDefault(): Case<CampaignGroup> { return getCampaignGroupFoundDefault(); }
+
+/** Script the found branch. */
+export function getCampaignFound(value: Campaign, failure?: Failure): Case<Campaign> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCampaignNotFound(value: Campaign, failure?: Failure): Case<Campaign> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCampaignProviderRejected(value: Campaign, failure?: Failure): Case<Campaign> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCampaignInvalidResponse(value: Campaign, failure?: Failure): Case<Campaign> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCampaignDefect(value: Campaign, failure?: Failure): Case<Campaign> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCampaign. */
+export function getCampaignRetry(failure: Failure, retryAfterMs = 0): Case<Campaign> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCampaign. */
+export function getCampaignFoundDefault(): Case<Campaign> {
+  const value = CampaignSchema.parse({"id":"360035215","name":"Example Campaign","status":"ACTIVE"});
+  return branchCase("found", value);
+}
+/** Default getCampaign scenario. */
+export function getCampaignDefault(): Case<Campaign> { return getCampaignFoundDefault(); }
+
+/** Script the found branch. */
+export function getCreativeFound(value: Creative, failure?: Failure): Case<Creative> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCreativeNotFound(value: Creative, failure?: Failure): Case<Creative> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCreativeProviderRejected(value: Creative, failure?: Failure): Case<Creative> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCreativeInvalidResponse(value: Creative, failure?: Failure): Case<Creative> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCreativeDefect(value: Creative, failure?: Failure): Case<Creative> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCreative. */
+export function getCreativeRetry(failure: Failure, retryAfterMs = 0): Case<Creative> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCreative. */
+export function getCreativeFoundDefault(): Case<Creative> {
+  const value = CreativeSchema.parse({"campaign":"urn:li:sponsoredCampaign:360035215","id":"urn:li:sponsoredCreative:119962155","intendedStatus":"DRAFT"});
+  return branchCase("found", value);
+}
+/** Default getCreative scenario. */
+export function getCreativeDefault(): Case<Creative> { return getCreativeFoundDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listAdAccounts: MockQuery<ListAdAccountsInput, AdAccountsPage>;
+  readonly #listCampaignGroups: MockQuery<ListCampaignGroupsInput, CampaignGroupsPage>;
+  readonly #listCampaigns: MockQuery<ListCampaignsInput, CampaignsPage>;
+  readonly #listCreatives: MockQuery<ListCreativesInput, CreativesPage>;
+  readonly #getAdAccount: MockQuery<GetAdAccountInput, AdAccount>;
+  readonly #getCampaignGroup: MockQuery<GetCampaignGroupInput, CampaignGroup>;
+  readonly #getCampaign: MockQuery<GetCampaignInput, Campaign>;
+  readonly #getCreative: MockQuery<GetCreativeInput, Creative>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listAdAccounts = newQuery<ListAdAccountsInput, AdAccountsPage>(ListAdAccountsDefinition).default(listAdAccountsDefault());
+    this.#listCampaignGroups = newQuery<ListCampaignGroupsInput, CampaignGroupsPage>(ListCampaignGroupsDefinition).default(listCampaignGroupsDefault());
+    this.#listCampaigns = newQuery<ListCampaignsInput, CampaignsPage>(ListCampaignsDefinition).default(listCampaignsDefault());
+    this.#listCreatives = newQuery<ListCreativesInput, CreativesPage>(ListCreativesDefinition).default(listCreativesDefault());
+    this.#getAdAccount = newQuery<GetAdAccountInput, AdAccount>(GetAdAccountDefinition).default(getAdAccountDefault());
+    this.#getCampaignGroup = newQuery<GetCampaignGroupInput, CampaignGroup>(GetCampaignGroupDefinition).default(getCampaignGroupDefault());
+    this.#getCampaign = newQuery<GetCampaignInput, Campaign>(GetCampaignDefinition).default(getCampaignDefault());
+    this.#getCreative = newQuery<GetCreativeInput, Creative>(GetCreativeDefinition).default(getCreativeDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listAdAccounts(): MockQuery<ListAdAccountsInput, AdAccountsPage> { return this.#listAdAccounts; }
+  listCampaignGroups(): MockQuery<ListCampaignGroupsInput, CampaignGroupsPage> { return this.#listCampaignGroups; }
+  listCampaigns(): MockQuery<ListCampaignsInput, CampaignsPage> { return this.#listCampaigns; }
+  listCreatives(): MockQuery<ListCreativesInput, CreativesPage> { return this.#listCreatives; }
+  getAdAccount(): MockQuery<GetAdAccountInput, AdAccount> { return this.#getAdAccount; }
+  getCampaignGroup(): MockQuery<GetCampaignGroupInput, CampaignGroup> { return this.#getCampaignGroup; }
+  getCampaign(): MockQuery<GetCampaignInput, Campaign> { return this.#getCampaign; }
+  getCreative(): MockQuery<GetCreativeInput, Creative> { return this.#getCreative; }
   assertNoFailures(): void {
     this.#listAdAccounts.assertNoFailures();
+    this.#listCampaignGroups.assertNoFailures();
+    this.#listCampaigns.assertNoFailures();
+    this.#listCreatives.assertNoFailures();
+    this.#getAdAccount.assertNoFailures();
+    this.#getCampaignGroup.assertNoFailures();
+    this.#getCampaign.assertNoFailures();
+    this.#getCreative.assertNoFailures();
   }
 }

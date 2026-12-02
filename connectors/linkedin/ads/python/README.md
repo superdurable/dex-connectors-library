@@ -1,5 +1,5 @@
 # LinkedIn Ads connector for Python
 
-This package implements `listAdAccounts` with the shared [manifest](../connector.yaml) and Go-recorded provider scenarios. See the [connector guide](../README.md) for OAuth setup. The [runnable account Flow](examples/accounts/README.md) uses the static `linkedin-ads` Dex Web connection and accepts an cursor-based page size and optional page token in its start input.
+Use typed Step factories for all eight LinkedIn Ads queries. The [connector guide](../README.md) describes OAuth setup, paging, status filters, and resource IDs. Applications supplying custom connection bindings through `new_connection_with_operations` must supply all eight queries.
 
-Run `uv sync --locked`, `uv run ruff check .`, `uv run mypy --strict src`, and `uv run pytest tests` from this directory. Live LinkedIn authorization and Dex Web field rendering have not been verified.
+The [runnable examples](examples/accounts/README.md) use the static `linkedin-ads` connection. Run `uv sync --locked` followed by `uv run ruff check src tests examples`, `uv run mypy --strict src examples`, and `uv run pytest tests` from this directory. Tests replay Go-recorded provider scenarios. Live LinkedIn OAuth and API behavior remain unverified.

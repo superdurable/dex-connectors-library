@@ -23,7 +23,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		AccessToken: sdkgo.NewSecretString("test-linkedin-ads-token"), RefreshToken: sdkgo.NewSecretString("synthetic-refresh-token"),
 	}
 	config := Config{BaseURL: endpoint}
-	if strings.HasPrefix(scenario.Name, "listAdAccounts-oversized") {
+	if strings.Contains(scenario.Name, "-oversized") {
 		config.MaxResponseBytes = 16
 	}
 	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{reference: credentials}, WithHTTPClient(transport))

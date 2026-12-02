@@ -37,3 +37,222 @@ export const ListAdAccountsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listAdAccounts. */
 export const ListAdAccountsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCampaignGroups. */
+export const ListCampaignGroupsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** LinkedIn returned the matching campaign groups. */
+export const ListCampaignGroupsBranchListed = ListCampaignGroupsBranch.Listed;
+/** LinkedIn conclusively rejected the read. */
+export const ListCampaignGroupsBranchProviderRejected = ListCampaignGroupsBranch.ProviderRejected;
+/** LinkedIn returned malformed or oversized JSON. */
+export const ListCampaignGroupsBranchInvalidResponse = ListCampaignGroupsBranch.InvalidResponse;
+/** Search input or credentials are invalid. */
+export const ListCampaignGroupsBranchDefect = ListCampaignGroupsBranch.Defect;
+/** Manifest definition for listCampaignGroups. */
+export const ListCampaignGroupsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCampaignGroups" },
+  branches: [
+    { id: "listed", description: "LinkedIn returned the matching campaign groups." },
+    { id: "providerRejected", description: "LinkedIn conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "LinkedIn returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Search input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCampaignGroups. */
+export const ListCampaignGroupsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCampaigns. */
+export const ListCampaignsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** LinkedIn returned the matching campaigns. */
+export const ListCampaignsBranchListed = ListCampaignsBranch.Listed;
+/** LinkedIn conclusively rejected the read. */
+export const ListCampaignsBranchProviderRejected = ListCampaignsBranch.ProviderRejected;
+/** LinkedIn returned malformed or oversized JSON. */
+export const ListCampaignsBranchInvalidResponse = ListCampaignsBranch.InvalidResponse;
+/** Search input or credentials are invalid. */
+export const ListCampaignsBranchDefect = ListCampaignsBranch.Defect;
+/** Manifest definition for listCampaigns. */
+export const ListCampaignsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCampaigns" },
+  branches: [
+    { id: "listed", description: "LinkedIn returned the matching campaigns." },
+    { id: "providerRejected", description: "LinkedIn conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "LinkedIn returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Search input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCampaigns. */
+export const ListCampaignsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCreatives. */
+export const ListCreativesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** LinkedIn returned the matching creatives. */
+export const ListCreativesBranchListed = ListCreativesBranch.Listed;
+/** LinkedIn conclusively rejected the read. */
+export const ListCreativesBranchProviderRejected = ListCreativesBranch.ProviderRejected;
+/** LinkedIn returned malformed or oversized JSON. */
+export const ListCreativesBranchInvalidResponse = ListCreativesBranch.InvalidResponse;
+/** Search input or credentials are invalid. */
+export const ListCreativesBranchDefect = ListCreativesBranch.Defect;
+/** Manifest definition for listCreatives. */
+export const ListCreativesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCreatives" },
+  branches: [
+    { id: "listed", description: "LinkedIn returned the matching creatives." },
+    { id: "providerRejected", description: "LinkedIn conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "LinkedIn returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Search input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCreatives. */
+export const ListCreativesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getAdAccount. */
+export const GetAdAccountBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** LinkedIn returned the account. */
+export const GetAdAccountBranchFound = GetAdAccountBranch.Found;
+/** LinkedIn did not expose the account. */
+export const GetAdAccountBranchNotFound = GetAdAccountBranch.NotFound;
+/** LinkedIn rejected the read. */
+export const GetAdAccountBranchProviderRejected = GetAdAccountBranch.ProviderRejected;
+/** LinkedIn returned invalid account JSON. */
+export const GetAdAccountBranchInvalidResponse = GetAdAccountBranch.InvalidResponse;
+/** Account ID or credentials are invalid. */
+export const GetAdAccountBranchDefect = GetAdAccountBranch.Defect;
+/** Manifest definition for getAdAccount. */
+export const GetAdAccountDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAdAccount" },
+  branches: [
+    { id: "found", description: "LinkedIn returned the account." },
+    { id: "notFound", description: "LinkedIn did not expose the account.", optional: true },
+    { id: "providerRejected", description: "LinkedIn rejected the read.", optional: true },
+    { id: "invalidResponse", description: "LinkedIn returned invalid account JSON.", optional: true },
+    { id: "defect", description: "Account ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAdAccount. */
+export const GetAdAccountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCampaignGroup. */
+export const GetCampaignGroupBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** LinkedIn returned the campaign group. */
+export const GetCampaignGroupBranchFound = GetCampaignGroupBranch.Found;
+/** LinkedIn did not expose the group. */
+export const GetCampaignGroupBranchNotFound = GetCampaignGroupBranch.NotFound;
+/** LinkedIn rejected the read. */
+export const GetCampaignGroupBranchProviderRejected = GetCampaignGroupBranch.ProviderRejected;
+/** LinkedIn returned invalid group JSON. */
+export const GetCampaignGroupBranchInvalidResponse = GetCampaignGroupBranch.InvalidResponse;
+/** Account or group ID is invalid. */
+export const GetCampaignGroupBranchDefect = GetCampaignGroupBranch.Defect;
+/** Manifest definition for getCampaignGroup. */
+export const GetCampaignGroupDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCampaignGroup" },
+  branches: [
+    { id: "found", description: "LinkedIn returned the campaign group." },
+    { id: "notFound", description: "LinkedIn did not expose the group.", optional: true },
+    { id: "providerRejected", description: "LinkedIn rejected the read.", optional: true },
+    { id: "invalidResponse", description: "LinkedIn returned invalid group JSON.", optional: true },
+    { id: "defect", description: "Account or group ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCampaignGroup. */
+export const GetCampaignGroupMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCampaign. */
+export const GetCampaignBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** LinkedIn returned the campaign. */
+export const GetCampaignBranchFound = GetCampaignBranch.Found;
+/** LinkedIn did not expose the campaign. */
+export const GetCampaignBranchNotFound = GetCampaignBranch.NotFound;
+/** LinkedIn rejected the read. */
+export const GetCampaignBranchProviderRejected = GetCampaignBranch.ProviderRejected;
+/** LinkedIn returned invalid campaign JSON. */
+export const GetCampaignBranchInvalidResponse = GetCampaignBranch.InvalidResponse;
+/** Account or campaign ID is invalid. */
+export const GetCampaignBranchDefect = GetCampaignBranch.Defect;
+/** Manifest definition for getCampaign. */
+export const GetCampaignDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCampaign" },
+  branches: [
+    { id: "found", description: "LinkedIn returned the campaign." },
+    { id: "notFound", description: "LinkedIn did not expose the campaign.", optional: true },
+    { id: "providerRejected", description: "LinkedIn rejected the read.", optional: true },
+    { id: "invalidResponse", description: "LinkedIn returned invalid campaign JSON.", optional: true },
+    { id: "defect", description: "Account or campaign ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCampaign. */
+export const GetCampaignMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCreative. */
+export const GetCreativeBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** LinkedIn returned the creative. */
+export const GetCreativeBranchFound = GetCreativeBranch.Found;
+/** LinkedIn did not expose the creative. */
+export const GetCreativeBranchNotFound = GetCreativeBranch.NotFound;
+/** LinkedIn rejected the read. */
+export const GetCreativeBranchProviderRejected = GetCreativeBranch.ProviderRejected;
+/** LinkedIn returned invalid creative JSON. */
+export const GetCreativeBranchInvalidResponse = GetCreativeBranch.InvalidResponse;
+/** Account ID or creative URN is invalid. */
+export const GetCreativeBranchDefect = GetCreativeBranch.Defect;
+/** Manifest definition for getCreative. */
+export const GetCreativeDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCreative" },
+  branches: [
+    { id: "found", description: "LinkedIn returned the creative." },
+    { id: "notFound", description: "LinkedIn did not expose the creative.", optional: true },
+    { id: "providerRejected", description: "LinkedIn rejected the read.", optional: true },
+    { id: "invalidResponse", description: "LinkedIn returned invalid creative JSON.", optional: true },
+    { id: "defect", description: "Account ID or creative URN is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCreative. */
+export const GetCreativeMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
