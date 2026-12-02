@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Pinecone vector upsert and query operations for Dex connector Steps."""
+"""Pinecone data-plane operations for Dex connector Steps."""
 
 from .client import (
     API_VERSION,
@@ -12,17 +12,72 @@ from .client import (
     QUERY_VECTORS_DEFINITION,
     UPSERT_VECTORS_DEFINITION,
     UPSERTED,
+    ClearNamespaceOperation,
     Client,
     Config,
     Credentials,
+    DeleteVectorsOperation,
+    DescribeIndexStatsOperation,
+    FetchVectorsOperation,
+    ListVectorIDsOperation,
     QueryVectorsOperation,
+    UpdateVectorOperation,
     UpsertVectorsOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import QueryVectorsInput, QueryVectorsOutput, UpsertVectorsInput, UpsertVectorsOutput, Vector
-from .steps import new_query_vectors_step, new_upsert_vectors_step
+from .models import (
+    ClearNamespaceInput,
+    DeleteVectorsInput,
+    DescribeIndexStatsInput,
+    FetchedVector,
+    FetchedVectors,
+    FetchVectorsInput,
+    IndexStats,
+    ListVectorIDsInput,
+    QueryVectorsInput,
+    QueryVectorsOutput,
+    UpdateVectorInput,
+    UpsertVectorsInput,
+    UpsertVectorsOutput,
+    Vector,
+    VectorAction,
+    VectorIDPage,
+)
+from .steps import (
+    new_clear_namespace_step,
+    new_delete_vectors_step,
+    new_describe_index_stats_step,
+    new_fetch_vectors_step,
+    new_list_vector_ids_step,
+    new_query_vectors_step,
+    new_update_vector_step,
+    new_upsert_vectors_step,
+)
 
 __all__ = [
+    "ClearNamespaceInput",
+    "DeleteVectorsInput",
+    "DescribeIndexStatsInput",
+    "FetchVectorsInput",
+    "FetchedVector",
+    "FetchedVectors",
+    "IndexStats",
+    "ListVectorIDsInput",
+    "UpdateVectorInput",
+    "VectorAction",
+    "VectorIDPage",
+    "FetchVectorsOperation",
+    "ListVectorIDsOperation",
+    "DescribeIndexStatsOperation",
+    "UpdateVectorOperation",
+    "DeleteVectorsOperation",
+    "ClearNamespaceOperation",
+    "new_fetch_vectors_step",
+    "new_list_vector_ids_step",
+    "new_describe_index_stats_step",
+    "new_update_vector_step",
+    "new_delete_vectors_step",
+    "new_clear_namespace_step",
     "Client",
     "Config",
     "Connection",

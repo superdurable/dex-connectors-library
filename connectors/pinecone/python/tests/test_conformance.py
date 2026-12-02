@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/pinecone/scenarios.json")
-    if scenario["operation"] in {"upsertVectors", "queryVectors"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/pinecone/scenarios.json")
 CONNECTION = sdk.ConnectionRef("pinecone", "pinecone")
 
 
@@ -52,7 +48,10 @@ ADAPTER = PythonOperationAdapter(
         ),
         http_client,
     ),
-    operation_types={"upsertVectors": _ConformanceUpsertVectorsOperation},
+    operation_types={
+        "upsertVectors": _ConformanceUpsertVectorsOperation,
+        "listVectorIDs": pinecone.Client.list_vector_ids,
+    },
 )
 
 

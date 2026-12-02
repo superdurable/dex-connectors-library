@@ -1,10 +1,14 @@
 # Pinecone TypeScript connector
 
-`@superdurable/connector-pinecone` supplies `upsertVectors` and `queryVectors`
+`@superdurable/connector-pinecone` supplies all eight Pinecone data-plane operations
 for Dex TypeScript Flows. The typed operation models, Step factories, connection
 contracts, and mocks are generated from [`connector.yaml`](../connector.yaml).
 The [runnable sample](examples/sample-pinecone/) binds the static `pinecone`
-connection and writes one batch through `newUpsertVectorsStep`.
+connection and writes one batch through `newUpsertVectorsStep`. The Worker also
+registers six [vector management Flows](examples/sample-pinecone/operations.ts).
+
+In 0.2.0, custom connection bindings must supply the six added operations. The
+package's connection factories supply them automatically.
 
 ## Install and connect
 
@@ -29,6 +33,12 @@ with `ConnectionName`. See its runnable source for the complete Flow wiring.
 | --- | --- | --- |
 | `newUpsertVectorsStep` | `POST /vectors/upsert` | `upserted` |
 | `newQueryVectorsStep` | `POST /query` | `queried` |
+| `newFetchVectorsStep` | `GET /vectors/fetch` | `fetched` |
+| `newListVectorIDsStep` | `GET /vectors/list` | `listed` |
+| `newDescribeIndexStatsStep` | `POST /describe_index_stats` | `described` |
+| `newUpdateVectorStep` | `POST /vectors/update` | `updated` |
+| `newDeleteVectorsStep` | `POST /vectors/delete` | `deleted` |
+| `newClearNamespaceStep` | `POST /vectors/delete` | `cleared` |
 
 `upsertVectors` replaces stable vector IDs and is safe to retry with the same
 input. The connector derives its stable key from the Dex Call ID; Pinecone does
@@ -39,7 +49,8 @@ nonfinite or overflowing coordinates are rejected before a request. Query
 results preserve provider JSON number text, including large numeric metadata.
 
 A definite provider rejection selects the optional `providerRejected` branch.
-Malformed, incomplete, or oversized success bodies select `invalidResponse`.
+Queries select `invalidResponse` for malformed, incomplete, or oversized success bodies.
+Writes retry when a response cannot confirm acceptance or a definite refusal.
 Invalid local input or credentials select `defect`. HTTP 408, 409, 429, 5xx,
 and transport failures request Dex retry. An unwired optional branch fails the
 Flow. Provider error bodies are never included in Failures.
@@ -54,6 +65,6 @@ npm run check
 With `dexcli dev` running and `DEX_FLOW_SERVICE_ADDRESS` set, run
 `npm run test:integration`. The test executes the checked-in sample through a
 real Dex Worker and Client against a temporary local HTTP fixture. The shared
-Go recording replays both operations' requests, outputs, branches, retries,
+Go recording replays all eight operations' requests, outputs, branches, retries,
 and mutation key. Real Pinecone authorization and live provider calls remain
 unverified.

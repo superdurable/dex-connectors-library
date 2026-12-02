@@ -4,11 +4,57 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { Vector, UpsertVectorsInput, UpsertVectorsOutput, QueryVectorsInput, QueryVectorsOutput } from './models.js';
-import { VectorSchema, UpsertVectorsInputSchema, UpsertVectorsOutputSchema, QueryVectorsInputSchema, QueryVectorsOutputSchema } from './models.js';
-import { ProviderID, UpsertVectorsDefinition, QueryVectorsDefinition } from './definitions.js';
+import type { FetchVectorsInput, FetchedVector, FetchedVectors, ListVectorIDsInput, VectorIDPage, DescribeIndexStatsInput, IndexStats, UpdateVectorInput, VectorAction, DeleteVectorsInput, ClearNamespaceInput, Vector, UpsertVectorsInput, UpsertVectorsOutput, QueryVectorsInput, QueryVectorsOutput } from './models.js';
+import { FetchVectorsInputSchema, FetchedVectorSchema, FetchedVectorsSchema, ListVectorIDsInputSchema, VectorIDPageSchema, DescribeIndexStatsInputSchema, IndexStatsSchema, UpdateVectorInputSchema, VectorActionSchema, DeleteVectorsInputSchema, ClearNamespaceInputSchema, VectorSchema, UpsertVectorsInputSchema, UpsertVectorsOutputSchema, QueryVectorsInputSchema, QueryVectorsOutputSchema } from './models.js';
+import { ProviderID, FetchVectorsDefinition, ListVectorIDsDefinition, DescribeIndexStatsDefinition, UpdateVectorDefinition, DeleteVectorsDefinition, ClearNamespaceDefinition, UpsertVectorsDefinition, QueryVectorsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for FetchVectorsInput in scripted cases. */
+export const emptyFetchVectorsInput: FetchVectorsInput = FetchVectorsInputSchema.parse({
+  "ids": [],
+});
+/** Go zero value for FetchedVector in scripted cases. */
+export const emptyFetchedVector: FetchedVector = FetchedVectorSchema.parse({
+  "id": '',
+  "values": [],
+});
+/** Go zero value for FetchedVectors in scripted cases. */
+export const emptyFetchedVectors: FetchedVectors = FetchedVectorsSchema.parse({
+  "namespace": '',
+  "vectors": [],
+});
+/** Go zero value for ListVectorIDsInput in scripted cases. */
+export const emptyListVectorIDsInput: ListVectorIDsInput = ListVectorIDsInputSchema.parse({
+});
+/** Go zero value for VectorIDPage in scripted cases. */
+export const emptyVectorIDPage: VectorIDPage = VectorIDPageSchema.parse({
+  "ids": [],
+  "nextToken": '',
+});
+/** Go zero value for DescribeIndexStatsInput in scripted cases. */
+export const emptyDescribeIndexStatsInput: DescribeIndexStatsInput = DescribeIndexStatsInputSchema.parse({
+});
+/** Go zero value for IndexStats in scripted cases. */
+export const emptyIndexStats: IndexStats = IndexStatsSchema.parse({
+  "dimension": 0,
+  "totalVectorCount": 0,
+});
+/** Go zero value for UpdateVectorInput in scripted cases. */
+export const emptyUpdateVectorInput: UpdateVectorInput = UpdateVectorInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for VectorAction in scripted cases. */
+export const emptyVectorAction: VectorAction = VectorActionSchema.parse({
+  "namespace": '',
+});
+/** Go zero value for DeleteVectorsInput in scripted cases. */
+export const emptyDeleteVectorsInput: DeleteVectorsInput = DeleteVectorsInputSchema.parse({
+  "ids": [],
+});
+/** Go zero value for ClearNamespaceInput in scripted cases. */
+export const emptyClearNamespaceInput: ClearNamespaceInput = ClearNamespaceInputSchema.parse({
+  "namespace": '',
+});
 /** Go zero value for Vector in scripted cases. */
 export const emptyVector: Vector = VectorSchema.parse({
   "id": '',
@@ -31,6 +77,114 @@ export const emptyQueryVectorsInput: QueryVectorsInput = QueryVectorsInputSchema
 export const emptyQueryVectorsOutput: QueryVectorsOutput = QueryVectorsOutputSchema.parse({
   "data": null,
 });
+
+/** Script the fetched branch. */
+export function fetchVectorsFetched(value: FetchedVectors, failure?: Failure): Case<FetchedVectors> { return branchCase("fetched", value, failure); }
+/** Script the providerRejected branch. */
+export function fetchVectorsProviderRejected(value: FetchedVectors, failure?: Failure): Case<FetchedVectors> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function fetchVectorsInvalidResponse(value: FetchedVectors, failure?: Failure): Case<FetchedVectors> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function fetchVectorsDefect(value: FetchedVectors, failure?: Failure): Case<FetchedVectors> { return branchCase("defect", value, failure); }
+/** Script a safe retry of fetchVectors. */
+export function fetchVectorsRetry(failure: Failure, retryAfterMs = 0): Case<FetchedVectors> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultFetch for fetchVectors. */
+export function fetchVectorsDefaultFetch(): Case<FetchedVectors> {
+  const value = FetchedVectorsSchema.parse({"namespace":"example","vectors":[{"id":"vec-meridian","values":[0.1,0.2]}]});
+  return branchCase("fetched", value);
+}
+/** Default fetchVectors scenario. */
+export function fetchVectorsDefault(): Case<FetchedVectors> { return fetchVectorsDefaultFetch(); }
+
+/** Script the listed branch. */
+export function listVectorIDsListed(value: VectorIDPage, failure?: Failure): Case<VectorIDPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listVectorIDsProviderRejected(value: VectorIDPage, failure?: Failure): Case<VectorIDPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listVectorIDsInvalidResponse(value: VectorIDPage, failure?: Failure): Case<VectorIDPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listVectorIDsDefect(value: VectorIDPage, failure?: Failure): Case<VectorIDPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listVectorIDs. */
+export function listVectorIDsRetry(failure: Failure, retryAfterMs = 0): Case<VectorIDPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultList for listVectorIDs. */
+export function listVectorIDsDefaultList(): Case<VectorIDPage> {
+  const value = VectorIDPageSchema.parse({"ids":["vec-meridian"],"nextToken":""});
+  return branchCase("listed", value);
+}
+/** Default listVectorIDs scenario. */
+export function listVectorIDsDefault(): Case<VectorIDPage> { return listVectorIDsDefaultList(); }
+
+/** Script the described branch. */
+export function describeIndexStatsDescribed(value: IndexStats, failure?: Failure): Case<IndexStats> { return branchCase("described", value, failure); }
+/** Script the providerRejected branch. */
+export function describeIndexStatsProviderRejected(value: IndexStats, failure?: Failure): Case<IndexStats> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function describeIndexStatsInvalidResponse(value: IndexStats, failure?: Failure): Case<IndexStats> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function describeIndexStatsDefect(value: IndexStats, failure?: Failure): Case<IndexStats> { return branchCase("defect", value, failure); }
+/** Script a safe retry of describeIndexStats. */
+export function describeIndexStatsRetry(failure: Failure, retryAfterMs = 0): Case<IndexStats> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultStats for describeIndexStats. */
+export function describeIndexStatsDefaultStats(): Case<IndexStats> {
+  const value = IndexStatsSchema.parse({"dimension":2,"totalVectorCount":1});
+  return branchCase("described", value);
+}
+/** Default describeIndexStats scenario. */
+export function describeIndexStatsDefault(): Case<IndexStats> { return describeIndexStatsDefaultStats(); }
+
+/** Script the updated branch. */
+export function updateVectorUpdated(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateVectorProviderRejected(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateVectorInvalidResponse(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateVectorDefect(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateVector. */
+export function updateVectorRetry(failure: Failure, retryAfterMs = 0): Case<VectorAction> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultUpdate for updateVector. */
+export function updateVectorDefaultUpdate(): Case<VectorAction> {
+  const value = VectorActionSchema.parse({"ids":["vec-meridian"],"namespace":"example"});
+  return branchCase("updated", value);
+}
+/** Default updateVector scenario. */
+export function updateVectorDefault(): Case<VectorAction> { return updateVectorDefaultUpdate(); }
+
+/** Script the deleted branch. */
+export function deleteVectorsDeleted(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteVectorsProviderRejected(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteVectorsInvalidResponse(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteVectorsDefect(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteVectors. */
+export function deleteVectorsRetry(failure: Failure, retryAfterMs = 0): Case<VectorAction> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultDelete for deleteVectors. */
+export function deleteVectorsDefaultDelete(): Case<VectorAction> {
+  const value = VectorActionSchema.parse({"ids":["vec-meridian"],"namespace":"example"});
+  return branchCase("deleted", value);
+}
+/** Default deleteVectors scenario. */
+export function deleteVectorsDefault(): Case<VectorAction> { return deleteVectorsDefaultDelete(); }
+
+/** Script the cleared branch. */
+export function clearNamespaceCleared(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("cleared", value, failure); }
+/** Script the providerRejected branch. */
+export function clearNamespaceProviderRejected(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function clearNamespaceInvalidResponse(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function clearNamespaceDefect(value: VectorAction, failure?: Failure): Case<VectorAction> { return branchCase("defect", value, failure); }
+/** Script a safe retry of clearNamespace. */
+export function clearNamespaceRetry(failure: Failure, retryAfterMs = 0): Case<VectorAction> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultClear for clearNamespace. */
+export function clearNamespaceDefaultClear(): Case<VectorAction> {
+  const value = VectorActionSchema.parse({"namespace":"example"});
+  return branchCase("cleared", value);
+}
+/** Default clearNamespace scenario. */
+export function clearNamespaceDefault(): Case<VectorAction> { return clearNamespaceDefaultClear(); }
 
 /** Script the upserted branch. */
 export function upsertVectorsUpserted(value: UpsertVectorsOutput, failure?: Failure): Case<UpsertVectorsOutput> { return branchCase("upserted", value, failure); }
@@ -70,20 +224,44 @@ export function queryVectorsDefault(): Case<QueryVectorsOutput> { return queryVe
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #fetchVectors: MockQuery<FetchVectorsInput, FetchedVectors>;
+  readonly #listVectorIDs: MockQuery<ListVectorIDsInput, VectorIDPage>;
+  readonly #describeIndexStats: MockQuery<DescribeIndexStatsInput, IndexStats>;
+  readonly #updateVector: MockMutation<UpdateVectorInput, VectorAction>;
+  readonly #deleteVectors: MockMutation<DeleteVectorsInput, VectorAction>;
+  readonly #clearNamespace: MockMutation<ClearNamespaceInput, VectorAction>;
   readonly #upsertVectors: MockMutation<UpsertVectorsInput, UpsertVectorsOutput>;
   readonly #queryVectors: MockQuery<QueryVectorsInput, QueryVectorsOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#fetchVectors = newQuery<FetchVectorsInput, FetchedVectors>(FetchVectorsDefinition).default(fetchVectorsDefault());
+    this.#listVectorIDs = newQuery<ListVectorIDsInput, VectorIDPage>(ListVectorIDsDefinition).default(listVectorIDsDefault());
+    this.#describeIndexStats = newQuery<DescribeIndexStatsInput, IndexStats>(DescribeIndexStatsDefinition).default(describeIndexStatsDefault());
+    this.#updateVector = newMutation<UpdateVectorInput, VectorAction>(UpdateVectorDefinition).default(updateVectorDefault());
+    this.#deleteVectors = newMutation<DeleteVectorsInput, VectorAction>(DeleteVectorsDefinition).default(deleteVectorsDefault());
+    this.#clearNamespace = newMutation<ClearNamespaceInput, VectorAction>(ClearNamespaceDefinition).default(clearNamespaceDefault());
     this.#upsertVectors = newMutation<UpsertVectorsInput, UpsertVectorsOutput>(UpsertVectorsDefinition).default(upsertVectorsDefault());
     this.#queryVectors = newQuery<QueryVectorsInput, QueryVectorsOutput>(QueryVectorsDefinition).default(queryVectorsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  fetchVectors(): MockQuery<FetchVectorsInput, FetchedVectors> { return this.#fetchVectors; }
+  listVectorIDs(): MockQuery<ListVectorIDsInput, VectorIDPage> { return this.#listVectorIDs; }
+  describeIndexStats(): MockQuery<DescribeIndexStatsInput, IndexStats> { return this.#describeIndexStats; }
+  updateVector(): MockMutation<UpdateVectorInput, VectorAction> { return this.#updateVector; }
+  deleteVectors(): MockMutation<DeleteVectorsInput, VectorAction> { return this.#deleteVectors; }
+  clearNamespace(): MockMutation<ClearNamespaceInput, VectorAction> { return this.#clearNamespace; }
   upsertVectors(): MockMutation<UpsertVectorsInput, UpsertVectorsOutput> { return this.#upsertVectors; }
   queryVectors(): MockQuery<QueryVectorsInput, QueryVectorsOutput> { return this.#queryVectors; }
   assertNoFailures(): void {
+    this.#fetchVectors.assertNoFailures();
+    this.#listVectorIDs.assertNoFailures();
+    this.#describeIndexStats.assertNoFailures();
+    this.#updateVector.assertNoFailures();
+    this.#deleteVectors.assertNoFailures();
+    this.#clearNamespace.assertNoFailures();
     this.#upsertVectors.assertNoFailures();
     this.#queryVectors.assertNoFailures();
   }

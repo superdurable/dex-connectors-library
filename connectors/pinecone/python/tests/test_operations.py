@@ -57,6 +57,8 @@ def _sdk_wrapped_material_error() -> ValueError:
     except ValueError as error:
         return error
     raise AssertionError("unreachable")
+
+
 KEY = "pinecone-test-key"
 UPSERT = UpsertVectorsInput(
     "example", (Vector("vec-meridian", (0.1, 0.2), {"genre": "docs"}), Vector("vec-2", (1.0,)))
@@ -183,10 +185,26 @@ async def test_invalid_query_is_defect_without_request(value: QueryVectorsInput)
 @pytest.mark.parametrize(
     ("response", "branch", "kind"),
     [
-        (httpx.Response(400), PROVIDER_REJECTED, FailureKind.VALIDATION),
-        (httpx.Response(401), PROVIDER_REJECTED, FailureKind.AUTHENTICATION),
-        (httpx.Response(403), PROVIDER_REJECTED, FailureKind.AUTHORIZATION),
-        (httpx.Response(404), PROVIDER_REJECTED, FailureKind.PROVIDER_REJECTION),
+        (
+            httpx.Response(400, json={"message": "request rejected"}),
+            PROVIDER_REJECTED,
+            FailureKind.VALIDATION,
+        ),
+        (
+            httpx.Response(401, json={"message": "request rejected"}),
+            PROVIDER_REJECTED,
+            FailureKind.AUTHENTICATION,
+        ),
+        (
+            httpx.Response(403, json={"message": "request rejected"}),
+            PROVIDER_REJECTED,
+            FailureKind.AUTHORIZATION,
+        ),
+        (
+            httpx.Response(404, json={"message": "request rejected"}),
+            PROVIDER_REJECTED,
+            FailureKind.PROVIDER_REJECTION,
+        ),
     ],
 )
 async def test_upsert_branches(response: httpx.Response, branch: str, kind: FailureKind) -> None:
@@ -199,8 +217,8 @@ async def test_upsert_branches(response: httpx.Response, branch: str, kind: Fail
 @pytest.mark.parametrize(
     ("response", "kind"),
     [
-        (httpx.Response(405), FailureKind.PROVIDER_REJECTION),
-        (httpx.Response(425), FailureKind.PROVIDER_REJECTION),
+        (httpx.Response(405, json={"message": "unconfirmed"}), FailureKind.TRANSPORT),
+        (httpx.Response(425, json={"message": "unconfirmed"}), FailureKind.TRANSPORT),
         (httpx.Response(200, json={}), FailureKind.PROTOCOL),
         (httpx.Response(200, json={"upsertedCount": 3}), FailureKind.PROTOCOL),
         (httpx.Response(200, json={"upsertedCount": 1.5}), FailureKind.PROTOCOL),

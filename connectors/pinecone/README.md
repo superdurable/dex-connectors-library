@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/pinecone`.
 
-The Go connector exposes `upsertVectors`, `queryVectors`, `fetchVectors`, `listVectorIDs`, `describeIndexStats`, `updateVector`, `deleteVectors`, and `clearNamespace`. The runnable [sample Flows](go/examples/sample-pinecone/README.md) use `upsertVectors` and `fetchVectors` with the static `pinecone` connection. Each operation uses a generated typed Step factory. Python and TypeScript v0.1.0 still implement only `upsertVectors` and `queryVectors`.
+Go, Python, and TypeScript expose `upsertVectors`, `queryVectors`, `fetchVectors`, `listVectorIDs`, `describeIndexStats`, `updateVector`, `deleteVectors`, and `clearNamespace`. The runnable [sample Flows](go/examples/sample-pinecone/README.md) use `upsertVectors` and `fetchVectors` with the static `pinecone` connection. Each operation uses a generated typed Step factory.
 
 ## Provider contract
 
@@ -25,8 +25,7 @@ The Python package is [`dex-connector-pinecone`](python/README.md), imported as
 `dex_connectors.pinecone`.
 
 The TypeScript package is [`@superdurable/connector-pinecone`](typescript/README.md).
-Its [runnable sample](typescript/examples/sample-pinecone/) uses the same static
-`pinecone` connection and upsert operation.
+The [Python](python/examples/sample_pinecone/flow.py) and [TypeScript](typescript/examples/sample-pinecone/) Workers register the upsert Flow and example Flows for fetch, listing, stats, update, deletion, and namespace clearing. They use the same static `pinecone` connection.
 
 ## Authorization and configuration
 
@@ -37,9 +36,9 @@ Start at [https://app.pinecone.io](https://app.pinecone.io) and follow the autho
 | Provider outcome | Dex outcome |
 | --- | --- |
 | Documented success response with valid JSON shape | Happy-path branch |
-| 400, 401, 403, or another definite 4xx; for `upsertVectors` only 400, 401, 403, 404, 411, 413, 414, 415, or 422 | Optional `providerRejected` branch |
-| 408, 409, 429, 5xx, transport interruption, any other `upsertVectors` status, or a transient credential failure such as an unavailable credential broker | Retry until the Step budget expires |
-| Malformed, incomplete, or oversized `queryVectors` response | Optional `invalidResponse` branch; `upsertVectors` declares `repeatOnUnknown: safe` and retries it |
+| Query rejection, or a write response with status 400, 401, 403, 404, 411, 413, 414, 415, or 422 and an error message without conflicting success fields | Optional `providerRejected` branch |
+| 408, 409, 429, 5xx, transport interruption, an unconfirmed write, or a transient credential failure such as an unavailable credential broker | Retry until the Step budget expires |
+| Malformed, incomplete, or oversized response | Queries select `invalidResponse`. Writes retry. |
 | Invalid input, an invalid credential, a required reauthorization, a missing or unselected connection, a credential broker refusal, or malformed stored credentials | Optional `defect` branch |
 
 Provider error bodies are never copied into Failures. A Flow fails when an optional branch is selected without wiring. The default retry policy is exponential from one second to five minutes, with unlimited attempts within one hour.
@@ -53,7 +52,7 @@ mock := pineconemock.New(t, ConnectionName)
 flow := NewFlow(mock.Connection())
 ```
 
-The mock defaults represent the same Meridian example resource across both operations.
+The mock defaults represent the same Meridian example resource across the sample operations.
 
 ## Verification limits
 

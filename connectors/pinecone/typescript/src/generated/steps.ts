@@ -5,7 +5,184 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { UpsertVectorsInput, UpsertVectorsOutput, QueryVectorsInput, QueryVectorsOutput } from './models.js';
+import type { FetchVectorsInput, FetchedVectors, ListVectorIDsInput, VectorIDPage, DescribeIndexStatsInput, IndexStats, UpdateVectorInput, VectorAction, DeleteVectorsInput, ClearNamespaceInput, UpsertVectorsInput, UpsertVectorsOutput, QueryVectorsInput, QueryVectorsOutput } from './models.js';
+
+/** Configuration for the fetchVectors connector Step. */
+export interface FetchVectorsStepConfig<StepInput, OperationInput = FetchVectorsInput, OperationOutput = FetchedVectors> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ fetchVectors(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Selected vectors were fetched. */
+  fetched: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinecone rejected the fetch. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinecone returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the fetchVectors Step from a named connection. */
+export function newFetchVectorsStep<StepInput, OperationInput = FetchVectorsInput, OperationOutput = FetchedVectors>(configuration: FetchVectorsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, fetched, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.fetchVectors(), connection: connection.reference, branches: [
+    goToBranch("fetched", fetched),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listVectorIDs connector Step. */
+export interface ListVectorIDsStepConfig<StepInput, OperationInput = ListVectorIDsInput, OperationOutput = VectorIDPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listVectorIDs(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Vector IDs were listed. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinecone rejected the list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinecone returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listVectorIDs Step from a named connection. */
+export function newListVectorIDsStep<StepInput, OperationInput = ListVectorIDsInput, OperationOutput = VectorIDPage>(configuration: ListVectorIDsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listVectorIDs(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the describeIndexStats connector Step. */
+export interface DescribeIndexStatsStepConfig<StepInput, OperationInput = DescribeIndexStatsInput, OperationOutput = IndexStats> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ describeIndexStats(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Index statistics were read. */
+  described: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinecone rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Pinecone returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the describeIndexStats Step from a named connection. */
+export function newDescribeIndexStatsStep<StepInput, OperationInput = DescribeIndexStatsInput, OperationOutput = IndexStats>(configuration: DescribeIndexStatsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, described, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.describeIndexStats(), connection: connection.reference, branches: [
+    goToBranch("described", described),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateVector connector Step. */
+export interface UpdateVectorStepConfig<StepInput, OperationInput = UpdateVectorInput, OperationOutput = VectorAction> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateVector(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The vector was updated. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Pinecone rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Pinecone returned invalid JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateVector Step from a named connection. */
+export function newUpdateVectorStep<StepInput, OperationInput = UpdateVectorInput, OperationOutput = VectorAction>(configuration: UpdateVectorStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateVector(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteVectors connector Step. */
+export interface DeleteVectorsStepConfig<StepInput, OperationInput = DeleteVectorsInput, OperationOutput = VectorAction> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteVectors(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Selected vectors were deleted. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Pinecone rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Pinecone returned invalid JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteVectors Step from a named connection. */
+export function newDeleteVectorsStep<StepInput, OperationInput = DeleteVectorsInput, OperationOutput = VectorAction>(configuration: DeleteVectorsStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteVectors(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the clearNamespace connector Step. */
+export interface ClearNamespaceStepConfig<StepInput, OperationInput = ClearNamespaceInput, OperationOutput = VectorAction> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ clearNamespace(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The namespace was cleared. */
+  cleared: StepTarget<MutationResult<OperationOutput>>;
+  /** Pinecone rejected the clear. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Pinecone returned invalid JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the clearNamespace Step from a named connection. */
+export function newClearNamespaceStep<StepInput, OperationInput = ClearNamespaceInput, OperationOutput = VectorAction>(configuration: ClearNamespaceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, cleared, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.clearNamespace(), connection: connection.reference, branches: [
+    goToBranch("cleared", cleared),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the upsertVectors connector Step. */
 export interface UpsertVectorsStepConfig<StepInput, OperationInput = UpsertVectorsInput, OperationOutput = UpsertVectorsOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -21,11 +198,14 @@ export interface UpsertVectorsStepConfig<StepInput, OperationInput = UpsertVecto
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, configuration, or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the upsertVectors Step from a named connection. */
 export function newUpsertVectorsStep<StepInput, OperationInput = UpsertVectorsInput, OperationOutput = UpsertVectorsOutput>(configuration: UpsertVectorsStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, upserted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, upserted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.upsertVectors(), connection: connection.reference, branches: [
     goToBranch("upserted", upserted),

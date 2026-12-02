@@ -9,6 +9,183 @@ export const ConnectorID = "pinecone";
 /** Provider identity for named connections. */
 export const ProviderID = "pinecone";
 
+/** Branch IDs for fetchVectors. */
+export const FetchVectorsBranch = {
+  Fetched: "fetched",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Selected vectors were fetched. */
+export const FetchVectorsBranchFetched = FetchVectorsBranch.Fetched;
+/** Pinecone rejected the fetch. */
+export const FetchVectorsBranchProviderRejected = FetchVectorsBranch.ProviderRejected;
+/** Pinecone returned invalid JSON. */
+export const FetchVectorsBranchInvalidResponse = FetchVectorsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const FetchVectorsBranchDefect = FetchVectorsBranch.Defect;
+/** Manifest definition for fetchVectors. */
+export const FetchVectorsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "fetchVectors" },
+  branches: [
+    { id: "fetched", description: "Selected vectors were fetched." },
+    { id: "providerRejected", description: "Pinecone rejected the fetch.", optional: true },
+    { id: "invalidResponse", description: "Pinecone returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for fetchVectors. */
+export const FetchVectorsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listVectorIDs. */
+export const ListVectorIDsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Vector IDs were listed. */
+export const ListVectorIDsBranchListed = ListVectorIDsBranch.Listed;
+/** Pinecone rejected the list. */
+export const ListVectorIDsBranchProviderRejected = ListVectorIDsBranch.ProviderRejected;
+/** Pinecone returned invalid JSON. */
+export const ListVectorIDsBranchInvalidResponse = ListVectorIDsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListVectorIDsBranchDefect = ListVectorIDsBranch.Defect;
+/** Manifest definition for listVectorIDs. */
+export const ListVectorIDsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listVectorIDs" },
+  branches: [
+    { id: "listed", description: "Vector IDs were listed." },
+    { id: "providerRejected", description: "Pinecone rejected the list.", optional: true },
+    { id: "invalidResponse", description: "Pinecone returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listVectorIDs. */
+export const ListVectorIDsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for describeIndexStats. */
+export const DescribeIndexStatsBranch = {
+  Described: "described",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Index statistics were read. */
+export const DescribeIndexStatsBranchDescribed = DescribeIndexStatsBranch.Described;
+/** Pinecone rejected the read. */
+export const DescribeIndexStatsBranchProviderRejected = DescribeIndexStatsBranch.ProviderRejected;
+/** Pinecone returned invalid JSON. */
+export const DescribeIndexStatsBranchInvalidResponse = DescribeIndexStatsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DescribeIndexStatsBranchDefect = DescribeIndexStatsBranch.Defect;
+/** Manifest definition for describeIndexStats. */
+export const DescribeIndexStatsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "describeIndexStats" },
+  branches: [
+    { id: "described", description: "Index statistics were read." },
+    { id: "providerRejected", description: "Pinecone rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Pinecone returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for describeIndexStats. */
+export const DescribeIndexStatsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateVector. */
+export const UpdateVectorBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The vector was updated. */
+export const UpdateVectorBranchUpdated = UpdateVectorBranch.Updated;
+/** Pinecone rejected the update. */
+export const UpdateVectorBranchProviderRejected = UpdateVectorBranch.ProviderRejected;
+/** Pinecone returned invalid JSON. */
+export const UpdateVectorBranchInvalidResponse = UpdateVectorBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateVectorBranchDefect = UpdateVectorBranch.Defect;
+/** Manifest definition for updateVector. */
+export const UpdateVectorDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateVector" },
+  branches: [
+    { id: "updated", description: "The vector was updated." },
+    { id: "providerRejected", description: "Pinecone rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Pinecone returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateVector. */
+export const UpdateVectorMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteVectors. */
+export const DeleteVectorsBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Selected vectors were deleted. */
+export const DeleteVectorsBranchDeleted = DeleteVectorsBranch.Deleted;
+/** Pinecone rejected the deletion. */
+export const DeleteVectorsBranchProviderRejected = DeleteVectorsBranch.ProviderRejected;
+/** Pinecone returned invalid JSON. */
+export const DeleteVectorsBranchInvalidResponse = DeleteVectorsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteVectorsBranchDefect = DeleteVectorsBranch.Defect;
+/** Manifest definition for deleteVectors. */
+export const DeleteVectorsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteVectors" },
+  branches: [
+    { id: "deleted", description: "Selected vectors were deleted." },
+    { id: "providerRejected", description: "Pinecone rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Pinecone returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteVectors. */
+export const DeleteVectorsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for clearNamespace. */
+export const ClearNamespaceBranch = {
+  Cleared: "cleared",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The namespace was cleared. */
+export const ClearNamespaceBranchCleared = ClearNamespaceBranch.Cleared;
+/** Pinecone rejected the clear. */
+export const ClearNamespaceBranchProviderRejected = ClearNamespaceBranch.ProviderRejected;
+/** Pinecone returned invalid JSON. */
+export const ClearNamespaceBranchInvalidResponse = ClearNamespaceBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ClearNamespaceBranchDefect = ClearNamespaceBranch.Defect;
+/** Manifest definition for clearNamespace. */
+export const ClearNamespaceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "clearNamespace" },
+  branches: [
+    { id: "cleared", description: "The namespace was cleared." },
+    { id: "providerRejected", description: "Pinecone rejected the clear.", optional: true },
+    { id: "invalidResponse", description: "Pinecone returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for clearNamespace. */
+export const ClearNamespaceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for upsertVectors. */
 export const UpsertVectorsBranch = {
   Upserted: "upserted",
@@ -34,6 +211,7 @@ export const UpsertVectorsDefinition: MutationDefinition = {
     { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for upsertVectors. */
 export const UpsertVectorsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
