@@ -4,19 +4,37 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListObjectsInput, ListObjectsOutput, HeadObjectInput, ObjectMetadata, GetObjectTextInput, ObjectText, PutObjectInput, StoredObject } from './models.js';
+import type { ListBucketsInput, ListBucketsOutput, CreateBucketInput, CreatedBucket, DeleteBucketInput, DeletedBucket, CreateFolderInput, CreatedFolder, DeleteFolderInput, DeletedFolder, ListFoldersInput, ListFoldersOutput, ListObjectsInput, ListObjectsOutput, HeadObjectInput, ObjectMetadata, GetObjectTextInput, ObjectText, GetObjectBytesInput, ObjectBytes, PutObjectInput, StoredObject, CopyObjectInput, CopiedObject, DeleteObjectInput, DeletedObject } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listBuckets through this connection. */
+  listBuckets(): Query<ListBucketsInput, ListBucketsOutput>;
+  /** Invoke createBucket through this connection. */
+  createBucket(): Mutation<CreateBucketInput, CreatedBucket>;
+  /** Invoke deleteBucket through this connection. */
+  deleteBucket(): Mutation<DeleteBucketInput, DeletedBucket>;
+  /** Invoke createFolder through this connection. */
+  createFolder(): Mutation<CreateFolderInput, CreatedFolder>;
+  /** Invoke deleteFolder through this connection. */
+  deleteFolder(): Mutation<DeleteFolderInput, DeletedFolder>;
+  /** Invoke listFolders through this connection. */
+  listFolders(): Query<ListFoldersInput, ListFoldersOutput>;
   /** Invoke listObjects through this connection. */
   listObjects(): Query<ListObjectsInput, ListObjectsOutput>;
   /** Invoke headObject through this connection. */
   headObject(): Query<HeadObjectInput, ObjectMetadata>;
   /** Invoke getObjectText through this connection. */
   getObjectText(): Query<GetObjectTextInput, ObjectText>;
+  /** Invoke getObjectBytes through this connection. */
+  getObjectBytes(): Query<GetObjectBytesInput, ObjectBytes>;
   /** Invoke putObject through this connection. */
   putObject(): Mutation<PutObjectInput, StoredObject>;
+  /** Invoke copyObject through this connection. */
+  copyObject(): Mutation<CopyObjectInput, CopiedObject>;
+  /** Invoke deleteObject through this connection. */
+  deleteObject(): Mutation<DeleteObjectInput, DeletedObject>;
 }
 
 /** Named connector connection kept outside Flow state. */

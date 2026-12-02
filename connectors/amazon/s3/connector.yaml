@@ -11,13 +11,14 @@ spec:
   provider: amazon-s3
   languages:
     python:
-      version: v0.1.1
+      version: v0.2.0
       package: dex-connector-amazon-s3
-      operations: [listObjects, headObject, getObjectText, putObject]
+      operations: [listBuckets, createBucket, deleteBucket, createFolder, deleteFolder, listFolders, listObjects, headObject, getObjectText, getObjectBytes, putObject, copyObject, deleteObject]
       triggers: []
     typescript:
-      version: v0.1.2
-      operations: [listObjects, headObject, getObjectText, putObject]
+      version: v0.2.0
+      exactIntegerModels: [ObjectBytes]
+      operations: [listBuckets, createBucket, deleteBucket, createFolder, deleteFolder, listFolders, listObjects, headObject, getObjectText, getObjectBytes, putObject, copyObject, deleteObject]
       triggers: []
   codegen:
     go:

@@ -7,6 +7,7 @@ import { ReauthorizationRequiredError, type Call, type CredentialProvider, type 
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
 import { GetObjectTextOperation, HeadObjectOperation, ListObjectsOperation, PutObjectOperation } from './operations.js';
+import { CopyObjectOperation, CreateBucketOperation, ListBucketsOperation, DeleteBucketOperation, CreateFolderOperation, DeleteFolderOperation, ListFoldersOperation, GetObjectBytesOperation, DeleteObjectOperation } from './management.js';
 
 /** Report a credential failure that no later attempt resolves without a person. */
 function isTerminalCredentialError(error: unknown): boolean {
@@ -43,7 +44,7 @@ export interface S3Session {
 
 /** S3 request data before SigV4 signing. */
 export interface S3Request {
-  /** HTTP method. */ method: 'GET' | 'HEAD' | 'PUT';
+  /** HTTP method. */ method: 'GET' | 'HEAD' | 'PUT' | 'DELETE';
   /** Bucket name. */ bucket: string;
   /** Optional object key. */ key?: string;
   /** Query parameters. */ query?: Record<string, string>;
@@ -98,13 +99,40 @@ export class S3Client {
   /** Bind the text query. */ getObjectText(): GetObjectTextOperation { return new GetObjectTextOperation(this); }
   /** Bind the object write mutation. */ putObject(): PutObjectOperation { return new PutObjectOperation(this); }
 
+  /** Bind the S3 list buckets operation. */
+  listBuckets(): ListBucketsOperation { return new ListBucketsOperation(this); }
+
+  /** Bind the S3 delete bucket operation. */
+  deleteBucket(): DeleteBucketOperation { return new DeleteBucketOperation(this); }
+
+  /** Bind the S3 create folder operation. */
+  createFolder(): CreateFolderOperation { return new CreateFolderOperation(this); }
+
+  /** Bind the S3 delete folder operation. */
+  deleteFolder(): DeleteFolderOperation { return new DeleteFolderOperation(this); }
+
+  /** Bind the S3 list folders operation. */
+  listFolders(): ListFoldersOperation { return new ListFoldersOperation(this); }
+
+  /** Bind the S3 get object bytes operation. */
+  getObjectBytes(): GetObjectBytesOperation { return new GetObjectBytesOperation(this); }
+
+  /** Bind the S3 delete object operation. */
+  deleteObject(): DeleteObjectOperation { return new DeleteObjectOperation(this); }
+
+  /** Bind bounded bucket creation. */
+  createBucket(): CreateBucketOperation { return new CreateBucketOperation(this); }
+
+  /** Bind bounded object copying. */
+  copyObject(): CopyObjectOperation { return new CopyObjectOperation(this); }
+
   /** Resolve current credentials once per Invoke without exposing secret-bearing errors. */
   async startSession(call: Call): Promise<S3Session | undefined> {
     return (await this.resolveSession(call)) ?? undefined;
   }
 
   /** Return null for a transient credential failure and undefined for a terminal or invalid one. */
-  private async resolveSession(call: Call): Promise<S3Session | null | undefined> {
+  async resolveSession(call: Call): Promise<S3Session | null | undefined> {
     let credentials: Credentials;
     try { credentials = await this.credentials.resolve(call, call.context.cancellationSignal); }
     catch (error) { return isTerminalCredentialError(error) ? undefined : null; }
@@ -129,14 +157,14 @@ export class S3Client {
   }
 
   /** Send a SigV4 request once; Dex owns operation retries. */
-  async exchange(call: Call, session: S3Session, request: S3Request): Promise<S3Response> {
+  async exchange(call: Call, session: S3Session, request: S3Request, signal = call.context.cancellationSignal): Promise<S3Response> {
     const target = this.requestURL(request);
     const now = this.now();
     const amzDate = now.toISOString().replace(/[-:]|\.\d{3}/g, '');
     const body = request.body;
     const payloadHash = body ? createHash('sha256').update(body).digest('hex') : emptyHash;
     const headers: Record<string, string> = { ...request.headers, 'x-amz-content-sha256': payloadHash, 'x-amz-date': amzDate };
-    if (body) headers['content-length'] = String(body.length);
+    if (body?.length) headers['content-length'] = String(body.length);
     if (session.sessionToken) headers['x-amz-security-token'] = session.sessionToken;
     const signed: Record<string, string> = { host: target.host.toLowerCase() };
     for (const [name, value] of Object.entries(headers)) signed[name.toLowerCase()] = value.trim().replace(/\s+/g, ' ');
@@ -152,7 +180,7 @@ export class S3Client {
     const remaining = call.context.deadline ? call.context.deadline.getTime() - Date.now() : 12_000;
     const timeoutMs = Math.max(1, Math.min(12_000, remaining));
     try {
-      const response = await this.send({ url: target.toString(), method: request.method, headers, ...(body ? { body } : {}), maxResponseBytes: request.maxBytes ?? this.maxResponseBytes, addressPolicy: this.isAmazonEndpoint ? 'publicHTTPS' : 'privateNetworkHTTP', timeoutMs, signal: call.context.cancellationSignal });
+      const response = await this.send({ url: target.toString(), method: request.method, headers, ...(body ? { body } : {}), maxResponseBytes: request.maxBytes ?? this.maxResponseBytes, addressPolicy: this.isAmazonEndpoint ? 'publicHTTPS' : 'privateNetworkHTTP', timeoutMs, signal });
       return { ...response, isTooLarge: false };
     } catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined) return { status: error.status, headers: error.headers ?? {}, body: new Uint8Array(), isTooLarge: true };
@@ -172,10 +200,11 @@ export class S3Client {
     const target = new URL(this.endpoint);
     const basePath = target.pathname.replace(/\/$/, '');
     const usePath = this.addressingStyle === 'path' || (this.addressingStyle === 'auto' && (!this.isAmazonEndpoint || request.bucket.includes('.')));
-    if (usePath) target.pathname = escapeS3Path(`${basePath}/${request.bucket}${request.key === undefined ? '' : `/${request.key}`}`);
+    if (!request.bucket) target.pathname = escapeS3Path(basePath + "/");
+    else if (usePath) target.pathname = escapeS3Path(`${basePath}/${request.bucket}${request.key === undefined ? '' : `/${request.key}`}`);
     else { target.hostname = `${request.bucket}.${target.hostname}`; target.pathname = escapeS3Path(`${basePath}/${request.key ?? ''}`); }
     const query = Object.entries(request.query ?? {}).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
-    target.search = query.map(([name, value]) => `${encodeURIComponent(name)}=${encodeURIComponent(value)}`).join('&');
+    target.search = query.map(([name, value]) => `${escapeS3Path(name).replaceAll("/", "%2F")}=${escapeS3Path(value).replaceAll("/", "%2F")}`).join('&');
     return target;
   }
 }
@@ -214,4 +243,5 @@ export function safeHeader(response: S3Response, name: string, session: S3Sessio
 }
 
 function hmac(key: string | Uint8Array, value: string): Buffer { return createHmac('sha256', key).update(value).digest(); }
-function escapeS3Path(path: string): string { return Array.from(encoder.encode(path)).map(byte => (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122) || (byte >= 48 && byte <= 57) || [45, 46, 95, 126, 47].includes(byte) ? String.fromCharCode(byte) : `%${byte.toString(16).toUpperCase().padStart(2, '0')}`).join(''); }
+/** Encode a key path for S3 SigV4 and copy-source headers. */
+export function escapeS3Path(path: string): string { return Array.from(encoder.encode(path)).map(byte => (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122) || (byte >= 48 && byte <= 57) || [45, 46, 95, 126, 47].includes(byte) ? String.fromCharCode(byte) : `%${byte.toString(16).toUpperCase().padStart(2, '0')}`).join(''); }

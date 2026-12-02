@@ -9,38 +9,92 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_OBJECT_TEXT_DEFINITION, HEAD_OBJECT_DEFINITION, LIST_OBJECTS_DEFINITION, PUT_OBJECT_DEFINITION
-from ..models import GetObjectTextInput, HeadObjectInput, ListObjectsInput, ListObjectsOutput, ObjectMetadata, ObjectText, PutObjectInput, StoredObject
+from .definitions import CONNECTOR_ID, COPY_OBJECT_DEFINITION, CREATE_BUCKET_DEFINITION, CREATE_FOLDER_DEFINITION, DELETE_BUCKET_DEFINITION, DELETE_FOLDER_DEFINITION, DELETE_OBJECT_DEFINITION, GET_OBJECT_BYTES_DEFINITION, GET_OBJECT_TEXT_DEFINITION, HEAD_OBJECT_DEFINITION, LIST_BUCKETS_DEFINITION, LIST_FOLDERS_DEFINITION, LIST_OBJECTS_DEFINITION, PUT_OBJECT_DEFINITION
+from ..models import CopiedObject, CopyObjectInput, CreateBucketInput, CreateFolderInput, CreatedBucket, CreatedFolder, DeleteBucketInput, DeleteFolderInput, DeleteObjectInput, DeletedBucket, DeletedFolder, DeletedObject, GetObjectBytesInput, GetObjectTextInput, HeadObjectInput, ListBucketsInput, ListBucketsOutput, ListFoldersInput, ListFoldersOutput, ListObjectsInput, ListObjectsOutput, ObjectBytes, ObjectMetadata, ObjectText, PutObjectInput, StoredObject
 
 class Connection:
 
-    __slots__ = ('_list_objects', '_head_object', '_get_object_text', '_put_object', '_client', 'reference')
+    __slots__ = ('_list_buckets', '_create_bucket', '_delete_bucket', '_create_folder', '_delete_folder', '_list_folders', '_list_objects', '_head_object', '_get_object_text', '_get_object_bytes', '_put_object', '_copy_object', '_delete_object', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_buckets: Query[ListBucketsInput, ListBucketsOutput],
+        create_bucket: Mutation[CreateBucketInput, CreatedBucket],
+        delete_bucket: Mutation[DeleteBucketInput, DeletedBucket],
+        create_folder: Mutation[CreateFolderInput, CreatedFolder],
+        delete_folder: Mutation[DeleteFolderInput, DeletedFolder],
+        list_folders: Query[ListFoldersInput, ListFoldersOutput],
         list_objects: Query[ListObjectsInput, ListObjectsOutput],
         head_object: Query[HeadObjectInput, ObjectMetadata],
         get_object_text: Query[GetObjectTextInput, ObjectText],
+        get_object_bytes: Query[GetObjectBytesInput, ObjectBytes],
         put_object: Mutation[PutObjectInput, StoredObject],
+        copy_object: Mutation[CopyObjectInput, CopiedObject],
+        delete_object: Mutation[DeleteObjectInput, DeletedObject],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_objects is None or head_object is None or get_object_text is None or put_object is None:
+        if reference.provider != CONNECTOR_ID or list_buckets is None or create_bucket is None or delete_bucket is None or create_folder is None or delete_folder is None or list_folders is None or list_objects is None or head_object is None or get_object_text is None or get_object_bytes is None or put_object is None or copy_object is None or delete_object is None:
             raise ValueError("Amazon S3 connection provider and operations are required")
+        if list_buckets.definition().operation != LIST_BUCKETS_DEFINITION.operation:
+            raise ValueError("Amazon S3 connection operation identity differs")
+        if create_bucket.definition().operation != CREATE_BUCKET_DEFINITION.operation:
+            raise ValueError("Amazon S3 connection operation identity differs")
+        if delete_bucket.definition().operation != DELETE_BUCKET_DEFINITION.operation:
+            raise ValueError("Amazon S3 connection operation identity differs")
+        if create_folder.definition().operation != CREATE_FOLDER_DEFINITION.operation:
+            raise ValueError("Amazon S3 connection operation identity differs")
+        if delete_folder.definition().operation != DELETE_FOLDER_DEFINITION.operation:
+            raise ValueError("Amazon S3 connection operation identity differs")
+        if list_folders.definition().operation != LIST_FOLDERS_DEFINITION.operation:
+            raise ValueError("Amazon S3 connection operation identity differs")
         if list_objects.definition().operation != LIST_OBJECTS_DEFINITION.operation:
             raise ValueError("Amazon S3 connection operation identity differs")
         if head_object.definition().operation != HEAD_OBJECT_DEFINITION.operation:
             raise ValueError("Amazon S3 connection operation identity differs")
         if get_object_text.definition().operation != GET_OBJECT_TEXT_DEFINITION.operation:
             raise ValueError("Amazon S3 connection operation identity differs")
+        if get_object_bytes.definition().operation != GET_OBJECT_BYTES_DEFINITION.operation:
+            raise ValueError("Amazon S3 connection operation identity differs")
         if put_object.definition().operation != PUT_OBJECT_DEFINITION.operation:
             raise ValueError("Amazon S3 connection operation identity differs")
+        if copy_object.definition().operation != COPY_OBJECT_DEFINITION.operation:
+            raise ValueError("Amazon S3 connection operation identity differs")
+        if delete_object.definition().operation != DELETE_OBJECT_DEFINITION.operation:
+            raise ValueError("Amazon S3 connection operation identity differs")
         self.reference = reference
+        self._list_buckets = list_buckets
+        self._create_bucket = create_bucket
+        self._delete_bucket = delete_bucket
+        self._create_folder = create_folder
+        self._delete_folder = delete_folder
+        self._list_folders = list_folders
         self._list_objects = list_objects
         self._head_object = head_object
         self._get_object_text = get_object_text
+        self._get_object_bytes = get_object_bytes
         self._put_object = put_object
+        self._copy_object = copy_object
+        self._delete_object = delete_object
         self._client = client
+
+    def list_buckets(self) -> Query[ListBucketsInput, ListBucketsOutput]:
+        return self._list_buckets
+
+    def create_bucket(self) -> Mutation[CreateBucketInput, CreatedBucket]:
+        return self._create_bucket
+
+    def delete_bucket(self) -> Mutation[DeleteBucketInput, DeletedBucket]:
+        return self._delete_bucket
+
+    def create_folder(self) -> Mutation[CreateFolderInput, CreatedFolder]:
+        return self._create_folder
+
+    def delete_folder(self) -> Mutation[DeleteFolderInput, DeletedFolder]:
+        return self._delete_folder
+
+    def list_folders(self) -> Query[ListFoldersInput, ListFoldersOutput]:
+        return self._list_folders
 
     def list_objects(self) -> Query[ListObjectsInput, ListObjectsOutput]:
         return self._list_objects
@@ -51,8 +105,17 @@ class Connection:
     def get_object_text(self) -> Query[GetObjectTextInput, ObjectText]:
         return self._get_object_text
 
+    def get_object_bytes(self) -> Query[GetObjectBytesInput, ObjectBytes]:
+        return self._get_object_bytes
+
     def put_object(self) -> Mutation[PutObjectInput, StoredObject]:
         return self._put_object
+
+    def copy_object(self) -> Mutation[CopyObjectInput, CopiedObject]:
+        return self._copy_object
+
+    def delete_object(self) -> Mutation[DeleteObjectInput, DeletedObject]:
+        return self._delete_object
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -70,19 +133,28 @@ setattr(Connection, '__module__', 'dex_connectors.amazon_s3.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Amazon S3 client is required")
-    return Connection(reference, client.list_objects(), client.head_object(), client.get_object_text(), client.put_object(), client)
+    return Connection(reference, client.list_buckets(), client.create_bucket(), client.delete_bucket(), client.create_folder(), client.delete_folder(), client.list_folders(), client.list_objects(), client.head_object(), client.get_object_text(), client.get_object_bytes(), client.put_object(), client.copy_object(), client.delete_object(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.amazon_s3.connection')
 
 
 def new_connection_with_operations(
+    list_buckets: Query[ListBucketsInput, ListBucketsOutput],
+    create_bucket: Mutation[CreateBucketInput, CreatedBucket],
+    delete_bucket: Mutation[DeleteBucketInput, DeletedBucket],
+    create_folder: Mutation[CreateFolderInput, CreatedFolder],
+    delete_folder: Mutation[DeleteFolderInput, DeletedFolder],
+    list_folders: Query[ListFoldersInput, ListFoldersOutput],
     list_objects: Query[ListObjectsInput, ListObjectsOutput],
     head_object: Query[HeadObjectInput, ObjectMetadata],
     get_object_text: Query[GetObjectTextInput, ObjectText],
+    get_object_bytes: Query[GetObjectBytesInput, ObjectBytes],
     put_object: Mutation[PutObjectInput, StoredObject],
+    copy_object: Mutation[CopyObjectInput, CopiedObject],
+    delete_object: Mutation[DeleteObjectInput, DeletedObject],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_objects, head_object, get_object_text, put_object)
+    return Connection(reference, list_buckets, create_bucket, delete_bucket, create_folder, delete_folder, list_folders, list_objects, head_object, get_object_text, get_object_bytes, put_object, copy_object, delete_object)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.amazon_s3.connection')
 

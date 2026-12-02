@@ -5,15 +5,16 @@
 import os
 import tempfile
 from pathlib import Path
+from typing import Any
 
 from dex import AsyncWorker, BlobCacheConfig, Flow, Registry, WorkerOptions, open_blob_cache
 
 from .flow import ReportArchiveInput
 
 
-async def run_worker(flow: Flow[ReportArchiveInput]) -> None:
-    """Serve the registered report archive Flow until shutdown."""
-    registry = Registry([flow], allow_async_handlers=True)
+async def run_worker(flow: Flow[ReportArchiveInput], operations: tuple[Flow[Any], ...] = ()) -> None:
+    """Serve the registered archive and management Flows until shutdown."""
+    registry = Registry([flow, *operations], allow_async_handlers=True)
     cache_directory = os.environ.get(
         "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-s3-python-blobs")
     )

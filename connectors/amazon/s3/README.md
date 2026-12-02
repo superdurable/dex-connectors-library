@@ -359,14 +359,12 @@ prefix; its mock-backed Dex test exercises both folder mutations. Run it only
 with a temporary prefix, because deletion removes every current object beneath
 that prefix.
 
-The [TypeScript package](typescript/) implements all four operations at its
-independent `v0.1.2` package version. Its [report archive
-example](typescript/examples/report-archive/) writes a create-only text object,
-then inspects, reads, and lists it through a real Dex Flow. The TypeScript
-conformance fixture replays Go-verified provider responses for every branch,
-429, 5xx, transport failure, and create-only read-back. The example integration
-test runs against a real `dexcli dev` stack and a local S3 fixture; live Amazon
-S3, Cloudflare R2, and MinIO behavior remains unverified for TypeScript.
+The [Python](python/) and [TypeScript](typescript/) packages provide all 13
+operations. Both report archive Workers also register bucket and folder
+management, binary reads, object copying, and object deletion as separate
+Flows. The examples exercise a real Dex Worker with a local S3 fixture.
+Live Amazon S3, Cloudflare R2, and MinIO authorization and behavior remain
+unverified for both packages.
 
 ## Verification
 

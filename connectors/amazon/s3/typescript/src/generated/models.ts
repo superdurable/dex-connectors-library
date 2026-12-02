@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 const goTimeJSONPattern = /^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d+))?(Z|([+-])(\d{2}):(\d{2}))$/;
 
@@ -122,6 +188,105 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListBucketsInput selects one bounded page of bucket names. */
+export interface ListBucketsInput {
+  /** Prefix filters names by their leading characters; blank lists all names. */
+  "prefix"?: string | undefined;
+  /** ContinuationToken is the opaque token from an earlier page; blank starts at the beginning. */
+  "continuationToken"?: string | undefined;
+  /** MaxBuckets is the page size from 1 to 10000; zero uses 100. */
+  "maxBuckets"?: number | undefined;
+}
+/** BucketSummary names a bucket owned by the connection's AWS account. */
+export interface BucketSummary {
+  /** Name is the bucket name. */
+  "name": string;
+  /** CreationDate is the bucket creation time. */
+  "creationDate": string;
+  /** Region is the bucket's AWS Region when S3 includes it. */
+  "region"?: string | undefined;
+}
+/** ListBucketsOutput contains one page and its continuation token. */
+export interface ListBucketsOutput {
+  /** Buckets are the bucket summaries in the response. */
+  "buckets": Array<BucketSummary> | null;
+  /** NextContinuationToken resumes the listing when S3 returned another page. */
+  "nextContinuationToken"?: string | undefined;
+}
+/** CreateBucketInput names a new general purpose bucket in the connection's Region. */
+export interface CreateBucketInput {
+  /** Bucket is a globally unique bucket name. */
+  "bucket": string;
+}
+/** CreatedBucket identifies a bucket accepted by S3. */
+export interface CreatedBucket {
+  /** Bucket is the new bucket name. */
+  "bucket": string;
+  /** Region is the Region selected by the connection. */
+  "region": string;
+}
+/** DeleteBucketInput names an empty bucket to delete. */
+export interface DeleteBucketInput {
+  /** Bucket is the bucket name; blank uses the connection default. */
+  "bucket"?: string | undefined;
+}
+/** DeletedBucket names a bucket S3 accepted for deletion. */
+export interface DeletedBucket {
+  /** Bucket is the bucket name. */
+  "bucket": string;
+}
+/** CreateFolderInput names a zero-byte folder marker. */
+export interface CreateFolderInput {
+  /** Bucket is the bucket; blank uses the connection default. */
+  "bucket"?: string | undefined;
+  /** Prefix is the folder path; the connector adds a trailing slash when absent. */
+  "prefix": string;
+}
+/** CreatedFolder identifies a folder marker stored in S3. */
+export interface CreatedFolder {
+  /** Bucket is the bucket. */
+  "bucket": string;
+  /** Prefix ends with a slash. */
+  "prefix": string;
+}
+/** DeleteFolderInput names a prefix whose current objects should be removed. */
+export interface DeleteFolderInput {
+  /** Bucket is the bucket; blank uses the connection default. */
+  "bucket"?: string | undefined;
+  /** Prefix is the folder path; the connector adds a trailing slash when absent. */
+  "prefix": string;
+}
+/** DeletedFolder identifies a folder prefix after its current objects are absent. */
+export interface DeletedFolder {
+  /** Bucket is the bucket. */
+  "bucket": string;
+  /** Prefix ends with a slash. */
+  "prefix": string;
+}
+/** ListFoldersInput selects one page of immediate child prefixes in a bucket. */
+export interface ListFoldersInput {
+  /** Bucket is the bucket; blank uses the connection default. */
+  "bucket"?: string | undefined;
+  /** ParentPrefix is the parent folder path, ending in a slash; blank lists the root. */
+  "parentPrefix"?: string | undefined;
+  /** ContinuationToken resumes a prior page; blank begins at the start. */
+  "continuationToken"?: string | undefined;
+  /** MaxKeys is 1 to 1000; zero uses the connection listPageSize. */
+  "maxKeys"?: number | undefined;
+}
+/** ListFoldersOutput contains immediate child folder prefixes and the next page token. */
+export interface ListFoldersOutput {
+  /** Bucket is the bucket. */
+  "bucket": string;
+  /** ParentPrefix is the requested parent prefix. */
+  "parentPrefix"?: string | undefined;
+  /** Folders are complete child prefixes ending in a slash. */
+  "folders"?: Array<string> | undefined;
+  /** NextContinuationToken resumes a truncated page. */
+  "nextContinuationToken"?: string | undefined;
+  /** IsTruncated reports that more pages remain. */
+  "isTruncated": boolean;
+}
 /** ListObjectsInput selects one page of a bucket listing. Keys are listed in UTF-8 binary order. */
 export interface ListObjectsInput {
   /** Bucket is the bucket name; blank uses the connection's defaultBucket. */
@@ -238,6 +403,32 @@ export interface ObjectText {
   /** Text is the complete object content, unchanged, including any byte order mark. */
   "text"?: string | undefined;
 }
+/** GetObjectBytesInput identifies an object whose complete bytes fit the connection response limit. */
+export interface GetObjectBytesInput {
+  /** Bucket is the bucket; blank uses the connection default. */
+  "bucket"?: string | undefined;
+  /** Key is the object key. */
+  "key": string;
+}
+/** ObjectBytes contains one bounded binary object, encoded as base64 in Flow JSON state. */
+export interface ObjectBytes {
+  /** Bucket is the object's bucket. */
+  "bucket": string;
+  /** Key is the object key. */
+  "key": string;
+  /** ContentType is the stored media type. */
+  "contentType"?: string | undefined;
+  /** ETag is S3's quoted entity tag. */
+  "eTag"?: string | undefined;
+  /** VersionID is set for a versioned object. */
+  "versionId"?: string | undefined;
+  /** LastModified is the last modification time when supplied. */
+  "lastModified"?: string | undefined;
+  /** SizeBytes is the full object size. */
+  "sizeBytes": SignedInteger;
+  /** Bytes are the complete object content; nil on non-success branches. */
+  "bytes"?: string | undefined;
+}
 /** PutObjectInput describes one object to store. Set at most one of TextContent and ByteContent; leaving
    * both empty stores an empty object. */
 export interface PutObjectInput {
@@ -279,6 +470,136 @@ export interface StoredObject {
    * Step execution stored, so this attempt wrote nothing. */
   "isFromEarlierAttempt"?: boolean | undefined;
 }
+/** CopyObjectInput copies one source object to a destination key, replacing its metadata. */
+export interface CopyObjectInput {
+  /** SourceBucket is the source bucket; blank uses the connection default. */
+  "sourceBucket"?: string | undefined;
+  /** SourceKey is the source object key. */
+  "sourceKey": string;
+  /** DestinationBucket is the destination bucket; blank uses the connection default. */
+  "destinationBucket"?: string | undefined;
+  /** DestinationKey is the key that receives the copy. */
+  "destinationKey": string;
+  /** ContentType is the media type of the copied object; other source metadata is not retained. */
+  "contentType": string;
+  /** SourceETag, when set, makes S3 copy only the source version with that ETag. */
+  "sourceETag"?: string | undefined;
+  /** Metadata replaces source user metadata; the connector also adds its idempotency marker. */
+  "metadata"?: { [key: string]: string } | undefined;
+}
+/** CopiedObject identifies the destination after S3 accepted or a read-back confirmed the copy. */
+export interface CopiedObject {
+  /** SourceBucket is the source bucket. */
+  "sourceBucket": string;
+  /** SourceKey is the source key. */
+  "sourceKey": string;
+  /** DestinationBucket is the destination bucket. */
+  "destinationBucket": string;
+  /** DestinationKey is the destination key. */
+  "destinationKey": string;
+  /** ETag is the destination ETag, including quotes when supplied. */
+  "eTag"?: string | undefined;
+  /** VersionID is the destination version when versioning is enabled. */
+  "versionId"?: string | undefined;
+  /** IsFromEarlierAttempt reports that a destination marker confirmed an earlier send. */
+  "isFromEarlierAttempt"?: boolean | undefined;
+}
+/** DeleteObjectInput identifies the current object to remove. */
+export interface DeleteObjectInput {
+  /** Bucket is the bucket name; blank uses the connection's defaultBucket. */
+  "bucket"?: string | undefined;
+  /** Key is the object key to remove. */
+  "key": string;
+}
+/** DeletedObject identifies the key whose deletion S3 accepted. */
+export interface DeletedObject {
+  /** Bucket is the bucket containing the key. */
+  "bucket": string;
+  /** Key is the removed object's key. */
+  "key": string;
+}
+
+/** Runtime validator for ListBucketsInput. */
+export const ListBucketsInputSchema = z.strictObject({
+  "prefix": z.string().optional(),
+  "continuationToken": z.string().optional(),
+  "maxBuckets": z.number().int().optional(),
+}) satisfies z.ZodType<ListBucketsInput>;
+
+/** Runtime validator for BucketSummary. */
+export const BucketSummarySchema = z.strictObject({
+  "name": z.string(),
+  "creationDate": GoTimeJSONSchema,
+  "region": z.string().optional(),
+}) satisfies z.ZodType<BucketSummary>;
+
+/** Runtime validator for ListBucketsOutput. */
+export const ListBucketsOutputSchema = z.strictObject({
+  "buckets": z.array(BucketSummarySchema).nullable(),
+  "nextContinuationToken": z.string().optional(),
+}) satisfies z.ZodType<ListBucketsOutput>;
+
+/** Runtime validator for CreateBucketInput. */
+export const CreateBucketInputSchema = z.strictObject({
+  "bucket": z.string(),
+}) satisfies z.ZodType<CreateBucketInput>;
+
+/** Runtime validator for CreatedBucket. */
+export const CreatedBucketSchema = z.strictObject({
+  "bucket": z.string(),
+  "region": z.string(),
+}) satisfies z.ZodType<CreatedBucket>;
+
+/** Runtime validator for DeleteBucketInput. */
+export const DeleteBucketInputSchema = z.strictObject({
+  "bucket": z.string().optional(),
+}) satisfies z.ZodType<DeleteBucketInput>;
+
+/** Runtime validator for DeletedBucket. */
+export const DeletedBucketSchema = z.strictObject({
+  "bucket": z.string(),
+}) satisfies z.ZodType<DeletedBucket>;
+
+/** Runtime validator for CreateFolderInput. */
+export const CreateFolderInputSchema = z.strictObject({
+  "bucket": z.string().optional(),
+  "prefix": z.string(),
+}) satisfies z.ZodType<CreateFolderInput>;
+
+/** Runtime validator for CreatedFolder. */
+export const CreatedFolderSchema = z.strictObject({
+  "bucket": z.string(),
+  "prefix": z.string(),
+}) satisfies z.ZodType<CreatedFolder>;
+
+/** Runtime validator for DeleteFolderInput. */
+export const DeleteFolderInputSchema = z.strictObject({
+  "bucket": z.string().optional(),
+  "prefix": z.string(),
+}) satisfies z.ZodType<DeleteFolderInput>;
+
+/** Runtime validator for DeletedFolder. */
+export const DeletedFolderSchema = z.strictObject({
+  "bucket": z.string(),
+  "prefix": z.string(),
+}) satisfies z.ZodType<DeletedFolder>;
+
+/** Runtime validator for ListFoldersInput. */
+export const ListFoldersInputSchema = z.strictObject({
+  "bucket": z.string().optional(),
+  "parentPrefix": z.string().optional(),
+  "continuationToken": z.string().optional(),
+  "maxKeys": z.number().int().optional(),
+}) satisfies z.ZodType<ListFoldersInput>;
+
+/** Runtime validator for ListFoldersOutput. */
+export const ListFoldersOutputSchema = z.strictObject({
+  "bucket": z.string(),
+  "parentPrefix": z.string().optional(),
+  "folders": z.array(z.string()).optional(),
+  "nextContinuationToken": z.string().optional(),
+  "isTruncated": z.boolean(),
+}) satisfies z.ZodType<ListFoldersOutput>;
 
 /** Runtime validator for ListObjectsInput. */
 export const ListObjectsInputSchema = z.strictObject({
@@ -353,6 +674,24 @@ export const ObjectTextSchema = z.strictObject({
   "text": z.string().optional(),
 }) satisfies z.ZodType<ObjectText>;
 
+/** Runtime validator for GetObjectBytesInput. */
+export const GetObjectBytesInputSchema = z.strictObject({
+  "bucket": z.string().optional(),
+  "key": z.string(),
+}) satisfies z.ZodType<GetObjectBytesInput>;
+
+/** Runtime validator for ObjectBytes. */
+export const ObjectBytesSchema = z.strictObject({
+  "bucket": z.string(),
+  "key": z.string(),
+  "contentType": z.string().optional(),
+  "eTag": z.string().optional(),
+  "versionId": z.string().optional(),
+  "lastModified": GoTimeJSONSchema.optional(),
+  "sizeBytes": signedIntegerSchema,
+  "bytes": z.base64().optional(),
+}) satisfies z.ZodType<ObjectBytes>;
+
 /** Runtime validator for PutObjectInput. */
 export const PutObjectInputSchema = z.strictObject({
   "bucket": z.string().optional(),
@@ -375,3 +714,37 @@ export const StoredObjectSchema = z.strictObject({
   "lastModified": GoTimeJSONSchema.optional(),
   "isFromEarlierAttempt": z.boolean().optional(),
 }) satisfies z.ZodType<StoredObject>;
+
+/** Runtime validator for CopyObjectInput. */
+export const CopyObjectInputSchema = z.strictObject({
+  "sourceBucket": z.string().optional(),
+  "sourceKey": z.string(),
+  "destinationBucket": z.string().optional(),
+  "destinationKey": z.string(),
+  "contentType": z.string(),
+  "sourceETag": z.string().optional(),
+  "metadata": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<CopyObjectInput>;
+
+/** Runtime validator for CopiedObject. */
+export const CopiedObjectSchema = z.strictObject({
+  "sourceBucket": z.string(),
+  "sourceKey": z.string(),
+  "destinationBucket": z.string(),
+  "destinationKey": z.string(),
+  "eTag": z.string().optional(),
+  "versionId": z.string().optional(),
+  "isFromEarlierAttempt": z.boolean().optional(),
+}) satisfies z.ZodType<CopiedObject>;
+
+/** Runtime validator for DeleteObjectInput. */
+export const DeleteObjectInputSchema = z.strictObject({
+  "bucket": z.string().optional(),
+  "key": z.string(),
+}) satisfies z.ZodType<DeleteObjectInput>;
+
+/** Runtime validator for DeletedObject. */
+export const DeletedObjectSchema = z.strictObject({
+  "bucket": z.string(),
+  "key": z.string(),
+}) satisfies z.ZodType<DeletedObject>;

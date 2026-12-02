@@ -2,13 +2,67 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListObjectsInput, ObjectSummary, ListObjectsOutput, HeadObjectInput, ObjectMetadata, GetObjectTextInput, ObjectText, PutObjectInput, StoredObject } from './models.js';
-import { ListObjectsInputSchema, ObjectSummarySchema, ListObjectsOutputSchema, HeadObjectInputSchema, ObjectMetadataSchema, GetObjectTextInputSchema, ObjectTextSchema, PutObjectInputSchema, StoredObjectSchema } from './models.js';
-import { ProviderID, ConnectorID, ListObjectsDefinition, HeadObjectDefinition, GetObjectTextDefinition, PutObjectDefinition } from './definitions.js';
+import type { ListBucketsInput, BucketSummary, ListBucketsOutput, CreateBucketInput, CreatedBucket, DeleteBucketInput, DeletedBucket, CreateFolderInput, CreatedFolder, DeleteFolderInput, DeletedFolder, ListFoldersInput, ListFoldersOutput, ListObjectsInput, ObjectSummary, ListObjectsOutput, HeadObjectInput, ObjectMetadata, GetObjectTextInput, ObjectText, GetObjectBytesInput, ObjectBytes, PutObjectInput, StoredObject, CopyObjectInput, CopiedObject, DeleteObjectInput, DeletedObject } from './models.js';
+import { parseExactIntegerJSON, ListBucketsInputSchema, BucketSummarySchema, ListBucketsOutputSchema, CreateBucketInputSchema, CreatedBucketSchema, DeleteBucketInputSchema, DeletedBucketSchema, CreateFolderInputSchema, CreatedFolderSchema, DeleteFolderInputSchema, DeletedFolderSchema, ListFoldersInputSchema, ListFoldersOutputSchema, ListObjectsInputSchema, ObjectSummarySchema, ListObjectsOutputSchema, HeadObjectInputSchema, ObjectMetadataSchema, GetObjectTextInputSchema, ObjectTextSchema, GetObjectBytesInputSchema, ObjectBytesSchema, PutObjectInputSchema, StoredObjectSchema, CopyObjectInputSchema, CopiedObjectSchema, DeleteObjectInputSchema, DeletedObjectSchema } from './models.js';
+import { ProviderID, ConnectorID, ListBucketsDefinition, CreateBucketDefinition, DeleteBucketDefinition, CreateFolderDefinition, DeleteFolderDefinition, ListFoldersDefinition, ListObjectsDefinition, HeadObjectDefinition, GetObjectTextDefinition, GetObjectBytesDefinition, PutObjectDefinition, CopyObjectDefinition, DeleteObjectDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListBucketsInput in scripted cases. */
+export const emptyListBucketsInput: ListBucketsInput = ListBucketsInputSchema.parse({
+});
+/** Go zero value for BucketSummary in scripted cases. */
+export const emptyBucketSummary: BucketSummary = BucketSummarySchema.parse({
+  "name": '',
+  "creationDate": '0001-01-01T00:00:00Z',
+});
+/** Go zero value for ListBucketsOutput in scripted cases. */
+export const emptyListBucketsOutput: ListBucketsOutput = ListBucketsOutputSchema.parse({
+  "buckets": [],
+});
+/** Go zero value for CreateBucketInput in scripted cases. */
+export const emptyCreateBucketInput: CreateBucketInput = CreateBucketInputSchema.parse({
+  "bucket": '',
+});
+/** Go zero value for CreatedBucket in scripted cases. */
+export const emptyCreatedBucket: CreatedBucket = CreatedBucketSchema.parse({
+  "bucket": '',
+  "region": '',
+});
+/** Go zero value for DeleteBucketInput in scripted cases. */
+export const emptyDeleteBucketInput: DeleteBucketInput = DeleteBucketInputSchema.parse({
+});
+/** Go zero value for DeletedBucket in scripted cases. */
+export const emptyDeletedBucket: DeletedBucket = DeletedBucketSchema.parse({
+  "bucket": '',
+});
+/** Go zero value for CreateFolderInput in scripted cases. */
+export const emptyCreateFolderInput: CreateFolderInput = CreateFolderInputSchema.parse({
+  "prefix": '',
+});
+/** Go zero value for CreatedFolder in scripted cases. */
+export const emptyCreatedFolder: CreatedFolder = CreatedFolderSchema.parse({
+  "bucket": '',
+  "prefix": '',
+});
+/** Go zero value for DeleteFolderInput in scripted cases. */
+export const emptyDeleteFolderInput: DeleteFolderInput = DeleteFolderInputSchema.parse({
+  "prefix": '',
+});
+/** Go zero value for DeletedFolder in scripted cases. */
+export const emptyDeletedFolder: DeletedFolder = DeletedFolderSchema.parse({
+  "bucket": '',
+  "prefix": '',
+});
+/** Go zero value for ListFoldersInput in scripted cases. */
+export const emptyListFoldersInput: ListFoldersInput = ListFoldersInputSchema.parse({
+});
+/** Go zero value for ListFoldersOutput in scripted cases. */
+export const emptyListFoldersOutput: ListFoldersOutput = ListFoldersOutputSchema.parse({
+  "bucket": '',
+  "isTruncated": false,
+});
 /** Go zero value for ListObjectsInput in scripted cases. */
 export const emptyListObjectsInput: ListObjectsInput = ListObjectsInputSchema.parse({
 });
@@ -42,6 +96,16 @@ export const emptyObjectText: ObjectText = ObjectTextSchema.parse({
   "key": '',
   "sizeBytes": 0,
 });
+/** Go zero value for GetObjectBytesInput in scripted cases. */
+export const emptyGetObjectBytesInput: GetObjectBytesInput = GetObjectBytesInputSchema.parse({
+  "key": '',
+});
+/** Go zero value for ObjectBytes in scripted cases. */
+export const emptyObjectBytes: ObjectBytes = ObjectBytesSchema.parse({
+  "bucket": '',
+  "key": '',
+  "sizeBytes": 0,
+});
 /** Go zero value for PutObjectInput in scripted cases. */
 export const emptyPutObjectInput: PutObjectInput = PutObjectInputSchema.parse({
   "key": '',
@@ -53,6 +117,134 @@ export const emptyStoredObject: StoredObject = StoredObjectSchema.parse({
   "key": '',
   "sizeBytes": 0,
 });
+/** Go zero value for CopyObjectInput in scripted cases. */
+export const emptyCopyObjectInput: CopyObjectInput = CopyObjectInputSchema.parse({
+  "sourceKey": '',
+  "destinationKey": '',
+  "contentType": '',
+});
+/** Go zero value for CopiedObject in scripted cases. */
+export const emptyCopiedObject: CopiedObject = CopiedObjectSchema.parse({
+  "sourceBucket": '',
+  "sourceKey": '',
+  "destinationBucket": '',
+  "destinationKey": '',
+});
+/** Go zero value for DeleteObjectInput in scripted cases. */
+export const emptyDeleteObjectInput: DeleteObjectInput = DeleteObjectInputSchema.parse({
+  "key": '',
+});
+/** Go zero value for DeletedObject in scripted cases. */
+export const emptyDeletedObject: DeletedObject = DeletedObjectSchema.parse({
+  "bucket": '',
+  "key": '',
+});
+
+/** Script the listed branch. */
+export function listBucketsListed(value: ListBucketsOutput, failure?: Failure): Case<ListBucketsOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBucketsProviderRejected(value: ListBucketsOutput, failure?: Failure): Case<ListBucketsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBucketsInvalidResponse(value: ListBucketsOutput, failure?: Failure): Case<ListBucketsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBucketsDefect(value: ListBucketsOutput, failure?: Failure): Case<ListBucketsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBuckets. */
+export function listBucketsRetry(failure: Failure, retryAfterMs = 0): Case<ListBucketsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario ownedBuckets for listBuckets. */
+export function listBucketsOwnedBuckets(): Case<ListBucketsOutput> {
+  const value = emptyListBucketsOutput;
+  return branchCase("listed", value);
+}
+/** Default listBuckets scenario. */
+export function listBucketsDefault(): Case<ListBucketsOutput> { return listBucketsOwnedBuckets(); }
+
+/** Script the created branch. */
+export function createBucketCreated(value: CreatedBucket, failure?: Failure): Case<CreatedBucket> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createBucketProviderRejected(value: CreatedBucket, failure?: Failure): Case<CreatedBucket> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createBucketDefect(value: CreatedBucket, failure?: Failure): Case<CreatedBucket> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createBucket. */
+export function createBucketRetry(failure: Failure, retryAfterMs = 0): Case<CreatedBucket> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createBucket attempt. */
+export function createBucketUncertain(value: CreatedBucket, failure: Failure): Case<CreatedBucket> { return uncertainCase(value, failure); }
+/** Manifest scenario createdBucket for createBucket. */
+export function createBucketCreatedBucket(): Case<CreatedBucket> {
+  const value = CreatedBucketSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"region\":\"eu-west-1\"}"));
+  return branchCase("created", value);
+}
+/** Default createBucket scenario. */
+export function createBucketDefault(): Case<CreatedBucket> { return createBucketCreatedBucket(); }
+
+/** Script the deleted branch. */
+export function deleteBucketDeleted(value: DeletedBucket, failure?: Failure): Case<DeletedBucket> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteBucketProviderRejected(value: DeletedBucket, failure?: Failure): Case<DeletedBucket> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteBucketDefect(value: DeletedBucket, failure?: Failure): Case<DeletedBucket> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteBucket. */
+export function deleteBucketRetry(failure: Failure, retryAfterMs = 0): Case<DeletedBucket> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedBucket for deleteBucket. */
+export function deleteBucketDeletedBucket(): Case<DeletedBucket> {
+  const value = DeletedBucketSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteBucket scenario. */
+export function deleteBucketDefault(): Case<DeletedBucket> { return deleteBucketDeletedBucket(); }
+
+/** Script the created branch. */
+export function createFolderCreated(value: CreatedFolder, failure?: Failure): Case<CreatedFolder> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createFolderProviderRejected(value: CreatedFolder, failure?: Failure): Case<CreatedFolder> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createFolderDefect(value: CreatedFolder, failure?: Failure): Case<CreatedFolder> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createFolder. */
+export function createFolderRetry(failure: Failure, retryAfterMs = 0): Case<CreatedFolder> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdFolder for createFolder. */
+export function createFolderCreatedFolder(): Case<CreatedFolder> {
+  const value = CreatedFolderSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"prefix\":\"reports/2026/\"}"));
+  return branchCase("created", value);
+}
+/** Default createFolder scenario. */
+export function createFolderDefault(): Case<CreatedFolder> { return createFolderCreatedFolder(); }
+
+/** Script the deleted branch. */
+export function deleteFolderDeleted(value: DeletedFolder, failure?: Failure): Case<DeletedFolder> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteFolderProviderRejected(value: DeletedFolder, failure?: Failure): Case<DeletedFolder> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteFolderInvalidResponse(value: DeletedFolder, failure?: Failure): Case<DeletedFolder> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteFolderDefect(value: DeletedFolder, failure?: Failure): Case<DeletedFolder> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteFolder. */
+export function deleteFolderRetry(failure: Failure, retryAfterMs = 0): Case<DeletedFolder> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedFolder for deleteFolder. */
+export function deleteFolderDeletedFolder(): Case<DeletedFolder> {
+  const value = DeletedFolderSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"prefix\":\"reports/2026/\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteFolder scenario. */
+export function deleteFolderDefault(): Case<DeletedFolder> { return deleteFolderDeletedFolder(); }
+
+/** Script the listed branch. */
+export function listFoldersListed(value: ListFoldersOutput, failure?: Failure): Case<ListFoldersOutput> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listFoldersNotFound(value: ListFoldersOutput, failure?: Failure): Case<ListFoldersOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listFoldersProviderRejected(value: ListFoldersOutput, failure?: Failure): Case<ListFoldersOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listFoldersInvalidResponse(value: ListFoldersOutput, failure?: Failure): Case<ListFoldersOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listFoldersDefect(value: ListFoldersOutput, failure?: Failure): Case<ListFoldersOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listFolders. */
+export function listFoldersRetry(failure: Failure, retryAfterMs = 0): Case<ListFoldersOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario childFolders for listFolders. */
+export function listFoldersChildFolders(): Case<ListFoldersOutput> {
+  const value = emptyListFoldersOutput;
+  return branchCase("listed", value);
+}
+/** Default listFolders scenario. */
+export function listFoldersDefault(): Case<ListFoldersOutput> { return listFoldersChildFolders(); }
 
 /** Script the found branch. */
 export function listObjectsFound(value: ListObjectsOutput, failure?: Failure): Case<ListObjectsOutput> { return branchCase("found", value, failure); }
@@ -75,7 +267,7 @@ export function listObjectsArchivedReports(): Case<ListObjectsOutput> {
 export function listObjectsDefault(): Case<ListObjectsOutput> { return listObjectsArchivedReports(); }
 /** Manifest scenario noReports for listObjects. */
 export function listObjectsNoReports(): Case<ListObjectsOutput> {
-  const value = ListObjectsOutputSchema.parse({"bucket":"acme-reports","isTruncated":false,"prefix":"reports/missing/"});
+  const value = ListObjectsOutputSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"isTruncated\":false,\"prefix\":\"reports/missing/\"}"));
   return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "listObjects", message: "No objects matched the prefix." });
 }
 /** Manifest scenario listDenied for listObjects. */
@@ -98,14 +290,14 @@ export function headObjectDefect(value: ObjectMetadata, failure?: Failure): Case
 export function headObjectRetry(failure: Failure, retryAfterMs = 0): Case<ObjectMetadata> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario archivedReportMetadata for headObject. */
 export function headObjectArchivedReportMetadata(): Case<ObjectMetadata> {
-  const value = ObjectMetadataSchema.parse({"bucket":"acme-reports","contentType":"text/markdown; charset=utf-8","eTag":"\"eccaf41434e0ed82b7154a7fd586cc58\"","key":"reports/ops-weekly.md","lastModified":"2026-10-25T09:00:00Z","metadata":{"dex-idempotency-key":"8a62f575-7f36-5370-af29-4aadf17e894c","generator":"dex-s3-report-archive","report-id":"ops-weekly"},"sizeBytes":72});
+  const value = ObjectMetadataSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"contentType\":\"text/markdown; charset=utf-8\",\"eTag\":\"\\\"eccaf41434e0ed82b7154a7fd586cc58\\\"\",\"key\":\"reports/ops-weekly.md\",\"lastModified\":\"2026-10-25T09:00:00Z\",\"metadata\":{\"dex-idempotency-key\":\"8a62f575-7f36-5370-af29-4aadf17e894c\",\"generator\":\"dex-s3-report-archive\",\"report-id\":\"ops-weekly\"},\"sizeBytes\":72}"));
   return branchCase("found", value);
 }
 /** Default headObject scenario. */
 export function headObjectDefault(): Case<ObjectMetadata> { return headObjectArchivedReportMetadata(); }
 /** Manifest scenario missingReportMetadata for headObject. */
 export function headObjectMissingReportMetadata(): Case<ObjectMetadata> {
-  const value = ObjectMetadataSchema.parse({"bucket":"acme-reports","key":"reports/missing.md","sizeBytes":0});
+  const value = ObjectMetadataSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"key\":\"reports/missing.md\",\"sizeBytes\":0}"));
   return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "headObject", message: "The object was not found." });
 }
 /** Manifest scenario metadataDenied for headObject. */
@@ -132,30 +324,57 @@ export function getObjectTextDefect(value: ObjectText, failure?: Failure): Case<
 export function getObjectTextRetry(failure: Failure, retryAfterMs = 0): Case<ObjectText> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario archivedReportText for getObjectText. */
 export function getObjectTextArchivedReportText(): Case<ObjectText> {
-  const value = ObjectTextSchema.parse({"bucket":"acme-reports","contentType":"text/markdown; charset=utf-8","eTag":"\"eccaf41434e0ed82b7154a7fd586cc58\"","key":"reports/ops-weekly.md","lastModified":"2026-10-25T09:00:00Z","sizeBytes":72,"text":"# Ops weekly\n\nReport ID: ops-weekly\n\n- Refunds above 500 need approval.\n"});
+  const value = ObjectTextSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"contentType\":\"text/markdown; charset=utf-8\",\"eTag\":\"\\\"eccaf41434e0ed82b7154a7fd586cc58\\\"\",\"key\":\"reports/ops-weekly.md\",\"lastModified\":\"2026-10-25T09:00:00Z\",\"sizeBytes\":72,\"text\":\"# Ops weekly\\n\\nReport ID: ops-weekly\\n\\n- Refunds above 500 need approval.\\n\"}"));
   return branchCase("read", value);
 }
 /** Default getObjectText scenario. */
 export function getObjectTextDefault(): Case<ObjectText> { return getObjectTextArchivedReportText(); }
 /** Manifest scenario missingReportText for getObjectText. */
 export function getObjectTextMissingReportText(): Case<ObjectText> {
-  const value = ObjectTextSchema.parse({"bucket":"acme-reports","key":"reports/missing.md","sizeBytes":0});
+  const value = ObjectTextSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"key\":\"reports/missing.md\",\"sizeBytes\":0}"));
   return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "getObjectText", message: "The object was not found." });
 }
 /** Manifest scenario binaryReport for getObjectText. */
 export function getObjectTextBinaryReport(): Case<ObjectText> {
-  const value = ObjectTextSchema.parse({"bucket":"acme-reports","contentType":"application/pdf","key":"reports/diagram.pdf","sizeBytes":2048});
+  const value = ObjectTextSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"contentType\":\"application/pdf\",\"key\":\"reports/diagram.pdf\",\"sizeBytes\":2048}"));
   return branchCase("unsupportedContent", value, { kind: "VALIDATION", provider: ConnectorID, operation: "getObjectText", message: "The object is not UTF-8 text." });
 }
 /** Manifest scenario oversizedReport for getObjectText. */
 export function getObjectTextOversizedReport(): Case<ObjectText> {
-  const value = ObjectTextSchema.parse({"bucket":"acme-reports","contentType":"text/markdown","key":"reports/archive-large.md","sizeBytes":5242880});
+  const value = ObjectTextSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"contentType\":\"text/markdown\",\"key\":\"reports/archive-large.md\",\"sizeBytes\":5242880}"));
   return branchCase("tooLarge", value, { kind: "RESPONSE_TOO_LARGE", provider: ConnectorID, operation: "getObjectText", message: "The object exceeds maxTextBytes." });
 }
 /** Manifest scenario textReadDenied for getObjectText. */
 export function getObjectTextTextReadDenied(): Case<ObjectText> {
   const value = emptyObjectText;
   return branchCase("providerRejected", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "getObjectText", message: "S3 denied the object read." });
+}
+
+/** Script the read branch. */
+export function getObjectBytesRead(value: ObjectBytes, failure?: Failure): Case<ObjectBytes> { return branchCase("read", value, failure); }
+/** Script the notFound branch. */
+export function getObjectBytesNotFound(value: ObjectBytes, failure?: Failure): Case<ObjectBytes> { return branchCase("notFound", value, failure); }
+/** Script the tooLarge branch. */
+export function getObjectBytesTooLarge(value: ObjectBytes, failure?: Failure): Case<ObjectBytes> { return branchCase("tooLarge", value, failure); }
+/** Script the invalidResponse branch. */
+export function getObjectBytesInvalidResponse(value: ObjectBytes, failure?: Failure): Case<ObjectBytes> { return branchCase("invalidResponse", value, failure); }
+/** Script the providerRejected branch. */
+export function getObjectBytesProviderRejected(value: ObjectBytes, failure?: Failure): Case<ObjectBytes> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function getObjectBytesDefect(value: ObjectBytes, failure?: Failure): Case<ObjectBytes> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getObjectBytes. */
+export function getObjectBytesRetry(failure: Failure, retryAfterMs = 0): Case<ObjectBytes> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario reportBytes for getObjectBytes. */
+export function getObjectBytesReportBytes(): Case<ObjectBytes> {
+  const value = ObjectBytesSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"bytes\":\"d2Vla2x5\",\"contentType\":\"text/markdown\",\"key\":\"reports/ops-weekly.md\",\"sizeBytes\":6}"));
+  return branchCase("read", value);
+}
+/** Default getObjectBytes scenario. */
+export function getObjectBytesDefault(): Case<ObjectBytes> { return getObjectBytesReportBytes(); }
+/** Manifest scenario bytesTooLarge for getObjectBytes. */
+export function getObjectBytesBytesTooLarge(): Case<ObjectBytes> {
+  const value = ObjectBytesSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"key\":\"reports/large.bin\",\"sizeBytes\":10485760}"));
+  return branchCase("tooLarge", value, { kind: "RESPONSE_TOO_LARGE", provider: ConnectorID, operation: "getObjectBytes", message: "The object exceeds maxResponseBytes." });
 }
 
 /** Script the stored branch. */
@@ -170,14 +389,14 @@ export function putObjectDefect(value: StoredObject, failure?: Failure): Case<St
 export function putObjectRetry(failure: Failure, retryAfterMs = 0): Case<StoredObject> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario storedOpsReport for putObject. */
 export function putObjectStoredOpsReport(): Case<StoredObject> {
-  const value = StoredObjectSchema.parse({"bucket":"acme-reports","contentType":"text/markdown; charset=utf-8","eTag":"\"eccaf41434e0ed82b7154a7fd586cc58\"","key":"reports/ops-weekly.md","sizeBytes":72});
+  const value = StoredObjectSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"contentType\":\"text/markdown; charset=utf-8\",\"eTag\":\"\\\"eccaf41434e0ed82b7154a7fd586cc58\\\"\",\"key\":\"reports/ops-weekly.md\",\"sizeBytes\":72}"));
   return branchCase("stored", value);
 }
 /** Default putObject scenario. */
 export function putObjectDefault(): Case<StoredObject> { return putObjectStoredOpsReport(); }
 /** Manifest scenario reportAlreadyExists for putObject. */
 export function putObjectReportAlreadyExists(): Case<StoredObject> {
-  const value = StoredObjectSchema.parse({"bucket":"acme-reports","contentType":"text/markdown; charset=utf-8","eTag":"\"existing-report\"","key":"reports/ops-weekly.md","lastModified":"2026-10-24T09:00:00Z","sizeBytes":43});
+  const value = StoredObjectSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"contentType\":\"text/markdown; charset=utf-8\",\"eTag\":\"\\\"existing-report\\\"\",\"key\":\"reports/ops-weekly.md\",\"lastModified\":\"2026-10-24T09:00:00Z\",\"sizeBytes\":43}"));
   return branchCase("alreadyExists", value, { kind: "CONFLICT", provider: ConnectorID, operation: "putObject", message: "Another object already occupies the key." });
 }
 /** Manifest scenario storeDenied for putObject. */
@@ -186,31 +405,111 @@ export function putObjectStoreDenied(): Case<StoredObject> {
   return branchCase("providerRejected", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "putObject", message: "S3 denied the object write." });
 }
 
+/** Script the copied branch. */
+export function copyObjectCopied(value: CopiedObject, failure?: Failure): Case<CopiedObject> { return branchCase("copied", value, failure); }
+/** Script the providerRejected branch. */
+export function copyObjectProviderRejected(value: CopiedObject, failure?: Failure): Case<CopiedObject> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function copyObjectDefect(value: CopiedObject, failure?: Failure): Case<CopiedObject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of copyObject. */
+export function copyObjectRetry(failure: Failure, retryAfterMs = 0): Case<CopiedObject> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain copyObject attempt. */
+export function copyObjectUncertain(value: CopiedObject, failure: Failure): Case<CopiedObject> { return uncertainCase(value, failure); }
+/** Manifest scenario copiedReport for copyObject. */
+export function copyObjectCopiedReport(): Case<CopiedObject> {
+  const value = CopiedObjectSchema.parse(parseExactIntegerJSON("{\"destinationBucket\":\"acme-archive\",\"destinationKey\":\"reports/ops-weekly.md\",\"eTag\":\"\\\"copied-report\\\"\",\"sourceBucket\":\"acme-reports\",\"sourceKey\":\"reports/ops-weekly.md\"}"));
+  return branchCase("copied", value);
+}
+/** Default copyObject scenario. */
+export function copyObjectDefault(): Case<CopiedObject> { return copyObjectCopiedReport(); }
+/** Manifest scenario copyDenied for copyObject. */
+export function copyObjectCopyDenied(): Case<CopiedObject> {
+  const value = emptyCopiedObject;
+  return branchCase("providerRejected", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "copyObject", message: "S3 denied the object copy." });
+}
+
+/** Script the deleted branch. */
+export function deleteObjectDeleted(value: DeletedObject, failure?: Failure): Case<DeletedObject> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteObjectProviderRejected(value: DeletedObject, failure?: Failure): Case<DeletedObject> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteObjectDefect(value: DeletedObject, failure?: Failure): Case<DeletedObject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteObject. */
+export function deleteObjectRetry(failure: Failure, retryAfterMs = 0): Case<DeletedObject> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedReport for deleteObject. */
+export function deleteObjectDeletedReport(): Case<DeletedObject> {
+  const value = DeletedObjectSchema.parse(parseExactIntegerJSON("{\"bucket\":\"acme-reports\",\"key\":\"reports/ops-weekly.md\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteObject scenario. */
+export function deleteObjectDefault(): Case<DeletedObject> { return deleteObjectDeletedReport(); }
+/** Manifest scenario deleteDenied for deleteObject. */
+export function deleteObjectDeleteDenied(): Case<DeletedObject> {
+  const value = emptyDeletedObject;
+  return branchCase("providerRejected", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "deleteObject", message: "S3 denied the object deletion." });
+}
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listBuckets: MockQuery<ListBucketsInput, ListBucketsOutput>;
+  readonly #createBucket: MockMutation<CreateBucketInput, CreatedBucket>;
+  readonly #deleteBucket: MockMutation<DeleteBucketInput, DeletedBucket>;
+  readonly #createFolder: MockMutation<CreateFolderInput, CreatedFolder>;
+  readonly #deleteFolder: MockMutation<DeleteFolderInput, DeletedFolder>;
+  readonly #listFolders: MockQuery<ListFoldersInput, ListFoldersOutput>;
   readonly #listObjects: MockQuery<ListObjectsInput, ListObjectsOutput>;
   readonly #headObject: MockQuery<HeadObjectInput, ObjectMetadata>;
   readonly #getObjectText: MockQuery<GetObjectTextInput, ObjectText>;
+  readonly #getObjectBytes: MockQuery<GetObjectBytesInput, ObjectBytes>;
   readonly #putObject: MockMutation<PutObjectInput, StoredObject>;
+  readonly #copyObject: MockMutation<CopyObjectInput, CopiedObject>;
+  readonly #deleteObject: MockMutation<DeleteObjectInput, DeletedObject>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listBuckets = newQuery<ListBucketsInput, ListBucketsOutput>(ListBucketsDefinition).default(listBucketsDefault());
+    this.#createBucket = newMutation<CreateBucketInput, CreatedBucket>(CreateBucketDefinition).default(createBucketDefault());
+    this.#deleteBucket = newMutation<DeleteBucketInput, DeletedBucket>(DeleteBucketDefinition).default(deleteBucketDefault());
+    this.#createFolder = newMutation<CreateFolderInput, CreatedFolder>(CreateFolderDefinition).default(createFolderDefault());
+    this.#deleteFolder = newMutation<DeleteFolderInput, DeletedFolder>(DeleteFolderDefinition).default(deleteFolderDefault());
+    this.#listFolders = newQuery<ListFoldersInput, ListFoldersOutput>(ListFoldersDefinition).default(listFoldersDefault());
     this.#listObjects = newQuery<ListObjectsInput, ListObjectsOutput>(ListObjectsDefinition).default(listObjectsDefault());
     this.#headObject = newQuery<HeadObjectInput, ObjectMetadata>(HeadObjectDefinition).default(headObjectDefault());
     this.#getObjectText = newQuery<GetObjectTextInput, ObjectText>(GetObjectTextDefinition).default(getObjectTextDefault());
+    this.#getObjectBytes = newQuery<GetObjectBytesInput, ObjectBytes>(GetObjectBytesDefinition).default(getObjectBytesDefault());
     this.#putObject = newMutation<PutObjectInput, StoredObject>(PutObjectDefinition).default(putObjectDefault());
+    this.#copyObject = newMutation<CopyObjectInput, CopiedObject>(CopyObjectDefinition).default(copyObjectDefault());
+    this.#deleteObject = newMutation<DeleteObjectInput, DeletedObject>(DeleteObjectDefinition).default(deleteObjectDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listBuckets(): MockQuery<ListBucketsInput, ListBucketsOutput> { return this.#listBuckets; }
+  createBucket(): MockMutation<CreateBucketInput, CreatedBucket> { return this.#createBucket; }
+  deleteBucket(): MockMutation<DeleteBucketInput, DeletedBucket> { return this.#deleteBucket; }
+  createFolder(): MockMutation<CreateFolderInput, CreatedFolder> { return this.#createFolder; }
+  deleteFolder(): MockMutation<DeleteFolderInput, DeletedFolder> { return this.#deleteFolder; }
+  listFolders(): MockQuery<ListFoldersInput, ListFoldersOutput> { return this.#listFolders; }
   listObjects(): MockQuery<ListObjectsInput, ListObjectsOutput> { return this.#listObjects; }
   headObject(): MockQuery<HeadObjectInput, ObjectMetadata> { return this.#headObject; }
   getObjectText(): MockQuery<GetObjectTextInput, ObjectText> { return this.#getObjectText; }
+  getObjectBytes(): MockQuery<GetObjectBytesInput, ObjectBytes> { return this.#getObjectBytes; }
   putObject(): MockMutation<PutObjectInput, StoredObject> { return this.#putObject; }
+  copyObject(): MockMutation<CopyObjectInput, CopiedObject> { return this.#copyObject; }
+  deleteObject(): MockMutation<DeleteObjectInput, DeletedObject> { return this.#deleteObject; }
   assertNoFailures(): void {
+    this.#listBuckets.assertNoFailures();
+    this.#createBucket.assertNoFailures();
+    this.#deleteBucket.assertNoFailures();
+    this.#createFolder.assertNoFailures();
+    this.#deleteFolder.assertNoFailures();
+    this.#listFolders.assertNoFailures();
     this.#listObjects.assertNoFailures();
     this.#headObject.assertNoFailures();
     this.#getObjectText.assertNoFailures();
+    this.#getObjectBytes.assertNoFailures();
     this.#putObject.assertNoFailures();
+    this.#copyObject.assertNoFailures();
+    this.#deleteObject.assertNoFailures();
   }
 }

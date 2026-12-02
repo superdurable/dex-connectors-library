@@ -47,3 +47,5 @@ DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:21240 npm run test:integration
 
 The fixture proves retry and create-only read-back. Real provider behavior is
 still unverified for TypeScript.
+
+The Worker also registers [the bucket, folder, and object Flows](operations.ts). For example, start `AmazonS3GetObjectBytesTypeScript` with `bucket` and `key` to read a bounded binary object as base64. Use the operation-specific IAM permissions in the authorization guide. Use disposable buckets and prefixes for the separate delete Flows.

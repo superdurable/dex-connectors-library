@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Signed, bounded S3 REST client shared by the four connector operations."""
+"""Signed, bounded S3 REST client shared by the connector operations."""
 
 from __future__ import annotations
 
@@ -32,6 +32,26 @@ from dex_connectors.sdk.providerhttp import (
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
+from ._generated.models import (
+    CopiedObject,
+    CopyObjectInput,
+    CreateBucketInput,
+    CreatedBucket,
+    CreatedFolder,
+    CreateFolderInput,
+    DeleteBucketInput,
+    DeletedBucket,
+    DeletedFolder,
+    DeletedObject,
+    DeleteFolderInput,
+    DeleteObjectInput,
+    GetObjectBytesInput,
+    ListBucketsInput,
+    ListBucketsOutput,
+    ListFoldersInput,
+    ListFoldersOutput,
+    ObjectBytes,
+)
 from .models import (
     GetObjectTextInput,
     HeadObjectInput,
@@ -164,6 +184,60 @@ class Client:
 
         return PutObjectOperation(self)
 
+    def list_buckets(self) -> Query[ListBucketsInput, ListBucketsOutput]:
+        """Bind the S3 list buckets operation."""
+        from .management import ListBucketsOperation
+
+        return ListBucketsOperation(self)
+
+    def delete_bucket(self) -> Mutation[DeleteBucketInput, DeletedBucket]:
+        """Bind the S3 delete bucket operation."""
+        from .management import DeleteBucketOperation
+
+        return DeleteBucketOperation(self)
+
+    def create_folder(self) -> Mutation[CreateFolderInput, CreatedFolder]:
+        """Bind the S3 create folder operation."""
+        from .management import CreateFolderOperation
+
+        return CreateFolderOperation(self)
+
+    def delete_folder(self) -> Mutation[DeleteFolderInput, DeletedFolder]:
+        """Bind the S3 delete folder operation."""
+        from .management import DeleteFolderOperation
+
+        return DeleteFolderOperation(self)
+
+    def list_folders(self) -> Query[ListFoldersInput, ListFoldersOutput]:
+        """Bind the S3 list folders operation."""
+        from .management import ListFoldersOperation
+
+        return ListFoldersOperation(self)
+
+    def get_object_bytes(self) -> Query[GetObjectBytesInput, ObjectBytes]:
+        """Bind the S3 get object bytes operation."""
+        from .management import GetObjectBytesOperation
+
+        return GetObjectBytesOperation(self)
+
+    def delete_object(self) -> Mutation[DeleteObjectInput, DeletedObject]:
+        """Bind the S3 delete object operation."""
+        from .management import DeleteObjectOperation
+
+        return DeleteObjectOperation(self)
+
+    def create_bucket(self) -> Mutation[CreateBucketInput, CreatedBucket]:
+        """Bind the bounded bucket creation operation."""
+        from .management import CreateBucketOperation
+
+        return CreateBucketOperation(self)
+
+    def copy_object(self) -> Mutation[CopyObjectInput, CopiedObject]:
+        """Bind the bounded copy operation."""
+        from .management import CopyObjectOperation
+
+        return CopyObjectOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this connector created it."""
         if self.owns_http_client:
@@ -250,7 +324,9 @@ class Client:
             self.config.addressing_style == "auto" and (not self.is_amazon_endpoint or "." in bucket)
         )
         host = self.endpoint.netloc
-        if use_path:
+        if not bucket:
+            path += "/"
+        elif use_path:
             path += "/" + bucket
             if key is not None:
                 path += "/" + key
@@ -302,7 +378,7 @@ class Client:
         response = await self.http_client.send(request, stream=True, follow_redirects=False)
         try:
             if 200 <= response.status_code < 300:
-                if method in ("HEAD", "PUT"):
+                if method in ("HEAD", "DELETE") or (method == "PUT" and limit is None):
                     return Response(response.status_code, response.headers, b"")
                 if method == "GET" and key is not None and limit is not None:
                     declared_length = response.headers.get("content-length", "")

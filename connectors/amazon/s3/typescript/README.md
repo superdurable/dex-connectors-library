@@ -1,7 +1,6 @@
 # Amazon S3 TypeScript connector
 
-`@superdurable/connector-amazon-s3` implements the Go connector's four S3 REST
-operations: `listObjects`, `headObject`, `getObjectText`, and `putObject`. The
+`@superdurable/connector-amazon-s3` implements all 13 S3 operations. The
 manifest generates the operation-specific Step factories, typed models,
 connections, and mock cases. The provider client signs each request with AWS
 Signature Version 4 and limits response bodies. Dex owns retries; a create-only
@@ -17,27 +16,17 @@ The access key ID, secret access key, and optional session token remain in the
 private connection store and are resolved at each Invoke. Never put them in
 Flow input, Attributes, Results, receipts, logs, or fixture output.
 
-The [checked-in Worker](examples/report-archive/main.ts) loads its connection
-with these lines:
-
-```ts
-const project = await loadFromEnvironment();
-const connection = newProjectConnection(project, ConnectionName);
-await runReportArchiveWorker(new ReportArchiveFlow(connection), stop.signal);
-```
+The [checked-in Worker](examples/report-archive/main.ts) loads the project connection and registers the archive and management Flows.
 
 `newConnection` also binds a directly constructed `S3Client` for tests or
 applications with their own secret provider. An omitted endpoint selects the
-Amazon S3 Regional API; a custom loopback HTTP endpoint is intended only for
-local tests. The default bucket is optional. Every operation except `putObject`
-is a Query. `putObject` is a repeat-safe Mutation and returns `stored` or the
-optional `alreadyExists` branch after create-only read-back. All non-happy
+Amazon S3 Regional API. A custom loopback HTTP endpoint is intended for
+local tests. The default bucket is optional. `putObject` returns `stored` or the optional `alreadyExists` branch after create-only read-back. Copying checks the destination marker before resending after an inconclusive attempt. Create-bucket and copy sends are bounded. All non-happy
 branches are optional and fail an example Flow when unwired.
 
 ## Example and verification
 
-The [report archive example](examples/report-archive/) uses all four Step
-factories and its static connection name. From this package directory:
+The [report archive example](examples/report-archive/) includes the archive and management Flows using the same static connection. Run the local checks from this package directory.
 
 ```sh
 npm ci

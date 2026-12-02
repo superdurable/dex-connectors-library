@@ -5296,6 +5296,405 @@
       },
       "name": "folder-list-transport",
       "operation": "listFolders"
+    },
+    {
+      "attempts": 2,
+      "callId": "f48763d2-ce4f-56f9-8555-b5f504506ad0",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/acme-archive/reports/weekly-copy.md",
+          "requestHeaders": {
+            "Accept-Encoding": [
+              "identity"
+            ],
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAS3CONNECTORTEST1/20261025/eu-west-1/s3/aws4_request, SignedHeaders=content-type;host;x-amz-content-sha256;x-amz-copy-source;x-amz-copy-source-if-match;x-amz-date;x-amz-meta-dex-idempotency-key;x-amz-meta-report-id;x-amz-metadata-directive, Signature=163a5eb37838faacfce49072f6ad547b81c0ef5e316a54d7b1bbf65e2a4f053f"
+            ],
+            "Content-Type": [
+              "text/plain"
+            ],
+            "X-Amz-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Amz-Copy-Source": [
+              "/acme-reports/reports/weekly.md"
+            ],
+            "X-Amz-Copy-Source-If-Match": [
+              "\"source\""
+            ],
+            "X-Amz-Date": [
+              "20261025T090000Z"
+            ],
+            "X-Amz-Meta-Dex-Idempotency-Key": [
+              "f48763d2-ce4f-56f9-8555-b5f504506ad0"
+            ],
+            "X-Amz-Meta-Report-Id": [
+              "weekly"
+            ],
+            "X-Amz-Metadata-Directive": [
+              "REPLACE"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "",
+          "headers": {
+            "Content-Length": "3",
+            "ETag": "\"confirmed\"",
+            "Last-Modified": "Sun, 25 Oct 2026 09:00:00 GMT",
+            "X-Amz-Meta-Dex-Idempotency-Key": "f48763d2-ce4f-56f9-8555-b5f504506ad0",
+            "X-Amz-Version-Id": "version-confirmed"
+          },
+          "keyMode": "absent",
+          "method": "HEAD",
+          "path": "/acme-archive/reports/weekly-copy.md",
+          "requestHeaders": {
+            "Accept-Encoding": [
+              "identity"
+            ],
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAS3CONNECTORTEST1/20261025/eu-west-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=23006d63d77e145b6a15184d04bff34dcff9cbd17c38119f0f4d77e5c19debda"
+            ],
+            "X-Amz-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Amz-Date": [
+              "20261025T090000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "copied",
+        "failureKind": "",
+        "output": {
+          "destinationBucket": "acme-archive",
+          "destinationKey": "reports/weekly-copy.md",
+          "eTag": "\"confirmed\"",
+          "isFromEarlierAttempt": true,
+          "sourceBucket": "acme-reports",
+          "sourceKey": "reports/weekly.md",
+          "versionId": "version-confirmed"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f48763d2-ce4f-56f9-8555-b5f504506ad0",
+      "input": {
+        "contentType": "text/plain",
+        "destinationBucket": "acme-archive",
+        "destinationKey": "reports/weekly-copy.md",
+        "metadata": {
+          "report-id": "weekly"
+        },
+        "sourceBucket": "acme-reports",
+        "sourceETag": "\"source\"",
+        "sourceKey": "reports/weekly.md"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "f48763d2-ce4f-56f9-8555-b5f504506ad0",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "copy-readback-after-ambiguous-response",
+      "operation": "copyObject"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [
+        {
+          "body": "\u0000\u0001ABC",
+          "headers": {
+            "Content-Length": "6",
+            "Content-Type": "application/octet-stream"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/acme-reports/images/icon.bin",
+          "requestHeaders": {
+            "Accept-Encoding": [
+              "identity"
+            ],
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAS3CONNECTORTEST1/20261025/eu-west-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=38dc07f7f56fcda60f2f61b5d890a74c3714ae38c717b8d95b12c4c6cc3b3b73"
+            ],
+            "X-Amz-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Amz-Date": [
+              "20261025T090000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "read",
+        "failureKind": "",
+        "output": {
+          "bucket": "acme-reports",
+          "bytes": "AAF/QUJD",
+          "contentType": "application/octet-stream",
+          "key": "images/icon.bin",
+          "sizeBytes": 6
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "bucket": "acme-reports",
+        "key": "images/icon.bin"
+      },
+      "name": "bytes-binary-with-null",
+      "operation": "getObjectBytes"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Content-Length": "9223372036854775807"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/acme-reports/images/icon.bin",
+          "requestHeaders": {
+            "Accept-Encoding": [
+              "identity"
+            ],
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAS3CONNECTORTEST1/20261025/eu-west-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=38dc07f7f56fcda60f2f61b5d890a74c3714ae38c717b8d95b12c4c6cc3b3b73"
+            ],
+            "X-Amz-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Amz-Date": [
+              "20261025T090000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "tooLarge",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "bucket": "acme-reports",
+          "key": "images/icon.bin",
+          "sizeBytes": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "bucket": "acme-reports",
+        "key": "images/icon.bin"
+      },
+      "name": "bytes-too-large-exact-i64",
+      "operation": "getObjectBytes"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [
+        {
+          "body": "\u003cListBucketResult/\u003e",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/acme-reports",
+          "query": {
+            "delimiter": [
+              "/"
+            ],
+            "encoding-type": [
+              "url"
+            ],
+            "list-type": [
+              "2"
+            ],
+            "max-keys": [
+              "100"
+            ],
+            "prefix": [
+              "reports/"
+            ]
+          },
+          "requestHeaders": {
+            "Accept-Encoding": [
+              "identity"
+            ],
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAS3CONNECTORTEST1/20261025/eu-west-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=79b5a281f26669ed73d0ecb6c1066d4ec8face4225e39ae5796ce67bf9e15b22"
+            ],
+            "X-Amz-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Amz-Date": [
+              "20261025T090000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "bucket": "acme-reports",
+          "isTruncated": false,
+          "parentPrefix": "reports/"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "bucket": "acme-reports",
+        "parentPrefix": "reports/"
+      },
+      "name": "folder-list-empty-xml",
+      "operation": "listFolders"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [
+        {
+          "body": "\u003cListBucketResult\u003e\u003cIsTruncated\u003eunknown\u003c/IsTruncated\u003e\u003c/ListBucketResult\u003e",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/acme-reports",
+          "query": {
+            "delimiter": [
+              "/"
+            ],
+            "encoding-type": [
+              "url"
+            ],
+            "list-type": [
+              "2"
+            ],
+            "max-keys": [
+              "100"
+            ],
+            "prefix": [
+              "reports/"
+            ]
+          },
+          "requestHeaders": {
+            "Accept-Encoding": [
+              "identity"
+            ],
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAS3CONNECTORTEST1/20261025/eu-west-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=79b5a281f26669ed73d0ecb6c1066d4ec8face4225e39ae5796ce67bf9e15b22"
+            ],
+            "X-Amz-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Amz-Date": [
+              "20261025T090000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "bucket": "acme-reports",
+          "isTruncated": false,
+          "parentPrefix": "reports/"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "bucket": "acme-reports",
+        "parentPrefix": "reports/"
+      },
+      "name": "folder-list-invalid-truncation",
+      "operation": "listFolders"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [
+        {
+          "body": "\u003cListAllMyBucketsResult/\u003e",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "continuation-token": [
+              "next"
+            ],
+            "max-buckets": [
+              "2"
+            ],
+            "prefix": [
+              "acme"
+            ]
+          },
+          "requestHeaders": {
+            "Accept-Encoding": [
+              "identity"
+            ],
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIAS3CONNECTORTEST1/20261025/eu-west-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=df715b08b64ffa5c9063be2c5831f0b89e4df53ba44799f832502a1de9023e10"
+            ],
+            "X-Amz-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Amz-Date": [
+              "20261025T090000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "buckets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "continuationToken": "next",
+        "maxBuckets": 2,
+        "prefix": "acme"
+      },
+      "name": "bucket-list-empty-xml",
+      "operation": "listBuckets"
     }
   ],
   "schemaVersion": 1
