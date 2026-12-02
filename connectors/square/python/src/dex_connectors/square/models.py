@@ -2,19 +2,48 @@
 # SPDX-License-Identifier: MIT
 """Public model names backed by Go-derived generated dataclasses."""
 
+from ._generated.models import CatalogObject as CatalogObject
+from ._generated.models import CatalogPage as CatalogPage
+from ._generated.models import Customer as Customer
+from ._generated.models import CustomerPage as CustomerPage
+from ._generated.models import GetCatalogObjectInput as GetCatalogObjectInput
+from ._generated.models import GetCustomerInput as GetCustomerInput
+from ._generated.models import GetInvoiceInput as GetInvoiceInput
+from ._generated.models import GetLocationInput as GetLocationInput
+from ._generated.models import GetOrderInput as GetOrderInput
 from ._generated.models import (
     GetPaymentInput as GetPaymentInput,
 )
+from ._generated.models import GetRefundInput as GetRefundInput
+from ._generated.models import InventoryCount as InventoryCount
+from ._generated.models import InventoryCounts as InventoryCounts
+from ._generated.models import Invoice as Invoice
+from ._generated.models import InvoicePage as InvoicePage
+from ._generated.models import ListCatalogObjectsInput as ListCatalogObjectsInput
+from ._generated.models import ListCustomersInput as ListCustomersInput
+from ._generated.models import ListInvoicesInput as ListInvoicesInput
+from ._generated.models import ListLocationsInput as ListLocationsInput
 from ._generated.models import (
     ListPaymentsInput as ListPaymentsInput,
 )
+from ._generated.models import ListRefundsInput as ListRefundsInput
+from ._generated.models import Location as Location
+from ._generated.models import LocationList as LocationList
 from ._generated.models import (
     Money as Money,
 )
+from ._generated.models import Order as Order
+from ._generated.models import OrderPage as OrderPage
 from ._generated.models import (
     Payment as Payment,
 )
 from ._generated.models import PaymentPage as PaymentPage
+from ._generated.models import Refund as Refund
+from ._generated.models import RefundPage as RefundPage
+from ._generated.models import RetrieveInventoryCountInput as RetrieveInventoryCountInput
+from ._generated.models import SearchCatalogObjectsInput as SearchCatalogObjectsInput
+from ._generated.models import SearchCustomersInput as SearchCustomersInput
+from ._generated.models import SearchOrdersInput as SearchOrdersInput
 
 PaymentPage.__doc__ = "One page of payments; cursor is blank on the last page."
 

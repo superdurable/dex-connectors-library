@@ -4,6 +4,7 @@
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '@superdurable/connector-square';
 import { ConnectionName, ResourceReadFlow } from './flow/workflow.js';
+import * as reads from './reads.js';
 import { runResourceReadWorker } from './worker-runtime.js';
 
 const stop = new AbortController();
@@ -14,7 +15,23 @@ process.once('SIGTERM', handleSignal);
 try {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  await runResourceReadWorker(new ResourceReadFlow(connection), stop.signal);
+  await runResourceReadWorker(new ResourceReadFlow(connection), stop.signal, [
+    new reads.ListRefundsFlow(connection),
+    new reads.GetRefundFlow(connection),
+    new reads.ListCustomersFlow(connection),
+    new reads.SearchCustomersFlow(connection),
+    new reads.GetCustomerFlow(connection),
+    new reads.SearchOrdersFlow(connection),
+    new reads.GetOrderFlow(connection),
+    new reads.ListCatalogObjectsFlow(connection),
+    new reads.SearchCatalogObjectsFlow(connection),
+    new reads.GetCatalogObjectFlow(connection),
+    new reads.RetrieveInventoryCountFlow(connection),
+    new reads.ListInvoicesFlow(connection),
+    new reads.GetInvoiceFlow(connection),
+    new reads.ListLocationsFlow(connection),
+    new reads.GetLocationFlow(connection),
+  ]);
 } catch {
   console.error('Square read Worker could not start or stopped with an error.');
   process.exitCode = 1;

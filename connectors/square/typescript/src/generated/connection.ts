@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListPaymentsInput, PaymentPage, GetPaymentInput, Payment } from './models.js';
+import type { ListPaymentsInput, PaymentPage, GetPaymentInput, Payment, ListRefundsInput, RefundPage, GetRefundInput, Refund, ListCustomersInput, CustomerPage, SearchCustomersInput, GetCustomerInput, Customer, SearchOrdersInput, OrderPage, GetOrderInput, Order, ListCatalogObjectsInput, CatalogPage, SearchCatalogObjectsInput, GetCatalogObjectInput, CatalogObject, RetrieveInventoryCountInput, InventoryCounts, ListInvoicesInput, InvoicePage, GetInvoiceInput, Invoice, ListLocationsInput, LocationList, GetLocationInput, Location } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,36 @@ export interface Operations {
   listPayments(): Query<ListPaymentsInput, PaymentPage>;
   /** Invoke getPayment through this connection. */
   getPayment(): Query<GetPaymentInput, Payment>;
+  /** Invoke listRefunds through this connection. */
+  listRefunds(): Query<ListRefundsInput, RefundPage>;
+  /** Invoke getRefund through this connection. */
+  getRefund(): Query<GetRefundInput, Refund>;
+  /** Invoke listCustomers through this connection. */
+  listCustomers(): Query<ListCustomersInput, CustomerPage>;
+  /** Invoke searchCustomers through this connection. */
+  searchCustomers(): Query<SearchCustomersInput, CustomerPage>;
+  /** Invoke getCustomer through this connection. */
+  getCustomer(): Query<GetCustomerInput, Customer>;
+  /** Invoke searchOrders through this connection. */
+  searchOrders(): Query<SearchOrdersInput, OrderPage>;
+  /** Invoke getOrder through this connection. */
+  getOrder(): Query<GetOrderInput, Order>;
+  /** Invoke listCatalogObjects through this connection. */
+  listCatalogObjects(): Query<ListCatalogObjectsInput, CatalogPage>;
+  /** Invoke searchCatalogObjects through this connection. */
+  searchCatalogObjects(): Query<SearchCatalogObjectsInput, CatalogPage>;
+  /** Invoke getCatalogObject through this connection. */
+  getCatalogObject(): Query<GetCatalogObjectInput, CatalogObject>;
+  /** Invoke retrieveInventoryCount through this connection. */
+  retrieveInventoryCount(): Query<RetrieveInventoryCountInput, InventoryCounts>;
+  /** Invoke listInvoices through this connection. */
+  listInvoices(): Query<ListInvoicesInput, InvoicePage>;
+  /** Invoke getInvoice through this connection. */
+  getInvoice(): Query<GetInvoiceInput, Invoice>;
+  /** Invoke listLocations through this connection. */
+  listLocations(): Query<ListLocationsInput, LocationList>;
+  /** Invoke getLocation through this connection. */
+  getLocation(): Query<GetLocationInput, Location>;
 }
 
 /** Named connector connection kept outside Flow state. */

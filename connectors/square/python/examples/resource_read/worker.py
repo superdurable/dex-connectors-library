@@ -12,6 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.square import new_project_connection
 
+from . import reads
 from .flow import CONNECTION_NAME, ResourceReadFlow
 
 
@@ -22,7 +23,27 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ResourceReadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ResourceReadFlow(connection),
+                reads.ListRefundsFlow(connection),
+                reads.GetRefundFlow(connection),
+                reads.ListCustomersFlow(connection),
+                reads.SearchCustomersFlow(connection),
+                reads.GetCustomerFlow(connection),
+                reads.SearchOrdersFlow(connection),
+                reads.GetOrderFlow(connection),
+                reads.ListCatalogObjectsFlow(connection),
+                reads.SearchCatalogObjectsFlow(connection),
+                reads.GetCatalogObjectFlow(connection),
+                reads.RetrieveInventoryCountFlow(connection),
+                reads.ListInvoicesFlow(connection),
+                reads.GetInvoiceFlow(connection),
+                reads.ListLocationsFlow(connection),
+                reads.GetLocationFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-square-resource-read-blobs")
         )

@@ -19067,6 +19067,169 @@
       },
       "name": "upsertCatalogObject-safe-unknown-contradictory-success",
       "operation": "upsertCatalogObject"
+    },
+    {
+      "attempts": 2,
+      "callId": "00000000-0000-0000-0000-000000000042",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/catalog/search",
+          "requestBody": {
+            "cursor": "next-token",
+            "object_types": [
+              "ITEM"
+            ],
+            "query": {
+              "text_query": {
+                "keywords": [
+                  "Coffee"
+                ]
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"objects\":[{\"id\":\"item_101\",\"type\":\"ITEM\",\"version\":1,\"item_data\":{\"name\":\"Coffee\",\"variations\":[{\"id\":\"variation_101\",\"type\":\"ITEM_VARIATION\",\"item_variation_data\":{\"item_id\":\"item_101\",\"name\":\"Regular\",\"pricing_type\":\"VARIABLE_PRICING\"}}]}}],\"cursor\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/catalog/search",
+          "requestBody": {
+            "cursor": "next-token",
+            "object_types": [
+              "ITEM"
+            ],
+            "query": {
+              "text_query": {
+                "keywords": [
+                  "Coffee"
+                ]
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "cursor": "",
+          "objects": [
+            {
+              "id": "item_101",
+              "item_data": {
+                "name": "Coffee",
+                "variations": [
+                  {
+                    "id": "variation_101",
+                    "item_variation_data": {
+                      "item_id": "item_101",
+                      "name": "Regular",
+                      "pricing_type": "VARIABLE_PRICING"
+                    },
+                    "type": "ITEM_VARIATION"
+                  }
+                ]
+              },
+              "type": "ITEM",
+              "version": 1
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "next-token",
+        "keyword": "Coffee"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 1000
+        }
+      ],
+      "name": "searchCatalogObjects-unavailableThenListed",
+      "operation": "searchCatalogObjects"
+    },
+    {
+      "callId": "00000000-0000-0000-0000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"location\":{\"id\":\"loc_101\",\"latitude\":NaN}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/locations/loc_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "location": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "locationId": "loc_101"
+      },
+      "name": "getLocation-rejectsNonJSONNumber",
+      "operation": "getLocation"
     }
   ],
   "schemaVersion": 1

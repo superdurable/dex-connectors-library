@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-square",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -108,6 +108,789 @@
         },
         "required": [
           "paymentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_refunds_step",
+      "kind": "query",
+      "operationId": "listRefunds",
+      "inputType": "ListRefundsInput",
+      "description": "List one page of Square payment refunds.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListRefundsInput selects one refund page.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor continues a previous page; blank starts at the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_refund_step",
+      "kind": "query",
+      "operationId": "getRefund",
+      "inputType": "GetRefundInput",
+      "description": "Read one Square payment refund.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetRefundInput identifies one Square refund.",
+        "properties": {
+          "refundId": {
+            "description": "RefundID is the Square refund ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refundId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_customers_step",
+      "kind": "query",
+      "operationId": "listCustomers",
+      "inputType": "ListCustomersInput",
+      "description": "List one page of Square customers.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCustomersInput selects one Square customer page.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor continues a previous page; blank starts at the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_customers_step",
+      "kind": "query",
+      "operationId": "searchCustomers",
+      "inputType": "SearchCustomersInput",
+      "description": "Search Square customers by email or reference ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchCustomersInput finds profiles by exact email or external reference.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor continues a previous search page; blank starts at the first page.",
+            "type": "string"
+          },
+          "emailAddress": {
+            "description": "EmailAddress matches a customer's email address exactly when set.",
+            "type": "string"
+          },
+          "referenceId": {
+            "description": "ReferenceID matches a customer's external reference exactly when set.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_customer_step",
+      "kind": "query",
+      "operationId": "getCustomer",
+      "inputType": "GetCustomerInput",
+      "description": "Read one Square customer.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCustomerInput identifies one Square customer.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the Square customer ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_orders_step",
+      "kind": "query",
+      "operationId": "searchOrders",
+      "inputType": "SearchOrdersInput",
+      "description": "Search one page of Square orders for a location.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchOrdersInput searches orders for one seller location.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor continues a previous page; blank starts at the first page.",
+            "type": "string"
+          },
+          "locationId": {
+            "description": "LocationID is a Square seller location ID from the Locations API or Dashboard.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_order_step",
+      "kind": "query",
+      "operationId": "getOrder",
+      "inputType": "GetOrderInput",
+      "description": "Read one Square order.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetOrderInput identifies one Square order.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID is the Square order ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_catalog_objects_step",
+      "kind": "query",
+      "operationId": "listCatalogObjects",
+      "inputType": "ListCatalogObjectsInput",
+      "description": "List one page of Square catalog items.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCatalogObjectsInput selects one catalog item page.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor continues a previous page; blank starts at the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_catalog_objects_step",
+      "kind": "query",
+      "operationId": "searchCatalogObjects",
+      "inputType": "SearchCatalogObjectsInput",
+      "description": "Search Square catalog items by text.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchCatalogObjectsInput searches item names and descriptions by one keyword.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor continues a previous search page; blank starts at the first page.",
+            "type": "string"
+          },
+          "keyword": {
+            "description": "Keyword is one nonblank text search term.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyword"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_catalog_object_step",
+      "kind": "query",
+      "operationId": "getCatalogObject",
+      "inputType": "GetCatalogObjectInput",
+      "description": "Read one Square catalog object.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCatalogObjectInput identifies one Square catalog object.",
+        "properties": {
+          "objectId": {
+            "description": "ObjectID is the Square catalog object ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "objectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_retrieve_inventory_count_step",
+      "kind": "query",
+      "operationId": "retrieveInventoryCount",
+      "inputType": "RetrieveInventoryCountInput",
+      "description": "Read inventory counts for one catalog variation and optional location.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RetrieveInventoryCountInput identifies one catalog variation and optional location.",
+        "properties": {
+          "catalogObjectId": {
+            "description": "CatalogObjectID is the Square ITEM_VARIATION ID.",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "Cursor continues a previous inventory page; blank starts at the first page.",
+            "type": "string"
+          },
+          "locationId": {
+            "description": "LocationID restricts the read to one location; blank includes all locations.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalogObjectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_invoices_step",
+      "kind": "query",
+      "operationId": "listInvoices",
+      "inputType": "ListInvoicesInput",
+      "description": "List one page of invoices at a Square location.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInvoicesInput selects one invoice page for a seller location.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor continues a previous page; blank starts with the first page.",
+            "type": "string"
+          },
+          "locationId": {
+            "description": "LocationID is the Square location ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_invoice_step",
+      "kind": "query",
+      "operationId": "getInvoice",
+      "inputType": "GetInvoiceInput",
+      "description": "Read one Square invoice.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInvoiceInput identifies one Square invoice.",
+        "properties": {
+          "invoiceId": {
+            "description": "InvoiceID is the Square invoice ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_locations_step",
+      "kind": "query",
+      "operationId": "listLocations",
+      "inputType": "ListLocationsInput",
+      "description": "List seller locations and their IDs.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListLocationsInput selects the seller's locations without additional filters.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_location_step",
+      "kind": "query",
+      "operationId": "getLocation",
+      "inputType": "GetLocationInput",
+      "description": "Read one seller location and its details.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetLocationInput identifies one seller location.",
+        "properties": {
+          "locationId": {
+            "description": "LocationID is a Square location ID or `main` for the primary location.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locationId"
         ],
         "type": "object"
       }

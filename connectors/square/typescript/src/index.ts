@@ -13,8 +13,61 @@ export type { SquareClientOptions, SquareRequestSender } from './client.js';
 export * from './generated/definitions.js';
 export * from './generated/models.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
-export { newGetPaymentStep, newListPaymentsStep } from './generated/steps.js';
-export type { GetPaymentStepConfig, ListPaymentsStepConfig } from './generated/steps.js';
+export {
+  GetCatalogObjectOperation,
+  GetCustomerOperation,
+  GetInvoiceOperation,
+  GetLocationOperation,
+  GetOrderOperation,
+  GetRefundOperation,
+  ListCatalogObjectsOperation,
+  ListCustomersOperation,
+  ListInvoicesOperation,
+  ListLocationsOperation,
+  ListRefundsOperation,
+  RetrieveInventoryCountOperation,
+  SearchCatalogObjectsOperation,
+  SearchCustomersOperation,
+  SearchOrdersOperation,
+} from './queries.js';
+export {
+  newGetPaymentStep,
+  newListPaymentsStep,
+  newGetCatalogObjectStep,
+  newGetCustomerStep,
+  newGetInvoiceStep,
+  newGetLocationStep,
+  newGetOrderStep,
+  newGetRefundStep,
+  newListCatalogObjectsStep,
+  newListCustomersStep,
+  newListInvoicesStep,
+  newListLocationsStep,
+  newListRefundsStep,
+  newRetrieveInventoryCountStep,
+  newSearchCatalogObjectsStep,
+  newSearchCustomersStep,
+  newSearchOrdersStep,
+} from './generated/steps.js';
+export type {
+  GetPaymentStepConfig,
+  ListPaymentsStepConfig,
+  GetCatalogObjectStepConfig,
+  GetCustomerStepConfig,
+  GetInvoiceStepConfig,
+  GetLocationStepConfig,
+  GetOrderStepConfig,
+  GetRefundStepConfig,
+  ListCatalogObjectsStepConfig,
+  ListCustomersStepConfig,
+  ListInvoicesStepConfig,
+  ListLocationsStepConfig,
+  ListRefundsStepConfig,
+  RetrieveInventoryCountStepConfig,
+  SearchCatalogObjectsStepConfig,
+  SearchCustomersStepConfig,
+  SearchOrdersStepConfig,
+} from './generated/steps.js';
 
 /** Bind a Dex Web Square connection, including its request timeout. */
 export function newProjectConnection(project: LoadedProject, connectionName: string) {

@@ -11,6 +11,11 @@ The TypeScript package is [`@superdurable/connector-square`](typescript/README.m
 The Python package is [`dex-connector-square`](python/README.md), imported as
 `dex_connectors.square`.
 
+Go, Python, and TypeScript support all 17 Queries in the operation table,
+including refunds, customers, orders, catalog, inventory, invoices, and locations.
+The Python and TypeScript Workers include runnable resource queries, and their
+provider tests replay the Go recordings.
+
 ## Operations
 
 | Factory | Input | Output | Happy branch |

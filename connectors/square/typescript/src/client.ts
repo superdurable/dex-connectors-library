@@ -6,6 +6,8 @@ import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProvide
 import type { Config, Credentials, GetPaymentInput, ListPaymentsInput, Payment, PaymentPage } from './generated/models.js';
 import { GetPaymentDefinition, ListPaymentsDefinition } from './generated/definitions.js';
 
+import * as queries from './queries.js';
+
 const defaultBaseUrl = 'https://connect.squareup.com/v2';
 const zeroPayment: Payment = { id: '', status: '', amount_money: { amount: 0, currency: '' } };
 const zeroPage: PaymentPage = { payments: [], cursor: '' };
@@ -18,7 +20,7 @@ export interface SquareClientOptions {
   /** Clock used for Retry-After dates. */ now?: () => Date;
 }
 
-/** Read-only Square HTTP client with immutable request configuration. */
+/** Square HTTP client with immutable request configuration. */
 export class Client {
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
@@ -40,8 +42,29 @@ export class Client {
   /** Query one payment page. */ listPayments(): ListPaymentsOperation { return new ListPaymentsOperation(this); }
   /** Query one payment by ID. */ getPayment(): GetPaymentOperation { return new GetPaymentOperation(this); }
 
+  /** Bind the listRefunds Query. */ listRefunds(): queries.ListRefundsOperation { return new queries.ListRefundsOperation(this); }
+  /** Bind the getRefund Query. */ getRefund(): queries.GetRefundOperation { return new queries.GetRefundOperation(this); }
+  /** Bind the listCustomers Query. */ listCustomers(): queries.ListCustomersOperation { return new queries.ListCustomersOperation(this); }
+  /** Bind the searchCustomers Query. */ searchCustomers(): queries.SearchCustomersOperation { return new queries.SearchCustomersOperation(this); }
+  /** Bind the getCustomer Query. */ getCustomer(): queries.GetCustomerOperation { return new queries.GetCustomerOperation(this); }
+  /** Bind the searchOrders Query. */ searchOrders(): queries.SearchOrdersOperation { return new queries.SearchOrdersOperation(this); }
+  /** Bind the getOrder Query. */ getOrder(): queries.GetOrderOperation { return new queries.GetOrderOperation(this); }
+  /** Bind the listCatalogObjects Query. */ listCatalogObjects(): queries.ListCatalogObjectsOperation { return new queries.ListCatalogObjectsOperation(this); }
+  /** Bind the searchCatalogObjects Query. */ searchCatalogObjects(): queries.SearchCatalogObjectsOperation { return new queries.SearchCatalogObjectsOperation(this); }
+  /** Bind the getCatalogObject Query. */ getCatalogObject(): queries.GetCatalogObjectOperation { return new queries.GetCatalogObjectOperation(this); }
+  /** Bind the retrieveInventoryCount Query. */ retrieveInventoryCount(): queries.RetrieveInventoryCountOperation { return new queries.RetrieveInventoryCountOperation(this); }
+  /** Bind the listInvoices Query. */ listInvoices(): queries.ListInvoicesOperation { return new queries.ListInvoicesOperation(this); }
+  /** Bind the getInvoice Query. */ getInvoice(): queries.GetInvoiceOperation { return new queries.GetInvoiceOperation(this); }
+  /** Bind the listLocations Query. */ listLocations(): queries.ListLocationsOperation { return new queries.ListLocationsOperation(this); }
+  /** Bind the getLocation Query. */ getLocation(): queries.GetLocationOperation { return new queries.GetLocationOperation(this); }
+
   /** Send one provider read and classify its outcome. */
-  async read<T>(call: Call, operation: string, path: string, successBranch: string, zero: T, decode: (body: Uint8Array) => T): Promise<QueryAttempt<T>> {
+  async read<T>(call: Call, operation: string, path: string, successBranch: string, zero: T, decode: (body: Uint8Array) => T,
+    options: { payload?: Record<string, unknown>; notFound?: string } = {},
+  ): Promise<QueryAttempt<T>> {
+    const { payload, notFound = 'notFound' } = options;
+    const isSearch = payload !== undefined;
+    const isSuccess = (status: number) => isSearch ? status >= 200 && status < 300 : status === 200;
     let token: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -51,20 +74,22 @@ export class Client {
     let response: ProviderResponse;
     try {
       response = await this.send({
-        url: this.baseUrl + path, method: 'GET',
-        headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, 'Square-Version': '2026-09-16' },
+        url: this.baseUrl + path, method: isSearch ? 'POST' : 'GET',
+        ...(isSearch ? { body: Buffer.from(JSON.stringify(payload)) } : {}),
+        headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, 'Square-Version': '2026-09-16',
+          ...(isSearch ? { 'Content-Type': 'application/json' } : {}) },
         maxResponseBytes: Math.max(this.maxResponseBytes, 65_536), timeoutMs: this.timeoutMs,
         addressPolicy: this.baseUrl === defaultBaseUrl ? 'publicHTTPS' : 'privateNetworkHTTP',
         signal: call.context.cancellationSignal,
       });
     } catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined && error.status !== 200) {
-        return classifyStatus(operation, error.status, error.headers?.['retry-after'], zero, this.now());
+      if (error instanceof BodyTooLargeError && error.status !== undefined && !isSuccess(error.status)) {
+        return classifyStatus(operation, error.status, error.headers?.['retry-after'], zero, this.now(), notFound, isSearch);
       }
       if (error instanceof BodyTooLargeError) return branch(operation, 'invalidResponse', zero, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit');
       return newQueryRetry(failure(operation, 'AVAILABILITY', 'provider read failed'));
     }
-    if (response.status !== 200) return classifyStatus(operation, response.status, response.headers['retry-after'], zero, this.now());
+    if (!isSuccess(response.status)) return classifyStatus(operation, response.status, response.headers['retry-after'], zero, this.now(), notFound, isSearch);
     if (response.body.length > this.maxResponseBytes) return branch(operation, 'invalidResponse', zero, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit');
     try { return newQueryBranch(successBranch, decode(response.body)); }
     catch { return branch(operation, 'invalidResponse', zero, 'PROTOCOL', 'provider returned invalid JSON'); }
@@ -77,8 +102,7 @@ export class ListPaymentsOperation implements Query<ListPaymentsInput, PaymentPa
   /** Manifest operation definition. */ definition() { return ListPaymentsDefinition; }
   /** Read one payment page. */
   invoke(call: Call, input: ListPaymentsInput): Promise<QueryAttempt<PaymentPage>> {
-    const query = input.cursor ? `?cursor=${encodeURIComponent(input.cursor).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%20/g, '+')}` : '';
-    return this.client.read(call, 'listPayments', `/payments${query}`, 'listed', zeroPage, decodePage);
+    return this.client.read(call, 'listPayments', withQuery('/payments', { cursor: input.cursor }), 'listed', zeroPage, decodePage);
   }
 }
 
@@ -88,32 +112,59 @@ export class GetPaymentOperation implements Query<GetPaymentInput, Payment> {
   /** Manifest operation definition. */ definition() { return GetPaymentDefinition; }
   /** Read one payment by valid path segment. */
   invoke(call: Call, input: GetPaymentInput): Promise<QueryAttempt<Payment>> {
-    if (!input.paymentId || input.paymentId === '.' || input.paymentId === '..' || /[/?#]/.test(input.paymentId) || [...input.paymentId].some(character => character.codePointAt(0)! < 32)) {
+    if (!isValidPathSegment(input.paymentId))
       return Promise.resolve(branch('getPayment', 'defect', zeroPayment, 'VALIDATION', 'paymentId must be a path segment'));
-    }
-    const escaped = encodeURIComponent(input.paymentId).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%24|%26|%2B|%3D|%3A|%40/g, encoded => String.fromCharCode(parseInt(encoded.slice(1), 16)));
-    return this.client.read(call, 'getPayment', `/payments/${escaped}`, 'found', zeroPayment, decodePaymentResponse);
+    return this.client.read(call, 'getPayment', `/payments/${escapePathSegment(input.paymentId)}`, 'found', zeroPayment, decodePaymentResponse);
   }
 }
 
 function failure(operation: string, kind: Failure['kind'], message: string): Failure { return { provider: 'square', operation, kind, message }; }
-function branch<T>(operation: string, name: string, zero: T, kind: Failure['kind'], message: string): QueryAttempt<T> {
+/** Construct a Square Query failure. */
+export function branch<T>(operation: string, name: string, zero: T, kind: Failure['kind'], message: string): QueryAttempt<T> {
   return newQueryBranch(name, zero, {}, failure(operation, kind, message));
 }
-function classifyStatus<T>(operation: string, status: number, retryAfter: string | string[] | undefined, zero: T, now: Date): QueryAttempt<T> {
+function classifyStatus<T>(operation: string, status: number, retryAfter: string | string[] | undefined, zero: T, now: Date, notFound: string, search: boolean): QueryAttempt<T> {
   if (status === 429) return newQueryRetry(failure(operation, 'RATE_LIMIT', 'provider rate limited the read'), parseRetryAfter(Array.isArray(retryAfter) ? retryAfter[0] ?? '' : retryAfter ?? '', now));
   if (status === 408 || status >= 500) return newQueryRetry(failure(operation, 'AVAILABILITY', 'provider read is temporarily unavailable'), parseRetryAfter(Array.isArray(retryAfter) ? retryAfter[0] ?? '' : retryAfter ?? '', now));
-  if (status === 404) return branch(operation, 'notFound', zero, 'PROVIDER_REJECTION', 'resource was not found');
+  if (search) return branch(operation, 'providerRejected', zero, 'PROVIDER_REJECTION', `provider rejected search with HTTP ${status}`);
+  if (status === 404) return branch(operation, notFound, zero, 'PROVIDER_REJECTION', 'resource was not found');
   if (status === 401) return branch(operation, 'providerRejected', zero, 'AUTHENTICATION', 'provider rejected credentials');
   if (status === 403) return branch(operation, 'providerRejected', zero, 'AUTHORIZATION', 'provider denied access');
   return branch(operation, 'providerRejected', zero, 'PROVIDER_REJECTION', `provider rejected read with HTTP ${status}`);
 }
-function object(value: unknown): Record<string, unknown> {
+/** Decode one received Square JSON object. */
+export function object(value: unknown): Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('expected object');
   return value as Record<string, unknown>;
 }
-function string(value: unknown): string { if (value === undefined || value === null) return ''; if (typeof value !== 'string') throw new TypeError('expected string'); return value; }
-function integer(value: unknown): number { if (value === undefined || value === null) return 0; if (!Number.isSafeInteger(value)) throw new TypeError('expected integer'); return value as number; }
+/** Decode a Square field whose omitted value is blank. */
+export function string(value: unknown): string { if (value === undefined || value === null) return ''; if (typeof value !== 'string') throw new TypeError('expected string'); return value; }
+/** Decode a Square integer without rounding. */
+export function integer(value: unknown): number { if (value === undefined || value === null) return 0; if (!Number.isSafeInteger(value)) throw new TypeError('expected integer'); return value as number; }
+/** Test whether a Square identifier fits in one path segment. */
+export function isValidPathSegment(value: string): boolean {
+  return !!value && value !== '.' && value !== '..' && !/[/?#]/.test(value)
+    && ![...value].some(character => character.codePointAt(0)! < 32);
+}
+
+/** Encode one Square identifier as a Go-compatible escaped path segment. */
+export function escapePathSegment(value: string): string {
+  return escapeURIComponent(value).replace(/%24|%26|%2B|%3D|%3A|%40/g,
+    encoded => String.fromCharCode(parseInt(encoded.slice(1), 16)));
+}
+
+/** Append key-ordered, percent-encoded query parameters. */
+export function withQuery(path: string, fields: Record<string, string | undefined>): string {
+  const query = Object.keys(fields).sort().filter(key => fields[key]).map(key =>
+    `${escapeURIComponent(key)}=${escapeURIComponent(fields[key]!).replace(/%20/g, '+')}`).join('&');
+  return query ? `${path}?${query}` : path;
+}
+
+function escapeURIComponent(value: string): string {
+  return encodeURIComponent(value).replace(/[!'()*]/g,
+    character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
+}
+
 function decodePayment(value: unknown): Payment {
   const fields = object(value); const money = fields.amount_money === undefined || fields.amount_money === null ? {} : object(fields.amount_money);
   return { id: string(fields.id), status: string(fields.status), amount_money: { amount: integer(money.amount), currency: string(money.currency) } };

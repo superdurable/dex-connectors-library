@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: MIT
 """Square provider reads and Go-compatible branch classification."""
 
+from __future__ import annotations
+
 import json
 from collections.abc import Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, Never, TypeVar
 from urllib.parse import quote, urlencode
 
 import httpx
@@ -80,6 +82,9 @@ from ._generated.definitions import (
 )
 from .models import GetPaymentInput, ListPaymentsInput, Money, Payment, PaymentPage
 
+if TYPE_CHECKING:
+    from . import queries
+
 SQUARE_VERSION = "2026-09-16"
 _DEFAULT_BASE_URL = "https://connect.squareup.com/v2"
 _DEFAULT_TIMEOUT_SECONDS = 15
@@ -110,13 +115,103 @@ class Client:
             config.timeout_seconds or _DEFAULT_TIMEOUT_SECONDS
         )
 
-    def list_payments(self) -> "ListPaymentsOperation":
+    def list_payments(self) -> ListPaymentsOperation:
         """Bind the payment page Query to this client."""
         return ListPaymentsOperation(self)
 
-    def get_payment(self) -> "GetPaymentOperation":
+    def get_payment(self) -> GetPaymentOperation:
         """Bind the payment lookup Query to this client."""
         return GetPaymentOperation(self)
+
+    def list_refunds(self) -> queries.ListRefundsOperation:
+        """Bind the listRefunds Query."""
+        from .queries import ListRefundsOperation
+
+        return ListRefundsOperation(self)
+
+    def get_refund(self) -> queries.GetRefundOperation:
+        """Bind the getRefund Query."""
+        from .queries import GetRefundOperation
+
+        return GetRefundOperation(self)
+
+    def list_customers(self) -> queries.ListCustomersOperation:
+        """Bind the listCustomers Query."""
+        from .queries import ListCustomersOperation
+
+        return ListCustomersOperation(self)
+
+    def search_customers(self) -> queries.SearchCustomersOperation:
+        """Bind the searchCustomers Query."""
+        from .queries import SearchCustomersOperation
+
+        return SearchCustomersOperation(self)
+
+    def get_customer(self) -> queries.GetCustomerOperation:
+        """Bind the getCustomer Query."""
+        from .queries import GetCustomerOperation
+
+        return GetCustomerOperation(self)
+
+    def search_orders(self) -> queries.SearchOrdersOperation:
+        """Bind the searchOrders Query."""
+        from .queries import SearchOrdersOperation
+
+        return SearchOrdersOperation(self)
+
+    def get_order(self) -> queries.GetOrderOperation:
+        """Bind the getOrder Query."""
+        from .queries import GetOrderOperation
+
+        return GetOrderOperation(self)
+
+    def list_catalog_objects(self) -> queries.ListCatalogObjectsOperation:
+        """Bind the listCatalogObjects Query."""
+        from .queries import ListCatalogObjectsOperation
+
+        return ListCatalogObjectsOperation(self)
+
+    def search_catalog_objects(self) -> queries.SearchCatalogObjectsOperation:
+        """Bind the searchCatalogObjects Query."""
+        from .queries import SearchCatalogObjectsOperation
+
+        return SearchCatalogObjectsOperation(self)
+
+    def get_catalog_object(self) -> queries.GetCatalogObjectOperation:
+        """Bind the getCatalogObject Query."""
+        from .queries import GetCatalogObjectOperation
+
+        return GetCatalogObjectOperation(self)
+
+    def retrieve_inventory_count(self) -> queries.RetrieveInventoryCountOperation:
+        """Bind the retrieveInventoryCount Query."""
+        from .queries import RetrieveInventoryCountOperation
+
+        return RetrieveInventoryCountOperation(self)
+
+    def list_invoices(self) -> queries.ListInvoicesOperation:
+        """Bind the listInvoices Query."""
+        from .queries import ListInvoicesOperation
+
+        return ListInvoicesOperation(self)
+
+    def get_invoice(self) -> queries.GetInvoiceOperation:
+        """Bind the getInvoice Query."""
+        from .queries import GetInvoiceOperation
+
+        return GetInvoiceOperation(self)
+
+    def list_locations(self) -> queries.ListLocationsOperation:
+        """Bind the listLocations Query."""
+        from .queries import ListLocationsOperation
+
+        return ListLocationsOperation(self)
+
+    def get_location(self) -> queries.GetLocationOperation:
+        """Bind the getLocation Query."""
+        from .queries import GetLocationOperation
+
+        return GetLocationOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -142,11 +237,15 @@ class Client:
         empty: Output,
         success: str,
         decode: Callable[[Any], Output],
+        *,
+        not_found: str = NOT_FOUND,
+        payload: dict[str, object] | None = None,
     ) -> QueryAttempt[Output]:
-        """Send one GET and classify it exactly like the Go executeRead helper."""
+        """Send a GET or read-only POST and classify the Square response."""
         endpoint = self.base_url + path
-        if query:
-            endpoint += "?" + urlencode(sorted(query.items()))
+        fields = sorted((key, value) for key, value in query.items() if value)
+        if fields:
+            endpoint += "?" + urlencode(fields)
         headers = await self.authorize(call)
         if headers is None:
             return _failed(
@@ -154,7 +253,10 @@ class Client:
             )
         try:
             request = self.http_client.build_request(
-                "GET", endpoint, headers={"Accept": "application/json", **headers}
+                "POST" if payload is not None else "GET",
+                endpoint,
+                headers={"Accept": "application/json", **headers},
+                json=payload,
             )
         except (httpx.HTTPError, ValueError):
             return _failed(
@@ -178,9 +280,15 @@ class Client:
                     "provider read is temporarily unavailable",
                     retry_after,
                 )
+            successful = 200 <= status < 300 if payload is not None else status == 200
+            if payload is not None and not successful:
+                return _failed(
+                    operation, PROVIDER_REJECTED, empty, FailureKind.PROVIDER_REJECTION,
+                    f"provider rejected search with HTTP {status}",
+                )
             if status == 404:
                 return _failed(
-                    operation, NOT_FOUND, empty, FailureKind.PROVIDER_REJECTION, "resource was not found"
+                    operation, not_found, empty, FailureKind.PROVIDER_REJECTION, "resource was not found"
                 )
             if status == 401:
                 return _failed(
@@ -194,7 +302,7 @@ class Client:
                 return _failed(
                     operation, PROVIDER_REJECTED, empty, FailureKind.AUTHORIZATION, "provider denied access"
                 )
-            if status != 200:
+            if not successful:
                 return _failed(
                     operation,
                     PROVIDER_REJECTED,
@@ -215,7 +323,7 @@ class Client:
             except ProviderTransportError:
                 return _retry(operation, FailureKind.AVAILABILITY, "provider response was interrupted", 0)
             try:
-                value = decode(json.loads(body))
+                value = decode(json.loads(body, parse_constant=_reject_json_constant))
             except (ValueError, TypeError, UnicodeDecodeError):
                 return _failed(
                     operation, INVALID_RESPONSE, empty, FailureKind.PROTOCOL, "provider returned invalid JSON"
@@ -267,7 +375,7 @@ class GetPaymentOperation:
             return _failed(
                 operation, DEFECT, Payment(), FailureKind.VALIDATION, "paymentId must be a path segment"
             )
-        path = "/payments/" + quote(input.payment_id, safe="")
+        path = "/payments/" + quote(input.payment_id, safe="$&+=:@")
         return await self.client.execute_read(
             call, operation, path, {}, Payment(), FOUND, _decode_payment_envelope
         )
@@ -293,6 +401,10 @@ def _failed(
 
 def _retry(operation: str, kind: FailureKind, message: str, after_seconds: float) -> QueryAttempt[Any]:
     return QueryAttempt.retry(Failure(kind, CONNECTOR_ID, operation, message), after_seconds)
+
+
+def _reject_json_constant(_token: str) -> Never:
+    raise ValueError("Square returned a non-JSON numeric constant")
 
 
 def _decode_payment_page(document: Any) -> PaymentPage:

@@ -11,13 +11,13 @@ spec:
   provider: square
   languages:
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-square"
-      operations: [listPayments, getPayment]
+      operations: [listPayments, getPayment, listRefunds, getRefund, listCustomers, searchCustomers, getCustomer, searchOrders, getOrder, listCatalogObjects, searchCatalogObjects, getCatalogObject, retrieveInventoryCount, listInvoices, getInvoice, listLocations, getLocation]
       triggers: []
     python:
-      version: v0.1.0
-      operations: [listPayments, getPayment]
+      version: v0.2.0
+      operations: [listPayments, getPayment, listRefunds, getRefund, listCustomers, searchCustomers, getCustomer, searchOrders, getOrder, listCatalogObjects, searchCatalogObjects, getCatalogObject, retrieveInventoryCount, listInvoices, getInvoice, listLocations, getLocation]
       triggers: []
   codegen:
     go:

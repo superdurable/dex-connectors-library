@@ -97,6 +97,203 @@ export interface GetPaymentInput {
   /** PaymentID is the Square payment ID. */
   "paymentId": string;
 }
+/** ListRefundsInput selects one refund page. */
+export interface ListRefundsInput {
+  /** Cursor continues a previous page; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** Refund is a Square payment refund summary. */
+export interface Refund {
+  /** ID is the Square refund ID. */
+  "id": string;
+  /** PaymentID is the payment associated with this refund. */
+  "payment_id": string;
+  /** Status is the provider refund status, such as PENDING or COMPLETED. */
+  "status": string;
+  /** AmountMoney is the amount refunded in minor currency units. */
+  "amount_money": Money;
+}
+/** RefundPage is one page of Square refunds. */
+export interface RefundPage {
+  /** Refunds contains zero or more refunds. */
+  "refunds": Array<Refund> | null;
+  /** Cursor continues listing when set. */
+  "cursor": string;
+}
+/** GetRefundInput identifies one Square refund. */
+export interface GetRefundInput {
+  /** RefundID is the Square refund ID. */
+  "refundId": string;
+}
+/** ListCustomersInput selects one Square customer page. */
+export interface ListCustomersInput {
+  /** Cursor continues a previous page; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** Customer is the connector-safe subset of a Square customer profile. */
+export interface Customer {
+  /** ID is the Square customer ID. */
+  "id": string;
+  /** GivenName is the customer's first name when present. */
+  "given_name"?: string | undefined;
+  /** FamilyName is the customer's last name when present. */
+  "family_name"?: string | undefined;
+  /** EmailAddress is the customer's email address when present. */
+  "email_address"?: string | undefined;
+  /** ReferenceID is the seller's optional external system reference. */
+  "reference_id"?: string | undefined;
+}
+/** CustomerPage is one page of Square customer profiles. */
+export interface CustomerPage {
+  /** Customers contains zero or more profiles. */
+  "customers": Array<Customer> | null;
+  /** Cursor continues listing when set. */
+  "cursor": string;
+}
+/** SearchCustomersInput finds profiles by exact email or external reference. */
+export interface SearchCustomersInput {
+  /** EmailAddress matches a customer's email address exactly when set. */
+  "emailAddress"?: string | undefined;
+  /** ReferenceID matches a customer's external reference exactly when set. */
+  "referenceId"?: string | undefined;
+  /** Cursor continues a previous search page; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** GetCustomerInput identifies one Square customer. */
+export interface GetCustomerInput {
+  /** CustomerID is the Square customer ID. */
+  "customerId": string;
+}
+/** SearchOrdersInput searches orders for one seller location. */
+export interface SearchOrdersInput {
+  /** LocationID is a Square seller location ID from the Locations API or Dashboard. */
+  "locationId": string;
+  /** Cursor continues a previous page; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** Order is the connector-safe subset of a Square order. */
+export interface Order {
+  /** ID is the Square order ID. */
+  "id": string;
+  /** LocationID identifies the seller location. */
+  "location_id": string;
+  /** State is the order state, such as OPEN or COMPLETED. */
+  "state": string;
+  /** Version is Square's optimistic concurrency version. */
+  "version": number;
+  /** ReferenceID is the seller's optional external reference. */
+  "reference_id"?: string | undefined;
+}
+/** OrderPage is one page of Square orders. */
+export interface OrderPage {
+  /** Orders contains zero or more matching orders. */
+  "orders": Array<Order> | null;
+  /** Cursor continues the search when set. */
+  "cursor": string;
+}
+/** GetOrderInput identifies one Square order. */
+export interface GetOrderInput {
+  /** OrderID is the Square order ID. */
+  "orderId": string;
+}
+/** ListCatalogObjectsInput selects one catalog item page. */
+export interface ListCatalogObjectsInput {
+  /** Cursor continues a previous page; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** CatalogPage is one page of Square catalog items. */
+export interface CatalogPage {
+  /** Objects contains complete provider catalog objects for the page. */
+  "objects": Array<{ [key: string]: unknown | null } | null> | null;
+  /** Cursor continues listing or searching when set. */
+  "cursor": string;
+}
+/** SearchCatalogObjectsInput searches item names and descriptions by one keyword. */
+export interface SearchCatalogObjectsInput {
+  /** Keyword is one nonblank text search term. */
+  "keyword": string;
+  /** Cursor continues a previous search page; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** GetCatalogObjectInput identifies one Square catalog object. */
+export interface GetCatalogObjectInput {
+  /** ObjectID is the Square catalog object ID. */
+  "objectId": string;
+}
+/** CatalogObject contains the complete Square catalog object for round-trip replacement. */
+export interface CatalogObject {
+  /** Object preserves Square object fields, including child variations, for a full-replacement upsert. */
+  "object": { [key: string]: unknown | null } | null;
+}
+/** RetrieveInventoryCountInput identifies one catalog variation and optional location. */
+export interface RetrieveInventoryCountInput {
+  /** CatalogObjectID is the Square ITEM_VARIATION ID. */
+  "catalogObjectId": string;
+  /** LocationID restricts the read to one location; blank includes all locations. */
+  "locationId"?: string | undefined;
+  /** Cursor continues a previous inventory page; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** InventoryCount is Square's computed quantity for a catalog variation at a location. */
+export interface InventoryCount {
+  /** CatalogObjectID identifies the catalog variation. */
+  "catalog_object_id": string;
+  /** LocationID identifies the seller location. */
+  "location_id": string;
+  /** State is the inventory state, such as IN_STOCK. */
+  "state": string;
+  /** Quantity is Square's decimal quantity string. */
+  "quantity": string;
+}
+/** InventoryCounts is one page of Square inventory counts. */
+export interface InventoryCounts {
+  /** Counts contains the computed inventory quantities. */
+  "counts": Array<InventoryCount> | null;
+  /** Cursor continues a paginated inventory read when set. */
+  "cursor": string;
+}
+/** ListInvoicesInput selects one invoice page for a seller location. */
+export interface ListInvoicesInput {
+  /** LocationID is the Square location ID. */
+  "locationId": string;
+  /** Cursor continues a previous page; blank starts with the first page. */
+  "cursor"?: string | undefined;
+}
+/** InvoicePage is one page of Square invoices. */
+export interface InvoicePage {
+  /** Invoices contains the returned provider invoice objects. */
+  "invoices": Array<{ [key: string]: unknown | null } | null> | null;
+  /** Cursor continues the list when set. */
+  "cursor": string;
+}
+/** GetInvoiceInput identifies one Square invoice. */
+export interface GetInvoiceInput {
+  /** InvoiceID is the Square invoice ID. */
+  "invoiceId": string;
+}
+/** Invoice preserves a Square invoice, including the payment schedule and recipient. */
+export interface Invoice {
+  /** Invoice is the complete provider invoice object returned by Square. */
+  "invoice": { [key: string]: unknown | null } | null;
+}
+/** ListLocationsInput selects the seller's locations without additional filters. */
+export interface ListLocationsInput {
+}
+/** LocationList contains all seller locations returned by Square. */
+export interface LocationList {
+  /** Locations contains provider location fields, including IDs and status. */
+  "locations": Array<{ [key: string]: unknown | null } | null> | null;
+}
+/** GetLocationInput identifies one seller location. */
+export interface GetLocationInput {
+  /** LocationID is a Square location ID or `main` for the primary location. */
+  "locationId": string;
+}
+/** Location preserves the complete Square seller location response. */
+export interface Location {
+  /** Location contains the provider location fields. */
+  "location": { [key: string]: unknown | null } | null;
+}
 
 /** Runtime validator for ListPaymentsInput. */
 export const ListPaymentsInputSchema = z.strictObject({
@@ -126,3 +323,174 @@ export const PaymentPageSchema = z.strictObject({
 export const GetPaymentInputSchema = z.strictObject({
   "paymentId": z.string(),
 }) satisfies z.ZodType<GetPaymentInput>;
+
+/** Runtime validator for ListRefundsInput. */
+export const ListRefundsInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListRefundsInput>;
+
+/** Runtime validator for Refund. */
+export const RefundSchema = z.strictObject({
+  "id": z.string(),
+  "payment_id": z.string(),
+  "status": z.string(),
+  "amount_money": MoneySchema,
+}) satisfies z.ZodType<Refund>;
+
+/** Runtime validator for RefundPage. */
+export const RefundPageSchema = z.strictObject({
+  "refunds": z.array(RefundSchema).nullable(),
+  "cursor": z.string(),
+}) satisfies z.ZodType<RefundPage>;
+
+/** Runtime validator for GetRefundInput. */
+export const GetRefundInputSchema = z.strictObject({
+  "refundId": z.string(),
+}) satisfies z.ZodType<GetRefundInput>;
+
+/** Runtime validator for ListCustomersInput. */
+export const ListCustomersInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListCustomersInput>;
+
+/** Runtime validator for Customer. */
+export const CustomerSchema = z.strictObject({
+  "id": z.string(),
+  "given_name": z.string().optional(),
+  "family_name": z.string().optional(),
+  "email_address": z.string().optional(),
+  "reference_id": z.string().optional(),
+}) satisfies z.ZodType<Customer>;
+
+/** Runtime validator for CustomerPage. */
+export const CustomerPageSchema = z.strictObject({
+  "customers": z.array(CustomerSchema).nullable(),
+  "cursor": z.string(),
+}) satisfies z.ZodType<CustomerPage>;
+
+/** Runtime validator for SearchCustomersInput. */
+export const SearchCustomersInputSchema = z.strictObject({
+  "emailAddress": z.string().optional(),
+  "referenceId": z.string().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<SearchCustomersInput>;
+
+/** Runtime validator for GetCustomerInput. */
+export const GetCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<GetCustomerInput>;
+
+/** Runtime validator for SearchOrdersInput. */
+export const SearchOrdersInputSchema = z.strictObject({
+  "locationId": z.string(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<SearchOrdersInput>;
+
+/** Runtime validator for Order. */
+export const OrderSchema = z.strictObject({
+  "id": z.string(),
+  "location_id": z.string(),
+  "state": z.string(),
+  "version": z.number().int(),
+  "reference_id": z.string().optional(),
+}) satisfies z.ZodType<Order>;
+
+/** Runtime validator for OrderPage. */
+export const OrderPageSchema = z.strictObject({
+  "orders": z.array(OrderSchema).nullable(),
+  "cursor": z.string(),
+}) satisfies z.ZodType<OrderPage>;
+
+/** Runtime validator for GetOrderInput. */
+export const GetOrderInputSchema = z.strictObject({
+  "orderId": z.string(),
+}) satisfies z.ZodType<GetOrderInput>;
+
+/** Runtime validator for ListCatalogObjectsInput. */
+export const ListCatalogObjectsInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListCatalogObjectsInput>;
+
+/** Runtime validator for CatalogPage. */
+export const CatalogPageSchema = z.strictObject({
+  "objects": z.array(z.record(z.string(), z.unknown().nullable()).nullable()).nullable(),
+  "cursor": z.string(),
+}) satisfies z.ZodType<CatalogPage>;
+
+/** Runtime validator for SearchCatalogObjectsInput. */
+export const SearchCatalogObjectsInputSchema = z.strictObject({
+  "keyword": z.string(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<SearchCatalogObjectsInput>;
+
+/** Runtime validator for GetCatalogObjectInput. */
+export const GetCatalogObjectInputSchema = z.strictObject({
+  "objectId": z.string(),
+}) satisfies z.ZodType<GetCatalogObjectInput>;
+
+/** Runtime validator for CatalogObject. */
+export const CatalogObjectSchema = z.strictObject({
+  "object": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<CatalogObject>;
+
+/** Runtime validator for RetrieveInventoryCountInput. */
+export const RetrieveInventoryCountInputSchema = z.strictObject({
+  "catalogObjectId": z.string(),
+  "locationId": z.string().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<RetrieveInventoryCountInput>;
+
+/** Runtime validator for InventoryCount. */
+export const InventoryCountSchema = z.strictObject({
+  "catalog_object_id": z.string(),
+  "location_id": z.string(),
+  "state": z.string(),
+  "quantity": z.string(),
+}) satisfies z.ZodType<InventoryCount>;
+
+/** Runtime validator for InventoryCounts. */
+export const InventoryCountsSchema = z.strictObject({
+  "counts": z.array(InventoryCountSchema).nullable(),
+  "cursor": z.string(),
+}) satisfies z.ZodType<InventoryCounts>;
+
+/** Runtime validator for ListInvoicesInput. */
+export const ListInvoicesInputSchema = z.strictObject({
+  "locationId": z.string(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListInvoicesInput>;
+
+/** Runtime validator for InvoicePage. */
+export const InvoicePageSchema = z.strictObject({
+  "invoices": z.array(z.record(z.string(), z.unknown().nullable()).nullable()).nullable(),
+  "cursor": z.string(),
+}) satisfies z.ZodType<InvoicePage>;
+
+/** Runtime validator for GetInvoiceInput. */
+export const GetInvoiceInputSchema = z.strictObject({
+  "invoiceId": z.string(),
+}) satisfies z.ZodType<GetInvoiceInput>;
+
+/** Runtime validator for Invoice. */
+export const InvoiceSchema = z.strictObject({
+  "invoice": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<Invoice>;
+
+/** Runtime validator for ListLocationsInput. */
+export const ListLocationsInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListLocationsInput>;
+
+/** Runtime validator for LocationList. */
+export const LocationListSchema = z.strictObject({
+  "locations": z.array(z.record(z.string(), z.unknown().nullable()).nullable()).nullable(),
+}) satisfies z.ZodType<LocationList>;
+
+/** Runtime validator for GetLocationInput. */
+export const GetLocationInputSchema = z.strictObject({
+  "locationId": z.string(),
+}) satisfies z.ZodType<GetLocationInput>;
+
+/** Runtime validator for Location. */
+export const LocationSchema = z.strictObject({
+  "location": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<Location>;

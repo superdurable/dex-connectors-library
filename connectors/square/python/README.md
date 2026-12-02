@@ -1,38 +1,26 @@
 # Square connector for Python
 
-Install with `pip install dex-connector-square==0.1.0`. The package requires
-`dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest Queries `listPayments` and `getPayment` with the same branches,
-defaults, and failure classification as the Go module.
+Install with `pip install dex-connector-square==0.2.0`. The package requires
+`dex-connectors-sdk==0.13.0` and `dex-python-sdk>=1.28.0`, and provides all 17 Square Queries. See [connector contract](../README.md#operations).
 
-## Operations
+## Run
 
-| Operation | Factory | Happy branch | Optional branches |
-| --- | --- | --- | --- |
-| `listPayments` | `new_list_payments_step` | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
-| `getPayment` | `new_get_payment_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+Create the [Dex Web connection](../README.md#authentication-and-configuration)
+named `square`. Start the Worker with `uv run python -m examples.resource_read.worker`
+after `dexcli dev` loads the project. The [payment page Flow](examples/resource_read/flow.py)
+and the [resource queries](examples/resource_read/reads.py) use that connection.
+From the package directory, validate a resource Flow with strict FDG 2.0:
 
-`listPayments` passes the optional `cursor` from the previous page.
-`getPayment` requires one path segment and unwraps Square's `payment` object.
-HTTP 404 selects `notFound`; 408, 429, 5xx, and transport failures retry; 401,
-403, and other non-200 responses, including 409, select `providerRejected`.
-Every request sends `Square-Version: 2026-09-16`.
+```sh
+uv run dexcli visualize examples/resource_read/reads.py --flow SquareSearchCatalogObjectsPython --schema-version 2.0 --lint app --json --out - --open=false
+```
 
-## Authorization
-
-Create a Dex Web connection named `square` as described in the
-[connector README](../README.md#authentication-and-configuration). The access
-token travels only in the `Authorization: Bearer` header and is resolved for
-every attempt.
-
-## Example
-
-[`examples/resource_read`](examples/resource_read/flow.py) reads one page of
-payments and records it. Run the Worker with
-`uv run python -m examples.resource_read.worker` after `dexcli dev` has loaded
-a project containing the `square` connection.
+Each request resolves the access token for the current attempt and sends it in
+the bearer header with `Square-Version: 2026-09-16`.
 
 ## Tests
 
-`squaremock.Mock` scripts both Queries and defaults to the manifest answers.
-Run `uv run pytest tests` for provider parity and manifest contract checks.
+`squaremock.Mock` supplies manifest defaults and scripts individual Queries.
+Use `uv run pytest tests` to replay the provider scenarios. With a local Dex dev
+service, set `DEX_FLOW_SERVICE_ADDRESS` and run
+`uv run pytest examples/resource_read/reads_integration_test.py`.
