@@ -2,13 +2,29 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListLeadsInput, LeadsPage, GetLeadInput, LeadMetadata } from './models.js';
+import type { ListRecordsInput, RecordsPage, GetRecordInput, SellRecord, CreateRecordInput, UpdateRecordInput, DeleteRecordInput, DeleteRecordOutput, CreateLeadInput, LeadMetadata, UpdateLeadInput, DeleteLeadInput, DeleteLeadOutput, ListLeadsInput, LeadsPage, GetLeadInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listRecords through this connection. */
+  listRecords(): Query<ListRecordsInput, RecordsPage>;
+  /** Invoke getRecord through this connection. */
+  getRecord(): Query<GetRecordInput, SellRecord>;
+  /** Invoke createRecord through this connection. */
+  createRecord(): Mutation<CreateRecordInput, SellRecord>;
+  /** Invoke updateRecord through this connection. */
+  updateRecord(): Mutation<UpdateRecordInput, SellRecord>;
+  /** Invoke deleteRecord through this connection. */
+  deleteRecord(): Mutation<DeleteRecordInput, DeleteRecordOutput>;
+  /** Invoke createLead through this connection. */
+  createLead(): Mutation<CreateLeadInput, LeadMetadata>;
+  /** Invoke updateLead through this connection. */
+  updateLead(): Mutation<UpdateLeadInput, LeadMetadata>;
+  /** Invoke deleteLead through this connection. */
+  deleteLead(): Mutation<DeleteLeadInput, DeleteLeadOutput>;
   /** Invoke listLeads through this connection. */
   listLeads(): Query<ListLeadsInput, LeadsPage>;
   /** Invoke getLead through this connection. */

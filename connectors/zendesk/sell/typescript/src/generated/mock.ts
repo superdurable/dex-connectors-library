@@ -2,17 +2,59 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListLeadsInput, LeadMetadata, LeadsPage, GetLeadInput } from './models.js';
-import { ListLeadsInputSchema, LeadMetadataSchema, LeadsPageSchema, GetLeadInputSchema } from './models.js';
-import { ProviderID, ListLeadsDefinition, GetLeadDefinition } from './definitions.js';
+import type { ListRecordsInput, SellRecord, RecordsPage, GetRecordInput, CreateRecordInput, UpdateRecordInput, DeleteRecordInput, DeleteRecordOutput, CreateLeadInput, LeadMetadata, UpdateLeadInput, DeleteLeadInput, DeleteLeadOutput, ListLeadsInput, LeadsPage, GetLeadInput } from './models.js';
+import { ListRecordsInputSchema, SellRecordSchema, RecordsPageSchema, GetRecordInputSchema, CreateRecordInputSchema, UpdateRecordInputSchema, DeleteRecordInputSchema, DeleteRecordOutputSchema, CreateLeadInputSchema, LeadMetadataSchema, UpdateLeadInputSchema, DeleteLeadInputSchema, DeleteLeadOutputSchema, ListLeadsInputSchema, LeadsPageSchema, GetLeadInputSchema } from './models.js';
+import { ProviderID, ListRecordsDefinition, GetRecordDefinition, CreateRecordDefinition, UpdateRecordDefinition, DeleteRecordDefinition, CreateLeadDefinition, UpdateLeadDefinition, DeleteLeadDefinition, ListLeadsDefinition, GetLeadDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListLeadsInput in scripted cases. */
-export const emptyListLeadsInput: ListLeadsInput = ListLeadsInputSchema.parse({
+/** Go zero value for ListRecordsInput in scripted cases. */
+export const emptyListRecordsInput: ListRecordsInput = ListRecordsInputSchema.parse({
+  "resource": '',
   "page": 0,
   "perPage": 0,
+});
+/** Go zero value for SellRecord in scripted cases. */
+export const emptySellRecord: SellRecord = SellRecordSchema.parse({
+  "id": 0,
+  "resource": '',
+});
+/** Go zero value for RecordsPage in scripted cases. */
+export const emptyRecordsPage: RecordsPage = RecordsPageSchema.parse({
+  "resource": '',
+  "records": [],
+  "page": 0,
+  "perPage": 0,
+});
+/** Go zero value for GetRecordInput in scripted cases. */
+export const emptyGetRecordInput: GetRecordInput = GetRecordInputSchema.parse({
+  "resource": '',
+  "recordId": '',
+});
+/** Go zero value for CreateRecordInput in scripted cases. */
+export const emptyCreateRecordInput: CreateRecordInput = CreateRecordInputSchema.parse({
+  "resource": '',
+  "fields": {},
+});
+/** Go zero value for UpdateRecordInput in scripted cases. */
+export const emptyUpdateRecordInput: UpdateRecordInput = UpdateRecordInputSchema.parse({
+  "resource": '',
+  "recordId": '',
+  "fields": {},
+});
+/** Go zero value for DeleteRecordInput in scripted cases. */
+export const emptyDeleteRecordInput: DeleteRecordInput = DeleteRecordInputSchema.parse({
+  "resource": '',
+  "recordId": '',
+});
+/** Go zero value for DeleteRecordOutput in scripted cases. */
+export const emptyDeleteRecordOutput: DeleteRecordOutput = DeleteRecordOutputSchema.parse({
+  "resource": '',
+  "recordId": '',
+});
+/** Go zero value for CreateLeadInput in scripted cases. */
+export const emptyCreateLeadInput: CreateLeadInput = CreateLeadInputSchema.parse({
 });
 /** Go zero value for LeadMetadata in scripted cases. */
 export const emptyLeadMetadata: LeadMetadata = LeadMetadataSchema.parse({
@@ -21,6 +63,23 @@ export const emptyLeadMetadata: LeadMetadata = LeadMetadataSchema.parse({
   "lastName": '',
   "emailAddress": '',
   "organizationName": '',
+});
+/** Go zero value for UpdateLeadInput in scripted cases. */
+export const emptyUpdateLeadInput: UpdateLeadInput = UpdateLeadInputSchema.parse({
+  "leadId": '',
+});
+/** Go zero value for DeleteLeadInput in scripted cases. */
+export const emptyDeleteLeadInput: DeleteLeadInput = DeleteLeadInputSchema.parse({
+  "leadId": '',
+});
+/** Go zero value for DeleteLeadOutput in scripted cases. */
+export const emptyDeleteLeadOutput: DeleteLeadOutput = DeleteLeadOutputSchema.parse({
+  "leadId": '',
+});
+/** Go zero value for ListLeadsInput in scripted cases. */
+export const emptyListLeadsInput: ListLeadsInput = ListLeadsInputSchema.parse({
+  "page": 0,
+  "perPage": 0,
 });
 /** Go zero value for LeadsPage in scripted cases. */
 export const emptyLeadsPage: LeadsPage = LeadsPageSchema.parse({
@@ -32,6 +91,156 @@ export const emptyLeadsPage: LeadsPage = LeadsPageSchema.parse({
 export const emptyGetLeadInput: GetLeadInput = GetLeadInputSchema.parse({
   "leadId": '',
 });
+
+/** Script the listed branch. */
+export function listRecordsListed(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listRecordsProviderRejected(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listRecordsInvalidResponse(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listRecordsDefect(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listRecords. */
+export function listRecordsRetry(failure: Failure, retryAfterMs = 0): Case<RecordsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listRecords. */
+export function listRecordsListedDefault(): Case<RecordsPage> {
+  const value = RecordsPageSchema.parse({"page":1,"perPage":20,"records":[{"emailAddress":"ada@example.com","id":144,"name":"Ada Lovelace","resource":"contacts"}],"resource":"contacts"});
+  return branchCase("listed", value);
+}
+/** Default listRecords scenario. */
+export function listRecordsDefault(): Case<RecordsPage> { return listRecordsListedDefault(); }
+
+/** Script the found branch. */
+export function getRecordFound(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getRecordNotFound(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getRecordProviderRejected(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getRecordInvalidResponse(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getRecordDefect(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getRecord. */
+export function getRecordRetry(failure: Failure, retryAfterMs = 0): Case<SellRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getRecord. */
+export function getRecordFoundDefault(): Case<SellRecord> {
+  const value = SellRecordSchema.parse({"emailAddress":"ada@example.com","id":144,"name":"Ada Lovelace","resource":"contacts"});
+  return branchCase("found", value);
+}
+/** Default getRecord scenario. */
+export function getRecordDefault(): Case<SellRecord> { return getRecordFoundDefault(); }
+
+/** Script the created branch. */
+export function createRecordCreated(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createRecordProviderRejected(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createRecordDefect(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createRecord. */
+export function createRecordRetry(failure: Failure, retryAfterMs = 0): Case<SellRecord> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createRecord attempt. */
+export function createRecordUncertain(value: SellRecord, failure: Failure): Case<SellRecord> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createRecord. */
+export function createRecordCreatedDefault(): Case<SellRecord> {
+  const value = SellRecordSchema.parse({"emailAddress":"ada@example.com","id":144,"name":"Ada Lovelace","resource":"contacts"});
+  return branchCase("created", value);
+}
+/** Default createRecord scenario. */
+export function createRecordDefault(): Case<SellRecord> { return createRecordCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateRecordUpdated(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateRecordNotFound(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateRecordProviderRejected(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateRecordInvalidResponse(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateRecordDefect(value: SellRecord, failure?: Failure): Case<SellRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateRecord. */
+export function updateRecordRetry(failure: Failure, retryAfterMs = 0): Case<SellRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateRecord. */
+export function updateRecordUpdatedDefault(): Case<SellRecord> {
+  const value = SellRecordSchema.parse({"emailAddress":"ada@example.com","id":144,"name":"Ada Lovelace","resource":"contacts"});
+  return branchCase("updated", value);
+}
+/** Default updateRecord scenario. */
+export function updateRecordDefault(): Case<SellRecord> { return updateRecordUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteRecordDeleted(value: DeleteRecordOutput, failure?: Failure): Case<DeleteRecordOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteRecordNotFound(value: DeleteRecordOutput, failure?: Failure): Case<DeleteRecordOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteRecordProviderRejected(value: DeleteRecordOutput, failure?: Failure): Case<DeleteRecordOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteRecordDefect(value: DeleteRecordOutput, failure?: Failure): Case<DeleteRecordOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteRecord. */
+export function deleteRecordRetry(failure: Failure, retryAfterMs = 0): Case<DeleteRecordOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteRecord. */
+export function deleteRecordDeletedDefault(): Case<DeleteRecordOutput> {
+  const value = DeleteRecordOutputSchema.parse({"recordId":"144","resource":"contacts"});
+  return branchCase("deleted", value);
+}
+/** Default deleteRecord scenario. */
+export function deleteRecordDefault(): Case<DeleteRecordOutput> { return deleteRecordDeletedDefault(); }
+
+/** Script the created branch. */
+export function createLeadCreated(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createLeadProviderRejected(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createLeadDefect(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createLead. */
+export function createLeadRetry(failure: Failure, retryAfterMs = 0): Case<LeadMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createLead attempt. */
+export function createLeadUncertain(value: LeadMetadata, failure: Failure): Case<LeadMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createLead. */
+export function createLeadCreatedDefault(): Case<LeadMetadata> {
+  const value = LeadMetadataSchema.parse({"emailAddress":"ada@example.com","firstName":"Ada","id":144,"lastName":"Lovelace","organizationName":"Example Co"});
+  return branchCase("created", value);
+}
+/** Default createLead scenario. */
+export function createLeadDefault(): Case<LeadMetadata> { return createLeadCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateLeadUpdated(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateLeadNotFound(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateLeadProviderRejected(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateLeadInvalidResponse(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateLeadDefect(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateLead. */
+export function updateLeadRetry(failure: Failure, retryAfterMs = 0): Case<LeadMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateLead. */
+export function updateLeadUpdatedDefault(): Case<LeadMetadata> {
+  const value = LeadMetadataSchema.parse({"emailAddress":"ada@example.com","firstName":"Ada","id":144,"lastName":"Lovelace","organizationName":"Example Co"});
+  return branchCase("updated", value);
+}
+/** Default updateLead scenario. */
+export function updateLeadDefault(): Case<LeadMetadata> { return updateLeadUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteLeadDeleted(value: DeleteLeadOutput, failure?: Failure): Case<DeleteLeadOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteLeadNotFound(value: DeleteLeadOutput, failure?: Failure): Case<DeleteLeadOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteLeadProviderRejected(value: DeleteLeadOutput, failure?: Failure): Case<DeleteLeadOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteLeadDefect(value: DeleteLeadOutput, failure?: Failure): Case<DeleteLeadOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteLead. */
+export function deleteLeadRetry(failure: Failure, retryAfterMs = 0): Case<DeleteLeadOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteLead. */
+export function deleteLeadDeletedDefault(): Case<DeleteLeadOutput> {
+  const value = DeleteLeadOutputSchema.parse({"leadId":"144"});
+  return branchCase("deleted", value);
+}
+/** Default deleteLead scenario. */
+export function deleteLeadDefault(): Case<DeleteLeadOutput> { return deleteLeadDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listLeadsListed(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("listed", value, failure); }
@@ -73,20 +282,52 @@ export function getLeadDefault(): Case<LeadMetadata> { return getLeadFoundDefaul
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listRecords: MockQuery<ListRecordsInput, RecordsPage>;
+  readonly #getRecord: MockQuery<GetRecordInput, SellRecord>;
+  readonly #createRecord: MockMutation<CreateRecordInput, SellRecord>;
+  readonly #updateRecord: MockMutation<UpdateRecordInput, SellRecord>;
+  readonly #deleteRecord: MockMutation<DeleteRecordInput, DeleteRecordOutput>;
+  readonly #createLead: MockMutation<CreateLeadInput, LeadMetadata>;
+  readonly #updateLead: MockMutation<UpdateLeadInput, LeadMetadata>;
+  readonly #deleteLead: MockMutation<DeleteLeadInput, DeleteLeadOutput>;
   readonly #listLeads: MockQuery<ListLeadsInput, LeadsPage>;
   readonly #getLead: MockQuery<GetLeadInput, LeadMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listRecords = newQuery<ListRecordsInput, RecordsPage>(ListRecordsDefinition).default(listRecordsDefault());
+    this.#getRecord = newQuery<GetRecordInput, SellRecord>(GetRecordDefinition).default(getRecordDefault());
+    this.#createRecord = newMutation<CreateRecordInput, SellRecord>(CreateRecordDefinition).default(createRecordDefault());
+    this.#updateRecord = newMutation<UpdateRecordInput, SellRecord>(UpdateRecordDefinition).default(updateRecordDefault());
+    this.#deleteRecord = newMutation<DeleteRecordInput, DeleteRecordOutput>(DeleteRecordDefinition).default(deleteRecordDefault());
+    this.#createLead = newMutation<CreateLeadInput, LeadMetadata>(CreateLeadDefinition).default(createLeadDefault());
+    this.#updateLead = newMutation<UpdateLeadInput, LeadMetadata>(UpdateLeadDefinition).default(updateLeadDefault());
+    this.#deleteLead = newMutation<DeleteLeadInput, DeleteLeadOutput>(DeleteLeadDefinition).default(deleteLeadDefault());
     this.#listLeads = newQuery<ListLeadsInput, LeadsPage>(ListLeadsDefinition).default(listLeadsDefault());
     this.#getLead = newQuery<GetLeadInput, LeadMetadata>(GetLeadDefinition).default(getLeadDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listRecords(): MockQuery<ListRecordsInput, RecordsPage> { return this.#listRecords; }
+  getRecord(): MockQuery<GetRecordInput, SellRecord> { return this.#getRecord; }
+  createRecord(): MockMutation<CreateRecordInput, SellRecord> { return this.#createRecord; }
+  updateRecord(): MockMutation<UpdateRecordInput, SellRecord> { return this.#updateRecord; }
+  deleteRecord(): MockMutation<DeleteRecordInput, DeleteRecordOutput> { return this.#deleteRecord; }
+  createLead(): MockMutation<CreateLeadInput, LeadMetadata> { return this.#createLead; }
+  updateLead(): MockMutation<UpdateLeadInput, LeadMetadata> { return this.#updateLead; }
+  deleteLead(): MockMutation<DeleteLeadInput, DeleteLeadOutput> { return this.#deleteLead; }
   listLeads(): MockQuery<ListLeadsInput, LeadsPage> { return this.#listLeads; }
   getLead(): MockQuery<GetLeadInput, LeadMetadata> { return this.#getLead; }
   assertNoFailures(): void {
+    this.#listRecords.assertNoFailures();
+    this.#getRecord.assertNoFailures();
+    this.#createRecord.assertNoFailures();
+    this.#updateRecord.assertNoFailures();
+    this.#deleteRecord.assertNoFailures();
+    this.#createLead.assertNoFailures();
+    this.#updateLead.assertNoFailures();
+    this.#deleteLead.assertNoFailures();
     this.#listLeads.assertNoFailures();
     this.#getLead.assertNoFailures();
   }

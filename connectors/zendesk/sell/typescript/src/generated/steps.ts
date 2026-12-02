@@ -2,10 +2,255 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListLeadsInput, LeadsPage, GetLeadInput, LeadMetadata } from './models.js';
+import type { ListRecordsInput, RecordsPage, GetRecordInput, SellRecord, CreateRecordInput, UpdateRecordInput, DeleteRecordInput, DeleteRecordOutput, CreateLeadInput, LeadMetadata, UpdateLeadInput, DeleteLeadInput, DeleteLeadOutput, ListLeadsInput, LeadsPage, GetLeadInput } from './models.js';
+
+/** Configuration for the listRecords connector Step. */
+export interface ListRecordsStepConfig<StepInput, OperationInput = ListRecordsInput, OperationOutput = RecordsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listRecords(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk Sell returned a record page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk Sell rejected the list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk Sell returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resource or page input is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listRecords Step from a named connection. */
+export function newListRecordsStep<StepInput, OperationInput = ListRecordsInput, OperationOutput = RecordsPage>(configuration: ListRecordsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listRecords(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getRecord connector Step. */
+export interface GetRecordStepConfig<StepInput, OperationInput = GetRecordInput, OperationOutput = SellRecord> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getRecord(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk Sell returned the record. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The record does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk Sell rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk Sell returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resource or ID input is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getRecord Step from a named connection. */
+export function newGetRecordStep<StepInput, OperationInput = GetRecordInput, OperationOutput = SellRecord>(configuration: GetRecordStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getRecord(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createRecord connector Step. */
+export interface CreateRecordStepConfig<StepInput, OperationInput = CreateRecordInput, OperationOutput = SellRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk Sell created the record. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk Sell rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resource, fields, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The create may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createRecord Step from a named connection. */
+export function newCreateRecordStep<StepInput, OperationInput = CreateRecordInput, OperationOutput = SellRecord>(configuration: CreateRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createRecord(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateRecord connector Step. */
+export interface UpdateRecordStepConfig<StepInput, OperationInput = UpdateRecordInput, OperationOutput = SellRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk Sell updated the record. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The record does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk Sell rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk Sell returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resource, fields, ID, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateRecord Step from a named connection. */
+export function newUpdateRecordStep<StepInput, OperationInput = UpdateRecordInput, OperationOutput = SellRecord>(configuration: UpdateRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateRecord(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteRecord connector Step. */
+export interface DeleteRecordStepConfig<StepInput, OperationInput = DeleteRecordInput, OperationOutput = DeleteRecordOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk Sell deleted the record. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The record does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk Sell rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resource, ID, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteRecord Step from a named connection. */
+export function newDeleteRecordStep<StepInput, OperationInput = DeleteRecordInput, OperationOutput = DeleteRecordOutput>(configuration: DeleteRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteRecord(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createLead connector Step. */
+export interface CreateLeadStepConfig<StepInput, OperationInput = CreateLeadInput, OperationOutput = LeadMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createLead(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk Sell created the lead. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk Sell rejected the lead. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Lead input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The create may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createLead Step from a named connection. */
+export function newCreateLeadStep<StepInput, OperationInput = CreateLeadInput, OperationOutput = LeadMetadata>(configuration: CreateLeadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createLead(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateLead connector Step. */
+export interface UpdateLeadStepConfig<StepInput, OperationInput = UpdateLeadInput, OperationOutput = LeadMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateLead(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk Sell updated the lead. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The lead does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk Sell rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk Sell returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Lead input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateLead Step from a named connection. */
+export function newUpdateLeadStep<StepInput, OperationInput = UpdateLeadInput, OperationOutput = LeadMetadata>(configuration: UpdateLeadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateLead(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteLead connector Step. */
+export interface DeleteLeadStepConfig<StepInput, OperationInput = DeleteLeadInput, OperationOutput = DeleteLeadOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteLead(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk Sell deleted the lead. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The lead does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk Sell rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Lead ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteLead Step from a named connection. */
+export function newDeleteLeadStep<StepInput, OperationInput = DeleteLeadInput, OperationOutput = DeleteLeadOutput>(configuration: DeleteLeadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteLead(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listLeads connector Step. */
 export interface ListLeadsStepConfig<StepInput, OperationInput = ListLeadsInput, OperationOutput = LeadsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

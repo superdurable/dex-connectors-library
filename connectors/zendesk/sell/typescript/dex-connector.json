@@ -4,9 +4,538 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-zendesk-sell",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListRecordsStep",
+      "kind": "query",
+      "operationId": "listRecords",
+      "inputType": "ListRecordsInput",
+      "description": "List one page of Sell contacts, deals, tasks, or notes.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListRecordsInput selects one page of contacts, deals, tasks, or notes.",
+        "properties": {
+          "page": {
+            "description": "Page is a positive one-based page number.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size, from 1 through 100.",
+            "type": "integer"
+          },
+          "resource": {
+            "description": "Resource is contacts, deals, tasks, or notes.",
+            "enum": [
+              "contacts",
+              "deals",
+              "notes",
+              "tasks"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "perPage",
+          "resource"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetRecordStep",
+      "kind": "query",
+      "operationId": "getRecord",
+      "inputType": "GetRecordInput",
+      "description": "Read one Sell contact, deal, task, or note by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetRecordInput identifies one contact, deal, task, or note.",
+        "properties": {
+          "recordId": {
+            "description": "RecordID is the positive decimal record ID.",
+            "type": "string"
+          },
+          "resource": {
+            "description": "Resource is contacts, deals, tasks, or notes.",
+            "enum": [
+              "contacts",
+              "deals",
+              "notes",
+              "tasks"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId",
+          "resource"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateRecordStep",
+      "kind": "mutation",
+      "operationId": "createRecord",
+      "inputType": "CreateRecordInput",
+      "description": "Create one Sell contact, deal, task, or note.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateRecordInput supplies writable provider fields for one new record.",
+        "properties": {
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields uses the selected resource's Sell API v2 JSON field names.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "resource": {
+            "description": "Resource is contacts, deals, tasks, or notes.",
+            "enum": [
+              "contacts",
+              "deals",
+              "notes",
+              "tasks"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "resource"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateRecordStep",
+      "kind": "mutation",
+      "operationId": "updateRecord",
+      "inputType": "UpdateRecordInput",
+      "description": "Set selected fields on a Sell contact, deal, task, or note.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateRecordInput supplies absolute field values for one existing record.",
+        "properties": {
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields uses the selected resource's Sell API v2 JSON field names; omitted keys stay unchanged.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "recordId": {
+            "description": "RecordID is the positive decimal record ID.",
+            "type": "string"
+          },
+          "resource": {
+            "description": "Resource is contacts, deals, tasks, or notes.",
+            "enum": [
+              "contacts",
+              "deals",
+              "notes",
+              "tasks"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "recordId",
+          "resource"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteRecordStep",
+      "kind": "mutation",
+      "operationId": "deleteRecord",
+      "inputType": "DeleteRecordInput",
+      "description": "Delete one Sell contact, deal, task, or note by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteRecordInput identifies the record to delete.",
+        "properties": {
+          "recordId": {
+            "description": "RecordID is the positive decimal record ID.",
+            "type": "string"
+          },
+          "resource": {
+            "description": "Resource is contacts, deals, tasks, or notes.",
+            "enum": [
+              "contacts",
+              "deals",
+              "notes",
+              "tasks"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId",
+          "resource"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateLeadStep",
+      "kind": "mutation",
+      "operationId": "createLead",
+      "inputType": "CreateLeadInput",
+      "description": "Create an individual or organization lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateLeadInput supplies the editable identity of a new individual or organization lead.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress is an optional email address.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the optional given name of an individual.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is required for an individual lead.",
+            "type": "string"
+          },
+          "organizationName": {
+            "description": "OrganizationName is required for an organization lead.",
+            "type": "string"
+          },
+          "ownerId": {
+            "description": "OwnerID is an optional Sell user ID; zero uses the authenticated user.",
+            "type": "integer"
+          },
+          "phone": {
+            "description": "Phone is an optional phone number.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is the optional account-defined lead status.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateLeadStep",
+      "kind": "mutation",
+      "operationId": "updateLead",
+      "inputType": "UpdateLeadInput",
+      "description": "Replace selected fields of an existing lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateLeadInput changes supplied fields of an existing lead; nil pointers leave fields unchanged.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress sets or clears the lead's email when supplied.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName sets or clears the lead's given name when supplied.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName sets or clears the lead's family name when supplied.",
+            "type": "string"
+          },
+          "leadId": {
+            "description": "LeadID is the positive decimal Sell lead ID.",
+            "type": "string"
+          },
+          "organizationName": {
+            "description": "OrganizationName sets or clears the lead's organization when supplied.",
+            "type": "string"
+          },
+          "ownerId": {
+            "description": "OwnerID assigns the lead to a Sell user when supplied.",
+            "type": "integer"
+          },
+          "phone": {
+            "description": "Phone sets or clears the lead's phone when supplied.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status sets or clears the account-defined status when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteLeadStep",
+      "kind": "mutation",
+      "operationId": "deleteLead",
+      "inputType": "DeleteLeadInput",
+      "description": "Delete an existing lead by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteLeadInput identifies the lead to delete.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID is the positive decimal Sell lead ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListLeadsStep",
       "kind": "query",

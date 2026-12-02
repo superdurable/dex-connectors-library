@@ -64,12 +64,100 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** ListLeadsInput selects one bounded Zendesk Sell lead page. */
-export interface ListLeadsInput {
+/** ListRecordsInput selects one page of contacts, deals, tasks, or notes. */
+export interface ListRecordsInput {
+  /** Resource is contacts, deals, tasks, or notes. */
+  "resource": "contacts" | "deals" | "notes" | "tasks" | (string & {});
+  /** Page is a positive one-based page number. */
+  "page": number;
+  /** PerPage is the page size, from 1 through 100. */
+  "perPage": number;
+}
+/** SellRecord contains provider identity and common non-secret fields. */
+export interface SellRecord {
+  /** ID is the positive Sell record ID. */
+  "id": number;
+  /** Resource identifies the record family. */
+  "resource": "contacts" | "deals" | "notes" | "tasks" | (string & {});
+  /** Name is a contact or deal name when present. */
+  "name"?: string | undefined;
+  /** EmailAddress is a contact email when present. */
+  "emailAddress"?: string | undefined;
+  /** Content is task or note text when present. */
+  "content"?: string | undefined;
+  /** Status is the account-defined status when present. */
+  "status"?: string | undefined;
+  /** Completed reports a task's completion state when present. */
+  "completed"?: boolean | undefined;
+  /** RelatedResourceType is the attached lead, contact, or deal family when present. */
+  "relatedResourceType"?: string | undefined;
+  /** RelatedResourceID is the attached Sell record ID when present. */
+  "relatedResourceId"?: number | undefined;
+}
+/** RecordsPage contains one bounded page of Sell records. */
+export interface RecordsPage {
+  /** Resource is the selected record family. */
+  "resource": "contacts" | "deals" | "notes" | "tasks" | (string & {});
+  /** Records are the records returned on this page. */
+  "records": Array<SellRecord> | null;
   /** Page is the one-based page number. */
   "page": number;
-  /** PerPage is the number of leads to return, from 1 to 100. */
+  /** PerPage is the requested maximum page size. */
   "perPage": number;
+}
+/** GetRecordInput identifies one contact, deal, task, or note. */
+export interface GetRecordInput {
+  /** Resource is contacts, deals, tasks, or notes. */
+  "resource": "contacts" | "deals" | "notes" | "tasks" | (string & {});
+  /** RecordID is the positive decimal record ID. */
+  "recordId": string;
+}
+/** CreateRecordInput supplies writable provider fields for one new record. */
+export interface CreateRecordInput {
+  /** Resource is contacts, deals, tasks, or notes. */
+  "resource": "contacts" | "deals" | "notes" | "tasks" | (string & {});
+  /** Fields uses the selected resource's Sell API v2 JSON field names. */
+  "fields": { [key: string]: unknown | null } | null;
+}
+/** UpdateRecordInput supplies absolute field values for one existing record. */
+export interface UpdateRecordInput {
+  /** Resource is contacts, deals, tasks, or notes. */
+  "resource": "contacts" | "deals" | "notes" | "tasks" | (string & {});
+  /** RecordID is the positive decimal record ID. */
+  "recordId": string;
+  /** Fields uses the selected resource's Sell API v2 JSON field names; omitted keys stay unchanged. */
+  "fields": { [key: string]: unknown | null } | null;
+}
+/** DeleteRecordInput identifies the record to delete. */
+export interface DeleteRecordInput {
+  /** Resource is contacts, deals, tasks, or notes. */
+  "resource": "contacts" | "deals" | "notes" | "tasks" | (string & {});
+  /** RecordID is the positive decimal record ID. */
+  "recordId": string;
+}
+/** DeleteRecordOutput identifies the record deleted by Sell. */
+export interface DeleteRecordOutput {
+  /** Resource is the deleted record family. */
+  "resource": "contacts" | "deals" | "notes" | "tasks" | (string & {});
+  /** RecordID is the deleted record's ID. */
+  "recordId": string;
+}
+/** CreateLeadInput supplies the editable identity of a new individual or organization lead. */
+export interface CreateLeadInput {
+  /** FirstName is the optional given name of an individual. */
+  "firstName"?: string | undefined;
+  /** LastName is required for an individual lead. */
+  "lastName"?: string | undefined;
+  /** OrganizationName is required for an organization lead. */
+  "organizationName"?: string | undefined;
+  /** EmailAddress is an optional email address. */
+  "emailAddress"?: string | undefined;
+  /** Phone is an optional phone number. */
+  "phone"?: string | undefined;
+  /** Status is the optional account-defined lead status. */
+  "status"?: string | undefined;
+  /** OwnerID is an optional Sell user ID; zero uses the authenticated user. */
+  "ownerId"?: number | undefined;
 }
 /** LeadMetadata contains lead identity without custom fields or links. */
 export interface LeadMetadata {
@@ -83,6 +171,42 @@ export interface LeadMetadata {
   "emailAddress": string;
   /** OrganizationName is the lead's organization when available. */
   "organizationName": string;
+}
+/** UpdateLeadInput changes supplied fields of an existing lead; nil pointers leave fields unchanged. */
+export interface UpdateLeadInput {
+  /** LeadID is the positive decimal Sell lead ID. */
+  "leadId": string;
+  /** FirstName sets or clears the lead's given name when supplied. */
+  "firstName"?: string | undefined;
+  /** LastName sets or clears the lead's family name when supplied. */
+  "lastName"?: string | undefined;
+  /** OrganizationName sets or clears the lead's organization when supplied. */
+  "organizationName"?: string | undefined;
+  /** EmailAddress sets or clears the lead's email when supplied. */
+  "emailAddress"?: string | undefined;
+  /** Phone sets or clears the lead's phone when supplied. */
+  "phone"?: string | undefined;
+  /** Status sets or clears the account-defined status when supplied. */
+  "status"?: string | undefined;
+  /** OwnerID assigns the lead to a Sell user when supplied. */
+  "ownerId"?: number | undefined;
+}
+/** DeleteLeadInput identifies the lead to delete. */
+export interface DeleteLeadInput {
+  /** LeadID is the positive decimal Sell lead ID. */
+  "leadId": string;
+}
+/** DeleteLeadOutput records the deleted lead's ID. */
+export interface DeleteLeadOutput {
+  /** LeadID is the deleted lead's ID. */
+  "leadId": string;
+}
+/** ListLeadsInput selects one bounded Zendesk Sell lead page. */
+export interface ListLeadsInput {
+  /** Page is the one-based page number. */
+  "page": number;
+  /** PerPage is the number of leads to return, from 1 to 100. */
+  "perPage": number;
 }
 /** LeadsPage contains one requested page of lead identities. */
 export interface LeadsPage {
@@ -99,11 +223,75 @@ export interface GetLeadInput {
   "leadId": string;
 }
 
-/** Runtime validator for ListLeadsInput. */
-export const ListLeadsInputSchema = z.strictObject({
+/** Runtime validator for ListRecordsInput. */
+export const ListRecordsInputSchema = z.strictObject({
+  "resource": z.string(),
   "page": z.number().int(),
   "perPage": z.number().int(),
-}) satisfies z.ZodType<ListLeadsInput>;
+}) satisfies z.ZodType<ListRecordsInput>;
+
+/** Runtime validator for SellRecord. */
+export const SellRecordSchema = z.strictObject({
+  "id": z.number().int(),
+  "resource": z.string(),
+  "name": z.string().optional(),
+  "emailAddress": z.string().optional(),
+  "content": z.string().optional(),
+  "status": z.string().optional(),
+  "completed": z.boolean().optional(),
+  "relatedResourceType": z.string().optional(),
+  "relatedResourceId": z.number().int().optional(),
+}) satisfies z.ZodType<SellRecord>;
+
+/** Runtime validator for RecordsPage. */
+export const RecordsPageSchema = z.strictObject({
+  "resource": z.string(),
+  "records": z.array(SellRecordSchema).nullable(),
+  "page": z.number().int(),
+  "perPage": z.number().int(),
+}) satisfies z.ZodType<RecordsPage>;
+
+/** Runtime validator for GetRecordInput. */
+export const GetRecordInputSchema = z.strictObject({
+  "resource": z.string(),
+  "recordId": z.string(),
+}) satisfies z.ZodType<GetRecordInput>;
+
+/** Runtime validator for CreateRecordInput. */
+export const CreateRecordInputSchema = z.strictObject({
+  "resource": z.string(),
+  "fields": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<CreateRecordInput>;
+
+/** Runtime validator for UpdateRecordInput. */
+export const UpdateRecordInputSchema = z.strictObject({
+  "resource": z.string(),
+  "recordId": z.string(),
+  "fields": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<UpdateRecordInput>;
+
+/** Runtime validator for DeleteRecordInput. */
+export const DeleteRecordInputSchema = z.strictObject({
+  "resource": z.string(),
+  "recordId": z.string(),
+}) satisfies z.ZodType<DeleteRecordInput>;
+
+/** Runtime validator for DeleteRecordOutput. */
+export const DeleteRecordOutputSchema = z.strictObject({
+  "resource": z.string(),
+  "recordId": z.string(),
+}) satisfies z.ZodType<DeleteRecordOutput>;
+
+/** Runtime validator for CreateLeadInput. */
+export const CreateLeadInputSchema = z.strictObject({
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+  "organizationName": z.string().optional(),
+  "emailAddress": z.string().optional(),
+  "phone": z.string().optional(),
+  "status": z.string().optional(),
+  "ownerId": z.number().int().optional(),
+}) satisfies z.ZodType<CreateLeadInput>;
 
 /** Runtime validator for LeadMetadata. */
 export const LeadMetadataSchema = z.strictObject({
@@ -113,6 +301,34 @@ export const LeadMetadataSchema = z.strictObject({
   "emailAddress": z.string(),
   "organizationName": z.string(),
 }) satisfies z.ZodType<LeadMetadata>;
+
+/** Runtime validator for UpdateLeadInput. */
+export const UpdateLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+  "organizationName": z.string().optional(),
+  "emailAddress": z.string().optional(),
+  "phone": z.string().optional(),
+  "status": z.string().optional(),
+  "ownerId": z.number().int().optional(),
+}) satisfies z.ZodType<UpdateLeadInput>;
+
+/** Runtime validator for DeleteLeadInput. */
+export const DeleteLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+}) satisfies z.ZodType<DeleteLeadInput>;
+
+/** Runtime validator for DeleteLeadOutput. */
+export const DeleteLeadOutputSchema = z.strictObject({
+  "leadId": z.string(),
+}) satisfies z.ZodType<DeleteLeadOutput>;
+
+/** Runtime validator for ListLeadsInput. */
+export const ListLeadsInputSchema = z.strictObject({
+  "page": z.number().int(),
+  "perPage": z.number().int(),
+}) satisfies z.ZodType<ListLeadsInput>;
 
 /** Runtime validator for LeadsPage. */
 export const LeadsPageSchema = z.strictObject({

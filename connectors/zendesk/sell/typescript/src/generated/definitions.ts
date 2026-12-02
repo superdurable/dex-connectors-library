@@ -2,12 +2,264 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "zendesk-sell";
 /** Provider identity for named connections. */
 export const ProviderID = "zendesk-sell";
+
+/** Branch IDs for listRecords. */
+export const ListRecordsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk Sell returned a record page. */
+export const ListRecordsBranchListed = ListRecordsBranch.Listed;
+/** Zendesk Sell rejected the list. */
+export const ListRecordsBranchProviderRejected = ListRecordsBranch.ProviderRejected;
+/** Zendesk Sell returned malformed or oversized JSON. */
+export const ListRecordsBranchInvalidResponse = ListRecordsBranch.InvalidResponse;
+/** Resource or page input is invalid. */
+export const ListRecordsBranchDefect = ListRecordsBranch.Defect;
+/** Manifest definition for listRecords. */
+export const ListRecordsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listRecords" },
+  branches: [
+    { id: "listed", description: "Zendesk Sell returned a record page." },
+    { id: "providerRejected", description: "Zendesk Sell rejected the list.", optional: true },
+    { id: "invalidResponse", description: "Zendesk Sell returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Resource or page input is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listRecords. */
+export const ListRecordsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getRecord. */
+export const GetRecordBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk Sell returned the record. */
+export const GetRecordBranchFound = GetRecordBranch.Found;
+/** The record does not exist. */
+export const GetRecordBranchNotFound = GetRecordBranch.NotFound;
+/** Zendesk Sell rejected the read. */
+export const GetRecordBranchProviderRejected = GetRecordBranch.ProviderRejected;
+/** Zendesk Sell returned malformed or oversized JSON. */
+export const GetRecordBranchInvalidResponse = GetRecordBranch.InvalidResponse;
+/** Resource or ID input is invalid. */
+export const GetRecordBranchDefect = GetRecordBranch.Defect;
+/** Manifest definition for getRecord. */
+export const GetRecordDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRecord" },
+  branches: [
+    { id: "found", description: "Zendesk Sell returned the record." },
+    { id: "notFound", description: "The record does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk Sell rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Zendesk Sell returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Resource or ID input is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRecord. */
+export const GetRecordMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createRecord. */
+export const CreateRecordBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Zendesk Sell created the record. */
+export const CreateRecordBranchCreated = CreateRecordBranch.Created;
+/** Zendesk Sell rejected the create. */
+export const CreateRecordBranchProviderRejected = CreateRecordBranch.ProviderRejected;
+/** Resource, fields, or credentials are invalid. */
+export const CreateRecordBranchDefect = CreateRecordBranch.Defect;
+/** The create may have succeeded but could not be confirmed. */
+export const CreateRecordBranchUncertain = CreateRecordBranch.Uncertain;
+/** Manifest definition for createRecord. */
+export const CreateRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createRecord" },
+  branches: [
+    { id: "created", description: "Zendesk Sell created the record." },
+    { id: "providerRejected", description: "Zendesk Sell rejected the create.", optional: true },
+    { id: "defect", description: "Resource, fields, or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The create may have succeeded but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createRecord. */
+export const CreateRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateRecord. */
+export const UpdateRecordBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk Sell updated the record. */
+export const UpdateRecordBranchUpdated = UpdateRecordBranch.Updated;
+/** The record does not exist. */
+export const UpdateRecordBranchNotFound = UpdateRecordBranch.NotFound;
+/** Zendesk Sell rejected the update. */
+export const UpdateRecordBranchProviderRejected = UpdateRecordBranch.ProviderRejected;
+/** Zendesk Sell returned malformed or oversized JSON. */
+export const UpdateRecordBranchInvalidResponse = UpdateRecordBranch.InvalidResponse;
+/** Resource, fields, ID, or credentials are invalid. */
+export const UpdateRecordBranchDefect = UpdateRecordBranch.Defect;
+/** Manifest definition for updateRecord. */
+export const UpdateRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateRecord" },
+  branches: [
+    { id: "updated", description: "Zendesk Sell updated the record." },
+    { id: "notFound", description: "The record does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk Sell rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Zendesk Sell returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Resource, fields, ID, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateRecord. */
+export const UpdateRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteRecord. */
+export const DeleteRecordBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Zendesk Sell deleted the record. */
+export const DeleteRecordBranchDeleted = DeleteRecordBranch.Deleted;
+/** The record does not exist. */
+export const DeleteRecordBranchNotFound = DeleteRecordBranch.NotFound;
+/** Zendesk Sell rejected the delete. */
+export const DeleteRecordBranchProviderRejected = DeleteRecordBranch.ProviderRejected;
+/** Resource, ID, or credentials are invalid. */
+export const DeleteRecordBranchDefect = DeleteRecordBranch.Defect;
+/** Manifest definition for deleteRecord. */
+export const DeleteRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteRecord" },
+  branches: [
+    { id: "deleted", description: "Zendesk Sell deleted the record." },
+    { id: "notFound", description: "The record does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk Sell rejected the delete.", optional: true },
+    { id: "defect", description: "Resource, ID, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteRecord. */
+export const DeleteRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createLead. */
+export const CreateLeadBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Zendesk Sell created the lead. */
+export const CreateLeadBranchCreated = CreateLeadBranch.Created;
+/** Zendesk Sell rejected the lead. */
+export const CreateLeadBranchProviderRejected = CreateLeadBranch.ProviderRejected;
+/** Lead input or credentials are invalid. */
+export const CreateLeadBranchDefect = CreateLeadBranch.Defect;
+/** The create may have succeeded but could not be confirmed. */
+export const CreateLeadBranchUncertain = CreateLeadBranch.Uncertain;
+/** Manifest definition for createLead. */
+export const CreateLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createLead" },
+  branches: [
+    { id: "created", description: "Zendesk Sell created the lead." },
+    { id: "providerRejected", description: "Zendesk Sell rejected the lead.", optional: true },
+    { id: "defect", description: "Lead input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The create may have succeeded but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createLead. */
+export const CreateLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateLead. */
+export const UpdateLeadBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk Sell updated the lead. */
+export const UpdateLeadBranchUpdated = UpdateLeadBranch.Updated;
+/** The lead does not exist. */
+export const UpdateLeadBranchNotFound = UpdateLeadBranch.NotFound;
+/** Zendesk Sell rejected the update. */
+export const UpdateLeadBranchProviderRejected = UpdateLeadBranch.ProviderRejected;
+/** Zendesk Sell returned malformed or oversized JSON. */
+export const UpdateLeadBranchInvalidResponse = UpdateLeadBranch.InvalidResponse;
+/** Lead input or credentials are invalid. */
+export const UpdateLeadBranchDefect = UpdateLeadBranch.Defect;
+/** Manifest definition for updateLead. */
+export const UpdateLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateLead" },
+  branches: [
+    { id: "updated", description: "Zendesk Sell updated the lead." },
+    { id: "notFound", description: "The lead does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk Sell rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Zendesk Sell returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Lead input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateLead. */
+export const UpdateLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteLead. */
+export const DeleteLeadBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Zendesk Sell deleted the lead. */
+export const DeleteLeadBranchDeleted = DeleteLeadBranch.Deleted;
+/** The lead does not exist. */
+export const DeleteLeadBranchNotFound = DeleteLeadBranch.NotFound;
+/** Zendesk Sell rejected the delete. */
+export const DeleteLeadBranchProviderRejected = DeleteLeadBranch.ProviderRejected;
+/** Lead ID or credentials are invalid. */
+export const DeleteLeadBranchDefect = DeleteLeadBranch.Defect;
+/** Manifest definition for deleteLead. */
+export const DeleteLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteLead" },
+  branches: [
+    { id: "deleted", description: "Zendesk Sell deleted the lead." },
+    { id: "notFound", description: "The lead does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk Sell rejected the delete.", optional: true },
+    { id: "defect", description: "Lead ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteLead. */
+export const DeleteLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listLeads. */
 export const ListLeadsBranch = {

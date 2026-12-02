@@ -10,12 +10,12 @@ metadata:
 spec:
   languages:
     python:
-      version: v0.1.0
-      operations: [listLeads, getLead]
+      version: v0.2.0
+      operations: [listRecords, getRecord, createRecord, updateRecord, deleteRecord, createLead, updateLead, deleteLead, listLeads, getLead]
       triggers: []
     typescript:
-      version: v0.1.0
-      operations: [listLeads, getLead]
+      version: v0.2.0
+      operations: [listRecords, getRecord, createRecord, updateRecord, deleteRecord, createLead, updateLead, deleteLead, listLeads, getLead]
       triggers: []
   provider: zendesk-sell
   codegen:
