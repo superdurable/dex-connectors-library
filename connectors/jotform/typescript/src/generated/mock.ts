@@ -2,15 +2,44 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListFormsInput, FormMetadata, FormsPage, GetSubmissionInput, SubmissionMetadata } from './models.js';
-import { ListFormsInputSchema, FormMetadataSchema, FormsPageSchema, GetSubmissionInputSchema, SubmissionMetadataSchema } from './models.js';
-import { ProviderID, ListFormsDefinition, GetSubmissionDefinition } from './definitions.js';
+import type { CreateFormInput, WriteResult, UpdateFormTitleInput, GetFormInput, CreateSubmissionInput, UpdateSubmissionInput, GetSubmissionInput, FormMetadata, ListFormSubmissionsInput, SubmissionMetadata, SubmissionsPage, ListFormsInput, FormsPage } from './models.js';
+import { CreateFormInputSchema, WriteResultSchema, UpdateFormTitleInputSchema, GetFormInputSchema, CreateSubmissionInputSchema, UpdateSubmissionInputSchema, GetSubmissionInputSchema, FormMetadataSchema, ListFormSubmissionsInputSchema, SubmissionMetadataSchema, SubmissionsPageSchema, ListFormsInputSchema, FormsPageSchema } from './models.js';
+import { ProviderID, CreateFormDefinition, UpdateFormTitleDefinition, DeleteFormDefinition, CreateSubmissionDefinition, UpdateSubmissionDefinition, DeleteSubmissionDefinition, GetFormDefinition, ListFormSubmissionsDefinition, ListFormsDefinition, GetSubmissionDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListFormsInput in scripted cases. */
-export const emptyListFormsInput: ListFormsInput = ListFormsInputSchema.parse({
+/** Go zero value for CreateFormInput in scripted cases. */
+export const emptyCreateFormInput: CreateFormInput = CreateFormInputSchema.parse({
+  "title": '',
+});
+/** Go zero value for WriteResult in scripted cases. */
+export const emptyWriteResult: WriteResult = WriteResultSchema.parse({
+  "id": '',
+  "accepted": false,
+});
+/** Go zero value for UpdateFormTitleInput in scripted cases. */
+export const emptyUpdateFormTitleInput: UpdateFormTitleInput = UpdateFormTitleInputSchema.parse({
+  "formId": '',
+  "title": '',
+});
+/** Go zero value for GetFormInput in scripted cases. */
+export const emptyGetFormInput: GetFormInput = GetFormInputSchema.parse({
+  "formId": '',
+});
+/** Go zero value for CreateSubmissionInput in scripted cases. */
+export const emptyCreateSubmissionInput: CreateSubmissionInput = CreateSubmissionInputSchema.parse({
+  "formId": '',
+  "answers": {},
+});
+/** Go zero value for UpdateSubmissionInput in scripted cases. */
+export const emptyUpdateSubmissionInput: UpdateSubmissionInput = UpdateSubmissionInputSchema.parse({
+  "submissionId": '',
+  "answers": {},
+});
+/** Go zero value for GetSubmissionInput in scripted cases. */
+export const emptyGetSubmissionInput: GetSubmissionInput = GetSubmissionInputSchema.parse({
+  "submissionId": '',
 });
 /** Go zero value for FormMetadata in scripted cases. */
 export const emptyFormMetadata: FormMetadata = FormMetadataSchema.parse({
@@ -18,15 +47,9 @@ export const emptyFormMetadata: FormMetadata = FormMetadataSchema.parse({
   "title": '',
   "status": '',
 });
-/** Go zero value for FormsPage in scripted cases. */
-export const emptyFormsPage: FormsPage = FormsPageSchema.parse({
-  "forms": [],
-  "offset": 0,
-  "limit": 0,
-});
-/** Go zero value for GetSubmissionInput in scripted cases. */
-export const emptyGetSubmissionInput: GetSubmissionInput = GetSubmissionInputSchema.parse({
-  "submissionId": '',
+/** Go zero value for ListFormSubmissionsInput in scripted cases. */
+export const emptyListFormSubmissionsInput: ListFormSubmissionsInput = ListFormSubmissionsInputSchema.parse({
+  "formId": '',
 });
 /** Go zero value for SubmissionMetadata in scripted cases. */
 export const emptySubmissionMetadata: SubmissionMetadata = SubmissionMetadataSchema.parse({
@@ -35,6 +58,177 @@ export const emptySubmissionMetadata: SubmissionMetadata = SubmissionMetadataSch
   "status": '',
   "createdAt": '',
 });
+/** Go zero value for SubmissionsPage in scripted cases. */
+export const emptySubmissionsPage: SubmissionsPage = SubmissionsPageSchema.parse({
+  "submissions": [],
+  "offset": 0,
+  "limit": 0,
+});
+/** Go zero value for ListFormsInput in scripted cases. */
+export const emptyListFormsInput: ListFormsInput = ListFormsInputSchema.parse({
+});
+/** Go zero value for FormsPage in scripted cases. */
+export const emptyFormsPage: FormsPage = FormsPageSchema.parse({
+  "forms": [],
+  "offset": 0,
+  "limit": 0,
+});
+
+/** Script the created branch. */
+export function createFormCreated(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createFormProviderRejected(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createFormDefect(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createForm. */
+export function createFormRetry(failure: Failure, retryAfterMs = 0): Case<WriteResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createForm attempt. */
+export function createFormUncertain(value: WriteResult, failure: Failure): Case<WriteResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createForm. */
+export function createFormCreatedDefault(): Case<WriteResult> {
+  const value = WriteResultSchema.parse({"accepted":true,"id":"123"});
+  return branchCase("created", value);
+}
+/** Default createForm scenario. */
+export function createFormDefault(): Case<WriteResult> { return createFormCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateFormTitleUpdated(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateFormTitleNotFound(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateFormTitleProviderRejected(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateFormTitleInvalidResponse(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateFormTitleDefect(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateFormTitle. */
+export function updateFormTitleRetry(failure: Failure, retryAfterMs = 0): Case<WriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateFormTitle. */
+export function updateFormTitleUpdatedDefault(): Case<WriteResult> {
+  const value = WriteResultSchema.parse({"accepted":true,"id":"123"});
+  return branchCase("updated", value);
+}
+/** Default updateFormTitle scenario. */
+export function updateFormTitleDefault(): Case<WriteResult> { return updateFormTitleUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteFormDeleted(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteFormNotFound(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteFormProviderRejected(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteFormInvalidResponse(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteFormDefect(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteForm. */
+export function deleteFormRetry(failure: Failure, retryAfterMs = 0): Case<WriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteForm. */
+export function deleteFormDeletedDefault(): Case<WriteResult> {
+  const value = WriteResultSchema.parse({"accepted":true,"id":"123"});
+  return branchCase("deleted", value);
+}
+/** Default deleteForm scenario. */
+export function deleteFormDefault(): Case<WriteResult> { return deleteFormDeletedDefault(); }
+
+/** Script the created branch. */
+export function createSubmissionCreated(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createSubmissionProviderRejected(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createSubmissionDefect(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSubmission. */
+export function createSubmissionRetry(failure: Failure, retryAfterMs = 0): Case<WriteResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createSubmission attempt. */
+export function createSubmissionUncertain(value: WriteResult, failure: Failure): Case<WriteResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createSubmission. */
+export function createSubmissionCreatedDefault(): Case<WriteResult> {
+  const value = WriteResultSchema.parse({"accepted":true,"id":"456"});
+  return branchCase("created", value);
+}
+/** Default createSubmission scenario. */
+export function createSubmissionDefault(): Case<WriteResult> { return createSubmissionCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateSubmissionUpdated(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSubmissionNotFound(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSubmissionProviderRejected(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateSubmissionInvalidResponse(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateSubmissionDefect(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSubmission. */
+export function updateSubmissionRetry(failure: Failure, retryAfterMs = 0): Case<WriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSubmission. */
+export function updateSubmissionUpdatedDefault(): Case<WriteResult> {
+  const value = WriteResultSchema.parse({"accepted":true,"id":"456"});
+  return branchCase("updated", value);
+}
+/** Default updateSubmission scenario. */
+export function updateSubmissionDefault(): Case<WriteResult> { return updateSubmissionUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSubmissionDeleted(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteSubmissionNotFound(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSubmissionProviderRejected(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteSubmissionInvalidResponse(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteSubmissionDefect(value: WriteResult, failure?: Failure): Case<WriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSubmission. */
+export function deleteSubmissionRetry(failure: Failure, retryAfterMs = 0): Case<WriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSubmission. */
+export function deleteSubmissionDeletedDefault(): Case<WriteResult> {
+  const value = WriteResultSchema.parse({"accepted":true,"id":"456"});
+  return branchCase("deleted", value);
+}
+/** Default deleteSubmission scenario. */
+export function deleteSubmissionDefault(): Case<WriteResult> { return deleteSubmissionDeletedDefault(); }
+
+/** Script the found branch. */
+export function getFormFound(value: FormMetadata, failure?: Failure): Case<FormMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getFormNotFound(value: FormMetadata, failure?: Failure): Case<FormMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getFormProviderRejected(value: FormMetadata, failure?: Failure): Case<FormMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getFormInvalidResponse(value: FormMetadata, failure?: Failure): Case<FormMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getFormDefect(value: FormMetadata, failure?: Failure): Case<FormMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getForm. */
+export function getFormRetry(failure: Failure, retryAfterMs = 0): Case<FormMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getForm. */
+export function getFormFoundDefault(): Case<FormMetadata> {
+  const value = FormMetadataSchema.parse({"id":"241234567890123","status":"ENABLED","title":"Contact request"});
+  return branchCase("found", value);
+}
+/** Default getForm scenario. */
+export function getFormDefault(): Case<FormMetadata> { return getFormFoundDefault(); }
+
+/** Script the listed branch. */
+export function listFormSubmissionsListed(value: SubmissionsPage, failure?: Failure): Case<SubmissionsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listFormSubmissionsNotFound(value: SubmissionsPage, failure?: Failure): Case<SubmissionsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listFormSubmissionsProviderRejected(value: SubmissionsPage, failure?: Failure): Case<SubmissionsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listFormSubmissionsInvalidResponse(value: SubmissionsPage, failure?: Failure): Case<SubmissionsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listFormSubmissionsDefect(value: SubmissionsPage, failure?: Failure): Case<SubmissionsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listFormSubmissions. */
+export function listFormSubmissionsRetry(failure: Failure, retryAfterMs = 0): Case<SubmissionsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listFormSubmissions. */
+export function listFormSubmissionsListedDefault(): Case<SubmissionsPage> {
+  const value = SubmissionsPageSchema.parse({"limit":20,"offset":0,"submissions":[{"createdAt":"2026-01-01 00:00:00","formId":"123","id":"456","status":"ACTIVE"}]});
+  return branchCase("listed", value);
+}
+/** Default listFormSubmissions scenario. */
+export function listFormSubmissionsDefault(): Case<SubmissionsPage> { return listFormSubmissionsListedDefault(); }
 
 /** Script the listed branch. */
 export function listFormsListed(value: FormsPage, failure?: Failure): Case<FormsPage> { return branchCase("listed", value, failure); }
@@ -76,20 +270,52 @@ export function getSubmissionDefault(): Case<SubmissionMetadata> { return getSub
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createForm: MockMutation<CreateFormInput, WriteResult>;
+  readonly #updateFormTitle: MockMutation<UpdateFormTitleInput, WriteResult>;
+  readonly #deleteForm: MockMutation<GetFormInput, WriteResult>;
+  readonly #createSubmission: MockMutation<CreateSubmissionInput, WriteResult>;
+  readonly #updateSubmission: MockMutation<UpdateSubmissionInput, WriteResult>;
+  readonly #deleteSubmission: MockMutation<GetSubmissionInput, WriteResult>;
+  readonly #getForm: MockQuery<GetFormInput, FormMetadata>;
+  readonly #listFormSubmissions: MockQuery<ListFormSubmissionsInput, SubmissionsPage>;
   readonly #listForms: MockQuery<ListFormsInput, FormsPage>;
   readonly #getSubmission: MockQuery<GetSubmissionInput, SubmissionMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createForm = newMutation<CreateFormInput, WriteResult>(CreateFormDefinition).default(createFormDefault());
+    this.#updateFormTitle = newMutation<UpdateFormTitleInput, WriteResult>(UpdateFormTitleDefinition).default(updateFormTitleDefault());
+    this.#deleteForm = newMutation<GetFormInput, WriteResult>(DeleteFormDefinition).default(deleteFormDefault());
+    this.#createSubmission = newMutation<CreateSubmissionInput, WriteResult>(CreateSubmissionDefinition).default(createSubmissionDefault());
+    this.#updateSubmission = newMutation<UpdateSubmissionInput, WriteResult>(UpdateSubmissionDefinition).default(updateSubmissionDefault());
+    this.#deleteSubmission = newMutation<GetSubmissionInput, WriteResult>(DeleteSubmissionDefinition).default(deleteSubmissionDefault());
+    this.#getForm = newQuery<GetFormInput, FormMetadata>(GetFormDefinition).default(getFormDefault());
+    this.#listFormSubmissions = newQuery<ListFormSubmissionsInput, SubmissionsPage>(ListFormSubmissionsDefinition).default(listFormSubmissionsDefault());
     this.#listForms = newQuery<ListFormsInput, FormsPage>(ListFormsDefinition).default(listFormsDefault());
     this.#getSubmission = newQuery<GetSubmissionInput, SubmissionMetadata>(GetSubmissionDefinition).default(getSubmissionDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createForm(): MockMutation<CreateFormInput, WriteResult> { return this.#createForm; }
+  updateFormTitle(): MockMutation<UpdateFormTitleInput, WriteResult> { return this.#updateFormTitle; }
+  deleteForm(): MockMutation<GetFormInput, WriteResult> { return this.#deleteForm; }
+  createSubmission(): MockMutation<CreateSubmissionInput, WriteResult> { return this.#createSubmission; }
+  updateSubmission(): MockMutation<UpdateSubmissionInput, WriteResult> { return this.#updateSubmission; }
+  deleteSubmission(): MockMutation<GetSubmissionInput, WriteResult> { return this.#deleteSubmission; }
+  getForm(): MockQuery<GetFormInput, FormMetadata> { return this.#getForm; }
+  listFormSubmissions(): MockQuery<ListFormSubmissionsInput, SubmissionsPage> { return this.#listFormSubmissions; }
   listForms(): MockQuery<ListFormsInput, FormsPage> { return this.#listForms; }
   getSubmission(): MockQuery<GetSubmissionInput, SubmissionMetadata> { return this.#getSubmission; }
   assertNoFailures(): void {
+    this.#createForm.assertNoFailures();
+    this.#updateFormTitle.assertNoFailures();
+    this.#deleteForm.assertNoFailures();
+    this.#createSubmission.assertNoFailures();
+    this.#updateSubmission.assertNoFailures();
+    this.#deleteSubmission.assertNoFailures();
+    this.#getForm.assertNoFailures();
+    this.#listFormSubmissions.assertNoFailures();
     this.#listForms.assertNoFailures();
     this.#getSubmission.assertNoFailures();
   }

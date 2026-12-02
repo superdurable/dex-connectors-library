@@ -7,12 +7,23 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, FormInspectionFlow } from './flow.js';
+import { GetFormFlow, ListFormSubmissionsFlow, CreateFormFlow, UpdateFormTitleFlow, DeleteFormFlow, CreateSubmissionFlow, UpdateSubmissionFlow, DeleteSubmissionFlow } from './operations.js';
 
 /** Run the Jotform example with its static project connection. */
 export async function runJotformWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new FormInspectionFlow(connection)]);
+  const registry = new Registry([
+    new FormInspectionFlow(connection),
+    new GetFormFlow(connection),
+    new ListFormSubmissionsFlow(connection),
+    new CreateFormFlow(connection),
+    new UpdateFormTitleFlow(connection),
+    new DeleteFormFlow(connection),
+    new CreateSubmissionFlow(connection),
+    new UpdateSubmissionFlow(connection),
+    new DeleteSubmissionFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-jotform-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

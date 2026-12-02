@@ -21,3 +21,5 @@ npm install --prefix examples/form-inspection --no-save --no-package-lock --igno
 cd examples/form-inspection
 dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/jotform-ts-fdg --open=false
 ```
+
+The Worker also registers [Flows for the other eight operations](operations.ts). Each accepts typed operation input and returns the successful provider response. The integration test runs all eight against a controlled provider and checks submission creation after an HTTP 503 retry.

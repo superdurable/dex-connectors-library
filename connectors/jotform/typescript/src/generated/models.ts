@@ -64,12 +64,48 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** ListFormsInput selects a zero-based page of at most 100 forms. */
-export interface ListFormsInput {
-  /** Offset is the zero-based form offset; zero starts the first page. */
-  "offset"?: number | undefined;
-  /** Limit is the maximum form count; zero defaults to 20. */
-  "limit"?: number | undefined;
+/** CreateFormInput supplies a non-secret title for a simple text-response form. */
+export interface CreateFormInput {
+  /** Title is the non-empty display title of the new form. */
+  "title": string;
+}
+/** WriteResult records an accepted Jotform write without submission answers. */
+export interface WriteResult {
+  /** ID is the provider ID of the affected form or submission. */
+  "id": string;
+  /** Accepted is true when Jotform accepted the write. */
+  "accepted": boolean;
+}
+/** UpdateFormTitleInput selects a form and a non-secret display title. */
+export interface UpdateFormTitleInput {
+  /** FormID is the numeric form ID. */
+  "formId": string;
+  /** Title is the new non-empty form title. */
+  "title": string;
+}
+/** GetFormInput selects one numeric Jotform form ID. */
+export interface GetFormInput {
+  /** FormID is the numeric ID in the form URL or API. */
+  "formId": string;
+}
+/** CreateSubmissionInput supplies non-secret answers to one form. */
+export interface CreateSubmissionInput {
+  /** FormID is the numeric ID of the target form. */
+  "formId": string;
+  /** Answers maps numeric question IDs to non-secret answer text. */
+  "answers": { [key: string]: string } | null;
+}
+/** UpdateSubmissionInput selects a submission and non-secret answers to set. */
+export interface UpdateSubmissionInput {
+  /** SubmissionID is the numeric submission ID. */
+  "submissionId": string;
+  /** Answers maps numeric question IDs to non-secret answer text. */
+  "answers": { [key: string]: string } | null;
+}
+/** GetSubmissionInput selects one numeric Jotform submission ID. */
+export interface GetSubmissionInput {
+  /** SubmissionID is the numeric ID from Jotform's submission URL or API. */
+  "submissionId": string;
 }
 /** FormMetadata contains public form identity and status without questions or answers. */
 export interface FormMetadata {
@@ -80,19 +116,14 @@ export interface FormMetadata {
   /** Status is the provider form status. */
   "status": string;
 }
-/** FormsPage is one offset-based Jotform form page. */
-export interface FormsPage {
-  /** Forms contains the selected page. */
-  "forms": Array<FormMetadata> | null;
-  /** Offset is the requested zero-based offset. */
-  "offset": number;
-  /** Limit is the requested maximum count. */
-  "limit": number;
-}
-/** GetSubmissionInput selects one numeric Jotform submission ID. */
-export interface GetSubmissionInput {
-  /** SubmissionID is the numeric ID from Jotform's submission URL or API. */
-  "submissionId": string;
+/** ListFormSubmissionsInput selects a bounded submission page for one form. */
+export interface ListFormSubmissionsInput {
+  /** FormID is the numeric ID in the form URL or API. */
+  "formId": string;
+  /** Offset is the zero-based submission offset. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum submission count; zero defaults to 20. */
+  "limit"?: number | undefined;
 }
 /** SubmissionMetadata omits answers, which may contain secrets or personal data. */
 export interface SubmissionMetadata {
@@ -105,12 +136,70 @@ export interface SubmissionMetadata {
   /** CreatedAt is Jotform's raw creation timestamp. */
   "createdAt": string;
 }
+/** SubmissionsPage contains one page of submission metadata without answers. */
+export interface SubmissionsPage {
+  /** Submissions contains metadata for the selected page. */
+  "submissions": Array<SubmissionMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+}
+/** ListFormsInput selects a zero-based page of at most 100 forms. */
+export interface ListFormsInput {
+  /** Offset is the zero-based form offset; zero starts the first page. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum form count; zero defaults to 20. */
+  "limit"?: number | undefined;
+}
+/** FormsPage is one offset-based Jotform form page. */
+export interface FormsPage {
+  /** Forms contains the selected page. */
+  "forms": Array<FormMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+}
 
-/** Runtime validator for ListFormsInput. */
-export const ListFormsInputSchema = z.strictObject({
-  "offset": z.number().int().optional(),
-  "limit": z.number().int().optional(),
-}) satisfies z.ZodType<ListFormsInput>;
+/** Runtime validator for CreateFormInput. */
+export const CreateFormInputSchema = z.strictObject({
+  "title": z.string(),
+}) satisfies z.ZodType<CreateFormInput>;
+
+/** Runtime validator for WriteResult. */
+export const WriteResultSchema = z.strictObject({
+  "id": z.string(),
+  "accepted": z.boolean(),
+}) satisfies z.ZodType<WriteResult>;
+
+/** Runtime validator for UpdateFormTitleInput. */
+export const UpdateFormTitleInputSchema = z.strictObject({
+  "formId": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<UpdateFormTitleInput>;
+
+/** Runtime validator for GetFormInput. */
+export const GetFormInputSchema = z.strictObject({
+  "formId": z.string(),
+}) satisfies z.ZodType<GetFormInput>;
+
+/** Runtime validator for CreateSubmissionInput. */
+export const CreateSubmissionInputSchema = z.strictObject({
+  "formId": z.string(),
+  "answers": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<CreateSubmissionInput>;
+
+/** Runtime validator for UpdateSubmissionInput. */
+export const UpdateSubmissionInputSchema = z.strictObject({
+  "submissionId": z.string(),
+  "answers": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<UpdateSubmissionInput>;
+
+/** Runtime validator for GetSubmissionInput. */
+export const GetSubmissionInputSchema = z.strictObject({
+  "submissionId": z.string(),
+}) satisfies z.ZodType<GetSubmissionInput>;
 
 /** Runtime validator for FormMetadata. */
 export const FormMetadataSchema = z.strictObject({
@@ -119,17 +208,12 @@ export const FormMetadataSchema = z.strictObject({
   "status": z.string(),
 }) satisfies z.ZodType<FormMetadata>;
 
-/** Runtime validator for FormsPage. */
-export const FormsPageSchema = z.strictObject({
-  "forms": z.array(FormMetadataSchema).nullable(),
-  "offset": z.number().int(),
-  "limit": z.number().int(),
-}) satisfies z.ZodType<FormsPage>;
-
-/** Runtime validator for GetSubmissionInput. */
-export const GetSubmissionInputSchema = z.strictObject({
-  "submissionId": z.string(),
-}) satisfies z.ZodType<GetSubmissionInput>;
+/** Runtime validator for ListFormSubmissionsInput. */
+export const ListFormSubmissionsInputSchema = z.strictObject({
+  "formId": z.string(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListFormSubmissionsInput>;
 
 /** Runtime validator for SubmissionMetadata. */
 export const SubmissionMetadataSchema = z.strictObject({
@@ -138,3 +222,23 @@ export const SubmissionMetadataSchema = z.strictObject({
   "status": z.string(),
   "createdAt": z.string(),
 }) satisfies z.ZodType<SubmissionMetadata>;
+
+/** Runtime validator for SubmissionsPage. */
+export const SubmissionsPageSchema = z.strictObject({
+  "submissions": z.array(SubmissionMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+}) satisfies z.ZodType<SubmissionsPage>;
+
+/** Runtime validator for ListFormsInput. */
+export const ListFormsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListFormsInput>;
+
+/** Runtime validator for FormsPage. */
+export const FormsPageSchema = z.strictObject({
+  "forms": z.array(FormMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+}) satisfies z.ZodType<FormsPage>;

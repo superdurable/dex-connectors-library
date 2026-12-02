@@ -13,16 +13,39 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.jotform import new_project_connection
 
 from .flow import CONNECTION_NAME, FormInspectionFlow
+from .operations import (
+    CreateFormFlow,
+    CreateSubmissionFlow,
+    DeleteFormFlow,
+    DeleteSubmissionFlow,
+    GetFormFlow,
+    ListFormSubmissionsFlow,
+    UpdateFormTitleFlow,
+    UpdateSubmissionFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Jotform reads."""
+    """Load the named Dex Web connection and serve the Jotform example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([FormInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                FormInspectionFlow(connection),
+                GetFormFlow(connection),
+                ListFormSubmissionsFlow(connection),
+                CreateFormFlow(connection),
+                UpdateFormTitleFlow(connection),
+                DeleteFormFlow(connection),
+                CreateSubmissionFlow(connection),
+                UpdateSubmissionFlow(connection),
+                DeleteSubmissionFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-jotform-form-inspection-blobs"),

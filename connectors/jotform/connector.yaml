@@ -11,13 +11,13 @@ spec:
   provider: jotform
   languages:
     python:
-      version: v0.2.0
-      operations: [listForms, getSubmission]
+      version: v0.3.0
+      operations: [listForms, getSubmission, getForm, listFormSubmissions, createForm, updateFormTitle, deleteForm, createSubmission, updateSubmission, deleteSubmission]
       triggers: []
     typescript:
-      version: v0.2.0
+      version: v0.3.0
       package: '@superdurable/connector-jotform'
-      operations: [listForms, getSubmission]
+      operations: [listForms, getSubmission, getForm, listFormSubmissions, createForm, updateFormTitle, deleteForm, createSubmission, updateSubmission, deleteSubmission]
       triggers: []
   codegen:
     go:

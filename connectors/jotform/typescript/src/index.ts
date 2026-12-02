@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { JotformClient, GetSubmissionOperation, ListFormsOperation, type JotformClientOptions } from './client.js';
+export { JotformClient, GetSubmissionOperation, ListFormsOperation, GetFormOperation, ListFormSubmissionsOperation, CreateFormOperation, UpdateFormTitleOperation, DeleteFormOperation, CreateSubmissionOperation, UpdateSubmissionOperation, DeleteSubmissionOperation, type JotformClientOptions } from './client.js';
