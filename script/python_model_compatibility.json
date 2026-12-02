@@ -11,6 +11,30 @@
     "publicDefault": "('default', None)",
     "publicType": "('optional', ('sequence', ('record', (('thumbnailOffsetMs', ('optional', 'int')), ('thumbnailUrl', 'str'), ('title', 'str'), ('type', 'str'), ('url', 'str')))))"
   },
+  "campaignmonitor.CreateDraftCampaignInput.listIds": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('sequence', 'str')",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', ('sequence', 'str'))"
+  },
+  "campaignmonitor.CreateDraftCampaignInput.segmentIds": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('sequence', 'str')",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', ('sequence', 'str'))"
+  },
+  "campaignmonitor.CreateSegmentInput.ruleGroups": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('sequence', ('record', (('rules', ('optional', ('sequence', ('record', (('clause', 'str'), ('ruleType', 'str')))))),)))",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', ('sequence', ('record', (('rules', ('optional', ('sequence', ('record', (('clause', 'str'), ('ruleType', 'str')))))),))))"
+  },
+  "campaignmonitor.UpdateSegmentInput.ruleGroups": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('sequence', ('record', (('rules', ('optional', ('sequence', ('record', (('clause', 'str'), ('ruleType', 'str')))))),)))",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', ('sequence', ('record', (('rules', ('optional', ('sequence', ('record', (('clause', 'str'), ('ruleType', 'str')))))),))))"
+  },
   "google_gemini.Content.parts": {
     "generatedDefault": "('default', ('tuple', ()))",
     "generatedType": "('optional', ('sequence', ('record', (('text', 'str'),))))",

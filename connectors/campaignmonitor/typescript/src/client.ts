@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, ProviderStalledError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { ListCampaignsOperation, GetCampaignSummaryOperation, CreateDraftCampaignOperation, SendCampaignOperation, SendCampaignPreviewOperation, UnscheduleCampaignOperation, DeleteCampaignOperation, ListSegmentsOperation, GetSegmentOperation, CreateSegmentOperation, UpdateSegmentOperation, DeleteSegmentOperation, GetListOperation, CreateListOperation, UpdateListOperation, DeleteListOperation, ListSubscribersOperation, ListSubscriberListsOperation, GetSubscriberOperation, UpsertSubscriberOperation, UpdateSubscriberOperation, DeleteSubscriberOperation, UnsubscribeSubscriberOperation } from './management.js';
 import { ListClientsDefinition } from './generated/definitions.js';
 import type { ClientMetadata, ClientsList, Config, Credentials, ListClientsInput } from './generated/models.js';
 
@@ -19,6 +20,14 @@ interface ProviderOutcome {
   failure?: Failure;
   retry?: boolean;
   retryAfterMs?: number;
+}
+
+/** Bounded HTTP result with status retained after headers arrive. */
+export interface CampaignMonitorExchange {
+  /** HTTP status, or zero if the request did not receive headers. */ status: number;
+  /** Complete raw body when available. */ body: Uint8Array;
+  /** Delay requested by the provider in milliseconds. */ retryAfterMs: number;
+  /** Request or response failure. */ error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
 /** Authenticated Campaign Monitor API v3.3 client with call-time API key resolution. */
@@ -41,36 +50,120 @@ export class CampaignMonitorClient {
 
   /** Bind the client discovery Query. */ listClients(): ListClientsOperation { return new ListClientsOperation(this); }
 
+  /** List draft, scheduled, or sent campaigns for one client. */
+  listCampaigns(): ListCampaignsOperation { return new ListCampaignsOperation(this); }
+
+  /** Read sent campaign result counts. */
+  getCampaignSummary(): GetCampaignSummaryOperation { return new GetCampaignSummaryOperation(this); }
+
+  /** Create a draft campaign with hosted HTML and selected recipients. */
+  createDraftCampaign(): CreateDraftCampaignOperation { return new CreateDraftCampaignOperation(this); }
+
+  /** Send or schedule an existing draft campaign in the client's timezone. */
+  sendCampaign(): SendCampaignOperation { return new SendCampaignOperation(this); }
+
+  /** Send a draft campaign preview to selected addresses. */
+  sendCampaignPreview(): SendCampaignPreviewOperation { return new SendCampaignPreviewOperation(this); }
+
+  /** Move a scheduled campaign back to drafts. */
+  unscheduleCampaign(): UnscheduleCampaignOperation { return new UnscheduleCampaignOperation(this); }
+
+  /** Delete a campaign by ID. */
+  deleteCampaign(): DeleteCampaignOperation { return new DeleteCampaignOperation(this); }
+
+  /** List segment IDs and names for one subscriber list. */
+  listSegments(): ListSegmentsOperation { return new ListSegmentsOperation(this); }
+
+  /** Read a segment's title, list, rules, and active count. */
+  getSegment(): GetSegmentOperation { return new GetSegmentOperation(this); }
+
+  /** Create a segment with optional rule groups. */
+  createSegment(): CreateSegmentOperation { return new CreateSegmentOperation(this); }
+
+  /** Replace a segment's title and optionally its complete rule groups. */
+  updateSegment(): UpdateSegmentOperation { return new UpdateSegmentOperation(this); }
+
+  /** Delete one segment by ID. */
+  deleteSegment(): DeleteSegmentOperation { return new DeleteSegmentOperation(this); }
+
+  /** Read one subscriber list's settings. */
+  getList(): GetListOperation { return new GetListOperation(this); }
+
+  /** Create a subscriber list for one client. */
+  createList(): CreateListOperation { return new CreateListOperation(this); }
+
+  /** Replace one list's basic settings without suppression-list scrubbing. */
+  updateList(): UpdateListOperation { return new UpdateListOperation(this); }
+
+  /** Delete one subscriber list by ID. */
+  deleteList(): DeleteListOperation { return new DeleteListOperation(this); }
+
+  /** List one page of subscribers in a selected list state. */
+  listSubscribers(): ListSubscribersOperation { return new ListSubscribersOperation(this); }
+
+  /** List subscriber list IDs and names for one client. */
+  listSubscriberLists(): ListSubscriberListsOperation { return new ListSubscriberListsOperation(this); }
+
+  /** Read one subscriber's email, name, and state. */
+  getSubscriber(): GetSubscriberOperation { return new GetSubscriberOperation(this); }
+
+  /** Add a subscriber or replace the existing subscriber's name. */
+  upsertSubscriber(): UpsertSubscriberOperation { return new UpsertSubscriberOperation(this); }
+
+  /** Replace one existing subscriber's name without resubscribing. */
+  updateSubscriber(): UpdateSubscriberOperation { return new UpdateSubscriberOperation(this); }
+
+  /** Mark one active subscriber deleted in a list. */
+  deleteSubscriber(): DeleteSubscriberOperation { return new DeleteSubscriberOperation(this); }
+
+  /** Unsubscribe one active subscriber and apply the list's suppression policy. */
+  unsubscribeSubscriber(): UnsubscribeSubscriberOperation { return new UnsubscribeSubscriberOperation(this); }
+
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(call: Call): Promise<ProviderOutcome> {
+    const result = await this.request(call, 'GET', '/clients.json');
+    if (result.error === 'credential') return { branch: 'defect', failure: failure('AUTHENTICATION', 'connection credentials are unavailable or invalid') };
+    if (result.error === 'request') return { retry: true, failure: failure('TRANSPORT', 'Campaign Monitor request failed') };
+    if (result.status === 429 || result.status === 408 || result.status >= 500)
+      return { retry: true, retryAfterMs: result.retryAfterMs, failure: failure(result.status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', 'Campaign Monitor asked to retry the read') };
+    if (result.status !== 200) return { branch: 'providerRejected', failure: failure('PROVIDER_REJECTION', `Campaign Monitor rejected HTTP ${result.status}`) };
+    if (result.error === 'tooLarge') return { branch: 'invalidResponse', failure: failure('RESPONSE_TOO_LARGE', 'Campaign Monitor response exceeded the configured limit') };
+    if (result.error) return { retry: true, failure: failure('TRANSPORT', 'Campaign Monitor response was interrupted') };
+    return { body: result.body };
+  }
+
+  /** Resolve credentials and send one bounded provider request. */
+  async request(call: Call, method: string, path: string, payload?: Record<string, unknown>,
+    signal = call.context.cancellationSignal): Promise<CampaignMonitorExchange> {
+    const empty = (error: NonNullable<CampaignMonitorExchange['error']>): CampaignMonitorExchange =>
+      ({ status: 0, body: new Uint8Array(), retryAfterMs: 0, error });
     let apiKey: string;
     try {
-      const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const resolved = await this.credentials.resolve(call, signal);
       apiKey = resolved.apiKey instanceof SecretString ? resolved.apiKey.reveal() : '';
-    } catch { return { branch: 'defect', failure: failure('AUTHENTICATION', 'connection credentials are unavailable or invalid') }; }
-    if (!apiKey || !isHeaderSafeCredential(apiKey)) return { branch: 'defect', failure: failure('AUTHENTICATION', 'connection credentials are unavailable or invalid') };
-    const request: ProviderRequest = {
-      url: `${this.baseUrl}/clients.json`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Basic ${Buffer.from(`${apiKey}:`, 'utf8').toString('base64')}` },
-      maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
-      addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
-    };
-    let response: ProviderResponse;
-    try { response = await this.sendRequest(request); }
-    catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) {
-        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-        if (response.status === 200) return { branch: 'invalidResponse', failure: failure('RESPONSE_TOO_LARGE', 'Campaign Monitor response exceeded the configured limit') };
-      } else return { retry: true, failure: failure('TRANSPORT', 'Campaign Monitor request failed') };
+    } catch { return empty('credential'); }
+    if (!apiKey || !isHeaderSafeCredential(apiKey)) return empty('credential');
+    try {
+      const request: ProviderRequest = {
+        url: this.baseUrl + path, method,
+        headers: { Accept: 'application/json', Authorization: `Basic ${Buffer.from(`${apiKey}:`, 'utf8').toString('base64')}`,
+          ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        ...(payload === undefined ? {} : { body: Buffer.from(JSON.stringify(payload)) }),
+        maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
+        addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP', signal,
+      };
+      const response = await this.sendRequest(request);
+      const retryAfterMs = providerRetryAfter(response.headers);
+      if (response.body.length > this.maxResponseBytes)
+        return { status: response.status, body: new Uint8Array(), retryAfterMs, error: 'tooLarge' };
+      return { status: response.status, body: response.body, retryAfterMs };
+    } catch (error) {
+      if (error instanceof BodyTooLargeError && error.status !== undefined)
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: providerRetryAfter(error.headers), error: 'tooLarge' };
+      if ((error instanceof ProviderTransportError || error instanceof ProviderStalledError) && error.status !== undefined)
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: providerRetryAfter(error.headers), error: 'interrupted' };
+      return empty('request');
     }
-    const status = response.status;
-    const retryAfter = parseRetryAfter(headerValue(response.headers['retry-after']));
-    if (status === 429) return { retry: true, retryAfterMs: retryAfter, failure: failure('RATE_LIMIT', 'Campaign Monitor rate limited the request') };
-    if (status === 408 || status >= 500) return { retry: true, retryAfterMs: retryAfter, failure: failure('AVAILABILITY', 'Campaign Monitor is temporarily unavailable') };
-    if (status !== 200) return { branch: 'providerRejected', failure: failure('PROVIDER_REJECTION', `Campaign Monitor rejected HTTP ${status}`) };
-    if (response.body.length > this.maxResponseBytes) return { branch: 'invalidResponse', failure: failure('RESPONSE_TOO_LARGE', 'Campaign Monitor response exceeded the configured limit') };
-    return { body: response.body };
   }
 }
 
@@ -100,3 +193,8 @@ function invalid(): QueryAttempt<ClientsList> { return newQueryBranch('invalidRe
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
+
+function providerRetryAfter(headers: ProviderResponse['headers'] = {}): number {
+  const value = Object.entries(headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
+  return parseRetryAfter(headerValue(value));
+}

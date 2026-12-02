@@ -2,13 +2,59 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListClientsInput, ClientsList } from './models.js';
+import type { ListCampaignsInput, CampaignsPage, GetCampaignSummaryInput, CampaignSummary, CreateDraftCampaignInput, CampaignIdentity, SendCampaignInput, SendCampaignPreviewInput, UnscheduleCampaignInput, DeleteCampaignInput, ListSegmentsInput, SegmentsList, GetSegmentInput, SegmentProfile, CreateSegmentInput, SegmentIdentity, UpdateSegmentInput, DeleteSegmentInput, GetListInput, ListProfile, CreateListInput, ListIdentity, UpdateListInput, DeleteListInput, ListSubscribersInput, SubscribersPage, ListSubscriberListsInput, SubscriberLists, GetSubscriberInput, SubscriberProfile, UpsertSubscriberInput, SubscriberIdentity, UpdateSubscriberInput, DeleteSubscriberInput, UnsubscribeSubscriberInput, ListClientsInput, ClientsList } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listCampaigns through this connection. */
+  listCampaigns(): Query<ListCampaignsInput, CampaignsPage>;
+  /** Invoke getCampaignSummary through this connection. */
+  getCampaignSummary(): Query<GetCampaignSummaryInput, CampaignSummary>;
+  /** Invoke createDraftCampaign through this connection. */
+  createDraftCampaign(): Mutation<CreateDraftCampaignInput, CampaignIdentity>;
+  /** Invoke sendCampaign through this connection. */
+  sendCampaign(): Mutation<SendCampaignInput, CampaignIdentity>;
+  /** Invoke sendCampaignPreview through this connection. */
+  sendCampaignPreview(): Mutation<SendCampaignPreviewInput, CampaignIdentity>;
+  /** Invoke unscheduleCampaign through this connection. */
+  unscheduleCampaign(): Mutation<UnscheduleCampaignInput, CampaignIdentity>;
+  /** Invoke deleteCampaign through this connection. */
+  deleteCampaign(): Mutation<DeleteCampaignInput, CampaignIdentity>;
+  /** Invoke listSegments through this connection. */
+  listSegments(): Query<ListSegmentsInput, SegmentsList>;
+  /** Invoke getSegment through this connection. */
+  getSegment(): Query<GetSegmentInput, SegmentProfile>;
+  /** Invoke createSegment through this connection. */
+  createSegment(): Mutation<CreateSegmentInput, SegmentIdentity>;
+  /** Invoke updateSegment through this connection. */
+  updateSegment(): Mutation<UpdateSegmentInput, SegmentIdentity>;
+  /** Invoke deleteSegment through this connection. */
+  deleteSegment(): Mutation<DeleteSegmentInput, SegmentIdentity>;
+  /** Invoke getList through this connection. */
+  getList(): Query<GetListInput, ListProfile>;
+  /** Invoke createList through this connection. */
+  createList(): Mutation<CreateListInput, ListIdentity>;
+  /** Invoke updateList through this connection. */
+  updateList(): Mutation<UpdateListInput, ListIdentity>;
+  /** Invoke deleteList through this connection. */
+  deleteList(): Mutation<DeleteListInput, ListIdentity>;
+  /** Invoke listSubscribers through this connection. */
+  listSubscribers(): Query<ListSubscribersInput, SubscribersPage>;
+  /** Invoke listSubscriberLists through this connection. */
+  listSubscriberLists(): Query<ListSubscriberListsInput, SubscriberLists>;
+  /** Invoke getSubscriber through this connection. */
+  getSubscriber(): Query<GetSubscriberInput, SubscriberProfile>;
+  /** Invoke upsertSubscriber through this connection. */
+  upsertSubscriber(): Mutation<UpsertSubscriberInput, SubscriberIdentity>;
+  /** Invoke updateSubscriber through this connection. */
+  updateSubscriber(): Mutation<UpdateSubscriberInput, SubscriberIdentity>;
+  /** Invoke deleteSubscriber through this connection. */
+  deleteSubscriber(): Mutation<DeleteSubscriberInput, SubscriberIdentity>;
+  /** Invoke unsubscribeSubscriber through this connection. */
+  unsubscribeSubscriber(): Mutation<UnsubscribeSubscriberInput, SubscriberIdentity>;
   /** Invoke listClients through this connection. */
   listClients(): Query<ListClientsInput, ClientsList>;
 }

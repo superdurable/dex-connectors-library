@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: MIT
 """Authenticated Campaign Monitor reads with Go-compatible decisions."""
 
+from __future__ import annotations
+
 import base64
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 from dex_connectors.sdk import (
@@ -33,6 +35,17 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import LIST_CLIENTS_DEFINITION
 from .models import ClientMetadata, ClientsList, ListClientsInput
+
+if TYPE_CHECKING:
+    from . import management
+
+
+@dataclass(frozen=True, slots=True)
+class _Exchange:
+    status: int = 0
+    retry_after: float = 0
+    body: bytes = b""
+    error: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,9 +89,147 @@ class Client:
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
         self._owns_client = http_client is None
 
-    def list_clients(self) -> "ListClientsOperation":
+    def list_clients(self) -> ListClientsOperation:
         """Bind the client discovery Query."""
         return ListClientsOperation(self)
+
+    def list_campaigns(self) -> management.ListCampaignsOperation:
+        """List draft, scheduled, or sent campaigns for one client."""
+        from .management import ListCampaignsOperation
+
+        return ListCampaignsOperation(self)
+
+    def get_campaign_summary(self) -> management.GetCampaignSummaryOperation:
+        """Read sent campaign result counts."""
+        from .management import GetCampaignSummaryOperation
+
+        return GetCampaignSummaryOperation(self)
+
+    def create_draft_campaign(self) -> management.CreateDraftCampaignOperation:
+        """Create a draft campaign with hosted HTML and selected recipients."""
+        from .management import CreateDraftCampaignOperation
+
+        return CreateDraftCampaignOperation(self)
+
+    def send_campaign(self) -> management.SendCampaignOperation:
+        """Send or schedule an existing draft campaign in the client's timezone."""
+        from .management import SendCampaignOperation
+
+        return SendCampaignOperation(self)
+
+    def send_campaign_preview(self) -> management.SendCampaignPreviewOperation:
+        """Send a draft campaign preview to selected addresses."""
+        from .management import SendCampaignPreviewOperation
+
+        return SendCampaignPreviewOperation(self)
+
+    def unschedule_campaign(self) -> management.UnscheduleCampaignOperation:
+        """Move a scheduled campaign back to drafts."""
+        from .management import UnscheduleCampaignOperation
+
+        return UnscheduleCampaignOperation(self)
+
+    def delete_campaign(self) -> management.DeleteCampaignOperation:
+        """Delete a campaign by ID."""
+        from .management import DeleteCampaignOperation
+
+        return DeleteCampaignOperation(self)
+
+    def list_segments(self) -> management.ListSegmentsOperation:
+        """List segment IDs and names for one subscriber list."""
+        from .management import ListSegmentsOperation
+
+        return ListSegmentsOperation(self)
+
+    def get_segment(self) -> management.GetSegmentOperation:
+        """Read a segment's title, list, rules, and active count."""
+        from .management import GetSegmentOperation
+
+        return GetSegmentOperation(self)
+
+    def create_segment(self) -> management.CreateSegmentOperation:
+        """Create a segment with optional rule groups."""
+        from .management import CreateSegmentOperation
+
+        return CreateSegmentOperation(self)
+
+    def update_segment(self) -> management.UpdateSegmentOperation:
+        """Replace a segment's title and optionally its complete rule groups."""
+        from .management import UpdateSegmentOperation
+
+        return UpdateSegmentOperation(self)
+
+    def delete_segment(self) -> management.DeleteSegmentOperation:
+        """Delete one segment by ID."""
+        from .management import DeleteSegmentOperation
+
+        return DeleteSegmentOperation(self)
+
+    def get_list(self) -> management.GetListOperation:
+        """Read one subscriber list's settings."""
+        from .management import GetListOperation
+
+        return GetListOperation(self)
+
+    def create_list(self) -> management.CreateListOperation:
+        """Create a subscriber list for one client."""
+        from .management import CreateListOperation
+
+        return CreateListOperation(self)
+
+    def update_list(self) -> management.UpdateListOperation:
+        """Replace one list's basic settings without suppression-list scrubbing."""
+        from .management import UpdateListOperation
+
+        return UpdateListOperation(self)
+
+    def delete_list(self) -> management.DeleteListOperation:
+        """Delete one subscriber list by ID."""
+        from .management import DeleteListOperation
+
+        return DeleteListOperation(self)
+
+    def list_subscribers(self) -> management.ListSubscribersOperation:
+        """List one page of subscribers in a selected list state."""
+        from .management import ListSubscribersOperation
+
+        return ListSubscribersOperation(self)
+
+    def list_subscriber_lists(self) -> management.ListSubscriberListsOperation:
+        """List subscriber list IDs and names for one client."""
+        from .management import ListSubscriberListsOperation
+
+        return ListSubscriberListsOperation(self)
+
+    def get_subscriber(self) -> management.GetSubscriberOperation:
+        """Read one subscriber's email, name, and state."""
+        from .management import GetSubscriberOperation
+
+        return GetSubscriberOperation(self)
+
+    def upsert_subscriber(self) -> management.UpsertSubscriberOperation:
+        """Add a subscriber or replace the existing subscriber's name."""
+        from .management import UpsertSubscriberOperation
+
+        return UpsertSubscriberOperation(self)
+
+    def update_subscriber(self) -> management.UpdateSubscriberOperation:
+        """Replace one existing subscriber's name without resubscribing."""
+        from .management import UpdateSubscriberOperation
+
+        return UpdateSubscriberOperation(self)
+
+    def delete_subscriber(self) -> management.DeleteSubscriberOperation:
+        """Mark one active subscriber deleted in a list."""
+        from .management import DeleteSubscriberOperation
+
+        return DeleteSubscriberOperation(self)
+
+    def unsubscribe_subscriber(self) -> management.UnsubscribeSubscriberOperation:
+        """Unsubscribe one active subscriber and apply the list's suppression policy."""
+        from .management import UnsubscribeSubscriberOperation
+
+        return UnsubscribeSubscriberOperation(self)
 
     async def aclose(self) -> None:
         """Close the transport when this client created it."""
@@ -87,98 +238,92 @@ class Client:
 
     async def get(self, call: Call) -> Any:
         """Fetch client JSON or classify a provider failure."""
+        result = await self._request(call, "GET", "/clients.json")
+        if result.error == "credential":
+            return _failure(
+                "defect", FailureKind.AUTHENTICATION, "connection credentials are unavailable or invalid"
+            )
+        if result.error == "request":
+            return _Outcome(
+                "",
+                Failure(
+                    FailureKind.TRANSPORT, "campaignmonitor", "listClients", "Campaign Monitor request failed"
+                ),
+                True,
+            )
+        if result.status == 429 or result.status == 408 or result.status >= 500:
+            kind = FailureKind.RATE_LIMIT if result.status == 429 else FailureKind.AVAILABILITY
+            return _Outcome(
+                "",
+                Failure(kind, "campaignmonitor", "listClients", "Campaign Monitor asked to retry the read"),
+                True,
+                result.retry_after,
+            )
+        if result.status != 200:
+            return _failure(
+                "providerRejected",
+                FailureKind.PROVIDER_REJECTION,
+                f"Campaign Monitor rejected HTTP {result.status}",
+            )
+        if result.error == "too_large":
+            return _failure(
+                "invalidResponse",
+                FailureKind.RESPONSE_TOO_LARGE,
+                "Campaign Monitor response exceeded the configured limit",
+            )
+        if result.error:
+            return _Outcome(
+                "",
+                Failure(
+                    FailureKind.TRANSPORT,
+                    "campaignmonitor",
+                    "listClients",
+                    "Campaign Monitor response was interrupted",
+                ),
+                True,
+            )
+        try:
+            return json.loads(result.body)
+        except ValueError:
+            return _failure("invalidResponse", FailureKind.PROTOCOL, "Campaign Monitor returned invalid JSON")
+
+    async def _request(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        payload: dict[str, Any] | None = None,
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
             if not is_header_safe_credential(api_key):
-                raise ValueError("invalid API key")
-        except (ValueError, LookupError, OSError, AttributeError):
-            return _failure(
-                "defect", FailureKind.AUTHENTICATION, "connection credentials are unavailable or invalid"
-            )
+                return _Exchange(error="credential")
+        except Exception:
+            return _Exchange(error="credential")
         basic = base64.b64encode((api_key + ":").encode("utf-8")).decode("ascii")
+        headers = {"Accept": "application/json", "Authorization": "Basic " + basic}
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/clients.json",
-                headers={"Accept": "application/json", "Authorization": "Basic " + basic},
+                method,
+                self.base_url + path,
+                headers=headers,
+                json=payload,
             )
-        except (httpx.HTTPError, ValueError):
-            return _Outcome(
-                "",
-                Failure(
-                    FailureKind.TRANSPORT, "campaignmonitor", "listClients", "Campaign Monitor request failed"
-                ),
-                True,
-            )
-        try:
             response, _ = await send_traced(self.http_client, request)
-        except ProviderTransportError:
-            return _Outcome(
-                "",
-                Failure(
-                    FailureKind.TRANSPORT, "campaignmonitor", "listClients", "Campaign Monitor request failed"
-                ),
-                True,
-            )
+        except (httpx.HTTPError, ProviderTransportError, ValueError, TypeError):
+            return _Exchange(error="request")
         try:
-            status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-            if status == 429:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.RATE_LIMIT,
-                        "campaignmonitor",
-                        "listClients",
-                        "Campaign Monitor rate limited the request",
-                    ),
-                    True,
-                    retry_after,
-                )
-            if status == 408 or status >= 500:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.AVAILABILITY,
-                        "campaignmonitor",
-                        "listClients",
-                        "Campaign Monitor is temporarily unavailable",
-                    ),
-                    True,
-                    retry_after,
-                )
-            if status != 200:
-                return _failure(
-                    "providerRejected",
-                    FailureKind.PROVIDER_REJECTION,
-                    f"Campaign Monitor rejected HTTP {status}",
-                )
             try:
                 body = await read_bounded_body(response, self.max_response_bytes)
+                return _Exchange(response.status_code, retry_after, body)
             except BodyTooLargeError:
-                return _failure(
-                    "invalidResponse",
-                    FailureKind.RESPONSE_TOO_LARGE,
-                    "Campaign Monitor response exceeded the configured limit",
-                )
+                return _Exchange(response.status_code, retry_after, error="too_large")
             except ProviderTransportError:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.TRANSPORT,
-                        "campaignmonitor",
-                        "listClients",
-                        "Campaign Monitor response was interrupted",
-                    ),
-                    True,
-                )
-            try:
-                return json.loads(body)
-            except (ValueError, UnicodeDecodeError):
-                return _failure(
-                    "invalidResponse", FailureKind.PROTOCOL, "Campaign Monitor returned invalid JSON"
-                )
+                return _Exchange(response.status_code, retry_after, error="interrupted")
         finally:
             await response.aclose()
 

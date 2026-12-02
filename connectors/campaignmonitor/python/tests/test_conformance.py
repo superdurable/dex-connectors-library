@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/campaignmonitor/scenarios.json")
-    if scenario["operation"] == "listClients"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/campaignmonitor/scenarios.json")
 CONNECTION = sdk.ConnectionRef("campaignmonitor", "campaignmonitor")
 ADAPTER = conformance.PythonOperationAdapter(
     "campaignmonitor",
@@ -36,6 +32,8 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         http_client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
 )
 
 

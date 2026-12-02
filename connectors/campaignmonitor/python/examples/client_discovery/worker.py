@@ -13,6 +13,31 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.campaignmonitor import new_project_connection
 
 from .flow import CONNECTION_NAME, ClientDiscoveryFlow
+from .operations import (
+    CreateDraftCampaignFlow,
+    CreateListFlow,
+    CreateSegmentFlow,
+    DeleteCampaignFlow,
+    DeleteListFlow,
+    DeleteSegmentFlow,
+    DeleteSubscriberFlow,
+    GetCampaignSummaryFlow,
+    GetListFlow,
+    GetSegmentFlow,
+    GetSubscriberFlow,
+    ListCampaignsFlow,
+    ListSegmentsFlow,
+    ListSubscriberListsFlow,
+    ListSubscribersFlow,
+    SendCampaignFlow,
+    SendCampaignPreviewFlow,
+    UnscheduleCampaignFlow,
+    UnsubscribeSubscriberFlow,
+    UpdateListFlow,
+    UpdateSegmentFlow,
+    UpdateSubscriberFlow,
+    UpsertSubscriberFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +47,35 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ClientDiscoveryFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ClientDiscoveryFlow(connection),
+                ListCampaignsFlow(connection),
+                GetCampaignSummaryFlow(connection),
+                CreateDraftCampaignFlow(connection),
+                SendCampaignFlow(connection),
+                SendCampaignPreviewFlow(connection),
+                UnscheduleCampaignFlow(connection),
+                DeleteCampaignFlow(connection),
+                ListSegmentsFlow(connection),
+                GetSegmentFlow(connection),
+                CreateSegmentFlow(connection),
+                UpdateSegmentFlow(connection),
+                DeleteSegmentFlow(connection),
+                GetListFlow(connection),
+                CreateListFlow(connection),
+                UpdateListFlow(connection),
+                DeleteListFlow(connection),
+                ListSubscribersFlow(connection),
+                ListSubscriberListsFlow(connection),
+                GetSubscriberFlow(connection),
+                UpsertSubscriberFlow(connection),
+                UpdateSubscriberFlow(connection),
+                DeleteSubscriberFlow(connection),
+                UnsubscribeSubscriberFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-campaignmonitor-client-discovery-blobs"),

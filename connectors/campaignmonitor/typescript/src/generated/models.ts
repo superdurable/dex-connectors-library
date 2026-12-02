@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,6 +130,345 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListCampaignsInput selects draft, scheduled, or sent campaigns for a client. */
+export interface ListCampaignsInput {
+  /** ClientID is returned by ListClients. */
+  "clientId": string;
+  /** Status is draft, scheduled, or sent; blank uses draft. */
+  "status"?: string | undefined;
+  /** PageNumber is one-based for sent campaigns; zero uses the first page. */
+  "pageNumber"?: SignedInteger | undefined;
+  /** PageSize is 1 to 1000 for sent campaigns; zero uses 100. */
+  "pageSize"?: SignedInteger | undefined;
+}
+/** CampaignProfile identifies a campaign without sender addresses or content. */
+export interface CampaignProfile {
+  /** ID is the opaque campaign ID. */
+  "id": string;
+  /** Name is the campaign's internal name. */
+  "name": string;
+  /** Subject is the email subject. */
+  "subject": string;
+  /** Status is draft, scheduled, or sent. */
+  "status": string;
+}
+/** CampaignsPage contains campaigns and pagination counts. */
+export interface CampaignsPage {
+  /** Campaigns are the selected campaign identities. */
+  "campaigns": Array<CampaignProfile> | null;
+  /** PageNumber is the returned page number. */
+  "pageNumber": SignedInteger;
+  /** PageSize is the returned page size. */
+  "pageSize": SignedInteger;
+  /** TotalRecords is the count across all pages. */
+  "totalRecords": SignedInteger;
+  /** NumberOfPages is the available page count. */
+  "numberOfPages": SignedInteger;
+}
+/** GetCampaignSummaryInput selects one sent campaign. */
+export interface GetCampaignSummaryInput {
+  /** CampaignID is returned by ListCampaigns or CreateDraftCampaign. */
+  "campaignId": string;
+}
+/** CampaignSummary contains aggregate sent campaign metrics. */
+export interface CampaignSummary {
+  /** Name is the campaign's internal name. */
+  "name": string;
+  /** Recipients is the provider recipient count. */
+  "recipients": SignedInteger;
+  /** TotalOpened is the total opens reported by the provider. */
+  "totalOpened": SignedInteger;
+  /** Clicks is the total clicks reported by the provider. */
+  "clicks": SignedInteger;
+  /** Unsubscribed is the number of unsubscribes. */
+  "unsubscribed": SignedInteger;
+}
+/** CreateDraftCampaignInput creates a draft from hosted HTML content. */
+export interface CreateDraftCampaignInput {
+  /** ClientID is returned by ListClients. */
+  "clientId": string;
+  /** Name is unique among the client's campaigns. */
+  "name": string;
+  /** Subject is the nonempty email subject. */
+  "subject": string;
+  /** FromName is the sender's display name. */
+  "fromName": string;
+  /** FromEmail is a complete sender email address. */
+  "fromEmail": string;
+  /** ReplyTo is a complete reply-to email address. */
+  "replyTo": string;
+  /** HTMLURL is an HTTPS URL for Campaign Monitor to import email HTML. */
+  "htmlUrl": string;
+  /** ListIDs are recipient list IDs. */
+  "listIds"?: Array<string> | undefined;
+  /** SegmentIDs are recipient segment IDs. */
+  "segmentIds"?: Array<string> | undefined;
+  /** InlineCSS overrides the provider's default when nonnil. */
+  "inlineCss"?: boolean | undefined;
+}
+/** CampaignIdentity identifies the campaign changed by a Mutation. */
+export interface CampaignIdentity {
+  /** ID is the opaque campaign ID. */
+  "id": string;
+  /** Name is known for draft creation; blank for send or deletion. */
+  "name": string;
+}
+/** SendCampaignInput sends one draft campaign immediately. */
+export interface SendCampaignInput {
+  /** ClientID owns the campaign and enables read-back after an unknown send. */
+  "clientId": string;
+  /** CampaignID is returned by CreateDraftCampaign or ListCampaigns. */
+  "campaignId": string;
+  /** ConfirmationEmail receives the provider's send confirmation. */
+  "confirmationEmail": string;
+  /** SendDate is YYYY-MM-DD HH:MM in the client's timezone; blank sends immediately. */
+  "sendDate"?: string | undefined;
+}
+/** SendCampaignPreviewInput sends a draft preview to up to five addresses. */
+export interface SendCampaignPreviewInput {
+  /** CampaignID is returned by CreateDraftCampaign or ListCampaigns. */
+  "campaignId": string;
+  /** Recipients are one to five complete email addresses. */
+  "recipients": Array<string> | null;
+}
+/** UnscheduleCampaignInput selects a scheduled campaign to move to drafts. */
+export interface UnscheduleCampaignInput {
+  /** CampaignID is returned by ListCampaigns. */
+  "campaignId": string;
+}
+/** DeleteCampaignInput selects one campaign for deletion. */
+export interface DeleteCampaignInput {
+  /** CampaignID is returned by ListCampaigns. */
+  "campaignId": string;
+}
+/** ListSegmentsInput selects one list's segments. */
+export interface ListSegmentsInput {
+  /** ListID is returned by ListSubscriberLists. */
+  "listId": string;
+}
+/** SegmentIdentity identifies one segment and its owning list when known. */
+export interface SegmentIdentity {
+  /** ID is the opaque segment ID. */
+  "id": string;
+  /** ListID is the owning list ID when known. */
+  "listId": string;
+  /** Title is the segment title when known. */
+  "title": string;
+}
+/** SegmentsList contains segment identities for one list. */
+export interface SegmentsList {
+  /** Segments are the visible segments in the list. */
+  "segments": Array<SegmentIdentity> | null;
+}
+/** GetSegmentInput selects one segment by ID. */
+export interface GetSegmentInput {
+  /** SegmentID is returned by ListSegments. */
+  "segmentId": string;
+}
+/** SegmentRule selects subscribers using a provider rule type and clause. */
+export interface SegmentRule {
+  /** RuleType is a provider-supported field such as EmailAddress. */
+  "ruleType": string;
+  /** Clause is a provider expression such as CONTAINS @example.com. */
+  "clause": string;
+}
+/** SegmentRuleGroup combines its rules according to Campaign Monitor semantics. */
+export interface SegmentRuleGroup {
+  /** Rules are nonempty provider rule expressions. */
+  "rules": Array<SegmentRule> | null;
+}
+/** SegmentProfile contains a segment's identity, active count, and rules. */
+export interface SegmentProfile {
+  /** ID is the opaque segment ID. */
+  "id": string;
+  /** ListID is the owning list ID. */
+  "listId": string;
+  /** Title is the segment name. */
+  "title": string;
+  /** ActiveSubscribers is the current provider count. */
+  "activeSubscribers": SignedInteger;
+  /** RuleGroups are the provider's current rules. */
+  "ruleGroups": Array<SegmentRuleGroup> | null;
+}
+/** CreateSegmentInput creates a segment on a subscriber list. */
+export interface CreateSegmentInput {
+  /** ListID is returned by ListSubscriberLists. */
+  "listId": string;
+  /** Title is the nonempty segment title. */
+  "title": string;
+  /** RuleGroups optionally constrain subscribers; nil creates a segment without rules. */
+  "ruleGroups"?: Array<SegmentRuleGroup> | undefined;
+}
+/** UpdateSegmentInput replaces the title and optionally all rules. */
+export interface UpdateSegmentInput {
+  /** SegmentID is returned by ListSegments. */
+  "segmentId": string;
+  /** Title is the replacement segment title. */
+  "title": string;
+  /** RuleGroups replaces all rules when nonnil; nil preserves existing rules. */
+  "ruleGroups"?: Array<SegmentRuleGroup> | undefined;
+}
+/** DeleteSegmentInput selects a segment for deletion. */
+export interface DeleteSegmentInput {
+  /** SegmentID is returned by ListSegments. */
+  "segmentId": string;
+}
+/** GetListInput selects one subscriber list by ID. */
+export interface GetListInput {
+  /** ListID is returned by ListSubscriberLists. */
+  "listId": string;
+}
+/** ListProfile contains one list's basic settings. */
+export interface ListProfile {
+  /** ID is the opaque list ID. */
+  "id": string;
+  /** Title is the list display name. */
+  "title": string;
+  /** UnsubscribeSetting controls list-wide unsubscribe behavior. */
+  "unsubscribeSetting": string;
+  /** ConfirmedOptIn reports whether subscriber confirmation is required. */
+  "confirmedOptIn": boolean;
+  /** UnsubscribePage is the configured unsubscribe landing page. */
+  "unsubscribePage"?: string | undefined;
+  /** ConfirmationSuccessPage is the configured confirmation landing page. */
+  "confirmationSuccessPage"?: string | undefined;
+}
+/** CreateListInput contains the basic settings of a new list. */
+export interface CreateListInput {
+  /** ClientID is returned by ListClients. */
+  "clientId": string;
+  /** Title is unique among the client's lists. */
+  "title": string;
+  /** UnsubscribeSetting is AllClientLists or OnlyThisList. */
+  "unsubscribeSetting": string;
+  /** ConfirmedOptIn enables double opt-in. */
+  "confirmedOptIn": boolean;
+  /** UnsubscribePage is an optional HTTPS landing page. */
+  "unsubscribePage"?: string | undefined;
+  /** ConfirmationSuccessPage is an optional HTTPS confirmation page. */
+  "confirmationSuccessPage"?: string | undefined;
+}
+/** ListIdentity identifies the list changed by a Mutation. */
+export interface ListIdentity {
+  /** ID is the opaque list ID. */
+  "id": string;
+  /** Title is known for create and update operations; blank for deletion. */
+  "title": string;
+}
+/** UpdateListInput replaces one list's basic settings. */
+export interface UpdateListInput {
+  /** ListID is returned by ListSubscriberLists. */
+  "listId": string;
+  /** Title is the new nonempty list title. */
+  "title": string;
+  /** UnsubscribeSetting is AllClientLists or OnlyThisList. */
+  "unsubscribeSetting": string;
+  /** ConfirmedOptIn enables double opt-in. */
+  "confirmedOptIn": boolean;
+  /** UnsubscribePage is an optional HTTPS landing page. */
+  "unsubscribePage"?: string | undefined;
+  /** ConfirmationSuccessPage is an optional HTTPS confirmation page. */
+  "confirmationSuccessPage"?: string | undefined;
+}
+/** DeleteListInput selects a list for deletion. */
+export interface DeleteListInput {
+  /** ListID is returned by ListSubscriberLists. */
+  "listId": string;
+}
+/** ListSubscribersInput selects a page of subscribers in one list state. */
+export interface ListSubscribersInput {
+  /** ListID is an opaque ID from ListSubscriberLists. */
+  "listId": string;
+  /** State is active, unconfirmed, unsubscribed, bounced, or deleted; blank uses active. */
+  "state"?: string | undefined;
+  /** PageNumber starts at 1; zero uses the first page. */
+  "pageNumber"?: SignedInteger | undefined;
+  /** PageSize is 1 to 1000; zero uses 100. */
+  "pageSize"?: SignedInteger | undefined;
+}
+/** SubscriberProfile contains a subscriber's non-secret identity and state. */
+export interface SubscriberProfile {
+  /** Email is the subscriber's email address. */
+  "email": string;
+  /** Name is the subscriber's display name. */
+  "name": string;
+  /** State is the provider state, such as Active or Deleted. */
+  "state": string;
+}
+/** SubscribersPage contains one page and its pagination counts. */
+export interface SubscribersPage {
+  /** Subscribers are non-secret subscriber identities in this page. */
+  "subscribers": Array<SubscriberProfile> | null;
+  /** PageNumber is the returned one-based page number. */
+  "pageNumber": SignedInteger;
+  /** PageSize is the returned requested page size. */
+  "pageSize": SignedInteger;
+  /** TotalRecords is the count across pages. */
+  "totalRecords": SignedInteger;
+  /** NumberOfPages is the available page count. */
+  "numberOfPages": SignedInteger;
+}
+/** ListSubscriberListsInput selects one client returned by ListClients. */
+export interface ListSubscriberListsInput {
+  /** ClientID is an opaque ID from ListClients; blank is invalid. */
+  "clientId": string;
+}
+/** SubscriberListIdentity contains a list ID and display name. */
+export interface SubscriberListIdentity {
+  /** ID is the opaque list ID for subscriber operations. */
+  "id": string;
+  /** Name is the provider's list name. */
+  "name": string;
+}
+/** SubscriberLists contains the lists owned by a client. */
+export interface SubscriberLists {
+  /** Lists contains all lists visible for the client. */
+  "lists": Array<SubscriberListIdentity> | null;
+}
+/** GetSubscriberInput selects one subscriber in a list. */
+export interface GetSubscriberInput {
+  /** ListID is an opaque ID from ListSubscriberLists. */
+  "listId": string;
+  /** Email is the complete subscriber email address. */
+  "email": string;
+}
+/** UpsertSubscriberInput adds or updates one email address on a list. */
+export interface UpsertSubscriberInput {
+  /** ListID is an opaque ID from ListSubscriberLists. */
+  "listId": string;
+  /** Email is the complete subscriber email address. */
+  "email": string;
+  /** Name is the nonblank subscriber display name. */
+  "name": string;
+}
+/** SubscriberIdentity identifies the email address changed by a Mutation. */
+export interface SubscriberIdentity {
+  /** Email is the subscriber email address used for the write. */
+  "email": string;
+}
+/** UpdateSubscriberInput replaces an existing subscriber's name. */
+export interface UpdateSubscriberInput {
+  /** ListID is an opaque ID from ListSubscriberLists. */
+  "listId": string;
+  /** Email is the current complete subscriber email address. */
+  "email": string;
+  /** Name replaces the subscriber's current display name. */
+  "name": string;
+}
+/** DeleteSubscriberInput marks a subscriber deleted on one list. */
+export interface DeleteSubscriberInput {
+  /** ListID is an opaque ID from ListSubscriberLists. */
+  "listId": string;
+  /** Email is the complete subscriber email address. */
+  "email": string;
+}
+/** UnsubscribeSubscriberInput removes one address from campaign delivery. */
+export interface UnsubscribeSubscriberInput {
+  /** ListID is an opaque ID from ListSubscriberLists. */
+  "listId": string;
+  /** Email is the complete subscriber email address. */
+  "email": string;
+}
 /** ListClientsInput selects the account's accessible clients without filters. */
 export interface ListClientsInput {
 }
@@ -79,6 +484,273 @@ export interface ClientsList {
   /** Clients is the account's accessible client list. */
   "clients": Array<ClientMetadata> | null;
 }
+
+/** Runtime validator for ListCampaignsInput. */
+export const ListCampaignsInputSchema = z.strictObject({
+  "clientId": z.string(),
+  "status": z.string().optional(),
+  "pageNumber": signedIntegerSchema.optional(),
+  "pageSize": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListCampaignsInput>;
+
+/** Runtime validator for CampaignProfile. */
+export const CampaignProfileSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "subject": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<CampaignProfile>;
+
+/** Runtime validator for CampaignsPage. */
+export const CampaignsPageSchema = z.strictObject({
+  "campaigns": z.array(CampaignProfileSchema).nullable(),
+  "pageNumber": signedIntegerSchema,
+  "pageSize": signedIntegerSchema,
+  "totalRecords": signedIntegerSchema,
+  "numberOfPages": signedIntegerSchema,
+}) satisfies z.ZodType<CampaignsPage>;
+
+/** Runtime validator for GetCampaignSummaryInput. */
+export const GetCampaignSummaryInputSchema = z.strictObject({
+  "campaignId": z.string(),
+}) satisfies z.ZodType<GetCampaignSummaryInput>;
+
+/** Runtime validator for CampaignSummary. */
+export const CampaignSummarySchema = z.strictObject({
+  "name": z.string(),
+  "recipients": signedIntegerSchema,
+  "totalOpened": signedIntegerSchema,
+  "clicks": signedIntegerSchema,
+  "unsubscribed": signedIntegerSchema,
+}) satisfies z.ZodType<CampaignSummary>;
+
+/** Runtime validator for CreateDraftCampaignInput. */
+export const CreateDraftCampaignInputSchema = z.strictObject({
+  "clientId": z.string(),
+  "name": z.string(),
+  "subject": z.string(),
+  "fromName": z.string(),
+  "fromEmail": z.string(),
+  "replyTo": z.string(),
+  "htmlUrl": z.string(),
+  "listIds": z.array(z.string()).optional(),
+  "segmentIds": z.array(z.string()).optional(),
+  "inlineCss": z.boolean().optional(),
+}) satisfies z.ZodType<CreateDraftCampaignInput>;
+
+/** Runtime validator for CampaignIdentity. */
+export const CampaignIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CampaignIdentity>;
+
+/** Runtime validator for SendCampaignInput. */
+export const SendCampaignInputSchema = z.strictObject({
+  "clientId": z.string(),
+  "campaignId": z.string(),
+  "confirmationEmail": z.string(),
+  "sendDate": z.string().optional(),
+}) satisfies z.ZodType<SendCampaignInput>;
+
+/** Runtime validator for SendCampaignPreviewInput. */
+export const SendCampaignPreviewInputSchema = z.strictObject({
+  "campaignId": z.string(),
+  "recipients": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<SendCampaignPreviewInput>;
+
+/** Runtime validator for UnscheduleCampaignInput. */
+export const UnscheduleCampaignInputSchema = z.strictObject({
+  "campaignId": z.string(),
+}) satisfies z.ZodType<UnscheduleCampaignInput>;
+
+/** Runtime validator for DeleteCampaignInput. */
+export const DeleteCampaignInputSchema = z.strictObject({
+  "campaignId": z.string(),
+}) satisfies z.ZodType<DeleteCampaignInput>;
+
+/** Runtime validator for ListSegmentsInput. */
+export const ListSegmentsInputSchema = z.strictObject({
+  "listId": z.string(),
+}) satisfies z.ZodType<ListSegmentsInput>;
+
+/** Runtime validator for SegmentIdentity. */
+export const SegmentIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "listId": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<SegmentIdentity>;
+
+/** Runtime validator for SegmentsList. */
+export const SegmentsListSchema = z.strictObject({
+  "segments": z.array(SegmentIdentitySchema).nullable(),
+}) satisfies z.ZodType<SegmentsList>;
+
+/** Runtime validator for GetSegmentInput. */
+export const GetSegmentInputSchema = z.strictObject({
+  "segmentId": z.string(),
+}) satisfies z.ZodType<GetSegmentInput>;
+
+/** Runtime validator for SegmentRule. */
+export const SegmentRuleSchema = z.strictObject({
+  "ruleType": z.string(),
+  "clause": z.string(),
+}) satisfies z.ZodType<SegmentRule>;
+
+/** Runtime validator for SegmentRuleGroup. */
+export const SegmentRuleGroupSchema = z.strictObject({
+  "rules": z.array(SegmentRuleSchema).nullable(),
+}) satisfies z.ZodType<SegmentRuleGroup>;
+
+/** Runtime validator for SegmentProfile. */
+export const SegmentProfileSchema = z.strictObject({
+  "id": z.string(),
+  "listId": z.string(),
+  "title": z.string(),
+  "activeSubscribers": signedIntegerSchema,
+  "ruleGroups": z.array(SegmentRuleGroupSchema).nullable(),
+}) satisfies z.ZodType<SegmentProfile>;
+
+/** Runtime validator for CreateSegmentInput. */
+export const CreateSegmentInputSchema = z.strictObject({
+  "listId": z.string(),
+  "title": z.string(),
+  "ruleGroups": z.array(SegmentRuleGroupSchema).optional(),
+}) satisfies z.ZodType<CreateSegmentInput>;
+
+/** Runtime validator for UpdateSegmentInput. */
+export const UpdateSegmentInputSchema = z.strictObject({
+  "segmentId": z.string(),
+  "title": z.string(),
+  "ruleGroups": z.array(SegmentRuleGroupSchema).optional(),
+}) satisfies z.ZodType<UpdateSegmentInput>;
+
+/** Runtime validator for DeleteSegmentInput. */
+export const DeleteSegmentInputSchema = z.strictObject({
+  "segmentId": z.string(),
+}) satisfies z.ZodType<DeleteSegmentInput>;
+
+/** Runtime validator for GetListInput. */
+export const GetListInputSchema = z.strictObject({
+  "listId": z.string(),
+}) satisfies z.ZodType<GetListInput>;
+
+/** Runtime validator for ListProfile. */
+export const ListProfileSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "unsubscribeSetting": z.string(),
+  "confirmedOptIn": z.boolean(),
+  "unsubscribePage": z.string().optional(),
+  "confirmationSuccessPage": z.string().optional(),
+}) satisfies z.ZodType<ListProfile>;
+
+/** Runtime validator for CreateListInput. */
+export const CreateListInputSchema = z.strictObject({
+  "clientId": z.string(),
+  "title": z.string(),
+  "unsubscribeSetting": z.string(),
+  "confirmedOptIn": z.boolean(),
+  "unsubscribePage": z.string().optional(),
+  "confirmationSuccessPage": z.string().optional(),
+}) satisfies z.ZodType<CreateListInput>;
+
+/** Runtime validator for ListIdentity. */
+export const ListIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<ListIdentity>;
+
+/** Runtime validator for UpdateListInput. */
+export const UpdateListInputSchema = z.strictObject({
+  "listId": z.string(),
+  "title": z.string(),
+  "unsubscribeSetting": z.string(),
+  "confirmedOptIn": z.boolean(),
+  "unsubscribePage": z.string().optional(),
+  "confirmationSuccessPage": z.string().optional(),
+}) satisfies z.ZodType<UpdateListInput>;
+
+/** Runtime validator for DeleteListInput. */
+export const DeleteListInputSchema = z.strictObject({
+  "listId": z.string(),
+}) satisfies z.ZodType<DeleteListInput>;
+
+/** Runtime validator for ListSubscribersInput. */
+export const ListSubscribersInputSchema = z.strictObject({
+  "listId": z.string(),
+  "state": z.string().optional(),
+  "pageNumber": signedIntegerSchema.optional(),
+  "pageSize": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListSubscribersInput>;
+
+/** Runtime validator for SubscriberProfile. */
+export const SubscriberProfileSchema = z.strictObject({
+  "email": z.string(),
+  "name": z.string(),
+  "state": z.string(),
+}) satisfies z.ZodType<SubscriberProfile>;
+
+/** Runtime validator for SubscribersPage. */
+export const SubscribersPageSchema = z.strictObject({
+  "subscribers": z.array(SubscriberProfileSchema).nullable(),
+  "pageNumber": signedIntegerSchema,
+  "pageSize": signedIntegerSchema,
+  "totalRecords": signedIntegerSchema,
+  "numberOfPages": signedIntegerSchema,
+}) satisfies z.ZodType<SubscribersPage>;
+
+/** Runtime validator for ListSubscriberListsInput. */
+export const ListSubscriberListsInputSchema = z.strictObject({
+  "clientId": z.string(),
+}) satisfies z.ZodType<ListSubscriberListsInput>;
+
+/** Runtime validator for SubscriberListIdentity. */
+export const SubscriberListIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<SubscriberListIdentity>;
+
+/** Runtime validator for SubscriberLists. */
+export const SubscriberListsSchema = z.strictObject({
+  "lists": z.array(SubscriberListIdentitySchema).nullable(),
+}) satisfies z.ZodType<SubscriberLists>;
+
+/** Runtime validator for GetSubscriberInput. */
+export const GetSubscriberInputSchema = z.strictObject({
+  "listId": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<GetSubscriberInput>;
+
+/** Runtime validator for UpsertSubscriberInput. */
+export const UpsertSubscriberInputSchema = z.strictObject({
+  "listId": z.string(),
+  "email": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpsertSubscriberInput>;
+
+/** Runtime validator for SubscriberIdentity. */
+export const SubscriberIdentitySchema = z.strictObject({
+  "email": z.string(),
+}) satisfies z.ZodType<SubscriberIdentity>;
+
+/** Runtime validator for UpdateSubscriberInput. */
+export const UpdateSubscriberInputSchema = z.strictObject({
+  "listId": z.string(),
+  "email": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateSubscriberInput>;
+
+/** Runtime validator for DeleteSubscriberInput. */
+export const DeleteSubscriberInputSchema = z.strictObject({
+  "listId": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<DeleteSubscriberInput>;
+
+/** Runtime validator for UnsubscribeSubscriberInput. */
+export const UnsubscribeSubscriberInputSchema = z.strictObject({
+  "listId": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<UnsubscribeSubscriberInput>;
 
 /** Runtime validator for ListClientsInput. */
 export const ListClientsInputSchema = z.strictObject({

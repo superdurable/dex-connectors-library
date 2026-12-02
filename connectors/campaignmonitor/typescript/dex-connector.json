@@ -4,9 +4,1455 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-campaignmonitor",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListCampaignsStep",
+      "kind": "query",
+      "operationId": "listCampaigns",
+      "inputType": "ListCampaignsInput",
+      "description": "List draft, scheduled, or sent campaigns for one client.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCampaignsInput selects draft, scheduled, or sent campaigns for a client.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID is returned by ListClients.",
+            "type": "string"
+          },
+          "pageNumber": {
+            "description": "PageNumber is one-based for sent campaigns; zero uses the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 to 1000 for sent campaigns; zero uses 100.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is draft, scheduled, or sent; blank uses draft.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCampaignSummaryStep",
+      "kind": "query",
+      "operationId": "getCampaignSummary",
+      "inputType": "GetCampaignSummaryInput",
+      "description": "Read sent campaign result counts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCampaignSummaryInput selects one sent campaign.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is returned by ListCampaigns or CreateDraftCampaign.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateDraftCampaignStep",
+      "kind": "mutation",
+      "operationId": "createDraftCampaign",
+      "inputType": "CreateDraftCampaignInput",
+      "description": "Create a draft campaign with hosted HTML and selected recipients.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDraftCampaignInput creates a draft from hosted HTML content.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID is returned by ListClients.",
+            "type": "string"
+          },
+          "fromEmail": {
+            "description": "FromEmail is a complete sender email address.",
+            "type": "string"
+          },
+          "fromName": {
+            "description": "FromName is the sender's display name.",
+            "type": "string"
+          },
+          "htmlUrl": {
+            "description": "HTMLURL is an HTTPS URL for Campaign Monitor to import email HTML.",
+            "type": "string"
+          },
+          "inlineCss": {
+            "description": "InlineCSS overrides the provider's default when nonnil.",
+            "type": "boolean"
+          },
+          "listIds": {
+            "description": "ListIDs are recipient list IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "Name is unique among the client's campaigns.",
+            "type": "string"
+          },
+          "replyTo": {
+            "description": "ReplyTo is a complete reply-to email address.",
+            "type": "string"
+          },
+          "segmentIds": {
+            "description": "SegmentIDs are recipient segment IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "subject": {
+            "description": "Subject is the nonempty email subject.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "fromEmail",
+          "fromName",
+          "htmlUrl",
+          "name",
+          "replyTo",
+          "subject"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendCampaignStep",
+      "kind": "mutation",
+      "operationId": "sendCampaign",
+      "inputType": "SendCampaignInput",
+      "description": "Send or schedule an existing draft campaign in the client's timezone.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendCampaignInput sends one draft campaign immediately.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is returned by CreateDraftCampaign or ListCampaigns.",
+            "type": "string"
+          },
+          "clientId": {
+            "description": "ClientID owns the campaign and enables read-back after an unknown send.",
+            "type": "string"
+          },
+          "confirmationEmail": {
+            "description": "ConfirmationEmail receives the provider's send confirmation.",
+            "type": "string"
+          },
+          "sendDate": {
+            "description": "SendDate is YYYY-MM-DD HH:MM in the client's timezone; blank sends immediately.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignId",
+          "clientId",
+          "confirmationEmail"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendCampaignPreviewStep",
+      "kind": "mutation",
+      "operationId": "sendCampaignPreview",
+      "inputType": "SendCampaignPreviewInput",
+      "description": "Send a draft campaign preview to selected addresses.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendCampaignPreviewInput sends a draft preview to up to five addresses.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is returned by CreateDraftCampaign or ListCampaigns.",
+            "type": "string"
+          },
+          "recipients": {
+            "description": "Recipients are one to five complete email addresses.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "campaignId",
+          "recipients"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUnscheduleCampaignStep",
+      "kind": "mutation",
+      "operationId": "unscheduleCampaign",
+      "inputType": "UnscheduleCampaignInput",
+      "description": "Move a scheduled campaign back to drafts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "unscheduled",
+          "field": "unscheduled",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UnscheduleCampaignInput selects a scheduled campaign to move to drafts.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is returned by ListCampaigns.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCampaignStep",
+      "kind": "mutation",
+      "operationId": "deleteCampaign",
+      "inputType": "DeleteCampaignInput",
+      "description": "Delete a campaign by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCampaignInput selects one campaign for deletion.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is returned by ListCampaigns.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSegmentsStep",
+      "kind": "query",
+      "operationId": "listSegments",
+      "inputType": "ListSegmentsInput",
+      "description": "List segment IDs and names for one subscriber list.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSegmentsInput selects one list's segments.",
+        "properties": {
+          "listId": {
+            "description": "ListID is returned by ListSubscriberLists.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSegmentStep",
+      "kind": "query",
+      "operationId": "getSegment",
+      "inputType": "GetSegmentInput",
+      "description": "Read a segment's title, list, rules, and active count.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSegmentInput selects one segment by ID.",
+        "properties": {
+          "segmentId": {
+            "description": "SegmentID is returned by ListSegments.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "segmentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateSegmentStep",
+      "kind": "mutation",
+      "operationId": "createSegment",
+      "inputType": "CreateSegmentInput",
+      "description": "Create a segment with optional rule groups.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "SegmentRule": {
+            "additionalProperties": false,
+            "description": "SegmentRule selects subscribers using a provider rule type and clause.",
+            "properties": {
+              "clause": {
+                "description": "Clause is a provider expression such as CONTAINS @example.com.",
+                "type": "string"
+              },
+              "ruleType": {
+                "description": "RuleType is a provider-supported field such as EmailAddress.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "clause",
+              "ruleType"
+            ],
+            "type": "object"
+          },
+          "SegmentRuleGroup": {
+            "additionalProperties": false,
+            "description": "SegmentRuleGroup combines its rules according to Campaign Monitor semantics.",
+            "properties": {
+              "rules": {
+                "description": "Rules are nonempty provider rule expressions.",
+                "items": {
+                  "$ref": "#/$defs/SegmentRule"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "rules"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateSegmentInput creates a segment on a subscriber list.",
+        "properties": {
+          "listId": {
+            "description": "ListID is returned by ListSubscriberLists.",
+            "type": "string"
+          },
+          "ruleGroups": {
+            "description": "RuleGroups optionally constrain subscribers; nil creates a segment without rules.",
+            "items": {
+              "$ref": "#/$defs/SegmentRuleGroup"
+            },
+            "type": "array"
+          },
+          "title": {
+            "description": "Title is the nonempty segment title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateSegmentStep",
+      "kind": "mutation",
+      "operationId": "updateSegment",
+      "inputType": "UpdateSegmentInput",
+      "description": "Replace a segment's title and optionally its complete rule groups.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "SegmentRule": {
+            "additionalProperties": false,
+            "description": "SegmentRule selects subscribers using a provider rule type and clause.",
+            "properties": {
+              "clause": {
+                "description": "Clause is a provider expression such as CONTAINS @example.com.",
+                "type": "string"
+              },
+              "ruleType": {
+                "description": "RuleType is a provider-supported field such as EmailAddress.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "clause",
+              "ruleType"
+            ],
+            "type": "object"
+          },
+          "SegmentRuleGroup": {
+            "additionalProperties": false,
+            "description": "SegmentRuleGroup combines its rules according to Campaign Monitor semantics.",
+            "properties": {
+              "rules": {
+                "description": "Rules are nonempty provider rule expressions.",
+                "items": {
+                  "$ref": "#/$defs/SegmentRule"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "rules"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateSegmentInput replaces the title and optionally all rules.",
+        "properties": {
+          "ruleGroups": {
+            "description": "RuleGroups replaces all rules when nonnil; nil preserves existing rules.",
+            "items": {
+              "$ref": "#/$defs/SegmentRuleGroup"
+            },
+            "type": "array"
+          },
+          "segmentId": {
+            "description": "SegmentID is returned by ListSegments.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the replacement segment title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "segmentId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteSegmentStep",
+      "kind": "mutation",
+      "operationId": "deleteSegment",
+      "inputType": "DeleteSegmentInput",
+      "description": "Delete one segment by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSegmentInput selects a segment for deletion.",
+        "properties": {
+          "segmentId": {
+            "description": "SegmentID is returned by ListSegments.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "segmentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetListStep",
+      "kind": "query",
+      "operationId": "getList",
+      "inputType": "GetListInput",
+      "description": "Read one subscriber list's settings.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetListInput selects one subscriber list by ID.",
+        "properties": {
+          "listId": {
+            "description": "ListID is returned by ListSubscriberLists.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateListStep",
+      "kind": "mutation",
+      "operationId": "createList",
+      "inputType": "CreateListInput",
+      "description": "Create a subscriber list for one client.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateListInput contains the basic settings of a new list.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID is returned by ListClients.",
+            "type": "string"
+          },
+          "confirmationSuccessPage": {
+            "description": "ConfirmationSuccessPage is an optional HTTPS confirmation page.",
+            "type": "string"
+          },
+          "confirmedOptIn": {
+            "description": "ConfirmedOptIn enables double opt-in.",
+            "type": "boolean"
+          },
+          "title": {
+            "description": "Title is unique among the client's lists.",
+            "type": "string"
+          },
+          "unsubscribePage": {
+            "description": "UnsubscribePage is an optional HTTPS landing page.",
+            "type": "string"
+          },
+          "unsubscribeSetting": {
+            "description": "UnsubscribeSetting is AllClientLists or OnlyThisList.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "confirmedOptIn",
+          "title",
+          "unsubscribeSetting"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateListStep",
+      "kind": "mutation",
+      "operationId": "updateList",
+      "inputType": "UpdateListInput",
+      "description": "Replace one list's basic settings without suppression-list scrubbing.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateListInput replaces one list's basic settings.",
+        "properties": {
+          "confirmationSuccessPage": {
+            "description": "ConfirmationSuccessPage is an optional HTTPS confirmation page.",
+            "type": "string"
+          },
+          "confirmedOptIn": {
+            "description": "ConfirmedOptIn enables double opt-in.",
+            "type": "boolean"
+          },
+          "listId": {
+            "description": "ListID is returned by ListSubscriberLists.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the new nonempty list title.",
+            "type": "string"
+          },
+          "unsubscribePage": {
+            "description": "UnsubscribePage is an optional HTTPS landing page.",
+            "type": "string"
+          },
+          "unsubscribeSetting": {
+            "description": "UnsubscribeSetting is AllClientLists or OnlyThisList.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmedOptIn",
+          "listId",
+          "title",
+          "unsubscribeSetting"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteListStep",
+      "kind": "mutation",
+      "operationId": "deleteList",
+      "inputType": "DeleteListInput",
+      "description": "Delete one subscriber list by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteListInput selects a list for deletion.",
+        "properties": {
+          "listId": {
+            "description": "ListID is returned by ListSubscriberLists.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSubscribersStep",
+      "kind": "query",
+      "operationId": "listSubscribers",
+      "inputType": "ListSubscribersInput",
+      "description": "List one page of subscribers in a selected list state.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSubscribersInput selects a page of subscribers in one list state.",
+        "properties": {
+          "listId": {
+            "description": "ListID is an opaque ID from ListSubscriberLists.",
+            "type": "string"
+          },
+          "pageNumber": {
+            "description": "PageNumber starts at 1; zero uses the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 to 1000; zero uses 100.",
+            "type": "integer"
+          },
+          "state": {
+            "description": "State is active, unconfirmed, unsubscribed, bounced, or deleted; blank uses active.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSubscriberListsStep",
+      "kind": "query",
+      "operationId": "listSubscriberLists",
+      "inputType": "ListSubscriberListsInput",
+      "description": "List subscriber list IDs and names for one client.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSubscriberListsInput selects one client returned by ListClients.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID is an opaque ID from ListClients; blank is invalid.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSubscriberStep",
+      "kind": "query",
+      "operationId": "getSubscriber",
+      "inputType": "GetSubscriberInput",
+      "description": "Read one subscriber's email, name, and state.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSubscriberInput selects one subscriber in a list.",
+        "properties": {
+          "email": {
+            "description": "Email is the complete subscriber email address.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is an opaque ID from ListSubscriberLists.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpsertSubscriberStep",
+      "kind": "mutation",
+      "operationId": "upsertSubscriber",
+      "inputType": "UpsertSubscriberInput",
+      "description": "Add a subscriber or replace the existing subscriber's name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "saved",
+          "field": "saved",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertSubscriberInput adds or updates one email address on a list.",
+        "properties": {
+          "email": {
+            "description": "Email is the complete subscriber email address.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is an opaque ID from ListSubscriberLists.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the nonblank subscriber display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "listId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateSubscriberStep",
+      "kind": "mutation",
+      "operationId": "updateSubscriber",
+      "inputType": "UpdateSubscriberInput",
+      "description": "Replace one existing subscriber's name without resubscribing.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSubscriberInput replaces an existing subscriber's name.",
+        "properties": {
+          "email": {
+            "description": "Email is the current complete subscriber email address.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is an opaque ID from ListSubscriberLists.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the subscriber's current display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "listId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteSubscriberStep",
+      "kind": "mutation",
+      "operationId": "deleteSubscriber",
+      "inputType": "DeleteSubscriberInput",
+      "description": "Mark one active subscriber deleted in a list.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSubscriberInput marks a subscriber deleted on one list.",
+        "properties": {
+          "email": {
+            "description": "Email is the complete subscriber email address.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is an opaque ID from ListSubscriberLists.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUnsubscribeSubscriberStep",
+      "kind": "mutation",
+      "operationId": "unsubscribeSubscriber",
+      "inputType": "UnsubscribeSubscriberInput",
+      "description": "Unsubscribe one active subscriber and apply the list's suppression policy.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "unsubscribed",
+          "field": "unsubscribed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UnsubscribeSubscriberInput removes one address from campaign delivery.",
+        "properties": {
+          "email": {
+            "description": "Email is the complete subscriber email address.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is an opaque ID from ListSubscriberLists.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListClientsStep",
       "kind": "query",

@@ -18,6 +18,7 @@ COMPATIBILITY_MODELS = {
     # Dex decodes arrays inside metric maps as lists across a Worker boundary.
     "customerio": {"CampaignMetrics"},
     "datadog": {"QueryMetricsInput"},
+    "campaignmonitor": {"CreateDraftCampaignInput", "CreateSegmentInput", "UpdateSegmentInput"},
     "google_gemini": {"Content", "GenerateContentRequest", "GenerateContentResponse", "Part", "Usage"},
     "google_gmail": {
         "GetMessageInput",
