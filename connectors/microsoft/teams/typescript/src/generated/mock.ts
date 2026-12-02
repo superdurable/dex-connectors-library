@@ -4,16 +4,33 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListThreadRepliesInput, MessageSender, Message, ListThreadRepliesOutput, PostChannelMessageInput, PostMessageOutput, PostThreadReplyInput, PostChatMessageInput } from './models.js';
-import { ListThreadRepliesInputSchema, MessageSenderSchema, MessageSchema, ListThreadRepliesOutputSchema, PostChannelMessageInputSchema, PostMessageOutputSchema, PostThreadReplyInputSchema, PostChatMessageInputSchema } from './models.js';
-import { ProviderID, ConnectorID, ListThreadRepliesDefinition, PostChannelMessageDefinition, PostThreadReplyDefinition, PostChatMessageDefinition } from './definitions.js';
+import type { ListChannelsInput, Channel, ListChannelsOutput, GetChannelInput, ListChannelMessagesInput, MessageSender, Message, ListChannelMessagesOutput, GetChannelMessageInput, ListChatsInput, Chat, ListChatsOutput, GetChatInput, ListThreadRepliesInput, ListThreadRepliesOutput, PostChannelMessageInput, PostMessageOutput, PostThreadReplyInput, PostChatMessageInput } from './models.js';
+import { ListChannelsInputSchema, ChannelSchema, ListChannelsOutputSchema, GetChannelInputSchema, ListChannelMessagesInputSchema, MessageSenderSchema, MessageSchema, ListChannelMessagesOutputSchema, GetChannelMessageInputSchema, ListChatsInputSchema, ChatSchema, ListChatsOutputSchema, GetChatInputSchema, ListThreadRepliesInputSchema, ListThreadRepliesOutputSchema, PostChannelMessageInputSchema, PostMessageOutputSchema, PostThreadReplyInputSchema, PostChatMessageInputSchema } from './models.js';
+import { ProviderID, ConnectorID, ListChannelsDefinition, GetChannelDefinition, ListChannelMessagesDefinition, GetChannelMessageDefinition, ListChatsDefinition, GetChatDefinition, ListThreadRepliesDefinition, PostChannelMessageDefinition, PostThreadReplyDefinition, PostChatMessageDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListThreadRepliesInput in scripted cases. */
-export const emptyListThreadRepliesInput: ListThreadRepliesInput = ListThreadRepliesInputSchema.parse({
+/** Go zero value for ListChannelsInput in scripted cases. */
+export const emptyListChannelsInput: ListChannelsInput = ListChannelsInputSchema.parse({
+  "teamId": '',
+});
+/** Go zero value for Channel in scripted cases. */
+export const emptyChannel: Channel = ChannelSchema.parse({
+  "id": '',
+  "displayName": '',
+});
+/** Go zero value for ListChannelsOutput in scripted cases. */
+export const emptyListChannelsOutput: ListChannelsOutput = ListChannelsOutputSchema.parse({
+  "channels": [],
+});
+/** Go zero value for GetChannelInput in scripted cases. */
+export const emptyGetChannelInput: GetChannelInput = GetChannelInputSchema.parse({
   "teamId": '',
   "channelId": '',
-  "messageId": '',
+});
+/** Go zero value for ListChannelMessagesInput in scripted cases. */
+export const emptyListChannelMessagesInput: ListChannelMessagesInput = ListChannelMessagesInputSchema.parse({
+  "teamId": '',
+  "channelId": '',
 });
 /** Go zero value for MessageSender in scripted cases. */
 export const emptyMessageSender: MessageSender = MessageSenderSchema.parse({
@@ -25,6 +42,38 @@ export const emptyMessage: Message = MessageSchema.parse({
   "createdAt": '0001-01-01T00:00:00Z',
   "sender": emptyMessageSender,
   "text": '',
+});
+/** Go zero value for ListChannelMessagesOutput in scripted cases. */
+export const emptyListChannelMessagesOutput: ListChannelMessagesOutput = ListChannelMessagesOutputSchema.parse({
+  "messages": [],
+});
+/** Go zero value for GetChannelMessageInput in scripted cases. */
+export const emptyGetChannelMessageInput: GetChannelMessageInput = GetChannelMessageInputSchema.parse({
+  "teamId": '',
+  "channelId": '',
+  "messageId": '',
+});
+/** Go zero value for ListChatsInput in scripted cases. */
+export const emptyListChatsInput: ListChatsInput = ListChatsInputSchema.parse({
+});
+/** Go zero value for Chat in scripted cases. */
+export const emptyChat: Chat = ChatSchema.parse({
+  "id": '',
+  "chatType": '',
+});
+/** Go zero value for ListChatsOutput in scripted cases. */
+export const emptyListChatsOutput: ListChatsOutput = ListChatsOutputSchema.parse({
+  "chats": [],
+});
+/** Go zero value for GetChatInput in scripted cases. */
+export const emptyGetChatInput: GetChatInput = GetChatInputSchema.parse({
+  "chatId": '',
+});
+/** Go zero value for ListThreadRepliesInput in scripted cases. */
+export const emptyListThreadRepliesInput: ListThreadRepliesInput = ListThreadRepliesInputSchema.parse({
+  "teamId": '',
+  "channelId": '',
+  "messageId": '',
 });
 /** Go zero value for ListThreadRepliesOutput in scripted cases. */
 export const emptyListThreadRepliesOutput: ListThreadRepliesOutput = ListThreadRepliesOutputSchema.parse({
@@ -53,6 +102,124 @@ export const emptyPostChatMessageInput: PostChatMessageInput = PostChatMessageIn
   "chatId": '',
   "content": '',
 });
+
+/** Script the listed branch. */
+export function listChannelsListed(value: ListChannelsOutput, failure?: Failure): Case<ListChannelsOutput> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listChannelsNotFound(value: ListChannelsOutput, failure?: Failure): Case<ListChannelsOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listChannelsProviderRejected(value: ListChannelsOutput, failure?: Failure): Case<ListChannelsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listChannelsInvalidResponse(value: ListChannelsOutput, failure?: Failure): Case<ListChannelsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listChannelsDefect(value: ListChannelsOutput, failure?: Failure): Case<ListChannelsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listChannels. */
+export function listChannelsRetry(failure: Failure, retryAfterMs = 0): Case<ListChannelsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefaultAnswer for listChannels. */
+export function listChannelsListedDefaultAnswer(): Case<ListChannelsOutput> {
+  const value = ListChannelsOutputSchema.parse({"channels":[{"displayName":"Incidents","id":"19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2","membershipType":"standard"}]});
+  return branchCase("listed", value);
+}
+/** Default listChannels scenario. */
+export function listChannelsDefault(): Case<ListChannelsOutput> { return listChannelsListedDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getChannelFound(value: Channel, failure?: Failure): Case<Channel> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getChannelNotFound(value: Channel, failure?: Failure): Case<Channel> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getChannelProviderRejected(value: Channel, failure?: Failure): Case<Channel> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getChannelInvalidResponse(value: Channel, failure?: Failure): Case<Channel> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getChannelDefect(value: Channel, failure?: Failure): Case<Channel> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getChannel. */
+export function getChannelRetry(failure: Failure, retryAfterMs = 0): Case<Channel> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefaultAnswer for getChannel. */
+export function getChannelFoundDefaultAnswer(): Case<Channel> {
+  const value = ChannelSchema.parse({"displayName":"Incidents","id":"19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2","membershipType":"standard"});
+  return branchCase("found", value);
+}
+/** Default getChannel scenario. */
+export function getChannelDefault(): Case<Channel> { return getChannelFoundDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listChannelMessagesListed(value: ListChannelMessagesOutput, failure?: Failure): Case<ListChannelMessagesOutput> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listChannelMessagesNotFound(value: ListChannelMessagesOutput, failure?: Failure): Case<ListChannelMessagesOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listChannelMessagesProviderRejected(value: ListChannelMessagesOutput, failure?: Failure): Case<ListChannelMessagesOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listChannelMessagesInvalidResponse(value: ListChannelMessagesOutput, failure?: Failure): Case<ListChannelMessagesOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listChannelMessagesDefect(value: ListChannelMessagesOutput, failure?: Failure): Case<ListChannelMessagesOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listChannelMessages. */
+export function listChannelMessagesRetry(failure: Failure, retryAfterMs = 0): Case<ListChannelMessagesOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefaultAnswer for listChannelMessages. */
+export function listChannelMessagesListedDefaultAnswer(): Case<ListChannelMessagesOutput> {
+  const value = ListChannelMessagesOutputSchema.parse({"messages":[{"contentType":"text","createdAt":"2026-10-01T09:30:00Z","id":"1616990032035","importance":"normal","messageType":"message","sender":{"displayName":"Incident Bot","userId":"8ea0e38b-efb3-4757-924a-5f94061cf8c2"},"text":"INC-1042"}]});
+  return branchCase("listed", value);
+}
+/** Default listChannelMessages scenario. */
+export function listChannelMessagesDefault(): Case<ListChannelMessagesOutput> { return listChannelMessagesListedDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getChannelMessageFound(value: Message, failure?: Failure): Case<Message> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getChannelMessageNotFound(value: Message, failure?: Failure): Case<Message> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getChannelMessageProviderRejected(value: Message, failure?: Failure): Case<Message> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getChannelMessageInvalidResponse(value: Message, failure?: Failure): Case<Message> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getChannelMessageDefect(value: Message, failure?: Failure): Case<Message> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getChannelMessage. */
+export function getChannelMessageRetry(failure: Failure, retryAfterMs = 0): Case<Message> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefaultAnswer for getChannelMessage. */
+export function getChannelMessageFoundDefaultAnswer(): Case<Message> {
+  const value = MessageSchema.parse({"contentType":"text","createdAt":"2026-10-01T09:30:00Z","id":"1616990032035","importance":"normal","messageType":"message","sender":{"displayName":"Incident Bot","userId":"8ea0e38b-efb3-4757-924a-5f94061cf8c2"},"text":"INC-1042"});
+  return branchCase("found", value);
+}
+/** Default getChannelMessage scenario. */
+export function getChannelMessageDefault(): Case<Message> { return getChannelMessageFoundDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listChatsListed(value: ListChatsOutput, failure?: Failure): Case<ListChatsOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listChatsProviderRejected(value: ListChatsOutput, failure?: Failure): Case<ListChatsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listChatsInvalidResponse(value: ListChatsOutput, failure?: Failure): Case<ListChatsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listChatsDefect(value: ListChatsOutput, failure?: Failure): Case<ListChatsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listChats. */
+export function listChatsRetry(failure: Failure, retryAfterMs = 0): Case<ListChatsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefaultAnswer for listChats. */
+export function listChatsListedDefaultAnswer(): Case<ListChatsOutput> {
+  const value = ListChatsOutputSchema.parse({"chats":[{"chatType":"group","id":"19:incident@thread.v2","topic":"Incident response"}]});
+  return branchCase("listed", value);
+}
+/** Default listChats scenario. */
+export function listChatsDefault(): Case<ListChatsOutput> { return listChatsListedDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getChatFound(value: Chat, failure?: Failure): Case<Chat> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getChatNotFound(value: Chat, failure?: Failure): Case<Chat> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getChatProviderRejected(value: Chat, failure?: Failure): Case<Chat> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getChatInvalidResponse(value: Chat, failure?: Failure): Case<Chat> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getChatDefect(value: Chat, failure?: Failure): Case<Chat> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getChat. */
+export function getChatRetry(failure: Failure, retryAfterMs = 0): Case<Chat> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefaultAnswer for getChat. */
+export function getChatFoundDefaultAnswer(): Case<Chat> {
+  const value = ChatSchema.parse({"chatType":"group","id":"19:incident@thread.v2","topic":"Incident response"});
+  return branchCase("found", value);
+}
+/** Default getChat scenario. */
+export function getChatDefault(): Case<Chat> { return getChatFoundDefaultAnswer(); }
 
 /** Script the read branch. */
 export function listThreadRepliesRead(value: ListThreadRepliesOutput, failure?: Failure): Case<ListThreadRepliesOutput> { return branchCase("read", value, failure); }
@@ -160,6 +327,12 @@ export function postChatMessageChatPostDenied(): Case<PostMessageOutput> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listChannels: MockQuery<ListChannelsInput, ListChannelsOutput>;
+  readonly #getChannel: MockQuery<GetChannelInput, Channel>;
+  readonly #listChannelMessages: MockQuery<ListChannelMessagesInput, ListChannelMessagesOutput>;
+  readonly #getChannelMessage: MockQuery<GetChannelMessageInput, Message>;
+  readonly #listChats: MockQuery<ListChatsInput, ListChatsOutput>;
+  readonly #getChat: MockQuery<GetChatInput, Chat>;
   readonly #listThreadReplies: MockQuery<ListThreadRepliesInput, ListThreadRepliesOutput>;
   readonly #postChannelMessage: MockMutation<PostChannelMessageInput, PostMessageOutput>;
   readonly #postThreadReply: MockMutation<PostThreadReplyInput, PostMessageOutput>;
@@ -167,6 +340,12 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listChannels = newQuery<ListChannelsInput, ListChannelsOutput>(ListChannelsDefinition).default(listChannelsDefault());
+    this.#getChannel = newQuery<GetChannelInput, Channel>(GetChannelDefinition).default(getChannelDefault());
+    this.#listChannelMessages = newQuery<ListChannelMessagesInput, ListChannelMessagesOutput>(ListChannelMessagesDefinition).default(listChannelMessagesDefault());
+    this.#getChannelMessage = newQuery<GetChannelMessageInput, Message>(GetChannelMessageDefinition).default(getChannelMessageDefault());
+    this.#listChats = newQuery<ListChatsInput, ListChatsOutput>(ListChatsDefinition).default(listChatsDefault());
+    this.#getChat = newQuery<GetChatInput, Chat>(GetChatDefinition).default(getChatDefault());
     this.#listThreadReplies = newQuery<ListThreadRepliesInput, ListThreadRepliesOutput>(ListThreadRepliesDefinition).default(listThreadRepliesDefault());
     this.#postChannelMessage = newMutation<PostChannelMessageInput, PostMessageOutput>(PostChannelMessageDefinition).default(postChannelMessageDefault());
     this.#postThreadReply = newMutation<PostThreadReplyInput, PostMessageOutput>(PostThreadReplyDefinition).default(postThreadReplyDefault());
@@ -175,11 +354,23 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  listChannels(): MockQuery<ListChannelsInput, ListChannelsOutput> { return this.#listChannels; }
+  getChannel(): MockQuery<GetChannelInput, Channel> { return this.#getChannel; }
+  listChannelMessages(): MockQuery<ListChannelMessagesInput, ListChannelMessagesOutput> { return this.#listChannelMessages; }
+  getChannelMessage(): MockQuery<GetChannelMessageInput, Message> { return this.#getChannelMessage; }
+  listChats(): MockQuery<ListChatsInput, ListChatsOutput> { return this.#listChats; }
+  getChat(): MockQuery<GetChatInput, Chat> { return this.#getChat; }
   listThreadReplies(): MockQuery<ListThreadRepliesInput, ListThreadRepliesOutput> { return this.#listThreadReplies; }
   postChannelMessage(): MockMutation<PostChannelMessageInput, PostMessageOutput> { return this.#postChannelMessage; }
   postThreadReply(): MockMutation<PostThreadReplyInput, PostMessageOutput> { return this.#postThreadReply; }
   postChatMessage(): MockMutation<PostChatMessageInput, PostMessageOutput> { return this.#postChatMessage; }
   assertNoFailures(): void {
+    this.#listChannels.assertNoFailures();
+    this.#getChannel.assertNoFailures();
+    this.#listChannelMessages.assertNoFailures();
+    this.#getChannelMessage.assertNoFailures();
+    this.#listChats.assertNoFailures();
+    this.#getChat.assertNoFailures();
     this.#listThreadReplies.assertNoFailures();
     this.#postChannelMessage.assertNoFailures();
     this.#postThreadReply.assertNoFailures();

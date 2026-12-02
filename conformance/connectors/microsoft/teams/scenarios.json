@@ -2324,7 +2324,7 @@
       "operation": "listThreadReplies"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000401",
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
       "exchanges": [
         {
           "body": "{\"value\":[{\"id\":\"19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2\",\"displayName\":\"Incidents\",\"membershipType\":\"standard\"}]}",
@@ -2370,7 +2370,287 @@
       "operation": "listChannels"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000401",
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"Forbidden\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "5a113d84-e03c-559f-b802-42df5a3c4312"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "channels": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannels-providerRejected",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "5a113d84-e03c-559f-b802-42df5a3c4312"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "channels": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannels-invalidResponse",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"NotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "5a113d84-e03c-559f-b802-42df5a3c4312"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "channels": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannels-notFound",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2\",\"displayName\":\"Incidents\",\"membershipType\":\"standard\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels",
+          "query": {
+            "$skiptoken": [
+              "next"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "5a113d84-e03c-559f-b802-42df5a3c4312"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "channels": [
+            {
+              "displayName": "Incidents",
+              "id": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+              "membershipType": "standard"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "https://graph.microsoft.com/v1.0/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels?%24skiptoken=next",
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannels-paged",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "channels": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "https://@graph.microsoft.com/v1.0/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels?%24skiptoken=next",
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannels-cursorUserInfo",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2\",\"displayName\":\"Incidents\",\"membershipType\":\"standard\"}],\"@odata.nextLink\":\"https://graph.microsoft.com/v1.0/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels?%24skiptoken=next\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "5a113d84-e03c-559f-b802-42df5a3c4312"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "channels": [
+            {
+              "displayName": "Incidents",
+              "id": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+              "membershipType": "standard"
+            }
+          ],
+          "nextCursor": "https://graph.microsoft.com/v1.0/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels?%24skiptoken=next"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannels-returnsCursor",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2\",\"displayName\":\"Incidents\",\"membershipType\":\"standard\"}],\"@odata.nextLink\":\"https://graph.microsoft.com/v1.0/me/wrong?%24skiptoken=next\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "5a113d84-e03c-559f-b802-42df5a3c4312"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "channels": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannels-wrongCollectionCursor",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
       "exchanges": [
         {
           "body": "{}",
@@ -2407,7 +2687,7 @@
       "operation": "listChannels"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000401",
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
       "exchanges": [
         {
           "body": "{}",
@@ -2444,7 +2724,7 @@
       "operation": "listChannels"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000401",
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -2479,7 +2759,7 @@
       "operation": "listChannels"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000402",
+      "callId": "481aac68-7354-5a18-8d4c-708622881456",
       "exchanges": [
         {
           "body": "{\"id\":\"19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2\",\"displayName\":\"Incidents\",\"membershipType\":\"standard\"}",
@@ -2522,7 +2802,155 @@
       "operation": "getChannel"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000402",
+      "callId": "481aac68-7354-5a18-8d4c-708622881456",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"Forbidden\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "481aac68-7354-5a18-8d4c-708622881456"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "displayName": "",
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "getChannel-providerRejected",
+      "operation": "getChannel"
+    },
+    {
+      "callId": "481aac68-7354-5a18-8d4c-708622881456",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "481aac68-7354-5a18-8d4c-708622881456"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "displayName": "",
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "getChannel-invalidResponse",
+      "operation": "getChannel"
+    },
+    {
+      "callId": "481aac68-7354-5a18-8d4c-708622881456",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"NotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "481aac68-7354-5a18-8d4c-708622881456"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "displayName": "",
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "getChannel-notFound",
+      "operation": "getChannel"
+    },
+    {
+      "callId": "481aac68-7354-5a18-8d4c-708622881456",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "displayName": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": " invalid ",
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "getChannel-defect",
+      "operation": "getChannel"
+    },
+    {
+      "callId": "481aac68-7354-5a18-8d4c-708622881456",
       "exchanges": [
         {
           "body": "{}",
@@ -2560,7 +2988,7 @@
       "operation": "getChannel"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000402",
+      "callId": "481aac68-7354-5a18-8d4c-708622881456",
       "exchanges": [
         {
           "body": "{}",
@@ -2598,7 +3026,7 @@
       "operation": "getChannel"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000402",
+      "callId": "481aac68-7354-5a18-8d4c-708622881456",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -2634,7 +3062,7 @@
       "operation": "getChannel"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000403",
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
       "exchanges": [
         {
           "body": "{\"value\":[{\"id\":\"1616989510409\",\"messageType\":\"message\",\"createdDateTime\":\"2026-10-01T09:30:01Z\",\"importance\":\"normal\",\"webUrl\":\"https://teams.microsoft.com/l/message/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/1616989510409\",\"from\":{\"user\":{\"id\":\"8ea0e38b-efb3-4757-924a-5f94061cf8c2\",\"displayName\":\"Robin Kline\"}},\"body\":{\"contentType\":\"text\",\"content\":\"Hello Teams\"}}]}",
@@ -2696,7 +3124,325 @@
       "operation": "listChannelMessages"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000403",
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"Forbidden\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages",
+          "query": {
+            "$top": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d77592fe-bdc7-588a-ae52-4c842b5ca8ae"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "messages": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "maxTextCharacters": 4000,
+        "pageSize": 20,
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannelMessages-providerRejected",
+      "operation": "listChannelMessages"
+    },
+    {
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages",
+          "query": {
+            "$top": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d77592fe-bdc7-588a-ae52-4c842b5ca8ae"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "messages": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "maxTextCharacters": 4000,
+        "pageSize": 20,
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannelMessages-invalidResponse",
+      "operation": "listChannelMessages"
+    },
+    {
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"NotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages",
+          "query": {
+            "$top": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d77592fe-bdc7-588a-ae52-4c842b5ca8ae"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "messages": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "maxTextCharacters": 4000,
+        "pageSize": 20,
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannelMessages-notFound",
+      "operation": "listChannelMessages"
+    },
+    {
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"1616989510409\",\"messageType\":\"message\",\"createdDateTime\":\"2026-10-01T09:30:01Z\",\"importance\":\"normal\",\"webUrl\":\"https://teams.microsoft.com/l/message/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/1616989510409\",\"from\":{\"user\":{\"id\":\"8ea0e38b-efb3-4757-924a-5f94061cf8c2\",\"displayName\":\"Robin Kline\"}},\"body\":{\"contentType\":\"text\",\"content\":\"Hello Teams\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages",
+          "query": {
+            "$skiptoken": [
+              "next"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d77592fe-bdc7-588a-ae52-4c842b5ca8ae"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "messages": [
+            {
+              "contentType": "text",
+              "createdAt": "2026-10-01T09:30:01Z",
+              "id": "1616989510409",
+              "importance": "normal",
+              "messageType": "message",
+              "sender": {
+                "displayName": "Robin Kline",
+                "userId": "8ea0e38b-efb3-4757-924a-5f94061cf8c2"
+              },
+              "text": "Hello Teams",
+              "webUrl": "https://teams.microsoft.com/l/message/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/1616989510409"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "cursor": "https://graph.microsoft.com/v1.0/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages?%24skiptoken=next",
+        "maxTextCharacters": 4000,
+        "pageSize": 20,
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannelMessages-paged",
+      "operation": "listChannelMessages"
+    },
+    {
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"1616989510409\",\"messageType\":\"message\",\"createdDateTime\":\"2026-10-01T09:30:01Z\",\"importance\":\"normal\",\"webUrl\":\"https://teams.microsoft.com/l/message/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/1616989510409\",\"from\":{\"user\":{\"id\":\"8ea0e38b-efb3-4757-924a-5f94061cf8c2\",\"displayName\":\"Robin Kline\"}},\"body\":{\"contentType\":\"text\",\"content\":\"Hello Teams\"}}],\"@odata.nextLink\":\"https://graph.microsoft.com/v1.0/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages?%24skiptoken=next\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages",
+          "query": {
+            "$top": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d77592fe-bdc7-588a-ae52-4c842b5ca8ae"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "messages": [
+            {
+              "contentType": "text",
+              "createdAt": "2026-10-01T09:30:01Z",
+              "id": "1616989510409",
+              "importance": "normal",
+              "messageType": "message",
+              "sender": {
+                "displayName": "Robin Kline",
+                "userId": "8ea0e38b-efb3-4757-924a-5f94061cf8c2"
+              },
+              "text": "Hello Teams",
+              "webUrl": "https://teams.microsoft.com/l/message/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/1616989510409"
+            }
+          ],
+          "nextCursor": "https://graph.microsoft.com/v1.0/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages?%24skiptoken=next"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "maxTextCharacters": 4000,
+        "pageSize": 20,
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannelMessages-returnsCursor",
+      "operation": "listChannelMessages"
+    },
+    {
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"1616989510409\",\"messageType\":\"message\",\"createdDateTime\":\"2026-10-01T09:30:01Z\",\"importance\":\"normal\",\"webUrl\":\"https://teams.microsoft.com/l/message/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/1616989510409\",\"from\":{\"user\":{\"id\":\"8ea0e38b-efb3-4757-924a-5f94061cf8c2\",\"displayName\":\"Robin Kline\"}},\"body\":{\"contentType\":\"text\",\"content\":\"Hello Teams\"}}],\"@odata.nextLink\":\"https://graph.microsoft.com/v1.0/me/wrong?%24skiptoken=next\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages",
+          "query": {
+            "$top": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d77592fe-bdc7-588a-ae52-4c842b5ca8ae"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "messages": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "maxTextCharacters": 4000,
+        "pageSize": 20,
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "listChannelMessages-wrongCollectionCursor",
+      "operation": "listChannelMessages"
+    },
+    {
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
       "exchanges": [
         {
           "body": "{}",
@@ -2741,7 +3487,7 @@
       "operation": "listChannelMessages"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000403",
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
       "exchanges": [
         {
           "body": "{}",
@@ -2786,7 +3532,7 @@
       "operation": "listChannelMessages"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000403",
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -2829,7 +3575,7 @@
       "operation": "listChannelMessages"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000404",
+      "callId": "0b8b2da7-ebcd-5309-becd-1830f9444c9f",
       "exchanges": [
         {
           "body": "{\"id\":\"1616989510409\",\"messageType\":\"message\",\"createdDateTime\":\"2026-10-01T09:30:01Z\",\"importance\":\"normal\",\"webUrl\":\"https://teams.microsoft.com/l/message/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/1616989510409\",\"from\":{\"user\":{\"id\":\"8ea0e38b-efb3-4757-924a-5f94061cf8c2\",\"displayName\":\"Robin Kline\"}},\"body\":{\"contentType\":\"text\",\"content\":\"Hello Teams\"}}",
@@ -2882,7 +3628,175 @@
       "operation": "getChannelMessage"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000404",
+      "callId": "0b8b2da7-ebcd-5309-becd-1830f9444c9f",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"Forbidden\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages/1616989510409",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "0b8b2da7-ebcd-5309-becd-1830f9444c9f"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "createdAt": "0001-01-01T00:00:00Z",
+          "id": "",
+          "messageType": "",
+          "sender": {},
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "maxTextCharacters": 4000,
+        "messageId": "1616989510409",
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "getChannelMessage-providerRejected",
+      "operation": "getChannelMessage"
+    },
+    {
+      "callId": "0b8b2da7-ebcd-5309-becd-1830f9444c9f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages/1616989510409",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "0b8b2da7-ebcd-5309-becd-1830f9444c9f"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "createdAt": "0001-01-01T00:00:00Z",
+          "id": "",
+          "messageType": "",
+          "sender": {},
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "maxTextCharacters": 4000,
+        "messageId": "1616989510409",
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "getChannelMessage-invalidResponse",
+      "operation": "getChannelMessage"
+    },
+    {
+      "callId": "0b8b2da7-ebcd-5309-becd-1830f9444c9f",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"NotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages/1616989510409",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "0b8b2da7-ebcd-5309-becd-1830f9444c9f"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "createdAt": "0001-01-01T00:00:00Z",
+          "id": "",
+          "messageType": "",
+          "sender": {},
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "maxTextCharacters": 4000,
+        "messageId": "1616989510409",
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "getChannelMessage-notFound",
+      "operation": "getChannelMessage"
+    },
+    {
+      "callId": "0b8b2da7-ebcd-5309-becd-1830f9444c9f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "createdAt": "0001-01-01T00:00:00Z",
+          "id": "",
+          "messageType": "",
+          "sender": {},
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2",
+        "maxTextCharacters": 4000,
+        "messageId": " invalid ",
+        "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+      },
+      "name": "getChannelMessage-defect",
+      "operation": "getChannelMessage"
+    },
+    {
+      "callId": "0b8b2da7-ebcd-5309-becd-1830f9444c9f",
       "exchanges": [
         {
           "body": "{}",
@@ -2922,7 +3836,7 @@
       "operation": "getChannelMessage"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000404",
+      "callId": "0b8b2da7-ebcd-5309-becd-1830f9444c9f",
       "exchanges": [
         {
           "body": "{}",
@@ -2962,7 +3876,7 @@
       "operation": "getChannelMessage"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000404",
+      "callId": "0b8b2da7-ebcd-5309-becd-1830f9444c9f",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -3000,7 +3914,7 @@
       "operation": "getChannelMessage"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000405",
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
       "exchanges": [
         {
           "body": "{\"value\":[{\"id\":\"19:incident@thread.v2\",\"chatType\":\"group\",\"topic\":\"Incident response\"}]}",
@@ -3044,7 +3958,237 @@
       "operation": "listChats"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000405",
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"Forbidden\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/chats",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d565e543-8778-5351-9876-a73a88295fb1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "chats": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listChats-providerRejected",
+      "operation": "listChats"
+    },
+    {
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/chats",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d565e543-8778-5351-9876-a73a88295fb1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "chats": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listChats-invalidResponse",
+      "operation": "listChats"
+    },
+    {
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"19:incident@thread.v2\",\"chatType\":\"group\",\"topic\":\"Incident response\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/chats",
+          "query": {
+            "$skiptoken": [
+              "next"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d565e543-8778-5351-9876-a73a88295fb1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "chats": [
+            {
+              "chatType": "group",
+              "id": "19:incident@thread.v2",
+              "topic": "Incident response"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "https://graph.microsoft.com/v1.0/me/chats?%24skiptoken=next"
+      },
+      "name": "listChats-paged",
+      "operation": "listChats"
+    },
+    {
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "chats": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "https://graph.microsoft.com:443/v1.0/me/chats?%24skiptoken=next"
+      },
+      "name": "listChats-cursorPortMismatch",
+      "operation": "listChats"
+    },
+    {
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"19:incident@thread.v2\",\"chatType\":\"group\",\"topic\":\"Incident response\"}],\"@odata.nextLink\":\"https://graph.microsoft.com/v1.0/me/chats?%24skiptoken=next\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/chats",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d565e543-8778-5351-9876-a73a88295fb1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "chats": [
+            {
+              "chatType": "group",
+              "id": "19:incident@thread.v2",
+              "topic": "Incident response"
+            }
+          ],
+          "nextCursor": "https://graph.microsoft.com/v1.0/me/chats?%24skiptoken=next"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listChats-returnsCursor",
+      "operation": "listChats"
+    },
+    {
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
+      "exchanges": [
+        {
+          "body": "{\"value\":[{\"id\":\"19:incident@thread.v2\",\"chatType\":\"group\",\"topic\":\"Incident response\"}],\"@odata.nextLink\":\"https://graph.microsoft.com/v1.0/me/wrong?%24skiptoken=next\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/chats",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "d565e543-8778-5351-9876-a73a88295fb1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "chats": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listChats-wrongCollectionCursor",
+      "operation": "listChats"
+    },
+    {
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
       "exchanges": [
         {
           "body": "{}",
@@ -3079,7 +4223,7 @@
       "operation": "listChats"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000405",
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
       "exchanges": [
         {
           "body": "{}",
@@ -3114,7 +4258,7 @@
       "operation": "listChats"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000405",
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -3147,7 +4291,7 @@
       "operation": "listChats"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000406",
+      "callId": "834af91f-6a35-5894-b988-e2e3bcfa0c19",
       "exchanges": [
         {
           "body": "{\"id\":\"19:incident@thread.v2\",\"chatType\":\"group\",\"topic\":\"Incident response\"}",
@@ -3189,7 +4333,151 @@
       "operation": "getChat"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000406",
+      "callId": "834af91f-6a35-5894-b988-e2e3bcfa0c19",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"Forbidden\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/chats/19:incident@thread.v2",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "834af91f-6a35-5894-b988-e2e3bcfa0c19"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "chatType": "",
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chatId": "19:incident@thread.v2"
+      },
+      "name": "getChat-providerRejected",
+      "operation": "getChat"
+    },
+    {
+      "callId": "834af91f-6a35-5894-b988-e2e3bcfa0c19",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/chats/19:incident@thread.v2",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "834af91f-6a35-5894-b988-e2e3bcfa0c19"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "chatType": "",
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chatId": "19:incident@thread.v2"
+      },
+      "name": "getChat-invalidResponse",
+      "operation": "getChat"
+    },
+    {
+      "callId": "834af91f-6a35-5894-b988-e2e3bcfa0c19",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"NotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/me/chats/19:incident@thread.v2",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer teams-access-token"
+            ],
+            "Client-Request-Id": [
+              "834af91f-6a35-5894-b988-e2e3bcfa0c19"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "chatType": "",
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chatId": "19:incident@thread.v2"
+      },
+      "name": "getChat-notFound",
+      "operation": "getChat"
+    },
+    {
+      "callId": "834af91f-6a35-5894-b988-e2e3bcfa0c19",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "chatType": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chatId": " invalid "
+      },
+      "name": "getChat-defect",
+      "operation": "getChat"
+    },
+    {
+      "callId": "834af91f-6a35-5894-b988-e2e3bcfa0c19",
       "exchanges": [
         {
           "body": "{}",
@@ -3226,7 +4514,7 @@
       "operation": "getChat"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000406",
+      "callId": "834af91f-6a35-5894-b988-e2e3bcfa0c19",
       "exchanges": [
         {
           "body": "{}",
@@ -3263,7 +4551,7 @@
       "operation": "getChat"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000406",
+      "callId": "834af91f-6a35-5894-b988-e2e3bcfa0c19",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -3298,7 +4586,7 @@
       "operation": "getChat"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000401",
+      "callId": "5a113d84-e03c-559f-b802-42df5a3c4312",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -3319,7 +4607,7 @@
       "operation": "listChannels"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000403",
+      "callId": "d77592fe-bdc7-588a-ae52-4c842b5ca8ae",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -3343,7 +4631,7 @@
       "operation": "listChannelMessages"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000405",
+      "callId": "d565e543-8778-5351-9876-a73a88295fb1",
       "exchanges": [],
       "expected": {
         "branch": "defect",

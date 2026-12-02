@@ -16,7 +16,11 @@ import {
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
 import { queryEncode, safeToken } from './message.js';
-import { ListThreadRepliesOperation, PostChannelMessageOperation, PostChatMessageOperation, PostThreadReplyOperation } from './operations.js';
+import {
+  GetChannelMessageOperation, GetChannelOperation, GetChatOperation,
+  ListChannelMessagesOperation, ListChannelsOperation, ListChatsOperation,
+  ListThreadRepliesOperation, PostChannelMessageOperation, PostChatMessageOperation, PostThreadReplyOperation,
+} from './operations.js';
 
 const encoder = new TextEncoder();
 const requestTimeoutMs = 20_000;
@@ -76,6 +80,24 @@ export class TeamsClient {
   postThreadReply(): PostThreadReplyOperation { return new PostThreadReplyOperation(this); }
   /** Return the postChatMessage Mutation. */
   postChatMessage(): PostChatMessageOperation { return new PostChatMessageOperation(this); }
+
+  /** Bind the list channels query. */
+  listChannels(): ListChannelsOperation { return new ListChannelsOperation(this); }
+
+  /** Bind the get channel query. */
+  getChannel(): GetChannelOperation { return new GetChannelOperation(this); }
+
+  /** Bind the list channel messages query. */
+  listChannelMessages(): ListChannelMessagesOperation { return new ListChannelMessagesOperation(this); }
+
+  /** Bind the get channel message query. */
+  getChannelMessage(): GetChannelMessageOperation { return new GetChannelMessageOperation(this); }
+
+  /** Bind the list chats query. */
+  listChats(): ListChatsOperation { return new ListChatsOperation(this); }
+
+  /** Bind the get chat query. */
+  getChat(): GetChatOperation { return new GetChatOperation(this); }
 
   /**
    * Resolve a renewable credential and check its bearer header form. Throws ReauthorizationRequiredError

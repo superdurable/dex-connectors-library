@@ -4,9 +4,365 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-microsoft-teams",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_channels_step",
+      "kind": "query",
+      "operationId": "listChannels",
+      "inputType": "ListChannelsInput",
+      "description": "List one page of channels in a team using Channel.ReadBasic.All.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChannelsInput chooses a team's channel page.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the previous page's opaque nextCursor; blank starts at page one.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID is the team's GUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "teamId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_channel_step",
+      "kind": "query",
+      "operationId": "getChannel",
+      "inputType": "GetChannelInput",
+      "description": "Read one channel's metadata using Channel.ReadBasic.All.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetChannelInput identifies one channel.",
+        "properties": {
+          "channelId": {
+            "description": "ChannelID is the channel's Graph ID.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID is the team's GUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "teamId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_channel_messages_step",
+      "kind": "query",
+      "operationId": "listChannelMessages",
+      "inputType": "ListChannelMessagesInput",
+      "description": "List one page of root channel messages using ChannelMessage.Read.All.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChannelMessagesInput chooses a page of root channel messages.",
+        "properties": {
+          "channelId": {
+            "description": "ChannelID is the channel's Graph ID.",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "Cursor is the previous page's opaque nextCursor; blank starts at page one.",
+            "type": "string"
+          },
+          "maxTextCharacters": {
+            "description": "MaxTextCharacters bounds each message's text at 1 to 100000 characters; zero selects 4000.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 to 50; zero requests 20.",
+            "type": "integer"
+          },
+          "teamId": {
+            "description": "TeamID is the team's GUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "teamId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_channel_message_step",
+      "kind": "query",
+      "operationId": "getChannelMessage",
+      "inputType": "GetChannelMessageInput",
+      "description": "Read one root channel message using ChannelMessage.Read.All.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetChannelMessageInput identifies one root channel message.",
+        "properties": {
+          "channelId": {
+            "description": "ChannelID is the channel's Graph ID.",
+            "type": "string"
+          },
+          "maxTextCharacters": {
+            "description": "MaxTextCharacters bounds returned text at 1 to 100000 characters; zero selects 4000.",
+            "type": "integer"
+          },
+          "messageId": {
+            "description": "MessageID is the decimal Teams message ID.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID is the team's GUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "messageId",
+          "teamId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_chats_step",
+      "kind": "query",
+      "operationId": "listChats",
+      "inputType": "ListChatsInput",
+      "description": "List one page of the signed-in user's chat metadata using Chat.ReadBasic.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChatsInput chooses a page of the signed-in user's chats.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the previous page's opaque nextCursor; blank starts at page one.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_chat_step",
+      "kind": "query",
+      "operationId": "getChat",
+      "inputType": "GetChatInput",
+      "description": "Read one chat's metadata using Chat.ReadBasic.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetChatInput identifies one chat.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is the chat's Graph ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_thread_replies_step",
       "kind": "query",

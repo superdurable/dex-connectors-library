@@ -18,6 +18,10 @@ const conformanceFixturePathPrefix = "/v1.0"
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
+	switch scenario.Operation {
+	case "listChannels", "listChannelMessages", "listChats":
+		endpoint = "https://graph.microsoft.com/v1.0"
+	}
 	client, err := teams.New(teams.Config{Endpoint: endpoint}, sdkgo.StaticCredentialProvider[teams.Credentials]{
 		teamsConnection: {AccessToken: sdkgo.NewSecretString(testAccessToken)},
 	}, teams.WithHTTPClient(transport))

@@ -3,9 +3,12 @@
 """Microsoft Teams Query and single-dispatch Mutation operations."""
 
 import json
+import re
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from functools import partial
+from typing import Any, Never, TypeVar
 from urllib.parse import unquote, urlsplit
 
 from dex_connectors.sdk import (
@@ -32,8 +35,10 @@ from dex_connectors.sdk.singledispatch import (
 
 from ._generated import definitions
 from .client import (
+    CHANNEL_ID,
     CHAT_ID,
     MESSAGE_ID,
+    TEAM_ID,
     Client,
     Exchange,
     channel_messages_path,
@@ -45,6 +50,17 @@ from .client import (
     valid_team_channel,
 )
 from .models import (
+    Channel,
+    Chat,
+    GetChannelInput,
+    GetChannelMessageInput,
+    GetChatInput,
+    ListChannelMessagesInput,
+    ListChannelMessagesOutput,
+    ListChannelsInput,
+    ListChannelsOutput,
+    ListChatsInput,
+    ListChatsOutput,
     ListThreadRepliesInput,
     ListThreadRepliesOutput,
     Message,
@@ -318,17 +334,24 @@ def _write_classification(
     )
 
 
-def _thread_link(client: Client, link: str, path: str) -> bool:
+def _same_collection_link(client: Client, link: str, path: str) -> bool:
     if len(link.encode()) > 4096 or not safe_token_url(link):
         return False
-    parsed = urlsplit(link)
-    endpoint = urlsplit(client.endpoint)
+    try:
+        parsed = urlsplit(link)
+        endpoint = urlsplit(client.endpoint)
+        path_matches = (
+            unquote(parsed.path, errors="strict").casefold() == (unquote(endpoint.path) + path).casefold()
+        )
+    except ValueError:
+        return False
     return bool(
         parsed.scheme == endpoint.scheme
         and parsed.netloc.lower() == endpoint.netloc.lower()
-        and not parsed.username
+        and parsed.username is None
         and not parsed.fragment
-        and unquote(parsed.path).casefold() == (endpoint.path + path).casefold()
+        and not re.search(r"%(?![0-9a-fA-F]{2})", parsed.path)
+        and path_matches
     )
 
 
@@ -363,7 +386,7 @@ class ListThreadRepliesOperation:
             if type(maximum) is not int or not 1 <= maximum <= 100000:
                 raise ValueError("maxTextCharacters must be from 1 to 100000")
             path = thread_replies_path(team_id, channel_id, message_id)
-            if input.cursor and not _thread_link(client, input.cursor, path):
+            if input.cursor and not _same_collection_link(client, input.cursor, path):
                 raise ValueError("cursor must be a nextCursor returned for the same thread")
         except ValueError as error:
             return QueryAttempt.branch_result(
@@ -411,7 +434,9 @@ class ListThreadRepliesOperation:
                 raise ValueError("the body is not a chatMessage collection")
             replies = tuple(decode_message(resource, maximum) for resource in collection["value"])
             next_link = collection.get("@odata.nextLink") or ""
-            if not isinstance(next_link, str) or (next_link and not _thread_link(client, next_link, path)):
+            if not isinstance(next_link, str) or (
+                next_link and not _same_collection_link(client, next_link, path)
+            ):
                 raise ValueError("the next-page link does not name this thread on the Graph endpoint")
             output = ListThreadRepliesOutput(replies=replies, next_cursor=next_link)
         except (ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as error:
@@ -1033,3 +1058,341 @@ class PostChatMessageOperation(_PostOperation):
                 requested,
             ),
         )
+
+
+class ListChannelsOperation:
+    """Read the visible channels of a team."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Graph client."""
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated read contract."""
+        return definitions.LIST_CHANNELS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListChannelsInput) -> QueryAttempt[ListChannelsOutput]:
+        """Classify the Graph request and validate its result."""
+        operation, empty = "listChannels", ListChannelsOutput()
+        if not TEAM_ID.fullmatch(input.team_id):
+            return _read_defect(self.client, operation, empty, "teamId must be a team GUID")
+        path = "/teams/" + input.team_id + "/channels"
+        decode = partial(_decode_page, self.client, path, _decode_channel, ListChannelsOutput)
+        return await _read_resource(
+            self.client,
+            call,
+            operation,
+            "channels",
+            input.team_id,
+            path,
+            empty,
+            "listed",
+            decode,
+            cursor=input.cursor,
+        )
+
+
+class GetChannelOperation:
+    """Read channel metadata by Graph ID."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Graph client."""
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated read contract."""
+        return definitions.GET_CHANNEL_DEFINITION
+
+    async def invoke(self, call: Call, input: GetChannelInput) -> QueryAttempt[Channel]:
+        """Classify the Graph request and validate its result."""
+        operation, empty = "getChannel", Channel()
+        try:
+            valid_team_channel(input.team_id, input.channel_id)
+        except ValueError as error:
+            return _read_defect(self.client, operation, empty, str(error))
+        path = "/teams/" + input.team_id + "/channels/" + input.channel_id
+        return await _read_resource(
+            self.client,
+            call,
+            operation,
+            "channel",
+            input.channel_id,
+            path,
+            empty,
+            "found",
+            partial(_decode_channel, expected_id=input.channel_id),
+        )
+
+
+class ListChannelMessagesOperation:
+    """Read a page of root channel messages."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Graph client."""
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated read contract."""
+        return definitions.LIST_CHANNEL_MESSAGES_DEFINITION
+
+    async def invoke(
+        self, call: Call, input: ListChannelMessagesInput
+    ) -> QueryAttempt[ListChannelMessagesOutput]:
+        """Classify the Graph request and validate its result."""
+        operation, empty = "listChannelMessages", ListChannelMessagesOutput()
+        try:
+            valid_team_channel(input.team_id, input.channel_id)
+            page_size = _read_limit(input.page_size, 20, 50, "pageSize")
+            maximum = _read_limit(input.max_text_characters, 4000, 100000, "maxTextCharacters")
+        except ValueError as error:
+            return _read_defect(self.client, operation, empty, str(error))
+        path = channel_messages_path(input.team_id, input.channel_id)
+        decode = partial(
+            _decode_page,
+            self.client,
+            path,
+            partial(decode_message, max_text_characters=maximum),
+            ListChannelMessagesOutput,
+        )
+        return await _read_resource(
+            self.client,
+            call,
+            operation,
+            "channel messages",
+            input.channel_id,
+            path,
+            empty,
+            "listed",
+            decode,
+            cursor=input.cursor,
+            query={"$top": str(page_size)},
+        )
+
+
+class GetChannelMessageOperation:
+    """Read a root channel message by ID."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Graph client."""
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated read contract."""
+        return definitions.GET_CHANNEL_MESSAGE_DEFINITION
+
+    async def invoke(self, call: Call, input: GetChannelMessageInput) -> QueryAttempt[Message]:
+        """Classify the Graph request and validate its result."""
+        operation, empty = "getChannelMessage", Message()
+        try:
+            valid_team_channel(input.team_id, input.channel_id)
+            valid_message_id("messageId", input.message_id)
+            maximum = _read_limit(input.max_text_characters, 4000, 100000, "maxTextCharacters")
+        except ValueError as error:
+            return _read_defect(self.client, operation, empty, str(error))
+        path = channel_messages_path(input.team_id, input.channel_id) + "/" + input.message_id
+        return await _read_resource(
+            self.client,
+            call,
+            operation,
+            "channel message",
+            input.message_id,
+            path,
+            empty,
+            "found",
+            partial(_decode_channel_message, input.message_id, maximum),
+        )
+
+
+class ListChatsOperation:
+    """Read chat metadata for the signed-in user."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Graph client."""
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated read contract."""
+        return definitions.LIST_CHATS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListChatsInput) -> QueryAttempt[ListChatsOutput]:
+        """Classify the Graph request and validate its result."""
+        path = "/me/chats"
+        decode = partial(_decode_page, self.client, path, _decode_chat, ListChatsOutput)
+        return await _read_resource(
+            self.client,
+            call,
+            "listChats",
+            "chats",
+            "",
+            path,
+            ListChatsOutput(),
+            "listed",
+            decode,
+            cursor=input.cursor,
+        )
+
+
+class GetChatOperation:
+    """Read chat metadata by Graph ID."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Graph client."""
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated read contract."""
+        return definitions.GET_CHAT_DEFINITION
+
+    async def invoke(self, call: Call, input: GetChatInput) -> QueryAttempt[Chat]:
+        """Classify the Graph request and validate its result."""
+        operation, empty = "getChat", Chat()
+        if not CHAT_ID.fullmatch(input.chat_id):
+            return _read_defect(self.client, operation, empty, "chatId must be a Teams chat ID")
+        path = "/me/chats/" + input.chat_id
+        return await _read_resource(
+            self.client,
+            call,
+            operation,
+            "chat",
+            input.chat_id,
+            path,
+            empty,
+            "found",
+            partial(_decode_chat, expected_id=input.chat_id),
+        )
+
+
+_ReadOutput = TypeVar("_ReadOutput")
+_PageItem = TypeVar("_PageItem")
+
+
+async def _read_resource(
+    client: Client,
+    call: Call,
+    operation: str,
+    subject: str,
+    object_id: str,
+    path: str,
+    empty: _ReadOutput,
+    success: str,
+    decode: Callable[[object], _ReadOutput],
+    *,
+    cursor: str = "",
+    query: dict[str, str] | None = None,
+) -> QueryAttempt[_ReadOutput]:
+    if cursor and not _same_collection_link(client, cursor, path):
+        return _read_defect(client, operation, empty, "cursor must continue the same Graph collection")
+    try:
+        credentials = await client.resolve_credentials(call)
+    except Exception as error:
+        terminal = isinstance(error, ReauthorizationRequiredError)
+        credential_problem = _failure(
+            client,
+            operation,
+            FailureKind.AUTHENTICATION,
+            "Microsoft Teams connection credentials are unavailable; reconnect the connection"
+            if terminal
+            else "Microsoft Teams connection credentials are temporarily unavailable",
+        )
+        if terminal:
+            return QueryAttempt.branch_result("defect", empty, Receipt(), credential_problem)
+        return QueryAttempt.retry(credential_problem)
+    exchange, _ = await client.exchange(
+        call, credentials, "GET", path, absolute_url=cursor, query=None if cursor else query
+    )
+    outcome, problem, delay = _read_classification(client, operation, subject, exchange)
+    if outcome == "retry":
+        assert problem is not None
+        return QueryAttempt.retry(problem, delay)
+    observed = Receipt() if outcome == "defect" else client.receipt(call, exchange, object_id)
+    if outcome != "read":
+        branch = "providerRejected" if operation == "listChats" and outcome == "notFound" else outcome
+        return QueryAttempt.branch_result(branch, empty, observed, problem)
+    try:
+        value = decode(json.loads(exchange.body, parse_constant=_invalid_json_number))
+    except (ValueError, TypeError, RecursionError):
+        failure = _failure(
+            client, operation, FailureKind.PROTOCOL, f"Microsoft Graph returned invalid {subject}"
+        )
+        return QueryAttempt.branch_result("invalidResponse", empty, observed, failure)
+    return QueryAttempt.branch_result(success, value, observed)
+
+
+def _read_defect(
+    client: Client, operation: str, empty: _ReadOutput, message: str
+) -> QueryAttempt[_ReadOutput]:
+    return QueryAttempt.branch_result(
+        "defect", empty, Receipt(), _failure(client, operation, FailureKind.VALIDATION, message)
+    )
+
+
+def _invalid_json_number(value: str) -> Never:
+    raise ValueError("Microsoft Graph returned an invalid JSON number")
+
+
+def _read_limit(value: int, default: int, maximum: int, field: str) -> int:
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError(f"{field} must be 1 through {maximum}")
+    return value or default
+
+
+def _decode_page(
+    client: Client,
+    path: str,
+    decode: Callable[[object], _PageItem],
+    output: Callable[[tuple[_PageItem, ...], str], _ReadOutput],
+    value: object,
+) -> _ReadOutput:
+    if not isinstance(value, dict):
+        raise ValueError("invalid Graph collection")
+    document = {key.lower(): field for key, field in value.items()}
+    items = document.get("value")
+    cursor = _metadata_string(document, "@odata.nextlink")
+    if not isinstance(items, list) or (cursor and not _same_collection_link(client, cursor, path)):
+        raise ValueError("invalid Graph collection or continuation link")
+    return output(tuple(decode(item) for item in items), cursor)
+
+
+def _decode_channel(value: object, *, expected_id: str = "") -> Channel:
+    document = _metadata(value)
+    identifier = _metadata_string(document, "id")
+    name = _metadata_string(document, "displayname")
+    if not CHANNEL_ID.fullmatch(identifier) or not name or (expected_id and expected_id != identifier):
+        raise ValueError("invalid channel metadata")
+    return Channel(
+        identifier,
+        name,
+        _metadata_string(document, "description"),
+        _metadata_string(document, "membershiptype"),
+    )
+
+
+def _decode_chat(value: object, *, expected_id: str = "") -> Chat:
+    document = _metadata(value)
+    identifier = _metadata_string(document, "id")
+    kind = _metadata_string(document, "chattype")
+    if not CHAT_ID.fullmatch(identifier) or not kind or (expected_id and expected_id != identifier):
+        raise ValueError("invalid chat metadata")
+    return Chat(identifier, kind, _metadata_string(document, "topic"))
+
+
+def _decode_channel_message(expected_id: str, maximum: int, value: object) -> Message:
+    message = decode_message(value, maximum)
+    if message.id != expected_id:
+        raise ValueError("message ID does not match")
+    return message
+
+
+def _metadata(value: object) -> dict[str, object]:
+    if not isinstance(value, dict):
+        raise ValueError("invalid metadata")
+    return {key.lower(): field for key, field in value.items()}
+
+
+def _metadata_string(value: dict[str, object], field: str) -> str:
+    raw = value.get(field)
+    if raw is None:
+        return ""
+    if not isinstance(raw, str):
+        raise ValueError("invalid metadata field")
+    return raw

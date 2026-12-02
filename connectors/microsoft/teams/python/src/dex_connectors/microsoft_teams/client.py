@@ -10,7 +10,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote, urlsplit
 
 import httpx
@@ -49,6 +49,16 @@ from ._generated.config import Credentials as Credentials
 from ._generated.refresh import AUTHORIZATION, CREDENTIAL_FIELDS
 from ._generated.timestamps import canonical_go_timestamp
 from .models import Message, MessageSender
+
+if TYPE_CHECKING:
+    from .operations import (
+        GetChannelMessageOperation,
+        GetChannelOperation,
+        GetChatOperation,
+        ListChannelMessagesOperation,
+        ListChannelsOperation,
+        ListChatsOperation,
+    )
 
 TEAM_ID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 CHANNEL_ID = re.compile(r"^19:[A-Za-z0-9._-]{1,256}@thread\.[A-Za-z0-9]{1,32}$")
@@ -130,9 +140,11 @@ def safe_token_url(value: str) -> bool:
 
 def strip_control_characters(value: str) -> str:
     """Remove only Unicode control characters and replacement runes, as Go does."""
-    return "".join(character for character in value if character != "\ufffd" and not (
-        ord(character) < 32 or 127 <= ord(character) <= 159
-    ))
+    return "".join(
+        character
+        for character in value
+        if character != "\ufffd" and not (ord(character) < 32 or 127 <= ord(character) <= 159)
+    )
 
 
 def _parse_go_time(value: object, field_name: str) -> datetime:
@@ -259,9 +271,9 @@ def decode_message(resource: object, max_text_characters: int = 0) -> Message:
                 sender = MessageSender(
                     **{
                         field: identity["id"],
-                        "display_name": strip_control_characters(
-                            str(identity.get("displayName") or "")
-                        )[:256],
+                        "display_name": strip_control_characters(str(identity.get("displayName") or ""))[
+                            :256
+                        ],
                     }
                 )
                 break
@@ -385,6 +397,42 @@ class Client:
         from .operations import PostChatMessageOperation
 
         return PostChatMessageOperation(self)
+
+    def list_channels(self) -> "ListChannelsOperation":
+        """Bind the list channels query."""
+        from .operations import ListChannelsOperation
+
+        return ListChannelsOperation(self)
+
+    def get_channel(self) -> "GetChannelOperation":
+        """Bind the get channel query."""
+        from .operations import GetChannelOperation
+
+        return GetChannelOperation(self)
+
+    def list_channel_messages(self) -> "ListChannelMessagesOperation":
+        """Bind the list channel messages query."""
+        from .operations import ListChannelMessagesOperation
+
+        return ListChannelMessagesOperation(self)
+
+    def get_channel_message(self) -> "GetChannelMessageOperation":
+        """Bind the get channel message query."""
+        from .operations import GetChannelMessageOperation
+
+        return GetChannelMessageOperation(self)
+
+    def list_chats(self) -> "ListChatsOperation":
+        """Bind the list chats query."""
+        from .operations import ListChatsOperation
+
+        return ListChatsOperation(self)
+
+    def get_chat(self) -> "GetChatOperation":
+        """Bind the get chat query."""
+        from .operations import GetChatOperation
+
+        return GetChatOperation(self)
 
     async def resolve_credentials(self, call: Call) -> Credentials:
         """Resolve and validate the current access token.

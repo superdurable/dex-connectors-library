@@ -18,7 +18,7 @@ from dex_connectors.microsoft_teams.client import (
 from dex_connectors.microsoft_teams.operations import (
     _go_json_body,
     _read_classification,
-    _thread_link,
+    _same_collection_link,
     _write_classification,
 )
 
@@ -67,7 +67,7 @@ def test_percent_encoded_thread_cursor_uses_decoded_path() -> None:
     client = Client(Config(), object())  # type: ignore[arg-type]
     path = "/teams/team/channels/19:abc@thread.tacv2/messages/123/replies"
     link = "https://graph.microsoft.com/v1.0/teams/team/channels/19%3Aabc%40thread.tacv2/messages/123/replies"
-    assert _thread_link(client, link, path)
+    assert _same_collection_link(client, link, path)
 
 
 def test_message_keeps_nbsp_and_zwj_but_omits_deleted_content_type() -> None:

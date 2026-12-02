@@ -205,3 +205,162 @@ class PostChatMessageInput:
 
 
 setattr(PostChatMessageInput, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# ListChannelsInput chooses a team's channel page.
+@dataclass(frozen=True, slots=True)
+class ListChannelsInput:
+    # TeamID is the team's GUID.
+    team_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'teamId'})
+    # Cursor is the previous page's opaque nextCursor; blank starts at page one.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListChannelsInput, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# Channel is a Teams channel's non-secret metadata.
+@dataclass(frozen=True, slots=True)
+class Channel:
+    # ID is the Graph channel ID.
+    id: str = ''
+    # DisplayName is the channel label.
+    display_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'displayName'})
+    # Description is the optional channel description.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # MembershipType is standard, private, or shared.
+    membership_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'membershipType', 'dex_json_omit_default': True})
+
+
+setattr(Channel, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# ListChannelsOutput contains one channel page.
+@dataclass(frozen=True, slots=True)
+class ListChannelsOutput:
+    # Channels lists the returned channels.
+    channels: tuple[Channel, ...] = ()
+    # NextCursor continues the same channel list, or is blank.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'channels', _replace_nil_slices(self.channels, 1))
+
+
+ListChannelsOutput.__annotations__['channels'] = tuple[Channel, ...] | None
+ListChannelsOutput.__dataclass_fields__['channels'].type = tuple[Channel, ...] | None
+setattr(ListChannelsOutput, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# GetChannelInput identifies one channel.
+@dataclass(frozen=True, slots=True)
+class GetChannelInput:
+    # TeamID is the team's GUID.
+    team_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'teamId'})
+    # ChannelID is the channel's Graph ID.
+    channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
+
+
+setattr(GetChannelInput, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# ListChannelMessagesInput chooses a page of root channel messages.
+@dataclass(frozen=True, slots=True)
+class ListChannelMessagesInput:
+    # TeamID is the team's GUID.
+    team_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'teamId'})
+    # ChannelID is the channel's Graph ID.
+    channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
+    # PageSize is 1 to 50; zero requests 20.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Cursor is the previous page's opaque nextCursor; blank starts at page one.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # MaxTextCharacters bounds each message's text at 1 to 100000 characters; zero selects 4000.
+    max_text_characters: int = _dataclass_field(default=0, metadata={'dex_json_name': 'maxTextCharacters', 'dex_json_omit_default': True})
+
+
+setattr(ListChannelMessagesInput, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# ListChannelMessagesOutput contains one root-message page.
+@dataclass(frozen=True, slots=True)
+class ListChannelMessagesOutput:
+    # Messages lists the returned root messages.
+    messages: tuple[Message, ...] = ()
+    # NextCursor continues the same message list, or is blank.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'messages', _replace_nil_slices(self.messages, 1))
+
+
+ListChannelMessagesOutput.__annotations__['messages'] = tuple[Message, ...] | None
+ListChannelMessagesOutput.__dataclass_fields__['messages'].type = tuple[Message, ...] | None
+setattr(ListChannelMessagesOutput, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# GetChannelMessageInput identifies one root channel message.
+@dataclass(frozen=True, slots=True)
+class GetChannelMessageInput:
+    # TeamID is the team's GUID.
+    team_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'teamId'})
+    # ChannelID is the channel's Graph ID.
+    channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
+    # MessageID is the decimal Teams message ID.
+    message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageId'})
+    # MaxTextCharacters bounds returned text at 1 to 100000 characters; zero selects 4000.
+    max_text_characters: int = _dataclass_field(default=0, metadata={'dex_json_name': 'maxTextCharacters', 'dex_json_omit_default': True})
+
+
+setattr(GetChannelMessageInput, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# ListChatsInput chooses a page of the signed-in user's chats.
+@dataclass(frozen=True, slots=True)
+class ListChatsInput:
+    # Cursor is the previous page's opaque nextCursor; blank starts at page one.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListChatsInput, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# Chat is a Teams chat's non-secret metadata, without its messages or members.
+@dataclass(frozen=True, slots=True)
+class Chat:
+    # ID is the Graph chat ID.
+    id: str = ''
+    # ChatType is oneOnOne, group, or meeting.
+    chat_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'chatType'})
+    # Topic is the optional group chat topic.
+    topic: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(Chat, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# ListChatsOutput contains one chat page.
+@dataclass(frozen=True, slots=True)
+class ListChatsOutput:
+    # Chats lists the returned chat metadata without messages.
+    chats: tuple[Chat, ...] = ()
+    # NextCursor continues the same chat list, or is blank.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'chats', _replace_nil_slices(self.chats, 1))
+
+
+ListChatsOutput.__annotations__['chats'] = tuple[Chat, ...] | None
+ListChatsOutput.__dataclass_fields__['chats'].type = tuple[Chat, ...] | None
+setattr(ListChatsOutput, '__module__', 'dex_connectors.microsoft_teams.models')
+
+
+# GetChatInput identifies one chat.
+@dataclass(frozen=True, slots=True)
+class GetChatInput:
+    # ChatID is the chat's Graph ID.
+    chat_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'chatId'})
+
+
+setattr(GetChatInput, '__module__', 'dex_connectors.microsoft_teams.models')

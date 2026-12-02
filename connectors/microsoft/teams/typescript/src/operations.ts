@@ -10,19 +10,19 @@ import {
 import { CheckpointError, DispatchNotAllowedError, Fence, InsufficientTimeError } from '@superdurable/connectors-sdk/singledispatch';
 import {
   ListThreadRepliesDefinition, PostChannelMessageDefinition, PostChatMessageDefinition,
-  PostThreadReplyDefinition,
+  PostThreadReplyDefinition, ListChannelsDefinition, GetChannelDefinition, ListChannelMessagesDefinition, GetChannelMessageDefinition, ListChatsDefinition, GetChatDefinition,
 } from './generated/definitions.js';
 import {
   ListThreadRepliesInputSchema, PostChannelMessageInputSchema, PostChatMessageInputSchema,
   PostThreadReplyInputSchema,
   type Credentials, type ListThreadRepliesInput, type ListThreadRepliesOutput, type Message,
   type PostChannelMessageInput, type PostChatMessageInput, type PostMessageOutput,
-  type PostThreadReplyInput,
+  type PostThreadReplyInput, type Channel, type Chat, type GetChannelInput, type GetChannelMessageInput, type GetChatInput, type ListChannelMessagesInput, type ListChannelMessagesOutput, type ListChannelsInput, type ListChannelsOutput, type ListChatsInput, type ListChatsOutput,
 } from './generated/models.js';
 import type { Exchange, TeamsClient } from './client.js';
 import {
   buildContent, channelMessagesPath, comparisonText, decodeMessage, extractMessageText, parseGraphTime,
-  postedOutput, threadRepliesPath, validateChatID, validateMessageID, validateTeamChannel,
+  postedOutput, threadRepliesPath, validateChatID, validateMessageID, validateTeamChannel, validateTeamID, validateChannelID,
 } from './message.js';
 
 const encoder = new TextEncoder();
@@ -81,12 +81,16 @@ function classifyWrite(client: TeamsClient, operation: string, subject: string, 
   return { kind: 'ambiguous', failure: client.failure(operation, 'AVAILABILITY', `Microsoft Graph ${subject} outcome is unknown after HTTP ${status}${client.errorCodeSuffix(result)}`), retryAfterMs: client.retryAfter(result) };
 }
 function decodeJSON(body: Uint8Array): unknown { return JSON.parse(decoder.decode(body)) as unknown; }
-function sameThreadLink(client: TeamsClient, link: string, path: string): boolean {
-  if (Buffer.byteLength(link) > 4096 || !/^[!-~]+$/.test(link)) return false;
+function sameCollectionLink(client: TeamsClient, link: string, path: string): boolean {
+  if (Buffer.byteLength(link) > 4096 || /^[!-~]+$/u.exec(link)?.[0] !== link) return false;
+  const location = /^([a-z][a-z0-9+.-]*):\/\/([^/?#]+)([^?#]*)/iu;
+  const parsed = location.exec(link);
+  const endpoint = location.exec(client.endpoint);
+  if (!parsed || !endpoint || link.includes('#')) return false;
   try {
-    const parsed = new URL(link), endpoint = new URL(client.endpoint);
-    return parsed.protocol === endpoint.protocol && parsed.host.toLowerCase() === endpoint.host.toLowerCase() &&
-      !parsed.username && !parsed.password && !parsed.hash && decodeURIComponent(parsed.pathname).toLowerCase() === (endpoint.pathname + path).toLowerCase();
+    return parsed[1]!.toLowerCase() === endpoint[1]!.toLowerCase() &&
+      parsed[2]!.toLowerCase() === endpoint[2]!.toLowerCase() &&
+      decodeURIComponent(parsed[3]!).toLowerCase() === (decodeURIComponent(endpoint[3]!) + path).toLowerCase();
   } catch { return false; }
 }
 
@@ -107,7 +111,7 @@ export class ListThreadRepliesOperation implements Query<ListThreadRepliesInput,
       if (!Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50) throw new TypeError('pageSize must be from 1 to 50');
       if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > 100_000) throw new TypeError('maxTextCharacters must be from 1 to 100000');
       const path = threadRepliesPath(team, channel, message);
-      if (input.cursor && !sameThreadLink(this.client, input.cursor, path)) throw new TypeError('cursor must be a nextCursor returned for the same thread');
+      if (input.cursor && !sameCollectionLink(this.client, input.cursor, path)) throw new TypeError('cursor must be a nextCursor returned for the same thread');
       let credentials: Credentials;
       try { credentials = await this.client.resolveCredentials(call); }
       catch (error) {
@@ -133,7 +137,7 @@ export class ListThreadRepliesOperation implements Query<ListThreadRepliesInput,
           catch (error) { throw new TypeError(`reply ${index}: ${error instanceof Error ? error.message : 'invalid message'}`); }
         });
         const next = collection['@odata.nextLink'] ?? '';
-        if (typeof next !== 'string' || next && !sameThreadLink(this.client, next, path)) throw new TypeError('the next-page link does not name this thread on the Graph endpoint');
+        if (typeof next !== 'string' || next && !sameCollectionLink(this.client, next, path)) throw new TypeError('the next-page link does not name this thread on the Graph endpoint');
         return newQueryBranch('read', next ? { replies, nextCursor: next } : { replies }, receipt);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'invalid JSON';
@@ -386,4 +390,212 @@ export class PostChatMessageOperation extends PostOperation<PostChatMessageInput
       return this.send(call, { operation: 'postChatMessage', subject: 'chat message', path: `/chats/${chat}/messages`, readBackPath: '', replyToID: '', body, comparison, requested });
     } catch (error) { return newMutationBranch('defect', requested, zeroReceipt(), this.client.failure('postChatMessage', 'VALIDATION', error instanceof Error ? error.message : 'invalid input')); }
   }
+}
+
+
+/** Read the visible channels of a team. */
+export class ListChannelsOperation implements Query<ListChannelsInput, ListChannelsOutput> {
+  /** Bind the Graph client. */ constructor(private readonly client: TeamsClient) {}
+  /** Return the manifest-generated read contract. */ definition(): QueryDefinition { return ListChannelsDefinition; }
+
+  /** Classify the Graph request and validate its response. */
+  async invoke(call: Call, input: ListChannelsInput): Promise<QueryAttempt<ListChannelsOutput>> {
+    const operation = 'listChannels';
+    const empty: ListChannelsOutput = { channels: [] };
+    try { validateTeamID(input.teamId); }
+    catch (error) { return readDefect(this.client, operation, empty, error); }
+    const path = `/teams/${input.teamId}/channels`;
+    return readResource(this.client, call, operation, 'channels', input.teamId, path, empty, 'listed', value => {
+      const { items, cursor } = decodeResourcePage(this.client, path, value, decodeChannel);
+      return { channels: items, ...(cursor ? { nextCursor: cursor } : {}) };
+    }, { cursor: input.cursor ?? '' });
+  }
+}
+
+
+/** Read channel metadata by Graph ID. */
+export class GetChannelOperation implements Query<GetChannelInput, Channel> {
+  /** Bind the Graph client. */ constructor(private readonly client: TeamsClient) {}
+  /** Return the manifest-generated read contract. */ definition(): QueryDefinition { return GetChannelDefinition; }
+
+  /** Classify the Graph request and validate its response. */
+  async invoke(call: Call, input: GetChannelInput): Promise<QueryAttempt<Channel>> {
+    const operation = 'getChannel';
+    const empty: Channel = { id: '', displayName: '' };
+    try { validateTeamChannel(input.teamId, input.channelId); }
+    catch (error) { return readDefect(this.client, operation, empty, error); }
+    const path = `/teams/${input.teamId}/channels/${input.channelId}`;
+    return readResource(this.client, call, operation, 'channel', input.channelId, path, empty, 'found',
+      value => decodeChannel(value, input.channelId));
+  }
+}
+
+
+/** Read a page of root channel messages. */
+export class ListChannelMessagesOperation implements Query<ListChannelMessagesInput, ListChannelMessagesOutput> {
+  /** Bind the Graph client. */ constructor(private readonly client: TeamsClient) {}
+  /** Return the manifest-generated read contract. */ definition(): QueryDefinition { return ListChannelMessagesDefinition; }
+
+  /** Classify the Graph request and validate its response. */
+  async invoke(call: Call, input: ListChannelMessagesInput): Promise<QueryAttempt<ListChannelMessagesOutput>> {
+    const operation = 'listChannelMessages';
+    const empty: ListChannelMessagesOutput = { messages: [] };
+    let pageSize: number, maximum: number;
+    try {
+      validateTeamChannel(input.teamId, input.channelId);
+      pageSize = readLimit(input.pageSize, 20, 50, 'pageSize');
+      maximum = readLimit(input.maxTextCharacters, 4000, 100_000, 'maxTextCharacters');
+    } catch (error) { return readDefect(this.client, operation, empty, error); }
+    const path = channelMessagesPath(input.teamId, input.channelId);
+    return readResource(this.client, call, operation, 'channel messages', input.channelId, path, empty, 'listed', value => {
+      const { items, cursor } = decodeResourcePage(this.client, path, value, item => decodeMessage(item, maximum));
+      return { messages: items, ...(cursor ? { nextCursor: cursor } : {}) };
+    }, { cursor: input.cursor ?? '', query: { '$top': String(pageSize) } });
+  }
+}
+
+
+/** Read a root channel message by ID. */
+export class GetChannelMessageOperation implements Query<GetChannelMessageInput, Message> {
+  /** Bind the Graph client. */ constructor(private readonly client: TeamsClient) {}
+  /** Return the manifest-generated read contract. */ definition(): QueryDefinition { return GetChannelMessageDefinition; }
+
+  /** Classify the Graph request and validate its response. */
+  async invoke(call: Call, input: GetChannelMessageInput): Promise<QueryAttempt<Message>> {
+    const operation = 'getChannelMessage';
+    const empty: Message = { id: '', messageType: '', createdAt: '0001-01-01T00:00:00Z', sender: {}, text: '' };
+    let maximum: number;
+    try {
+      validateTeamChannel(input.teamId, input.channelId);
+      validateMessageID('messageId', input.messageId);
+      maximum = readLimit(input.maxTextCharacters, 4000, 100_000, 'maxTextCharacters');
+    } catch (error) { return readDefect(this.client, operation, empty, error); }
+    const path = channelMessagesPath(input.teamId, input.channelId) + '/' + input.messageId;
+    return readResource(this.client, call, operation, 'channel message', input.messageId, path, empty, 'found', value => {
+      const decoded = decodeMessage(value, maximum);
+      if (decoded.id !== input.messageId) throw new TypeError('message ID does not match');
+      return decoded;
+    });
+  }
+}
+
+
+/** Read chat metadata for the signed-in user. */
+export class ListChatsOperation implements Query<ListChatsInput, ListChatsOutput> {
+  /** Bind the Graph client. */ constructor(private readonly client: TeamsClient) {}
+  /** Return the manifest-generated read contract. */ definition(): QueryDefinition { return ListChatsDefinition; }
+
+  /** Classify the Graph request and validate its response. */
+  async invoke(call: Call, input: ListChatsInput): Promise<QueryAttempt<ListChatsOutput>> {
+    const path = '/me/chats';
+    const empty: ListChatsOutput = { chats: [] };
+    return readResource(this.client, call, 'listChats', 'chats', '', path, empty, 'listed', value => {
+      const { items, cursor } = decodeResourcePage(this.client, path, value, decodeChat);
+      return { chats: items, ...(cursor ? { nextCursor: cursor } : {}) };
+    }, { cursor: input.cursor ?? '' });
+  }
+}
+
+
+/** Read chat metadata by Graph ID. */
+export class GetChatOperation implements Query<GetChatInput, Chat> {
+  /** Bind the Graph client. */ constructor(private readonly client: TeamsClient) {}
+  /** Return the manifest-generated read contract. */ definition(): QueryDefinition { return GetChatDefinition; }
+
+  /** Classify the Graph request and validate its response. */
+  async invoke(call: Call, input: GetChatInput): Promise<QueryAttempt<Chat>> {
+    const operation = 'getChat';
+    const empty: Chat = { id: '', chatType: '' };
+    try { validateChatID(input.chatId); }
+    catch (error) { return readDefect(this.client, operation, empty, error); }
+    return readResource(this.client, call, operation, 'chat', input.chatId, '/me/chats/' + input.chatId,
+      empty, 'found', value => decodeChat(value, input.chatId));
+  }
+}
+
+async function readResource<Output>(
+  client: TeamsClient, call: Call, operation: string, subject: string, objectID: string, path: string,
+  empty: Output, success: string, decode: (value: unknown) => Output,
+  page: { cursor?: string; query?: Record<string, string> } = {},
+): Promise<QueryAttempt<Output>> {
+  if (page.cursor && !sameCollectionLink(client, page.cursor, path))
+    return readDefect(client, operation, empty, new TypeError('cursor must continue the same Graph collection'));
+  let credentials: Credentials;
+  try { credentials = await client.resolveCredentials(call); }
+  catch (error) {
+    const terminal = error instanceof ReauthorizationRequiredError;
+    const problem = client.failure(operation, 'AUTHENTICATION', terminal ?
+      'Microsoft Teams connection credentials are unavailable; reconnect the connection' :
+      'Microsoft Teams connection credentials are temporarily unavailable');
+    return terminal ? newQueryBranch('defect', empty, zeroReceipt(), problem) : newQueryRetry(problem);
+  }
+  const { exchange } = await client.exchange(call, credentials, 'GET', path,
+    page.cursor ? { absoluteURL: page.cursor } : page.query ? { query: page.query } : {});
+  const outcome = classifyRead(client, operation, subject, exchange);
+  if (outcome.kind === 'retry') return newQueryRetry(outcome.failure!, outcome.retryAfterMs);
+  const observed = client.receipt(call, exchange, objectID);
+  if (outcome.kind !== 'read') {
+    const branch = operation === 'listChats' && outcome.kind === 'notFound' ? 'providerRejected' : outcome.kind;
+    return newQueryBranch(branch, empty, observed, outcome.failure);
+  }
+  try { return newQueryBranch(success, decode(decodeJSON(exchange.body)), observed); }
+  catch {
+    return newQueryBranch('invalidResponse', empty, observed,
+      client.failure(operation, 'PROTOCOL', `Microsoft Graph returned invalid ${subject}`));
+  }
+}
+
+function readDefect<Output>(client: TeamsClient, operation: string, empty: Output, error: unknown): QueryAttempt<Output> {
+  return newQueryBranch('defect', empty, zeroReceipt(),
+    client.failure(operation, 'VALIDATION', error instanceof Error ? error.message : 'invalid input'));
+}
+
+function readLimit(value: number | undefined, fallback: number, limit: number, name: string): number {
+  if (value === undefined || value === 0) return fallback;
+  if (!Number.isInteger(value) || value < 1 || value > limit) throw new TypeError(`${name} must be 1 through ${limit}`);
+  return value;
+}
+
+function decodeResourcePage<Item>(
+  client: TeamsClient, path: string, value: unknown, decode: (value: unknown) => Item,
+): { items: Item[]; cursor: string } {
+  const document = metadata(value);
+  const items = document.get('value');
+  const cursor = metadataString(document, '@odata.nextlink');
+  if (!Array.isArray(items) || (cursor && !sameCollectionLink(client, cursor, path)))
+    throw new TypeError('invalid Graph collection or continuation link');
+  return { items: items.map(item => decode(item)), cursor };
+}
+
+function decodeChannel(value: unknown, expectedID = ''): Channel {
+  const document = metadata(value);
+  const id = metadataString(document, 'id');
+  const displayName = metadataString(document, 'displayname');
+  validateChannelID(id);
+  if (!displayName || (expectedID && id !== expectedID)) throw new TypeError('invalid channel metadata');
+  const description = metadataString(document, 'description');
+  const membershipType = metadataString(document, 'membershiptype');
+  return { id, displayName, ...(description ? { description } : {}), ...(membershipType ? { membershipType } : {}) };
+}
+
+function decodeChat(value: unknown, expectedID = ''): Chat {
+  const document = metadata(value);
+  const id = metadataString(document, 'id');
+  const chatType = metadataString(document, 'chattype');
+  validateChatID(id);
+  if (!chatType || (expectedID && id !== expectedID)) throw new TypeError('invalid chat metadata');
+  const topic = metadataString(document, 'topic');
+  return { id, chatType, ...(topic ? { topic } : {}) };
+}
+
+function metadata(value: unknown): Map<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('invalid metadata');
+  return new Map(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+}
+
+function metadataString(document: Map<string, unknown>, key: string): string {
+  const field = document.get(key);
+  if (field == null) return '';
+  if (typeof field !== 'string') throw new TypeError('invalid Graph metadata field');
+  return field;
 }

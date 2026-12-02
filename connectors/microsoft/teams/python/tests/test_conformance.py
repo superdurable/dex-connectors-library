@@ -16,19 +16,15 @@ sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
 SCENARIOS = load_scenarios(ROOT / "conformance/connectors/microsoft/teams/scenarios.json")
-SCENARIOS = [
-    scenario
-    for scenario in SCENARIOS
-    if scenario["operation"]
-    in {"listThreadReplies", "postChannelMessage", "postThreadReply", "postChatMessage"}
-]
 CONNECTION = sdk.ConnectionRef("microsoft", "teams-test")
 
 
 def create_client(http_client, recorder):
     """Create a Graph client with inert OAuth material and a fixed clock."""
+    paged_operation = recorder.scenario["operation"] in {"listChannels", "listChannelMessages", "listChats"}
+    endpoint = "https://graph.microsoft.com/v1.0" if paged_operation else "http://localhost/v1.0"
     return teams.Client(
-        teams.Config(endpoint="http://localhost/v1.0"),
+        teams.Config(endpoint=endpoint),
         sdk.StaticCredentialProvider(
             {
                 CONNECTION: teams.Credentials(

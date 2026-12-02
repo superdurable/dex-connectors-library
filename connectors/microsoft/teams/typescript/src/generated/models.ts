@@ -133,19 +133,49 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** ListThreadRepliesInput selects one page of replies to a channel message. */
-export interface ListThreadRepliesInput {
-  /** TeamID is the team's GUID, such as fbe2bf47-16c8-47cf-b4a5-4b9b187c508b. */
+/** ListChannelsInput chooses a team's channel page. */
+export interface ListChannelsInput {
+  /** TeamID is the team's GUID. */
   "teamId": string;
-  /** ChannelID is the channel ID, such as 19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2. */
-  "channelId": string;
-  /** MessageID is the root message's ID, such as the MessageID a postChannelMessage Result returned. */
-  "messageId": string;
-  /** PageSize is 1 to 50 replies; zero reads 20. It is ignored with a Cursor, which keeps its own size. */
-  "pageSize"?: number | undefined;
-  /** Cursor is a previous page's NextCursor; empty reads the first page. */
+  /** Cursor is the previous page's opaque nextCursor; blank starts at page one. */
   "cursor"?: string | undefined;
-  /** MaxTextCharacters bounds each reply's Text from 1 to 100000 characters; zero keeps 4000. */
+}
+/** Channel is a Teams channel's non-secret metadata. */
+export interface Channel {
+  /** ID is the Graph channel ID. */
+  "id": string;
+  /** DisplayName is the channel label. */
+  "displayName": string;
+  /** Description is the optional channel description. */
+  "description"?: string | undefined;
+  /** MembershipType is standard, private, or shared. */
+  "membershipType"?: string | undefined;
+}
+/** ListChannelsOutput contains one channel page. */
+export interface ListChannelsOutput {
+  /** Channels lists the returned channels. */
+  "channels": Array<Channel> | null;
+  /** NextCursor continues the same channel list, or is blank. */
+  "nextCursor"?: string | undefined;
+}
+/** GetChannelInput identifies one channel. */
+export interface GetChannelInput {
+  /** TeamID is the team's GUID. */
+  "teamId": string;
+  /** ChannelID is the channel's Graph ID. */
+  "channelId": string;
+}
+/** ListChannelMessagesInput chooses a page of root channel messages. */
+export interface ListChannelMessagesInput {
+  /** TeamID is the team's GUID. */
+  "teamId": string;
+  /** ChannelID is the channel's Graph ID. */
+  "channelId": string;
+  /** PageSize is 1 to 50; zero requests 20. */
+  "pageSize"?: number | undefined;
+  /** Cursor is the previous page's opaque nextCursor; blank starts at page one. */
+  "cursor"?: string | undefined;
+  /** MaxTextCharacters bounds each message's text at 1 to 100000 characters; zero selects 4000. */
   "maxTextCharacters"?: number | undefined;
 }
 /** MessageSender identifies who posted a message. Exactly one of UserID and ApplicationID is
@@ -187,6 +217,65 @@ export interface Message {
   "isTextTruncated"?: boolean | undefined;
   /** WebURL opens the message in Microsoft Teams. */
   "webUrl"?: string | undefined;
+}
+/** ListChannelMessagesOutput contains one root-message page. */
+export interface ListChannelMessagesOutput {
+  /** Messages lists the returned root messages. */
+  "messages": Array<Message> | null;
+  /** NextCursor continues the same message list, or is blank. */
+  "nextCursor"?: string | undefined;
+}
+/** GetChannelMessageInput identifies one root channel message. */
+export interface GetChannelMessageInput {
+  /** TeamID is the team's GUID. */
+  "teamId": string;
+  /** ChannelID is the channel's Graph ID. */
+  "channelId": string;
+  /** MessageID is the decimal Teams message ID. */
+  "messageId": string;
+  /** MaxTextCharacters bounds returned text at 1 to 100000 characters; zero selects 4000. */
+  "maxTextCharacters"?: number | undefined;
+}
+/** ListChatsInput chooses a page of the signed-in user's chats. */
+export interface ListChatsInput {
+  /** Cursor is the previous page's opaque nextCursor; blank starts at page one. */
+  "cursor"?: string | undefined;
+}
+/** Chat is a Teams chat's non-secret metadata, without its messages or members. */
+export interface Chat {
+  /** ID is the Graph chat ID. */
+  "id": string;
+  /** ChatType is oneOnOne, group, or meeting. */
+  "chatType": string;
+  /** Topic is the optional group chat topic. */
+  "topic"?: string | undefined;
+}
+/** ListChatsOutput contains one chat page. */
+export interface ListChatsOutput {
+  /** Chats lists the returned chat metadata without messages. */
+  "chats": Array<Chat> | null;
+  /** NextCursor continues the same chat list, or is blank. */
+  "nextCursor"?: string | undefined;
+}
+/** GetChatInput identifies one chat. */
+export interface GetChatInput {
+  /** ChatID is the chat's Graph ID. */
+  "chatId": string;
+}
+/** ListThreadRepliesInput selects one page of replies to a channel message. */
+export interface ListThreadRepliesInput {
+  /** TeamID is the team's GUID, such as fbe2bf47-16c8-47cf-b4a5-4b9b187c508b. */
+  "teamId": string;
+  /** ChannelID is the channel ID, such as 19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2. */
+  "channelId": string;
+  /** MessageID is the root message's ID, such as the MessageID a postChannelMessage Result returned. */
+  "messageId": string;
+  /** PageSize is 1 to 50 replies; zero reads 20. It is ignored with a Cursor, which keeps its own size. */
+  "pageSize"?: number | undefined;
+  /** Cursor is a previous page's NextCursor; empty reads the first page. */
+  "cursor"?: string | undefined;
+  /** MaxTextCharacters bounds each reply's Text from 1 to 100000 characters; zero keeps 4000. */
+  "maxTextCharacters"?: number | undefined;
 }
 /** ListThreadRepliesOutput is one page of replies in the order Graph returned them. */
 export interface ListThreadRepliesOutput {
@@ -262,15 +351,40 @@ export interface PostChatMessageInput {
   "importance"?: "high" | "normal" | "urgent" | (string & {}) | undefined;
 }
 
-/** Runtime validator for ListThreadRepliesInput. */
-export const ListThreadRepliesInputSchema = z.strictObject({
+/** Runtime validator for ListChannelsInput. */
+export const ListChannelsInputSchema = z.strictObject({
+  "teamId": z.string(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListChannelsInput>;
+
+/** Runtime validator for Channel. */
+export const ChannelSchema = z.strictObject({
+  "id": z.string(),
+  "displayName": z.string(),
+  "description": z.string().optional(),
+  "membershipType": z.string().optional(),
+}) satisfies z.ZodType<Channel>;
+
+/** Runtime validator for ListChannelsOutput. */
+export const ListChannelsOutputSchema = z.strictObject({
+  "channels": z.array(ChannelSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<ListChannelsOutput>;
+
+/** Runtime validator for GetChannelInput. */
+export const GetChannelInputSchema = z.strictObject({
   "teamId": z.string(),
   "channelId": z.string(),
-  "messageId": z.string(),
+}) satisfies z.ZodType<GetChannelInput>;
+
+/** Runtime validator for ListChannelMessagesInput. */
+export const ListChannelMessagesInputSchema = z.strictObject({
+  "teamId": z.string(),
+  "channelId": z.string(),
   "pageSize": z.number().int().optional(),
   "cursor": z.string().optional(),
   "maxTextCharacters": z.number().int().optional(),
-}) satisfies z.ZodType<ListThreadRepliesInput>;
+}) satisfies z.ZodType<ListChannelMessagesInput>;
 
 /** Runtime validator for MessageSender. */
 export const MessageSenderSchema = z.strictObject({
@@ -295,6 +409,53 @@ export const MessageSchema = z.strictObject({
   "isTextTruncated": z.boolean().optional(),
   "webUrl": z.string().optional(),
 }) satisfies z.ZodType<Message>;
+
+/** Runtime validator for ListChannelMessagesOutput. */
+export const ListChannelMessagesOutputSchema = z.strictObject({
+  "messages": z.array(MessageSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<ListChannelMessagesOutput>;
+
+/** Runtime validator for GetChannelMessageInput. */
+export const GetChannelMessageInputSchema = z.strictObject({
+  "teamId": z.string(),
+  "channelId": z.string(),
+  "messageId": z.string(),
+  "maxTextCharacters": z.number().int().optional(),
+}) satisfies z.ZodType<GetChannelMessageInput>;
+
+/** Runtime validator for ListChatsInput. */
+export const ListChatsInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListChatsInput>;
+
+/** Runtime validator for Chat. */
+export const ChatSchema = z.strictObject({
+  "id": z.string(),
+  "chatType": z.string(),
+  "topic": z.string().optional(),
+}) satisfies z.ZodType<Chat>;
+
+/** Runtime validator for ListChatsOutput. */
+export const ListChatsOutputSchema = z.strictObject({
+  "chats": z.array(ChatSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<ListChatsOutput>;
+
+/** Runtime validator for GetChatInput. */
+export const GetChatInputSchema = z.strictObject({
+  "chatId": z.string(),
+}) satisfies z.ZodType<GetChatInput>;
+
+/** Runtime validator for ListThreadRepliesInput. */
+export const ListThreadRepliesInputSchema = z.strictObject({
+  "teamId": z.string(),
+  "channelId": z.string(),
+  "messageId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "cursor": z.string().optional(),
+  "maxTextCharacters": z.number().int().optional(),
+}) satisfies z.ZodType<ListThreadRepliesInput>;
 
 /** Runtime validator for ListThreadRepliesOutput. */
 export const ListThreadRepliesOutputSchema = z.strictObject({

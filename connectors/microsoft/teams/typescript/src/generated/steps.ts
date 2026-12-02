@@ -5,7 +5,190 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListThreadRepliesInput, ListThreadRepliesOutput, PostChannelMessageInput, PostMessageOutput, PostThreadReplyInput, PostChatMessageInput } from './models.js';
+import type { ListChannelsInput, ListChannelsOutput, GetChannelInput, Channel, ListChannelMessagesInput, ListChannelMessagesOutput, GetChannelMessageInput, Message, ListChatsInput, ListChatsOutput, GetChatInput, Chat, ListThreadRepliesInput, ListThreadRepliesOutput, PostChannelMessageInput, PostMessageOutput, PostThreadReplyInput, PostChatMessageInput } from './models.js';
+
+/** Configuration for the listChannels connector Step. */
+export interface ListChannelsStepConfig<StepInput, OperationInput = ListChannelsInput, OperationOutput = ListChannelsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listChannels(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** A page of channels was listed. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The team is absent. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the channel list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned invalid channel metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listChannels Step from a named connection. */
+export function newListChannelsStep<StepInput, OperationInput = ListChannelsInput, OperationOutput = ListChannelsOutput>(configuration: ListChannelsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listChannels(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getChannel connector Step. */
+export interface GetChannelStepConfig<StepInput, OperationInput = GetChannelInput, OperationOutput = Channel> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getChannel(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The channel was found. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The team or channel is absent. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the channel read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned invalid channel metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getChannel Step from a named connection. */
+export function newGetChannelStep<StepInput, OperationInput = GetChannelInput, OperationOutput = Channel>(configuration: GetChannelStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getChannel(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listChannelMessages connector Step. */
+export interface ListChannelMessagesStepConfig<StepInput, OperationInput = ListChannelMessagesInput, OperationOutput = ListChannelMessagesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listChannelMessages(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** A page of messages was listed. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The team or channel is absent. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the message list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned invalid messages. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listChannelMessages Step from a named connection. */
+export function newListChannelMessagesStep<StepInput, OperationInput = ListChannelMessagesInput, OperationOutput = ListChannelMessagesOutput>(configuration: ListChannelMessagesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listChannelMessages(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getChannelMessage connector Step. */
+export interface GetChannelMessageStepConfig<StepInput, OperationInput = GetChannelMessageInput, OperationOutput = Message> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getChannelMessage(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The message was found. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The message is absent. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the message read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned an invalid message. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getChannelMessage Step from a named connection. */
+export function newGetChannelMessageStep<StepInput, OperationInput = GetChannelMessageInput, OperationOutput = Message>(configuration: GetChannelMessageStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getChannelMessage(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listChats connector Step. */
+export interface ListChatsStepConfig<StepInput, OperationInput = ListChatsInput, OperationOutput = ListChatsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listChats(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** A page of chats was listed. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the chat list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned invalid chat metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listChats Step from a named connection. */
+export function newListChatsStep<StepInput, OperationInput = ListChatsInput, OperationOutput = ListChatsOutput>(configuration: ListChatsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listChats(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getChat connector Step. */
+export interface GetChatStepConfig<StepInput, OperationInput = GetChatInput, OperationOutput = Chat> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getChat(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The chat was found. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The chat is absent. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph rejected the chat read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Graph returned invalid chat metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getChat Step from a named connection. */
+export function newGetChatStep<StepInput, OperationInput = GetChatInput, OperationOutput = Chat>(configuration: GetChatStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getChat(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listThreadReplies connector Step. */
 export interface ListThreadRepliesStepConfig<StepInput, OperationInput = ListThreadRepliesInput, OperationOutput = ListThreadRepliesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
