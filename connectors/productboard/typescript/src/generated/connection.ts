@@ -2,15 +2,35 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListFeaturesInput, FeaturesPage } from './models.js';
+import type { GetFeatureInput, FeatureMetadata, CreateFeatureInput, RenameFeatureInput, DeleteFeatureInput, DeletedFeature, ListFeaturesInput, FeaturesPage, ListNotesInput, NotesPage, GetNoteInput, NoteMetadata, CreateTextNoteInput, RenameNoteInput, RenamedNote, ArchiveNoteInput, ArchivedNote, DeleteNoteInput, DeletedNote } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getFeature through this connection. */
+  getFeature(): Query<GetFeatureInput, FeatureMetadata>;
+  /** Invoke createFeature through this connection. */
+  createFeature(): Mutation<CreateFeatureInput, FeatureMetadata>;
+  /** Invoke renameFeature through this connection. */
+  renameFeature(): Mutation<RenameFeatureInput, FeatureMetadata>;
+  /** Invoke deleteFeature through this connection. */
+  deleteFeature(): Mutation<DeleteFeatureInput, DeletedFeature>;
   /** Invoke listFeatures through this connection. */
   listFeatures(): Query<ListFeaturesInput, FeaturesPage>;
+  /** Invoke listNotes through this connection. */
+  listNotes(): Query<ListNotesInput, NotesPage>;
+  /** Invoke getNote through this connection. */
+  getNote(): Query<GetNoteInput, NoteMetadata>;
+  /** Invoke createTextNote through this connection. */
+  createTextNote(): Mutation<CreateTextNoteInput, NoteMetadata>;
+  /** Invoke renameNote through this connection. */
+  renameNote(): Mutation<RenameNoteInput, RenamedNote>;
+  /** Invoke archiveNote through this connection. */
+  archiveNote(): Mutation<ArchiveNoteInput, ArchivedNote>;
+  /** Invoke deleteNote through this connection. */
+  deleteNote(): Mutation<DeleteNoteInput, DeletedNote>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -13,6 +13,18 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.productboard import new_project_connection
 
 from .flow import CONNECTION_NAME, FeatureDiscoveryFlow
+from .operations import (
+    ArchiveNoteFlow,
+    CreateFeatureFlow,
+    CreateTextNoteFlow,
+    DeleteFeatureFlow,
+    DeleteNoteFlow,
+    GetFeatureFlow,
+    GetNoteFlow,
+    ListNotesFlow,
+    RenameFeatureFlow,
+    RenameNoteFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +34,22 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([FeatureDiscoveryFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                FeatureDiscoveryFlow(connection),
+                GetFeatureFlow(connection),
+                CreateFeatureFlow(connection),
+                RenameFeatureFlow(connection),
+                DeleteFeatureFlow(connection),
+                ListNotesFlow(connection),
+                GetNoteFlow(connection),
+                CreateTextNoteFlow(connection),
+                RenameNoteFlow(connection),
+                ArchiveNoteFlow(connection),
+                DeleteNoteFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-productboard-feature-discovery-blobs"),

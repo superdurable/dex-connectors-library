@@ -2,12 +2,140 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "productboard";
 /** Provider identity for named connections. */
 export const ProviderID = "productboard";
+
+/** Branch IDs for getFeature. */
+export const GetFeatureBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Productboard returned the feature. */
+export const GetFeatureBranchFound = GetFeatureBranch.Found;
+/** Productboard did not expose the feature. */
+export const GetFeatureBranchNotFound = GetFeatureBranch.NotFound;
+/** Productboard conclusively rejected the request. */
+export const GetFeatureBranchProviderRejected = GetFeatureBranch.ProviderRejected;
+/** Productboard returned malformed or oversized JSON. */
+export const GetFeatureBranchInvalidResponse = GetFeatureBranch.InvalidResponse;
+/** The feature ID or credentials are invalid. */
+export const GetFeatureBranchDefect = GetFeatureBranch.Defect;
+/** Manifest definition for getFeature. */
+export const GetFeatureDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getFeature" },
+  branches: [
+    { id: "found", description: "Productboard returned the feature." },
+    { id: "notFound", description: "Productboard did not expose the feature.", optional: true },
+    { id: "providerRejected", description: "Productboard conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Productboard returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The feature ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getFeature. */
+export const GetFeatureMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createFeature. */
+export const CreateFeatureBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Productboard created the feature. */
+export const CreateFeatureBranchCreated = CreateFeatureBranch.Created;
+/** Productboard conclusively rejected creation. */
+export const CreateFeatureBranchProviderRejected = CreateFeatureBranch.ProviderRejected;
+/** Productboard may have created the feature but its ID is unconfirmed. */
+export const CreateFeatureBranchUncertain = CreateFeatureBranch.Uncertain;
+/** The name or credentials are invalid. */
+export const CreateFeatureBranchDefect = CreateFeatureBranch.Defect;
+/** Manifest definition for createFeature. */
+export const CreateFeatureDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createFeature" },
+  branches: [
+    { id: "created", description: "Productboard created the feature." },
+    { id: "providerRejected", description: "Productboard conclusively rejected creation.", optional: true },
+    { id: "uncertain", description: "Productboard may have created the feature but its ID is unconfirmed.", optional: true },
+    { id: "defect", description: "The name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createFeature. */
+export const CreateFeatureMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for renameFeature. */
+export const RenameFeatureBranch = {
+  Renamed: "renamed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Productboard renamed the feature. */
+export const RenameFeatureBranchRenamed = RenameFeatureBranch.Renamed;
+/** Productboard did not expose the feature. */
+export const RenameFeatureBranchNotFound = RenameFeatureBranch.NotFound;
+/** Productboard conclusively rejected the rename. */
+export const RenameFeatureBranchProviderRejected = RenameFeatureBranch.ProviderRejected;
+/** Productboard returned malformed or oversized JSON. */
+export const RenameFeatureBranchInvalidResponse = RenameFeatureBranch.InvalidResponse;
+/** The feature ID, name, or credentials are invalid. */
+export const RenameFeatureBranchDefect = RenameFeatureBranch.Defect;
+/** Manifest definition for renameFeature. */
+export const RenameFeatureDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "renameFeature" },
+  branches: [
+    { id: "renamed", description: "Productboard renamed the feature." },
+    { id: "notFound", description: "Productboard did not expose the feature.", optional: true },
+    { id: "providerRejected", description: "Productboard conclusively rejected the rename.", optional: true },
+    { id: "invalidResponse", description: "Productboard returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The feature ID, name, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for renameFeature. */
+export const RenameFeatureMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteFeature. */
+export const DeleteFeatureBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Productboard deleted the feature. */
+export const DeleteFeatureBranchDeleted = DeleteFeatureBranch.Deleted;
+/** Productboard did not expose the feature. */
+export const DeleteFeatureBranchNotFound = DeleteFeatureBranch.NotFound;
+/** Productboard conclusively rejected deletion. */
+export const DeleteFeatureBranchProviderRejected = DeleteFeatureBranch.ProviderRejected;
+/** The feature ID or credentials are invalid. */
+export const DeleteFeatureBranchDefect = DeleteFeatureBranch.Defect;
+/** Manifest definition for deleteFeature. */
+export const DeleteFeatureDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteFeature" },
+  branches: [
+    { id: "deleted", description: "Productboard deleted the feature." },
+    { id: "notFound", description: "Productboard did not expose the feature.", optional: true },
+    { id: "providerRejected", description: "Productboard conclusively rejected deletion.", optional: true },
+    { id: "defect", description: "The feature ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteFeature. */
+export const DeleteFeatureMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listFeatures. */
 export const ListFeaturesBranch = {
@@ -37,3 +165,194 @@ export const ListFeaturesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listFeatures. */
 export const ListFeaturesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listNotes. */
+export const ListNotesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Productboard returned one note page. */
+export const ListNotesBranchListed = ListNotesBranch.Listed;
+/** Productboard conclusively rejected the request. */
+export const ListNotesBranchProviderRejected = ListNotesBranch.ProviderRejected;
+/** Productboard returned malformed or oversized JSON. */
+export const ListNotesBranchInvalidResponse = ListNotesBranch.InvalidResponse;
+/** The page cursor or credentials are invalid. */
+export const ListNotesBranchDefect = ListNotesBranch.Defect;
+/** Manifest definition for listNotes. */
+export const ListNotesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listNotes" },
+  branches: [
+    { id: "listed", description: "Productboard returned one note page." },
+    { id: "providerRejected", description: "Productboard conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Productboard returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The page cursor or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listNotes. */
+export const ListNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getNote. */
+export const GetNoteBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Productboard returned the note. */
+export const GetNoteBranchFound = GetNoteBranch.Found;
+/** Productboard did not expose the note. */
+export const GetNoteBranchNotFound = GetNoteBranch.NotFound;
+/** Productboard conclusively rejected the lookup. */
+export const GetNoteBranchProviderRejected = GetNoteBranch.ProviderRejected;
+/** Productboard returned malformed or oversized JSON. */
+export const GetNoteBranchInvalidResponse = GetNoteBranch.InvalidResponse;
+/** The note ID or credentials are invalid. */
+export const GetNoteBranchDefect = GetNoteBranch.Defect;
+/** Manifest definition for getNote. */
+export const GetNoteDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getNote" },
+  branches: [
+    { id: "found", description: "Productboard returned the note." },
+    { id: "notFound", description: "Productboard did not expose the note.", optional: true },
+    { id: "providerRejected", description: "Productboard conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Productboard returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The note ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getNote. */
+export const GetNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTextNote. */
+export const CreateTextNoteBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Productboard created the text note. */
+export const CreateTextNoteBranchCreated = CreateTextNoteBranch.Created;
+/** Productboard conclusively rejected the note. */
+export const CreateTextNoteBranchProviderRejected = CreateTextNoteBranch.ProviderRejected;
+/** Productboard may have created the note but its ID is unconfirmed. */
+export const CreateTextNoteBranchUncertain = CreateTextNoteBranch.Uncertain;
+/** The note input or credentials are invalid. */
+export const CreateTextNoteBranchDefect = CreateTextNoteBranch.Defect;
+/** Manifest definition for createTextNote. */
+export const CreateTextNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTextNote" },
+  branches: [
+    { id: "created", description: "Productboard created the text note." },
+    { id: "providerRejected", description: "Productboard conclusively rejected the note.", optional: true },
+    { id: "uncertain", description: "Productboard may have created the note but its ID is unconfirmed.", optional: true },
+    { id: "defect", description: "The note input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTextNote. */
+export const CreateTextNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for renameNote. */
+export const RenameNoteBranch = {
+  Renamed: "renamed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Productboard renamed the note. */
+export const RenameNoteBranchRenamed = RenameNoteBranch.Renamed;
+/** Productboard did not expose the note. */
+export const RenameNoteBranchNotFound = RenameNoteBranch.NotFound;
+/** Productboard conclusively rejected the rename. */
+export const RenameNoteBranchProviderRejected = RenameNoteBranch.ProviderRejected;
+/** Productboard returned malformed or oversized JSON. */
+export const RenameNoteBranchInvalidResponse = RenameNoteBranch.InvalidResponse;
+/** The note ID, name, or credentials are invalid. */
+export const RenameNoteBranchDefect = RenameNoteBranch.Defect;
+/** Manifest definition for renameNote. */
+export const RenameNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "renameNote" },
+  branches: [
+    { id: "renamed", description: "Productboard renamed the note." },
+    { id: "notFound", description: "Productboard did not expose the note.", optional: true },
+    { id: "providerRejected", description: "Productboard conclusively rejected the rename.", optional: true },
+    { id: "invalidResponse", description: "Productboard returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The note ID, name, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for renameNote. */
+export const RenameNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for archiveNote. */
+export const ArchiveNoteBranch = {
+  Archived: "archived",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Productboard archived the note. */
+export const ArchiveNoteBranchArchived = ArchiveNoteBranch.Archived;
+/** Productboard did not expose the note. */
+export const ArchiveNoteBranchNotFound = ArchiveNoteBranch.NotFound;
+/** Productboard conclusively rejected the archive. */
+export const ArchiveNoteBranchProviderRejected = ArchiveNoteBranch.ProviderRejected;
+/** Productboard returned malformed or oversized JSON. */
+export const ArchiveNoteBranchInvalidResponse = ArchiveNoteBranch.InvalidResponse;
+/** The note ID or credentials are invalid. */
+export const ArchiveNoteBranchDefect = ArchiveNoteBranch.Defect;
+/** Manifest definition for archiveNote. */
+export const ArchiveNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "archiveNote" },
+  branches: [
+    { id: "archived", description: "Productboard archived the note." },
+    { id: "notFound", description: "Productboard did not expose the note.", optional: true },
+    { id: "providerRejected", description: "Productboard conclusively rejected the archive.", optional: true },
+    { id: "invalidResponse", description: "Productboard returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The note ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for archiveNote. */
+export const ArchiveNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteNote. */
+export const DeleteNoteBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Productboard deleted the note. */
+export const DeleteNoteBranchDeleted = DeleteNoteBranch.Deleted;
+/** Productboard did not expose the note. */
+export const DeleteNoteBranchNotFound = DeleteNoteBranch.NotFound;
+/** Productboard conclusively rejected the delete. */
+export const DeleteNoteBranchProviderRejected = DeleteNoteBranch.ProviderRejected;
+/** The note ID or credentials are invalid. */
+export const DeleteNoteBranchDefect = DeleteNoteBranch.Defect;
+/** Manifest definition for deleteNote. */
+export const DeleteNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteNote" },
+  branches: [
+    { id: "deleted", description: "Productboard deleted the note." },
+    { id: "notFound", description: "Productboard did not expose the note.", optional: true },
+    { id: "providerRejected", description: "Productboard conclusively rejected the delete.", optional: true },
+    { id: "defect", description: "The note ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteNote. */
+export const DeleteNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
