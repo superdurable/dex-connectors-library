@@ -2,12 +2,420 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "adobe-marketo";
 /** Provider identity for named connections. */
 export const ProviderID = "adobe";
+
+/** Branch IDs for getOpportunityByExternalID. */
+export const GetOpportunityByExternalIDBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Marketo returned the opportunity. */
+export const GetOpportunityByExternalIDBranchFound = GetOpportunityByExternalIDBranch.Found;
+/** Marketo found no matching opportunity. */
+export const GetOpportunityByExternalIDBranchNotFound = GetOpportunityByExternalIDBranch.NotFound;
+/** Marketo rejected the opportunity lookup. */
+export const GetOpportunityByExternalIDBranchProviderRejected = GetOpportunityByExternalIDBranch.ProviderRejected;
+/** Marketo returned malformed opportunity JSON. */
+export const GetOpportunityByExternalIDBranchInvalidResponse = GetOpportunityByExternalIDBranch.InvalidResponse;
+/** The external opportunity ID is invalid. */
+export const GetOpportunityByExternalIDBranchDefect = GetOpportunityByExternalIDBranch.Defect;
+/** Manifest definition for getOpportunityByExternalID. */
+export const GetOpportunityByExternalIDDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOpportunityByExternalID" },
+  branches: [
+    { id: "found", description: "Marketo returned the opportunity." },
+    { id: "notFound", description: "Marketo found no matching opportunity.", optional: true },
+    { id: "providerRejected", description: "Marketo rejected the opportunity lookup.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed opportunity JSON.", optional: true },
+    { id: "defect", description: "The external opportunity ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOpportunityByExternalID. */
+export const GetOpportunityByExternalIDMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOpportunity. */
+export const CreateOpportunityBranch = {
+  Created: "created",
+  AlreadyExists: "alreadyExists",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Marketo created the opportunity. */
+export const CreateOpportunityBranchCreated = CreateOpportunityBranch.Created;
+/** An opportunity already uses the external ID. */
+export const CreateOpportunityBranchAlreadyExists = CreateOpportunityBranch.AlreadyExists;
+/** Marketo conclusively rejected the create. */
+export const CreateOpportunityBranchProviderRejected = CreateOpportunityBranch.ProviderRejected;
+/** A prior create may have succeeded but cannot be confirmed. */
+export const CreateOpportunityBranchUncertain = CreateOpportunityBranch.Uncertain;
+/** The external opportunity ID or name is invalid. */
+export const CreateOpportunityBranchDefect = CreateOpportunityBranch.Defect;
+/** Manifest definition for createOpportunity. */
+export const CreateOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOpportunity" },
+  branches: [
+    { id: "created", description: "Marketo created the opportunity." },
+    { id: "alreadyExists", description: "An opportunity already uses the external ID.", optional: true },
+    { id: "providerRejected", description: "Marketo conclusively rejected the create.", optional: true },
+    { id: "uncertain", description: "A prior create may have succeeded but cannot be confirmed.", optional: true },
+    { id: "defect", description: "The external opportunity ID or name is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOpportunity. */
+export const CreateOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for upsertOpportunity. */
+export const UpsertOpportunityBranch = {
+  Synced: "synced",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Marketo created or updated the opportunity. */
+export const UpsertOpportunityBranchSynced = UpsertOpportunityBranch.Synced;
+/** Marketo rejected the upsert. */
+export const UpsertOpportunityBranchProviderRejected = UpsertOpportunityBranch.ProviderRejected;
+/** Marketo returned malformed opportunity JSON. */
+export const UpsertOpportunityBranchInvalidResponse = UpsertOpportunityBranch.InvalidResponse;
+/** The external opportunity ID or name is invalid. */
+export const UpsertOpportunityBranchDefect = UpsertOpportunityBranch.Defect;
+/** Manifest definition for upsertOpportunity. */
+export const UpsertOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertOpportunity" },
+  branches: [
+    { id: "synced", description: "Marketo created or updated the opportunity." },
+    { id: "providerRejected", description: "Marketo rejected the upsert.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed opportunity JSON.", optional: true },
+    { id: "defect", description: "The external opportunity ID or name is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertOpportunity. */
+export const UpsertOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteOpportunity. */
+export const DeleteOpportunityBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The opportunity is absent after the call. */
+export const DeleteOpportunityBranchDeleted = DeleteOpportunityBranch.Deleted;
+/** Marketo rejected deletion, including existing opportunity roles. */
+export const DeleteOpportunityBranchProviderRejected = DeleteOpportunityBranch.ProviderRejected;
+/** Marketo returned malformed deletion JSON. */
+export const DeleteOpportunityBranchInvalidResponse = DeleteOpportunityBranch.InvalidResponse;
+/** The external opportunity ID is invalid. */
+export const DeleteOpportunityBranchDefect = DeleteOpportunityBranch.Defect;
+/** Manifest definition for deleteOpportunity. */
+export const DeleteOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteOpportunity" },
+  branches: [
+    { id: "deleted", description: "The opportunity is absent after the call." },
+    { id: "providerRejected", description: "Marketo rejected deletion, including existing opportunity roles.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed deletion JSON.", optional: true },
+    { id: "defect", description: "The external opportunity ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteOpportunity. */
+export const DeleteOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getCompanyByExternalID. */
+export const GetCompanyByExternalIDBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Marketo returned the company. */
+export const GetCompanyByExternalIDBranchFound = GetCompanyByExternalIDBranch.Found;
+/** Marketo found no matching company. */
+export const GetCompanyByExternalIDBranchNotFound = GetCompanyByExternalIDBranch.NotFound;
+/** Marketo rejected the company lookup. */
+export const GetCompanyByExternalIDBranchProviderRejected = GetCompanyByExternalIDBranch.ProviderRejected;
+/** Marketo returned malformed company JSON. */
+export const GetCompanyByExternalIDBranchInvalidResponse = GetCompanyByExternalIDBranch.InvalidResponse;
+/** The external company ID is invalid. */
+export const GetCompanyByExternalIDBranchDefect = GetCompanyByExternalIDBranch.Defect;
+/** Manifest definition for getCompanyByExternalID. */
+export const GetCompanyByExternalIDDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCompanyByExternalID" },
+  branches: [
+    { id: "found", description: "Marketo returned the company." },
+    { id: "notFound", description: "Marketo found no matching company.", optional: true },
+    { id: "providerRejected", description: "Marketo rejected the company lookup.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed company JSON.", optional: true },
+    { id: "defect", description: "The external company ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCompanyByExternalID. */
+export const GetCompanyByExternalIDMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCompany. */
+export const CreateCompanyBranch = {
+  Created: "created",
+  AlreadyExists: "alreadyExists",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Marketo created the company. */
+export const CreateCompanyBranchCreated = CreateCompanyBranch.Created;
+/** A company already uses the external ID. */
+export const CreateCompanyBranchAlreadyExists = CreateCompanyBranch.AlreadyExists;
+/** Marketo conclusively rejected the create. */
+export const CreateCompanyBranchProviderRejected = CreateCompanyBranch.ProviderRejected;
+/** A prior create may have succeeded but cannot be confirmed. */
+export const CreateCompanyBranchUncertain = CreateCompanyBranch.Uncertain;
+/** The external company ID or name is invalid. */
+export const CreateCompanyBranchDefect = CreateCompanyBranch.Defect;
+/** Manifest definition for createCompany. */
+export const CreateCompanyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCompany" },
+  branches: [
+    { id: "created", description: "Marketo created the company." },
+    { id: "alreadyExists", description: "A company already uses the external ID.", optional: true },
+    { id: "providerRejected", description: "Marketo conclusively rejected the create.", optional: true },
+    { id: "uncertain", description: "A prior create may have succeeded but cannot be confirmed.", optional: true },
+    { id: "defect", description: "The external company ID or name is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCompany. */
+export const CreateCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for upsertCompany. */
+export const UpsertCompanyBranch = {
+  Synced: "synced",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Marketo created or updated the company. */
+export const UpsertCompanyBranchSynced = UpsertCompanyBranch.Synced;
+/** Marketo rejected the upsert. */
+export const UpsertCompanyBranchProviderRejected = UpsertCompanyBranch.ProviderRejected;
+/** Marketo returned malformed company JSON. */
+export const UpsertCompanyBranchInvalidResponse = UpsertCompanyBranch.InvalidResponse;
+/** The external company ID or name is invalid. */
+export const UpsertCompanyBranchDefect = UpsertCompanyBranch.Defect;
+/** Manifest definition for upsertCompany. */
+export const UpsertCompanyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertCompany" },
+  branches: [
+    { id: "synced", description: "Marketo created or updated the company." },
+    { id: "providerRejected", description: "Marketo rejected the upsert.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed company JSON.", optional: true },
+    { id: "defect", description: "The external company ID or name is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertCompany. */
+export const UpsertCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCompany. */
+export const DeleteCompanyBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The company is absent after the call. */
+export const DeleteCompanyBranchDeleted = DeleteCompanyBranch.Deleted;
+/** Marketo rejected the deletion. */
+export const DeleteCompanyBranchProviderRejected = DeleteCompanyBranch.ProviderRejected;
+/** Marketo returned malformed deletion JSON. */
+export const DeleteCompanyBranchInvalidResponse = DeleteCompanyBranch.InvalidResponse;
+/** The external company ID is invalid. */
+export const DeleteCompanyBranchDefect = DeleteCompanyBranch.Defect;
+/** Manifest definition for deleteCompany. */
+export const DeleteCompanyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCompany" },
+  branches: [
+    { id: "deleted", description: "The company is absent after the call." },
+    { id: "providerRejected", description: "Marketo rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed deletion JSON.", optional: true },
+    { id: "defect", description: "The external company ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCompany. */
+export const DeleteCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getActivityPagingToken. */
+export const GetActivityPagingTokenBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Marketo returned an activity cursor. */
+export const GetActivityPagingTokenBranchFound = GetActivityPagingTokenBranch.Found;
+/** Marketo rejected the date or activity permission. */
+export const GetActivityPagingTokenBranchProviderRejected = GetActivityPagingTokenBranch.ProviderRejected;
+/** Marketo returned malformed activity cursor JSON. */
+export const GetActivityPagingTokenBranchInvalidResponse = GetActivityPagingTokenBranch.InvalidResponse;
+/** The date and time is invalid. */
+export const GetActivityPagingTokenBranchDefect = GetActivityPagingTokenBranch.Defect;
+/** Manifest definition for getActivityPagingToken. */
+export const GetActivityPagingTokenDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getActivityPagingToken" },
+  branches: [
+    { id: "found", description: "Marketo returned an activity cursor." },
+    { id: "providerRejected", description: "Marketo rejected the date or activity permission.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed activity cursor JSON.", optional: true },
+    { id: "defect", description: "The date and time is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getActivityPagingToken. */
+export const GetActivityPagingTokenMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listActivityTypes. */
+export const ListActivityTypesBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Marketo returned activity types. */
+export const ListActivityTypesBranchFound = ListActivityTypesBranch.Found;
+/** Marketo rejected the activity type request. */
+export const ListActivityTypesBranchProviderRejected = ListActivityTypesBranch.ProviderRejected;
+/** Marketo returned malformed activity type JSON. */
+export const ListActivityTypesBranchInvalidResponse = ListActivityTypesBranch.InvalidResponse;
+/** The connection configuration is invalid. */
+export const ListActivityTypesBranchDefect = ListActivityTypesBranch.Defect;
+/** Manifest definition for listActivityTypes. */
+export const ListActivityTypesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listActivityTypes" },
+  branches: [
+    { id: "found", description: "Marketo returned activity types." },
+    { id: "providerRejected", description: "Marketo rejected the activity type request.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed activity type JSON.", optional: true },
+    { id: "defect", description: "The connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listActivityTypes. */
+export const ListActivityTypesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listActivities. */
+export const ListActivitiesBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Marketo returned an activity page. */
+export const ListActivitiesBranchFound = ListActivitiesBranch.Found;
+/** Marketo rejected the cursor or activity type IDs. */
+export const ListActivitiesBranchProviderRejected = ListActivitiesBranch.ProviderRejected;
+/** Marketo returned malformed activity JSON. */
+export const ListActivitiesBranchInvalidResponse = ListActivitiesBranch.InvalidResponse;
+/** The cursor or activity type IDs are invalid. */
+export const ListActivitiesBranchDefect = ListActivitiesBranch.Defect;
+/** Manifest definition for listActivities. */
+export const ListActivitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listActivities" },
+  branches: [
+    { id: "found", description: "Marketo returned an activity page." },
+    { id: "providerRejected", description: "Marketo rejected the cursor or activity type IDs.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed activity JSON.", optional: true },
+    { id: "defect", description: "The cursor or activity type IDs are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listActivities. */
+export const ListActivitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createLead. */
+export const CreateLeadBranch = {
+  Created: "created",
+  AlreadyExists: "alreadyExists",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Marketo created the lead. */
+export const CreateLeadBranchCreated = CreateLeadBranch.Created;
+/** Marketo found an existing lead for this email. */
+export const CreateLeadBranchAlreadyExists = CreateLeadBranch.AlreadyExists;
+/** Marketo conclusively rejected the create request. */
+export const CreateLeadBranchProviderRejected = CreateLeadBranch.ProviderRejected;
+/** A previous create may have succeeded but cannot be confirmed at the send cap. */
+export const CreateLeadBranchUncertain = CreateLeadBranch.Uncertain;
+/** Local email or name fields are invalid. */
+export const CreateLeadBranchDefect = CreateLeadBranch.Defect;
+/** Manifest definition for createLead. */
+export const CreateLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createLead" },
+  branches: [
+    { id: "created", description: "Marketo created the lead." },
+    { id: "alreadyExists", description: "Marketo found an existing lead for this email.", optional: true },
+    { id: "providerRejected", description: "Marketo conclusively rejected the create request.", optional: true },
+    { id: "uncertain", description: "A previous create may have succeeded but cannot be confirmed at the send cap.", optional: true },
+    { id: "defect", description: "Local email or name fields are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createLead. */
+export const CreateLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for upsertLeadByEmail. */
+export const UpsertLeadByEmailBranch = {
+  Synced: "synced",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Marketo created or updated the lead. */
+export const UpsertLeadByEmailBranchSynced = UpsertLeadByEmailBranch.Synced;
+/** Marketo conclusively rejected the upsert or found multiple matches. */
+export const UpsertLeadByEmailBranchProviderRejected = UpsertLeadByEmailBranch.ProviderRejected;
+/** Marketo returned malformed or oversized JSON. */
+export const UpsertLeadByEmailBranchInvalidResponse = UpsertLeadByEmailBranch.InvalidResponse;
+/** Local email or name fields are invalid. */
+export const UpsertLeadByEmailBranchDefect = UpsertLeadByEmailBranch.Defect;
+/** Manifest definition for upsertLeadByEmail. */
+export const UpsertLeadByEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertLeadByEmail" },
+  branches: [
+    { id: "synced", description: "Marketo created or updated the lead." },
+    { id: "providerRejected", description: "Marketo conclusively rejected the upsert or found multiple matches.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local email or name fields are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertLeadByEmail. */
+export const UpsertLeadByEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getLead. */
 export const GetLeadBranch = {
@@ -41,3 +449,66 @@ export const GetLeadDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getLead. */
 export const GetLeadMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for findLeadsByEmail. */
+export const FindLeadsByEmailBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Marketo returned the matching lead page. */
+export const FindLeadsByEmailBranchFound = FindLeadsByEmailBranch.Found;
+/** Marketo conclusively rejected the filter. */
+export const FindLeadsByEmailBranchProviderRejected = FindLeadsByEmailBranch.ProviderRejected;
+/** Marketo returned malformed or oversized JSON. */
+export const FindLeadsByEmailBranchInvalidResponse = FindLeadsByEmailBranch.InvalidResponse;
+/** Local email or connection configuration is invalid. */
+export const FindLeadsByEmailBranchDefect = FindLeadsByEmailBranch.Defect;
+/** Manifest definition for findLeadsByEmail. */
+export const FindLeadsByEmailDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "findLeadsByEmail" },
+  branches: [
+    { id: "found", description: "Marketo returned the matching lead page." },
+    { id: "providerRejected", description: "Marketo conclusively rejected the filter.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local email or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for findLeadsByEmail. */
+export const FindLeadsByEmailMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateLead. */
+export const UpdateLeadBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Marketo updated the selected lead. */
+export const UpdateLeadBranchUpdated = UpdateLeadBranch.Updated;
+/** Marketo found no lead for the ID. */
+export const UpdateLeadBranchNotFound = UpdateLeadBranch.NotFound;
+/** Marketo conclusively rejected the update. */
+export const UpdateLeadBranchProviderRejected = UpdateLeadBranch.ProviderRejected;
+/** Marketo returned malformed or oversized JSON. */
+export const UpdateLeadBranchInvalidResponse = UpdateLeadBranch.InvalidResponse;
+/** Local ID, name fields, or connection configuration is invalid. */
+export const UpdateLeadBranchDefect = UpdateLeadBranch.Defect;
+/** Manifest definition for updateLead. */
+export const UpdateLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateLead" },
+  branches: [
+    { id: "updated", description: "Marketo updated the selected lead." },
+    { id: "notFound", description: "Marketo found no lead for the ID.", optional: true },
+    { id: "providerRejected", description: "Marketo conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Marketo returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local ID, name fields, or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateLead. */
+export const UpdateLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

@@ -6,19 +6,20 @@ metadata:
   description: Read activity metadata and create, read, update, and delete selected lead, company, and opportunity fields in a Marketo Engage subscription.
   company: Adobe
   categories: [marketing]
-  version: v0.2.0
+  version: v0.3.0
 spec:
   provider: adobe
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-adobe-marketo
-      operations: [getLead]
+      operations: [getOpportunityByExternalID, createOpportunity, upsertOpportunity, deleteOpportunity, getCompanyByExternalID, createCompany, upsertCompany, deleteCompany, getActivityPagingToken, listActivityTypes, listActivities, createLead, upsertLeadByEmail, getLead, findLeadsByEmail, updateLead]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-adobe-marketo'
-      operations: [getLead]
+      exactIntegerModels: [ActivityType, ActivityMetadata, ListActivitiesInput, CompanyProfile, CompanyWriteResult, GetLeadInput, LeadProfile, CreatedLead, SyncedLead, UpdateLeadInput, UpdatedLead]
+      operations: [getOpportunityByExternalID, createOpportunity, upsertOpportunity, deleteOpportunity, getCompanyByExternalID, createCompany, upsertCompany, deleteCompany, getActivityPagingToken, listActivityTypes, listActivities, createLead, upsertLeadByEmail, getLead, findLeadsByEmail, updateLead]
       triggers: []
   codegen:
     go:

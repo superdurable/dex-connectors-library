@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { RefreshingCredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -94,29 +160,404 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** GetOpportunityByExternalIDInput identifies one opportunity by its stable external key. */
+export interface GetOpportunityByExternalIDInput {
+  /** ExternalOpportunityID is the key supplied when the opportunity was created. */
+  "externalOpportunityId": string;
+}
+/** OpportunityProfile contains only the provider GUID and name. */
+export interface OpportunityProfile {
+  /** MarketoGUID is the provider opportunity identifier. */
+  "marketoGUID": string;
+  /** Name is the opportunity display name. */
+  "name": string;
+}
+/** CreateOpportunityInput creates an opportunity under an external identifier. */
+export interface CreateOpportunityInput {
+  /** ExternalOpportunityID is a stable, unique key in the source system. */
+  "externalOpportunityId": string;
+  /** Name is the display name to create. */
+  "name": string;
+}
+/** OpportunityWriteResult identifies a created or updated opportunity. */
+export interface OpportunityWriteResult {
+  /** MarketoGUID is the provider opportunity identifier. */
+  "marketoGUID": string;
+  /** Status is created or updated. */
+  "status": string;
+}
+/** UpsertOpportunityInput replaces an opportunity's name by external identifier. */
+export interface UpsertOpportunityInput {
+  /** ExternalOpportunityID is the stable deduplication key. */
+  "externalOpportunityId": string;
+  /** Name is the display name to create or replace. */
+  "name": string;
+}
+/** DeleteOpportunityInput identifies an opportunity to remove by external key. */
+export interface DeleteOpportunityInput {
+  /** ExternalOpportunityID is the stable deduplication key. */
+  "externalOpportunityId": string;
+}
+/** DeletedOpportunity confirms the target opportunity is absent. */
+export interface DeletedOpportunity {
+  /** Deleted is true for both removed and already-absent opportunities. */
+  "deleted": boolean;
+}
+/** GetCompanyByExternalIDInput identifies one company by its stable external key. */
+export interface GetCompanyByExternalIDInput {
+  /** ExternalCompanyID is the key supplied when the company was created. */
+  "externalCompanyId": string;
+}
+/** CompanyProfile contains only the provider ID and display name. */
+export interface CompanyProfile {
+  /** ID is the Marketo company ID. */
+  "id": SignedInteger;
+  /** Company is the company display name. */
+  "company": string;
+}
+/** CreateCompanyInput creates a company under an external identifier. */
+export interface CreateCompanyInput {
+  /** ExternalCompanyID is a stable, unique key in the source system. */
+  "externalCompanyId": string;
+  /** Company is the display name to create. */
+  "company": string;
+}
+/** CompanyWriteResult identifies a created or updated company. */
+export interface CompanyWriteResult {
+  /** ID is the Marketo company ID. */
+  "id": SignedInteger;
+  /** Status is created or updated. */
+  "status": string;
+}
+/** UpsertCompanyInput replaces a company's name by external identifier. */
+export interface UpsertCompanyInput {
+  /** ExternalCompanyID is the stable deduplication key. */
+  "externalCompanyId": string;
+  /** Company is the display name to create or replace. */
+  "company": string;
+}
+/** DeleteCompanyInput identifies a company to remove by external key. */
+export interface DeleteCompanyInput {
+  /** ExternalCompanyID is the stable deduplication key. */
+  "externalCompanyId": string;
+}
+/** DeletedCompany confirms the target company is absent. */
+export interface DeletedCompany {
+  /** Deleted is true for both removed and already-absent companies. */
+  "deleted": boolean;
+}
+/** GetActivityPagingTokenInput selects the first activity timestamp to read. */
+export interface GetActivityPagingTokenInput {
+  /** SinceDatetime is an RFC 3339 timestamp with a timezone. */
+  "sinceDatetime": string;
+}
+/** ActivityPagingToken is a Marketo cursor for activity queries. */
+export interface ActivityPagingToken {
+  /** NextPageToken is passed to ListActivities. */
+  "nextPageToken": string;
+}
+/** ListActivityTypesInput requests all activity types in a subscription. */
+export interface ListActivityTypesInput {
+}
+/** ActivityType identifies an activity kind without exposing its attribute schema. */
+export interface ActivityType {
+  /** ID is the Marketo activity type ID. */
+  "id": SignedInteger;
+  /** Name is the activity type's display name. */
+  "name": string;
+}
+/** ActivityTypes contains the subscription's available activity types. */
+export interface ActivityTypes {
+  /** Types contains only IDs and display names. */
+  "types": Array<ActivityType> | null;
+}
+/** ListActivitiesInput selects one page and up to ten activity types. */
+export interface ListActivitiesInput {
+  /** NextPageToken comes from GetActivityPagingToken or the preceding page. */
+  "nextPageToken": string;
+  /** ActivityTypeIDs contains one to ten IDs from ListActivityTypes. */
+  "activityTypeIds": Array<SignedInteger> | null;
+}
+/** ActivityMetadata omits provider attributes, form fields, and URL values. */
+export interface ActivityMetadata {
+  /** MarketoGUID uniquely identifies an activity; older responses use the numeric ID. */
+  "marketoGUID": string;
+  /** LeadID identifies the lead associated with the activity. */
+  "leadId": SignedInteger;
+  /** ActivityTypeID identifies the activity type. */
+  "activityTypeId": SignedInteger;
+  /** ActivityDate is the provider timestamp. */
+  "activityDate": string;
+}
+/** ActivityPage contains safe activity metadata and the next cursor. */
+export interface ActivityPage {
+  /** Activities contains one page of activity metadata. */
+  "activities": Array<ActivityMetadata> | null;
+  /** NextPageToken is the cursor for the following page. */
+  "nextPageToken": string;
+  /** MoreResult is true while Marketo has more records in this result set. */
+  "moreResult": boolean;
+}
+/** CreateLeadInput creates one lead using an email as Marketo's deduplication key. */
+export interface CreateLeadInput {
+  /** Email is the lead's exact ASCII email address and is omitted from results. */
+  "email": string;
+  /** FirstName is the lead's first name when supplied. */
+  "firstName"?: string | undefined;
+  /** LastName is the lead's last name when supplied. */
+  "lastName"?: string | undefined;
+}
+/** CreatedLead identifies a lead accepted by Marketo. */
+export interface CreatedLead {
+  /** ID is the Marketo lead ID. */
+  "id": SignedInteger;
+  /** Status is created. */
+  "status": string;
+}
+/** UpsertLeadByEmailInput creates or updates one lead matched by email. */
+export interface UpsertLeadByEmailInput {
+  /** Email is the exact lookup address and is never returned in the result. */
+  "email": string;
+  /** FirstName replaces the first name when supplied. */
+  "firstName"?: string | undefined;
+  /** LastName replaces the last name when supplied. */
+  "lastName"?: string | undefined;
+}
+/** SyncedLead identifies a lead created or updated by Marketo. */
+export interface SyncedLead {
+  /** ID is the Marketo lead ID. */
+  "id": SignedInteger;
+  /** Status is created or updated. */
+  "status": string;
+}
 /** GetLeadInput selects one non-secret positive Marketo lead ID. */
 export interface GetLeadInput {
   /** LeadID is the ID shown on a lead detail page or returned by a lead query. */
-  "leadId": number;
+  "leadId": SignedInteger;
 }
 /** LeadProfile contains the selected ID and optional names, excluding email and other fields. */
 export interface LeadProfile {
   /** ID is the Marketo lead ID. */
-  "id": number;
+  "id": SignedInteger;
   /** FirstName is the lead's first name, or empty when absent. */
   "firstName": string;
   /** LastName is the lead's last name, or empty when absent. */
   "lastName": string;
 }
+/** FindLeadsByEmailInput selects a page of Marketo leads with one exact email. */
+export interface FindLeadsByEmailInput {
+  /** Email is the address to match; it is sent as a query value and excluded from results. */
+  "email": string;
+  /** NextPageToken is an opaque token returned by a previous page; blank starts a search. */
+  "nextPageToken"?: string | undefined;
+}
+/** LeadProfilesPage contains matching IDs and names without email addresses. */
+export interface LeadProfilesPage {
+  /** Leads contains the matching lead profiles. */
+  "leads": Array<LeadProfile> | null;
+  /** NextPageToken selects the next page, or is blank when no more results remain. */
+  "nextPageToken": string;
+}
+/** UpdateLeadInput replaces selected fields on an existing lead. */
+export interface UpdateLeadInput {
+  /** LeadID is the positive ID of the existing lead. */
+  "leadId": SignedInteger;
+  /** FirstName replaces the first name when supplied. */
+  "firstName"?: string | undefined;
+  /** LastName replaces the last name when supplied. */
+  "lastName"?: string | undefined;
+}
+/** UpdatedLead identifies an accepted lead update. */
+export interface UpdatedLead {
+  /** ID is the lead ID. */
+  "id": SignedInteger;
+  /** Status is Marketo's update status. */
+  "status": string;
+}
+
+/** Runtime validator for GetOpportunityByExternalIDInput. */
+export const GetOpportunityByExternalIDInputSchema = z.strictObject({
+  "externalOpportunityId": z.string(),
+}) satisfies z.ZodType<GetOpportunityByExternalIDInput>;
+
+/** Runtime validator for OpportunityProfile. */
+export const OpportunityProfileSchema = z.strictObject({
+  "marketoGUID": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<OpportunityProfile>;
+
+/** Runtime validator for CreateOpportunityInput. */
+export const CreateOpportunityInputSchema = z.strictObject({
+  "externalOpportunityId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateOpportunityInput>;
+
+/** Runtime validator for OpportunityWriteResult. */
+export const OpportunityWriteResultSchema = z.strictObject({
+  "marketoGUID": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<OpportunityWriteResult>;
+
+/** Runtime validator for UpsertOpportunityInput. */
+export const UpsertOpportunityInputSchema = z.strictObject({
+  "externalOpportunityId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpsertOpportunityInput>;
+
+/** Runtime validator for DeleteOpportunityInput. */
+export const DeleteOpportunityInputSchema = z.strictObject({
+  "externalOpportunityId": z.string(),
+}) satisfies z.ZodType<DeleteOpportunityInput>;
+
+/** Runtime validator for DeletedOpportunity. */
+export const DeletedOpportunitySchema = z.strictObject({
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedOpportunity>;
+
+/** Runtime validator for GetCompanyByExternalIDInput. */
+export const GetCompanyByExternalIDInputSchema = z.strictObject({
+  "externalCompanyId": z.string(),
+}) satisfies z.ZodType<GetCompanyByExternalIDInput>;
+
+/** Runtime validator for CompanyProfile. */
+export const CompanyProfileSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "company": z.string(),
+}) satisfies z.ZodType<CompanyProfile>;
+
+/** Runtime validator for CreateCompanyInput. */
+export const CreateCompanyInputSchema = z.strictObject({
+  "externalCompanyId": z.string(),
+  "company": z.string(),
+}) satisfies z.ZodType<CreateCompanyInput>;
+
+/** Runtime validator for CompanyWriteResult. */
+export const CompanyWriteResultSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "status": z.string(),
+}) satisfies z.ZodType<CompanyWriteResult>;
+
+/** Runtime validator for UpsertCompanyInput. */
+export const UpsertCompanyInputSchema = z.strictObject({
+  "externalCompanyId": z.string(),
+  "company": z.string(),
+}) satisfies z.ZodType<UpsertCompanyInput>;
+
+/** Runtime validator for DeleteCompanyInput. */
+export const DeleteCompanyInputSchema = z.strictObject({
+  "externalCompanyId": z.string(),
+}) satisfies z.ZodType<DeleteCompanyInput>;
+
+/** Runtime validator for DeletedCompany. */
+export const DeletedCompanySchema = z.strictObject({
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedCompany>;
+
+/** Runtime validator for GetActivityPagingTokenInput. */
+export const GetActivityPagingTokenInputSchema = z.strictObject({
+  "sinceDatetime": z.string(),
+}) satisfies z.ZodType<GetActivityPagingTokenInput>;
+
+/** Runtime validator for ActivityPagingToken. */
+export const ActivityPagingTokenSchema = z.strictObject({
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<ActivityPagingToken>;
+
+/** Runtime validator for ListActivityTypesInput. */
+export const ListActivityTypesInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListActivityTypesInput>;
+
+/** Runtime validator for ActivityType. */
+export const ActivityTypeSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+}) satisfies z.ZodType<ActivityType>;
+
+/** Runtime validator for ActivityTypes. */
+export const ActivityTypesSchema = z.strictObject({
+  "types": z.array(ActivityTypeSchema).nullable(),
+}) satisfies z.ZodType<ActivityTypes>;
+
+/** Runtime validator for ListActivitiesInput. */
+export const ListActivitiesInputSchema = z.strictObject({
+  "nextPageToken": z.string(),
+  "activityTypeIds": z.array(signedIntegerSchema).nullable(),
+}) satisfies z.ZodType<ListActivitiesInput>;
+
+/** Runtime validator for ActivityMetadata. */
+export const ActivityMetadataSchema = z.strictObject({
+  "marketoGUID": z.string(),
+  "leadId": signedIntegerSchema,
+  "activityTypeId": signedIntegerSchema,
+  "activityDate": z.string(),
+}) satisfies z.ZodType<ActivityMetadata>;
+
+/** Runtime validator for ActivityPage. */
+export const ActivityPageSchema = z.strictObject({
+  "activities": z.array(ActivityMetadataSchema).nullable(),
+  "nextPageToken": z.string(),
+  "moreResult": z.boolean(),
+}) satisfies z.ZodType<ActivityPage>;
+
+/** Runtime validator for CreateLeadInput. */
+export const CreateLeadInputSchema = z.strictObject({
+  "email": z.string(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<CreateLeadInput>;
+
+/** Runtime validator for CreatedLead. */
+export const CreatedLeadSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "status": z.string(),
+}) satisfies z.ZodType<CreatedLead>;
+
+/** Runtime validator for UpsertLeadByEmailInput. */
+export const UpsertLeadByEmailInputSchema = z.strictObject({
+  "email": z.string(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<UpsertLeadByEmailInput>;
+
+/** Runtime validator for SyncedLead. */
+export const SyncedLeadSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "status": z.string(),
+}) satisfies z.ZodType<SyncedLead>;
 
 /** Runtime validator for GetLeadInput. */
 export const GetLeadInputSchema = z.strictObject({
-  "leadId": z.number().int(),
+  "leadId": signedIntegerSchema,
 }) satisfies z.ZodType<GetLeadInput>;
 
 /** Runtime validator for LeadProfile. */
 export const LeadProfileSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "firstName": z.string(),
   "lastName": z.string(),
 }) satisfies z.ZodType<LeadProfile>;
+
+/** Runtime validator for FindLeadsByEmailInput. */
+export const FindLeadsByEmailInputSchema = z.strictObject({
+  "email": z.string(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<FindLeadsByEmailInput>;
+
+/** Runtime validator for LeadProfilesPage. */
+export const LeadProfilesPageSchema = z.strictObject({
+  "leads": z.array(LeadProfileSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<LeadProfilesPage>;
+
+/** Runtime validator for UpdateLeadInput. */
+export const UpdateLeadInputSchema = z.strictObject({
+  "leadId": signedIntegerSchema,
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<UpdateLeadInput>;
+
+/** Runtime validator for UpdatedLead. */
+export const UpdatedLeadSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "status": z.string(),
+}) satisfies z.ZodType<UpdatedLead>;

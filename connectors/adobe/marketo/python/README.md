@@ -1,3 +1,7 @@
 # Marketo Python connector
 
-Implements `getLead` for a lead ID and names. Go-recorded conformance covers exact requests, branches, retries, and outputs. Configure a Marketo API-Only user and Custom service using the [connection guide](../README.md). The [runnable Dex Flow](examples/lead_inspection/README.md) exercises the package. Live Marketo authorization remains unverified.
+The package implements all 16 Marketo operations for leads, companies, opportunities, and activity metadata. The [connection guide](../README.md) covers API-Only users, Custom services, subscription endpoints, and write behavior.
+
+The [example Worker](examples/lead_inspection/README.md) registers the management Flows using the static `adobe-marketo` connection. Local tests replay Go-recorded requests and outcomes and run the Flows through a real Dex Worker with a provider stand-in. Live Marketo authorization remains unverified.
+
+Custom connections built with `new_connection_with_operations` now supply the complete operation set.

@@ -94,7 +94,7 @@ func (operation GetActivityPagingTokenOperation) Invoke(call sdkgo.Call, input G
 		return activityBranch[ActivityPagingToken]("getActivityPagingToken", GetActivityPagingTokenBranchDefect, sdkgo.FailureValidation, "activity timestamp must use RFC 3339 with a timezone")
 	}
 	path := "/v1/activities/pagingtoken.json?" + url.Values{"sinceDatetime": {input.SinceDatetime}}.Encode()
-	return activityQuery(call, operation.client, path, "getActivityPagingToken", GetActivityPagingTokenBranchFound, GetActivityPagingTokenBranchProviderRejected, GetActivityPagingTokenBranchInvalidResponse, func(envelope activityEnvelope) (ActivityPagingToken, bool) {
+	return activityQuery(call, operation.client, path, "getActivityPagingToken", GetActivityPagingTokenBranchFound, GetActivityPagingTokenBranchProviderRejected, GetActivityPagingTokenBranchInvalidResponse, GetActivityPagingTokenBranchProviderRejected, func(envelope activityEnvelope) (ActivityPagingToken, bool) {
 		return ActivityPagingToken{NextPageToken: envelope.NextPageToken}, validActivityToken(envelope.NextPageToken)
 	})
 }
@@ -114,7 +114,7 @@ func (ListActivityTypesOperation) Definition() sdkgo.QueryDefinition {
 
 // Invoke reads activity types and discards potentially sensitive attribute definitions.
 func (operation ListActivityTypesOperation) Invoke(call sdkgo.Call, _ ListActivityTypesInput) sdkgo.QueryAttempt[ActivityTypes] {
-	return activityQuery(call, operation.client, "/v1/activities/types.json", "listActivityTypes", ListActivityTypesBranchFound, ListActivityTypesBranchProviderRejected, ListActivityTypesBranchInvalidResponse, func(envelope activityEnvelope) (ActivityTypes, bool) {
+	return activityQuery(call, operation.client, "/v1/activities/types.json", "listActivityTypes", ListActivityTypesBranchFound, ListActivityTypesBranchProviderRejected, ListActivityTypesBranchInvalidResponse, ListActivityTypesBranchDefect, func(envelope activityEnvelope) (ActivityTypes, bool) {
 		var types []ActivityType
 		if len(envelope.Result) == 0 || json.Unmarshal(envelope.Result, &types) != nil || types == nil {
 			return ActivityTypes{}, false
@@ -154,7 +154,7 @@ func (operation ListActivitiesOperation) Invoke(call sdkgo.Call, input ListActiv
 		identifiers = append(identifiers, strconv.FormatInt(identifier, 10))
 	}
 	path := "/v1/activities.json?" + url.Values{"nextPageToken": {input.NextPageToken}, "activityTypeIds": {strings.Join(identifiers, ",")}}.Encode()
-	return activityQuery(call, operation.client, path, "listActivities", ListActivitiesBranchFound, ListActivitiesBranchProviderRejected, ListActivitiesBranchInvalidResponse, func(envelope activityEnvelope) (ActivityPage, bool) {
+	return activityQuery(call, operation.client, path, "listActivities", ListActivitiesBranchFound, ListActivitiesBranchProviderRejected, ListActivitiesBranchInvalidResponse, ListActivitiesBranchProviderRejected, func(envelope activityEnvelope) (ActivityPage, bool) {
 		var activities []struct {
 			ID int64 `json:"id"`
 			ActivityMetadata
@@ -186,10 +186,10 @@ type activityEnvelope struct {
 	} `json:"errors"`
 }
 
-func activityQuery[T any](call sdkgo.Call, client *Client, path, operation string, found, rejected, invalid sdkgo.BranchID, decode func(activityEnvelope) (T, bool)) sdkgo.QueryAttempt[T] {
+func activityQuery[T any](call sdkgo.Call, client *Client, path, operation string, found, rejected, invalid, authFailure sdkgo.BranchID, decode func(activityEnvelope) (T, bool)) sdkgo.QueryAttempt[T] {
 	response := client.requestLeadAPI(call, http.MethodGet, path, nil)
 	if errors.Is(response.err, errLeadReauthorization) {
-		return activityBranch[T](operation, rejected, sdkgo.FailureAuthentication, "Marketo connection needs authorization")
+		return activityBranch[T](operation, authFailure, sdkgo.FailureAuthentication, "Marketo connection needs authorization")
 	}
 	if errors.Is(response.err, errLeadCredentials) || errors.Is(response.err, errLeadTransport) {
 		return activityRetry[T](operation, sdkgo.FailureTransport, "Marketo request or credential refresh failed", 0)

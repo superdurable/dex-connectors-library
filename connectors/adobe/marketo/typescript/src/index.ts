@@ -7,3 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { MarketoClient, GetLeadOperation, type MarketoClientOptions } from './client.js';
+export * from './management.js';

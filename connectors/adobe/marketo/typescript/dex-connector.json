@@ -1,12 +1,713 @@
 {
   "connectorId": "adobe-marketo",
-  "releaseTag": "connectors/adobe/marketo/go/v0.2.0",
+  "releaseTag": "connectors/adobe/marketo/go/v0.3.0",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-adobe-marketo",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newGetOpportunityByExternalIDStep",
+      "kind": "query",
+      "operationId": "getOpportunityByExternalID",
+      "inputType": "GetOpportunityByExternalIDInput",
+      "description": "Read one opportunity GUID and name by its external ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetOpportunityByExternalIDInput identifies one opportunity by its stable external key.",
+        "properties": {
+          "externalOpportunityId": {
+            "description": "ExternalOpportunityID is the key supplied when the opportunity was created.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalOpportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateOpportunityStep",
+      "kind": "mutation",
+      "operationId": "createOpportunity",
+      "inputType": "CreateOpportunityInput",
+      "description": "Create one opportunity by external ID with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "alreadyExists",
+          "field": "alreadyExists",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateOpportunityInput creates an opportunity under an external identifier.",
+        "properties": {
+          "externalOpportunityId": {
+            "description": "ExternalOpportunityID is a stable, unique key in the source system.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the display name to create.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalOpportunityId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpsertOpportunityStep",
+      "kind": "mutation",
+      "operationId": "upsertOpportunity",
+      "inputType": "UpsertOpportunityInput",
+      "description": "Create or replace an opportunity name using its external ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "synced",
+          "field": "synced",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertOpportunityInput replaces an opportunity's name by external identifier.",
+        "properties": {
+          "externalOpportunityId": {
+            "description": "ExternalOpportunityID is the stable deduplication key.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the display name to create or replace.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalOpportunityId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteOpportunityStep",
+      "kind": "mutation",
+      "operationId": "deleteOpportunity",
+      "inputType": "DeleteOpportunityInput",
+      "description": "Delete an opportunity by external ID; an already-absent opportunity converges to deleted.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteOpportunityInput identifies an opportunity to remove by external key.",
+        "properties": {
+          "externalOpportunityId": {
+            "description": "ExternalOpportunityID is the stable deduplication key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalOpportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCompanyByExternalIDStep",
+      "kind": "query",
+      "operationId": "getCompanyByExternalID",
+      "inputType": "GetCompanyByExternalIDInput",
+      "description": "Read one company ID and name by its external company ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCompanyByExternalIDInput identifies one company by its stable external key.",
+        "properties": {
+          "externalCompanyId": {
+            "description": "ExternalCompanyID is the key supplied when the company was created.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalCompanyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateCompanyStep",
+      "kind": "mutation",
+      "operationId": "createCompany",
+      "inputType": "CreateCompanyInput",
+      "description": "Create one company by external ID with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "alreadyExists",
+          "field": "alreadyExists",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCompanyInput creates a company under an external identifier.",
+        "properties": {
+          "company": {
+            "description": "Company is the display name to create.",
+            "type": "string"
+          },
+          "externalCompanyId": {
+            "description": "ExternalCompanyID is a stable, unique key in the source system.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company",
+          "externalCompanyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpsertCompanyStep",
+      "kind": "mutation",
+      "operationId": "upsertCompany",
+      "inputType": "UpsertCompanyInput",
+      "description": "Create or replace a company's name using its external ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "synced",
+          "field": "synced",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertCompanyInput replaces a company's name by external identifier.",
+        "properties": {
+          "company": {
+            "description": "Company is the display name to create or replace.",
+            "type": "string"
+          },
+          "externalCompanyId": {
+            "description": "ExternalCompanyID is the stable deduplication key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company",
+          "externalCompanyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCompanyStep",
+      "kind": "mutation",
+      "operationId": "deleteCompany",
+      "inputType": "DeleteCompanyInput",
+      "description": "Delete a company by external ID; an already-absent company converges to deleted.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCompanyInput identifies a company to remove by external key.",
+        "properties": {
+          "externalCompanyId": {
+            "description": "ExternalCompanyID is the stable deduplication key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalCompanyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetActivityPagingTokenStep",
+      "kind": "query",
+      "operationId": "getActivityPagingToken",
+      "inputType": "GetActivityPagingTokenInput",
+      "description": "Get an activity cursor for an ISO 8601 date and time.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetActivityPagingTokenInput selects the first activity timestamp to read.",
+        "properties": {
+          "sinceDatetime": {
+            "description": "SinceDatetime is an RFC 3339 timestamp with a timezone.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sinceDatetime"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListActivityTypesStep",
+      "kind": "query",
+      "operationId": "listActivityTypes",
+      "inputType": "ListActivityTypesInput",
+      "description": "List activity type IDs and names without provider attributes.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListActivityTypesInput requests all activity types in a subscription.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListActivitiesStep",
+      "kind": "query",
+      "operationId": "listActivities",
+      "inputType": "ListActivitiesInput",
+      "description": "Read one page of activity IDs, lead IDs, types, and dates without activity attributes.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListActivitiesInput selects one page and up to ten activity types.",
+        "properties": {
+          "activityTypeIds": {
+            "description": "ActivityTypeIDs contains one to ten IDs from ListActivityTypes.",
+            "items": {
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "nextPageToken": {
+            "description": "NextPageToken comes from GetActivityPagingToken or the preceding page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityTypeIds",
+          "nextPageToken"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateLeadStep",
+      "kind": "mutation",
+      "operationId": "createLead",
+      "inputType": "CreateLeadInput",
+      "description": "Create one lead by email with createOnly and bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "alreadyExists",
+          "field": "alreadyExists",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateLeadInput creates one lead using an email as Marketo's deduplication key.",
+        "properties": {
+          "email": {
+            "description": "Email is the lead's exact ASCII email address and is omitted from results.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the lead's first name when supplied.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the lead's last name when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpsertLeadByEmailStep",
+      "kind": "mutation",
+      "operationId": "upsertLeadByEmail",
+      "inputType": "UpsertLeadByEmailInput",
+      "description": "Create or replace selected names on the lead matching one email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "synced",
+          "field": "synced",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertLeadByEmailInput creates or updates one lead matched by email.",
+        "properties": {
+          "email": {
+            "description": "Email is the exact lookup address and is never returned in the result.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName replaces the first name when supplied.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName replaces the last name when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetLeadStep",
       "kind": "query",
@@ -52,6 +753,121 @@
         "properties": {
           "leadId": {
             "description": "LeadID is the ID shown on a lead detail page or returned by a lead query.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newFindLeadsByEmailStep",
+      "kind": "query",
+      "operationId": "findLeadsByEmail",
+      "inputType": "FindLeadsByEmailInput",
+      "description": "Find a cursor page of leads by email, returning only IDs and names.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "FindLeadsByEmailInput selects a page of Marketo leads with one exact email.",
+        "properties": {
+          "email": {
+            "description": "Email is the address to match; it is sent as a query value and excluded from results.",
+            "type": "string"
+          },
+          "nextPageToken": {
+            "description": "NextPageToken is an opaque token returned by a previous page; blank starts a search.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateLeadStep",
+      "kind": "mutation",
+      "operationId": "updateLead",
+      "inputType": "UpdateLeadInput",
+      "description": "Set one lead's selected names by ID using Marketo updateOnly.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateLeadInput replaces selected fields on an existing lead.",
+        "properties": {
+          "firstName": {
+            "description": "FirstName replaces the first name when supplied.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName replaces the last name when supplied.",
+            "type": "string"
+          },
+          "leadId": {
+            "description": "LeadID is the positive ID of the existing lead.",
             "type": "integer"
           }
         },

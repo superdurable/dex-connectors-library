@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode, urlsplit
 
 import httpx
@@ -36,6 +36,9 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_LEAD_DEFINITION
 from .models import GetLeadInput, LeadProfile
+
+if TYPE_CHECKING:
+    from . import management
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,27 +152,123 @@ class Client:
         """Bind the getLead Query to this client."""
         return GetLeadOperation(self)
 
+    def get_opportunity_by_external_id(self) -> management.GetOpportunityByExternalIDOperation:
+        """Bind the getOpportunityByExternalID operation."""
+        from .management import GetOpportunityByExternalIDOperation
+
+        return GetOpportunityByExternalIDOperation(self)
+
+    def create_opportunity(self) -> management.CreateOpportunityOperation:
+        """Bind the createOpportunity operation."""
+        from .management import CreateOpportunityOperation
+
+        return CreateOpportunityOperation(self)
+
+    def upsert_opportunity(self) -> management.UpsertOpportunityOperation:
+        """Bind the upsertOpportunity operation."""
+        from .management import UpsertOpportunityOperation
+
+        return UpsertOpportunityOperation(self)
+
+    def delete_opportunity(self) -> management.DeleteOpportunityOperation:
+        """Bind the deleteOpportunity operation."""
+        from .management import DeleteOpportunityOperation
+
+        return DeleteOpportunityOperation(self)
+
+    def get_company_by_external_id(self) -> management.GetCompanyByExternalIDOperation:
+        """Bind the getCompanyByExternalID operation."""
+        from .management import GetCompanyByExternalIDOperation
+
+        return GetCompanyByExternalIDOperation(self)
+
+    def create_company(self) -> management.CreateCompanyOperation:
+        """Bind the createCompany operation."""
+        from .management import CreateCompanyOperation
+
+        return CreateCompanyOperation(self)
+
+    def upsert_company(self) -> management.UpsertCompanyOperation:
+        """Bind the upsertCompany operation."""
+        from .management import UpsertCompanyOperation
+
+        return UpsertCompanyOperation(self)
+
+    def delete_company(self) -> management.DeleteCompanyOperation:
+        """Bind the deleteCompany operation."""
+        from .management import DeleteCompanyOperation
+
+        return DeleteCompanyOperation(self)
+
+    def get_activity_paging_token(self) -> management.GetActivityPagingTokenOperation:
+        """Bind the getActivityPagingToken operation."""
+        from .management import GetActivityPagingTokenOperation
+
+        return GetActivityPagingTokenOperation(self)
+
+    def list_activity_types(self) -> management.ListActivityTypesOperation:
+        """Bind the listActivityTypes operation."""
+        from .management import ListActivityTypesOperation
+
+        return ListActivityTypesOperation(self)
+
+    def list_activities(self) -> management.ListActivitiesOperation:
+        """Bind the listActivities operation."""
+        from .management import ListActivitiesOperation
+
+        return ListActivitiesOperation(self)
+
+    def create_lead(self) -> management.CreateLeadOperation:
+        """Bind the createLead operation."""
+        from .management import CreateLeadOperation
+
+        return CreateLeadOperation(self)
+
+    def upsert_lead_by_email(self) -> management.UpsertLeadByEmailOperation:
+        """Bind the upsertLeadByEmail operation."""
+        from .management import UpsertLeadByEmailOperation
+
+        return UpsertLeadByEmailOperation(self)
+
+    def find_leads_by_email(self) -> management.FindLeadsByEmailOperation:
+        """Bind the findLeadsByEmail operation."""
+        from .management import FindLeadsByEmailOperation
+
+        return FindLeadsByEmailOperation(self)
+
+    def update_lead(self) -> management.UpdateLeadOperation:
+        """Bind the updateLead operation."""
+        from .management import UpdateLeadOperation
+
+        return UpdateLeadOperation(self)
+
     async def aclose(self) -> None:
         """Close only the HTTP client created by this connector."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, lead_id: int) -> _Exchange:
+        query = urlencode({"fields": "id,firstName,lastName"})
+        return await self._request(call, "GET", f"/v1/lead/{lead_id}.json?{query}")
+
+    async def _request(self, call: Call, method: str, path: str, payload: object = None) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             token = credential.access_token.reveal()
         except ReauthorizationRequiredError:
             return _Exchange(error="credential")
         except Exception:
-            return _Exchange(error="request")
+            return _Exchange(error="refresh")
         if not is_header_safe_credential(token):
             return _Exchange(error="credential")
-        query = urlencode({"fields": "id,firstName,lastName"})
+        headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
+        content = None
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
+            content = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
         try:
             request = self.http_client.build_request(
-                "GET",
-                f"{self.rest_endpoint}/v1/lead/{lead_id}.json?{query}",
-                headers={"Accept": "application/json", "Authorization": "Bearer " + token},
+                method, self.rest_endpoint + path, headers=headers, content=content
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
@@ -201,12 +300,16 @@ class GetLeadOperation:
 
     async def invoke(self, call: Call, input: GetLeadInput) -> QueryAttempt[LeadProfile]:
         """Classify lead lookup outcomes consistently with Go."""
-        if not isinstance(input, GetLeadInput) or type(input.lead_id) is not int or input.lead_id <= 0:
+        if (
+            not isinstance(input, GetLeadInput)
+            or type(input.lead_id) is not int
+            or not 0 < input.lead_id < 1 << 63
+        ):
             return _branch("defect", FailureKind.VALIDATION, "Marketo lead ID must be positive")
         exchange = await self.client._get(call, input.lead_id)
         if exchange.error == "credential":
             return _branch("defect", FailureKind.AUTHENTICATION, "Marketo connection needs authorization")
-        if exchange.error == "request":
+        if exchange.error in {"refresh", "request"}:
             return _retry(FailureKind.TRANSPORT, "Marketo request failed")
         if exchange.status == 429:
             return _retry(FailureKind.RATE_LIMIT, "Marketo rate limited the request", exchange.retry_after)

@@ -2,10 +2,404 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetLeadInput, LeadProfile } from './models.js';
+import type { GetOpportunityByExternalIDInput, OpportunityProfile, CreateOpportunityInput, OpportunityWriteResult, UpsertOpportunityInput, DeleteOpportunityInput, DeletedOpportunity, GetCompanyByExternalIDInput, CompanyProfile, CreateCompanyInput, CompanyWriteResult, UpsertCompanyInput, DeleteCompanyInput, DeletedCompany, GetActivityPagingTokenInput, ActivityPagingToken, ListActivityTypesInput, ActivityTypes, ListActivitiesInput, ActivityPage, CreateLeadInput, CreatedLead, UpsertLeadByEmailInput, SyncedLead, GetLeadInput, LeadProfile, FindLeadsByEmailInput, LeadProfilesPage, UpdateLeadInput, UpdatedLead } from './models.js';
+
+/** Configuration for the getOpportunityByExternalID connector Step. */
+export interface GetOpportunityByExternalIDStepConfig<StepInput, OperationInput = GetOpportunityByExternalIDInput, OperationOutput = OpportunityProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getOpportunityByExternalID(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo returned the opportunity. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo found no matching opportunity. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo rejected the opportunity lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo returned malformed opportunity JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The external opportunity ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getOpportunityByExternalID Step from a named connection. */
+export function newGetOpportunityByExternalIDStep<StepInput, OperationInput = GetOpportunityByExternalIDInput, OperationOutput = OpportunityProfile>(configuration: GetOpportunityByExternalIDStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getOpportunityByExternalID(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createOpportunity connector Step. */
+export interface CreateOpportunityStepConfig<StepInput, OperationInput = CreateOpportunityInput, OperationOutput = OpportunityWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createOpportunity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo created the opportunity. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** An opportunity already uses the external ID. */
+  alreadyExists?: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo conclusively rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A prior create may have succeeded but cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The external opportunity ID or name is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createOpportunity Step from a named connection. */
+export function newCreateOpportunityStep<StepInput, OperationInput = CreateOpportunityInput, OperationOutput = OpportunityWriteResult>(configuration: CreateOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, alreadyExists, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createOpportunity(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(alreadyExists ? [goToBranch("alreadyExists", alreadyExists)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the upsertOpportunity connector Step. */
+export interface UpsertOpportunityStepConfig<StepInput, OperationInput = UpsertOpportunityInput, OperationOutput = OpportunityWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ upsertOpportunity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo created or updated the opportunity. */
+  synced: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo rejected the upsert. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo returned malformed opportunity JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The external opportunity ID or name is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the upsertOpportunity Step from a named connection. */
+export function newUpsertOpportunityStep<StepInput, OperationInput = UpsertOpportunityInput, OperationOutput = OpportunityWriteResult>(configuration: UpsertOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, synced, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.upsertOpportunity(), connection: connection.reference, branches: [
+    goToBranch("synced", synced),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteOpportunity connector Step. */
+export interface DeleteOpportunityStepConfig<StepInput, OperationInput = DeleteOpportunityInput, OperationOutput = DeletedOpportunity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteOpportunity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The opportunity is absent after the call. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo rejected deletion, including existing opportunity roles. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo returned malformed deletion JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The external opportunity ID is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteOpportunity Step from a named connection. */
+export function newDeleteOpportunityStep<StepInput, OperationInput = DeleteOpportunityInput, OperationOutput = DeletedOpportunity>(configuration: DeleteOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteOpportunity(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCompanyByExternalID connector Step. */
+export interface GetCompanyByExternalIDStepConfig<StepInput, OperationInput = GetCompanyByExternalIDInput, OperationOutput = CompanyProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCompanyByExternalID(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo returned the company. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo found no matching company. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo rejected the company lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo returned malformed company JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The external company ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCompanyByExternalID Step from a named connection. */
+export function newGetCompanyByExternalIDStep<StepInput, OperationInput = GetCompanyByExternalIDInput, OperationOutput = CompanyProfile>(configuration: GetCompanyByExternalIDStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCompanyByExternalID(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createCompany connector Step. */
+export interface CreateCompanyStepConfig<StepInput, OperationInput = CreateCompanyInput, OperationOutput = CompanyWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCompany(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo created the company. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** A company already uses the external ID. */
+  alreadyExists?: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo conclusively rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A prior create may have succeeded but cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The external company ID or name is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCompany Step from a named connection. */
+export function newCreateCompanyStep<StepInput, OperationInput = CreateCompanyInput, OperationOutput = CompanyWriteResult>(configuration: CreateCompanyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, alreadyExists, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCompany(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(alreadyExists ? [goToBranch("alreadyExists", alreadyExists)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the upsertCompany connector Step. */
+export interface UpsertCompanyStepConfig<StepInput, OperationInput = UpsertCompanyInput, OperationOutput = CompanyWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ upsertCompany(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo created or updated the company. */
+  synced: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo rejected the upsert. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo returned malformed company JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The external company ID or name is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the upsertCompany Step from a named connection. */
+export function newUpsertCompanyStep<StepInput, OperationInput = UpsertCompanyInput, OperationOutput = CompanyWriteResult>(configuration: UpsertCompanyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, synced, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.upsertCompany(), connection: connection.reference, branches: [
+    goToBranch("synced", synced),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteCompany connector Step. */
+export interface DeleteCompanyStepConfig<StepInput, OperationInput = DeleteCompanyInput, OperationOutput = DeletedCompany> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteCompany(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The company is absent after the call. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo returned malformed deletion JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The external company ID is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteCompany Step from a named connection. */
+export function newDeleteCompanyStep<StepInput, OperationInput = DeleteCompanyInput, OperationOutput = DeletedCompany>(configuration: DeleteCompanyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteCompany(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getActivityPagingToken connector Step. */
+export interface GetActivityPagingTokenStepConfig<StepInput, OperationInput = GetActivityPagingTokenInput, OperationOutput = ActivityPagingToken> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getActivityPagingToken(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo returned an activity cursor. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo rejected the date or activity permission. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo returned malformed activity cursor JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The date and time is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getActivityPagingToken Step from a named connection. */
+export function newGetActivityPagingTokenStep<StepInput, OperationInput = GetActivityPagingTokenInput, OperationOutput = ActivityPagingToken>(configuration: GetActivityPagingTokenStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getActivityPagingToken(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listActivityTypes connector Step. */
+export interface ListActivityTypesStepConfig<StepInput, OperationInput = ListActivityTypesInput, OperationOutput = ActivityTypes> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listActivityTypes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo returned activity types. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo rejected the activity type request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo returned malformed activity type JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The connection configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listActivityTypes Step from a named connection. */
+export function newListActivityTypesStep<StepInput, OperationInput = ListActivityTypesInput, OperationOutput = ActivityTypes>(configuration: ListActivityTypesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listActivityTypes(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listActivities connector Step. */
+export interface ListActivitiesStepConfig<StepInput, OperationInput = ListActivitiesInput, OperationOutput = ActivityPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listActivities(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo returned an activity page. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo rejected the cursor or activity type IDs. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo returned malformed activity JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The cursor or activity type IDs are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listActivities Step from a named connection. */
+export function newListActivitiesStep<StepInput, OperationInput = ListActivitiesInput, OperationOutput = ActivityPage>(configuration: ListActivitiesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listActivities(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createLead connector Step. */
+export interface CreateLeadStepConfig<StepInput, OperationInput = CreateLeadInput, OperationOutput = CreatedLead> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createLead(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo created the lead. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo found an existing lead for this email. */
+  alreadyExists?: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo conclusively rejected the create request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A previous create may have succeeded but cannot be confirmed at the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local email or name fields are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createLead Step from a named connection. */
+export function newCreateLeadStep<StepInput, OperationInput = CreateLeadInput, OperationOutput = CreatedLead>(configuration: CreateLeadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, alreadyExists, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createLead(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(alreadyExists ? [goToBranch("alreadyExists", alreadyExists)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the upsertLeadByEmail connector Step. */
+export interface UpsertLeadByEmailStepConfig<StepInput, OperationInput = UpsertLeadByEmailInput, OperationOutput = SyncedLead> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ upsertLeadByEmail(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo created or updated the lead. */
+  synced: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo conclusively rejected the upsert or found multiple matches. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local email or name fields are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the upsertLeadByEmail Step from a named connection. */
+export function newUpsertLeadByEmailStep<StepInput, OperationInput = UpsertLeadByEmailInput, OperationOutput = SyncedLead>(configuration: UpsertLeadByEmailStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, synced, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.upsertLeadByEmail(), connection: connection.reference, branches: [
+    goToBranch("synced", synced),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getLead connector Step. */
 export interface GetLeadStepConfig<StepInput, OperationInput = GetLeadInput, OperationOutput = LeadProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -31,6 +425,68 @@ export function newGetLeadStep<StepInput, OperationInput = GetLeadInput, Operati
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getLead(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the findLeadsByEmail connector Step. */
+export interface FindLeadsByEmailStepConfig<StepInput, OperationInput = FindLeadsByEmailInput, OperationOutput = LeadProfilesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ findLeadsByEmail(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo returned the matching lead page. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo conclusively rejected the filter. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Marketo returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local email or connection configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the findLeadsByEmail Step from a named connection. */
+export function newFindLeadsByEmailStep<StepInput, OperationInput = FindLeadsByEmailInput, OperationOutput = LeadProfilesPage>(configuration: FindLeadsByEmailStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.findLeadsByEmail(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateLead connector Step. */
+export interface UpdateLeadStepConfig<StepInput, OperationInput = UpdateLeadInput, OperationOutput = UpdatedLead> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateLead(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Marketo updated the selected lead. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo found no lead for the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Marketo returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local ID, name fields, or connection configuration is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateLead Step from a named connection. */
+export function newUpdateLeadStep<StepInput, OperationInput = UpdateLeadInput, OperationOutput = UpdatedLead>(configuration: UpdateLeadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateLead(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
