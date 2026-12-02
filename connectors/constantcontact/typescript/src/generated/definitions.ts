@@ -2,12 +2,363 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "constantcontact";
 /** Provider identity for named connections. */
 export const ProviderID = "constantcontact";
+
+/** Branch IDs for getSegment. */
+export const GetSegmentBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Constant Contact returned the segment. */
+export const GetSegmentBranchFound = GetSegmentBranch.Found;
+/** The segment does not exist. */
+export const GetSegmentBranchNotFound = GetSegmentBranch.NotFound;
+/** Constant Contact rejected the lookup. */
+export const GetSegmentBranchProviderRejected = GetSegmentBranch.ProviderRejected;
+/** Constant Contact returned malformed segment JSON. */
+export const GetSegmentBranchInvalidResponse = GetSegmentBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetSegmentBranchDefect = GetSegmentBranch.Defect;
+/** Manifest definition for getSegment. */
+export const GetSegmentDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSegment" },
+  branches: [
+    { id: "found", description: "Constant Contact returned the segment." },
+    { id: "notFound", description: "The segment does not exist.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Constant Contact returned malformed segment JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSegment. */
+export const GetSegmentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSegments. */
+export const ListSegmentsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Constant Contact returned a segment page. */
+export const ListSegmentsBranchListed = ListSegmentsBranch.Listed;
+/** Constant Contact rejected the lookup. */
+export const ListSegmentsBranchProviderRejected = ListSegmentsBranch.ProviderRejected;
+/** Constant Contact returned malformed segment JSON. */
+export const ListSegmentsBranchInvalidResponse = ListSegmentsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListSegmentsBranchDefect = ListSegmentsBranch.Defect;
+/** Manifest definition for listSegments. */
+export const ListSegmentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSegments" },
+  branches: [
+    { id: "listed", description: "Constant Contact returned a segment page." },
+    { id: "providerRejected", description: "Constant Contact rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Constant Contact returned malformed segment JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSegments. */
+export const ListSegmentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createSegment. */
+export const CreateSegmentBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  AlreadyExists: "alreadyExists",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Constant Contact created the segment. */
+export const CreateSegmentBranchCreated = CreateSegmentBranch.Created;
+/** An earlier segment creation could not be confirmed after the send cap. */
+export const CreateSegmentBranchUncertain = CreateSegmentBranch.Uncertain;
+/** No longer selected; a 409 cannot prove this segment was not created. */
+export const CreateSegmentBranchAlreadyExists = CreateSegmentBranch.AlreadyExists;
+/** Constant Contact rejected creation. */
+export const CreateSegmentBranchProviderRejected = CreateSegmentBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateSegmentBranchDefect = CreateSegmentBranch.Defect;
+/** Manifest definition for createSegment. */
+export const CreateSegmentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSegment" },
+  branches: [
+    { id: "created", description: "Constant Contact created the segment." },
+    { id: "uncertain", description: "An earlier segment creation could not be confirmed after the send cap.", optional: true },
+    { id: "alreadyExists", description: "No longer selected; a 409 cannot prove this segment was not created.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected creation.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSegment. */
+export const CreateSegmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSegment. */
+export const UpdateSegmentBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Constant Contact updated the segment. */
+export const UpdateSegmentBranchUpdated = UpdateSegmentBranch.Updated;
+/** The segment does not exist. */
+export const UpdateSegmentBranchNotFound = UpdateSegmentBranch.NotFound;
+/** Constant Contact rejected the update. */
+export const UpdateSegmentBranchProviderRejected = UpdateSegmentBranch.ProviderRejected;
+/** Constant Contact returned malformed segment JSON. */
+export const UpdateSegmentBranchInvalidResponse = UpdateSegmentBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateSegmentBranchDefect = UpdateSegmentBranch.Defect;
+/** Manifest definition for updateSegment. */
+export const UpdateSegmentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSegment" },
+  branches: [
+    { id: "updated", description: "Constant Contact updated the segment." },
+    { id: "notFound", description: "The segment does not exist.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Constant Contact returned malformed segment JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSegment. */
+export const UpdateSegmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSegment. */
+export const DeleteSegmentBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Constant Contact deleted the segment. */
+export const DeleteSegmentBranchDeleted = DeleteSegmentBranch.Deleted;
+/** The segment does not exist. */
+export const DeleteSegmentBranchNotFound = DeleteSegmentBranch.NotFound;
+/** Constant Contact rejected deletion. */
+export const DeleteSegmentBranchProviderRejected = DeleteSegmentBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeleteSegmentBranchDefect = DeleteSegmentBranch.Defect;
+/** Manifest definition for deleteSegment. */
+export const DeleteSegmentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSegment" },
+  branches: [
+    { id: "deleted", description: "Constant Contact deleted the segment." },
+    { id: "notFound", description: "The segment does not exist.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSegment. */
+export const DeleteSegmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getActivity. */
+export const GetActivityBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Constant Contact returned the activity. */
+export const GetActivityBranchFound = GetActivityBranch.Found;
+/** The activity is absent or older than ten days. */
+export const GetActivityBranchNotFound = GetActivityBranch.NotFound;
+/** Constant Contact rejected the lookup. */
+export const GetActivityBranchProviderRejected = GetActivityBranch.ProviderRejected;
+/** Constant Contact returned malformed activity JSON. */
+export const GetActivityBranchInvalidResponse = GetActivityBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetActivityBranchDefect = GetActivityBranch.Defect;
+/** Manifest definition for getActivity. */
+export const GetActivityDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getActivity" },
+  branches: [
+    { id: "found", description: "Constant Contact returned the activity." },
+    { id: "notFound", description: "The activity is absent or older than ten days.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Constant Contact returned malformed activity JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getActivity. */
+export const GetActivityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listActivities. */
+export const ListActivitiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Constant Contact returned recent activities. */
+export const ListActivitiesBranchListed = ListActivitiesBranch.Listed;
+/** Constant Contact rejected the lookup. */
+export const ListActivitiesBranchProviderRejected = ListActivitiesBranch.ProviderRejected;
+/** Constant Contact returned malformed activity JSON. */
+export const ListActivitiesBranchInvalidResponse = ListActivitiesBranch.InvalidResponse;
+/** Credentials are invalid. */
+export const ListActivitiesBranchDefect = ListActivitiesBranch.Defect;
+/** Manifest definition for listActivities. */
+export const ListActivitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listActivities" },
+  branches: [
+    { id: "listed", description: "Constant Contact returned recent activities." },
+    { id: "providerRejected", description: "Constant Contact rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Constant Contact returned malformed activity JSON.", optional: true },
+    { id: "defect", description: "Credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listActivities. */
+export const ListActivitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createContact. */
+export const CreateContactBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  AlreadyExists: "alreadyExists",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Constant Contact created the contact. */
+export const CreateContactBranchCreated = CreateContactBranch.Created;
+/** An earlier contact creation could not be confirmed after the send cap. */
+export const CreateContactBranchUncertain = CreateContactBranch.Uncertain;
+/** No longer selected; a 409 cannot prove this contact was not created. */
+export const CreateContactBranchAlreadyExists = CreateContactBranch.AlreadyExists;
+/** Constant Contact rejected the creation. */
+export const CreateContactBranchProviderRejected = CreateContactBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const CreateContactBranchDefect = CreateContactBranch.Defect;
+/** Manifest definition for createContact. */
+export const CreateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContact" },
+  branches: [
+    { id: "created", description: "Constant Contact created the contact." },
+    { id: "uncertain", description: "An earlier contact creation could not be confirmed after the send cap.", optional: true },
+    { id: "alreadyExists", description: "No longer selected; a 409 cannot prove this contact was not created.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected the creation.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContact. */
+export const CreateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listContacts. */
+export const ListContactsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Constant Contact returned a page of contacts. */
+export const ListContactsBranchListed = ListContactsBranch.Listed;
+/** Constant Contact rejected the search. */
+export const ListContactsBranchProviderRejected = ListContactsBranch.ProviderRejected;
+/** Constant Contact returned malformed or oversized JSON. */
+export const ListContactsBranchInvalidResponse = ListContactsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListContactsBranchDefect = ListContactsBranch.Defect;
+/** Manifest definition for listContacts. */
+export const ListContactsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContacts" },
+  branches: [
+    { id: "listed", description: "Constant Contact returned a page of contacts." },
+    { id: "providerRejected", description: "Constant Contact rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Constant Contact returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContacts. */
+export const ListContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateContact. */
+export const UpdateContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Constant Contact updated the contact. */
+export const UpdateContactBranchUpdated = UpdateContactBranch.Updated;
+/** The contact does not exist. */
+export const UpdateContactBranchNotFound = UpdateContactBranch.NotFound;
+/** Constant Contact rejected the update. */
+export const UpdateContactBranchProviderRejected = UpdateContactBranch.ProviderRejected;
+/** Constant Contact returned malformed contact JSON. */
+export const UpdateContactBranchInvalidResponse = UpdateContactBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateContactBranchDefect = UpdateContactBranch.Defect;
+/** Manifest definition for updateContact. */
+export const UpdateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContact" },
+  branches: [
+    { id: "updated", description: "Constant Contact updated the contact." },
+    { id: "notFound", description: "The contact does not exist.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Constant Contact returned malformed contact JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContact. */
+export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Constant Contact deleted the contact. */
+export const DeleteContactBranchDeleted = DeleteContactBranch.Deleted;
+/** The contact was already absent. */
+export const DeleteContactBranchNotFound = DeleteContactBranch.NotFound;
+/** Constant Contact rejected the deletion. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "deleted", description: "Constant Contact deleted the contact." },
+    { id: "notFound", description: "The contact was already absent.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected the deletion.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getContact. */
 export const GetContactBranch = {
@@ -41,3 +392,160 @@ export const GetContactDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getContactList. */
+export const GetContactListBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Constant Contact returned the list. */
+export const GetContactListBranchFound = GetContactListBranch.Found;
+/** The list does not exist. */
+export const GetContactListBranchNotFound = GetContactListBranch.NotFound;
+/** Constant Contact rejected the request. */
+export const GetContactListBranchProviderRejected = GetContactListBranch.ProviderRejected;
+/** Constant Contact returned malformed or oversized JSON. */
+export const GetContactListBranchInvalidResponse = GetContactListBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetContactListBranchDefect = GetContactListBranch.Defect;
+/** Manifest definition for getContactList. */
+export const GetContactListDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContactList" },
+  branches: [
+    { id: "found", description: "Constant Contact returned the list." },
+    { id: "notFound", description: "The list does not exist.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Constant Contact returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContactList. */
+export const GetContactListMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContactLists. */
+export const ListContactListsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Constant Contact returned a page of lists. */
+export const ListContactListsBranchListed = ListContactListsBranch.Listed;
+/** Constant Contact rejected the request. */
+export const ListContactListsBranchProviderRejected = ListContactListsBranch.ProviderRejected;
+/** Constant Contact returned malformed or oversized JSON. */
+export const ListContactListsBranchInvalidResponse = ListContactListsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListContactListsBranchDefect = ListContactListsBranch.Defect;
+/** Manifest definition for listContactLists. */
+export const ListContactListsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContactLists" },
+  branches: [
+    { id: "listed", description: "Constant Contact returned a page of lists." },
+    { id: "providerRejected", description: "Constant Contact rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Constant Contact returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContactLists. */
+export const ListContactListsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createContactList. */
+export const CreateContactListBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  AlreadyExists: "alreadyExists",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Constant Contact created the list. */
+export const CreateContactListBranchCreated = CreateContactListBranch.Created;
+/** An earlier list creation could not be confirmed after the send cap. */
+export const CreateContactListBranchUncertain = CreateContactListBranch.Uncertain;
+/** No longer selected; a 409 cannot prove this list was not created. */
+export const CreateContactListBranchAlreadyExists = CreateContactListBranch.AlreadyExists;
+/** Constant Contact rejected the request. */
+export const CreateContactListBranchProviderRejected = CreateContactListBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const CreateContactListBranchDefect = CreateContactListBranch.Defect;
+/** Manifest definition for createContactList. */
+export const CreateContactListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContactList" },
+  branches: [
+    { id: "created", description: "Constant Contact created the list." },
+    { id: "uncertain", description: "An earlier list creation could not be confirmed after the send cap.", optional: true },
+    { id: "alreadyExists", description: "No longer selected; a 409 cannot prove this list was not created.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContactList. */
+export const CreateContactListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateContactList. */
+export const UpdateContactListBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Constant Contact updated the list. */
+export const UpdateContactListBranchUpdated = UpdateContactListBranch.Updated;
+/** The list does not exist. */
+export const UpdateContactListBranchNotFound = UpdateContactListBranch.NotFound;
+/** Constant Contact rejected the request. */
+export const UpdateContactListBranchProviderRejected = UpdateContactListBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const UpdateContactListBranchDefect = UpdateContactListBranch.Defect;
+/** Manifest definition for updateContactList. */
+export const UpdateContactListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContactList" },
+  branches: [
+    { id: "updated", description: "Constant Contact updated the list." },
+    { id: "notFound", description: "The list does not exist.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContactList. */
+export const UpdateContactListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContactList. */
+export const DeleteContactListBranch = {
+  Accepted: "accepted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Constant Contact accepted the list deletion. */
+export const DeleteContactListBranchAccepted = DeleteContactListBranch.Accepted;
+/** The list does not exist. */
+export const DeleteContactListBranchNotFound = DeleteContactListBranch.NotFound;
+/** Constant Contact rejected the request. */
+export const DeleteContactListBranchProviderRejected = DeleteContactListBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteContactListBranchDefect = DeleteContactListBranch.Defect;
+/** Manifest definition for deleteContactList. */
+export const DeleteContactListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContactList" },
+  branches: [
+    { id: "accepted", description: "Constant Contact accepted the list deletion." },
+    { id: "notFound", description: "The list does not exist.", optional: true },
+    { id: "providerRejected", description: "Constant Contact rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContactList. */
+export const DeleteContactListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

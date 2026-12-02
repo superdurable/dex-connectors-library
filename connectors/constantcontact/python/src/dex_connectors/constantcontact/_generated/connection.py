@@ -5,36 +5,148 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString, CredentialRefreshDriver
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString, CredentialRefreshDriver
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvider
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_CONTACT_DEFINITION
+from .definitions import CONNECTOR_ID, CREATE_CONTACT_DEFINITION, CREATE_CONTACT_LIST_DEFINITION, CREATE_SEGMENT_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_LIST_DEFINITION, DELETE_SEGMENT_DEFINITION, GET_ACTIVITY_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_LIST_DEFINITION, GET_SEGMENT_DEFINITION, LIST_ACTIVITIES_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LISTS_DEFINITION, LIST_SEGMENTS_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_CONTACT_LIST_DEFINITION, UPDATE_SEGMENT_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import ContactMetadata, GetContactInput
+from ..models import ActivitiesPage, ActivityMetadata, ContactListMetadata, ContactListsPage, ContactMetadata, ContactsPage, CreateContactInput, CreateContactListInput, CreateSegmentInput, DeleteContactInput, DeleteContactListInput, DeleteContactListOutput, DeleteContactOutput, DeleteSegmentInput, DeleteSegmentOutput, GetActivityInput, GetContactInput, GetContactListInput, GetSegmentInput, ListActivitiesInput, ListContactListsInput, ListContactsInput, ListSegmentsInput, SegmentMetadata, SegmentsPage, UpdateContactInput, UpdateContactListInput, UpdateSegmentInput
 
 class Connection:
 
-    __slots__ = ('_get_contact', '_client', 'reference')
+    __slots__ = ('_get_segment', '_list_segments', '_create_segment', '_update_segment', '_delete_segment', '_get_activity', '_list_activities', '_create_contact', '_list_contacts', '_update_contact', '_delete_contact', '_get_contact', '_get_contact_list', '_list_contact_lists', '_create_contact_list', '_update_contact_list', '_delete_contact_list', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        get_segment: Query[GetSegmentInput, SegmentMetadata],
+        list_segments: Query[ListSegmentsInput, SegmentsPage],
+        create_segment: Mutation[CreateSegmentInput, SegmentMetadata],
+        update_segment: Mutation[UpdateSegmentInput, SegmentMetadata],
+        delete_segment: Mutation[DeleteSegmentInput, DeleteSegmentOutput],
+        get_activity: Query[GetActivityInput, ActivityMetadata],
+        list_activities: Query[ListActivitiesInput, ActivitiesPage],
+        create_contact: Mutation[CreateContactInput, ContactMetadata],
+        list_contacts: Query[ListContactsInput, ContactsPage],
+        update_contact: Mutation[UpdateContactInput, ContactMetadata],
+        delete_contact: Mutation[DeleteContactInput, DeleteContactOutput],
         get_contact: Query[GetContactInput, ContactMetadata],
+        get_contact_list: Query[GetContactListInput, ContactListMetadata],
+        list_contact_lists: Query[ListContactListsInput, ContactListsPage],
+        create_contact_list: Mutation[CreateContactListInput, ContactListMetadata],
+        update_contact_list: Mutation[UpdateContactListInput, ContactListMetadata],
+        delete_contact_list: Mutation[DeleteContactListInput, DeleteContactListOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_contact is None:
+        if reference.provider != CONNECTOR_ID or get_segment is None or list_segments is None or create_segment is None or update_segment is None or delete_segment is None or get_activity is None or list_activities is None or create_contact is None or list_contacts is None or update_contact is None or delete_contact is None or get_contact is None or get_contact_list is None or list_contact_lists is None or create_contact_list is None or update_contact_list is None or delete_contact_list is None:
             raise ValueError("Constant Contact connection provider and operations are required")
+        if get_segment.definition().operation != GET_SEGMENT_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if list_segments.definition().operation != LIST_SEGMENTS_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if create_segment.definition().operation != CREATE_SEGMENT_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if update_segment.definition().operation != UPDATE_SEGMENT_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if delete_segment.definition().operation != DELETE_SEGMENT_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if get_activity.definition().operation != GET_ACTIVITY_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if list_activities.definition().operation != LIST_ACTIVITIES_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if create_contact.definition().operation != CREATE_CONTACT_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if update_contact.definition().operation != UPDATE_CONTACT_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if delete_contact.definition().operation != DELETE_CONTACT_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
         if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
             raise ValueError("Constant Contact connection operation identity differs")
+        if get_contact_list.definition().operation != GET_CONTACT_LIST_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if list_contact_lists.definition().operation != LIST_CONTACT_LISTS_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if create_contact_list.definition().operation != CREATE_CONTACT_LIST_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if update_contact_list.definition().operation != UPDATE_CONTACT_LIST_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
+        if delete_contact_list.definition().operation != DELETE_CONTACT_LIST_DEFINITION.operation:
+            raise ValueError("Constant Contact connection operation identity differs")
         self.reference = reference
+        self._get_segment = get_segment
+        self._list_segments = list_segments
+        self._create_segment = create_segment
+        self._update_segment = update_segment
+        self._delete_segment = delete_segment
+        self._get_activity = get_activity
+        self._list_activities = list_activities
+        self._create_contact = create_contact
+        self._list_contacts = list_contacts
+        self._update_contact = update_contact
+        self._delete_contact = delete_contact
         self._get_contact = get_contact
+        self._get_contact_list = get_contact_list
+        self._list_contact_lists = list_contact_lists
+        self._create_contact_list = create_contact_list
+        self._update_contact_list = update_contact_list
+        self._delete_contact_list = delete_contact_list
         self._client = client
+
+    def get_segment(self) -> Query[GetSegmentInput, SegmentMetadata]:
+        return self._get_segment
+
+    def list_segments(self) -> Query[ListSegmentsInput, SegmentsPage]:
+        return self._list_segments
+
+    def create_segment(self) -> Mutation[CreateSegmentInput, SegmentMetadata]:
+        return self._create_segment
+
+    def update_segment(self) -> Mutation[UpdateSegmentInput, SegmentMetadata]:
+        return self._update_segment
+
+    def delete_segment(self) -> Mutation[DeleteSegmentInput, DeleteSegmentOutput]:
+        return self._delete_segment
+
+    def get_activity(self) -> Query[GetActivityInput, ActivityMetadata]:
+        return self._get_activity
+
+    def list_activities(self) -> Query[ListActivitiesInput, ActivitiesPage]:
+        return self._list_activities
+
+    def create_contact(self) -> Mutation[CreateContactInput, ContactMetadata]:
+        return self._create_contact
+
+    def list_contacts(self) -> Query[ListContactsInput, ContactsPage]:
+        return self._list_contacts
+
+    def update_contact(self) -> Mutation[UpdateContactInput, ContactMetadata]:
+        return self._update_contact
+
+    def delete_contact(self) -> Mutation[DeleteContactInput, DeleteContactOutput]:
+        return self._delete_contact
 
     def get_contact(self) -> Query[GetContactInput, ContactMetadata]:
         return self._get_contact
+
+    def get_contact_list(self) -> Query[GetContactListInput, ContactListMetadata]:
+        return self._get_contact_list
+
+    def list_contact_lists(self) -> Query[ListContactListsInput, ContactListsPage]:
+        return self._list_contact_lists
+
+    def create_contact_list(self) -> Mutation[CreateContactListInput, ContactListMetadata]:
+        return self._create_contact_list
+
+    def update_contact_list(self) -> Mutation[UpdateContactListInput, ContactListMetadata]:
+        return self._update_contact_list
+
+    def delete_contact_list(self) -> Mutation[DeleteContactListInput, DeleteContactListOutput]:
+        return self._delete_contact_list
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -52,16 +164,32 @@ setattr(Connection, '__module__', 'dex_connectors.constantcontact.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Constant Contact client is required")
-    return Connection(reference, client.get_contact(), client)
+    return Connection(reference, client.get_segment(), client.list_segments(), client.create_segment(), client.update_segment(), client.delete_segment(), client.get_activity(), client.list_activities(), client.create_contact(), client.list_contacts(), client.update_contact(), client.delete_contact(), client.get_contact(), client.get_contact_list(), client.list_contact_lists(), client.create_contact_list(), client.update_contact_list(), client.delete_contact_list(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.constantcontact.connection')
 
 
 def new_connection_with_operations(
+    get_segment: Query[GetSegmentInput, SegmentMetadata],
+    list_segments: Query[ListSegmentsInput, SegmentsPage],
+    create_segment: Mutation[CreateSegmentInput, SegmentMetadata],
+    update_segment: Mutation[UpdateSegmentInput, SegmentMetadata],
+    delete_segment: Mutation[DeleteSegmentInput, DeleteSegmentOutput],
+    get_activity: Query[GetActivityInput, ActivityMetadata],
+    list_activities: Query[ListActivitiesInput, ActivitiesPage],
+    create_contact: Mutation[CreateContactInput, ContactMetadata],
+    list_contacts: Query[ListContactsInput, ContactsPage],
+    update_contact: Mutation[UpdateContactInput, ContactMetadata],
+    delete_contact: Mutation[DeleteContactInput, DeleteContactOutput],
     get_contact: Query[GetContactInput, ContactMetadata],
+    get_contact_list: Query[GetContactListInput, ContactListMetadata],
+    list_contact_lists: Query[ListContactListsInput, ContactListsPage],
+    create_contact_list: Mutation[CreateContactListInput, ContactListMetadata],
+    update_contact_list: Mutation[UpdateContactListInput, ContactListMetadata],
+    delete_contact_list: Mutation[DeleteContactListInput, DeleteContactListOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_contact)
+    return Connection(reference, get_segment, list_segments, create_segment, update_segment, delete_segment, get_activity, list_activities, create_contact, list_contacts, update_contact, delete_contact, get_contact, get_contact_list, list_contact_lists, create_contact_list, update_contact_list, delete_contact_list)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.constantcontact.connection')
 

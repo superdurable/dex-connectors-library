@@ -5,10 +5,7 @@
 from __future__ import annotations
 
 import json
-import re
-from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
 
 import httpx
 from dex_connectors.sdk import (
@@ -32,22 +29,12 @@ from dex_connectors.sdk.providerhttp import (
     validate_base_url,
 )
 
+from . import management
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_CONTACT_DEFINITION
+from ._wire import _CONTACT_ID, _decode_contact, _Exchange, _parse_json
 from .models import ContactMetadata, GetContactInput
-
-_CONTACT_ID = re.compile(r"[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}\Z")
-
-
-@dataclass(frozen=True, slots=True)
-class _Exchange:
-    """One bounded response or classified request failure."""
-
-    status: int = 0
-    body: bytes = b""
-    retry_after: float = 0
-    error: str = ""
 
 
 def _failure(kind: FailureKind, message: str) -> Failure:
@@ -89,26 +76,108 @@ class Client:
         """Bind the getContact Query to this client."""
         return GetContactOperation(self)
 
+    def get_segment(self) -> management.GetSegmentOperation:
+        """Bind the getSegment operation to this client."""
+        return management.GetSegmentOperation(self)
+
+    def list_segments(self) -> management.ListSegmentsOperation:
+        """Bind the listSegments operation to this client."""
+        return management.ListSegmentsOperation(self)
+
+    def create_segment(self) -> management.CreateSegmentOperation:
+        """Bind the createSegment operation to this client."""
+        return management.CreateSegmentOperation(self)
+
+    def update_segment(self) -> management.UpdateSegmentOperation:
+        """Bind the updateSegment operation to this client."""
+        return management.UpdateSegmentOperation(self)
+
+    def delete_segment(self) -> management.DeleteSegmentOperation:
+        """Bind the deleteSegment operation to this client."""
+        return management.DeleteSegmentOperation(self)
+
+    def get_activity(self) -> management.GetActivityOperation:
+        """Bind the getActivity operation to this client."""
+        return management.GetActivityOperation(self)
+
+    def list_activities(self) -> management.ListActivitiesOperation:
+        """Bind the listActivities operation to this client."""
+        return management.ListActivitiesOperation(self)
+
+    def create_contact(self) -> management.CreateContactOperation:
+        """Bind the createContact operation to this client."""
+        return management.CreateContactOperation(self)
+
+    def list_contacts(self) -> management.ListContactsOperation:
+        """Bind the listContacts operation to this client."""
+        return management.ListContactsOperation(self)
+
+    def update_contact(self) -> management.UpdateContactOperation:
+        """Bind the updateContact operation to this client."""
+        return management.UpdateContactOperation(self)
+
+    def delete_contact(self) -> management.DeleteContactOperation:
+        """Bind the deleteContact operation to this client."""
+        return management.DeleteContactOperation(self)
+
+    def get_contact_list(self) -> management.GetContactListOperation:
+        """Bind the getContactList operation to this client."""
+        return management.GetContactListOperation(self)
+
+    def list_contact_lists(self) -> management.ListContactListsOperation:
+        """Bind the listContactLists operation to this client."""
+        return management.ListContactListsOperation(self)
+
+    def create_contact_list(self) -> management.CreateContactListOperation:
+        """Bind the createContactList operation to this client."""
+        return management.CreateContactListOperation(self)
+
+    def update_contact_list(self) -> management.UpdateContactListOperation:
+        """Bind the updateContactList operation to this client."""
+        return management.UpdateContactListOperation(self)
+
+    def delete_contact_list(self) -> management.DeleteContactListOperation:
+        """Bind the deleteContactList operation to this client."""
+        return management.DeleteContactListOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def _get(self, call: Call, contact_id: str) -> _Exchange:
+    async def _resolve_token(self, call: Call) -> tuple[str, _Exchange]:
         try:
             credential = await self.credentials.resolve(call)
         except ReauthorizationRequiredError:
-            return _Exchange(error="credential")
+            return "", _Exchange(error="credential")
         except (ValueError, LookupError, OSError, AttributeError):
-            return _Exchange(error="refresh")
+            return "", _Exchange(error="refresh")
         token = credential.access_token.reveal()
         if not is_header_safe_credential(token):
-            return _Exchange(error="credential")
+            return "", _Exchange(error="credential")
+        return token, _Exchange()
+
+    async def _get(self, call: Call, contact_id: str) -> _Exchange:
+        return await self._request(call, "GET", "/contacts/" + contact_id)
+
+    async def _request(
+        self, call: Call, method: str, path: str, payload: object = None, *, token: str = ""
+    ) -> _Exchange:
+        if not token:
+            token, exchange = await self._resolve_token(call)
+            if exchange.error:
+                return exchange
+        headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
+        content = None
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
+            content = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/contacts/" + contact_id,
-                headers={"Accept": "application/json", "Authorization": "Bearer " + token},
+                method,
+                self.base_url + path,
+                headers=headers,
+                content=content,
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
@@ -176,24 +245,7 @@ class GetContactOperation:
         if exchange.error:
             return _retry(FailureKind.TRANSPORT, "Constant Contact response was interrupted")
         try:
-            raw: Any = json.loads(exchange.body)
-            if not isinstance(raw, dict):
-                raise ValueError("contact is not an object")
-            contact_id = raw.get("contact_id")
-            if not isinstance(contact_id, str) or _CONTACT_ID.fullmatch(contact_id) is None:
-                raise ValueError("contact identity missing")
-            email = raw.get("email_address") or {}
-            if not isinstance(email, dict):
-                raise ValueError("invalid email channel")
-            values = (
-                email.get("address", ""),
-                raw.get("first_name", ""),
-                raw.get("last_name", ""),
-                email.get("permission_to_send", ""),
-            )
-            if not all(isinstance(value, str) for value in values):
-                raise ValueError("invalid contact field")
-            result = ContactMetadata(contact_id, *values)
+            result = _decode_contact(_parse_json(exchange.body))
         except (ValueError, TypeError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Constant Contact returned invalid JSON")
         return QueryAttempt.branch_result("found", result, Receipt())

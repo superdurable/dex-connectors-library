@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { RefreshingCredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -99,10 +165,99 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** GetContactInput selects a contact by the UUID in its V3 API resource. */
-export interface GetContactInput {
-  /** ContactID is a non-secret V3 contact UUID. */
-  "contactId": string;
+/** GetSegmentInput identifies a segment by its positive numeric ID. */
+export interface GetSegmentInput {
+  "segmentId": SignedInteger;
+}
+/** SegmentMetadata holds one segment's identity and selection criteria when available. */
+export interface SegmentMetadata {
+  /** SegmentID is Constant Contact's positive numeric segment identity. */
+  "segmentId": SignedInteger;
+  /** Name is unique within the account. */
+  "name": string;
+  /** SegmentCriteria is a JSON object encoded as one string, absent on list results. */
+  "segmentCriteria"?: string | undefined;
+}
+/** ListSegmentsInput requests one page of segments. */
+export interface ListSegmentsInput {
+  /** Limit is 1 through 1000; zero uses the provider default. */
+  "limit"?: number | undefined;
+  /** SortBy is date or name; blank uses descending edit date. */
+  "sortBy"?: string | undefined;
+  /** Cursor is an opaque next token from the preceding page; blank starts again. */
+  "cursor"?: string | undefined;
+}
+/** SegmentsPage contains one page and a next token when the provider has more. */
+export interface SegmentsPage {
+  /** Segments contains the returned segment summaries. */
+  "segments": Array<SegmentMetadata> | null;
+  /** NextCursor is blank after the final page. */
+  "nextCursor"?: string | undefined;
+}
+/** CreateSegmentInput supplies a unique name and full criteria JSON string. */
+export interface CreateSegmentInput {
+  /** Name is the account-unique segment name. */
+  "name": string;
+  /** SegmentCriteria is the provider's criteria object encoded as JSON text. */
+  "segmentCriteria": string;
+}
+/** UpdateSegmentInput replaces the name and full criteria of one segment. */
+export interface UpdateSegmentInput {
+  /** SegmentID is the positive numeric identity. */
+  "segmentId": SignedInteger;
+  /** Name is the account-unique replacement name. */
+  "name": string;
+  /** SegmentCriteria is the complete replacement criteria JSON text. */
+  "segmentCriteria": string;
+}
+/** DeleteSegmentInput identifies the active segment to delete. */
+export interface DeleteSegmentInput {
+  "segmentId": SignedInteger;
+}
+/** DeleteSegmentOutput identifies the segment removed from the active collection. */
+export interface DeleteSegmentOutput {
+  "segmentId": SignedInteger;
+}
+/** GetActivityInput identifies a recent bulk activity by its provider UUID. */
+export interface GetActivityInput {
+  /** ActivityID is returned by a bulk operation and expires after ten days. */
+  "activityId": string;
+}
+/** ActivityMetadata holds public progress fields without provider error text. */
+export interface ActivityMetadata {
+  /** ActivityID is the provider UUID. */
+  "activityId": string;
+  /** State is the provider's current job state. */
+  "state": string;
+  /** PercentDone is the provider-reported completion percentage. */
+  "percentDone": SignedInteger;
+  /** ItemsTotalCount is the number of requested items when known. */
+  "itemsTotalCount"?: SignedInteger | undefined;
+  /** ItemsCompletedCount is the number of completed items when known. */
+  "itemsCompletedCount"?: SignedInteger | undefined;
+}
+/** ListActivitiesInput bounds the retained activity summaries returned to Dex. */
+export interface ListActivitiesInput {
+  /** MaxItems limits returned summaries to 1 through 1000; zero uses 1000. */
+  "maxItems"?: number | undefined;
+}
+/** ActivitiesPage contains recent bulk activity summaries. */
+export interface ActivitiesPage {
+  /** Activities is the provider's returned collection. */
+  "activities": Array<ActivityMetadata> | null;
+}
+/** CreateContactInput records email consent and who supplied a new contact. */
+export interface CreateContactInput {
+  /** EmailAddress is the unique email address, without a display name. */
+  "emailAddress": string;
+  /** FirstName is the optional given name, up to 50 characters. */
+  "firstName"?: string | undefined;
+  /** LastName is the optional family name, up to 50 characters. */
+  "lastName"?: string | undefined;
+  /** EmailPermission is explicit, implicit, or not_set; use only the permission actually obtained. */
+  "emailPermission": string;
+  /** CreateSource is Account or Contact, according to who added the contact. */
+  "createSource": string;
 }
 /** ContactMetadata contains one contact's identity and optional email permission state. */
 export interface ContactMetadata {
@@ -117,11 +272,193 @@ export interface ContactMetadata {
   /** EmailPermission is Constant Contact's permission_to_send state when an email channel exists. */
   "emailPermission"?: string | undefined;
 }
+/** ListContactsInput selects one page of contacts, optionally by exact email. */
+export interface ListContactsInput {
+  /** EmailAddress matches an exact email address; blank returns all active contacts. */
+  "emailAddress"?: string | undefined;
+  /** Limit bounds one page to 1 through 500 contacts; zero uses the provider default. */
+  "limit"?: number | undefined;
+  /** Cursor is the opaque cursor returned by the preceding page; blank starts a search. */
+  "cursor"?: string | undefined;
+}
+/** ContactsPage contains selected contact fields and the next page cursor. */
+export interface ContactsPage {
+  /** Contacts holds one page of contact summaries. */
+  "contacts": Array<ContactMetadata> | null;
+  /** NextCursor is blank when there are no more contacts. */
+  "nextCursor"?: string | undefined;
+}
+/** UpdateContactInput changes selected core fields without changing email consent. */
+export interface UpdateContactInput {
+  /** ContactID is the existing V3 contact UUID. */
+  "contactId": string;
+  /** UpdateSource is Account or Contact, identifying who supplied this update. */
+  "updateSource": string;
+  /** FirstName changes the given name when non-nil; an empty value clears it. */
+  "firstName"?: string | undefined;
+  /** LastName changes the family name when non-nil; an empty value clears it. */
+  "lastName"?: string | undefined;
+  /** JobTitle changes the job title when non-nil; an empty value clears it. */
+  "jobTitle"?: string | undefined;
+  /** CompanyName changes the company name when non-nil; an empty value clears it. */
+  "companyName"?: string | undefined;
+}
+/** DeleteContactInput selects a contact to remove from all lists. */
+export interface DeleteContactInput {
+  /** ContactID is the non-secret V3 contact UUID. */
+  "contactId": string;
+}
+/** DeleteContactOutput identifies the removed contact. */
+export interface DeleteContactOutput {
+  /** ContactID is the requested V3 contact UUID. */
+  "contactId": string;
+}
+/** GetContactInput selects a contact by the UUID in its V3 API resource. */
+export interface GetContactInput {
+  /** ContactID is a non-secret V3 contact UUID. */
+  "contactId": string;
+}
+/** GetContactListInput identifies one contact list. */
+export interface GetContactListInput {
+  /** ListID is the V3 list UUID. */
+  "listId": string;
+}
+/** ContactListMetadata contains the public settings of one contact list. */
+export interface ContactListMetadata {
+  /** ListID is the V3 list UUID. */
+  "listId": string;
+  /** Name is the unique list name. */
+  "name": string;
+  /** Description is the optional list description. */
+  "description"?: string | undefined;
+  /** Favorite controls whether the provider highlights this list. */
+  "favorite": boolean;
+}
+/** ListContactListsInput selects a bounded collection of contact lists. */
+export interface ListContactListsInput {
+  /** Limit is 1 through 1000; zero uses Constant Contact's default. */
+  "limit"?: number | undefined;
+  /** Name optionally matches the full list name. */
+  "name"?: string | undefined;
+}
+/** ContactListsPage contains the returned contact lists. */
+export interface ContactListsPage {
+  /** Lists are the returned contact lists. */
+  "lists": Array<ContactListMetadata> | null;
+}
+/** CreateContactListInput gives the complete settings for a new list. */
+export interface CreateContactListInput {
+  /** Name is a unique non-empty list name. */
+  "name": string;
+  /** Description is optional and at most 255 characters. */
+  "description"?: string | undefined;
+  /** Favorite highlights the list in Constant Contact. */
+  "favorite": boolean;
+}
+/** UpdateContactListInput replaces the settings of an existing list. */
+export interface UpdateContactListInput {
+  /** ListID is the V3 list UUID. */
+  "listId": string;
+  /** Name is the new unique list name. */
+  "name": string;
+  /** Description replaces the existing description; blank clears it. */
+  "description": string;
+  /** Favorite replaces the current favorite state. */
+  "favorite": boolean;
+}
+/** DeleteContactListInput identifies one contact list to remove. */
+export interface DeleteContactListInput {
+  /** ListID is the V3 list UUID. */
+  "listId": string;
+}
+/** DeleteContactListOutput identifies the accepted asynchronous deletion. */
+export interface DeleteContactListOutput {
+  /** ListID is the requested list UUID. */
+  "listId": string;
+  /** ActivityID identifies the provider activity to inspect for completion. */
+  "activityId": string;
+}
 
-/** Runtime validator for GetContactInput. */
-export const GetContactInputSchema = z.strictObject({
-  "contactId": z.string(),
-}) satisfies z.ZodType<GetContactInput>;
+/** Runtime validator for GetSegmentInput. */
+export const GetSegmentInputSchema = z.strictObject({
+  "segmentId": signedIntegerSchema,
+}) satisfies z.ZodType<GetSegmentInput>;
+
+/** Runtime validator for SegmentMetadata. */
+export const SegmentMetadataSchema = z.strictObject({
+  "segmentId": signedIntegerSchema,
+  "name": z.string(),
+  "segmentCriteria": z.string().optional(),
+}) satisfies z.ZodType<SegmentMetadata>;
+
+/** Runtime validator for ListSegmentsInput. */
+export const ListSegmentsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "sortBy": z.string().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListSegmentsInput>;
+
+/** Runtime validator for SegmentsPage. */
+export const SegmentsPageSchema = z.strictObject({
+  "segments": z.array(SegmentMetadataSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<SegmentsPage>;
+
+/** Runtime validator for CreateSegmentInput. */
+export const CreateSegmentInputSchema = z.strictObject({
+  "name": z.string(),
+  "segmentCriteria": z.string(),
+}) satisfies z.ZodType<CreateSegmentInput>;
+
+/** Runtime validator for UpdateSegmentInput. */
+export const UpdateSegmentInputSchema = z.strictObject({
+  "segmentId": signedIntegerSchema,
+  "name": z.string(),
+  "segmentCriteria": z.string(),
+}) satisfies z.ZodType<UpdateSegmentInput>;
+
+/** Runtime validator for DeleteSegmentInput. */
+export const DeleteSegmentInputSchema = z.strictObject({
+  "segmentId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteSegmentInput>;
+
+/** Runtime validator for DeleteSegmentOutput. */
+export const DeleteSegmentOutputSchema = z.strictObject({
+  "segmentId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteSegmentOutput>;
+
+/** Runtime validator for GetActivityInput. */
+export const GetActivityInputSchema = z.strictObject({
+  "activityId": z.string(),
+}) satisfies z.ZodType<GetActivityInput>;
+
+/** Runtime validator for ActivityMetadata. */
+export const ActivityMetadataSchema = z.strictObject({
+  "activityId": z.string(),
+  "state": z.string(),
+  "percentDone": signedIntegerSchema,
+  "itemsTotalCount": signedIntegerSchema.optional(),
+  "itemsCompletedCount": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ActivityMetadata>;
+
+/** Runtime validator for ListActivitiesInput. */
+export const ListActivitiesInputSchema = z.strictObject({
+  "maxItems": z.number().int().optional(),
+}) satisfies z.ZodType<ListActivitiesInput>;
+
+/** Runtime validator for ActivitiesPage. */
+export const ActivitiesPageSchema = z.strictObject({
+  "activities": z.array(ActivityMetadataSchema).nullable(),
+}) satisfies z.ZodType<ActivitiesPage>;
+
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "emailAddress": z.string(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+  "emailPermission": z.string(),
+  "createSource": z.string(),
+}) satisfies z.ZodType<CreateContactInput>;
 
 /** Runtime validator for ContactMetadata. */
 export const ContactMetadataSchema = z.strictObject({
@@ -131,3 +468,91 @@ export const ContactMetadataSchema = z.strictObject({
   "lastName": z.string().optional(),
   "emailPermission": z.string().optional(),
 }) satisfies z.ZodType<ContactMetadata>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "emailAddress": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for ContactsPage. */
+export const ContactsPageSchema = z.strictObject({
+  "contacts": z.array(ContactMetadataSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<ContactsPage>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "updateSource": z.string(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+  "jobTitle": z.string().optional(),
+  "companyName": z.string().optional(),
+}) satisfies z.ZodType<UpdateContactInput>;
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<DeleteContactInput>;
+
+/** Runtime validator for DeleteContactOutput. */
+export const DeleteContactOutputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<DeleteContactOutput>;
+
+/** Runtime validator for GetContactInput. */
+export const GetContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for GetContactListInput. */
+export const GetContactListInputSchema = z.strictObject({
+  "listId": z.string(),
+}) satisfies z.ZodType<GetContactListInput>;
+
+/** Runtime validator for ContactListMetadata. */
+export const ContactListMetadataSchema = z.strictObject({
+  "listId": z.string(),
+  "name": z.string(),
+  "description": z.string().optional(),
+  "favorite": z.boolean(),
+}) satisfies z.ZodType<ContactListMetadata>;
+
+/** Runtime validator for ListContactListsInput. */
+export const ListContactListsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<ListContactListsInput>;
+
+/** Runtime validator for ContactListsPage. */
+export const ContactListsPageSchema = z.strictObject({
+  "lists": z.array(ContactListMetadataSchema).nullable(),
+}) satisfies z.ZodType<ContactListsPage>;
+
+/** Runtime validator for CreateContactListInput. */
+export const CreateContactListInputSchema = z.strictObject({
+  "name": z.string(),
+  "description": z.string().optional(),
+  "favorite": z.boolean(),
+}) satisfies z.ZodType<CreateContactListInput>;
+
+/** Runtime validator for UpdateContactListInput. */
+export const UpdateContactListInputSchema = z.strictObject({
+  "listId": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+  "favorite": z.boolean(),
+}) satisfies z.ZodType<UpdateContactListInput>;
+
+/** Runtime validator for DeleteContactListInput. */
+export const DeleteContactListInputSchema = z.strictObject({
+  "listId": z.string(),
+}) satisfies z.ZodType<DeleteContactListInput>;
+
+/** Runtime validator for DeleteContactListOutput. */
+export const DeleteContactListOutputSchema = z.strictObject({
+  "listId": z.string(),
+  "activityId": z.string(),
+}) satisfies z.ZodType<DeleteContactListOutput>;

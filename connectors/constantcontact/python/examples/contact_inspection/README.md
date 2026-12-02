@@ -15,3 +15,5 @@ dexcli visualize ./connectors/constantcontact/python/examples/contact_inspection
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+The same Worker registers the contact, list, segment, and bulk activity Flows in [`operations.py`](operations.py). These Flows take the corresponding typed operation input and return the successful provider result. They use the same static `constantcontact` connection.
