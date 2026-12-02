@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,6 +130,205 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** EditMessageTextInput replaces plain text on one bot-editable chat message. */
+export interface EditMessageTextInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** MessageID is the positive Telegram message ID within the chat. */
+  "messageId": SignedInteger;
+  /** Text is 1 through 4096 UTF-8 characters. */
+  "text": string;
+}
+/** MessageActionResult identifies a confirmed message action without message content. */
+export interface MessageActionResult {
+  /** ChatID is the requested chat ID or @username. */
+  "chatId": string;
+  /** MessageID is the selected message ID. */
+  "messageId": SignedInteger;
+}
+/** MessageReferenceInput identifies one message in one chat. */
+export interface MessageReferenceInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** MessageID is the positive Telegram message ID within the chat. */
+  "messageId": SignedInteger;
+}
+/** SendChatActionInput broadcasts a transient bot activity. */
+export interface SendChatActionInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** Action is a documented Telegram activity such as typing. */
+  "action": string;
+}
+/** ChatActionResult identifies the chat whose action Telegram confirmed. */
+export interface ChatActionResult {
+  /** ChatID is the requested chat ID or @username. */
+  "chatId": string;
+}
+/** AnswerCallbackQueryInput acknowledges one Telegram callback. */
+export interface AnswerCallbackQueryInput {
+  /** QueryID is the opaque callback query ID from a Telegram update. */
+  "queryId": string;
+  /** Text is an optional notification of at most 200 UTF-8 characters. */
+  "text"?: string | undefined;
+}
+/** AnsweredQuery confirms a callback or inline query response without echoing its content. */
+export interface AnsweredQuery {
+  /** Answered is true when Telegram confirmed the answer. */
+  "answered": boolean;
+}
+/** AnswerInlineQueryInput supplies JSON results for one inline query. */
+export interface AnswerInlineQueryInput {
+  /** QueryID is the opaque inline query ID from a Telegram update. */
+  "queryId": string;
+  /** ResultsJSON is a JSON array of at most 50 Bot API InlineQueryResult objects. */
+  "resultsJson": string;
+}
+/** GetFileInput identifies a Telegram file. */
+export interface GetFileInput {
+  /** FileID is the opaque file ID returned by Telegram. */
+  "fileId": string;
+}
+/** TelegramFile contains metadata needed to locate a Telegram file. */
+export interface TelegramFile {
+  /** FileID is reusable for Bot API calls. */
+  "fileId": string;
+  /** FileUniqueID is stable across bots but cannot be used to download the file. */
+  "fileUniqueId": string;
+  /** FileSize is the optional size in bytes. */
+  "fileSize": SignedInteger;
+  /** FilePath is the provider path, without the bot token or download URL. */
+  "filePath": string;
+}
+/** GetChatInput selects a numeric chat ID or public @username. */
+export interface GetChatInput {
+  /** ChatID is a decimal chat ID or an @username visible to the bot. */
+  "chatId": string;
+}
+/** ChatMemberSummary excludes a member's name, username, and profile data. */
+export interface ChatMemberSummary {
+  /** UserID is the Telegram user ID. */
+  "userId": SignedInteger;
+  /** Status is creator, administrator, member, restricted, left, or kicked. */
+  "status": string;
+}
+/** ChatAdministrators contains only administrator IDs and statuses. */
+export interface ChatAdministrators {
+  /** Administrators are the chat's administrators. */
+  "administrators": Array<ChatMemberSummary> | null;
+}
+/** GetChatMemberInput identifies a bot-visible chat member. */
+export interface GetChatMemberInput {
+  /** ChatID is the numeric chat ID or public @username. */
+  "chatId": string;
+  /** UserID is the positive numeric Telegram user ID. */
+  "userId": SignedInteger;
+}
+/** SetChatDescriptionInput replaces a chat description. */
+export interface SetChatDescriptionInput {
+  /** ChatID is the numeric chat ID or public @username. */
+  "chatId": string;
+  /** Description is a Telegram description of at most 255 UTF-8 characters; blank clears it. */
+  "description": string;
+}
+/** SetChatTitleInput replaces a chat title. */
+export interface SetChatTitleInput {
+  /** ChatID is the numeric chat ID or public @username. */
+  "chatId": string;
+  /** Title is 1 through 128 UTF-8 characters. */
+  "title": string;
+}
+/** SendAnimationInput sends one animation. */
+export interface SendAnimationInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** Media is a Telegram file ID or public HTTPS URL without credentials. */
+  "media": string;
+  /** Caption is optional UTF-8 text up to 1024 characters. */
+  "caption"?: string | undefined;
+}
+/** SentMessage identifies a Telegram message created by sendMessage. */
+export interface SentMessage {
+  /** ChatID is the numeric destination chat ID returned by Telegram. */
+  "chatId": SignedInteger;
+  /** MessageID identifies the message within its chat. */
+  "messageId": SignedInteger;
+  /** Date is the provider's Unix creation time in seconds. */
+  "date": SignedInteger;
+}
+/** SendAudioInput sends one audio file. */
+export interface SendAudioInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** Media is a Telegram file ID or public HTTPS URL without credentials. */
+  "media": string;
+  /** Caption is optional UTF-8 text up to 1024 characters. */
+  "caption"?: string | undefined;
+}
+/** SendDocumentInput sends one document. */
+export interface SendDocumentInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** Media is a Telegram file ID or public HTTPS URL without credentials. */
+  "media": string;
+  /** Caption is optional UTF-8 text up to 1024 characters. */
+  "caption"?: string | undefined;
+}
+/** SendPhotoInput sends one photo. */
+export interface SendPhotoInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** Media is a Telegram file ID or public HTTPS URL without credentials. */
+  "media": string;
+  /** Caption is optional UTF-8 text up to 1024 characters. */
+  "caption"?: string | undefined;
+}
+/** SendStickerInput sends one sticker without a caption. */
+export interface SendStickerInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** Media is a sticker file ID or public HTTPS URL. */
+  "media": string;
+}
+/** SendVideoInput sends one video. */
+export interface SendVideoInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** Media is a Telegram file ID or public HTTPS URL without credentials. */
+  "media": string;
+  /** Caption is optional UTF-8 text up to 1024 characters. */
+  "caption"?: string | undefined;
+}
+/** SendLocationInput sends one geographic point. */
+export interface SendLocationInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** Latitude is degrees from -90 through 90. */
+  "latitude": number;
+  /** Longitude is degrees from -180 through 180. */
+  "longitude": number;
+}
+/** MediaGroupItem names one photo or video in a Telegram album. */
+export interface MediaGroupItem {
+  /** Type is photo or video. */
+  "type": string;
+  /** Media is a Telegram file ID or public HTTPS URL. */
+  "media": string;
+  /** Caption is optional UTF-8 text up to 1024 characters. */
+  "caption"?: string | undefined;
+}
+/** SendMediaGroupInput sends an album of two through ten photos or videos. */
+export interface SendMediaGroupInput {
+  /** ChatID is a decimal chat ID or public @username. */
+  "chatId": string;
+  /** Media is the ordered album content. */
+  "media": Array<MediaGroupItem> | null;
+}
+/** SentMessages contains confirmed Telegram messages from one album send. */
+export interface SentMessages {
+  /** Messages are the provider-confirmed message identities in album order. */
+  "messages": Array<SentMessage> | null;
+}
 /** SendMessageInput sends plain text to one bot-accessible chat. */
 export interface SendMessageInput {
   /** ChatID is a decimal chat ID or public @username. */
@@ -71,24 +336,10 @@ export interface SendMessageInput {
   /** Text is 1 through 4096 UTF-8 characters; Telegram may further reject invalid entities. */
   "text": string;
 }
-/** SentMessage identifies a Telegram message created by sendMessage. */
-export interface SentMessage {
-  /** ChatID is the numeric destination chat ID returned by Telegram. */
-  "chatId": number;
-  /** MessageID identifies the message within its chat. */
-  "messageId": number;
-  /** Date is the provider's Unix creation time in seconds. */
-  "date": number;
-}
-/** GetChatInput selects a numeric chat ID or public @username. */
-export interface GetChatInput {
-  /** ChatID is a decimal chat ID or an @username visible to the bot. */
-  "chatId": string;
-}
 /** Chat contains basic non-secret metadata returned by Telegram getChat. */
 export interface Chat {
   /** ID is Telegram's stable numeric chat identifier. */
-  "id": number;
+  "id": SignedInteger;
   /** Type is private, group, supergroup, or channel. */
   "type": string;
   /** Title is the current display title for a group or channel. */
@@ -97,27 +348,182 @@ export interface Chat {
   "username": string;
 }
 
-/** Runtime validator for SendMessageInput. */
-export const SendMessageInputSchema = z.strictObject({
+/** Runtime validator for EditMessageTextInput. */
+export const EditMessageTextInputSchema = z.strictObject({
   "chatId": z.string(),
+  "messageId": signedIntegerSchema,
   "text": z.string(),
-}) satisfies z.ZodType<SendMessageInput>;
+}) satisfies z.ZodType<EditMessageTextInput>;
 
-/** Runtime validator for SentMessage. */
-export const SentMessageSchema = z.strictObject({
-  "chatId": z.number().int(),
-  "messageId": z.number().int(),
-  "date": z.number().int(),
-}) satisfies z.ZodType<SentMessage>;
+/** Runtime validator for MessageActionResult. */
+export const MessageActionResultSchema = z.strictObject({
+  "chatId": z.string(),
+  "messageId": signedIntegerSchema,
+}) satisfies z.ZodType<MessageActionResult>;
+
+/** Runtime validator for MessageReferenceInput. */
+export const MessageReferenceInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "messageId": signedIntegerSchema,
+}) satisfies z.ZodType<MessageReferenceInput>;
+
+/** Runtime validator for SendChatActionInput. */
+export const SendChatActionInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "action": z.string(),
+}) satisfies z.ZodType<SendChatActionInput>;
+
+/** Runtime validator for ChatActionResult. */
+export const ChatActionResultSchema = z.strictObject({
+  "chatId": z.string(),
+}) satisfies z.ZodType<ChatActionResult>;
+
+/** Runtime validator for AnswerCallbackQueryInput. */
+export const AnswerCallbackQueryInputSchema = z.strictObject({
+  "queryId": z.string(),
+  "text": z.string().optional(),
+}) satisfies z.ZodType<AnswerCallbackQueryInput>;
+
+/** Runtime validator for AnsweredQuery. */
+export const AnsweredQuerySchema = z.strictObject({
+  "answered": z.boolean(),
+}) satisfies z.ZodType<AnsweredQuery>;
+
+/** Runtime validator for AnswerInlineQueryInput. */
+export const AnswerInlineQueryInputSchema = z.strictObject({
+  "queryId": z.string(),
+  "resultsJson": z.string(),
+}) satisfies z.ZodType<AnswerInlineQueryInput>;
+
+/** Runtime validator for GetFileInput. */
+export const GetFileInputSchema = z.strictObject({
+  "fileId": z.string(),
+}) satisfies z.ZodType<GetFileInput>;
+
+/** Runtime validator for TelegramFile. */
+export const TelegramFileSchema = z.strictObject({
+  "fileId": z.string(),
+  "fileUniqueId": z.string(),
+  "fileSize": signedIntegerSchema,
+  "filePath": z.string(),
+}) satisfies z.ZodType<TelegramFile>;
 
 /** Runtime validator for GetChatInput. */
 export const GetChatInputSchema = z.strictObject({
   "chatId": z.string(),
 }) satisfies z.ZodType<GetChatInput>;
 
+/** Runtime validator for ChatMemberSummary. */
+export const ChatMemberSummarySchema = z.strictObject({
+  "userId": signedIntegerSchema,
+  "status": z.string(),
+}) satisfies z.ZodType<ChatMemberSummary>;
+
+/** Runtime validator for ChatAdministrators. */
+export const ChatAdministratorsSchema = z.strictObject({
+  "administrators": z.array(ChatMemberSummarySchema).nullable(),
+}) satisfies z.ZodType<ChatAdministrators>;
+
+/** Runtime validator for GetChatMemberInput. */
+export const GetChatMemberInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "userId": signedIntegerSchema,
+}) satisfies z.ZodType<GetChatMemberInput>;
+
+/** Runtime validator for SetChatDescriptionInput. */
+export const SetChatDescriptionInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<SetChatDescriptionInput>;
+
+/** Runtime validator for SetChatTitleInput. */
+export const SetChatTitleInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<SetChatTitleInput>;
+
+/** Runtime validator for SendAnimationInput. */
+export const SendAnimationInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "media": z.string(),
+  "caption": z.string().optional(),
+}) satisfies z.ZodType<SendAnimationInput>;
+
+/** Runtime validator for SentMessage. */
+export const SentMessageSchema = z.strictObject({
+  "chatId": signedIntegerSchema,
+  "messageId": signedIntegerSchema,
+  "date": signedIntegerSchema,
+}) satisfies z.ZodType<SentMessage>;
+
+/** Runtime validator for SendAudioInput. */
+export const SendAudioInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "media": z.string(),
+  "caption": z.string().optional(),
+}) satisfies z.ZodType<SendAudioInput>;
+
+/** Runtime validator for SendDocumentInput. */
+export const SendDocumentInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "media": z.string(),
+  "caption": z.string().optional(),
+}) satisfies z.ZodType<SendDocumentInput>;
+
+/** Runtime validator for SendPhotoInput. */
+export const SendPhotoInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "media": z.string(),
+  "caption": z.string().optional(),
+}) satisfies z.ZodType<SendPhotoInput>;
+
+/** Runtime validator for SendStickerInput. */
+export const SendStickerInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "media": z.string(),
+}) satisfies z.ZodType<SendStickerInput>;
+
+/** Runtime validator for SendVideoInput. */
+export const SendVideoInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "media": z.string(),
+  "caption": z.string().optional(),
+}) satisfies z.ZodType<SendVideoInput>;
+
+/** Runtime validator for SendLocationInput. */
+export const SendLocationInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "latitude": z.number(),
+  "longitude": z.number(),
+}) satisfies z.ZodType<SendLocationInput>;
+
+/** Runtime validator for MediaGroupItem. */
+export const MediaGroupItemSchema = z.strictObject({
+  "type": z.string(),
+  "media": z.string(),
+  "caption": z.string().optional(),
+}) satisfies z.ZodType<MediaGroupItem>;
+
+/** Runtime validator for SendMediaGroupInput. */
+export const SendMediaGroupInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "media": z.array(MediaGroupItemSchema).nullable(),
+}) satisfies z.ZodType<SendMediaGroupInput>;
+
+/** Runtime validator for SentMessages. */
+export const SentMessagesSchema = z.strictObject({
+  "messages": z.array(SentMessageSchema).nullable(),
+}) satisfies z.ZodType<SentMessages>;
+
+/** Runtime validator for SendMessageInput. */
+export const SendMessageInputSchema = z.strictObject({
+  "chatId": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<SendMessageInput>;
+
 /** Runtime validator for Chat. */
 export const ChatSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "type": z.string(),
   "title": z.string(),
   "username": z.string(),

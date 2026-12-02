@@ -9,6 +9,649 @@ export const ConnectorID = "telegram";
 /** Provider identity for named connections. */
 export const ProviderID = "telegram";
 
+/** Branch IDs for editMessageText. */
+export const EditMessageTextBranch = {
+  Edited: "edited",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the message text. */
+export const EditMessageTextBranchEdited = EditMessageTextBranch.Edited;
+/** Telegram conclusively rejected the edit. */
+export const EditMessageTextBranchProviderRejected = EditMessageTextBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const EditMessageTextBranchInvalidResponse = EditMessageTextBranch.InvalidResponse;
+/** Local message ID, chat ID, text, or credentials are invalid. */
+export const EditMessageTextBranchDefect = EditMessageTextBranch.Defect;
+/** Manifest definition for editMessageText. */
+export const EditMessageTextDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "editMessageText" },
+  branches: [
+    { id: "edited", description: "Telegram confirmed the message text." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the edit.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local message ID, chat ID, text, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for editMessageText. */
+export const EditMessageTextMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteMessage. */
+export const DeleteMessageBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed deletion or the message is already absent. */
+export const DeleteMessageBranchDeleted = DeleteMessageBranch.Deleted;
+/** Telegram conclusively rejected the delete. */
+export const DeleteMessageBranchProviderRejected = DeleteMessageBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const DeleteMessageBranchInvalidResponse = DeleteMessageBranch.InvalidResponse;
+/** Local chat or message ID or credentials are invalid. */
+export const DeleteMessageBranchDefect = DeleteMessageBranch.Defect;
+/** Manifest definition for deleteMessage. */
+export const DeleteMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteMessage" },
+  branches: [
+    { id: "deleted", description: "Telegram confirmed deletion or the message is already absent." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the delete.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local chat or message ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteMessage. */
+export const DeleteMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for pinChatMessage. */
+export const PinChatMessageBranch = {
+  Pinned: "pinned",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the message is pinned. */
+export const PinChatMessageBranchPinned = PinChatMessageBranch.Pinned;
+/** Telegram conclusively rejected the pin. */
+export const PinChatMessageBranchProviderRejected = PinChatMessageBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const PinChatMessageBranchInvalidResponse = PinChatMessageBranch.InvalidResponse;
+/** Local chat or message ID or credentials are invalid. */
+export const PinChatMessageBranchDefect = PinChatMessageBranch.Defect;
+/** Manifest definition for pinChatMessage. */
+export const PinChatMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "pinChatMessage" },
+  branches: [
+    { id: "pinned", description: "Telegram confirmed the message is pinned." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the pin.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local chat or message ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for pinChatMessage. */
+export const PinChatMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unpinChatMessage. */
+export const UnpinChatMessageBranch = {
+  Unpinned: "unpinned",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the message is unpinned. */
+export const UnpinChatMessageBranchUnpinned = UnpinChatMessageBranch.Unpinned;
+/** Telegram conclusively rejected the unpin. */
+export const UnpinChatMessageBranchProviderRejected = UnpinChatMessageBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const UnpinChatMessageBranchInvalidResponse = UnpinChatMessageBranch.InvalidResponse;
+/** Local chat or message ID or credentials are invalid. */
+export const UnpinChatMessageBranchDefect = UnpinChatMessageBranch.Defect;
+/** Manifest definition for unpinChatMessage. */
+export const UnpinChatMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unpinChatMessage" },
+  branches: [
+    { id: "unpinned", description: "Telegram confirmed the message is unpinned." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the unpin.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local chat or message ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unpinChatMessage. */
+export const UnpinChatMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendChatAction. */
+export const SendChatActionBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the transient status. */
+export const SendChatActionBranchSent = SendChatActionBranch.Sent;
+/** Telegram conclusively rejected the action. */
+export const SendChatActionBranchProviderRejected = SendChatActionBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const SendChatActionBranchInvalidResponse = SendChatActionBranch.InvalidResponse;
+/** Local chat ID, action, or credentials are invalid. */
+export const SendChatActionBranchDefect = SendChatActionBranch.Defect;
+/** Manifest definition for sendChatAction. */
+export const SendChatActionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendChatAction" },
+  branches: [
+    { id: "sent", description: "Telegram confirmed the transient status." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the action.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local chat ID, action, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for sendChatAction. */
+export const SendChatActionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for answerCallbackQuery. */
+export const AnswerCallbackQueryBranch = {
+  Answered: "answered",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the callback answer. */
+export const AnswerCallbackQueryBranchAnswered = AnswerCallbackQueryBranch.Answered;
+/** Telegram conclusively rejected the answer. */
+export const AnswerCallbackQueryBranchProviderRejected = AnswerCallbackQueryBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const AnswerCallbackQueryBranchInvalidResponse = AnswerCallbackQueryBranch.InvalidResponse;
+/** Local query ID, text, or credentials are invalid. */
+export const AnswerCallbackQueryBranchDefect = AnswerCallbackQueryBranch.Defect;
+/** Manifest definition for answerCallbackQuery. */
+export const AnswerCallbackQueryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "answerCallbackQuery" },
+  branches: [
+    { id: "answered", description: "Telegram confirmed the callback answer." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the answer.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local query ID, text, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for answerCallbackQuery. */
+export const AnswerCallbackQueryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for answerInlineQuery. */
+export const AnswerInlineQueryBranch = {
+  Answered: "answered",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the inline answer. */
+export const AnswerInlineQueryBranchAnswered = AnswerInlineQueryBranch.Answered;
+/** Telegram conclusively rejected the answer. */
+export const AnswerInlineQueryBranchProviderRejected = AnswerInlineQueryBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const AnswerInlineQueryBranchInvalidResponse = AnswerInlineQueryBranch.InvalidResponse;
+/** Local query ID, results JSON, or credentials are invalid. */
+export const AnswerInlineQueryBranchDefect = AnswerInlineQueryBranch.Defect;
+/** Manifest definition for answerInlineQuery. */
+export const AnswerInlineQueryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "answerInlineQuery" },
+  branches: [
+    { id: "answered", description: "Telegram confirmed the inline answer." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the answer.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local query ID, results JSON, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for answerInlineQuery. */
+export const AnswerInlineQueryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getFile. */
+export const GetFileBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram returned file metadata. */
+export const GetFileBranchFound = GetFileBranch.Found;
+/** Telegram did not recognize the file ID. */
+export const GetFileBranchNotFound = GetFileBranch.NotFound;
+/** Telegram conclusively rejected the lookup. */
+export const GetFileBranchProviderRejected = GetFileBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const GetFileBranchInvalidResponse = GetFileBranch.InvalidResponse;
+/** Local file ID or credentials are invalid. */
+export const GetFileBranchDefect = GetFileBranch.Defect;
+/** Manifest definition for getFile. */
+export const GetFileDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getFile" },
+  branches: [
+    { id: "found", description: "Telegram returned file metadata." },
+    { id: "notFound", description: "Telegram did not recognize the file ID.", optional: true },
+    { id: "providerRejected", description: "Telegram conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local file ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getFile. */
+export const GetFileMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getChatAdministrators. */
+export const GetChatAdministratorsBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram returned the administrators. */
+export const GetChatAdministratorsBranchFound = GetChatAdministratorsBranch.Found;
+/** Telegram conclusively rejected the lookup. */
+export const GetChatAdministratorsBranchProviderRejected = GetChatAdministratorsBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const GetChatAdministratorsBranchInvalidResponse = GetChatAdministratorsBranch.InvalidResponse;
+/** Local chat ID or credentials are invalid. */
+export const GetChatAdministratorsBranchDefect = GetChatAdministratorsBranch.Defect;
+/** Manifest definition for getChatAdministrators. */
+export const GetChatAdministratorsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getChatAdministrators" },
+  branches: [
+    { id: "found", description: "Telegram returned the administrators." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local chat ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getChatAdministrators. */
+export const GetChatAdministratorsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getChatMember. */
+export const GetChatMemberBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram returned the member. */
+export const GetChatMemberBranchFound = GetChatMemberBranch.Found;
+/** Telegram could not find the member. */
+export const GetChatMemberBranchNotFound = GetChatMemberBranch.NotFound;
+/** Telegram conclusively rejected the lookup. */
+export const GetChatMemberBranchProviderRejected = GetChatMemberBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const GetChatMemberBranchInvalidResponse = GetChatMemberBranch.InvalidResponse;
+/** Local chat or member ID or credentials are invalid. */
+export const GetChatMemberBranchDefect = GetChatMemberBranch.Defect;
+/** Manifest definition for getChatMember. */
+export const GetChatMemberDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getChatMember" },
+  branches: [
+    { id: "found", description: "Telegram returned the member." },
+    { id: "notFound", description: "Telegram could not find the member.", optional: true },
+    { id: "providerRejected", description: "Telegram conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local chat or member ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getChatMember. */
+export const GetChatMemberMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for leaveChat. */
+export const LeaveChatBranch = {
+  Left: "left",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the bot left the chat. */
+export const LeaveChatBranchLeft = LeaveChatBranch.Left;
+/** Telegram conclusively rejected the action. */
+export const LeaveChatBranchProviderRejected = LeaveChatBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const LeaveChatBranchInvalidResponse = LeaveChatBranch.InvalidResponse;
+/** Local chat ID or credentials are invalid. */
+export const LeaveChatBranchDefect = LeaveChatBranch.Defect;
+/** Manifest definition for leaveChat. */
+export const LeaveChatDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "leaveChat" },
+  branches: [
+    { id: "left", description: "Telegram confirmed the bot left the chat." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the action.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local chat ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for leaveChat. */
+export const LeaveChatMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for setChatDescription. */
+export const SetChatDescriptionBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the description. */
+export const SetChatDescriptionBranchUpdated = SetChatDescriptionBranch.Updated;
+/** Telegram conclusively rejected the action. */
+export const SetChatDescriptionBranchProviderRejected = SetChatDescriptionBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const SetChatDescriptionBranchInvalidResponse = SetChatDescriptionBranch.InvalidResponse;
+/** Local chat ID, description, or credentials are invalid. */
+export const SetChatDescriptionBranchDefect = SetChatDescriptionBranch.Defect;
+/** Manifest definition for setChatDescription. */
+export const SetChatDescriptionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setChatDescription" },
+  branches: [
+    { id: "updated", description: "Telegram confirmed the description." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the action.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local chat ID, description, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setChatDescription. */
+export const SetChatDescriptionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for setChatTitle. */
+export const SetChatTitleBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the title. */
+export const SetChatTitleBranchUpdated = SetChatTitleBranch.Updated;
+/** Telegram conclusively rejected the action. */
+export const SetChatTitleBranchProviderRejected = SetChatTitleBranch.ProviderRejected;
+/** Telegram returned malformed or oversized data. */
+export const SetChatTitleBranchInvalidResponse = SetChatTitleBranch.InvalidResponse;
+/** Local chat ID, title, or credentials are invalid. */
+export const SetChatTitleBranchDefect = SetChatTitleBranch.Defect;
+/** Manifest definition for setChatTitle. */
+export const SetChatTitleDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setChatTitle" },
+  branches: [
+    { id: "updated", description: "Telegram confirmed the title." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the action.", optional: true },
+    { id: "invalidResponse", description: "Telegram returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local chat ID, title, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setChatTitle. */
+export const SetChatTitleMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendAnimation. */
+export const SendAnimationBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the sent message identity. */
+export const SendAnimationBranchSent = SendAnimationBranch.Sent;
+/** Telegram conclusively rejected the send. */
+export const SendAnimationBranchProviderRejected = SendAnimationBranch.ProviderRejected;
+/** The send outcome remained unknown after the cap. */
+export const SendAnimationBranchUncertain = SendAnimationBranch.Uncertain;
+/** Input, bot token, or dispatch checkpoint is invalid. */
+export const SendAnimationBranchDefect = SendAnimationBranch.Defect;
+/** Manifest definition for sendAnimation. */
+export const SendAnimationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendAnimation" },
+  branches: [
+    { id: "sent", description: "Telegram confirmed the sent message identity." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the send.", optional: true },
+    { id: "uncertain", description: "The send outcome remained unknown after the cap.", optional: true },
+    { id: "defect", description: "Input, bot token, or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendAnimation. */
+export const SendAnimationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendAudio. */
+export const SendAudioBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the sent message identity. */
+export const SendAudioBranchSent = SendAudioBranch.Sent;
+/** Telegram conclusively rejected the send. */
+export const SendAudioBranchProviderRejected = SendAudioBranch.ProviderRejected;
+/** The send outcome remained unknown after the cap. */
+export const SendAudioBranchUncertain = SendAudioBranch.Uncertain;
+/** Input, bot token, or dispatch checkpoint is invalid. */
+export const SendAudioBranchDefect = SendAudioBranch.Defect;
+/** Manifest definition for sendAudio. */
+export const SendAudioDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendAudio" },
+  branches: [
+    { id: "sent", description: "Telegram confirmed the sent message identity." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the send.", optional: true },
+    { id: "uncertain", description: "The send outcome remained unknown after the cap.", optional: true },
+    { id: "defect", description: "Input, bot token, or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendAudio. */
+export const SendAudioMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendDocument. */
+export const SendDocumentBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the sent message identity. */
+export const SendDocumentBranchSent = SendDocumentBranch.Sent;
+/** Telegram conclusively rejected the send. */
+export const SendDocumentBranchProviderRejected = SendDocumentBranch.ProviderRejected;
+/** The send outcome remained unknown after the cap. */
+export const SendDocumentBranchUncertain = SendDocumentBranch.Uncertain;
+/** Input, bot token, or dispatch checkpoint is invalid. */
+export const SendDocumentBranchDefect = SendDocumentBranch.Defect;
+/** Manifest definition for sendDocument. */
+export const SendDocumentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendDocument" },
+  branches: [
+    { id: "sent", description: "Telegram confirmed the sent message identity." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the send.", optional: true },
+    { id: "uncertain", description: "The send outcome remained unknown after the cap.", optional: true },
+    { id: "defect", description: "Input, bot token, or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendDocument. */
+export const SendDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendPhoto. */
+export const SendPhotoBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the sent message identity. */
+export const SendPhotoBranchSent = SendPhotoBranch.Sent;
+/** Telegram conclusively rejected the send. */
+export const SendPhotoBranchProviderRejected = SendPhotoBranch.ProviderRejected;
+/** The send outcome remained unknown after the cap. */
+export const SendPhotoBranchUncertain = SendPhotoBranch.Uncertain;
+/** Input, bot token, or dispatch checkpoint is invalid. */
+export const SendPhotoBranchDefect = SendPhotoBranch.Defect;
+/** Manifest definition for sendPhoto. */
+export const SendPhotoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendPhoto" },
+  branches: [
+    { id: "sent", description: "Telegram confirmed the sent message identity." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the send.", optional: true },
+    { id: "uncertain", description: "The send outcome remained unknown after the cap.", optional: true },
+    { id: "defect", description: "Input, bot token, or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendPhoto. */
+export const SendPhotoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendSticker. */
+export const SendStickerBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the sent message identity. */
+export const SendStickerBranchSent = SendStickerBranch.Sent;
+/** Telegram conclusively rejected the send. */
+export const SendStickerBranchProviderRejected = SendStickerBranch.ProviderRejected;
+/** The send outcome remained unknown after the cap. */
+export const SendStickerBranchUncertain = SendStickerBranch.Uncertain;
+/** Input, bot token, or dispatch checkpoint is invalid. */
+export const SendStickerBranchDefect = SendStickerBranch.Defect;
+/** Manifest definition for sendSticker. */
+export const SendStickerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendSticker" },
+  branches: [
+    { id: "sent", description: "Telegram confirmed the sent message identity." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the send.", optional: true },
+    { id: "uncertain", description: "The send outcome remained unknown after the cap.", optional: true },
+    { id: "defect", description: "Input, bot token, or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendSticker. */
+export const SendStickerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendVideo. */
+export const SendVideoBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the sent message identity. */
+export const SendVideoBranchSent = SendVideoBranch.Sent;
+/** Telegram conclusively rejected the send. */
+export const SendVideoBranchProviderRejected = SendVideoBranch.ProviderRejected;
+/** The send outcome remained unknown after the cap. */
+export const SendVideoBranchUncertain = SendVideoBranch.Uncertain;
+/** Input, bot token, or dispatch checkpoint is invalid. */
+export const SendVideoBranchDefect = SendVideoBranch.Defect;
+/** Manifest definition for sendVideo. */
+export const SendVideoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendVideo" },
+  branches: [
+    { id: "sent", description: "Telegram confirmed the sent message identity." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the send.", optional: true },
+    { id: "uncertain", description: "The send outcome remained unknown after the cap.", optional: true },
+    { id: "defect", description: "Input, bot token, or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendVideo. */
+export const SendVideoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendLocation. */
+export const SendLocationBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the sent message identity. */
+export const SendLocationBranchSent = SendLocationBranch.Sent;
+/** Telegram conclusively rejected the send. */
+export const SendLocationBranchProviderRejected = SendLocationBranch.ProviderRejected;
+/** The send outcome remained unknown after the cap. */
+export const SendLocationBranchUncertain = SendLocationBranch.Uncertain;
+/** Input, bot token, or dispatch checkpoint is invalid. */
+export const SendLocationBranchDefect = SendLocationBranch.Defect;
+/** Manifest definition for sendLocation. */
+export const SendLocationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendLocation" },
+  branches: [
+    { id: "sent", description: "Telegram confirmed the sent message identity." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the send.", optional: true },
+    { id: "uncertain", description: "The send outcome remained unknown after the cap.", optional: true },
+    { id: "defect", description: "Input, bot token, or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendLocation. */
+export const SendLocationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendMediaGroup. */
+export const SendMediaGroupBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Telegram confirmed the sent message identity. */
+export const SendMediaGroupBranchSent = SendMediaGroupBranch.Sent;
+/** Telegram conclusively rejected the send. */
+export const SendMediaGroupBranchProviderRejected = SendMediaGroupBranch.ProviderRejected;
+/** The send outcome remained unknown after the cap. */
+export const SendMediaGroupBranchUncertain = SendMediaGroupBranch.Uncertain;
+/** Input, bot token, or dispatch checkpoint is invalid. */
+export const SendMediaGroupBranchDefect = SendMediaGroupBranch.Defect;
+/** Manifest definition for sendMediaGroup. */
+export const SendMediaGroupDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendMediaGroup" },
+  branches: [
+    { id: "sent", description: "Telegram confirmed the sent message identity." },
+    { id: "providerRejected", description: "Telegram conclusively rejected the send.", optional: true },
+    { id: "uncertain", description: "The send outcome remained unknown after the cap.", optional: true },
+    { id: "defect", description: "Input, bot token, or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendMediaGroup. */
+export const SendMediaGroupMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for sendMessage. */
 export const SendMessageBranch = {
   Sent: "sent",

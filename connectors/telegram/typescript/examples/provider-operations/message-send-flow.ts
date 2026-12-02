@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { MutationResult } from '@superdurable/connectors-sdk';
-import { newSendMessageStep, type Connection, type SendMessageInput, type SentMessage } from '@superdurable/connector-telegram';
+import { exactIntegerJSONCodec, newSendMessageStep, type Connection, type SendMessageInput, type SentMessage } from '@superdurable/connector-telegram';
 
 export const ConnectionName = 'telegram';
-const sentMessageAttribute = new Attribute<SentMessage>('telegram-typescript-sent-message', jsonCodec<SentMessage>());
+const sentMessageAttribute = new Attribute<SentMessage>('telegram-typescript-sent-message', exactIntegerJSONCodec<SentMessage>());
 
 /** Send one plain text message through a named Telegram connection. */
 export class MessageSendFlow implements Flow<SendMessageInput> {
@@ -32,7 +32,7 @@ export class MessageSendFlow implements Flow<SendMessageInput> {
 // dex:group group-id:message-send group-label:"Message send"
 // dex:explanation text:"Persist the sent message identity and complete the Flow."
 export class CompleteMessageSend implements Step<MutationResult<SentMessage>> {
-  readonly inputCodec = jsonCodec<MutationResult<SentMessage>>();
+  readonly inputCodec = exactIntegerJSONCodec<MutationResult<SentMessage>>();
   getStepType(): string { return 'CompleteTelegramMessageSend'; }
   execute(context: Context, result: MutationResult<SentMessage>): StepDecision {
     sentMessageAttribute.set(context, result.value);

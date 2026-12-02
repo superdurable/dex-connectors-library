@@ -4,15 +4,92 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SendMessageInput, SentMessage, GetChatInput, Chat } from './models.js';
-import { SendMessageInputSchema, SentMessageSchema, GetChatInputSchema, ChatSchema } from './models.js';
-import { ProviderID, SendMessageDefinition, GetChatDefinition } from './definitions.js';
+import type { EditMessageTextInput, MessageActionResult, MessageReferenceInput, SendChatActionInput, ChatActionResult, AnswerCallbackQueryInput, AnsweredQuery, AnswerInlineQueryInput, GetFileInput, TelegramFile, GetChatInput, ChatMemberSummary, ChatAdministrators, GetChatMemberInput, SetChatDescriptionInput, SetChatTitleInput, SendAnimationInput, SentMessage, SendAudioInput, SendDocumentInput, SendPhotoInput, SendStickerInput, SendVideoInput, SendLocationInput, MediaGroupItem, SendMediaGroupInput, SentMessages, SendMessageInput, Chat } from './models.js';
+import { parseExactIntegerJSON, EditMessageTextInputSchema, MessageActionResultSchema, MessageReferenceInputSchema, SendChatActionInputSchema, ChatActionResultSchema, AnswerCallbackQueryInputSchema, AnsweredQuerySchema, AnswerInlineQueryInputSchema, GetFileInputSchema, TelegramFileSchema, GetChatInputSchema, ChatMemberSummarySchema, ChatAdministratorsSchema, GetChatMemberInputSchema, SetChatDescriptionInputSchema, SetChatTitleInputSchema, SendAnimationInputSchema, SentMessageSchema, SendAudioInputSchema, SendDocumentInputSchema, SendPhotoInputSchema, SendStickerInputSchema, SendVideoInputSchema, SendLocationInputSchema, MediaGroupItemSchema, SendMediaGroupInputSchema, SentMessagesSchema, SendMessageInputSchema, ChatSchema } from './models.js';
+import { ProviderID, EditMessageTextDefinition, DeleteMessageDefinition, PinChatMessageDefinition, UnpinChatMessageDefinition, SendChatActionDefinition, AnswerCallbackQueryDefinition, AnswerInlineQueryDefinition, GetFileDefinition, GetChatAdministratorsDefinition, GetChatMemberDefinition, LeaveChatDefinition, SetChatDescriptionDefinition, SetChatTitleDefinition, SendAnimationDefinition, SendAudioDefinition, SendDocumentDefinition, SendPhotoDefinition, SendStickerDefinition, SendVideoDefinition, SendLocationDefinition, SendMediaGroupDefinition, SendMessageDefinition, GetChatDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for SendMessageInput in scripted cases. */
-export const emptySendMessageInput: SendMessageInput = SendMessageInputSchema.parse({
+/** Go zero value for EditMessageTextInput in scripted cases. */
+export const emptyEditMessageTextInput: EditMessageTextInput = EditMessageTextInputSchema.parse({
   "chatId": '',
+  "messageId": 0,
   "text": '',
+});
+/** Go zero value for MessageActionResult in scripted cases. */
+export const emptyMessageActionResult: MessageActionResult = MessageActionResultSchema.parse({
+  "chatId": '',
+  "messageId": 0,
+});
+/** Go zero value for MessageReferenceInput in scripted cases. */
+export const emptyMessageReferenceInput: MessageReferenceInput = MessageReferenceInputSchema.parse({
+  "chatId": '',
+  "messageId": 0,
+});
+/** Go zero value for SendChatActionInput in scripted cases. */
+export const emptySendChatActionInput: SendChatActionInput = SendChatActionInputSchema.parse({
+  "chatId": '',
+  "action": '',
+});
+/** Go zero value for ChatActionResult in scripted cases. */
+export const emptyChatActionResult: ChatActionResult = ChatActionResultSchema.parse({
+  "chatId": '',
+});
+/** Go zero value for AnswerCallbackQueryInput in scripted cases. */
+export const emptyAnswerCallbackQueryInput: AnswerCallbackQueryInput = AnswerCallbackQueryInputSchema.parse({
+  "queryId": '',
+});
+/** Go zero value for AnsweredQuery in scripted cases. */
+export const emptyAnsweredQuery: AnsweredQuery = AnsweredQuerySchema.parse({
+  "answered": false,
+});
+/** Go zero value for AnswerInlineQueryInput in scripted cases. */
+export const emptyAnswerInlineQueryInput: AnswerInlineQueryInput = AnswerInlineQueryInputSchema.parse({
+  "queryId": '',
+  "resultsJson": '',
+});
+/** Go zero value for GetFileInput in scripted cases. */
+export const emptyGetFileInput: GetFileInput = GetFileInputSchema.parse({
+  "fileId": '',
+});
+/** Go zero value for TelegramFile in scripted cases. */
+export const emptyTelegramFile: TelegramFile = TelegramFileSchema.parse({
+  "fileId": '',
+  "fileUniqueId": '',
+  "fileSize": 0,
+  "filePath": '',
+});
+/** Go zero value for GetChatInput in scripted cases. */
+export const emptyGetChatInput: GetChatInput = GetChatInputSchema.parse({
+  "chatId": '',
+});
+/** Go zero value for ChatMemberSummary in scripted cases. */
+export const emptyChatMemberSummary: ChatMemberSummary = ChatMemberSummarySchema.parse({
+  "userId": 0,
+  "status": '',
+});
+/** Go zero value for ChatAdministrators in scripted cases. */
+export const emptyChatAdministrators: ChatAdministrators = ChatAdministratorsSchema.parse({
+  "administrators": [],
+});
+/** Go zero value for GetChatMemberInput in scripted cases. */
+export const emptyGetChatMemberInput: GetChatMemberInput = GetChatMemberInputSchema.parse({
+  "chatId": '',
+  "userId": 0,
+});
+/** Go zero value for SetChatDescriptionInput in scripted cases. */
+export const emptySetChatDescriptionInput: SetChatDescriptionInput = SetChatDescriptionInputSchema.parse({
+  "chatId": '',
+  "description": '',
+});
+/** Go zero value for SetChatTitleInput in scripted cases. */
+export const emptySetChatTitleInput: SetChatTitleInput = SetChatTitleInputSchema.parse({
+  "chatId": '',
+  "title": '',
+});
+/** Go zero value for SendAnimationInput in scripted cases. */
+export const emptySendAnimationInput: SendAnimationInput = SendAnimationInputSchema.parse({
+  "chatId": '',
+  "media": '',
 });
 /** Go zero value for SentMessage in scripted cases. */
 export const emptySentMessage: SentMessage = SentMessageSchema.parse({
@@ -20,9 +97,55 @@ export const emptySentMessage: SentMessage = SentMessageSchema.parse({
   "messageId": 0,
   "date": 0,
 });
-/** Go zero value for GetChatInput in scripted cases. */
-export const emptyGetChatInput: GetChatInput = GetChatInputSchema.parse({
+/** Go zero value for SendAudioInput in scripted cases. */
+export const emptySendAudioInput: SendAudioInput = SendAudioInputSchema.parse({
   "chatId": '',
+  "media": '',
+});
+/** Go zero value for SendDocumentInput in scripted cases. */
+export const emptySendDocumentInput: SendDocumentInput = SendDocumentInputSchema.parse({
+  "chatId": '',
+  "media": '',
+});
+/** Go zero value for SendPhotoInput in scripted cases. */
+export const emptySendPhotoInput: SendPhotoInput = SendPhotoInputSchema.parse({
+  "chatId": '',
+  "media": '',
+});
+/** Go zero value for SendStickerInput in scripted cases. */
+export const emptySendStickerInput: SendStickerInput = SendStickerInputSchema.parse({
+  "chatId": '',
+  "media": '',
+});
+/** Go zero value for SendVideoInput in scripted cases. */
+export const emptySendVideoInput: SendVideoInput = SendVideoInputSchema.parse({
+  "chatId": '',
+  "media": '',
+});
+/** Go zero value for SendLocationInput in scripted cases. */
+export const emptySendLocationInput: SendLocationInput = SendLocationInputSchema.parse({
+  "chatId": '',
+  "latitude": 0,
+  "longitude": 0,
+});
+/** Go zero value for MediaGroupItem in scripted cases. */
+export const emptyMediaGroupItem: MediaGroupItem = MediaGroupItemSchema.parse({
+  "type": '',
+  "media": '',
+});
+/** Go zero value for SendMediaGroupInput in scripted cases. */
+export const emptySendMediaGroupInput: SendMediaGroupInput = SendMediaGroupInputSchema.parse({
+  "chatId": '',
+  "media": [],
+});
+/** Go zero value for SentMessages in scripted cases. */
+export const emptySentMessages: SentMessages = SentMessagesSchema.parse({
+  "messages": [],
+});
+/** Go zero value for SendMessageInput in scripted cases. */
+export const emptySendMessageInput: SendMessageInput = SendMessageInputSchema.parse({
+  "chatId": '',
+  "text": '',
 });
 /** Go zero value for Chat in scripted cases. */
 export const emptyChat: Chat = ChatSchema.parse({
@@ -31,6 +154,388 @@ export const emptyChat: Chat = ChatSchema.parse({
   "title": '',
   "username": '',
 });
+
+/** Script the edited branch. */
+export function editMessageTextEdited(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("edited", value, failure); }
+/** Script the providerRejected branch. */
+export function editMessageTextProviderRejected(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function editMessageTextInvalidResponse(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function editMessageTextDefect(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of editMessageText. */
+export function editMessageTextRetry(failure: Failure, retryAfterMs = 0): Case<MessageActionResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario editedDefault for editMessageText. */
+export function editMessageTextEditedDefault(): Case<MessageActionResult> {
+  const value = MessageActionResultSchema.parse(parseExactIntegerJSON("{\"chatId\":\"-1001234567890\",\"messageId\":52}"));
+  return branchCase("edited", value);
+}
+/** Default editMessageText scenario. */
+export function editMessageTextDefault(): Case<MessageActionResult> { return editMessageTextEditedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteMessageDeleted(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteMessageProviderRejected(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteMessageInvalidResponse(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteMessageDefect(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteMessage. */
+export function deleteMessageRetry(failure: Failure, retryAfterMs = 0): Case<MessageActionResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteMessage. */
+export function deleteMessageDeletedDefault(): Case<MessageActionResult> {
+  const value = MessageActionResultSchema.parse(parseExactIntegerJSON("{\"chatId\":\"-1001234567890\",\"messageId\":52}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteMessage scenario. */
+export function deleteMessageDefault(): Case<MessageActionResult> { return deleteMessageDeletedDefault(); }
+
+/** Script the pinned branch. */
+export function pinChatMessagePinned(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("pinned", value, failure); }
+/** Script the providerRejected branch. */
+export function pinChatMessageProviderRejected(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function pinChatMessageInvalidResponse(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function pinChatMessageDefect(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of pinChatMessage. */
+export function pinChatMessageRetry(failure: Failure, retryAfterMs = 0): Case<MessageActionResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario pinnedDefault for pinChatMessage. */
+export function pinChatMessagePinnedDefault(): Case<MessageActionResult> {
+  const value = MessageActionResultSchema.parse(parseExactIntegerJSON("{\"chatId\":\"-1001234567890\",\"messageId\":52}"));
+  return branchCase("pinned", value);
+}
+/** Default pinChatMessage scenario. */
+export function pinChatMessageDefault(): Case<MessageActionResult> { return pinChatMessagePinnedDefault(); }
+
+/** Script the unpinned branch. */
+export function unpinChatMessageUnpinned(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("unpinned", value, failure); }
+/** Script the providerRejected branch. */
+export function unpinChatMessageProviderRejected(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function unpinChatMessageInvalidResponse(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function unpinChatMessageDefect(value: MessageActionResult, failure?: Failure): Case<MessageActionResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of unpinChatMessage. */
+export function unpinChatMessageRetry(failure: Failure, retryAfterMs = 0): Case<MessageActionResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario unpinnedDefault for unpinChatMessage. */
+export function unpinChatMessageUnpinnedDefault(): Case<MessageActionResult> {
+  const value = MessageActionResultSchema.parse(parseExactIntegerJSON("{\"chatId\":\"-1001234567890\",\"messageId\":52}"));
+  return branchCase("unpinned", value);
+}
+/** Default unpinChatMessage scenario. */
+export function unpinChatMessageDefault(): Case<MessageActionResult> { return unpinChatMessageUnpinnedDefault(); }
+
+/** Script the sent branch. */
+export function sendChatActionSent(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendChatActionProviderRejected(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function sendChatActionInvalidResponse(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function sendChatActionDefect(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendChatAction. */
+export function sendChatActionRetry(failure: Failure, retryAfterMs = 0): Case<ChatActionResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sentDefault for sendChatAction. */
+export function sendChatActionSentDefault(): Case<ChatActionResult> {
+  const value = ChatActionResultSchema.parse(parseExactIntegerJSON("{\"chatId\":\"-1001234567890\"}"));
+  return branchCase("sent", value);
+}
+/** Default sendChatAction scenario. */
+export function sendChatActionDefault(): Case<ChatActionResult> { return sendChatActionSentDefault(); }
+
+/** Script the answered branch. */
+export function answerCallbackQueryAnswered(value: AnsweredQuery, failure?: Failure): Case<AnsweredQuery> { return branchCase("answered", value, failure); }
+/** Script the providerRejected branch. */
+export function answerCallbackQueryProviderRejected(value: AnsweredQuery, failure?: Failure): Case<AnsweredQuery> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function answerCallbackQueryInvalidResponse(value: AnsweredQuery, failure?: Failure): Case<AnsweredQuery> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function answerCallbackQueryDefect(value: AnsweredQuery, failure?: Failure): Case<AnsweredQuery> { return branchCase("defect", value, failure); }
+/** Script a safe retry of answerCallbackQuery. */
+export function answerCallbackQueryRetry(failure: Failure, retryAfterMs = 0): Case<AnsweredQuery> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario answeredDefault for answerCallbackQuery. */
+export function answerCallbackQueryAnsweredDefault(): Case<AnsweredQuery> {
+  const value = AnsweredQuerySchema.parse(parseExactIntegerJSON("{\"answered\":true}"));
+  return branchCase("answered", value);
+}
+/** Default answerCallbackQuery scenario. */
+export function answerCallbackQueryDefault(): Case<AnsweredQuery> { return answerCallbackQueryAnsweredDefault(); }
+
+/** Script the answered branch. */
+export function answerInlineQueryAnswered(value: AnsweredQuery, failure?: Failure): Case<AnsweredQuery> { return branchCase("answered", value, failure); }
+/** Script the providerRejected branch. */
+export function answerInlineQueryProviderRejected(value: AnsweredQuery, failure?: Failure): Case<AnsweredQuery> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function answerInlineQueryInvalidResponse(value: AnsweredQuery, failure?: Failure): Case<AnsweredQuery> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function answerInlineQueryDefect(value: AnsweredQuery, failure?: Failure): Case<AnsweredQuery> { return branchCase("defect", value, failure); }
+/** Script a safe retry of answerInlineQuery. */
+export function answerInlineQueryRetry(failure: Failure, retryAfterMs = 0): Case<AnsweredQuery> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario answeredDefault for answerInlineQuery. */
+export function answerInlineQueryAnsweredDefault(): Case<AnsweredQuery> {
+  const value = AnsweredQuerySchema.parse(parseExactIntegerJSON("{\"answered\":true}"));
+  return branchCase("answered", value);
+}
+/** Default answerInlineQuery scenario. */
+export function answerInlineQueryDefault(): Case<AnsweredQuery> { return answerInlineQueryAnsweredDefault(); }
+
+/** Script the found branch. */
+export function getFileFound(value: TelegramFile, failure?: Failure): Case<TelegramFile> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getFileNotFound(value: TelegramFile, failure?: Failure): Case<TelegramFile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getFileProviderRejected(value: TelegramFile, failure?: Failure): Case<TelegramFile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getFileInvalidResponse(value: TelegramFile, failure?: Failure): Case<TelegramFile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getFileDefect(value: TelegramFile, failure?: Failure): Case<TelegramFile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getFile. */
+export function getFileRetry(failure: Failure, retryAfterMs = 0): Case<TelegramFile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getFile. */
+export function getFileFoundDefault(): Case<TelegramFile> {
+  const value = TelegramFileSchema.parse(parseExactIntegerJSON("{\"fileId\":\"ABC123\",\"filePath\":\"documents/example.pdf\",\"fileSize\":1024,\"fileUniqueId\":\"UNIQUE123\"}"));
+  return branchCase("found", value);
+}
+/** Default getFile scenario. */
+export function getFileDefault(): Case<TelegramFile> { return getFileFoundDefault(); }
+
+/** Script the found branch. */
+export function getChatAdministratorsFound(value: ChatAdministrators, failure?: Failure): Case<ChatAdministrators> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getChatAdministratorsProviderRejected(value: ChatAdministrators, failure?: Failure): Case<ChatAdministrators> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getChatAdministratorsInvalidResponse(value: ChatAdministrators, failure?: Failure): Case<ChatAdministrators> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getChatAdministratorsDefect(value: ChatAdministrators, failure?: Failure): Case<ChatAdministrators> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getChatAdministrators. */
+export function getChatAdministratorsRetry(failure: Failure, retryAfterMs = 0): Case<ChatAdministrators> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getChatAdministrators. */
+export function getChatAdministratorsFoundDefault(): Case<ChatAdministrators> {
+  const value = ChatAdministratorsSchema.parse(parseExactIntegerJSON("{\"administrators\":[{\"status\":\"administrator\",\"userId\":42}]}"));
+  return branchCase("found", value);
+}
+/** Default getChatAdministrators scenario. */
+export function getChatAdministratorsDefault(): Case<ChatAdministrators> { return getChatAdministratorsFoundDefault(); }
+
+/** Script the found branch. */
+export function getChatMemberFound(value: ChatMemberSummary, failure?: Failure): Case<ChatMemberSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getChatMemberNotFound(value: ChatMemberSummary, failure?: Failure): Case<ChatMemberSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getChatMemberProviderRejected(value: ChatMemberSummary, failure?: Failure): Case<ChatMemberSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getChatMemberInvalidResponse(value: ChatMemberSummary, failure?: Failure): Case<ChatMemberSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getChatMemberDefect(value: ChatMemberSummary, failure?: Failure): Case<ChatMemberSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getChatMember. */
+export function getChatMemberRetry(failure: Failure, retryAfterMs = 0): Case<ChatMemberSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getChatMember. */
+export function getChatMemberFoundDefault(): Case<ChatMemberSummary> {
+  const value = ChatMemberSummarySchema.parse(parseExactIntegerJSON("{\"status\":\"member\",\"userId\":42}"));
+  return branchCase("found", value);
+}
+/** Default getChatMember scenario. */
+export function getChatMemberDefault(): Case<ChatMemberSummary> { return getChatMemberFoundDefault(); }
+
+/** Script the left branch. */
+export function leaveChatLeft(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("left", value, failure); }
+/** Script the providerRejected branch. */
+export function leaveChatProviderRejected(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function leaveChatInvalidResponse(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function leaveChatDefect(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of leaveChat. */
+export function leaveChatRetry(failure: Failure, retryAfterMs = 0): Case<ChatActionResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario leftDefault for leaveChat. */
+export function leaveChatLeftDefault(): Case<ChatActionResult> {
+  const value = ChatActionResultSchema.parse(parseExactIntegerJSON("{\"chatId\":\"-1001234567890\"}"));
+  return branchCase("left", value);
+}
+/** Default leaveChat scenario. */
+export function leaveChatDefault(): Case<ChatActionResult> { return leaveChatLeftDefault(); }
+
+/** Script the updated branch. */
+export function setChatDescriptionUpdated(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function setChatDescriptionProviderRejected(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function setChatDescriptionInvalidResponse(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function setChatDescriptionDefect(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setChatDescription. */
+export function setChatDescriptionRetry(failure: Failure, retryAfterMs = 0): Case<ChatActionResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for setChatDescription. */
+export function setChatDescriptionUpdatedDefault(): Case<ChatActionResult> {
+  const value = ChatActionResultSchema.parse(parseExactIntegerJSON("{\"chatId\":\"-1001234567890\"}"));
+  return branchCase("updated", value);
+}
+/** Default setChatDescription scenario. */
+export function setChatDescriptionDefault(): Case<ChatActionResult> { return setChatDescriptionUpdatedDefault(); }
+
+/** Script the updated branch. */
+export function setChatTitleUpdated(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function setChatTitleProviderRejected(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function setChatTitleInvalidResponse(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function setChatTitleDefect(value: ChatActionResult, failure?: Failure): Case<ChatActionResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setChatTitle. */
+export function setChatTitleRetry(failure: Failure, retryAfterMs = 0): Case<ChatActionResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for setChatTitle. */
+export function setChatTitleUpdatedDefault(): Case<ChatActionResult> {
+  const value = ChatActionResultSchema.parse(parseExactIntegerJSON("{\"chatId\":\"-1001234567890\"}"));
+  return branchCase("updated", value);
+}
+/** Default setChatTitle scenario. */
+export function setChatTitleDefault(): Case<ChatActionResult> { return setChatTitleUpdatedDefault(); }
+
+/** Script the sent branch. */
+export function sendAnimationSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendAnimationProviderRejected(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendAnimationDefect(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendAnimation. */
+export function sendAnimationRetry(failure: Failure, retryAfterMs = 0): Case<SentMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendAnimation attempt. */
+export function sendAnimationUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendAnimation. */
+export function sendAnimationSentDefault(): Case<SentMessage> {
+  const value = SentMessageSchema.parse(parseExactIntegerJSON("{\"chatId\":-1001234567890,\"date\":1794110000,\"messageId\":53}"));
+  return branchCase("sent", value);
+}
+/** Default sendAnimation scenario. */
+export function sendAnimationDefault(): Case<SentMessage> { return sendAnimationSentDefault(); }
+
+/** Script the sent branch. */
+export function sendAudioSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendAudioProviderRejected(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendAudioDefect(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendAudio. */
+export function sendAudioRetry(failure: Failure, retryAfterMs = 0): Case<SentMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendAudio attempt. */
+export function sendAudioUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendAudio. */
+export function sendAudioSentDefault(): Case<SentMessage> {
+  const value = SentMessageSchema.parse(parseExactIntegerJSON("{\"chatId\":-1001234567890,\"date\":1794110000,\"messageId\":53}"));
+  return branchCase("sent", value);
+}
+/** Default sendAudio scenario. */
+export function sendAudioDefault(): Case<SentMessage> { return sendAudioSentDefault(); }
+
+/** Script the sent branch. */
+export function sendDocumentSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendDocumentProviderRejected(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendDocumentDefect(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendDocument. */
+export function sendDocumentRetry(failure: Failure, retryAfterMs = 0): Case<SentMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendDocument attempt. */
+export function sendDocumentUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendDocument. */
+export function sendDocumentSentDefault(): Case<SentMessage> {
+  const value = SentMessageSchema.parse(parseExactIntegerJSON("{\"chatId\":-1001234567890,\"date\":1794110000,\"messageId\":53}"));
+  return branchCase("sent", value);
+}
+/** Default sendDocument scenario. */
+export function sendDocumentDefault(): Case<SentMessage> { return sendDocumentSentDefault(); }
+
+/** Script the sent branch. */
+export function sendPhotoSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendPhotoProviderRejected(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendPhotoDefect(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendPhoto. */
+export function sendPhotoRetry(failure: Failure, retryAfterMs = 0): Case<SentMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendPhoto attempt. */
+export function sendPhotoUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendPhoto. */
+export function sendPhotoSentDefault(): Case<SentMessage> {
+  const value = SentMessageSchema.parse(parseExactIntegerJSON("{\"chatId\":-1001234567890,\"date\":1794110000,\"messageId\":53}"));
+  return branchCase("sent", value);
+}
+/** Default sendPhoto scenario. */
+export function sendPhotoDefault(): Case<SentMessage> { return sendPhotoSentDefault(); }
+
+/** Script the sent branch. */
+export function sendStickerSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendStickerProviderRejected(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendStickerDefect(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendSticker. */
+export function sendStickerRetry(failure: Failure, retryAfterMs = 0): Case<SentMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendSticker attempt. */
+export function sendStickerUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendSticker. */
+export function sendStickerSentDefault(): Case<SentMessage> {
+  const value = SentMessageSchema.parse(parseExactIntegerJSON("{\"chatId\":-1001234567890,\"date\":1794110000,\"messageId\":53}"));
+  return branchCase("sent", value);
+}
+/** Default sendSticker scenario. */
+export function sendStickerDefault(): Case<SentMessage> { return sendStickerSentDefault(); }
+
+/** Script the sent branch. */
+export function sendVideoSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendVideoProviderRejected(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendVideoDefect(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendVideo. */
+export function sendVideoRetry(failure: Failure, retryAfterMs = 0): Case<SentMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendVideo attempt. */
+export function sendVideoUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendVideo. */
+export function sendVideoSentDefault(): Case<SentMessage> {
+  const value = SentMessageSchema.parse(parseExactIntegerJSON("{\"chatId\":-1001234567890,\"date\":1794110000,\"messageId\":53}"));
+  return branchCase("sent", value);
+}
+/** Default sendVideo scenario. */
+export function sendVideoDefault(): Case<SentMessage> { return sendVideoSentDefault(); }
+
+/** Script the sent branch. */
+export function sendLocationSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendLocationProviderRejected(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendLocationDefect(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendLocation. */
+export function sendLocationRetry(failure: Failure, retryAfterMs = 0): Case<SentMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendLocation attempt. */
+export function sendLocationUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendLocation. */
+export function sendLocationSentDefault(): Case<SentMessage> {
+  const value = SentMessageSchema.parse(parseExactIntegerJSON("{\"chatId\":-1001234567890,\"date\":1794110000,\"messageId\":53}"));
+  return branchCase("sent", value);
+}
+/** Default sendLocation scenario. */
+export function sendLocationDefault(): Case<SentMessage> { return sendLocationSentDefault(); }
+
+/** Script the sent branch. */
+export function sendMediaGroupSent(value: SentMessages, failure?: Failure): Case<SentMessages> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendMediaGroupProviderRejected(value: SentMessages, failure?: Failure): Case<SentMessages> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendMediaGroupDefect(value: SentMessages, failure?: Failure): Case<SentMessages> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendMediaGroup. */
+export function sendMediaGroupRetry(failure: Failure, retryAfterMs = 0): Case<SentMessages> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendMediaGroup attempt. */
+export function sendMediaGroupUncertain(value: SentMessages, failure: Failure): Case<SentMessages> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendMediaGroup. */
+export function sendMediaGroupSentDefault(): Case<SentMessages> {
+  const value = SentMessagesSchema.parse(parseExactIntegerJSON("{\"messages\":[{\"chatId\":-1001234567890,\"date\":1794110000,\"messageId\":53},{\"chatId\":-1001234567890,\"date\":1794110000,\"messageId\":54}]}"));
+  return branchCase("sent", value);
+}
+/** Default sendMediaGroup scenario. */
+export function sendMediaGroupDefault(): Case<SentMessages> { return sendMediaGroupSentDefault(); }
 
 /** Script the sent branch. */
 export function sendMessageSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
@@ -44,7 +549,7 @@ export function sendMessageRetry(failure: Failure, retryAfterMs = 0): Case<SentM
 export function sendMessageUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
 /** Manifest scenario sentText for sendMessage. */
 export function sendMessageSentText(): Case<SentMessage> {
-  const value = SentMessageSchema.parse({"chatId":-1001234567890,"date":1794110000,"messageId":52});
+  const value = SentMessageSchema.parse(parseExactIntegerJSON("{\"chatId\":-1001234567890,\"date\":1794110000,\"messageId\":52}"));
   return branchCase("sent", value);
 }
 /** Default sendMessage scenario. */
@@ -64,7 +569,7 @@ export function getChatDefect(value: Chat, failure?: Failure): Case<Chat> { retu
 export function getChatRetry(failure: Failure, retryAfterMs = 0): Case<Chat> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario accessibleChat for getChat. */
 export function getChatAccessibleChat(): Case<Chat> {
-  const value = ChatSchema.parse({"id":-1001234567890,"title":"Meridian Team","type":"supergroup","username":"meridian_team"});
+  const value = ChatSchema.parse(parseExactIntegerJSON("{\"id\":-1001234567890,\"title\":\"Meridian Team\",\"type\":\"supergroup\",\"username\":\"meridian_team\"}"));
   return branchCase("found", value);
 }
 /** Default getChat scenario. */
@@ -72,20 +577,104 @@ export function getChatDefault(): Case<Chat> { return getChatAccessibleChat(); }
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #editMessageText: MockMutation<EditMessageTextInput, MessageActionResult>;
+  readonly #deleteMessage: MockMutation<MessageReferenceInput, MessageActionResult>;
+  readonly #pinChatMessage: MockMutation<MessageReferenceInput, MessageActionResult>;
+  readonly #unpinChatMessage: MockMutation<MessageReferenceInput, MessageActionResult>;
+  readonly #sendChatAction: MockMutation<SendChatActionInput, ChatActionResult>;
+  readonly #answerCallbackQuery: MockMutation<AnswerCallbackQueryInput, AnsweredQuery>;
+  readonly #answerInlineQuery: MockMutation<AnswerInlineQueryInput, AnsweredQuery>;
+  readonly #getFile: MockQuery<GetFileInput, TelegramFile>;
+  readonly #getChatAdministrators: MockQuery<GetChatInput, ChatAdministrators>;
+  readonly #getChatMember: MockQuery<GetChatMemberInput, ChatMemberSummary>;
+  readonly #leaveChat: MockMutation<GetChatInput, ChatActionResult>;
+  readonly #setChatDescription: MockMutation<SetChatDescriptionInput, ChatActionResult>;
+  readonly #setChatTitle: MockMutation<SetChatTitleInput, ChatActionResult>;
+  readonly #sendAnimation: MockMutation<SendAnimationInput, SentMessage>;
+  readonly #sendAudio: MockMutation<SendAudioInput, SentMessage>;
+  readonly #sendDocument: MockMutation<SendDocumentInput, SentMessage>;
+  readonly #sendPhoto: MockMutation<SendPhotoInput, SentMessage>;
+  readonly #sendSticker: MockMutation<SendStickerInput, SentMessage>;
+  readonly #sendVideo: MockMutation<SendVideoInput, SentMessage>;
+  readonly #sendLocation: MockMutation<SendLocationInput, SentMessage>;
+  readonly #sendMediaGroup: MockMutation<SendMediaGroupInput, SentMessages>;
   readonly #sendMessage: MockMutation<SendMessageInput, SentMessage>;
   readonly #getChat: MockQuery<GetChatInput, Chat>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#editMessageText = newMutation<EditMessageTextInput, MessageActionResult>(EditMessageTextDefinition).default(editMessageTextDefault());
+    this.#deleteMessage = newMutation<MessageReferenceInput, MessageActionResult>(DeleteMessageDefinition).default(deleteMessageDefault());
+    this.#pinChatMessage = newMutation<MessageReferenceInput, MessageActionResult>(PinChatMessageDefinition).default(pinChatMessageDefault());
+    this.#unpinChatMessage = newMutation<MessageReferenceInput, MessageActionResult>(UnpinChatMessageDefinition).default(unpinChatMessageDefault());
+    this.#sendChatAction = newMutation<SendChatActionInput, ChatActionResult>(SendChatActionDefinition).default(sendChatActionDefault());
+    this.#answerCallbackQuery = newMutation<AnswerCallbackQueryInput, AnsweredQuery>(AnswerCallbackQueryDefinition).default(answerCallbackQueryDefault());
+    this.#answerInlineQuery = newMutation<AnswerInlineQueryInput, AnsweredQuery>(AnswerInlineQueryDefinition).default(answerInlineQueryDefault());
+    this.#getFile = newQuery<GetFileInput, TelegramFile>(GetFileDefinition).default(getFileDefault());
+    this.#getChatAdministrators = newQuery<GetChatInput, ChatAdministrators>(GetChatAdministratorsDefinition).default(getChatAdministratorsDefault());
+    this.#getChatMember = newQuery<GetChatMemberInput, ChatMemberSummary>(GetChatMemberDefinition).default(getChatMemberDefault());
+    this.#leaveChat = newMutation<GetChatInput, ChatActionResult>(LeaveChatDefinition).default(leaveChatDefault());
+    this.#setChatDescription = newMutation<SetChatDescriptionInput, ChatActionResult>(SetChatDescriptionDefinition).default(setChatDescriptionDefault());
+    this.#setChatTitle = newMutation<SetChatTitleInput, ChatActionResult>(SetChatTitleDefinition).default(setChatTitleDefault());
+    this.#sendAnimation = newMutation<SendAnimationInput, SentMessage>(SendAnimationDefinition).default(sendAnimationDefault());
+    this.#sendAudio = newMutation<SendAudioInput, SentMessage>(SendAudioDefinition).default(sendAudioDefault());
+    this.#sendDocument = newMutation<SendDocumentInput, SentMessage>(SendDocumentDefinition).default(sendDocumentDefault());
+    this.#sendPhoto = newMutation<SendPhotoInput, SentMessage>(SendPhotoDefinition).default(sendPhotoDefault());
+    this.#sendSticker = newMutation<SendStickerInput, SentMessage>(SendStickerDefinition).default(sendStickerDefault());
+    this.#sendVideo = newMutation<SendVideoInput, SentMessage>(SendVideoDefinition).default(sendVideoDefault());
+    this.#sendLocation = newMutation<SendLocationInput, SentMessage>(SendLocationDefinition).default(sendLocationDefault());
+    this.#sendMediaGroup = newMutation<SendMediaGroupInput, SentMessages>(SendMediaGroupDefinition).default(sendMediaGroupDefault());
     this.#sendMessage = newMutation<SendMessageInput, SentMessage>(SendMessageDefinition).default(sendMessageDefault());
     this.#getChat = newQuery<GetChatInput, Chat>(GetChatDefinition).default(getChatDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  editMessageText(): MockMutation<EditMessageTextInput, MessageActionResult> { return this.#editMessageText; }
+  deleteMessage(): MockMutation<MessageReferenceInput, MessageActionResult> { return this.#deleteMessage; }
+  pinChatMessage(): MockMutation<MessageReferenceInput, MessageActionResult> { return this.#pinChatMessage; }
+  unpinChatMessage(): MockMutation<MessageReferenceInput, MessageActionResult> { return this.#unpinChatMessage; }
+  sendChatAction(): MockMutation<SendChatActionInput, ChatActionResult> { return this.#sendChatAction; }
+  answerCallbackQuery(): MockMutation<AnswerCallbackQueryInput, AnsweredQuery> { return this.#answerCallbackQuery; }
+  answerInlineQuery(): MockMutation<AnswerInlineQueryInput, AnsweredQuery> { return this.#answerInlineQuery; }
+  getFile(): MockQuery<GetFileInput, TelegramFile> { return this.#getFile; }
+  getChatAdministrators(): MockQuery<GetChatInput, ChatAdministrators> { return this.#getChatAdministrators; }
+  getChatMember(): MockQuery<GetChatMemberInput, ChatMemberSummary> { return this.#getChatMember; }
+  leaveChat(): MockMutation<GetChatInput, ChatActionResult> { return this.#leaveChat; }
+  setChatDescription(): MockMutation<SetChatDescriptionInput, ChatActionResult> { return this.#setChatDescription; }
+  setChatTitle(): MockMutation<SetChatTitleInput, ChatActionResult> { return this.#setChatTitle; }
+  sendAnimation(): MockMutation<SendAnimationInput, SentMessage> { return this.#sendAnimation; }
+  sendAudio(): MockMutation<SendAudioInput, SentMessage> { return this.#sendAudio; }
+  sendDocument(): MockMutation<SendDocumentInput, SentMessage> { return this.#sendDocument; }
+  sendPhoto(): MockMutation<SendPhotoInput, SentMessage> { return this.#sendPhoto; }
+  sendSticker(): MockMutation<SendStickerInput, SentMessage> { return this.#sendSticker; }
+  sendVideo(): MockMutation<SendVideoInput, SentMessage> { return this.#sendVideo; }
+  sendLocation(): MockMutation<SendLocationInput, SentMessage> { return this.#sendLocation; }
+  sendMediaGroup(): MockMutation<SendMediaGroupInput, SentMessages> { return this.#sendMediaGroup; }
   sendMessage(): MockMutation<SendMessageInput, SentMessage> { return this.#sendMessage; }
   getChat(): MockQuery<GetChatInput, Chat> { return this.#getChat; }
   assertNoFailures(): void {
+    this.#editMessageText.assertNoFailures();
+    this.#deleteMessage.assertNoFailures();
+    this.#pinChatMessage.assertNoFailures();
+    this.#unpinChatMessage.assertNoFailures();
+    this.#sendChatAction.assertNoFailures();
+    this.#answerCallbackQuery.assertNoFailures();
+    this.#answerInlineQuery.assertNoFailures();
+    this.#getFile.assertNoFailures();
+    this.#getChatAdministrators.assertNoFailures();
+    this.#getChatMember.assertNoFailures();
+    this.#leaveChat.assertNoFailures();
+    this.#setChatDescription.assertNoFailures();
+    this.#setChatTitle.assertNoFailures();
+    this.#sendAnimation.assertNoFailures();
+    this.#sendAudio.assertNoFailures();
+    this.#sendDocument.assertNoFailures();
+    this.#sendPhoto.assertNoFailures();
+    this.#sendSticker.assertNoFailures();
+    this.#sendVideo.assertNoFailures();
+    this.#sendLocation.assertNoFailures();
+    this.#sendMediaGroup.assertNoFailures();
     this.#sendMessage.assertNoFailures();
     this.#getChat.assertNoFailures();
   }

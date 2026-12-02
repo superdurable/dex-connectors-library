@@ -4,11 +4,53 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SendMessageInput, SentMessage, GetChatInput, Chat } from './models.js';
+import type { EditMessageTextInput, MessageActionResult, MessageReferenceInput, SendChatActionInput, ChatActionResult, AnswerCallbackQueryInput, AnsweredQuery, AnswerInlineQueryInput, GetFileInput, TelegramFile, GetChatInput, ChatAdministrators, GetChatMemberInput, ChatMemberSummary, SetChatDescriptionInput, SetChatTitleInput, SendAnimationInput, SentMessage, SendAudioInput, SendDocumentInput, SendPhotoInput, SendStickerInput, SendVideoInput, SendLocationInput, SendMediaGroupInput, SentMessages, SendMessageInput, Chat } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke editMessageText through this connection. */
+  editMessageText(): Mutation<EditMessageTextInput, MessageActionResult>;
+  /** Invoke deleteMessage through this connection. */
+  deleteMessage(): Mutation<MessageReferenceInput, MessageActionResult>;
+  /** Invoke pinChatMessage through this connection. */
+  pinChatMessage(): Mutation<MessageReferenceInput, MessageActionResult>;
+  /** Invoke unpinChatMessage through this connection. */
+  unpinChatMessage(): Mutation<MessageReferenceInput, MessageActionResult>;
+  /** Invoke sendChatAction through this connection. */
+  sendChatAction(): Mutation<SendChatActionInput, ChatActionResult>;
+  /** Invoke answerCallbackQuery through this connection. */
+  answerCallbackQuery(): Mutation<AnswerCallbackQueryInput, AnsweredQuery>;
+  /** Invoke answerInlineQuery through this connection. */
+  answerInlineQuery(): Mutation<AnswerInlineQueryInput, AnsweredQuery>;
+  /** Invoke getFile through this connection. */
+  getFile(): Query<GetFileInput, TelegramFile>;
+  /** Invoke getChatAdministrators through this connection. */
+  getChatAdministrators(): Query<GetChatInput, ChatAdministrators>;
+  /** Invoke getChatMember through this connection. */
+  getChatMember(): Query<GetChatMemberInput, ChatMemberSummary>;
+  /** Invoke leaveChat through this connection. */
+  leaveChat(): Mutation<GetChatInput, ChatActionResult>;
+  /** Invoke setChatDescription through this connection. */
+  setChatDescription(): Mutation<SetChatDescriptionInput, ChatActionResult>;
+  /** Invoke setChatTitle through this connection. */
+  setChatTitle(): Mutation<SetChatTitleInput, ChatActionResult>;
+  /** Invoke sendAnimation through this connection. */
+  sendAnimation(): Mutation<SendAnimationInput, SentMessage>;
+  /** Invoke sendAudio through this connection. */
+  sendAudio(): Mutation<SendAudioInput, SentMessage>;
+  /** Invoke sendDocument through this connection. */
+  sendDocument(): Mutation<SendDocumentInput, SentMessage>;
+  /** Invoke sendPhoto through this connection. */
+  sendPhoto(): Mutation<SendPhotoInput, SentMessage>;
+  /** Invoke sendSticker through this connection. */
+  sendSticker(): Mutation<SendStickerInput, SentMessage>;
+  /** Invoke sendVideo through this connection. */
+  sendVideo(): Mutation<SendVideoInput, SentMessage>;
+  /** Invoke sendLocation through this connection. */
+  sendLocation(): Mutation<SendLocationInput, SentMessage>;
+  /** Invoke sendMediaGroup through this connection. */
+  sendMediaGroup(): Mutation<SendMediaGroupInput, SentMessages>;
   /** Invoke sendMessage through this connection. */
   sendMessage(): Mutation<SendMessageInput, SentMessage>;
   /** Invoke getChat through this connection. */

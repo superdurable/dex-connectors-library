@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-telegram",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Telegram Bot message send and chat lookup for Dex TypeScript applications",
   "repository": {
