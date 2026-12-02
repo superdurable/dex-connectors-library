@@ -11,13 +11,13 @@ spec:
   provider: surveymonkey
   languages:
     python:
-      version: v0.1.0
-      operations: [listSurveys, getResponse]
+      version: v0.2.0
+      operations: [listSurveys, getResponse, getSurvey, createSurvey, updateSurvey, deleteSurvey, listCollectors, getCollector, createCollector, updateCollector, deleteCollector, listResponses, deleteResponse]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-surveymonkey'
-      operations: [listSurveys, getResponse]
+      operations: [listSurveys, getResponse, getSurvey, createSurvey, updateSurvey, deleteSurvey, listCollectors, getCollector, createCollector, updateCollector, deleteCollector, listResponses, deleteResponse]
       triggers: []
   codegen:
     go:

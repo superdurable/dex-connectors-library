@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListSurveysInput, SurveyMetadata, SurveysPage, GetResponseInput, ResponseMetadata } from './models.js';
-import { ListSurveysInputSchema, SurveyMetadataSchema, SurveysPageSchema, GetResponseInputSchema, ResponseMetadataSchema } from './models.js';
-import { ProviderID, ListSurveysDefinition, GetResponseDefinition } from './definitions.js';
+import type { ListSurveysInput, SurveyMetadata, SurveysPage, GetResponseInput, ResponseMetadata, GetSurveyInput, CreateSurveyInput, UpdateSurveyInput, DeleteSurveyInput, DeleteSurveyOutput, ListCollectorsInput, CollectorMetadata, CollectorsPage, GetCollectorInput, CreateCollectorInput, UpdateCollectorInput, DeleteCollectorInput, DeleteCollectorOutput, ListResponsesInput, ResponseIDsPage, DeleteResponseInput, DeleteResponseOutput } from './models.js';
+import { ListSurveysInputSchema, SurveyMetadataSchema, SurveysPageSchema, GetResponseInputSchema, ResponseMetadataSchema, GetSurveyInputSchema, CreateSurveyInputSchema, UpdateSurveyInputSchema, DeleteSurveyInputSchema, DeleteSurveyOutputSchema, ListCollectorsInputSchema, CollectorMetadataSchema, CollectorsPageSchema, GetCollectorInputSchema, CreateCollectorInputSchema, UpdateCollectorInputSchema, DeleteCollectorInputSchema, DeleteCollectorOutputSchema, ListResponsesInputSchema, ResponseIDsPageSchema, DeleteResponseInputSchema, DeleteResponseOutputSchema } from './models.js';
+import { ProviderID, ListSurveysDefinition, GetResponseDefinition, GetSurveyDefinition, CreateSurveyDefinition, UpdateSurveyDefinition, DeleteSurveyDefinition, ListCollectorsDefinition, GetCollectorDefinition, CreateCollectorDefinition, UpdateCollectorDefinition, DeleteCollectorDefinition, ListResponsesDefinition, DeleteResponseDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListSurveysInput in scripted cases. */
@@ -36,6 +36,85 @@ export const emptyResponseMetadata: ResponseMetadata = ResponseMetadataSchema.pa
   "status": '',
   "createdAt": '',
   "modifiedAt": '',
+});
+/** Go zero value for GetSurveyInput in scripted cases. */
+export const emptyGetSurveyInput: GetSurveyInput = GetSurveyInputSchema.parse({
+  "surveyId": '',
+});
+/** Go zero value for CreateSurveyInput in scripted cases. */
+export const emptyCreateSurveyInput: CreateSurveyInput = CreateSurveyInputSchema.parse({
+  "title": '',
+});
+/** Go zero value for UpdateSurveyInput in scripted cases. */
+export const emptyUpdateSurveyInput: UpdateSurveyInput = UpdateSurveyInputSchema.parse({
+  "surveyId": '',
+  "title": '',
+});
+/** Go zero value for DeleteSurveyInput in scripted cases. */
+export const emptyDeleteSurveyInput: DeleteSurveyInput = DeleteSurveyInputSchema.parse({
+  "surveyId": '',
+});
+/** Go zero value for DeleteSurveyOutput in scripted cases. */
+export const emptyDeleteSurveyOutput: DeleteSurveyOutput = DeleteSurveyOutputSchema.parse({
+  "id": '',
+});
+/** Go zero value for ListCollectorsInput in scripted cases. */
+export const emptyListCollectorsInput: ListCollectorsInput = ListCollectorsInputSchema.parse({
+  "surveyId": '',
+});
+/** Go zero value for CollectorMetadata in scripted cases. */
+export const emptyCollectorMetadata: CollectorMetadata = CollectorMetadataSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for CollectorsPage in scripted cases. */
+export const emptyCollectorsPage: CollectorsPage = CollectorsPageSchema.parse({
+  "collectors": [],
+  "page": 0,
+  "perPage": 0,
+  "total": 0,
+});
+/** Go zero value for GetCollectorInput in scripted cases. */
+export const emptyGetCollectorInput: GetCollectorInput = GetCollectorInputSchema.parse({
+  "collectorId": '',
+});
+/** Go zero value for CreateCollectorInput in scripted cases. */
+export const emptyCreateCollectorInput: CreateCollectorInput = CreateCollectorInputSchema.parse({
+  "surveyId": '',
+  "name": '',
+});
+/** Go zero value for UpdateCollectorInput in scripted cases. */
+export const emptyUpdateCollectorInput: UpdateCollectorInput = UpdateCollectorInputSchema.parse({
+  "collectorId": '',
+  "name": '',
+});
+/** Go zero value for DeleteCollectorInput in scripted cases. */
+export const emptyDeleteCollectorInput: DeleteCollectorInput = DeleteCollectorInputSchema.parse({
+  "collectorId": '',
+});
+/** Go zero value for DeleteCollectorOutput in scripted cases. */
+export const emptyDeleteCollectorOutput: DeleteCollectorOutput = DeleteCollectorOutputSchema.parse({
+  "id": '',
+});
+/** Go zero value for ListResponsesInput in scripted cases. */
+export const emptyListResponsesInput: ListResponsesInput = ListResponsesInputSchema.parse({
+  "surveyId": '',
+});
+/** Go zero value for ResponseIDsPage in scripted cases. */
+export const emptyResponseIDsPage: ResponseIDsPage = ResponseIDsPageSchema.parse({
+  "responseIds": [],
+  "page": 0,
+  "perPage": 0,
+  "total": 0,
+});
+/** Go zero value for DeleteResponseInput in scripted cases. */
+export const emptyDeleteResponseInput: DeleteResponseInput = DeleteResponseInputSchema.parse({
+  "collectorId": '',
+  "responseId": '',
+});
+/** Go zero value for DeleteResponseOutput in scripted cases. */
+export const emptyDeleteResponseOutput: DeleteResponseOutput = DeleteResponseOutputSchema.parse({
+  "id": '',
 });
 
 /** Script the listed branch. */
@@ -76,23 +155,271 @@ export function getResponseFoundDefault(): Case<ResponseMetadata> {
 /** Default getResponse scenario. */
 export function getResponseDefault(): Case<ResponseMetadata> { return getResponseFoundDefault(); }
 
+/** Script the found branch. */
+export function getSurveyFound(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSurveyNotFound(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSurveyProviderRejected(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSurveyInvalidResponse(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSurveyDefect(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSurvey. */
+export function getSurveyRetry(failure: Failure, retryAfterMs = 0): Case<SurveyMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSurvey. */
+export function getSurveyFoundDefault(): Case<SurveyMetadata> {
+  const value = SurveyMetadataSchema.parse({"id":"123456789","title":"Customer feedback"});
+  return branchCase("found", value);
+}
+/** Default getSurvey scenario. */
+export function getSurveyDefault(): Case<SurveyMetadata> { return getSurveyFoundDefault(); }
+
+/** Script the created branch. */
+export function createSurveyCreated(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createSurveyProviderRejected(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createSurveyDefect(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSurvey. */
+export function createSurveyRetry(failure: Failure, retryAfterMs = 0): Case<SurveyMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createSurvey attempt. */
+export function createSurveyUncertain(value: SurveyMetadata, failure: Failure): Case<SurveyMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createSurvey. */
+export function createSurveyCreatedDefault(): Case<SurveyMetadata> {
+  const value = SurveyMetadataSchema.parse({"id":"123456789","title":"Customer feedback"});
+  return branchCase("created", value);
+}
+/** Default createSurvey scenario. */
+export function createSurveyDefault(): Case<SurveyMetadata> { return createSurveyCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateSurveyUpdated(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSurveyNotFound(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSurveyProviderRejected(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateSurveyInvalidResponse(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateSurveyDefect(value: SurveyMetadata, failure?: Failure): Case<SurveyMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSurvey. */
+export function updateSurveyRetry(failure: Failure, retryAfterMs = 0): Case<SurveyMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSurvey. */
+export function updateSurveyUpdatedDefault(): Case<SurveyMetadata> {
+  const value = SurveyMetadataSchema.parse({"id":"123456789","title":"Customer feedback"});
+  return branchCase("updated", value);
+}
+/** Default updateSurvey scenario. */
+export function updateSurveyDefault(): Case<SurveyMetadata> { return updateSurveyUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSurveyDeleted(value: DeleteSurveyOutput, failure?: Failure): Case<DeleteSurveyOutput> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSurveyProviderRejected(value: DeleteSurveyOutput, failure?: Failure): Case<DeleteSurveyOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteSurveyDefect(value: DeleteSurveyOutput, failure?: Failure): Case<DeleteSurveyOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSurvey. */
+export function deleteSurveyRetry(failure: Failure, retryAfterMs = 0): Case<DeleteSurveyOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSurvey. */
+export function deleteSurveyDeletedDefault(): Case<DeleteSurveyOutput> {
+  const value = DeleteSurveyOutputSchema.parse({"id":"123456789"});
+  return branchCase("deleted", value);
+}
+/** Default deleteSurvey scenario. */
+export function deleteSurveyDefault(): Case<DeleteSurveyOutput> { return deleteSurveyDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listCollectorsListed(value: CollectorsPage, failure?: Failure): Case<CollectorsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listCollectorsNotFound(value: CollectorsPage, failure?: Failure): Case<CollectorsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listCollectorsProviderRejected(value: CollectorsPage, failure?: Failure): Case<CollectorsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCollectorsInvalidResponse(value: CollectorsPage, failure?: Failure): Case<CollectorsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCollectorsDefect(value: CollectorsPage, failure?: Failure): Case<CollectorsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCollectors. */
+export function listCollectorsRetry(failure: Failure, retryAfterMs = 0): Case<CollectorsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCollectors. */
+export function listCollectorsListedDefault(): Case<CollectorsPage> {
+  const value = CollectorsPageSchema.parse({"collectors":[{"id":"2345","name":"Customer link"}],"page":1,"perPage":50,"total":1});
+  return branchCase("listed", value);
+}
+/** Default listCollectors scenario. */
+export function listCollectorsDefault(): Case<CollectorsPage> { return listCollectorsListedDefault(); }
+
+/** Script the found branch. */
+export function getCollectorFound(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCollectorNotFound(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCollectorProviderRejected(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCollectorInvalidResponse(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCollectorDefect(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCollector. */
+export function getCollectorRetry(failure: Failure, retryAfterMs = 0): Case<CollectorMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCollector. */
+export function getCollectorFoundDefault(): Case<CollectorMetadata> {
+  const value = CollectorMetadataSchema.parse({"id":"2345","name":"Customer link","surveyId":"123456789","type":"weblink","url":"https://www.surveymonkey.com/r/example"});
+  return branchCase("found", value);
+}
+/** Default getCollector scenario. */
+export function getCollectorDefault(): Case<CollectorMetadata> { return getCollectorFoundDefault(); }
+
+/** Script the created branch. */
+export function createCollectorCreated(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCollectorProviderRejected(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCollectorDefect(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCollector. */
+export function createCollectorRetry(failure: Failure, retryAfterMs = 0): Case<CollectorMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCollector attempt. */
+export function createCollectorUncertain(value: CollectorMetadata, failure: Failure): Case<CollectorMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCollector. */
+export function createCollectorCreatedDefault(): Case<CollectorMetadata> {
+  const value = CollectorMetadataSchema.parse({"id":"2345","name":"Customer link","surveyId":"123456789","type":"weblink","url":"https://www.surveymonkey.com/r/example"});
+  return branchCase("created", value);
+}
+/** Default createCollector scenario. */
+export function createCollectorDefault(): Case<CollectorMetadata> { return createCollectorCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCollectorUpdated(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCollectorNotFound(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCollectorProviderRejected(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCollectorInvalidResponse(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCollectorDefect(value: CollectorMetadata, failure?: Failure): Case<CollectorMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCollector. */
+export function updateCollectorRetry(failure: Failure, retryAfterMs = 0): Case<CollectorMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCollector. */
+export function updateCollectorUpdatedDefault(): Case<CollectorMetadata> {
+  const value = CollectorMetadataSchema.parse({"id":"2345","name":"Customer link","surveyId":"123456789","type":"weblink","url":"https://www.surveymonkey.com/r/example"});
+  return branchCase("updated", value);
+}
+/** Default updateCollector scenario. */
+export function updateCollectorDefault(): Case<CollectorMetadata> { return updateCollectorUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteCollectorDeleted(value: DeleteCollectorOutput, failure?: Failure): Case<DeleteCollectorOutput> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCollectorProviderRejected(value: DeleteCollectorOutput, failure?: Failure): Case<DeleteCollectorOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteCollectorDefect(value: DeleteCollectorOutput, failure?: Failure): Case<DeleteCollectorOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCollector. */
+export function deleteCollectorRetry(failure: Failure, retryAfterMs = 0): Case<DeleteCollectorOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteCollector. */
+export function deleteCollectorDeletedDefault(): Case<DeleteCollectorOutput> {
+  const value = DeleteCollectorOutputSchema.parse({"id":"2345"});
+  return branchCase("deleted", value);
+}
+/** Default deleteCollector scenario. */
+export function deleteCollectorDefault(): Case<DeleteCollectorOutput> { return deleteCollectorDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listResponsesListed(value: ResponseIDsPage, failure?: Failure): Case<ResponseIDsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listResponsesNotFound(value: ResponseIDsPage, failure?: Failure): Case<ResponseIDsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listResponsesProviderRejected(value: ResponseIDsPage, failure?: Failure): Case<ResponseIDsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listResponsesInvalidResponse(value: ResponseIDsPage, failure?: Failure): Case<ResponseIDsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listResponsesDefect(value: ResponseIDsPage, failure?: Failure): Case<ResponseIDsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listResponses. */
+export function listResponsesRetry(failure: Failure, retryAfterMs = 0): Case<ResponseIDsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listResponses. */
+export function listResponsesListedDefault(): Case<ResponseIDsPage> {
+  const value = ResponseIDsPageSchema.parse({"page":1,"perPage":50,"responseIds":["987654321"],"total":1});
+  return branchCase("listed", value);
+}
+/** Default listResponses scenario. */
+export function listResponsesDefault(): Case<ResponseIDsPage> { return listResponsesListedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteResponseDeleted(value: DeleteResponseOutput, failure?: Failure): Case<DeleteResponseOutput> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteResponseProviderRejected(value: DeleteResponseOutput, failure?: Failure): Case<DeleteResponseOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteResponseDefect(value: DeleteResponseOutput, failure?: Failure): Case<DeleteResponseOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteResponse. */
+export function deleteResponseRetry(failure: Failure, retryAfterMs = 0): Case<DeleteResponseOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteResponse. */
+export function deleteResponseDeletedDefault(): Case<DeleteResponseOutput> {
+  const value = DeleteResponseOutputSchema.parse({"id":"987654321"});
+  return branchCase("deleted", value);
+}
+/** Default deleteResponse scenario. */
+export function deleteResponseDefault(): Case<DeleteResponseOutput> { return deleteResponseDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listSurveys: MockQuery<ListSurveysInput, SurveysPage>;
   readonly #getResponse: MockQuery<GetResponseInput, ResponseMetadata>;
+  readonly #getSurvey: MockQuery<GetSurveyInput, SurveyMetadata>;
+  readonly #createSurvey: MockMutation<CreateSurveyInput, SurveyMetadata>;
+  readonly #updateSurvey: MockMutation<UpdateSurveyInput, SurveyMetadata>;
+  readonly #deleteSurvey: MockMutation<DeleteSurveyInput, DeleteSurveyOutput>;
+  readonly #listCollectors: MockQuery<ListCollectorsInput, CollectorsPage>;
+  readonly #getCollector: MockQuery<GetCollectorInput, CollectorMetadata>;
+  readonly #createCollector: MockMutation<CreateCollectorInput, CollectorMetadata>;
+  readonly #updateCollector: MockMutation<UpdateCollectorInput, CollectorMetadata>;
+  readonly #deleteCollector: MockMutation<DeleteCollectorInput, DeleteCollectorOutput>;
+  readonly #listResponses: MockQuery<ListResponsesInput, ResponseIDsPage>;
+  readonly #deleteResponse: MockMutation<DeleteResponseInput, DeleteResponseOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listSurveys = newQuery<ListSurveysInput, SurveysPage>(ListSurveysDefinition).default(listSurveysDefault());
     this.#getResponse = newQuery<GetResponseInput, ResponseMetadata>(GetResponseDefinition).default(getResponseDefault());
+    this.#getSurvey = newQuery<GetSurveyInput, SurveyMetadata>(GetSurveyDefinition).default(getSurveyDefault());
+    this.#createSurvey = newMutation<CreateSurveyInput, SurveyMetadata>(CreateSurveyDefinition).default(createSurveyDefault());
+    this.#updateSurvey = newMutation<UpdateSurveyInput, SurveyMetadata>(UpdateSurveyDefinition).default(updateSurveyDefault());
+    this.#deleteSurvey = newMutation<DeleteSurveyInput, DeleteSurveyOutput>(DeleteSurveyDefinition).default(deleteSurveyDefault());
+    this.#listCollectors = newQuery<ListCollectorsInput, CollectorsPage>(ListCollectorsDefinition).default(listCollectorsDefault());
+    this.#getCollector = newQuery<GetCollectorInput, CollectorMetadata>(GetCollectorDefinition).default(getCollectorDefault());
+    this.#createCollector = newMutation<CreateCollectorInput, CollectorMetadata>(CreateCollectorDefinition).default(createCollectorDefault());
+    this.#updateCollector = newMutation<UpdateCollectorInput, CollectorMetadata>(UpdateCollectorDefinition).default(updateCollectorDefault());
+    this.#deleteCollector = newMutation<DeleteCollectorInput, DeleteCollectorOutput>(DeleteCollectorDefinition).default(deleteCollectorDefault());
+    this.#listResponses = newQuery<ListResponsesInput, ResponseIDsPage>(ListResponsesDefinition).default(listResponsesDefault());
+    this.#deleteResponse = newMutation<DeleteResponseInput, DeleteResponseOutput>(DeleteResponseDefinition).default(deleteResponseDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listSurveys(): MockQuery<ListSurveysInput, SurveysPage> { return this.#listSurveys; }
   getResponse(): MockQuery<GetResponseInput, ResponseMetadata> { return this.#getResponse; }
+  getSurvey(): MockQuery<GetSurveyInput, SurveyMetadata> { return this.#getSurvey; }
+  createSurvey(): MockMutation<CreateSurveyInput, SurveyMetadata> { return this.#createSurvey; }
+  updateSurvey(): MockMutation<UpdateSurveyInput, SurveyMetadata> { return this.#updateSurvey; }
+  deleteSurvey(): MockMutation<DeleteSurveyInput, DeleteSurveyOutput> { return this.#deleteSurvey; }
+  listCollectors(): MockQuery<ListCollectorsInput, CollectorsPage> { return this.#listCollectors; }
+  getCollector(): MockQuery<GetCollectorInput, CollectorMetadata> { return this.#getCollector; }
+  createCollector(): MockMutation<CreateCollectorInput, CollectorMetadata> { return this.#createCollector; }
+  updateCollector(): MockMutation<UpdateCollectorInput, CollectorMetadata> { return this.#updateCollector; }
+  deleteCollector(): MockMutation<DeleteCollectorInput, DeleteCollectorOutput> { return this.#deleteCollector; }
+  listResponses(): MockQuery<ListResponsesInput, ResponseIDsPage> { return this.#listResponses; }
+  deleteResponse(): MockMutation<DeleteResponseInput, DeleteResponseOutput> { return this.#deleteResponse; }
   assertNoFailures(): void {
     this.#listSurveys.assertNoFailures();
     this.#getResponse.assertNoFailures();
+    this.#getSurvey.assertNoFailures();
+    this.#createSurvey.assertNoFailures();
+    this.#updateSurvey.assertNoFailures();
+    this.#deleteSurvey.assertNoFailures();
+    this.#listCollectors.assertNoFailures();
+    this.#getCollector.assertNoFailures();
+    this.#createCollector.assertNoFailures();
+    this.#updateCollector.assertNoFailures();
+    this.#deleteCollector.assertNoFailures();
+    this.#listResponses.assertNoFailures();
+    this.#deleteResponse.assertNoFailures();
   }
 }

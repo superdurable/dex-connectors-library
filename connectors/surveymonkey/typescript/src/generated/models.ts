@@ -109,6 +109,127 @@ export interface ResponseMetadata {
   /** ModifiedAt is the provider modification timestamp. */
   "modifiedAt": string;
 }
+/** GetSurveyInput identifies a survey to read. */
+export interface GetSurveyInput {
+  /** SurveyID is the numeric SurveyMonkey survey ID. */
+  "surveyId": string;
+}
+/** CreateSurveyInput names an empty survey to create. */
+export interface CreateSurveyInput {
+  /** Title is the nonempty survey title; it is not a unique identity. */
+  "title": string;
+}
+/** UpdateSurveyInput replaces the title of an existing survey. */
+export interface UpdateSurveyInput {
+  /** SurveyID is the numeric SurveyMonkey survey ID. */
+  "surveyId": string;
+  /** Title is the replacement title. */
+  "title": string;
+}
+/** DeleteSurveyInput identifies a survey to delete. */
+export interface DeleteSurveyInput {
+  /** SurveyID is the numeric SurveyMonkey survey ID. */
+  "surveyId": string;
+}
+/** DeleteSurveyOutput identifies the deleted or already absent survey. */
+export interface DeleteSurveyOutput {
+  /** ID is the requested survey ID. */
+  "id": string;
+}
+/** ListCollectorsInput selects one collector page for a survey. */
+export interface ListCollectorsInput {
+  /** SurveyID is the numeric survey ID. */
+  "surveyId": string;
+  /** Page is one-based; zero defaults to page one. */
+  "page"?: number | undefined;
+  /** PerPage is from 1 through 100; zero defaults to 50. */
+  "perPage"?: number | undefined;
+}
+/** CollectorMetadata contains safe collector identity and display fields. */
+export interface CollectorMetadata {
+  /** ID is the provider collector ID. */
+  "id": string;
+  /** SurveyID identifies the owning survey when supplied by the provider. */
+  "surveyId"?: string | undefined;
+  /** Type is the provider collector type. */
+  "type"?: string | undefined;
+  /** Name is the collector display name. */
+  "name": string;
+  /** URL is the public survey link for a weblink collector. */
+  "url"?: string | undefined;
+}
+/** CollectorsPage is one page of collector identities and names. */
+export interface CollectorsPage {
+  /** Collectors contains the selected page without passwords or recipient data. */
+  "collectors": Array<CollectorMetadata> | null;
+  /** Page is the one-based page number. */
+  "page": number;
+  /** PerPage is the provider page size. */
+  "perPage": number;
+  /** Total is the provider total count. */
+  "total": number;
+}
+/** GetCollectorInput identifies a collector to read. */
+export interface GetCollectorInput {
+  /** CollectorID is the numeric collector ID. */
+  "collectorId": string;
+}
+/** CreateCollectorInput creates one weblink collector. */
+export interface CreateCollectorInput {
+  /** SurveyID is the numeric owning survey ID. */
+  "surveyId": string;
+  /** Name is the nonempty collector display name; it is not a unique identity. */
+  "name": string;
+}
+/** UpdateCollectorInput replaces a collector name. */
+export interface UpdateCollectorInput {
+  /** CollectorID is the numeric collector ID. */
+  "collectorId": string;
+  /** Name is the nonempty replacement name. */
+  "name": string;
+}
+/** DeleteCollectorInput identifies a collector to delete. */
+export interface DeleteCollectorInput {
+  /** CollectorID is the numeric collector ID. */
+  "collectorId": string;
+}
+/** DeleteCollectorOutput identifies the deleted or already absent collector. */
+export interface DeleteCollectorOutput {
+  /** ID is the requested collector ID. */
+  "id": string;
+}
+/** ListResponsesInput selects a bounded page of response IDs for one survey. */
+export interface ListResponsesInput {
+  /** SurveyID is the numeric survey ID. */
+  "surveyId": string;
+  /** Page is one-based; zero defaults to the first page. */
+  "page"?: number | undefined;
+  /** PerPage is from 1 through 100; zero defaults to 50. */
+  "perPage"?: number | undefined;
+}
+/** ResponseIDsPage holds IDs and pagination without respondent data or answers. */
+export interface ResponseIDsPage {
+  /** ResponseIDs are provider response IDs. */
+  "responseIds": Array<string> | null;
+  /** Page is the one-based page number. */
+  "page": number;
+  /** PerPage is the provider page size. */
+  "perPage": number;
+  /** Total is the provider total response count. */
+  "total": number;
+}
+/** DeleteResponseInput identifies a response through its collector. */
+export interface DeleteResponseInput {
+  /** CollectorID is the numeric collector ID. */
+  "collectorId": string;
+  /** ResponseID is the numeric response ID. */
+  "responseId": string;
+}
+/** DeleteResponseOutput identifies the deleted or already absent response. */
+export interface DeleteResponseOutput {
+  /** ID is the requested response ID. */
+  "id": string;
+}
 
 /** Runtime validator for ListSurveysInput. */
 export const ListSurveysInputSchema = z.strictObject({
@@ -144,3 +265,106 @@ export const ResponseMetadataSchema = z.strictObject({
   "createdAt": z.string(),
   "modifiedAt": z.string(),
 }) satisfies z.ZodType<ResponseMetadata>;
+
+/** Runtime validator for GetSurveyInput. */
+export const GetSurveyInputSchema = z.strictObject({
+  "surveyId": z.string(),
+}) satisfies z.ZodType<GetSurveyInput>;
+
+/** Runtime validator for CreateSurveyInput. */
+export const CreateSurveyInputSchema = z.strictObject({
+  "title": z.string(),
+}) satisfies z.ZodType<CreateSurveyInput>;
+
+/** Runtime validator for UpdateSurveyInput. */
+export const UpdateSurveyInputSchema = z.strictObject({
+  "surveyId": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<UpdateSurveyInput>;
+
+/** Runtime validator for DeleteSurveyInput. */
+export const DeleteSurveyInputSchema = z.strictObject({
+  "surveyId": z.string(),
+}) satisfies z.ZodType<DeleteSurveyInput>;
+
+/** Runtime validator for DeleteSurveyOutput. */
+export const DeleteSurveyOutputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteSurveyOutput>;
+
+/** Runtime validator for ListCollectorsInput. */
+export const ListCollectorsInputSchema = z.strictObject({
+  "surveyId": z.string(),
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListCollectorsInput>;
+
+/** Runtime validator for CollectorMetadata. */
+export const CollectorMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "surveyId": z.string().optional(),
+  "type": z.string().optional(),
+  "name": z.string(),
+  "url": z.string().optional(),
+}) satisfies z.ZodType<CollectorMetadata>;
+
+/** Runtime validator for CollectorsPage. */
+export const CollectorsPageSchema = z.strictObject({
+  "collectors": z.array(CollectorMetadataSchema).nullable(),
+  "page": z.number().int(),
+  "perPage": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<CollectorsPage>;
+
+/** Runtime validator for GetCollectorInput. */
+export const GetCollectorInputSchema = z.strictObject({
+  "collectorId": z.string(),
+}) satisfies z.ZodType<GetCollectorInput>;
+
+/** Runtime validator for CreateCollectorInput. */
+export const CreateCollectorInputSchema = z.strictObject({
+  "surveyId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateCollectorInput>;
+
+/** Runtime validator for UpdateCollectorInput. */
+export const UpdateCollectorInputSchema = z.strictObject({
+  "collectorId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateCollectorInput>;
+
+/** Runtime validator for DeleteCollectorInput. */
+export const DeleteCollectorInputSchema = z.strictObject({
+  "collectorId": z.string(),
+}) satisfies z.ZodType<DeleteCollectorInput>;
+
+/** Runtime validator for DeleteCollectorOutput. */
+export const DeleteCollectorOutputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteCollectorOutput>;
+
+/** Runtime validator for ListResponsesInput. */
+export const ListResponsesInputSchema = z.strictObject({
+  "surveyId": z.string(),
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListResponsesInput>;
+
+/** Runtime validator for ResponseIDsPage. */
+export const ResponseIDsPageSchema = z.strictObject({
+  "responseIds": z.array(z.string()).nullable(),
+  "page": z.number().int(),
+  "perPage": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<ResponseIDsPage>;
+
+/** Runtime validator for DeleteResponseInput. */
+export const DeleteResponseInputSchema = z.strictObject({
+  "collectorId": z.string(),
+  "responseId": z.string(),
+}) satisfies z.ZodType<DeleteResponseInput>;
+
+/** Runtime validator for DeleteResponseOutput. */
+export const DeleteResponseOutputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteResponseOutput>;

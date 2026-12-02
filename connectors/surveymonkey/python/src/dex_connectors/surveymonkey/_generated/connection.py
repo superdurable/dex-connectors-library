@@ -5,33 +5,77 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_RESPONSE_DEFINITION, LIST_SURVEYS_DEFINITION
-from ..models import GetResponseInput, ListSurveysInput, ResponseMetadata, SurveysPage
+from .definitions import CONNECTOR_ID, CREATE_COLLECTOR_DEFINITION, CREATE_SURVEY_DEFINITION, DELETE_COLLECTOR_DEFINITION, DELETE_RESPONSE_DEFINITION, DELETE_SURVEY_DEFINITION, GET_COLLECTOR_DEFINITION, GET_RESPONSE_DEFINITION, GET_SURVEY_DEFINITION, LIST_COLLECTORS_DEFINITION, LIST_RESPONSES_DEFINITION, LIST_SURVEYS_DEFINITION, UPDATE_COLLECTOR_DEFINITION, UPDATE_SURVEY_DEFINITION
+from ..models import CollectorMetadata, CollectorsPage, CreateCollectorInput, CreateSurveyInput, DeleteCollectorInput, DeleteCollectorOutput, DeleteResponseInput, DeleteResponseOutput, DeleteSurveyInput, DeleteSurveyOutput, GetCollectorInput, GetResponseInput, GetSurveyInput, ListCollectorsInput, ListResponsesInput, ListSurveysInput, ResponseIDsPage, ResponseMetadata, SurveyMetadata, SurveysPage, UpdateCollectorInput, UpdateSurveyInput
 
 class Connection:
 
-    __slots__ = ('_list_surveys', '_get_response', '_client', 'reference')
+    __slots__ = ('_list_surveys', '_get_response', '_get_survey', '_create_survey', '_update_survey', '_delete_survey', '_list_collectors', '_get_collector', '_create_collector', '_update_collector', '_delete_collector', '_list_responses', '_delete_response', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_surveys: Query[ListSurveysInput, SurveysPage],
         get_response: Query[GetResponseInput, ResponseMetadata],
+        get_survey: Query[GetSurveyInput, SurveyMetadata],
+        create_survey: Mutation[CreateSurveyInput, SurveyMetadata],
+        update_survey: Mutation[UpdateSurveyInput, SurveyMetadata],
+        delete_survey: Mutation[DeleteSurveyInput, DeleteSurveyOutput],
+        list_collectors: Query[ListCollectorsInput, CollectorsPage],
+        get_collector: Query[GetCollectorInput, CollectorMetadata],
+        create_collector: Mutation[CreateCollectorInput, CollectorMetadata],
+        update_collector: Mutation[UpdateCollectorInput, CollectorMetadata],
+        delete_collector: Mutation[DeleteCollectorInput, DeleteCollectorOutput],
+        list_responses: Query[ListResponsesInput, ResponseIDsPage],
+        delete_response: Mutation[DeleteResponseInput, DeleteResponseOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_surveys is None or get_response is None:
+        if reference.provider != CONNECTOR_ID or list_surveys is None or get_response is None or get_survey is None or create_survey is None or update_survey is None or delete_survey is None or list_collectors is None or get_collector is None or create_collector is None or update_collector is None or delete_collector is None or list_responses is None or delete_response is None:
             raise ValueError("SurveyMonkey connection provider and operations are required")
         if list_surveys.definition().operation != LIST_SURVEYS_DEFINITION.operation:
             raise ValueError("SurveyMonkey connection operation identity differs")
         if get_response.definition().operation != GET_RESPONSE_DEFINITION.operation:
             raise ValueError("SurveyMonkey connection operation identity differs")
+        if get_survey.definition().operation != GET_SURVEY_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
+        if create_survey.definition().operation != CREATE_SURVEY_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
+        if update_survey.definition().operation != UPDATE_SURVEY_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
+        if delete_survey.definition().operation != DELETE_SURVEY_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
+        if list_collectors.definition().operation != LIST_COLLECTORS_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
+        if get_collector.definition().operation != GET_COLLECTOR_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
+        if create_collector.definition().operation != CREATE_COLLECTOR_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
+        if update_collector.definition().operation != UPDATE_COLLECTOR_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
+        if delete_collector.definition().operation != DELETE_COLLECTOR_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
+        if list_responses.definition().operation != LIST_RESPONSES_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
+        if delete_response.definition().operation != DELETE_RESPONSE_DEFINITION.operation:
+            raise ValueError("SurveyMonkey connection operation identity differs")
         self.reference = reference
         self._list_surveys = list_surveys
         self._get_response = get_response
+        self._get_survey = get_survey
+        self._create_survey = create_survey
+        self._update_survey = update_survey
+        self._delete_survey = delete_survey
+        self._list_collectors = list_collectors
+        self._get_collector = get_collector
+        self._create_collector = create_collector
+        self._update_collector = update_collector
+        self._delete_collector = delete_collector
+        self._list_responses = list_responses
+        self._delete_response = delete_response
         self._client = client
 
     def list_surveys(self) -> Query[ListSurveysInput, SurveysPage]:
@@ -39,6 +83,39 @@ class Connection:
 
     def get_response(self) -> Query[GetResponseInput, ResponseMetadata]:
         return self._get_response
+
+    def get_survey(self) -> Query[GetSurveyInput, SurveyMetadata]:
+        return self._get_survey
+
+    def create_survey(self) -> Mutation[CreateSurveyInput, SurveyMetadata]:
+        return self._create_survey
+
+    def update_survey(self) -> Mutation[UpdateSurveyInput, SurveyMetadata]:
+        return self._update_survey
+
+    def delete_survey(self) -> Mutation[DeleteSurveyInput, DeleteSurveyOutput]:
+        return self._delete_survey
+
+    def list_collectors(self) -> Query[ListCollectorsInput, CollectorsPage]:
+        return self._list_collectors
+
+    def get_collector(self) -> Query[GetCollectorInput, CollectorMetadata]:
+        return self._get_collector
+
+    def create_collector(self) -> Mutation[CreateCollectorInput, CollectorMetadata]:
+        return self._create_collector
+
+    def update_collector(self) -> Mutation[UpdateCollectorInput, CollectorMetadata]:
+        return self._update_collector
+
+    def delete_collector(self) -> Mutation[DeleteCollectorInput, DeleteCollectorOutput]:
+        return self._delete_collector
+
+    def list_responses(self) -> Query[ListResponsesInput, ResponseIDsPage]:
+        return self._list_responses
+
+    def delete_response(self) -> Mutation[DeleteResponseInput, DeleteResponseOutput]:
+        return self._delete_response
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +133,7 @@ setattr(Connection, '__module__', 'dex_connectors.surveymonkey.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("SurveyMonkey client is required")
-    return Connection(reference, client.list_surveys(), client.get_response(), client)
+    return Connection(reference, client.list_surveys(), client.get_response(), client.get_survey(), client.create_survey(), client.update_survey(), client.delete_survey(), client.list_collectors(), client.get_collector(), client.create_collector(), client.update_collector(), client.delete_collector(), client.list_responses(), client.delete_response(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.surveymonkey.connection')
 
@@ -64,9 +141,20 @@ setattr(new_connection, '__module__', 'dex_connectors.surveymonkey.connection')
 def new_connection_with_operations(
     list_surveys: Query[ListSurveysInput, SurveysPage],
     get_response: Query[GetResponseInput, ResponseMetadata],
+    get_survey: Query[GetSurveyInput, SurveyMetadata],
+    create_survey: Mutation[CreateSurveyInput, SurveyMetadata],
+    update_survey: Mutation[UpdateSurveyInput, SurveyMetadata],
+    delete_survey: Mutation[DeleteSurveyInput, DeleteSurveyOutput],
+    list_collectors: Query[ListCollectorsInput, CollectorsPage],
+    get_collector: Query[GetCollectorInput, CollectorMetadata],
+    create_collector: Mutation[CreateCollectorInput, CollectorMetadata],
+    update_collector: Mutation[UpdateCollectorInput, CollectorMetadata],
+    delete_collector: Mutation[DeleteCollectorInput, DeleteCollectorOutput],
+    list_responses: Query[ListResponsesInput, ResponseIDsPage],
+    delete_response: Mutation[DeleteResponseInput, DeleteResponseOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_surveys, get_response)
+    return Connection(reference, list_surveys, get_response, get_survey, create_survey, update_survey, delete_survey, list_collectors, get_collector, create_collector, update_collector, delete_collector, list_responses, delete_response)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.surveymonkey.connection')
 

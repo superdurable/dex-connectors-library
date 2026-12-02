@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "surveymonkey";
@@ -70,3 +70,343 @@ export const GetResponseDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getResponse. */
 export const GetResponseMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSurvey. */
+export const GetSurveyBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SurveyMonkey returned the survey. */
+export const GetSurveyBranchFound = GetSurveyBranch.Found;
+/** The survey does not exist or is inaccessible. */
+export const GetSurveyBranchNotFound = GetSurveyBranch.NotFound;
+/** SurveyMonkey conclusively rejected the request. */
+export const GetSurveyBranchProviderRejected = GetSurveyBranch.ProviderRejected;
+/** SurveyMonkey returned invalid JSON. */
+export const GetSurveyBranchInvalidResponse = GetSurveyBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetSurveyBranchDefect = GetSurveyBranch.Defect;
+/** Manifest definition for getSurvey. */
+export const GetSurveyDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSurvey" },
+  branches: [
+    { id: "found", description: "SurveyMonkey returned the survey." },
+    { id: "notFound", description: "The survey does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "SurveyMonkey returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSurvey. */
+export const GetSurveyMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createSurvey. */
+export const CreateSurveyBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** SurveyMonkey created the survey. */
+export const CreateSurveyBranchCreated = CreateSurveyBranch.Created;
+/** SurveyMonkey conclusively rejected the request. */
+export const CreateSurveyBranchProviderRejected = CreateSurveyBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const CreateSurveyBranchDefect = CreateSurveyBranch.Defect;
+/** The survey may exist, but the create response could not be confirmed. */
+export const CreateSurveyBranchUncertain = CreateSurveyBranch.Uncertain;
+/** Manifest definition for createSurvey. */
+export const CreateSurveyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSurvey" },
+  branches: [
+    { id: "created", description: "SurveyMonkey created the survey." },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The survey may exist, but the create response could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSurvey. */
+export const CreateSurveyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSurvey. */
+export const UpdateSurveyBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SurveyMonkey updated the survey. */
+export const UpdateSurveyBranchUpdated = UpdateSurveyBranch.Updated;
+/** The survey does not exist or is inaccessible. */
+export const UpdateSurveyBranchNotFound = UpdateSurveyBranch.NotFound;
+/** SurveyMonkey conclusively rejected the request. */
+export const UpdateSurveyBranchProviderRejected = UpdateSurveyBranch.ProviderRejected;
+/** SurveyMonkey returned invalid JSON. */
+export const UpdateSurveyBranchInvalidResponse = UpdateSurveyBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateSurveyBranchDefect = UpdateSurveyBranch.Defect;
+/** Manifest definition for updateSurvey. */
+export const UpdateSurveyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSurvey" },
+  branches: [
+    { id: "updated", description: "SurveyMonkey updated the survey." },
+    { id: "notFound", description: "The survey does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "SurveyMonkey returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSurvey. */
+export const UpdateSurveyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSurvey. */
+export const DeleteSurveyBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** SurveyMonkey deleted the survey or it was already absent. */
+export const DeleteSurveyBranchDeleted = DeleteSurveyBranch.Deleted;
+/** SurveyMonkey conclusively rejected the request. */
+export const DeleteSurveyBranchProviderRejected = DeleteSurveyBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteSurveyBranchDefect = DeleteSurveyBranch.Defect;
+/** Manifest definition for deleteSurvey. */
+export const DeleteSurveyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSurvey" },
+  branches: [
+    { id: "deleted", description: "SurveyMonkey deleted the survey or it was already absent." },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSurvey. */
+export const DeleteSurveyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCollectors. */
+export const ListCollectorsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SurveyMonkey returned a collector page. */
+export const ListCollectorsBranchListed = ListCollectorsBranch.Listed;
+/** The survey does not exist or is inaccessible. */
+export const ListCollectorsBranchNotFound = ListCollectorsBranch.NotFound;
+/** SurveyMonkey conclusively rejected the request. */
+export const ListCollectorsBranchProviderRejected = ListCollectorsBranch.ProviderRejected;
+/** SurveyMonkey returned invalid JSON. */
+export const ListCollectorsBranchInvalidResponse = ListCollectorsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListCollectorsBranchDefect = ListCollectorsBranch.Defect;
+/** Manifest definition for listCollectors. */
+export const ListCollectorsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCollectors" },
+  branches: [
+    { id: "listed", description: "SurveyMonkey returned a collector page." },
+    { id: "notFound", description: "The survey does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "SurveyMonkey returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCollectors. */
+export const ListCollectorsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCollector. */
+export const GetCollectorBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SurveyMonkey returned the collector. */
+export const GetCollectorBranchFound = GetCollectorBranch.Found;
+/** The collector does not exist or is inaccessible. */
+export const GetCollectorBranchNotFound = GetCollectorBranch.NotFound;
+/** SurveyMonkey conclusively rejected the request. */
+export const GetCollectorBranchProviderRejected = GetCollectorBranch.ProviderRejected;
+/** SurveyMonkey returned invalid JSON. */
+export const GetCollectorBranchInvalidResponse = GetCollectorBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetCollectorBranchDefect = GetCollectorBranch.Defect;
+/** Manifest definition for getCollector. */
+export const GetCollectorDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCollector" },
+  branches: [
+    { id: "found", description: "SurveyMonkey returned the collector." },
+    { id: "notFound", description: "The collector does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "SurveyMonkey returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCollector. */
+export const GetCollectorMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCollector. */
+export const CreateCollectorBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** SurveyMonkey created the collector. */
+export const CreateCollectorBranchCreated = CreateCollectorBranch.Created;
+/** SurveyMonkey conclusively rejected the request. */
+export const CreateCollectorBranchProviderRejected = CreateCollectorBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const CreateCollectorBranchDefect = CreateCollectorBranch.Defect;
+/** The collector may exist, but the create response could not be confirmed. */
+export const CreateCollectorBranchUncertain = CreateCollectorBranch.Uncertain;
+/** Manifest definition for createCollector. */
+export const CreateCollectorDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCollector" },
+  branches: [
+    { id: "created", description: "SurveyMonkey created the collector." },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The collector may exist, but the create response could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCollector. */
+export const CreateCollectorMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCollector. */
+export const UpdateCollectorBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SurveyMonkey updated the collector. */
+export const UpdateCollectorBranchUpdated = UpdateCollectorBranch.Updated;
+/** The collector does not exist or is inaccessible. */
+export const UpdateCollectorBranchNotFound = UpdateCollectorBranch.NotFound;
+/** SurveyMonkey conclusively rejected the request. */
+export const UpdateCollectorBranchProviderRejected = UpdateCollectorBranch.ProviderRejected;
+/** SurveyMonkey returned invalid JSON. */
+export const UpdateCollectorBranchInvalidResponse = UpdateCollectorBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateCollectorBranchDefect = UpdateCollectorBranch.Defect;
+/** Manifest definition for updateCollector. */
+export const UpdateCollectorDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCollector" },
+  branches: [
+    { id: "updated", description: "SurveyMonkey updated the collector." },
+    { id: "notFound", description: "The collector does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "SurveyMonkey returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCollector. */
+export const UpdateCollectorMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCollector. */
+export const DeleteCollectorBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** SurveyMonkey deleted the collector or it was already absent. */
+export const DeleteCollectorBranchDeleted = DeleteCollectorBranch.Deleted;
+/** SurveyMonkey conclusively rejected the request. */
+export const DeleteCollectorBranchProviderRejected = DeleteCollectorBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteCollectorBranchDefect = DeleteCollectorBranch.Defect;
+/** Manifest definition for deleteCollector. */
+export const DeleteCollectorDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCollector" },
+  branches: [
+    { id: "deleted", description: "SurveyMonkey deleted the collector or it was already absent." },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCollector. */
+export const DeleteCollectorMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listResponses. */
+export const ListResponsesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SurveyMonkey returned a response ID page. */
+export const ListResponsesBranchListed = ListResponsesBranch.Listed;
+/** The survey does not exist or is inaccessible. */
+export const ListResponsesBranchNotFound = ListResponsesBranch.NotFound;
+/** SurveyMonkey conclusively rejected the request. */
+export const ListResponsesBranchProviderRejected = ListResponsesBranch.ProviderRejected;
+/** SurveyMonkey returned invalid JSON. */
+export const ListResponsesBranchInvalidResponse = ListResponsesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListResponsesBranchDefect = ListResponsesBranch.Defect;
+/** Manifest definition for listResponses. */
+export const ListResponsesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listResponses" },
+  branches: [
+    { id: "listed", description: "SurveyMonkey returned a response ID page." },
+    { id: "notFound", description: "The survey does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "SurveyMonkey returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listResponses. */
+export const ListResponsesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteResponse. */
+export const DeleteResponseBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** SurveyMonkey deleted the response or it was already absent. */
+export const DeleteResponseBranchDeleted = DeleteResponseBranch.Deleted;
+/** SurveyMonkey conclusively rejected the request. */
+export const DeleteResponseBranchProviderRejected = DeleteResponseBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteResponseBranchDefect = DeleteResponseBranch.Defect;
+/** Manifest definition for deleteResponse. */
+export const DeleteResponseDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteResponse" },
+  branches: [
+    { id: "deleted", description: "SurveyMonkey deleted the response or it was already absent." },
+    { id: "providerRejected", description: "SurveyMonkey conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteResponse. */
+export const DeleteResponseMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

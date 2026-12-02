@@ -13,6 +13,19 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.surveymonkey import new_project_connection
 
 from .flow import CONNECTION_NAME, SurveyInspectionFlow
+from .operations import (
+    CreateCollectorFlow,
+    CreateSurveyFlow,
+    DeleteCollectorFlow,
+    DeleteResponseFlow,
+    DeleteSurveyFlow,
+    GetCollectorFlow,
+    GetSurveyFlow,
+    ListCollectorsFlow,
+    ListResponsesFlow,
+    UpdateCollectorFlow,
+    UpdateSurveyFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +35,23 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([SurveyInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                SurveyInspectionFlow(connection),
+                GetSurveyFlow(connection),
+                CreateSurveyFlow(connection),
+                UpdateSurveyFlow(connection),
+                DeleteSurveyFlow(connection),
+                ListCollectorsFlow(connection),
+                GetCollectorFlow(connection),
+                CreateCollectorFlow(connection),
+                UpdateCollectorFlow(connection),
+                DeleteCollectorFlow(connection),
+                ListResponsesFlow(connection),
+                DeleteResponseFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-surveymonkey-survey-inspection-blobs"),

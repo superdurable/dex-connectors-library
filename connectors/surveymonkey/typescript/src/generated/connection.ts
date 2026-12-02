@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListSurveysInput, SurveysPage, GetResponseInput, ResponseMetadata } from './models.js';
+import type { ListSurveysInput, SurveysPage, GetResponseInput, ResponseMetadata, GetSurveyInput, SurveyMetadata, CreateSurveyInput, UpdateSurveyInput, DeleteSurveyInput, DeleteSurveyOutput, ListCollectorsInput, CollectorsPage, GetCollectorInput, CollectorMetadata, CreateCollectorInput, UpdateCollectorInput, DeleteCollectorInput, DeleteCollectorOutput, ListResponsesInput, ResponseIDsPage, DeleteResponseInput, DeleteResponseOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,28 @@ export interface Operations {
   listSurveys(): Query<ListSurveysInput, SurveysPage>;
   /** Invoke getResponse through this connection. */
   getResponse(): Query<GetResponseInput, ResponseMetadata>;
+  /** Invoke getSurvey through this connection. */
+  getSurvey(): Query<GetSurveyInput, SurveyMetadata>;
+  /** Invoke createSurvey through this connection. */
+  createSurvey(): Mutation<CreateSurveyInput, SurveyMetadata>;
+  /** Invoke updateSurvey through this connection. */
+  updateSurvey(): Mutation<UpdateSurveyInput, SurveyMetadata>;
+  /** Invoke deleteSurvey through this connection. */
+  deleteSurvey(): Mutation<DeleteSurveyInput, DeleteSurveyOutput>;
+  /** Invoke listCollectors through this connection. */
+  listCollectors(): Query<ListCollectorsInput, CollectorsPage>;
+  /** Invoke getCollector through this connection. */
+  getCollector(): Query<GetCollectorInput, CollectorMetadata>;
+  /** Invoke createCollector through this connection. */
+  createCollector(): Mutation<CreateCollectorInput, CollectorMetadata>;
+  /** Invoke updateCollector through this connection. */
+  updateCollector(): Mutation<UpdateCollectorInput, CollectorMetadata>;
+  /** Invoke deleteCollector through this connection. */
+  deleteCollector(): Mutation<DeleteCollectorInput, DeleteCollectorOutput>;
+  /** Invoke listResponses through this connection. */
+  listResponses(): Query<ListResponsesInput, ResponseIDsPage>;
+  /** Invoke deleteResponse through this connection. */
+  deleteResponse(): Mutation<DeleteResponseInput, DeleteResponseOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

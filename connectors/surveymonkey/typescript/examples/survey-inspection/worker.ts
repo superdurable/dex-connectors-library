@@ -7,12 +7,25 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, SurveyInspectionFlow } from './flow.js';
+import { GetSurveyFlow, CreateSurveyFlow, UpdateSurveyFlow, DeleteSurveyFlow, ListCollectorsFlow, GetCollectorFlow, CreateCollectorFlow, UpdateCollectorFlow, DeleteCollectorFlow, ListResponsesFlow, DeleteResponseFlow } from './operations.js';
 
 /** Run the SurveyMonkey example with its static project connection. */
 export async function runSurveyMonkeyWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new SurveyInspectionFlow(connection)]);
+  const registry = new Registry([new SurveyInspectionFlow(connection),
+    new GetSurveyFlow(connection),
+    new CreateSurveyFlow(connection),
+    new UpdateSurveyFlow(connection),
+    new DeleteSurveyFlow(connection),
+    new ListCollectorsFlow(connection),
+    new GetCollectorFlow(connection),
+    new CreateCollectorFlow(connection),
+    new UpdateCollectorFlow(connection),
+    new DeleteCollectorFlow(connection),
+    new ListResponsesFlow(connection),
+    new DeleteResponseFlow(connection)
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-surveymonkey-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {
