@@ -1,10 +1,10 @@
 {
   "connectorId": "keap",
-  "releaseTag": "connectors/keap/go/v0.2.0",
+  "releaseTag": "connectors/keap/go/v0.2.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-keap",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -58,6 +58,651 @@
         "required": [
           "contactId"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactsStep",
+      "kind": "query",
+      "operationId": "listContacts",
+      "inputType": "ListContactsInput",
+      "description": "List one bounded page of Keap CRM v2 contacts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactsInput selects a bounded page of CRM contacts.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is the maximum contacts to return; zero uses 20.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque token returned by a prior page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCompanyStep",
+      "kind": "query",
+      "operationId": "getCompany",
+      "inputType": "CompanyIDInput",
+      "description": "Read one Keap company by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CompanyIDInput selects a company by its Keap ID.",
+        "properties": {
+          "companyId": {
+            "description": "CompanyID is the company ID shown in Keap CRM.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCompaniesStep",
+      "kind": "query",
+      "operationId": "listCompanies",
+      "inputType": "ListCompaniesInput",
+      "description": "List one bounded page of Keap companies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCompaniesInput selects a bounded page of companies.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is the maximum number of companies; zero uses 20.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque token from the preceding page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetContactNoteStep",
+      "kind": "query",
+      "operationId": "getContactNote",
+      "inputType": "ContactNoteIDInput",
+      "description": "Read one note attached to a Keap contact.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ContactNoteIDInput selects a note attached to one contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the parent contact ID shown in Keap CRM.",
+            "type": "string"
+          },
+          "noteId": {
+            "description": "NoteID is the note ID shown on that contact.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactNotesStep",
+      "kind": "query",
+      "operationId": "listContactNotes",
+      "inputType": "ListContactNotesInput",
+      "description": "List one page of notes attached to a Keap contact.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactNotesInput selects one page of a contact's notes.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the parent contact ID.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the maximum notes to return; zero uses 20.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is an opaque continuation token; blank starts the first page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactTagsStep",
+      "kind": "query",
+      "operationId": "listContactTags",
+      "inputType": "ListContactTagsInput",
+      "description": "List one page of tags applied to a Keap contact.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactTagsInput selects one page of tags on a contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the contact ID in Keap CRM > Contacts.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the maximum number of tags; zero uses 20.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque continuation token; blank starts the first page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetOrderStep",
+      "kind": "query",
+      "operationId": "getOrder",
+      "inputType": "OrderIDInput",
+      "description": "Read one Keap order by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "OrderIDInput selects a Keap order by ID.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID is the ID shown in Keap CRM > Sales > Orders.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListOrdersStep",
+      "kind": "query",
+      "operationId": "listOrders",
+      "inputType": "ListOrdersInput",
+      "description": "List one bounded page of Keap orders.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListOrdersInput selects a bounded page of orders.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is the maximum orders to return; zero uses 20.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is an opaque continuation token; blank starts the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetProductStep",
+      "kind": "query",
+      "operationId": "getProduct",
+      "inputType": "ProductIDInput",
+      "description": "Read one Keap product by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ProductIDInput selects a Keap product by ID.",
+        "properties": {
+          "productId": {
+            "description": "ProductID is the ID shown in Keap CRM > Products.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProductsStep",
+      "kind": "query",
+      "operationId": "listProducts",
+      "inputType": "ListProductsInput",
+      "description": "List one bounded page of Keap products.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProductsInput selects a bounded page of products.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is the maximum products to return; zero uses 20.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is an opaque continuation token; blank starts the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListEmailsStep",
+      "kind": "query",
+      "operationId": "listEmails",
+      "inputType": "ListEmailsInput",
+      "description": "List one bounded page of Keap sent-email records.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEmailsInput selects a bounded page of sent-email records.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is the maximum records to return; zero uses 20.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is an opaque continuation token; blank starts the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListFilesStep",
+      "kind": "query",
+      "operationId": "listFiles",
+      "inputType": "ListFilesInput",
+      "description": "List one bounded page of Keap file metadata.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFilesInput selects a bounded page of file metadata.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is the maximum files to return; zero uses 20.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is an opaque continuation token; blank starts the first page.",
+            "type": "string"
+          }
+        },
         "type": "object"
       }
     }

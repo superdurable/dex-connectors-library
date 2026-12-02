@@ -78,6 +78,211 @@ export interface ContactProfile {
   /** FamilyName is the contact's surname when available. */
   "familyName": string;
 }
+/** ListContactsInput selects a bounded page of CRM contacts. */
+export interface ListContactsInput {
+  /** PageSize is the maximum contacts to return; zero uses 20. */
+  "pageSize"?: number | undefined;
+  /** PageToken is the opaque token returned by a prior page. */
+  "pageToken"?: string | undefined;
+}
+/** ContactsPage contains contact identities and a possible continuation token. */
+export interface ContactsPage {
+  /** Contacts are the returned contact identities and names. */
+  "contacts": Array<ContactProfile> | null;
+  /** NextPageToken selects the following page, when present. */
+  "nextPageToken": string;
+}
+/** CompanyIDInput selects a company by its Keap ID. */
+export interface CompanyIDInput {
+  /** CompanyID is the company ID shown in Keap CRM. */
+  "companyId": string;
+}
+/** CompanyProfile contains the identity and display name of a company. */
+export interface CompanyProfile {
+  /** ID is Keap's stable company ID. */
+  "id": string;
+  /** Name is the company's display name. */
+  "name": string;
+}
+/** ListCompaniesInput selects a bounded page of companies. */
+export interface ListCompaniesInput {
+  /** PageSize is the maximum number of companies; zero uses 20. */
+  "pageSize"?: number | undefined;
+  /** PageToken is the opaque token from the preceding page. */
+  "pageToken"?: string | undefined;
+}
+/** CompaniesPage contains a page of companies and its continuation token. */
+export interface CompaniesPage {
+  /** Companies are the returned company identities and names. */
+  "companies": Array<CompanyProfile> | null;
+  /** NextPageToken selects the following page, when present. */
+  "nextPageToken": string;
+}
+/** ContactNoteIDInput selects a note attached to one contact. */
+export interface ContactNoteIDInput {
+  /** ContactID is the parent contact ID shown in Keap CRM. */
+  "contactId": string;
+  /** NoteID is the note ID shown on that contact. */
+  "noteId": string;
+}
+/** ContactNote contains one note's identity, title, and text. */
+export interface ContactNote {
+  /** ID is the note's Keap ID. */
+  "id": string;
+  /** ContactID is its parent contact ID. */
+  "contactId": string;
+  /** Title is the note's title. */
+  "title": string;
+  /** Text is the note's body. */
+  "text": string;
+}
+/** ListContactNotesInput selects one page of a contact's notes. */
+export interface ListContactNotesInput {
+  /** ContactID is the parent contact ID. */
+  "contactId": string;
+  /** PageSize is the maximum notes to return; zero uses 20. */
+  "pageSize"?: number | undefined;
+  /** PageToken is an opaque continuation token; blank starts the first page. */
+  "pageToken"?: string | undefined;
+}
+/** ContactNotesPage contains a page of notes and its continuation token. */
+export interface ContactNotesPage {
+  /** Notes are the returned notes. */
+  "notes": Array<ContactNote> | null;
+  /** NextPageToken selects the next page, when present. */
+  "nextPageToken": string;
+}
+/** ListContactTagsInput selects one page of tags on a contact. */
+export interface ListContactTagsInput {
+  /** ContactID is the contact ID in Keap CRM > Contacts. */
+  "contactId": string;
+  /** PageSize is the maximum number of tags; zero uses 20. */
+  "pageSize"?: number | undefined;
+  /** PageToken is the opaque continuation token; blank starts the first page. */
+  "pageToken"?: string | undefined;
+}
+/** ContactTag contains the identity and name of an applied tag. */
+export interface ContactTag {
+  /** ID is Keap's tag ID. */
+  "id": string;
+  /** Name is the tag's display name. */
+  "name": string;
+}
+/** ContactTagsPage contains one page of applied tags. */
+export interface ContactTagsPage {
+  /** Tags are the applied tags. */
+  "tags": Array<ContactTag> | null;
+  /** NextPageToken selects the next page, when present. */
+  "nextPageToken": string;
+}
+/** OrderIDInput selects a Keap order by ID. */
+export interface OrderIDInput {
+  /** OrderID is the ID shown in Keap CRM > Sales > Orders. */
+  "orderId": string;
+}
+/** OrderProfile contains an order's identity, title, and status. */
+export interface OrderProfile {
+  /** ID is Keap's order ID. */
+  "id": string;
+  /** Title is the order display title. */
+  "title": string;
+  /** Status is Keap's order status. */
+  "status": string;
+}
+/** ListOrdersInput selects a bounded page of orders. */
+export interface ListOrdersInput {
+  /** PageSize is the maximum orders to return; zero uses 20. */
+  "pageSize"?: number | undefined;
+  /** PageToken is an opaque continuation token; blank starts the first page. */
+  "pageToken"?: string | undefined;
+}
+/** OrdersPage contains a page of orders and its continuation token. */
+export interface OrdersPage {
+  /** Orders are the returned orders. */
+  "orders": Array<OrderProfile> | null;
+  /** NextPageToken selects the next page, when present. */
+  "nextPageToken": string;
+}
+/** ProductIDInput selects a Keap product by ID. */
+export interface ProductIDInput {
+  /** ProductID is the ID shown in Keap CRM > Products. */
+  "productId": string;
+}
+/** ProductProfile contains a product's identity, name, SKU, and price. */
+export interface ProductProfile {
+  /** ID is Keap's product ID. */
+  "id": string;
+  /** Name is the product display name. */
+  "name": string;
+  /** SKU is the optional stock-keeping identifier. */
+  "sku": string;
+  /** PriceMinor is the price in the smallest currency unit. */
+  "priceMinor": number;
+}
+/** ListProductsInput selects a bounded page of products. */
+export interface ListProductsInput {
+  /** PageSize is the maximum products to return; zero uses 20. */
+  "pageSize"?: number | undefined;
+  /** PageToken is an opaque continuation token; blank starts the first page. */
+  "pageToken"?: string | undefined;
+}
+/** ProductsPage contains a page of products and its continuation token. */
+export interface ProductsPage {
+  /** Products are the returned products. */
+  "products": Array<ProductProfile> | null;
+  /** NextPageToken selects the next page, when present. */
+  "nextPageToken": string;
+}
+/** ListEmailsInput selects a bounded page of sent-email records. */
+export interface ListEmailsInput {
+  /** PageSize is the maximum records to return; zero uses 20. */
+  "pageSize"?: number | undefined;
+  /** PageToken is an opaque continuation token; blank starts the first page. */
+  "pageToken"?: string | undefined;
+}
+/** EmailRecord contains safe identifying fields from a sent-email record. */
+export interface EmailRecord {
+  /** ID is Keap's sent-email record ID. */
+  "id": string;
+  /** Subject is the message subject. */
+  "subject": string;
+  /** ContactID is the receiving contact's Keap ID. */
+  "contactId": string;
+  /** SentToAddress is the recipient email address. */
+  "sentToAddress": string;
+}
+/** EmailsPage contains a page of sent-email records and its continuation token. */
+export interface EmailsPage {
+  /** Emails are the returned records. */
+  "emails": Array<EmailRecord> | null;
+  /** NextPageToken selects the next page, when present. */
+  "nextPageToken": string;
+}
+/** ListFilesInput selects a bounded page of file metadata. */
+export interface ListFilesInput {
+  /** PageSize is the maximum files to return; zero uses 20. */
+  "pageSize"?: number | undefined;
+  /** PageToken is an opaque continuation token; blank starts the first page. */
+  "pageToken"?: string | undefined;
+}
+/** FileMetadata contains a file's identifying metadata, not its contents. */
+export interface FileMetadata {
+  /** ID is Keap's file ID. */
+  "id": string;
+  /** FileName is the filename with extension. */
+  "fileName": string;
+  /** FileSizeBytes is the file size in bytes. */
+  "fileSizeBytes": number;
+  /** IsPublic reports Keap's public-access flag. */
+  "isPublic": boolean;
+}
+/** FilesPage contains a page of file metadata and a continuation token. */
+export interface FilesPage {
+  /** Files are the returned file metadata records. */
+  "files": Array<FileMetadata> | null;
+  /** NextPageToken selects the next page, when present. */
+  "nextPageToken": string;
+}
 
 /** Runtime validator for GetContactInput. */
 export const GetContactInputSchema = z.strictObject({
@@ -90,3 +295,173 @@ export const ContactProfileSchema = z.strictObject({
   "givenName": z.string(),
   "familyName": z.string(),
 }) satisfies z.ZodType<ContactProfile>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for ContactsPage. */
+export const ContactsPageSchema = z.strictObject({
+  "contacts": z.array(ContactProfileSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<ContactsPage>;
+
+/** Runtime validator for CompanyIDInput. */
+export const CompanyIDInputSchema = z.strictObject({
+  "companyId": z.string(),
+}) satisfies z.ZodType<CompanyIDInput>;
+
+/** Runtime validator for CompanyProfile. */
+export const CompanyProfileSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CompanyProfile>;
+
+/** Runtime validator for ListCompaniesInput. */
+export const ListCompaniesInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListCompaniesInput>;
+
+/** Runtime validator for CompaniesPage. */
+export const CompaniesPageSchema = z.strictObject({
+  "companies": z.array(CompanyProfileSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<CompaniesPage>;
+
+/** Runtime validator for ContactNoteIDInput. */
+export const ContactNoteIDInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "noteId": z.string(),
+}) satisfies z.ZodType<ContactNoteIDInput>;
+
+/** Runtime validator for ContactNote. */
+export const ContactNoteSchema = z.strictObject({
+  "id": z.string(),
+  "contactId": z.string(),
+  "title": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<ContactNote>;
+
+/** Runtime validator for ListContactNotesInput. */
+export const ListContactNotesInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListContactNotesInput>;
+
+/** Runtime validator for ContactNotesPage. */
+export const ContactNotesPageSchema = z.strictObject({
+  "notes": z.array(ContactNoteSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<ContactNotesPage>;
+
+/** Runtime validator for ListContactTagsInput. */
+export const ListContactTagsInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListContactTagsInput>;
+
+/** Runtime validator for ContactTag. */
+export const ContactTagSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<ContactTag>;
+
+/** Runtime validator for ContactTagsPage. */
+export const ContactTagsPageSchema = z.strictObject({
+  "tags": z.array(ContactTagSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<ContactTagsPage>;
+
+/** Runtime validator for OrderIDInput. */
+export const OrderIDInputSchema = z.strictObject({
+  "orderId": z.string(),
+}) satisfies z.ZodType<OrderIDInput>;
+
+/** Runtime validator for OrderProfile. */
+export const OrderProfileSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<OrderProfile>;
+
+/** Runtime validator for ListOrdersInput. */
+export const ListOrdersInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListOrdersInput>;
+
+/** Runtime validator for OrdersPage. */
+export const OrdersPageSchema = z.strictObject({
+  "orders": z.array(OrderProfileSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<OrdersPage>;
+
+/** Runtime validator for ProductIDInput. */
+export const ProductIDInputSchema = z.strictObject({
+  "productId": z.string(),
+}) satisfies z.ZodType<ProductIDInput>;
+
+/** Runtime validator for ProductProfile. */
+export const ProductProfileSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "sku": z.string(),
+  "priceMinor": z.number().int(),
+}) satisfies z.ZodType<ProductProfile>;
+
+/** Runtime validator for ListProductsInput. */
+export const ListProductsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListProductsInput>;
+
+/** Runtime validator for ProductsPage. */
+export const ProductsPageSchema = z.strictObject({
+  "products": z.array(ProductProfileSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<ProductsPage>;
+
+/** Runtime validator for ListEmailsInput. */
+export const ListEmailsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListEmailsInput>;
+
+/** Runtime validator for EmailRecord. */
+export const EmailRecordSchema = z.strictObject({
+  "id": z.string(),
+  "subject": z.string(),
+  "contactId": z.string(),
+  "sentToAddress": z.string(),
+}) satisfies z.ZodType<EmailRecord>;
+
+/** Runtime validator for EmailsPage. */
+export const EmailsPageSchema = z.strictObject({
+  "emails": z.array(EmailRecordSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<EmailsPage>;
+
+/** Runtime validator for ListFilesInput. */
+export const ListFilesInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListFilesInput>;
+
+/** Runtime validator for FileMetadata. */
+export const FileMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "fileName": z.string(),
+  "fileSizeBytes": z.number().int(),
+  "isPublic": z.boolean(),
+}) satisfies z.ZodType<FileMetadata>;
+
+/** Runtime validator for FilesPage. */
+export const FilesPageSchema = z.strictObject({
+  "files": z.array(FileMetadataSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<FilesPage>;

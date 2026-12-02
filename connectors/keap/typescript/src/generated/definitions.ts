@@ -41,3 +41,375 @@ export const GetContactDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContacts. */
+export const ListContactsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a contact page. */
+export const ListContactsBranchListed = ListContactsBranch.Listed;
+/** Keap conclusively rejected the list request. */
+export const ListContactsBranchProviderRejected = ListContactsBranch.ProviderRejected;
+/** Keap returned malformed or oversized JSON. */
+export const ListContactsBranchInvalidResponse = ListContactsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListContactsBranchDefect = ListContactsBranch.Defect;
+/** Manifest definition for listContacts. */
+export const ListContactsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContacts" },
+  branches: [
+    { id: "listed", description: "Keap returned a contact page." },
+    { id: "providerRejected", description: "Keap conclusively rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContacts. */
+export const ListContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCompany. */
+export const GetCompanyBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned the company. */
+export const GetCompanyBranchFound = GetCompanyBranch.Found;
+/** Keap did not find the company. */
+export const GetCompanyBranchNotFound = GetCompanyBranch.NotFound;
+/** Keap rejected the lookup. */
+export const GetCompanyBranchProviderRejected = GetCompanyBranch.ProviderRejected;
+/** Keap returned invalid company JSON. */
+export const GetCompanyBranchInvalidResponse = GetCompanyBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetCompanyBranchDefect = GetCompanyBranch.Defect;
+/** Manifest definition for getCompany. */
+export const GetCompanyDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCompany" },
+  branches: [
+    { id: "found", description: "Keap returned the company." },
+    { id: "notFound", description: "Keap did not find the company.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid company JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCompany. */
+export const GetCompanyMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCompanies. */
+export const ListCompaniesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a company page. */
+export const ListCompaniesBranchListed = ListCompaniesBranch.Listed;
+/** Keap rejected the list request. */
+export const ListCompaniesBranchProviderRejected = ListCompaniesBranch.ProviderRejected;
+/** Keap returned invalid company list JSON. */
+export const ListCompaniesBranchInvalidResponse = ListCompaniesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListCompaniesBranchDefect = ListCompaniesBranch.Defect;
+/** Manifest definition for listCompanies. */
+export const ListCompaniesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCompanies" },
+  branches: [
+    { id: "listed", description: "Keap returned a company page." },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid company list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCompanies. */
+export const ListCompaniesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getContactNote. */
+export const GetContactNoteBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned the note. */
+export const GetContactNoteBranchFound = GetContactNoteBranch.Found;
+/** Keap did not find the note. */
+export const GetContactNoteBranchNotFound = GetContactNoteBranch.NotFound;
+/** Keap rejected the lookup. */
+export const GetContactNoteBranchProviderRejected = GetContactNoteBranch.ProviderRejected;
+/** Keap returned invalid note JSON. */
+export const GetContactNoteBranchInvalidResponse = GetContactNoteBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetContactNoteBranchDefect = GetContactNoteBranch.Defect;
+/** Manifest definition for getContactNote. */
+export const GetContactNoteDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContactNote" },
+  branches: [
+    { id: "found", description: "Keap returned the note." },
+    { id: "notFound", description: "Keap did not find the note.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid note JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContactNote. */
+export const GetContactNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContactNotes. */
+export const ListContactNotesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a note page. */
+export const ListContactNotesBranchListed = ListContactNotesBranch.Listed;
+/** Keap did not find the contact. */
+export const ListContactNotesBranchNotFound = ListContactNotesBranch.NotFound;
+/** Keap rejected the list request. */
+export const ListContactNotesBranchProviderRejected = ListContactNotesBranch.ProviderRejected;
+/** Keap returned invalid note list JSON. */
+export const ListContactNotesBranchInvalidResponse = ListContactNotesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListContactNotesBranchDefect = ListContactNotesBranch.Defect;
+/** Manifest definition for listContactNotes. */
+export const ListContactNotesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContactNotes" },
+  branches: [
+    { id: "listed", description: "Keap returned a note page." },
+    { id: "notFound", description: "Keap did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid note list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContactNotes. */
+export const ListContactNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContactTags. */
+export const ListContactTagsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a tag page. */
+export const ListContactTagsBranchListed = ListContactTagsBranch.Listed;
+/** Keap did not find the contact. */
+export const ListContactTagsBranchNotFound = ListContactTagsBranch.NotFound;
+/** Keap rejected the list request. */
+export const ListContactTagsBranchProviderRejected = ListContactTagsBranch.ProviderRejected;
+/** Keap returned invalid tag list JSON. */
+export const ListContactTagsBranchInvalidResponse = ListContactTagsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListContactTagsBranchDefect = ListContactTagsBranch.Defect;
+/** Manifest definition for listContactTags. */
+export const ListContactTagsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContactTags" },
+  branches: [
+    { id: "listed", description: "Keap returned a tag page." },
+    { id: "notFound", description: "Keap did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid tag list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContactTags. */
+export const ListContactTagsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getOrder. */
+export const GetOrderBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned the order. */
+export const GetOrderBranchFound = GetOrderBranch.Found;
+/** Keap did not find the order. */
+export const GetOrderBranchNotFound = GetOrderBranch.NotFound;
+/** Keap rejected the lookup. */
+export const GetOrderBranchProviderRejected = GetOrderBranch.ProviderRejected;
+/** Keap returned invalid order JSON. */
+export const GetOrderBranchInvalidResponse = GetOrderBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetOrderBranchDefect = GetOrderBranch.Defect;
+/** Manifest definition for getOrder. */
+export const GetOrderDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOrder" },
+  branches: [
+    { id: "found", description: "Keap returned the order." },
+    { id: "notFound", description: "Keap did not find the order.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid order JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOrder. */
+export const GetOrderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listOrders. */
+export const ListOrdersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned an order page. */
+export const ListOrdersBranchListed = ListOrdersBranch.Listed;
+/** Keap rejected the list request. */
+export const ListOrdersBranchProviderRejected = ListOrdersBranch.ProviderRejected;
+/** Keap returned invalid order list JSON. */
+export const ListOrdersBranchInvalidResponse = ListOrdersBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListOrdersBranchDefect = ListOrdersBranch.Defect;
+/** Manifest definition for listOrders. */
+export const ListOrdersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOrders" },
+  branches: [
+    { id: "listed", description: "Keap returned an order page." },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid order list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOrders. */
+export const ListOrdersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProduct. */
+export const GetProductBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned the product. */
+export const GetProductBranchFound = GetProductBranch.Found;
+/** Keap did not find the product. */
+export const GetProductBranchNotFound = GetProductBranch.NotFound;
+/** Keap rejected the lookup. */
+export const GetProductBranchProviderRejected = GetProductBranch.ProviderRejected;
+/** Keap returned invalid product JSON. */
+export const GetProductBranchInvalidResponse = GetProductBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetProductBranchDefect = GetProductBranch.Defect;
+/** Manifest definition for getProduct. */
+export const GetProductDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProduct" },
+  branches: [
+    { id: "found", description: "Keap returned the product." },
+    { id: "notFound", description: "Keap did not find the product.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid product JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProduct. */
+export const GetProductMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listProducts. */
+export const ListProductsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a product page. */
+export const ListProductsBranchListed = ListProductsBranch.Listed;
+/** Keap rejected the list request. */
+export const ListProductsBranchProviderRejected = ListProductsBranch.ProviderRejected;
+/** Keap returned invalid product list JSON. */
+export const ListProductsBranchInvalidResponse = ListProductsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListProductsBranchDefect = ListProductsBranch.Defect;
+/** Manifest definition for listProducts. */
+export const ListProductsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProducts" },
+  branches: [
+    { id: "listed", description: "Keap returned a product page." },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid product list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProducts. */
+export const ListProductsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listEmails. */
+export const ListEmailsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned an email page. */
+export const ListEmailsBranchListed = ListEmailsBranch.Listed;
+/** Keap rejected the list request. */
+export const ListEmailsBranchProviderRejected = ListEmailsBranch.ProviderRejected;
+/** Keap returned invalid email list JSON. */
+export const ListEmailsBranchInvalidResponse = ListEmailsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListEmailsBranchDefect = ListEmailsBranch.Defect;
+/** Manifest definition for listEmails. */
+export const ListEmailsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listEmails" },
+  branches: [
+    { id: "listed", description: "Keap returned an email page." },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid email list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listEmails. */
+export const ListEmailsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listFiles. */
+export const ListFilesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a file page. */
+export const ListFilesBranchListed = ListFilesBranch.Listed;
+/** Keap rejected the list request. */
+export const ListFilesBranchProviderRejected = ListFilesBranch.ProviderRejected;
+/** Keap returned invalid file list JSON. */
+export const ListFilesBranchInvalidResponse = ListFilesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListFilesBranchDefect = ListFilesBranch.Defect;
+/** Manifest definition for listFiles. */
+export const ListFilesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listFiles" },
+  branches: [
+    { id: "listed", description: "Keap returned a file page." },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid file list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listFiles. */
+export const ListFilesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

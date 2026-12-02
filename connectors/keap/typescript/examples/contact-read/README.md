@@ -3,3 +3,5 @@
 This runnable Flow reads one Keap contact with `getContact` through the static `keap` connection and persists its profile. Configure secret `personalAccessToken` in Dex Web Connections using the [connection guide](../../../README.md). Optional branches are unwired and fail the Flow when selected.
 
 From `connectors/keap/typescript`, run `npm run example:worker`. In another terminal, run `npm run example:start -- 123`. The Worker requires the project's `DEX_PROJECT_*` environment and a running `dexcli dev` service. Replace the sample ID with the ID of a contact in your Keap CRM.
+
+The Worker registers the additional Keap Query Flows in [reads.ts](reads.ts). Start the Flow type declared in that file. Where a list returns a continuation cursor, pass it to the next call with the same filters.

@@ -144,7 +144,7 @@ func (operation GetCompanyOperation) Invoke(call sdkgo.Call, input CompanyIDInpu
 		return *branch
 	}
 	company, ok := decodeCompany(response.body)
-	if !ok {
+	if !ok || company.ID != input.CompanyID {
 		return keapQueryBranch("getCompany", GetCompanyBranchInvalidResponse, CompanyProfile{}, sdkgo.FailureProtocol, "Keap returned invalid company JSON")
 	}
 	return sdkgo.NewQueryBranch(GetCompanyBranchFound, company, nil, sdkgo.Receipt{})

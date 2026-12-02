@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetContactDefinition } from './generated/definitions.js';
 import type { Config, Credentials, ContactProfile, GetContactInput } from './generated/models.js';
+
+import * as queries from './queries.js';
 
 const emptyContact = (): ContactProfile => ({ id: '', givenName: '', familyName: '' });
 
@@ -17,7 +19,7 @@ interface Exchange {
   status: number;
   body: Uint8Array;
   retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+  error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
 /** Authenticated Keap CRM v2 client for contact lookups. */
@@ -41,18 +43,34 @@ export class KeapClient {
 
   /** Bind the getContact Query. */ getContact(): GetContactOperation { return new GetContactOperation(this); }
 
+  /** Bind the listContacts Query. */ listContacts(): queries.ListContactsOperation { return new queries.ListContactsOperation(this); }
+  /** Bind the getCompany Query. */ getCompany(): queries.GetCompanyOperation { return new queries.GetCompanyOperation(this); }
+  /** Bind the listCompanies Query. */ listCompanies(): queries.ListCompaniesOperation { return new queries.ListCompaniesOperation(this); }
+  /** Bind the getContactNote Query. */ getContactNote(): queries.GetContactNoteOperation { return new queries.GetContactNoteOperation(this); }
+  /** Bind the listContactNotes Query. */ listContactNotes(): queries.ListContactNotesOperation { return new queries.ListContactNotesOperation(this); }
+  /** Bind the listContactTags Query. */ listContactTags(): queries.ListContactTagsOperation { return new queries.ListContactTagsOperation(this); }
+  /** Bind the getOrder Query. */ getOrder(): queries.GetOrderOperation { return new queries.GetOrderOperation(this); }
+  /** Bind the listOrders Query. */ listOrders(): queries.ListOrdersOperation { return new queries.ListOrdersOperation(this); }
+  /** Bind the getProduct Query. */ getProduct(): queries.GetProductOperation { return new queries.GetProductOperation(this); }
+  /** Bind the listProducts Query. */ listProducts(): queries.ListProductsOperation { return new queries.ListProductsOperation(this); }
+  /** Bind the listEmails Query. */ listEmails(): queries.ListEmailsOperation { return new queries.ListEmailsOperation(this); }
+  /** Bind the listFiles Query. */ listFiles(): queries.ListFilesOperation { return new queries.ListFilesOperation(this); }
+
   /** Resolve credentials and send one bounded contact lookup. */
   async get(call: Call, input: GetContactInput): Promise<Exchange> {
+    return this.getPath(call, '/rest/v2/contacts/' + input.contactId + '?fields=id%2Cgiven_name%2Cfamily_name');
+  }
+
+  /** Resolve credentials and send one bounded Keap GET. */
+  async getPath(call: Call, path: string): Promise<Exchange> {
     let personalAccessToken: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
       personalAccessToken = credentials.personalAccessToken instanceof SecretString ? credentials.personalAccessToken.reveal() : '';
     } catch { return emptyExchange('credential'); }
     if (!isHeaderSafeCredential(personalAccessToken)) return emptyExchange('credential');
-    const url = new URL(`${this.baseURL}/rest/v2/contacts/${input.contactId}`);
-    url.searchParams.set('fields', 'id,given_name,family_name');
     const request: ProviderRequest = {
-      url: url.toString(), method: 'GET',
+      url: this.baseURL + path, method: 'GET',
       headers: { Accept: 'application/json', Authorization: `Bearer ${personalAccessToken}` },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
@@ -65,6 +83,8 @@ export class KeapClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if (error instanceof ProviderTransportError && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'interrupted' };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -90,13 +110,14 @@ export class GetContactOperation implements Query<GetContactInput, ContactProfil
     if (exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'Keap did not find the contact');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Keap rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Keap response exceeded the configured limit');
+    if (exchange.error) return retry('TRANSPORT', 'Keap response was interrupted');
     const contact = decodeContact(exchange.body, input.contactId);
     if (contact === undefined) return terminal('invalidResponse', 'PROTOCOL', 'Keap returned invalid contact JSON');
     return newQueryBranch('found', contact);
   }
 }
 
-function isValidContactID(value: unknown): value is string { return typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value); }
+export function isValidContactID(value: unknown): value is string { return typeof value === 'string' && value.length > 0 && value.length <= 128 && !/[^A-Za-z0-9_-]/.test(value); }
 function emptyExchange(error: NonNullable<Exchange['error']>): Exchange { return { status: 0, body: new Uint8Array(), retryAfterMs: 0, error }; }
 function failure(kind: Failure['kind'], message: string): Failure { return { provider: 'keap', operation: 'getContact', kind, message }; }
 function terminal(branch: string, kind: Failure['kind'], message: string): QueryAttempt<ContactProfile> { return newQueryBranch(branch, emptyContact(), {}, failure(kind, message)); }

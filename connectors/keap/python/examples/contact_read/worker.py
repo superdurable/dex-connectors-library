@@ -12,6 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.keap import new_project_connection
 
+from . import reads
 from .flow import CONNECTION_NAME, ContactReadFlow
 
 
@@ -22,7 +23,24 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ContactReadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ContactReadFlow(connection),
+                reads.ListContactsFlow(connection),
+                reads.GetCompanyFlow(connection),
+                reads.ListCompaniesFlow(connection),
+                reads.GetContactNoteFlow(connection),
+                reads.ListContactNotesFlow(connection),
+                reads.ListContactTagsFlow(connection),
+                reads.GetOrderFlow(connection),
+                reads.ListOrdersFlow(connection),
+                reads.GetProductFlow(connection),
+                reads.ListProductsFlow(connection),
+                reads.ListEmailsFlow(connection),
+                reads.ListFilesFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-keap-worker-inspection-blobs"),

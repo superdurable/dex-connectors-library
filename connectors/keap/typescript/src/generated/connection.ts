@@ -4,13 +4,37 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetContactInput, ContactProfile } from './models.js';
+import type { GetContactInput, ContactProfile, ListContactsInput, ContactsPage, CompanyIDInput, CompanyProfile, ListCompaniesInput, CompaniesPage, ContactNoteIDInput, ContactNote, ListContactNotesInput, ContactNotesPage, ListContactTagsInput, ContactTagsPage, OrderIDInput, OrderProfile, ListOrdersInput, OrdersPage, ProductIDInput, ProductProfile, ListProductsInput, ProductsPage, ListEmailsInput, EmailsPage, ListFilesInput, FilesPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke getContact through this connection. */
   getContact(): Query<GetContactInput, ContactProfile>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactsPage>;
+  /** Invoke getCompany through this connection. */
+  getCompany(): Query<CompanyIDInput, CompanyProfile>;
+  /** Invoke listCompanies through this connection. */
+  listCompanies(): Query<ListCompaniesInput, CompaniesPage>;
+  /** Invoke getContactNote through this connection. */
+  getContactNote(): Query<ContactNoteIDInput, ContactNote>;
+  /** Invoke listContactNotes through this connection. */
+  listContactNotes(): Query<ListContactNotesInput, ContactNotesPage>;
+  /** Invoke listContactTags through this connection. */
+  listContactTags(): Query<ListContactTagsInput, ContactTagsPage>;
+  /** Invoke getOrder through this connection. */
+  getOrder(): Query<OrderIDInput, OrderProfile>;
+  /** Invoke listOrders through this connection. */
+  listOrders(): Query<ListOrdersInput, OrdersPage>;
+  /** Invoke getProduct through this connection. */
+  getProduct(): Query<ProductIDInput, ProductProfile>;
+  /** Invoke listProducts through this connection. */
+  listProducts(): Query<ListProductsInput, ProductsPage>;
+  /** Invoke listEmails through this connection. */
+  listEmails(): Query<ListEmailsInput, EmailsPage>;
+  /** Invoke listFiles through this connection. */
+  listFiles(): Query<ListFilesInput, FilesPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

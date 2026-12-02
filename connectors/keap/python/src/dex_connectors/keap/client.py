@@ -8,7 +8,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 from dex_connectors.sdk import (
@@ -37,6 +37,10 @@ from ._generated.definitions import GET_CONTACT_DEFINITION
 from .models import ContactProfile, GetContactInput
 
 _CONTACT_ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
+
+
+if TYPE_CHECKING:
+    from . import queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,12 +109,88 @@ class Client:
         """Bind the getContact Query to this client."""
         return GetContactOperation(self)
 
+    def list_contacts(self) -> queries.ListContactsOperation:
+        """Bind the listContacts Query."""
+        from .queries import ListContactsOperation
+
+        return ListContactsOperation(self)
+
+    def get_company(self) -> queries.GetCompanyOperation:
+        """Bind the getCompany Query."""
+        from .queries import GetCompanyOperation
+
+        return GetCompanyOperation(self)
+
+    def list_companies(self) -> queries.ListCompaniesOperation:
+        """Bind the listCompanies Query."""
+        from .queries import ListCompaniesOperation
+
+        return ListCompaniesOperation(self)
+
+    def get_contact_note(self) -> queries.GetContactNoteOperation:
+        """Bind the getContactNote Query."""
+        from .queries import GetContactNoteOperation
+
+        return GetContactNoteOperation(self)
+
+    def list_contact_notes(self) -> queries.ListContactNotesOperation:
+        """Bind the listContactNotes Query."""
+        from .queries import ListContactNotesOperation
+
+        return ListContactNotesOperation(self)
+
+    def list_contact_tags(self) -> queries.ListContactTagsOperation:
+        """Bind the listContactTags Query."""
+        from .queries import ListContactTagsOperation
+
+        return ListContactTagsOperation(self)
+
+    def get_order(self) -> queries.GetOrderOperation:
+        """Bind the getOrder Query."""
+        from .queries import GetOrderOperation
+
+        return GetOrderOperation(self)
+
+    def list_orders(self) -> queries.ListOrdersOperation:
+        """Bind the listOrders Query."""
+        from .queries import ListOrdersOperation
+
+        return ListOrdersOperation(self)
+
+    def get_product(self) -> queries.GetProductOperation:
+        """Bind the getProduct Query."""
+        from .queries import GetProductOperation
+
+        return GetProductOperation(self)
+
+    def list_products(self) -> queries.ListProductsOperation:
+        """Bind the listProducts Query."""
+        from .queries import ListProductsOperation
+
+        return ListProductsOperation(self)
+
+    def list_emails(self) -> queries.ListEmailsOperation:
+        """Bind the listEmails Query."""
+        from .queries import ListEmailsOperation
+
+        return ListEmailsOperation(self)
+
+    def list_files(self) -> queries.ListFilesOperation:
+        """Bind the listFiles Query."""
+        from .queries import ListFilesOperation
+
+        return ListFilesOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, input: GetContactInput) -> _Exchange:
+        path = f"/rest/v2/contacts/{input.contact_id}?fields=id%2Cgiven_name%2Cfamily_name"
+        return await self._get_path(call, path)
+
+    async def _get_path(self, call: Call, path: str) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             access_token = credential.personal_access_token.reveal()
@@ -121,8 +201,7 @@ class Client:
         try:
             request = self.http_client.build_request(
                 "GET",
-                self.base_url + "/rest/v2/contacts/" + input.contact_id,
-                params={"fields": "id,given_name,family_name"},
+                self.base_url + path,
                 headers={"Accept": "application/json", "Authorization": "Bearer " + access_token},
             )
             response, _ = await send_traced(self.http_client, request)
@@ -155,7 +234,8 @@ class GetContactOperation:
         """Classify provider outcomes consistently with Go."""
         if not isinstance(input, GetContactInput) or not _valid_contact_id(input.contact_id):
             return _branch(
-                "defect", FailureKind.VALIDATION,
+                "defect",
+                FailureKind.VALIDATION,
                 "contactId must contain 1–128 ASCII letters, digits, hyphens, or underscores",
             )
         exchange = await self.client._get(call, input)

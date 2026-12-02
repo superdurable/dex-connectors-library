@@ -160,7 +160,7 @@ func (operation GetProductOperation) Invoke(call sdkgo.Call, input ProductIDInpu
 		return *branch
 	}
 	product, ok := decodeProduct(response.body)
-	if !ok {
+	if !ok || product.ID != input.ProductID {
 		return keapQueryBranch("getProduct", GetProductBranchInvalidResponse, ProductProfile{}, sdkgo.FailureProtocol, "Keap returned invalid product JSON")
 	}
 	return sdkgo.NewQueryBranch(GetProductBranchFound, product, nil, sdkgo.Receipt{})

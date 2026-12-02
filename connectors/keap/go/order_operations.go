@@ -161,7 +161,7 @@ func (operation GetOrderOperation) Invoke(call sdkgo.Call, input OrderIDInput) s
 		return *branch
 	}
 	order, ok := decodeOrder(response.body)
-	if !ok {
+	if !ok || order.ID != input.OrderID {
 		return keapQueryBranch("getOrder", GetOrderBranchInvalidResponse, OrderProfile{}, sdkgo.FailureProtocol, "Keap returned invalid order JSON")
 	}
 	return sdkgo.NewQueryBranch(GetOrderBranchFound, order, nil, sdkgo.Receipt{})
