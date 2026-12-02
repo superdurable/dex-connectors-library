@@ -11,14 +11,15 @@ spec:
   provider: odoo
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-odoo
-      operations: [searchPartners]
+      operations: [searchPartners, listContacts, getContact, createContact, updateContact, deleteContact, listOpportunities, getOpportunity, createOpportunity, updateOpportunity, deleteOpportunity, listRecords, getRecord, createRecord, updateRecord, deleteRecord]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-odoo'
-      operations: [searchPartners]
+      exactIntegerModels: [Partner, Contact, Opportunity, Record, ListContactsInput, GetContactInput, CreatedContact, UpdateContactInput, UpdatedContact, DeleteContactInput, DeletedContact, ListOpportunitiesInput, GetOpportunityInput, CreatedOpportunity, UpdateOpportunityInput, UpdatedOpportunity, DeleteOpportunityInput, DeletedOpportunity, ListRecordsInput, GetRecordInput, CreatedRecord, UpdateRecordInput, UpdatedRecord, DeleteRecordInput, DeletedRecord]
+      operations: [searchPartners, listContacts, getContact, createContact, updateContact, deleteContact, listOpportunities, getOpportunity, createOpportunity, updateOpportunity, deleteOpportunity, listRecords, getRecord, createRecord, updateRecord, deleteRecord]
       triggers: []
   codegen:
     go:

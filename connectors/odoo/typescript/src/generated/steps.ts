@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SearchPartnersInput, PartnerSearchPage } from './models.js';
+import type { SearchPartnersInput, PartnerSearchPage, ListContactsInput, ContactsPage, GetContactInput, Contact, CreateContactInput, CreatedContact, UpdateContactInput, UpdatedContact, DeleteContactInput, DeletedContact, ListOpportunitiesInput, OpportunitiesPage, GetOpportunityInput, Opportunity, CreateOpportunityInput, CreatedOpportunity, UpdateOpportunityInput, UpdatedOpportunity, DeleteOpportunityInput, DeletedOpportunity, ListRecordsInput, RecordsPage, GetRecordInput, Record, CreateRecordInput, CreatedRecord, UpdateRecordInput, UpdatedRecord, DeleteRecordInput, DeletedRecord } from './models.js';
 
 /** Configuration for the searchPartners connector Step. */
 export interface SearchPartnersStepConfig<StepInput, OperationInput = SearchPartnersInput, OperationOutput = PartnerSearchPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -29,6 +29,471 @@ export function newSearchPartnersStep<StepInput, OperationInput = SearchPartners
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchPartners(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listContacts connector Step. */
+export interface ListContactsStepConfig<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContacts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned a contact page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo rejected the contact list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo returned invalid contact data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid page or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContacts Step from a named connection. */
+export function newListContactsStep<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactsPage>(configuration: ListContactsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContacts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getContact connector Step. */
+export interface GetContactStepConfig<StepInput, OperationInput = GetContactInput, OperationOutput = Contact> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getContact(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the contact. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo did not find the contact. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo returned invalid contact data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid ID or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getContact Step from a named connection. */
+export function newGetContactStep<StepInput, OperationInput = GetContactInput, OperationOutput = Contact>(configuration: GetContactStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getContact(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createContact connector Step. */
+export interface CreateContactStepConfig<StepInput, OperationInput = CreateContactInput, OperationOutput = CreatedContact> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo created the contact. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid contact or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Contact creation may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createContact Step from a named connection. */
+export function newCreateContactStep<StepInput, OperationInput = CreateContactInput, OperationOutput = CreatedContact>(configuration: CreateContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createContact(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateContact connector Step. */
+export interface UpdateContactStepConfig<StepInput, OperationInput = UpdateContactInput, OperationOutput = UpdatedContact> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo updated the contact. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo did not find the contact. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo returned invalid update data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateContact Step from a named connection. */
+export function newUpdateContactStep<StepInput, OperationInput = UpdateContactInput, OperationOutput = UpdatedContact>(configuration: UpdateContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateContact(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteContact connector Step. */
+export interface DeleteContactStepConfig<StepInput, OperationInput = DeleteContactInput, OperationOutput = DeletedContact> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo deleted the contact. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo did not find the contact. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo returned invalid delete data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid ID or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteContact Step from a named connection. */
+export function newDeleteContactStep<StepInput, OperationInput = DeleteContactInput, OperationOutput = DeletedContact>(configuration: DeleteContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteContact(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listOpportunities connector Step. */
+export interface ListOpportunitiesStepConfig<StepInput, OperationInput = ListOpportunitiesInput, OperationOutput = OpportunitiesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listOpportunities(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the opportunity outcome. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo returned invalid opportunity data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listOpportunities Step from a named connection. */
+export function newListOpportunitiesStep<StepInput, OperationInput = ListOpportunitiesInput, OperationOutput = OpportunitiesPage>(configuration: ListOpportunitiesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listOpportunities(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getOpportunity connector Step. */
+export interface GetOpportunityStepConfig<StepInput, OperationInput = GetOpportunityInput, OperationOutput = Opportunity> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getOpportunity(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the opportunity outcome. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo did not find the opportunity. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo returned invalid opportunity data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getOpportunity Step from a named connection. */
+export function newGetOpportunityStep<StepInput, OperationInput = GetOpportunityInput, OperationOutput = Opportunity>(configuration: GetOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getOpportunity(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createOpportunity connector Step. */
+export interface CreateOpportunityStepConfig<StepInput, OperationInput = CreateOpportunityInput, OperationOutput = CreatedOpportunity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createOpportunity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the opportunity outcome. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo may have created the opportunity but it could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createOpportunity Step from a named connection. */
+export function newCreateOpportunityStep<StepInput, OperationInput = CreateOpportunityInput, OperationOutput = CreatedOpportunity>(configuration: CreateOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createOpportunity(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateOpportunity connector Step. */
+export interface UpdateOpportunityStepConfig<StepInput, OperationInput = UpdateOpportunityInput, OperationOutput = UpdatedOpportunity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateOpportunity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the opportunity outcome. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo did not find the opportunity. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo returned invalid opportunity data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateOpportunity Step from a named connection. */
+export function newUpdateOpportunityStep<StepInput, OperationInput = UpdateOpportunityInput, OperationOutput = UpdatedOpportunity>(configuration: UpdateOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateOpportunity(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteOpportunity connector Step. */
+export interface DeleteOpportunityStepConfig<StepInput, OperationInput = DeleteOpportunityInput, OperationOutput = DeletedOpportunity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteOpportunity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the opportunity outcome. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo did not find the opportunity. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo returned invalid opportunity data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteOpportunity Step from a named connection. */
+export function newDeleteOpportunityStep<StepInput, OperationInput = DeleteOpportunityInput, OperationOutput = DeletedOpportunity>(configuration: DeleteOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteOpportunity(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listRecords connector Step. */
+export interface ListRecordsStepConfig<StepInput, OperationInput = ListRecordsInput, OperationOutput = RecordsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listRecords(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the selected record outcome. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo returned invalid record data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid model fields or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listRecords Step from a named connection. */
+export function newListRecordsStep<StepInput, OperationInput = ListRecordsInput, OperationOutput = RecordsPage>(configuration: ListRecordsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listRecords(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getRecord connector Step. */
+export interface GetRecordStepConfig<StepInput, OperationInput = GetRecordInput, OperationOutput = Record> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getRecord(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the selected record outcome. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo did not find the record. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Odoo returned invalid record data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid model fields or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getRecord Step from a named connection. */
+export function newGetRecordStep<StepInput, OperationInput = GetRecordInput, OperationOutput = Record>(configuration: GetRecordStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getRecord(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createRecord connector Step. */
+export interface CreateRecordStepConfig<StepInput, OperationInput = CreateRecordInput, OperationOutput = CreatedRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the selected record outcome. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid model fields or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Record creation may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createRecord Step from a named connection. */
+export function newCreateRecordStep<StepInput, OperationInput = CreateRecordInput, OperationOutput = CreatedRecord>(configuration: CreateRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createRecord(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateRecord connector Step. */
+export interface UpdateRecordStepConfig<StepInput, OperationInput = UpdateRecordInput, OperationOutput = UpdatedRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the selected record outcome. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo did not find the record. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo returned invalid record data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid model fields or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateRecord Step from a named connection. */
+export function newUpdateRecordStep<StepInput, OperationInput = UpdateRecordInput, OperationOutput = UpdatedRecord>(configuration: UpdateRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateRecord(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteRecord connector Step. */
+export interface DeleteRecordStepConfig<StepInput, OperationInput = DeleteRecordInput, OperationOutput = DeletedRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Odoo returned the selected record outcome. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo did not find the record. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Odoo returned invalid record data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid model fields or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteRecord Step from a named connection. */
+export function newDeleteRecordStep<StepInput, OperationInput = DeleteRecordInput, OperationOutput = DeletedRecord>(configuration: DeleteRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteRecord(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

@@ -2,15 +2,45 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SearchPartnersInput, PartnerSearchPage } from './models.js';
+import type { SearchPartnersInput, PartnerSearchPage, ListContactsInput, ContactsPage, GetContactInput, Contact, CreateContactInput, CreatedContact, UpdateContactInput, UpdatedContact, DeleteContactInput, DeletedContact, ListOpportunitiesInput, OpportunitiesPage, GetOpportunityInput, Opportunity, CreateOpportunityInput, CreatedOpportunity, UpdateOpportunityInput, UpdatedOpportunity, DeleteOpportunityInput, DeletedOpportunity, ListRecordsInput, RecordsPage, GetRecordInput, Record, CreateRecordInput, CreatedRecord, UpdateRecordInput, UpdatedRecord, DeleteRecordInput, DeletedRecord } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke searchPartners through this connection. */
   searchPartners(): Query<SearchPartnersInput, PartnerSearchPage>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactsPage>;
+  /** Invoke getContact through this connection. */
+  getContact(): Query<GetContactInput, Contact>;
+  /** Invoke createContact through this connection. */
+  createContact(): Mutation<CreateContactInput, CreatedContact>;
+  /** Invoke updateContact through this connection. */
+  updateContact(): Mutation<UpdateContactInput, UpdatedContact>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, DeletedContact>;
+  /** Invoke listOpportunities through this connection. */
+  listOpportunities(): Query<ListOpportunitiesInput, OpportunitiesPage>;
+  /** Invoke getOpportunity through this connection. */
+  getOpportunity(): Query<GetOpportunityInput, Opportunity>;
+  /** Invoke createOpportunity through this connection. */
+  createOpportunity(): Mutation<CreateOpportunityInput, CreatedOpportunity>;
+  /** Invoke updateOpportunity through this connection. */
+  updateOpportunity(): Mutation<UpdateOpportunityInput, UpdatedOpportunity>;
+  /** Invoke deleteOpportunity through this connection. */
+  deleteOpportunity(): Mutation<DeleteOpportunityInput, DeletedOpportunity>;
+  /** Invoke listRecords through this connection. */
+  listRecords(): Query<ListRecordsInput, RecordsPage>;
+  /** Invoke getRecord through this connection. */
+  getRecord(): Query<GetRecordInput, Record>;
+  /** Invoke createRecord through this connection. */
+  createRecord(): Mutation<CreateRecordInput, CreatedRecord>;
+  /** Invoke updateRecord through this connection. */
+  updateRecord(): Mutation<UpdateRecordInput, UpdatedRecord>;
+  /** Invoke deleteRecord through this connection. */
+  deleteRecord(): Mutation<DeleteRecordInput, DeletedRecord>;
 }
 
 /** Named connector connection kept outside Flow state. */

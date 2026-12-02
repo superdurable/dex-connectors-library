@@ -7,12 +7,30 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, PartnerSearchFlow } from './flow.js';
+import * as flows from './operations.js';
 
 /** Serve the partner search Flow with its static project connection. */
 export async function runOdooWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new PartnerSearchFlow(connection)]);
+  const registry = new Registry([
+    new PartnerSearchFlow(connection),
+    new flows.ListContactsFlow(connection),
+    new flows.GetContactFlow(connection),
+    new flows.CreateContactFlow(connection),
+    new flows.UpdateContactFlow(connection),
+    new flows.DeleteContactFlow(connection),
+    new flows.ListOpportunitiesFlow(connection),
+    new flows.GetOpportunityFlow(connection),
+    new flows.CreateOpportunityFlow(connection),
+    new flows.UpdateOpportunityFlow(connection),
+    new flows.DeleteOpportunityFlow(connection),
+    new flows.ListRecordsFlow(connection),
+    new flows.GetRecordFlow(connection),
+    new flows.CreateRecordFlow(connection),
+    new flows.UpdateRecordFlow(connection),
+    new flows.DeleteRecordFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-odoo-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

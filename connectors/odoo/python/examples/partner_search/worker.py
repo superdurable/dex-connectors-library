@@ -13,6 +13,23 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.odoo import new_project_connection
 
 from .flow import CONNECTION_NAME, PartnerSearchFlow
+from .operations import (
+    CreateContactFlow,
+    CreateOpportunityFlow,
+    CreateRecordFlow,
+    DeleteContactFlow,
+    DeleteOpportunityFlow,
+    DeleteRecordFlow,
+    GetContactFlow,
+    GetOpportunityFlow,
+    GetRecordFlow,
+    ListContactsFlow,
+    ListOpportunitiesFlow,
+    ListRecordsFlow,
+    UpdateContactFlow,
+    UpdateOpportunityFlow,
+    UpdateRecordFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +39,27 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([PartnerSearchFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                PartnerSearchFlow(connection),
+                ListContactsFlow(connection),
+                GetContactFlow(connection),
+                CreateContactFlow(connection),
+                UpdateContactFlow(connection),
+                DeleteContactFlow(connection),
+                ListOpportunitiesFlow(connection),
+                GetOpportunityFlow(connection),
+                CreateOpportunityFlow(connection),
+                UpdateOpportunityFlow(connection),
+                DeleteOpportunityFlow(connection),
+                ListRecordsFlow(connection),
+                GetRecordFlow(connection),
+                CreateRecordFlow(connection),
+                UpdateRecordFlow(connection),
+                DeleteRecordFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-odoo-partner-search-blobs"),

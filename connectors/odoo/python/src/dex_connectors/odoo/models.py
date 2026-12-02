@@ -1,9 +1,39 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Public Odoo partner models generated from the Go contract."""
+"""Public Odoo models generated from the Go contract."""
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
+from ._generated.models import Contact as Contact
+from ._generated.models import ContactsPage as ContactsPage
+from ._generated.models import CreateContactInput as CreateContactInput
+from ._generated.models import CreatedContact as CreatedContact
+from ._generated.models import CreatedOpportunity as CreatedOpportunity
+from ._generated.models import CreatedRecord as CreatedRecord
+from ._generated.models import CreateOpportunityInput as CreateOpportunityInput
+from ._generated.models import CreateRecordInput as CreateRecordInput
+from ._generated.models import DeleteContactInput as DeleteContactInput
+from ._generated.models import DeletedContact as DeletedContact
+from ._generated.models import DeletedOpportunity as DeletedOpportunity
+from ._generated.models import DeletedRecord as DeletedRecord
+from ._generated.models import DeleteOpportunityInput as DeleteOpportunityInput
+from ._generated.models import DeleteRecordInput as DeleteRecordInput
+from ._generated.models import GetContactInput as GetContactInput
+from ._generated.models import GetOpportunityInput as GetOpportunityInput
+from ._generated.models import GetRecordInput as GetRecordInput
+from ._generated.models import ListContactsInput as ListContactsInput
+from ._generated.models import ListOpportunitiesInput as ListOpportunitiesInput
+from ._generated.models import ListRecordsInput as ListRecordsInput
+from ._generated.models import OpportunitiesPage as OpportunitiesPage
+from ._generated.models import Opportunity as Opportunity
 from ._generated.models import Partner as Partner
 from ._generated.models import PartnerSearchPage as PartnerSearchPage
+from ._generated.models import Record as Record
+from ._generated.models import RecordsPage as RecordsPage
 from ._generated.models import SearchPartnersInput as SearchPartnersInput
+from ._generated.models import UpdateContactInput as UpdateContactInput
+from ._generated.models import UpdatedContact as UpdatedContact
+from ._generated.models import UpdatedOpportunity as UpdatedOpportunity
+from ._generated.models import UpdatedRecord as UpdatedRecord
+from ._generated.models import UpdateOpportunityInput as UpdateOpportunityInput
+from ._generated.models import UpdateRecordInput as UpdateRecordInput

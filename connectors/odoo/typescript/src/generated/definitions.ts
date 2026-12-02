@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "odoo";
@@ -37,3 +37,486 @@ export const SearchPartnersDefinition: QueryDefinition = {
 };
 /** Manifest metadata for searchPartners. */
 export const SearchPartnersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContacts. */
+export const ListContactsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo returned a contact page. */
+export const ListContactsBranchListed = ListContactsBranch.Listed;
+/** Odoo rejected the contact list. */
+export const ListContactsBranchProviderRejected = ListContactsBranch.ProviderRejected;
+/** Odoo returned invalid contact data. */
+export const ListContactsBranchInvalidResponse = ListContactsBranch.InvalidResponse;
+/** Invalid page or credentials. */
+export const ListContactsBranchDefect = ListContactsBranch.Defect;
+/** Manifest definition for listContacts. */
+export const ListContactsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContacts" },
+  branches: [
+    { id: "listed", description: "Odoo returned a contact page." },
+    { id: "providerRejected", description: "Odoo rejected the contact list.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid contact data.", optional: true },
+    { id: "defect", description: "Invalid page or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContacts. */
+export const ListContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getContact. */
+export const GetContactBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo returned the contact. */
+export const GetContactBranchFound = GetContactBranch.Found;
+/** Odoo did not find the contact. */
+export const GetContactBranchNotFound = GetContactBranch.NotFound;
+/** Odoo rejected the read. */
+export const GetContactBranchProviderRejected = GetContactBranch.ProviderRejected;
+/** Odoo returned invalid contact data. */
+export const GetContactBranchInvalidResponse = GetContactBranch.InvalidResponse;
+/** Invalid ID or credentials. */
+export const GetContactBranchDefect = GetContactBranch.Defect;
+/** Manifest definition for getContact. */
+export const GetContactDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContact" },
+  branches: [
+    { id: "found", description: "Odoo returned the contact." },
+    { id: "notFound", description: "Odoo did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Odoo rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid contact data.", optional: true },
+    { id: "defect", description: "Invalid ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContact. */
+export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createContact. */
+export const CreateContactBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Odoo created the contact. */
+export const CreateContactBranchCreated = CreateContactBranch.Created;
+/** Odoo rejected the create. */
+export const CreateContactBranchProviderRejected = CreateContactBranch.ProviderRejected;
+/** Invalid contact or credentials. */
+export const CreateContactBranchDefect = CreateContactBranch.Defect;
+/** Contact creation may have succeeded but could not be confirmed. */
+export const CreateContactBranchUncertain = CreateContactBranch.Uncertain;
+/** Manifest definition for createContact. */
+export const CreateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContact" },
+  branches: [
+    { id: "created", description: "Odoo created the contact." },
+    { id: "providerRejected", description: "Odoo rejected the create.", optional: true },
+    { id: "defect", description: "Invalid contact or credentials.", optional: true },
+    { id: "uncertain", description: "Contact creation may have succeeded but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContact. */
+export const CreateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateContact. */
+export const UpdateContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo updated the contact. */
+export const UpdateContactBranchUpdated = UpdateContactBranch.Updated;
+/** Odoo did not find the contact. */
+export const UpdateContactBranchNotFound = UpdateContactBranch.NotFound;
+/** Odoo rejected the update. */
+export const UpdateContactBranchProviderRejected = UpdateContactBranch.ProviderRejected;
+/** Odoo returned invalid update data. */
+export const UpdateContactBranchInvalidResponse = UpdateContactBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const UpdateContactBranchDefect = UpdateContactBranch.Defect;
+/** Manifest definition for updateContact. */
+export const UpdateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContact" },
+  branches: [
+    { id: "updated", description: "Odoo updated the contact." },
+    { id: "notFound", description: "Odoo did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Odoo rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid update data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContact. */
+export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo deleted the contact. */
+export const DeleteContactBranchDeleted = DeleteContactBranch.Deleted;
+/** Odoo did not find the contact. */
+export const DeleteContactBranchNotFound = DeleteContactBranch.NotFound;
+/** Odoo rejected the delete. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** Odoo returned invalid delete data. */
+export const DeleteContactBranchInvalidResponse = DeleteContactBranch.InvalidResponse;
+/** Invalid ID or credentials. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "deleted", description: "Odoo deleted the contact." },
+    { id: "notFound", description: "Odoo did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Odoo rejected the delete.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid delete data.", optional: true },
+    { id: "defect", description: "Invalid ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listOpportunities. */
+export const ListOpportunitiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo returned the opportunity outcome. */
+export const ListOpportunitiesBranchListed = ListOpportunitiesBranch.Listed;
+/** Odoo rejected the request. */
+export const ListOpportunitiesBranchProviderRejected = ListOpportunitiesBranch.ProviderRejected;
+/** Odoo returned invalid opportunity data. */
+export const ListOpportunitiesBranchInvalidResponse = ListOpportunitiesBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const ListOpportunitiesBranchDefect = ListOpportunitiesBranch.Defect;
+/** Manifest definition for listOpportunities. */
+export const ListOpportunitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOpportunities" },
+  branches: [
+    { id: "listed", description: "Odoo returned the opportunity outcome." },
+    { id: "providerRejected", description: "Odoo rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid opportunity data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOpportunities. */
+export const ListOpportunitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getOpportunity. */
+export const GetOpportunityBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo returned the opportunity outcome. */
+export const GetOpportunityBranchFound = GetOpportunityBranch.Found;
+/** Odoo did not find the opportunity. */
+export const GetOpportunityBranchNotFound = GetOpportunityBranch.NotFound;
+/** Odoo rejected the request. */
+export const GetOpportunityBranchProviderRejected = GetOpportunityBranch.ProviderRejected;
+/** Odoo returned invalid opportunity data. */
+export const GetOpportunityBranchInvalidResponse = GetOpportunityBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const GetOpportunityBranchDefect = GetOpportunityBranch.Defect;
+/** Manifest definition for getOpportunity. */
+export const GetOpportunityDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOpportunity" },
+  branches: [
+    { id: "found", description: "Odoo returned the opportunity outcome." },
+    { id: "notFound", description: "Odoo did not find the opportunity.", optional: true },
+    { id: "providerRejected", description: "Odoo rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid opportunity data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOpportunity. */
+export const GetOpportunityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOpportunity. */
+export const CreateOpportunityBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Odoo returned the opportunity outcome. */
+export const CreateOpportunityBranchCreated = CreateOpportunityBranch.Created;
+/** Odoo rejected the request. */
+export const CreateOpportunityBranchProviderRejected = CreateOpportunityBranch.ProviderRejected;
+/** Invalid input or credentials. */
+export const CreateOpportunityBranchDefect = CreateOpportunityBranch.Defect;
+/** Odoo may have created the opportunity but it could not be confirmed. */
+export const CreateOpportunityBranchUncertain = CreateOpportunityBranch.Uncertain;
+/** Manifest definition for createOpportunity. */
+export const CreateOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOpportunity" },
+  branches: [
+    { id: "created", description: "Odoo returned the opportunity outcome." },
+    { id: "providerRejected", description: "Odoo rejected the request.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+    { id: "uncertain", description: "Odoo may have created the opportunity but it could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOpportunity. */
+export const CreateOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateOpportunity. */
+export const UpdateOpportunityBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo returned the opportunity outcome. */
+export const UpdateOpportunityBranchUpdated = UpdateOpportunityBranch.Updated;
+/** Odoo did not find the opportunity. */
+export const UpdateOpportunityBranchNotFound = UpdateOpportunityBranch.NotFound;
+/** Odoo rejected the request. */
+export const UpdateOpportunityBranchProviderRejected = UpdateOpportunityBranch.ProviderRejected;
+/** Odoo returned invalid opportunity data. */
+export const UpdateOpportunityBranchInvalidResponse = UpdateOpportunityBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const UpdateOpportunityBranchDefect = UpdateOpportunityBranch.Defect;
+/** Manifest definition for updateOpportunity. */
+export const UpdateOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOpportunity" },
+  branches: [
+    { id: "updated", description: "Odoo returned the opportunity outcome." },
+    { id: "notFound", description: "Odoo did not find the opportunity.", optional: true },
+    { id: "providerRejected", description: "Odoo rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid opportunity data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOpportunity. */
+export const UpdateOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteOpportunity. */
+export const DeleteOpportunityBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo returned the opportunity outcome. */
+export const DeleteOpportunityBranchDeleted = DeleteOpportunityBranch.Deleted;
+/** Odoo did not find the opportunity. */
+export const DeleteOpportunityBranchNotFound = DeleteOpportunityBranch.NotFound;
+/** Odoo rejected the request. */
+export const DeleteOpportunityBranchProviderRejected = DeleteOpportunityBranch.ProviderRejected;
+/** Odoo returned invalid opportunity data. */
+export const DeleteOpportunityBranchInvalidResponse = DeleteOpportunityBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const DeleteOpportunityBranchDefect = DeleteOpportunityBranch.Defect;
+/** Manifest definition for deleteOpportunity. */
+export const DeleteOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteOpportunity" },
+  branches: [
+    { id: "deleted", description: "Odoo returned the opportunity outcome." },
+    { id: "notFound", description: "Odoo did not find the opportunity.", optional: true },
+    { id: "providerRejected", description: "Odoo rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid opportunity data.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteOpportunity. */
+export const DeleteOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listRecords. */
+export const ListRecordsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo returned the selected record outcome. */
+export const ListRecordsBranchListed = ListRecordsBranch.Listed;
+/** Odoo rejected the request. */
+export const ListRecordsBranchProviderRejected = ListRecordsBranch.ProviderRejected;
+/** Odoo returned invalid record data. */
+export const ListRecordsBranchInvalidResponse = ListRecordsBranch.InvalidResponse;
+/** Invalid model fields or credentials. */
+export const ListRecordsBranchDefect = ListRecordsBranch.Defect;
+/** Manifest definition for listRecords. */
+export const ListRecordsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listRecords" },
+  branches: [
+    { id: "listed", description: "Odoo returned the selected record outcome." },
+    { id: "providerRejected", description: "Odoo rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid record data.", optional: true },
+    { id: "defect", description: "Invalid model fields or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listRecords. */
+export const ListRecordsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getRecord. */
+export const GetRecordBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo returned the selected record outcome. */
+export const GetRecordBranchFound = GetRecordBranch.Found;
+/** Odoo did not find the record. */
+export const GetRecordBranchNotFound = GetRecordBranch.NotFound;
+/** Odoo rejected the request. */
+export const GetRecordBranchProviderRejected = GetRecordBranch.ProviderRejected;
+/** Odoo returned invalid record data. */
+export const GetRecordBranchInvalidResponse = GetRecordBranch.InvalidResponse;
+/** Invalid model fields or credentials. */
+export const GetRecordBranchDefect = GetRecordBranch.Defect;
+/** Manifest definition for getRecord. */
+export const GetRecordDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRecord" },
+  branches: [
+    { id: "found", description: "Odoo returned the selected record outcome." },
+    { id: "notFound", description: "Odoo did not find the record.", optional: true },
+    { id: "providerRejected", description: "Odoo rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid record data.", optional: true },
+    { id: "defect", description: "Invalid model fields or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRecord. */
+export const GetRecordMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createRecord. */
+export const CreateRecordBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Odoo returned the selected record outcome. */
+export const CreateRecordBranchCreated = CreateRecordBranch.Created;
+/** Odoo rejected the request. */
+export const CreateRecordBranchProviderRejected = CreateRecordBranch.ProviderRejected;
+/** Invalid model fields or credentials. */
+export const CreateRecordBranchDefect = CreateRecordBranch.Defect;
+/** Record creation may have succeeded but could not be confirmed. */
+export const CreateRecordBranchUncertain = CreateRecordBranch.Uncertain;
+/** Manifest definition for createRecord. */
+export const CreateRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createRecord" },
+  branches: [
+    { id: "created", description: "Odoo returned the selected record outcome." },
+    { id: "providerRejected", description: "Odoo rejected the request.", optional: true },
+    { id: "defect", description: "Invalid model fields or credentials.", optional: true },
+    { id: "uncertain", description: "Record creation may have succeeded but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createRecord. */
+export const CreateRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateRecord. */
+export const UpdateRecordBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo returned the selected record outcome. */
+export const UpdateRecordBranchUpdated = UpdateRecordBranch.Updated;
+/** Odoo did not find the record. */
+export const UpdateRecordBranchNotFound = UpdateRecordBranch.NotFound;
+/** Odoo rejected the request. */
+export const UpdateRecordBranchProviderRejected = UpdateRecordBranch.ProviderRejected;
+/** Odoo returned invalid record data. */
+export const UpdateRecordBranchInvalidResponse = UpdateRecordBranch.InvalidResponse;
+/** Invalid model fields or credentials. */
+export const UpdateRecordBranchDefect = UpdateRecordBranch.Defect;
+/** Manifest definition for updateRecord. */
+export const UpdateRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateRecord" },
+  branches: [
+    { id: "updated", description: "Odoo returned the selected record outcome." },
+    { id: "notFound", description: "Odoo did not find the record.", optional: true },
+    { id: "providerRejected", description: "Odoo rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid record data.", optional: true },
+    { id: "defect", description: "Invalid model fields or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateRecord. */
+export const UpdateRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteRecord. */
+export const DeleteRecordBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Odoo returned the selected record outcome. */
+export const DeleteRecordBranchDeleted = DeleteRecordBranch.Deleted;
+/** Odoo did not find the record. */
+export const DeleteRecordBranchNotFound = DeleteRecordBranch.NotFound;
+/** Odoo rejected the request. */
+export const DeleteRecordBranchProviderRejected = DeleteRecordBranch.ProviderRejected;
+/** Odoo returned invalid record data. */
+export const DeleteRecordBranchInvalidResponse = DeleteRecordBranch.InvalidResponse;
+/** Invalid model fields or credentials. */
+export const DeleteRecordBranchDefect = DeleteRecordBranch.Defect;
+/** Manifest definition for deleteRecord. */
+export const DeleteRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteRecord" },
+  branches: [
+    { id: "deleted", description: "Odoo returned the selected record outcome." },
+    { id: "notFound", description: "Odoo did not find the record.", optional: true },
+    { id: "providerRejected", description: "Odoo rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Odoo returned invalid record data.", optional: true },
+    { id: "defect", description: "Invalid model fields or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteRecord. */
+export const DeleteRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
