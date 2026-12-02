@@ -4,9 +4,758 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-buffer",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_create_idea_step",
+      "kind": "mutation",
+      "operationId": "createIdea",
+      "inputType": "CreateIdeaInput",
+      "description": "Create a text idea in one organization.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateIdeaInput creates an idea in an organization visible to the API key.",
+        "properties": {
+          "organizationId": {
+            "description": "OrganizationID is returned by ListOrganizations.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the nonempty idea body.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the nonempty idea title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organizationId",
+          "text",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_ideas_step",
+      "kind": "query",
+      "operationId": "listIdeas",
+      "inputType": "ListIdeasInput",
+      "description": "List one page of idea IDs, titles, and text in an organization.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListIdeasInput selects one page of ideas in an organization.",
+        "properties": {
+          "after": {
+            "description": "After is an opaque cursor; blank begins at the first page.",
+            "type": "string"
+          },
+          "first": {
+            "description": "First is the page size from 1 to 100; zero uses 20.",
+            "type": "integer"
+          },
+          "organizationId": {
+            "description": "OrganizationID is returned by ListOrganizations.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first",
+          "organizationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_organizations_step",
+      "kind": "query",
+      "operationId": "listOrganizations",
+      "inputType": "ListOrganizationsInput",
+      "description": "List organization IDs and names available to the API key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListOrganizationsInput requests organizations available to the API key.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_channels_step",
+      "kind": "query",
+      "operationId": "listChannels",
+      "inputType": "ListChannelsInput",
+      "description": "List channel IDs, names, and services for an organization.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChannelsInput selects an organization.",
+        "properties": {
+          "organizationId": {
+            "description": "OrganizationID is returned by ListOrganizations.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organizationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_post_step",
+      "kind": "query",
+      "operationId": "getPost",
+      "inputType": "GetPostInput",
+      "description": "Read one post's ID, text, and channel ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPostInput selects one Buffer post.",
+        "properties": {
+          "postId": {
+            "description": "PostID is returned by create or list operations.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "postId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_posts_step",
+      "kind": "query",
+      "operationId": "listPosts",
+      "inputType": "ListPostsInput",
+      "description": "List a page of post IDs and text for an organization.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPostsInput selects a bounded page of organization posts.",
+        "properties": {
+          "after": {
+            "description": "After is an opaque cursor; blank begins at the first page.",
+            "type": "string"
+          },
+          "first": {
+            "description": "First is the page size from 1 to 100; zero uses 20.",
+            "type": "integer"
+          },
+          "organizationId": {
+            "description": "OrganizationID is returned by ListOrganizations.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first",
+          "organizationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_post_step",
+      "kind": "mutation",
+      "operationId": "createPost",
+      "inputType": "CreatePostInput",
+      "description": "Add a text post to one channel queue.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "PostAsset": {
+            "additionalProperties": false,
+            "description": "PostAsset references one publicly hosted image, video, or document.",
+            "properties": {
+              "thumbnailOffsetMs": {
+                "description": "ThumbnailOffsetMs selects a video thumbnail frame in milliseconds.",
+                "type": "integer"
+              },
+              "thumbnailUrl": {
+                "description": "ThumbnailURL is optional for images and required for documents.",
+                "type": "string"
+              },
+              "title": {
+                "description": "Title is required for documents.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is image, video, or document.",
+                "type": "string"
+              },
+              "url": {
+                "description": "URL is a direct public HTTPS file URL without credentials or a query string.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreatePostInput queues a post with text or public media on a connected channel.",
+        "properties": {
+          "assets": {
+            "description": "Assets are publicly hosted images, videos, or documents.",
+            "items": {
+              "$ref": "#/$defs/PostAsset"
+            },
+            "type": "array"
+          },
+          "channelId": {
+            "description": "ChannelID is the target channel ID.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is post content; at least one asset is required when blank.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_scheduled_post_step",
+      "kind": "mutation",
+      "operationId": "createScheduledPost",
+      "inputType": "CreateScheduledPostInput",
+      "description": "Create a text post scheduled for a specific UTC time.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "PostAsset": {
+            "additionalProperties": false,
+            "description": "PostAsset references one publicly hosted image, video, or document.",
+            "properties": {
+              "thumbnailOffsetMs": {
+                "description": "ThumbnailOffsetMs selects a video thumbnail frame in milliseconds.",
+                "type": "integer"
+              },
+              "thumbnailUrl": {
+                "description": "ThumbnailURL is optional for images and required for documents.",
+                "type": "string"
+              },
+              "title": {
+                "description": "Title is required for documents.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is image, video, or document.",
+                "type": "string"
+              },
+              "url": {
+                "description": "URL is a direct public HTTPS file URL without credentials or a query string.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateScheduledPostInput creates a post at a specific UTC time.",
+        "properties": {
+          "assets": {
+            "description": "Assets are publicly hosted images, videos, or documents.",
+            "items": {
+              "$ref": "#/$defs/PostAsset"
+            },
+            "type": "array"
+          },
+          "channelId": {
+            "description": "ChannelID is the connected channel ID.",
+            "type": "string"
+          },
+          "dueAt": {
+            "description": "DueAt is the publish time as an RFC 3339 timestamp with a UTC offset.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is post content; at least one asset is required when blank.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "dueAt",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_publish_post_now_step",
+      "kind": "mutation",
+      "operationId": "publishPostNow",
+      "inputType": "PublishPostNowInput",
+      "description": "Create a text post for immediate publishing.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "PostAsset": {
+            "additionalProperties": false,
+            "description": "PostAsset references one publicly hosted image, video, or document.",
+            "properties": {
+              "thumbnailOffsetMs": {
+                "description": "ThumbnailOffsetMs selects a video thumbnail frame in milliseconds.",
+                "type": "integer"
+              },
+              "thumbnailUrl": {
+                "description": "ThumbnailURL is optional for images and required for documents.",
+                "type": "string"
+              },
+              "title": {
+                "description": "Title is required for documents.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is image, video, or document.",
+                "type": "string"
+              },
+              "url": {
+                "description": "URL is a direct public HTTPS file URL without credentials or a query string.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "PublishPostNowInput creates a post for immediate publishing.",
+        "properties": {
+          "assets": {
+            "description": "Assets are publicly hosted images, videos, or documents.",
+            "items": {
+              "$ref": "#/$defs/PostAsset"
+            },
+            "type": "array"
+          },
+          "channelId": {
+            "description": "ChannelID is the connected channel ID.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is post content; at least one asset is required when blank.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_edit_post_step",
+      "kind": "mutation",
+      "operationId": "editPost",
+      "inputType": "EditPostInput",
+      "description": "Replace one queued post's text.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "PostAsset": {
+            "additionalProperties": false,
+            "description": "PostAsset references one publicly hosted image, video, or document.",
+            "properties": {
+              "thumbnailOffsetMs": {
+                "description": "ThumbnailOffsetMs selects a video thumbnail frame in milliseconds.",
+                "type": "integer"
+              },
+              "thumbnailUrl": {
+                "description": "ThumbnailURL is optional for images and required for documents.",
+                "type": "string"
+              },
+              "title": {
+                "description": "Title is required for documents.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is image, video, or document.",
+                "type": "string"
+              },
+              "url": {
+                "description": "URL is a direct public HTTPS file URL without credentials or a query string.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "EditPostInput replaces the text of one Buffer post.",
+        "properties": {
+          "assets": {
+            "description": "Assets replace attached media when nonnil.",
+            "items": {
+              "$ref": "#/$defs/PostAsset"
+            },
+            "type": "array"
+          },
+          "postId": {
+            "description": "PostID is the post to edit.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is replacement content; at least one asset is required when blank.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "postId",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_post_step",
+      "kind": "mutation",
+      "operationId": "deletePost",
+      "inputType": "DeletePostInput",
+      "description": "Delete one Buffer post by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeletePostInput selects one post for deletion from Buffer.",
+        "properties": {
+          "postId": {
+            "description": "PostID is the post to delete.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "postId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_channel_step",
       "kind": "query",

@@ -5,30 +5,107 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_CHANNEL_DEFINITION
-from ..models import ChannelProfile, GetChannelInput
+from .definitions import CONNECTOR_ID, CREATE_IDEA_DEFINITION, CREATE_POST_DEFINITION, CREATE_SCHEDULED_POST_DEFINITION, DELETE_POST_DEFINITION, EDIT_POST_DEFINITION, GET_CHANNEL_DEFINITION, GET_POST_DEFINITION, LIST_CHANNELS_DEFINITION, LIST_IDEAS_DEFINITION, LIST_ORGANIZATIONS_DEFINITION, LIST_POSTS_DEFINITION, PUBLISH_POST_NOW_DEFINITION
+from ..models import ChannelProfile, ChannelsList, CreateIdeaInput, CreatePostInput, CreateScheduledPostInput, DeletePostInput, EditPostInput, GetChannelInput, GetPostInput, IdeaProfile, IdeasPage, ListChannelsInput, ListIdeasInput, ListOrganizationsInput, ListPostsInput, OrganizationsList, PostDeleteResult, PostProfile, PostsList, PublishPostNowInput
 
 class Connection:
 
-    __slots__ = ('_get_channel', '_client', 'reference')
+    __slots__ = ('_create_idea', '_list_ideas', '_list_organizations', '_list_channels', '_get_post', '_list_posts', '_create_post', '_create_scheduled_post', '_publish_post_now', '_edit_post', '_delete_post', '_get_channel', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        create_idea: Mutation[CreateIdeaInput, IdeaProfile],
+        list_ideas: Query[ListIdeasInput, IdeasPage],
+        list_organizations: Query[ListOrganizationsInput, OrganizationsList],
+        list_channels: Query[ListChannelsInput, ChannelsList],
+        get_post: Query[GetPostInput, PostProfile],
+        list_posts: Query[ListPostsInput, PostsList],
+        create_post: Mutation[CreatePostInput, PostProfile],
+        create_scheduled_post: Mutation[CreateScheduledPostInput, PostProfile],
+        publish_post_now: Mutation[PublishPostNowInput, PostProfile],
+        edit_post: Mutation[EditPostInput, PostProfile],
+        delete_post: Mutation[DeletePostInput, PostDeleteResult],
         get_channel: Query[GetChannelInput, ChannelProfile],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_channel is None:
+        if reference.provider != CONNECTOR_ID or create_idea is None or list_ideas is None or list_organizations is None or list_channels is None or get_post is None or list_posts is None or create_post is None or create_scheduled_post is None or publish_post_now is None or edit_post is None or delete_post is None or get_channel is None:
             raise ValueError("Buffer connection provider and operations are required")
+        if create_idea.definition().operation != CREATE_IDEA_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
+        if list_ideas.definition().operation != LIST_IDEAS_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
+        if list_organizations.definition().operation != LIST_ORGANIZATIONS_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
+        if list_channels.definition().operation != LIST_CHANNELS_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
+        if get_post.definition().operation != GET_POST_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
+        if list_posts.definition().operation != LIST_POSTS_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
+        if create_post.definition().operation != CREATE_POST_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
+        if create_scheduled_post.definition().operation != CREATE_SCHEDULED_POST_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
+        if publish_post_now.definition().operation != PUBLISH_POST_NOW_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
+        if edit_post.definition().operation != EDIT_POST_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
+        if delete_post.definition().operation != DELETE_POST_DEFINITION.operation:
+            raise ValueError("Buffer connection operation identity differs")
         if get_channel.definition().operation != GET_CHANNEL_DEFINITION.operation:
             raise ValueError("Buffer connection operation identity differs")
         self.reference = reference
+        self._create_idea = create_idea
+        self._list_ideas = list_ideas
+        self._list_organizations = list_organizations
+        self._list_channels = list_channels
+        self._get_post = get_post
+        self._list_posts = list_posts
+        self._create_post = create_post
+        self._create_scheduled_post = create_scheduled_post
+        self._publish_post_now = publish_post_now
+        self._edit_post = edit_post
+        self._delete_post = delete_post
         self._get_channel = get_channel
         self._client = client
+
+    def create_idea(self) -> Mutation[CreateIdeaInput, IdeaProfile]:
+        return self._create_idea
+
+    def list_ideas(self) -> Query[ListIdeasInput, IdeasPage]:
+        return self._list_ideas
+
+    def list_organizations(self) -> Query[ListOrganizationsInput, OrganizationsList]:
+        return self._list_organizations
+
+    def list_channels(self) -> Query[ListChannelsInput, ChannelsList]:
+        return self._list_channels
+
+    def get_post(self) -> Query[GetPostInput, PostProfile]:
+        return self._get_post
+
+    def list_posts(self) -> Query[ListPostsInput, PostsList]:
+        return self._list_posts
+
+    def create_post(self) -> Mutation[CreatePostInput, PostProfile]:
+        return self._create_post
+
+    def create_scheduled_post(self) -> Mutation[CreateScheduledPostInput, PostProfile]:
+        return self._create_scheduled_post
+
+    def publish_post_now(self) -> Mutation[PublishPostNowInput, PostProfile]:
+        return self._publish_post_now
+
+    def edit_post(self) -> Mutation[EditPostInput, PostProfile]:
+        return self._edit_post
+
+    def delete_post(self) -> Mutation[DeletePostInput, PostDeleteResult]:
+        return self._delete_post
 
     def get_channel(self) -> Query[GetChannelInput, ChannelProfile]:
         return self._get_channel
@@ -49,16 +126,27 @@ setattr(Connection, '__module__', 'dex_connectors.buffer.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Buffer client is required")
-    return Connection(reference, client.get_channel(), client)
+    return Connection(reference, client.create_idea(), client.list_ideas(), client.list_organizations(), client.list_channels(), client.get_post(), client.list_posts(), client.create_post(), client.create_scheduled_post(), client.publish_post_now(), client.edit_post(), client.delete_post(), client.get_channel(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.buffer.connection')
 
 
 def new_connection_with_operations(
+    create_idea: Mutation[CreateIdeaInput, IdeaProfile],
+    list_ideas: Query[ListIdeasInput, IdeasPage],
+    list_organizations: Query[ListOrganizationsInput, OrganizationsList],
+    list_channels: Query[ListChannelsInput, ChannelsList],
+    get_post: Query[GetPostInput, PostProfile],
+    list_posts: Query[ListPostsInput, PostsList],
+    create_post: Mutation[CreatePostInput, PostProfile],
+    create_scheduled_post: Mutation[CreateScheduledPostInput, PostProfile],
+    publish_post_now: Mutation[PublishPostNowInput, PostProfile],
+    edit_post: Mutation[EditPostInput, PostProfile],
+    delete_post: Mutation[DeletePostInput, PostDeleteResult],
     get_channel: Query[GetChannelInput, ChannelProfile],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_channel)
+    return Connection(reference, create_idea, list_ideas, list_organizations, list_channels, get_post, list_posts, create_post, create_scheduled_post, publish_post_now, edit_post, delete_post, get_channel)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.buffer.connection')
 

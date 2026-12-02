@@ -7,12 +7,25 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, ChannelReadFlow } from './flow.js';
+import { CreateIdeaFlow, ListIdeasFlow, ListOrganizationsFlow, ListChannelsFlow, GetPostFlow, ListPostsFlow, CreatePostFlow, CreateScheduledPostFlow, PublishPostNowFlow, EditPostFlow, DeletePostFlow } from './operations.js';
 
-/** Serve the worker inspection Flow with its static project connection. */
+/** Serve the Buffer Flows with its static project connection. */
 export async function runBufferWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new ChannelReadFlow(connection)]);
+  const registry = new Registry([new ChannelReadFlow(connection),
+    new CreateIdeaFlow(connection),
+    new ListIdeasFlow(connection),
+    new ListOrganizationsFlow(connection),
+    new ListChannelsFlow(connection),
+    new GetPostFlow(connection),
+    new ListPostsFlow(connection),
+    new CreatePostFlow(connection),
+    new CreateScheduledPostFlow(connection),
+    new PublishPostNowFlow(connection),
+    new EditPostFlow(connection),
+    new DeletePostFlow(connection)
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-buffer-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

@@ -13,6 +13,7 @@ from pathlib import Path
 COMPATIBILITY_MODELS = {
     "algolia": {"SaveObjectInput"},
     "brevo": {"ContactWriteResult"},
+    "buffer": {"EditPostInput"},
     "cloudflare": {"CachePurge"},
     # Dex decodes arrays inside metric maps as lists across a Worker boundary.
     "customerio": {"CampaignMetrics"},

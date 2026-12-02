@@ -5,6 +5,12 @@
     "publicDefault": "('default', ())",
     "publicType": "('map', 'str', 'str')"
   },
+  "buffer.EditPostInput.assets": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('sequence', ('record', (('thumbnailOffsetMs', ('optional', 'int')), ('thumbnailUrl', 'str'), ('title', 'str'), ('type', 'str'), ('url', 'str'))))",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', ('sequence', ('record', (('thumbnailOffsetMs', ('optional', 'int')), ('thumbnailUrl', 'str'), ('title', 'str'), ('type', 'str'), ('url', 'str')))))"
+  },
   "google_gemini.Content.parts": {
     "generatedDefault": "('default', ('tuple', ()))",
     "generatedType": "('optional', ('sequence', ('record', (('text', 'str'),))))",

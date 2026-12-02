@@ -4034,6 +4034,61 @@
       "callId": "b9b55cea-0e73-5040-8cd4-be1b66e8d13e",
       "exchanges": [
         {
+          "body": "{\"data\":{\"editPost\":{\"__typename\":\"PostActionSuccess\",\"post\":{\"id\":\"post-1\",\"text\":\"Updated\",\"channelId\":\"channel-1\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "query": "mutation EditPost($input: EditPostInput!) { editPost(input: $input) { __typename ... on PostActionSuccess { post { id text channelId } } } }",
+            "variables": {
+              "input": {
+                "assets": [],
+                "id": "post-1",
+                "text": "Updated"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "channelId": "channel-1",
+          "id": "post-1",
+          "text": "Updated"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b9b55cea-0e73-5040-8cd4-be1b66e8d13e",
+      "input": {
+        "assets": [],
+        "postId": "post-1",
+        "text": "Updated"
+      },
+      "name": "editPost-empty-assets",
+      "operation": "editPost"
+    },
+    {
+      "callId": "b9b55cea-0e73-5040-8cd4-be1b66e8d13e",
+      "exchanges": [
+        {
           "body": "{\"errors\":[{\"message\":\"denied\"}],\"data\":null}",
           "headers": {},
           "keyMode": "absent",
@@ -5031,6 +5086,539 @@
       },
       "name": "listIdeas-transportFailure",
       "operation": "listIdeas"
+    },
+    {
+      "callId": "1942dc6e-e064-5572-a422-e1d14c18884c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "text": "",
+          "title": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1942dc6e-e064-5572-a422-e1d14c18884c",
+      "input": {
+        "organizationId": "",
+        "text": "An idea",
+        "title": "A title"
+      },
+      "name": "createIdea-defect",
+      "operation": "createIdea"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "hasNextPage": false,
+          "ideas": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor-1",
+        "first": 10,
+        "organizationId": ""
+      },
+      "name": "listIdeas-defect",
+      "operation": "listIdeas"
+    },
+    {
+      "callId": "b9b55cea-0e73-5040-8cd4-be1b66e8d13e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "channels": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "organizationId": ""
+      },
+      "name": "listChannels-defect",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "e96ba321-6289-5f80-b632-7ea0809183b2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "channelId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "postId": ""
+      },
+      "name": "getPost-defect",
+      "operation": "getPost"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "hasNextPage": false,
+          "posts": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor-1",
+        "first": 10,
+        "organizationId": ""
+      },
+      "name": "listPosts-defect",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "4436e451-53f8-55a1-a205-ba34984bb382",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "channelId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4436e451-53f8-55a1-a205-ba34984bb382",
+      "input": {
+        "channelId": "",
+        "text": "Hello"
+      },
+      "name": "createPost-defect",
+      "operation": "createPost"
+    },
+    {
+      "callId": "756e4b4c-f603-5eca-ab56-957ae2cbab26",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "channelId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "756e4b4c-f603-5eca-ab56-957ae2cbab26",
+      "input": {
+        "channelId": "",
+        "dueAt": "2030-01-01T10:00:00Z",
+        "text": "Scheduled post"
+      },
+      "name": "createScheduledPost-defect",
+      "operation": "createScheduledPost"
+    },
+    {
+      "callId": "2909f836-1398-570a-938a-f30e01eb19ad",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "channelId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2909f836-1398-570a-938a-f30e01eb19ad",
+      "input": {
+        "channelId": "",
+        "text": "Published post"
+      },
+      "name": "publishPostNow-defect",
+      "operation": "publishPostNow"
+    },
+    {
+      "callId": "b9b55cea-0e73-5040-8cd4-be1b66e8d13e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "channelId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b9b55cea-0e73-5040-8cd4-be1b66e8d13e",
+      "input": {
+        "postId": "",
+        "text": "Updated"
+      },
+      "name": "editPost-defect",
+      "operation": "editPost"
+    },
+    {
+      "callId": "e96ba321-6289-5f80-b632-7ea0809183b2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e96ba321-6289-5f80-b632-7ea0809183b2",
+      "input": {
+        "postId": ""
+      },
+      "name": "deletePost-defect",
+      "operation": "deletePost"
+    },
+    {
+      "callId": "4436e451-53f8-55a1-a205-ba34984bb382",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-credentials-unavailable",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "4436e451-53f8-55a1-a205-ba34984bb382",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "query": "mutation CreatePost($input: CreatePostInput!) { createPost(input: $input) { __typename ... on PostActionSuccess { post { id text channelId } } } }",
+            "variables": {
+              "input": {
+                "channelId": "channel-1",
+                "mode": "addToQueue",
+                "schedulingType": "automatic",
+                "text": "Hello"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "4436e451-53f8-55a1-a205-ba34984bb382",
+          "state": "canResend"
+        },
+        "output": {
+          "channelId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4436e451-53f8-55a1-a205-ba34984bb382",
+      "input": {
+        "channelId": "channel-1",
+        "text": "Hello"
+      },
+      "name": "createPost-definite-refusal",
+      "operation": "createPost"
+    },
+    {
+      "callId": "756e4b4c-f603-5eca-ab56-957ae2cbab26",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "query": "mutation CreatePost($input: CreatePostInput!) { createPost(input: $input) { __typename ... on PostActionSuccess { post { id text channelId } } } }",
+            "variables": {
+              "input": {
+                "channelId": "channel-1",
+                "dueAt": "2030-01-01T10:00:00Z",
+                "mode": "customScheduled",
+                "schedulingType": "automatic",
+                "text": "Scheduled post"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "756e4b4c-f603-5eca-ab56-957ae2cbab26",
+          "state": "canResend"
+        },
+        "output": {
+          "channelId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "756e4b4c-f603-5eca-ab56-957ae2cbab26",
+      "input": {
+        "channelId": "channel-1",
+        "dueAt": "2030-01-01T10:00:00Z",
+        "text": "Scheduled post"
+      },
+      "name": "createScheduledPost-definite-refusal",
+      "operation": "createScheduledPost"
+    },
+    {
+      "callId": "2909f836-1398-570a-938a-f30e01eb19ad",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "query": "mutation CreatePost($input: CreatePostInput!) { createPost(input: $input) { __typename ... on PostActionSuccess { post { id text channelId } } } }",
+            "variables": {
+              "input": {
+                "channelId": "channel-1",
+                "mode": "shareNow",
+                "schedulingType": "automatic",
+                "text": "Published post"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "2909f836-1398-570a-938a-f30e01eb19ad",
+          "state": "canResend"
+        },
+        "output": {
+          "channelId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2909f836-1398-570a-938a-f30e01eb19ad",
+      "input": {
+        "channelId": "channel-1",
+        "text": "Published post"
+      },
+      "name": "publishPostNow-definite-refusal",
+      "operation": "publishPostNow"
+    },
+    {
+      "callId": "b9b55cea-0e73-5040-8cd4-be1b66e8d13e",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "query": "mutation EditPost($input: EditPostInput!) { editPost(input: $input) { __typename ... on PostActionSuccess { post { id text channelId } } } }",
+            "variables": {
+              "input": {
+                "id": "post-1",
+                "text": "Updated"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "channelId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b9b55cea-0e73-5040-8cd4-be1b66e8d13e",
+      "input": {
+        "postId": "post-1",
+        "text": "Updated"
+      },
+      "name": "editPost-definite-refusal",
+      "operation": "editPost"
+    },
+    {
+      "callId": "e96ba321-6289-5f80-b632-7ea0809183b2",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "query": "mutation DeletePost($input: DeletePostInput!) { deletePost(input: $input) { __typename } }",
+            "variables": {
+              "input": {
+                "id": "post-1"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e96ba321-6289-5f80-b632-7ea0809183b2",
+      "input": {
+        "postId": "post-1"
+      },
+      "name": "deletePost-definite-refusal",
+      "operation": "deletePost"
     }
   ],
   "schemaVersion": 1

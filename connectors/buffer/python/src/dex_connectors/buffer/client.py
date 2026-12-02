@@ -30,6 +30,7 @@ from dex_connectors.sdk.providerhttp import (
     validate_base_url,
 )
 
+from . import operations
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_CHANNEL_DEFINITION
@@ -145,7 +146,7 @@ def _decode_channel(body: bytes, channel_id: str) -> ChannelProfile | None:
 
 
 class Client:
-    """Resolve Buffer API keys per call and read channels."""
+    """Resolve Buffer API keys per call and execute bounded GraphQL requests."""
 
     def __init__(
         self,
@@ -171,12 +172,56 @@ class Client:
         """Bind the getChannel Query to this client."""
         return GetChannelOperation(self)
 
+    def create_idea(self) -> operations.CreateIdeaOperation:
+        """Bind the create idea operation."""
+        return operations.CreateIdeaOperation(self)
+
+    def list_ideas(self) -> operations.ListIdeasOperation:
+        """Bind the list ideas operation."""
+        return operations.ListIdeasOperation(self)
+
+    def list_organizations(self) -> operations.ListOrganizationsOperation:
+        """Bind the list organizations operation."""
+        return operations.ListOrganizationsOperation(self)
+
+    def list_channels(self) -> operations.ListChannelsOperation:
+        """Bind the list channels operation."""
+        return operations.ListChannelsOperation(self)
+
+    def get_post(self) -> operations.GetPostOperation:
+        """Bind the get post operation."""
+        return operations.GetPostOperation(self)
+
+    def list_posts(self) -> operations.ListPostsOperation:
+        """Bind the list posts operation."""
+        return operations.ListPostsOperation(self)
+
+    def create_post(self) -> operations.CreatePostOperation:
+        """Bind the create post operation."""
+        return operations.CreatePostOperation(self)
+
+    def create_scheduled_post(self) -> operations.CreateScheduledPostOperation:
+        """Bind the create scheduled post operation."""
+        return operations.CreateScheduledPostOperation(self)
+
+    def publish_post_now(self) -> operations.PublishPostNowOperation:
+        """Bind the publish post now operation."""
+        return operations.PublishPostNowOperation(self)
+
+    def edit_post(self) -> operations.EditPostOperation:
+        """Bind the edit post operation."""
+        return operations.EditPostOperation(self)
+
+    def delete_post(self) -> operations.DeletePostOperation:
+        """Bind the delete post operation."""
+        return operations.DeletePostOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def _get(self, call: Call, input: GetChannelInput) -> _Exchange:
+    async def _execute_graphql(self, call: Call, query: str, variables: dict[str, Any]) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -193,7 +238,7 @@ class Client:
                     "Content-Type": "application/json",
                     "Authorization": "Bearer " + api_key,
                 },
-                json={"query": _GET_CHANNEL_GRAPHQL, "variables": {"id": input.channel_id}},
+                json={"query": query, "variables": variables},
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
@@ -227,7 +272,7 @@ class GetChannelOperation:
             return _branch(
                 "defect", FailureKind.VALIDATION, "channelId must contain 1–128 printable characters"
             )
-        exchange = await self.client._get(call, input)
+        exchange = await self.client._execute_graphql(call, _GET_CHANNEL_GRAPHQL, {"id": input.channel_id})
         if exchange.error == "credential":
             return _branch(
                 "defect", FailureKind.AUTHENTICATION, "Buffer credentials are unavailable or invalid"
@@ -237,9 +282,7 @@ class GetChannelOperation:
         if exchange.status == 429:
             return _retry(FailureKind.RATE_LIMIT, "Buffer rate limited the request", exchange.retry_after)
         if exchange.status == 408 or exchange.status >= 500:
-            return _retry(
-                FailureKind.AVAILABILITY, "Buffer is temporarily unavailable", exchange.retry_after
-            )
+            return _retry(FailureKind.AVAILABILITY, "Buffer is temporarily unavailable", exchange.retry_after)
         if exchange.status != 200:
             return _branch(
                 "providerRejected",
@@ -265,9 +308,7 @@ class GetChannelOperation:
         except _GraphQLNotFound:
             return _branch("notFound", FailureKind.NOT_FOUND, "Buffer did not find the channel")
         except (ValueError, TypeError, UnicodeDecodeError):
-            return _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "Buffer returned invalid channel JSON"
-            )
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Buffer returned invalid channel JSON")
         if profile is None:
             return _branch("notFound", FailureKind.NOT_FOUND, "Buffer did not expose the channel")
         return QueryAttempt.branch_result("found", profile, Receipt())

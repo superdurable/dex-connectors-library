@@ -11,14 +11,15 @@ spec:
   provider: buffer
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-buffer
-      operations: [getChannel]
+      operations: [createIdea, listIdeas, listOrganizations, listChannels, getPost, listPosts, createPost, createScheduledPost, publishPostNow, editPost, deletePost, getChannel]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-buffer'
-      operations: [getChannel]
+      operations: [createIdea, listIdeas, listOrganizations, listChannels, getPost, listPosts, createPost, createScheduledPost, publishPostNow, editPost, deletePost, getChannel]
+      exactIntegerModels: [PostAsset]
       triggers: []
   codegen:
     go:

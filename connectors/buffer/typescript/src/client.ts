@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetChannelDefinition } from './generated/definitions.js';
 import type { Config, Credentials, ChannelProfile, GetChannelInput } from './generated/models.js';
+
+import { CreateIdeaOperation, ListIdeasOperation, ListOrganizationsOperation, ListChannelsOperation, GetPostOperation, ListPostsOperation, CreatePostOperation, CreateScheduledPostOperation, PublishPostNowOperation, EditPostOperation, DeletePostOperation } from './operations.js';
 
 const emptyChannel = (): ChannelProfile => ({ id: '', name: '', service: '' });
 const getChannelGraphQL = 'query GetChannel($id: ChannelId!) { channel(input: {id: $id}) { id name service } }';
@@ -13,11 +15,11 @@ export interface BufferClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
+export interface Exchange {
   status: number;
   body: Uint8Array;
   retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+  error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
 /** Authenticated Buffer GraphQL client for channel lookups. */
@@ -41,11 +43,39 @@ export class BufferClient {
 
   /** Bind the getChannel Query. */ getChannel(): GetChannelOperation { return new GetChannelOperation(this); }
 
+  /** Bind the create idea operation. */
+  createIdea(): CreateIdeaOperation { return new CreateIdeaOperation(this); }
+  /** Bind the list ideas operation. */
+  listIdeas(): ListIdeasOperation { return new ListIdeasOperation(this); }
+  /** Bind the list organizations operation. */
+  listOrganizations(): ListOrganizationsOperation { return new ListOrganizationsOperation(this); }
+  /** Bind the list channels operation. */
+  listChannels(): ListChannelsOperation { return new ListChannelsOperation(this); }
+  /** Bind the get post operation. */
+  getPost(): GetPostOperation { return new GetPostOperation(this); }
+  /** Bind the list posts operation. */
+  listPosts(): ListPostsOperation { return new ListPostsOperation(this); }
+  /** Bind the create post operation. */
+  createPost(): CreatePostOperation { return new CreatePostOperation(this); }
+  /** Bind the create scheduled post operation. */
+  createScheduledPost(): CreateScheduledPostOperation { return new CreateScheduledPostOperation(this); }
+  /** Bind the publish post now operation. */
+  publishPostNow(): PublishPostNowOperation { return new PublishPostNowOperation(this); }
+  /** Bind the edit post operation. */
+  editPost(): EditPostOperation { return new EditPostOperation(this); }
+  /** Bind the delete post operation. */
+  deletePost(): DeletePostOperation { return new DeletePostOperation(this); }
   /** Resolve credentials and send one bounded channel lookup. */
   async get(call: Call, input: GetChannelInput): Promise<Exchange> {
+    return this.executeGraphQL(call, getChannelGraphQL, { id: input.channelId });
+  }
+
+  /** Send one authenticated GraphQL request with a bounded response and optional write deadline. */
+  async executeGraphQL(call: Call, query: string, variables: Record<string, unknown>,
+    signal = call.context.cancellationSignal): Promise<Exchange> {
     let apiKey: string;
     try {
-      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const credentials = await this.credentials.resolve(call, signal);
       apiKey = credentials.apiKey instanceof SecretString ? credentials.apiKey.reveal() : '';
     } catch { return emptyExchange('credential'); }
     if (!isHeaderSafeCredential(apiKey)) return emptyExchange('credential');
@@ -53,10 +83,10 @@ export class BufferClient {
     const request: ProviderRequest = {
       url: url.toString(), method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: new TextEncoder().encode(JSON.stringify({ query: getChannelGraphQL, variables: { id: input.channelId } })),
+      body: new TextEncoder().encode(JSON.stringify({ query, variables })),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -65,6 +95,9 @@ export class BufferClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if ((error instanceof ProviderTransportError || error instanceof ProviderStalledError) && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')),
+          error: 'interrupted' };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -89,6 +122,7 @@ export class GetChannelOperation implements Query<GetChannelInput, ChannelProfil
     if (exchange.status === 408 || exchange.status >= 500) return retry('AVAILABILITY', 'Buffer is temporarily unavailable', exchange.retryAfterMs);
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Buffer rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Buffer response exceeded the configured limit');
+    if (exchange.error === 'interrupted') return retry('TRANSPORT', 'Buffer response was interrupted');
     const channel = decodeChannel(exchange.body, input.channelId);
     if (channel === 'rejected') return terminal('providerRejected', 'PROVIDER_REJECTION', 'Buffer rejected the GraphQL query');
     if (channel === 'unavailable') return retry('AVAILABILITY', 'Buffer reported an unexpected server error', exchange.retryAfterMs);
@@ -100,7 +134,7 @@ export class GetChannelOperation implements Query<GetChannelInput, ChannelProfil
   }
 }
 
-function isValidGraphQLID(value: unknown): value is string {
+export function isValidGraphQLID(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.trim() === value &&
     new TextEncoder().encode(value).length <= 128 && ![...value].some(character => character.codePointAt(0)! < 0x20 || character.codePointAt(0)! === 0x7f) &&
     !/(?:[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF])/.test(value);
@@ -117,7 +151,7 @@ function isObject(value: unknown): value is Record<string, unknown> { return typ
 type GraphQLErrorOutcome = 'graphQLNotFound' | 'rateLimited' | 'unavailable' | 'rejected';
 
 /** Let any definite rejection win, then retryable codes, then NOT_FOUND. */
-function classifyGraphQLErrors(errors: unknown[]): GraphQLErrorOutcome {
+export function classifyGraphQLErrors(errors: unknown[]): GraphQLErrorOutcome {
   const precedence: GraphQLErrorOutcome[] = ['graphQLNotFound', 'rateLimited', 'unavailable'];
   let outcome = 0;
   for (const error of errors) {

@@ -2,13 +2,35 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetChannelInput, ChannelProfile } from './models.js';
+import type { CreateIdeaInput, IdeaProfile, ListIdeasInput, IdeasPage, ListOrganizationsInput, OrganizationsList, ListChannelsInput, ChannelsList, GetPostInput, PostProfile, ListPostsInput, PostsList, CreatePostInput, CreateScheduledPostInput, PublishPostNowInput, EditPostInput, DeletePostInput, PostDeleteResult, GetChannelInput, ChannelProfile } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createIdea through this connection. */
+  createIdea(): Mutation<CreateIdeaInput, IdeaProfile>;
+  /** Invoke listIdeas through this connection. */
+  listIdeas(): Query<ListIdeasInput, IdeasPage>;
+  /** Invoke listOrganizations through this connection. */
+  listOrganizations(): Query<ListOrganizationsInput, OrganizationsList>;
+  /** Invoke listChannels through this connection. */
+  listChannels(): Query<ListChannelsInput, ChannelsList>;
+  /** Invoke getPost through this connection. */
+  getPost(): Query<GetPostInput, PostProfile>;
+  /** Invoke listPosts through this connection. */
+  listPosts(): Query<ListPostsInput, PostsList>;
+  /** Invoke createPost through this connection. */
+  createPost(): Mutation<CreatePostInput, PostProfile>;
+  /** Invoke createScheduledPost through this connection. */
+  createScheduledPost(): Mutation<CreateScheduledPostInput, PostProfile>;
+  /** Invoke publishPostNow through this connection. */
+  publishPostNow(): Mutation<PublishPostNowInput, PostProfile>;
+  /** Invoke editPost through this connection. */
+  editPost(): Mutation<EditPostInput, PostProfile>;
+  /** Invoke deletePost through this connection. */
+  deletePost(): Mutation<DeletePostInput, PostDeleteResult>;
   /** Invoke getChannel through this connection. */
   getChannel(): Query<GetChannelInput, ChannelProfile>;
 }

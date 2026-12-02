@@ -2,16 +2,50 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetChannelInput, ChannelProfile } from './models.js';
-import { GetChannelInputSchema, ChannelProfileSchema } from './models.js';
-import { ProviderID, GetChannelDefinition } from './definitions.js';
+import type { CreateIdeaInput, IdeaProfile, ListIdeasInput, IdeasPage, ListOrganizationsInput, OrganizationIdentity, OrganizationsList, ListChannelsInput, ChannelProfile, ChannelsList, GetPostInput, PostProfile, ListPostsInput, PostsList, PostAsset, CreatePostInput, CreateScheduledPostInput, PublishPostNowInput, EditPostInput, DeletePostInput, PostDeleteResult, GetChannelInput } from './models.js';
+import { parseExactIntegerJSON, CreateIdeaInputSchema, IdeaProfileSchema, ListIdeasInputSchema, IdeasPageSchema, ListOrganizationsInputSchema, OrganizationIdentitySchema, OrganizationsListSchema, ListChannelsInputSchema, ChannelProfileSchema, ChannelsListSchema, GetPostInputSchema, PostProfileSchema, ListPostsInputSchema, PostsListSchema, PostAssetSchema, CreatePostInputSchema, CreateScheduledPostInputSchema, PublishPostNowInputSchema, EditPostInputSchema, DeletePostInputSchema, PostDeleteResultSchema, GetChannelInputSchema } from './models.js';
+import { ProviderID, CreateIdeaDefinition, ListIdeasDefinition, ListOrganizationsDefinition, ListChannelsDefinition, GetPostDefinition, ListPostsDefinition, CreatePostDefinition, CreateScheduledPostDefinition, PublishPostNowDefinition, EditPostDefinition, DeletePostDefinition, GetChannelDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetChannelInput in scripted cases. */
-export const emptyGetChannelInput: GetChannelInput = GetChannelInputSchema.parse({
-  "channelId": '',
+/** Go zero value for CreateIdeaInput in scripted cases. */
+export const emptyCreateIdeaInput: CreateIdeaInput = CreateIdeaInputSchema.parse({
+  "organizationId": '',
+  "title": '',
+  "text": '',
+});
+/** Go zero value for IdeaProfile in scripted cases. */
+export const emptyIdeaProfile: IdeaProfile = IdeaProfileSchema.parse({
+  "id": '',
+  "title": '',
+  "text": '',
+});
+/** Go zero value for ListIdeasInput in scripted cases. */
+export const emptyListIdeasInput: ListIdeasInput = ListIdeasInputSchema.parse({
+  "organizationId": '',
+  "first": 0,
+});
+/** Go zero value for IdeasPage in scripted cases. */
+export const emptyIdeasPage: IdeasPage = IdeasPageSchema.parse({
+  "ideas": [],
+  "hasNextPage": false,
+});
+/** Go zero value for ListOrganizationsInput in scripted cases. */
+export const emptyListOrganizationsInput: ListOrganizationsInput = ListOrganizationsInputSchema.parse({
+});
+/** Go zero value for OrganizationIdentity in scripted cases. */
+export const emptyOrganizationIdentity: OrganizationIdentity = OrganizationIdentitySchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for OrganizationsList in scripted cases. */
+export const emptyOrganizationsList: OrganizationsList = OrganizationsListSchema.parse({
+  "organizations": [],
+});
+/** Go zero value for ListChannelsInput in scripted cases. */
+export const emptyListChannelsInput: ListChannelsInput = ListChannelsInputSchema.parse({
+  "organizationId": '',
 });
 /** Go zero value for ChannelProfile in scripted cases. */
 export const emptyChannelProfile: ChannelProfile = ChannelProfileSchema.parse({
@@ -19,6 +53,268 @@ export const emptyChannelProfile: ChannelProfile = ChannelProfileSchema.parse({
   "name": '',
   "service": '',
 });
+/** Go zero value for ChannelsList in scripted cases. */
+export const emptyChannelsList: ChannelsList = ChannelsListSchema.parse({
+  "channels": [],
+});
+/** Go zero value for GetPostInput in scripted cases. */
+export const emptyGetPostInput: GetPostInput = GetPostInputSchema.parse({
+  "postId": '',
+});
+/** Go zero value for PostProfile in scripted cases. */
+export const emptyPostProfile: PostProfile = PostProfileSchema.parse({
+  "id": '',
+  "text": '',
+  "channelId": '',
+});
+/** Go zero value for ListPostsInput in scripted cases. */
+export const emptyListPostsInput: ListPostsInput = ListPostsInputSchema.parse({
+  "organizationId": '',
+  "first": 0,
+});
+/** Go zero value for PostsList in scripted cases. */
+export const emptyPostsList: PostsList = PostsListSchema.parse({
+  "posts": [],
+  "hasNextPage": false,
+});
+/** Go zero value for PostAsset in scripted cases. */
+export const emptyPostAsset: PostAsset = PostAssetSchema.parse({
+  "type": '',
+  "url": '',
+});
+/** Go zero value for CreatePostInput in scripted cases. */
+export const emptyCreatePostInput: CreatePostInput = CreatePostInputSchema.parse({
+  "channelId": '',
+  "text": '',
+});
+/** Go zero value for CreateScheduledPostInput in scripted cases. */
+export const emptyCreateScheduledPostInput: CreateScheduledPostInput = CreateScheduledPostInputSchema.parse({
+  "channelId": '',
+  "text": '',
+  "dueAt": '',
+});
+/** Go zero value for PublishPostNowInput in scripted cases. */
+export const emptyPublishPostNowInput: PublishPostNowInput = PublishPostNowInputSchema.parse({
+  "channelId": '',
+  "text": '',
+});
+/** Go zero value for EditPostInput in scripted cases. */
+export const emptyEditPostInput: EditPostInput = EditPostInputSchema.parse({
+  "postId": '',
+  "text": '',
+});
+/** Go zero value for DeletePostInput in scripted cases. */
+export const emptyDeletePostInput: DeletePostInput = DeletePostInputSchema.parse({
+  "postId": '',
+});
+/** Go zero value for PostDeleteResult in scripted cases. */
+export const emptyPostDeleteResult: PostDeleteResult = PostDeleteResultSchema.parse({
+  "id": '',
+});
+/** Go zero value for GetChannelInput in scripted cases. */
+export const emptyGetChannelInput: GetChannelInput = GetChannelInputSchema.parse({
+  "channelId": '',
+});
+
+/** Script the created branch. */
+export function createIdeaCreated(value: IdeaProfile, failure?: Failure): Case<IdeaProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createIdeaProviderRejected(value: IdeaProfile, failure?: Failure): Case<IdeaProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createIdeaDefect(value: IdeaProfile, failure?: Failure): Case<IdeaProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createIdea. */
+export function createIdeaRetry(failure: Failure, retryAfterMs = 0): Case<IdeaProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createIdea attempt. */
+export function createIdeaUncertain(value: IdeaProfile, failure: Failure): Case<IdeaProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createIdea. */
+export function createIdeaCreatedDefault(): Case<IdeaProfile> {
+  const value = IdeaProfileSchema.parse(parseExactIntegerJSON("{\"id\":\"idea-1\",\"text\":\"Sample text\",\"title\":\"Sample idea\"}"));
+  return branchCase("created", value);
+}
+/** Default createIdea scenario. */
+export function createIdeaDefault(): Case<IdeaProfile> { return createIdeaCreatedDefault(); }
+
+/** Script the listed branch. */
+export function listIdeasListed(value: IdeasPage, failure?: Failure): Case<IdeasPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listIdeasProviderRejected(value: IdeasPage, failure?: Failure): Case<IdeasPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listIdeasInvalidResponse(value: IdeasPage, failure?: Failure): Case<IdeasPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listIdeasDefect(value: IdeasPage, failure?: Failure): Case<IdeasPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listIdeas. */
+export function listIdeasRetry(failure: Failure, retryAfterMs = 0): Case<IdeasPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listIdeas. */
+export function listIdeasListedDefault(): Case<IdeasPage> {
+  const value = IdeasPageSchema.parse(parseExactIntegerJSON("{\"endCursor\":\"cursor-1\",\"hasNextPage\":false,\"ideas\":[{\"id\":\"idea-1\",\"text\":\"Sample text\",\"title\":\"Sample idea\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listIdeas scenario. */
+export function listIdeasDefault(): Case<IdeasPage> { return listIdeasListedDefault(); }
+
+/** Script the listed branch. */
+export function listOrganizationsListed(value: OrganizationsList, failure?: Failure): Case<OrganizationsList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listOrganizationsProviderRejected(value: OrganizationsList, failure?: Failure): Case<OrganizationsList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listOrganizationsInvalidResponse(value: OrganizationsList, failure?: Failure): Case<OrganizationsList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listOrganizationsDefect(value: OrganizationsList, failure?: Failure): Case<OrganizationsList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listOrganizations. */
+export function listOrganizationsRetry(failure: Failure, retryAfterMs = 0): Case<OrganizationsList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listOrganizations. */
+export function listOrganizationsListedDefault(): Case<OrganizationsList> {
+  const value = OrganizationsListSchema.parse(parseExactIntegerJSON("{\"organizations\":[{\"id\":\"org-1\",\"name\":\"Example Organization\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listOrganizations scenario. */
+export function listOrganizationsDefault(): Case<OrganizationsList> { return listOrganizationsListedDefault(); }
+
+/** Script the listed branch. */
+export function listChannelsListed(value: ChannelsList, failure?: Failure): Case<ChannelsList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listChannelsProviderRejected(value: ChannelsList, failure?: Failure): Case<ChannelsList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listChannelsInvalidResponse(value: ChannelsList, failure?: Failure): Case<ChannelsList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listChannelsDefect(value: ChannelsList, failure?: Failure): Case<ChannelsList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listChannels. */
+export function listChannelsRetry(failure: Failure, retryAfterMs = 0): Case<ChannelsList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listChannels. */
+export function listChannelsListedDefault(): Case<ChannelsList> {
+  const value = ChannelsListSchema.parse(parseExactIntegerJSON("{\"channels\":[{\"id\":\"channel-1\",\"name\":\"Example Channel\",\"service\":\"instagram\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listChannels scenario. */
+export function listChannelsDefault(): Case<ChannelsList> { return listChannelsListedDefault(); }
+
+/** Script the found branch. */
+export function getPostFound(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPostNotFound(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPostProviderRejected(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPostInvalidResponse(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPostDefect(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPost. */
+export function getPostRetry(failure: Failure, retryAfterMs = 0): Case<PostProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPost. */
+export function getPostFoundDefault(): Case<PostProfile> {
+  const value = PostProfileSchema.parse(parseExactIntegerJSON("{\"channelId\":\"channel-1\",\"id\":\"post-1\",\"text\":\"Sample post\"}"));
+  return branchCase("found", value);
+}
+/** Default getPost scenario. */
+export function getPostDefault(): Case<PostProfile> { return getPostFoundDefault(); }
+
+/** Script the listed branch. */
+export function listPostsListed(value: PostsList, failure?: Failure): Case<PostsList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listPostsProviderRejected(value: PostsList, failure?: Failure): Case<PostsList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPostsInvalidResponse(value: PostsList, failure?: Failure): Case<PostsList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPostsDefect(value: PostsList, failure?: Failure): Case<PostsList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPosts. */
+export function listPostsRetry(failure: Failure, retryAfterMs = 0): Case<PostsList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listPosts. */
+export function listPostsListedDefault(): Case<PostsList> {
+  const value = PostsListSchema.parse(parseExactIntegerJSON("{\"endCursor\":\"cursor-1\",\"hasNextPage\":false,\"posts\":[{\"channelId\":\"channel-1\",\"id\":\"post-1\",\"text\":\"Sample post\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listPosts scenario. */
+export function listPostsDefault(): Case<PostsList> { return listPostsListedDefault(); }
+
+/** Script the created branch. */
+export function createPostCreated(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPostProviderRejected(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createPostDefect(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPost. */
+export function createPostRetry(failure: Failure, retryAfterMs = 0): Case<PostProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createPost attempt. */
+export function createPostUncertain(value: PostProfile, failure: Failure): Case<PostProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createPost. */
+export function createPostCreatedDefault(): Case<PostProfile> {
+  const value = PostProfileSchema.parse(parseExactIntegerJSON("{\"channelId\":\"channel-1\",\"id\":\"post-1\",\"text\":\"Sample post\"}"));
+  return branchCase("created", value);
+}
+/** Default createPost scenario. */
+export function createPostDefault(): Case<PostProfile> { return createPostCreatedDefault(); }
+
+/** Script the created branch. */
+export function createScheduledPostCreated(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createScheduledPostProviderRejected(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createScheduledPostDefect(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createScheduledPost. */
+export function createScheduledPostRetry(failure: Failure, retryAfterMs = 0): Case<PostProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createScheduledPost attempt. */
+export function createScheduledPostUncertain(value: PostProfile, failure: Failure): Case<PostProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createScheduledPost. */
+export function createScheduledPostCreatedDefault(): Case<PostProfile> {
+  const value = PostProfileSchema.parse(parseExactIntegerJSON("{\"channelId\":\"channel-1\",\"id\":\"post-2\",\"text\":\"Scheduled post\"}"));
+  return branchCase("created", value);
+}
+/** Default createScheduledPost scenario. */
+export function createScheduledPostDefault(): Case<PostProfile> { return createScheduledPostCreatedDefault(); }
+
+/** Script the created branch. */
+export function publishPostNowCreated(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function publishPostNowProviderRejected(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function publishPostNowDefect(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of publishPostNow. */
+export function publishPostNowRetry(failure: Failure, retryAfterMs = 0): Case<PostProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain publishPostNow attempt. */
+export function publishPostNowUncertain(value: PostProfile, failure: Failure): Case<PostProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for publishPostNow. */
+export function publishPostNowCreatedDefault(): Case<PostProfile> {
+  const value = PostProfileSchema.parse(parseExactIntegerJSON("{\"channelId\":\"channel-1\",\"id\":\"post-3\",\"text\":\"Published post\"}"));
+  return branchCase("created", value);
+}
+/** Default publishPostNow scenario. */
+export function publishPostNowDefault(): Case<PostProfile> { return publishPostNowCreatedDefault(); }
+
+/** Script the updated branch. */
+export function editPostUpdated(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function editPostProviderRejected(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function editPostInvalidResponse(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function editPostDefect(value: PostProfile, failure?: Failure): Case<PostProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of editPost. */
+export function editPostRetry(failure: Failure, retryAfterMs = 0): Case<PostProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for editPost. */
+export function editPostUpdatedDefault(): Case<PostProfile> {
+  const value = PostProfileSchema.parse(parseExactIntegerJSON("{\"channelId\":\"channel-1\",\"id\":\"post-1\",\"text\":\"Updated post\"}"));
+  return branchCase("updated", value);
+}
+/** Default editPost scenario. */
+export function editPostDefault(): Case<PostProfile> { return editPostUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deletePostDeleted(value: PostDeleteResult, failure?: Failure): Case<PostDeleteResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePostProviderRejected(value: PostDeleteResult, failure?: Failure): Case<PostDeleteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deletePostInvalidResponse(value: PostDeleteResult, failure?: Failure): Case<PostDeleteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deletePostDefect(value: PostDeleteResult, failure?: Failure): Case<PostDeleteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePost. */
+export function deletePostRetry(failure: Failure, retryAfterMs = 0): Case<PostDeleteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deletePost. */
+export function deletePostDeletedDefault(): Case<PostDeleteResult> {
+  const value = PostDeleteResultSchema.parse(parseExactIntegerJSON("{\"id\":\"post-1\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deletePost scenario. */
+export function deletePostDefault(): Case<PostDeleteResult> { return deletePostDeletedDefault(); }
 
 /** Script the found branch. */
 export function getChannelFound(value: ChannelProfile, failure?: Failure): Case<ChannelProfile> { return branchCase("found", value, failure); }
@@ -34,7 +330,7 @@ export function getChannelDefect(value: ChannelProfile, failure?: Failure): Case
 export function getChannelRetry(failure: Failure, retryAfterMs = 0): Case<ChannelProfile> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getChannel. */
 export function getChannelFoundDefault(): Case<ChannelProfile> {
-  const value = ChannelProfileSchema.parse({"id":"channel-1","name":"Example Channel","service":"instagram"});
+  const value = ChannelProfileSchema.parse(parseExactIntegerJSON("{\"id\":\"channel-1\",\"name\":\"Example Channel\",\"service\":\"instagram\"}"));
   return branchCase("found", value);
 }
 /** Default getChannel scenario. */
@@ -42,17 +338,61 @@ export function getChannelDefault(): Case<ChannelProfile> { return getChannelFou
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createIdea: MockMutation<CreateIdeaInput, IdeaProfile>;
+  readonly #listIdeas: MockQuery<ListIdeasInput, IdeasPage>;
+  readonly #listOrganizations: MockQuery<ListOrganizationsInput, OrganizationsList>;
+  readonly #listChannels: MockQuery<ListChannelsInput, ChannelsList>;
+  readonly #getPost: MockQuery<GetPostInput, PostProfile>;
+  readonly #listPosts: MockQuery<ListPostsInput, PostsList>;
+  readonly #createPost: MockMutation<CreatePostInput, PostProfile>;
+  readonly #createScheduledPost: MockMutation<CreateScheduledPostInput, PostProfile>;
+  readonly #publishPostNow: MockMutation<PublishPostNowInput, PostProfile>;
+  readonly #editPost: MockMutation<EditPostInput, PostProfile>;
+  readonly #deletePost: MockMutation<DeletePostInput, PostDeleteResult>;
   readonly #getChannel: MockQuery<GetChannelInput, ChannelProfile>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createIdea = newMutation<CreateIdeaInput, IdeaProfile>(CreateIdeaDefinition).default(createIdeaDefault());
+    this.#listIdeas = newQuery<ListIdeasInput, IdeasPage>(ListIdeasDefinition).default(listIdeasDefault());
+    this.#listOrganizations = newQuery<ListOrganizationsInput, OrganizationsList>(ListOrganizationsDefinition).default(listOrganizationsDefault());
+    this.#listChannels = newQuery<ListChannelsInput, ChannelsList>(ListChannelsDefinition).default(listChannelsDefault());
+    this.#getPost = newQuery<GetPostInput, PostProfile>(GetPostDefinition).default(getPostDefault());
+    this.#listPosts = newQuery<ListPostsInput, PostsList>(ListPostsDefinition).default(listPostsDefault());
+    this.#createPost = newMutation<CreatePostInput, PostProfile>(CreatePostDefinition).default(createPostDefault());
+    this.#createScheduledPost = newMutation<CreateScheduledPostInput, PostProfile>(CreateScheduledPostDefinition).default(createScheduledPostDefault());
+    this.#publishPostNow = newMutation<PublishPostNowInput, PostProfile>(PublishPostNowDefinition).default(publishPostNowDefault());
+    this.#editPost = newMutation<EditPostInput, PostProfile>(EditPostDefinition).default(editPostDefault());
+    this.#deletePost = newMutation<DeletePostInput, PostDeleteResult>(DeletePostDefinition).default(deletePostDefault());
     this.#getChannel = newQuery<GetChannelInput, ChannelProfile>(GetChannelDefinition).default(getChannelDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createIdea(): MockMutation<CreateIdeaInput, IdeaProfile> { return this.#createIdea; }
+  listIdeas(): MockQuery<ListIdeasInput, IdeasPage> { return this.#listIdeas; }
+  listOrganizations(): MockQuery<ListOrganizationsInput, OrganizationsList> { return this.#listOrganizations; }
+  listChannels(): MockQuery<ListChannelsInput, ChannelsList> { return this.#listChannels; }
+  getPost(): MockQuery<GetPostInput, PostProfile> { return this.#getPost; }
+  listPosts(): MockQuery<ListPostsInput, PostsList> { return this.#listPosts; }
+  createPost(): MockMutation<CreatePostInput, PostProfile> { return this.#createPost; }
+  createScheduledPost(): MockMutation<CreateScheduledPostInput, PostProfile> { return this.#createScheduledPost; }
+  publishPostNow(): MockMutation<PublishPostNowInput, PostProfile> { return this.#publishPostNow; }
+  editPost(): MockMutation<EditPostInput, PostProfile> { return this.#editPost; }
+  deletePost(): MockMutation<DeletePostInput, PostDeleteResult> { return this.#deletePost; }
   getChannel(): MockQuery<GetChannelInput, ChannelProfile> { return this.#getChannel; }
   assertNoFailures(): void {
+    this.#createIdea.assertNoFailures();
+    this.#listIdeas.assertNoFailures();
+    this.#listOrganizations.assertNoFailures();
+    this.#listChannels.assertNoFailures();
+    this.#getPost.assertNoFailures();
+    this.#listPosts.assertNoFailures();
+    this.#createPost.assertNoFailures();
+    this.#createScheduledPost.assertNoFailures();
+    this.#publishPostNow.assertNoFailures();
+    this.#editPost.assertNoFailures();
+    this.#deletePost.assertNoFailures();
     this.#getChannel.assertNoFailures();
   }
 }

@@ -43,9 +43,13 @@ func (context *bufferConformanceContext) RecordHeartbeat(value any) error {
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	reference := sdkgo.ConnectionRef{Provider: "buffer", Name: "buffer"}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
+	credentials := sdkgo.StaticCredentialProvider[Credentials]{
 		reference: {APIKey: sdkgo.NewSecretString("sample-api-key")},
-	}, WithHTTPClient(transport))
+	}
+	if scenario.Name == "listOrganizations-credentials-unavailable" {
+		credentials = sdkgo.StaticCredentialProvider[Credentials]{}
+	}
+	client, err := New(Config{BaseURL: endpoint}, credentials, WithHTTPClient(transport))
 	require.NoError(t, err)
 	context := &bufferConformanceContext{attempt: 1}
 	if len(scenario.PriorHeartbeat) > 0 {
