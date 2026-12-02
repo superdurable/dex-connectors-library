@@ -16130,6 +16130,278 @@
       },
       "name": "deleteUser-empty-400-retry",
       "operation": "deleteUser"
+    },
+    {
+      "callId": "bbdf1755-065a-5258-b1f7-ee9912030d50",
+      "exchanges": [
+        {
+          "body": "{\"user\":{\"id\":9223372036854775807,\"name\":\"Jane Smith\",\"organization_id\":9223372036854775807}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/users/9223372036854775807",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAYWNtZS5leGFtcGxlLmNvbS90b2tlbjp6ZW5kZXNrVGVzdFRva2VuMDEyMzQ1Njc4OWFiY2RlZg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "user": {
+            "id": 9223372036854775807,
+            "name": "Jane Smith",
+            "organizationId": 9223372036854775807,
+            "suspended": false
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "userId": 9223372036854775807
+      },
+      "name": "getUser-exact-int64",
+      "operation": "getUser"
+    },
+    {
+      "callId": "61ab92d4-2ea0-58d5-8a23-b0619dd1b729",
+      "exchanges": [
+        {
+          "body": "{\"user\":{\"id\":7701,\"name\":\"Jane Smith\",\"tags\":[],\"active\":true}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/users/7701",
+          "requestBody": {
+            "user": {
+              "phone": "",
+              "suspended": false,
+              "tags": []
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAYWNtZS5leGFtcGxlLmNvbS90b2tlbjp6ZW5kZXNrVGVzdFRva2VuMDEyMzQ1Njc4OWFiY2RlZg=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "user": {
+            "id": 7701,
+            "name": "Jane Smith",
+            "suspended": false
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "61ab92d4-2ea0-58d5-8a23-b0619dd1b729",
+      "input": {
+        "phone": "",
+        "suspended": false,
+        "tags": [],
+        "userId": 7701
+      },
+      "name": "updateUser-clear-tags",
+      "operation": "updateUser"
+    },
+    {
+      "callId": "25134493-55f8-5ec1-b9f9-3b703982f411",
+      "exchanges": [
+        {
+          "body": "{\"organization\":{\"id\":1201,\"name\":\"Acme\",\"domain_names\":[],\"tags\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/organizations/1201",
+          "requestBody": {
+            "organization": {
+              "domain_names": [],
+              "shared_comments": false,
+              "tags": []
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAYWNtZS5leGFtcGxlLmNvbS90b2tlbjp6ZW5kZXNrVGVzdFRva2VuMDEyMzQ1Njc4OWFiY2RlZg=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "organization": {
+            "id": 1201,
+            "name": "Acme",
+            "sharedComments": false,
+            "sharedTickets": false
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "25134493-55f8-5ec1-b9f9-3b703982f411",
+      "input": {
+        "domainNames": [],
+        "organizationId": 1201,
+        "sharedComments": false,
+        "tags": []
+      },
+      "name": "updateOrganization-clear-domains-and-tags",
+      "operation": "updateOrganization"
+    },
+    {
+      "callId": "c894a617-71c1-5654-b164-7a06bb93ad3e",
+      "exchanges": [
+        {
+          "body": "{\"tickets\":[{\"id\":9223372036854775807,\"status\":\"open\",\"requester_id\":9223372036854775807,\"created_at\":\"2026-01-26T14:02:00Z\",\"updated_at\":\"2026-01-28T08:45:00Z\"}],\"meta\":{\"has_more\":false}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tickets",
+          "query": {
+            "page[size]": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAYWNtZS5leGFtcGxlLmNvbS90b2tlbjp6ZW5kZXNrVGVzdFRva2VuMDEyMzQ1Njc4OWFiY2RlZg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "",
+          "tickets": [
+            {
+              "agentUrl": "https://acme.zendesk.com/agent/tickets/9223372036854775807",
+              "createdAt": "2026-01-26T14:02:00Z",
+              "id": 9223372036854775807,
+              "requesterId": 9223372036854775807,
+              "status": "open",
+              "updatedAt": "2026-01-28T08:45:00Z"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 1
+      },
+      "name": "listTickets-exact-int64",
+      "operation": "listTickets"
+    },
+    {
+      "callId": "065b79c6-0fd8-5d87-b82e-70acce3afecf",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"RecordNotFound\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/suspended_tickets/42/recover",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAYWNtZS5leGFtcGxlLmNvbS90b2tlbjp6ZW5kZXNrVGVzdFRva2VuMDEyMzQ1Njc4OWFiY2RlZg=="
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "065b79c6-0fd8-5d87-b82e-70acce3afecf",
+          "state": "canResend"
+        },
+        "output": {
+          "ticket": {
+            "agentUrl": "",
+            "createdAt": "0001-01-01T00:00:00Z",
+            "id": 0,
+            "status": "",
+            "updatedAt": "0001-01-01T00:00:00Z"
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "065b79c6-0fd8-5d87-b82e-70acce3afecf",
+      "input": {
+        "suspendedTicketId": 42
+      },
+      "name": "recoverSuspendedTicket-confirmed-not-found",
+      "operation": "recoverSuspendedTicket"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000700",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AVAILABILITY",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "countOrganizations-missing-credentials",
+      "operation": "countOrganizations"
     }
   ],
   "schemaVersion": 1

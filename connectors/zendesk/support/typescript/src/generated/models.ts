@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 const goTimeJSONPattern = /^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d+))?(Z|([+-])(\d{2}):(\d{2}))$/;
 
@@ -103,6 +169,368 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListTicketsInput selects one cursor page of tickets visible to the connection's agent. */
+export interface ListTicketsInput {
+  /** PageSize is 1 through 100; zero uses 25. */
+  "pageSize"?: number | undefined;
+  /** Cursor is the NextCursor from a previous page; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** Ticket is the connector's view of one Zendesk ticket. Zendesk's API URL,
+   * satisfaction rating, custom fields, collaborators, and via source details are
+   * omitted. Zero IDs mean Zendesk reported no value, such as an unassigned ticket. */
+export interface Ticket {
+  /** ID is the Zendesk ticket ID. */
+  "id": SignedInteger;
+  /** AgentURL opens the ticket in Agent Workspace, such as https://acme.zendesk.com/agent/tickets/35436. */
+  "agentUrl": string;
+  /** Subject is the ticket subject; Zendesk allows tickets created by API or email without one. */
+  "subject"?: string | undefined;
+  /** Description is the first comment's text. searchTickets leaves it empty to keep pages small. */
+  "description"?: string | undefined;
+  /** IsDescriptionTruncated reports that Description was cut at MaxTextBytes. */
+  "isDescriptionTruncated"?: boolean | undefined;
+  /** Status is Zendesk's status value. */
+  "status": "closed" | "deleted" | "hold" | "new" | "open" | "pending" | "solved" | (string & {});
+  /** CustomStatusID is the custom ticket status when the account enables custom statuses. */
+  "customStatusId"?: SignedInteger | undefined;
+  /** Priority is Zendesk's priority value, or empty when the ticket has none. */
+  "priority"?: "high" | "low" | "normal" | "urgent" | (string & {}) | undefined;
+  /** Type is Zendesk's ticket type, or empty when the ticket has none. */
+  "type"?: "incident" | "problem" | "question" | "task" | (string & {}) | undefined;
+  /** RequesterID is the user who asked for support. */
+  "requesterId"?: SignedInteger | undefined;
+  /** SubmitterID is the user who created the ticket and authored its first comment. */
+  "submitterId"?: SignedInteger | undefined;
+  /** AssigneeID is the assigned agent, or zero when the ticket is unassigned. */
+  "assigneeId"?: SignedInteger | undefined;
+  /** GroupID is the assigned group, or zero. */
+  "groupId"?: SignedInteger | undefined;
+  /** OrganizationID is the requester's organization for this ticket, or zero. */
+  "organizationId"?: SignedInteger | undefined;
+  /** BrandID is the brand the ticket belongs to, or zero. */
+  "brandId"?: SignedInteger | undefined;
+  /** Tags lists the ticket's tags in Zendesk's order. */
+  "tags"?: Array<string> | undefined;
+  /** ExternalID is the application correlation ID stored on the ticket; Zendesk does not require it to be unique. */
+  "externalId"?: string | undefined;
+  /** Channel is how the ticket was created, such as api, email, or web. */
+  "channel"?: string | undefined;
+  /** CreatedAt is when the ticket was created. */
+  "createdAt": string;
+  /** UpdatedAt is when a ticket event last changed the ticket, at Zendesk's one-second precision. */
+  "updatedAt": string;
+  /** DueAt is a task ticket's due time. */
+  "dueAt"?: string | null | undefined;
+}
+/** ListTicketsOutput is one cursor page of tickets. */
+export interface ListTicketsOutput {
+  /** Tickets are tickets visible on this page. */
+  "tickets": Array<Ticket> | null;
+  /** NextCursor is blank when no later page is available. */
+  "nextCursor": string;
+}
+/** DeleteTicketInput selects one ticket for soft deletion. */
+export interface DeleteTicketInput {
+  /** TicketID is the positive Zendesk ticket ID. */
+  "ticketId": SignedInteger;
+}
+/** DeleteTicketOutput identifies the soft-deleted ticket. */
+export interface DeleteTicketOutput {
+  /** TicketID is the deleted ticket's ID. */
+  "ticketId": SignedInteger;
+}
+/** RecoverSuspendedTicketInput identifies one suspended ticket to recover. */
+export interface RecoverSuspendedTicketInput {
+  /** SuspendedTicketID is the positive ID of the suspended ticket, not its eventual ticket ID. */
+  "suspendedTicketId": SignedInteger;
+}
+/** RecoverSuspendedTicketOutput contains the recovered ticket. */
+export interface RecoverSuspendedTicketOutput {
+  /** Ticket is the ticket Zendesk recovered or a confirmed earlier recovery. */
+  "ticket": Ticket;
+}
+/** ListTicketFieldsInput selects a cursor page of ticket fields. */
+export interface ListTicketFieldsInput {
+  /** PageSize is 1 through 100; zero uses 25. */
+  "pageSize"?: number | undefined;
+  /** Cursor is the NextCursor from a prior page; blank begins at the first page. */
+  "cursor"?: string | undefined;
+}
+/** TicketField is safe ticket-field metadata returned by Zendesk. */
+export interface TicketField {
+  /** ID is the stable Zendesk ticket-field ID. */
+  "id": SignedInteger;
+  /** Title is the name agents see in Zendesk. */
+  "title": string;
+  /** Type is the Zendesk field type, such as subject or text. */
+  "type": string;
+  /** Active reports whether the field is currently enabled. */
+  "active": boolean;
+  /** Required reports whether agents must supply this field. */
+  "required": boolean;
+}
+/** ListTicketFieldsOutput contains one field page and its next cursor. */
+export interface ListTicketFieldsOutput {
+  /** Fields is the ticket-field metadata on this page. */
+  "fields": Array<TicketField> | null;
+  /** NextCursor is blank when no later page exists. */
+  "nextCursor": string;
+}
+/** GetTicketFieldInput identifies one ticket field. */
+export interface GetTicketFieldInput {
+  /** FieldID is the positive Zendesk ticket-field ID. */
+  "fieldId": SignedInteger;
+}
+/** GetTicketFieldOutput contains the requested field. */
+export interface GetTicketFieldOutput {
+  /** Field is the safe ticket-field metadata. */
+  "field": TicketField;
+}
+/** ListUsersInput selects one cursor page of users. */
+export interface ListUsersInput {
+  /** PageSize is 1 through 100; zero uses 25. */
+  "pageSize"?: number | undefined;
+  /** Cursor is the previous page's NextCursor; blank begins at the first page. */
+  "cursor"?: string | undefined;
+}
+/** User is the end-user profile data this connector returns to a Flow. */
+export interface User {
+  /** ID is the positive Zendesk user ID. */
+  "id": SignedInteger;
+  /** Name is the user's display name. */
+  "name": string;
+  /** Email is the user's primary email when one is available. */
+  "email"?: string | undefined;
+  /** ExternalID is the account-unique application identifier when assigned. */
+  "externalId"?: string | undefined;
+  /** Role is the Zendesk role, usually end-user. */
+  "role"?: string | undefined;
+  /** OrganizationID is the default organization ID when assigned. */
+  "organizationId"?: SignedInteger | undefined;
+  /** Phone is the user's phone number when one is available. */
+  "phone"?: string | undefined;
+  /** Tags are the user's Zendesk tags when user tagging is enabled. */
+  "tags"?: Array<string> | undefined;
+  /** Suspended reports whether the user is suspended. */
+  "suspended": boolean;
+}
+/** ListUsersOutput contains one user page. */
+export interface ListUsersOutput {
+  /** Users is the page of users visible to the agent. */
+  "users": Array<User> | null;
+  /** NextCursor is blank when no later page exists. */
+  "nextCursor": string;
+}
+/** GetUserInput identifies one user by ID. */
+export interface GetUserInput {
+  /** UserID is the positive Zendesk user ID. */
+  "userId": SignedInteger;
+}
+/** GetUserOutput contains one user. */
+export interface GetUserOutput {
+  /** User is the requested user. */
+  "user": User;
+}
+/** SearchUsersInput selects one offset page of users matching a Zendesk query. */
+export interface SearchUsersInput {
+  /** Query is a nonempty Zendesk user search term or expression. */
+  "query": string;
+  /** Page is 1 through 400; zero begins at page 1. */
+  "page"?: number | undefined;
+  /** PageSize is 1 through 100; zero uses 25. */
+  "pageSize"?: number | undefined;
+}
+/** SearchUsersOutput contains one search page. */
+export interface SearchUsersOutput {
+  /** Users are the matched users on this page. */
+  "users": Array<User> | null;
+  /** NextPage is zero when no later page exists. */
+  "nextPage": number;
+}
+/** CreateUserInput creates an end user with an optional account-unique application identifier. */
+export interface CreateUserInput {
+  /** Name is the end user's nonempty display name. */
+  "name": string;
+  /** Email is one bare email address. */
+  "email": string;
+  /** ExternalID is a stable account-unique identifier; blank derives one from the Dex call ID. */
+  "externalId": string;
+}
+/** CreateUserOutput contains the created or confirmed end user. */
+export interface CreateUserOutput {
+  /** User is the end user Zendesk returned. */
+  "user": User;
+}
+/** UpdateUserInput replaces selected fields of one end user. */
+export interface UpdateUserInput {
+  /** UserID is the positive Zendesk user ID. */
+  "userId": SignedInteger;
+  /** Name replaces the display name when supplied. */
+  "name"?: string | undefined;
+  /** Phone replaces the phone number when supplied. */
+  "phone"?: string | undefined;
+  /** Tags replaces all user tags when supplied. */
+  "tags"?: Array<string> | undefined;
+  /** Suspended replaces the suspension state when supplied. */
+  "suspended"?: boolean | undefined;
+}
+/** UpdateUserOutput contains the updated user. */
+export interface UpdateUserOutput {
+  /** User is the user Zendesk returned after the update. */
+  "user": User;
+}
+/** DeleteUserInput identifies a user for deletion. */
+export interface DeleteUserInput {
+  /** UserID is the positive Zendesk user ID. */
+  "userId": SignedInteger;
+}
+/** DeleteUserOutput identifies the deleted user. */
+export interface DeleteUserOutput {
+  /** UserID is the deleted user ID. */
+  "userId": SignedInteger;
+}
+/** ListOrganizationsInput selects one cursor page of organizations. */
+export interface ListOrganizationsInput {
+  /** PageSize is 1 through 100; zero uses 25. */
+  "pageSize"?: number | undefined;
+  /** Cursor is a previous NextCursor; blank begins at the first page. */
+  "cursor"?: string | undefined;
+}
+/** Organization is the safe organization metadata returned to a Flow. */
+export interface Organization {
+  /** ID is the positive Zendesk organization ID. */
+  "id": SignedInteger;
+  /** Name is the organization's Zendesk name. */
+  "name": string;
+  /** ExternalID is the optional account-unique application identifier. */
+  "externalId"?: string | undefined;
+  /** DomainNames are domains associated with the organization. */
+  "domainNames"?: Array<string> | undefined;
+  /** Tags are the organization's routing tags. */
+  "tags"?: Array<string> | undefined;
+  /** GroupID is the default ticket group when assigned. */
+  "groupId"?: SignedInteger | undefined;
+  /** SharedTickets reports whether members can see each other's tickets. */
+  "sharedTickets": boolean;
+  /** SharedComments reports whether members can see each other's comments. */
+  "sharedComments": boolean;
+}
+/** ListOrganizationsOutput contains one organization page. */
+export interface ListOrganizationsOutput {
+  /** Organizations are visible on this page. */
+  "organizations": Array<Organization> | null;
+  /** NextCursor is blank when no later page exists. */
+  "nextCursor": string;
+}
+/** CountOrganizationsInput requires no parameters. */
+export interface CountOrganizationsInput {
+}
+/** CountOrganizationsOutput contains Zendesk's approximate count. */
+export interface CountOrganizationsOutput {
+  /** Count may lag when an account has more than 100000 organizations. */
+  "count": SignedInteger;
+}
+/** GetOrganizationInput selects one organization. */
+export interface GetOrganizationInput {
+  /** OrganizationID is the positive Zendesk organization ID. */
+  "organizationId": SignedInteger;
+}
+/** GetOrganizationOutput contains one organization. */
+export interface GetOrganizationOutput {
+  /** Organization is the requested organization. */
+  "organization": Organization;
+}
+/** GetOrganizationRelatedInput selects an organization for related counts. */
+export interface GetOrganizationRelatedInput {
+  /** OrganizationID is the positive Zendesk organization ID. */
+  "organizationId": SignedInteger;
+}
+/** GetOrganizationRelatedOutput contains related ticket and user counts. */
+export interface GetOrganizationRelatedOutput {
+  /** TicketsCount is the count of tickets for the organization. */
+  "ticketsCount": SignedInteger;
+  /** UsersCount is the count of users in the organization. */
+  "usersCount": SignedInteger;
+}
+/** ListUserOrganizationsInput selects an organization's cursor page for a user. */
+export interface ListUserOrganizationsInput {
+  /** UserID is the positive Zendesk user ID. */
+  "userId": SignedInteger;
+  /** PageSize is 1 through 100; zero uses 25. */
+  "pageSize"?: SignedInteger | undefined;
+  /** Cursor is a prior NextCursor; blank begins at the first page. */
+  "cursor"?: string | undefined;
+}
+/** ListUserOrganizationsOutput contains one user-organization page. */
+export interface ListUserOrganizationsOutput {
+  /** Organizations are associated with the selected user. */
+  "organizations": Array<Organization> | null;
+  /** NextCursor is blank when no later page exists. */
+  "nextCursor": string;
+}
+/** GetUserRelatedInput selects a user for related counts. */
+export interface GetUserRelatedInput {
+  /** UserID is the positive Zendesk user ID. */
+  "userId": SignedInteger;
+}
+/** GetUserRelatedOutput contains ticket and subscription counts for a user. */
+export interface GetUserRelatedOutput {
+  /** AssignedTickets counts tickets assigned to the user. */
+  "assignedTickets": SignedInteger;
+  /** RequestedTickets counts tickets requested by the user. */
+  "requestedTickets": SignedInteger;
+  /** CCDTickets counts tickets on which the user is a collaborator. */
+  "ccdTickets": SignedInteger;
+  /** OrganizationSubscriptions counts organizations the user subscribes to. */
+  "organizationSubscriptions": SignedInteger;
+}
+/** CreateOrganizationInput creates an organization with an optional application identifier. */
+export interface CreateOrganizationInput {
+  /** Name is the nonempty Zendesk organization name. */
+  "name": string;
+  /** ExternalID is account-unique; blank derives one from the Dex call ID. */
+  "externalId": string;
+  /** DomainNames are domains Zendesk uses for automatic organization matching. */
+  "domainNames"?: Array<string> | undefined;
+}
+/** CreateOrganizationOutput contains the created or confirmed organization. */
+export interface CreateOrganizationOutput {
+  /** Organization is the organization Zendesk returned. */
+  "organization": Organization;
+}
+/** UpdateOrganizationInput replaces selected organization fields. */
+export interface UpdateOrganizationInput {
+  /** OrganizationID is the positive Zendesk organization ID. */
+  "organizationId": SignedInteger;
+  /** Name replaces the organization name when supplied. */
+  "name"?: string | undefined;
+  /** DomainNames replaces domain matching rules when supplied. */
+  "domainNames"?: Array<string> | undefined;
+  /** Tags replaces organization tags when supplied. */
+  "tags"?: Array<string> | undefined;
+  /** GroupID replaces the default ticket group when supplied. */
+  "groupId"?: SignedInteger | undefined;
+  /** SharedTickets replaces the member ticket-sharing setting when supplied. */
+  "sharedTickets"?: boolean | undefined;
+  /** SharedComments replaces the member comment-sharing setting when supplied. */
+  "sharedComments"?: boolean | undefined;
+}
+/** UpdateOrganizationOutput contains the updated organization. */
+export interface UpdateOrganizationOutput {
+  /** Organization is the organization Zendesk returned after the update. */
+  "organization": Organization;
+}
+/** DeleteOrganizationInput identifies an organization for deletion. */
+export interface DeleteOrganizationInput {
+  /** OrganizationID is the positive Zendesk organization ID. */
+  "organizationId": SignedInteger;
+}
+/** DeleteOrganizationOutput identifies the deleted organization. */
+export interface DeleteOrganizationOutput {
+  /** OrganizationID is the deleted organization's ID. */
+  "organizationId": SignedInteger;
+}
 /** SearchTicketsInput selects tickets with typed filters that the connector turns
    * into one Zendesk search query. Different filters narrow each other; several
    * statuses or several tags match any of them. At least one filter is required. */
@@ -125,53 +553,6 @@ export interface SearchTicketsInput {
   /** Cursor is a previous page's NextCursor. Zendesk expires it one hour after that page was returned. */
   "cursor"?: string | undefined;
 }
-/** Ticket is the connector's view of one Zendesk ticket. Zendesk's API URL,
-   * satisfaction rating, custom fields, collaborators, and via source details are
-   * omitted. Zero IDs mean Zendesk reported no value, such as an unassigned ticket. */
-export interface Ticket {
-  /** ID is the Zendesk ticket ID. */
-  "id": number;
-  /** AgentURL opens the ticket in Agent Workspace, such as https://acme.zendesk.com/agent/tickets/35436. */
-  "agentUrl": string;
-  /** Subject is the ticket subject; Zendesk allows tickets created by API or email without one. */
-  "subject"?: string | undefined;
-  /** Description is the first comment's text. searchTickets leaves it empty to keep pages small. */
-  "description"?: string | undefined;
-  /** IsDescriptionTruncated reports that Description was cut at MaxTextBytes. */
-  "isDescriptionTruncated"?: boolean | undefined;
-  /** Status is Zendesk's status value. */
-  "status": "closed" | "deleted" | "hold" | "new" | "open" | "pending" | "solved" | (string & {});
-  /** CustomStatusID is the custom ticket status when the account enables custom statuses. */
-  "customStatusId"?: number | undefined;
-  /** Priority is Zendesk's priority value, or empty when the ticket has none. */
-  "priority"?: "high" | "low" | "normal" | "urgent" | (string & {}) | undefined;
-  /** Type is Zendesk's ticket type, or empty when the ticket has none. */
-  "type"?: "incident" | "problem" | "question" | "task" | (string & {}) | undefined;
-  /** RequesterID is the user who asked for support. */
-  "requesterId"?: number | undefined;
-  /** SubmitterID is the user who created the ticket and authored its first comment. */
-  "submitterId"?: number | undefined;
-  /** AssigneeID is the assigned agent, or zero when the ticket is unassigned. */
-  "assigneeId"?: number | undefined;
-  /** GroupID is the assigned group, or zero. */
-  "groupId"?: number | undefined;
-  /** OrganizationID is the requester's organization for this ticket, or zero. */
-  "organizationId"?: number | undefined;
-  /** BrandID is the brand the ticket belongs to, or zero. */
-  "brandId"?: number | undefined;
-  /** Tags lists the ticket's tags in Zendesk's order. */
-  "tags"?: Array<string> | undefined;
-  /** ExternalID is the application correlation ID stored on the ticket; Zendesk does not require it to be unique. */
-  "externalId"?: string | undefined;
-  /** Channel is how the ticket was created, such as api, email, or web. */
-  "channel"?: string | undefined;
-  /** CreatedAt is when the ticket was created. */
-  "createdAt": string;
-  /** UpdatedAt is when a ticket event last changed the ticket, at Zendesk's one-second precision. */
-  "updatedAt": string;
-  /** DueAt is a task ticket's due time. */
-  "dueAt"?: string | null | undefined;
-}
 /** SearchTicketsOutput is one page of matching tickets. Zendesk's export search orders
    * results by creation time and indexes new or changed tickets within a few minutes,
    * so a page can omit a change made moments earlier. */
@@ -184,14 +565,14 @@ export interface SearchTicketsOutput {
 /** GetTicketInput names one ticket and how many of its latest comments to return. */
 export interface GetTicketInput {
   /** TicketID is the Zendesk ticket ID. */
-  "ticketId": number;
+  "ticketId": SignedInteger;
   /** LatestCommentLimit is 1 to MaxLatestCommentLimit; zero uses DefaultLatestCommentLimit. */
-  "latestCommentLimit"?: number | undefined;
+  "latestCommentLimit"?: SignedInteger | undefined;
 }
 /** TicketUser is the connector's view of a Zendesk user. */
 export interface TicketUser {
   /** ID is the Zendesk user ID. */
-  "id": number;
+  "id": SignedInteger;
   /** Name is the user's display name. */
   "name"?: string | undefined;
   /** Email is the user's primary email address, or empty when Zendesk has none. */
@@ -202,9 +583,9 @@ export interface TicketUser {
 /** TicketComment is one public reply or internal note. */
 export interface TicketComment {
   /** ID is the Zendesk comment ID. */
-  "id": number;
+  "id": SignedInteger;
   /** AuthorID is the user who wrote the comment. */
-  "authorId"?: number | undefined;
+  "authorId"?: SignedInteger | undefined;
   /** IsPublic is true for a public reply the requester can see and false for an internal note. */
   "isPublic": boolean;
   /** Body is the comment as plain text. */
@@ -305,6 +686,296 @@ export interface UpdateTicketOutput {
   "wasAlreadyApplied"?: boolean | undefined;
 }
 
+/** Runtime validator for ListTicketsInput. */
+export const ListTicketsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListTicketsInput>;
+
+/** Runtime validator for Ticket. */
+export const TicketSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "agentUrl": z.string(),
+  "subject": z.string().optional(),
+  "description": z.string().optional(),
+  "isDescriptionTruncated": z.boolean().optional(),
+  "status": z.string(),
+  "customStatusId": signedIntegerSchema.optional(),
+  "priority": z.string().optional(),
+  "type": z.string().optional(),
+  "requesterId": signedIntegerSchema.optional(),
+  "submitterId": signedIntegerSchema.optional(),
+  "assigneeId": signedIntegerSchema.optional(),
+  "groupId": signedIntegerSchema.optional(),
+  "organizationId": signedIntegerSchema.optional(),
+  "brandId": signedIntegerSchema.optional(),
+  "tags": z.array(z.string()).optional(),
+  "externalId": z.string().optional(),
+  "channel": z.string().optional(),
+  "createdAt": GoTimeJSONSchema,
+  "updatedAt": GoTimeJSONSchema,
+  "dueAt": GoTimeJSONSchema.nullable().optional(),
+}) satisfies z.ZodType<Ticket>;
+
+/** Runtime validator for ListTicketsOutput. */
+export const ListTicketsOutputSchema = z.strictObject({
+  "tickets": z.array(TicketSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<ListTicketsOutput>;
+
+/** Runtime validator for DeleteTicketInput. */
+export const DeleteTicketInputSchema = z.strictObject({
+  "ticketId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteTicketInput>;
+
+/** Runtime validator for DeleteTicketOutput. */
+export const DeleteTicketOutputSchema = z.strictObject({
+  "ticketId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteTicketOutput>;
+
+/** Runtime validator for RecoverSuspendedTicketInput. */
+export const RecoverSuspendedTicketInputSchema = z.strictObject({
+  "suspendedTicketId": signedIntegerSchema,
+}) satisfies z.ZodType<RecoverSuspendedTicketInput>;
+
+/** Runtime validator for RecoverSuspendedTicketOutput. */
+export const RecoverSuspendedTicketOutputSchema = z.strictObject({
+  "ticket": TicketSchema,
+}) satisfies z.ZodType<RecoverSuspendedTicketOutput>;
+
+/** Runtime validator for ListTicketFieldsInput. */
+export const ListTicketFieldsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListTicketFieldsInput>;
+
+/** Runtime validator for TicketField. */
+export const TicketFieldSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "title": z.string(),
+  "type": z.string(),
+  "active": z.boolean(),
+  "required": z.boolean(),
+}) satisfies z.ZodType<TicketField>;
+
+/** Runtime validator for ListTicketFieldsOutput. */
+export const ListTicketFieldsOutputSchema = z.strictObject({
+  "fields": z.array(TicketFieldSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<ListTicketFieldsOutput>;
+
+/** Runtime validator for GetTicketFieldInput. */
+export const GetTicketFieldInputSchema = z.strictObject({
+  "fieldId": signedIntegerSchema,
+}) satisfies z.ZodType<GetTicketFieldInput>;
+
+/** Runtime validator for GetTicketFieldOutput. */
+export const GetTicketFieldOutputSchema = z.strictObject({
+  "field": TicketFieldSchema,
+}) satisfies z.ZodType<GetTicketFieldOutput>;
+
+/** Runtime validator for ListUsersInput. */
+export const ListUsersInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListUsersInput>;
+
+/** Runtime validator for User. */
+export const UserSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "email": z.string().optional(),
+  "externalId": z.string().optional(),
+  "role": z.string().optional(),
+  "organizationId": signedIntegerSchema.optional(),
+  "phone": z.string().optional(),
+  "tags": z.array(z.string()).optional(),
+  "suspended": z.boolean(),
+}) satisfies z.ZodType<User>;
+
+/** Runtime validator for ListUsersOutput. */
+export const ListUsersOutputSchema = z.strictObject({
+  "users": z.array(UserSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<ListUsersOutput>;
+
+/** Runtime validator for GetUserInput. */
+export const GetUserInputSchema = z.strictObject({
+  "userId": signedIntegerSchema,
+}) satisfies z.ZodType<GetUserInput>;
+
+/** Runtime validator for GetUserOutput. */
+export const GetUserOutputSchema = z.strictObject({
+  "user": UserSchema,
+}) satisfies z.ZodType<GetUserOutput>;
+
+/** Runtime validator for SearchUsersInput. */
+export const SearchUsersInputSchema = z.strictObject({
+  "query": z.string(),
+  "page": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<SearchUsersInput>;
+
+/** Runtime validator for SearchUsersOutput. */
+export const SearchUsersOutputSchema = z.strictObject({
+  "users": z.array(UserSchema).nullable(),
+  "nextPage": z.number().int(),
+}) satisfies z.ZodType<SearchUsersOutput>;
+
+/** Runtime validator for CreateUserInput. */
+export const CreateUserInputSchema = z.strictObject({
+  "name": z.string(),
+  "email": z.string(),
+  "externalId": z.string(),
+}) satisfies z.ZodType<CreateUserInput>;
+
+/** Runtime validator for CreateUserOutput. */
+export const CreateUserOutputSchema = z.strictObject({
+  "user": UserSchema,
+}) satisfies z.ZodType<CreateUserOutput>;
+
+/** Runtime validator for UpdateUserInput. */
+export const UpdateUserInputSchema = z.strictObject({
+  "userId": signedIntegerSchema,
+  "name": z.string().optional(),
+  "phone": z.string().optional(),
+  "tags": z.array(z.string()).optional(),
+  "suspended": z.boolean().optional(),
+}) satisfies z.ZodType<UpdateUserInput>;
+
+/** Runtime validator for UpdateUserOutput. */
+export const UpdateUserOutputSchema = z.strictObject({
+  "user": UserSchema,
+}) satisfies z.ZodType<UpdateUserOutput>;
+
+/** Runtime validator for DeleteUserInput. */
+export const DeleteUserInputSchema = z.strictObject({
+  "userId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteUserInput>;
+
+/** Runtime validator for DeleteUserOutput. */
+export const DeleteUserOutputSchema = z.strictObject({
+  "userId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteUserOutput>;
+
+/** Runtime validator for ListOrganizationsInput. */
+export const ListOrganizationsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListOrganizationsInput>;
+
+/** Runtime validator for Organization. */
+export const OrganizationSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "externalId": z.string().optional(),
+  "domainNames": z.array(z.string()).optional(),
+  "tags": z.array(z.string()).optional(),
+  "groupId": signedIntegerSchema.optional(),
+  "sharedTickets": z.boolean(),
+  "sharedComments": z.boolean(),
+}) satisfies z.ZodType<Organization>;
+
+/** Runtime validator for ListOrganizationsOutput. */
+export const ListOrganizationsOutputSchema = z.strictObject({
+  "organizations": z.array(OrganizationSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<ListOrganizationsOutput>;
+
+/** Runtime validator for CountOrganizationsInput. */
+export const CountOrganizationsInputSchema = z.strictObject({
+}) satisfies z.ZodType<CountOrganizationsInput>;
+
+/** Runtime validator for CountOrganizationsOutput. */
+export const CountOrganizationsOutputSchema = z.strictObject({
+  "count": signedIntegerSchema,
+}) satisfies z.ZodType<CountOrganizationsOutput>;
+
+/** Runtime validator for GetOrganizationInput. */
+export const GetOrganizationInputSchema = z.strictObject({
+  "organizationId": signedIntegerSchema,
+}) satisfies z.ZodType<GetOrganizationInput>;
+
+/** Runtime validator for GetOrganizationOutput. */
+export const GetOrganizationOutputSchema = z.strictObject({
+  "organization": OrganizationSchema,
+}) satisfies z.ZodType<GetOrganizationOutput>;
+
+/** Runtime validator for GetOrganizationRelatedInput. */
+export const GetOrganizationRelatedInputSchema = z.strictObject({
+  "organizationId": signedIntegerSchema,
+}) satisfies z.ZodType<GetOrganizationRelatedInput>;
+
+/** Runtime validator for GetOrganizationRelatedOutput. */
+export const GetOrganizationRelatedOutputSchema = z.strictObject({
+  "ticketsCount": signedIntegerSchema,
+  "usersCount": signedIntegerSchema,
+}) satisfies z.ZodType<GetOrganizationRelatedOutput>;
+
+/** Runtime validator for ListUserOrganizationsInput. */
+export const ListUserOrganizationsInputSchema = z.strictObject({
+  "userId": signedIntegerSchema,
+  "pageSize": signedIntegerSchema.optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListUserOrganizationsInput>;
+
+/** Runtime validator for ListUserOrganizationsOutput. */
+export const ListUserOrganizationsOutputSchema = z.strictObject({
+  "organizations": z.array(OrganizationSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<ListUserOrganizationsOutput>;
+
+/** Runtime validator for GetUserRelatedInput. */
+export const GetUserRelatedInputSchema = z.strictObject({
+  "userId": signedIntegerSchema,
+}) satisfies z.ZodType<GetUserRelatedInput>;
+
+/** Runtime validator for GetUserRelatedOutput. */
+export const GetUserRelatedOutputSchema = z.strictObject({
+  "assignedTickets": signedIntegerSchema,
+  "requestedTickets": signedIntegerSchema,
+  "ccdTickets": signedIntegerSchema,
+  "organizationSubscriptions": signedIntegerSchema,
+}) satisfies z.ZodType<GetUserRelatedOutput>;
+
+/** Runtime validator for CreateOrganizationInput. */
+export const CreateOrganizationInputSchema = z.strictObject({
+  "name": z.string(),
+  "externalId": z.string(),
+  "domainNames": z.array(z.string()).optional(),
+}) satisfies z.ZodType<CreateOrganizationInput>;
+
+/** Runtime validator for CreateOrganizationOutput. */
+export const CreateOrganizationOutputSchema = z.strictObject({
+  "organization": OrganizationSchema,
+}) satisfies z.ZodType<CreateOrganizationOutput>;
+
+/** Runtime validator for UpdateOrganizationInput. */
+export const UpdateOrganizationInputSchema = z.strictObject({
+  "organizationId": signedIntegerSchema,
+  "name": z.string().optional(),
+  "domainNames": z.array(z.string()).optional(),
+  "tags": z.array(z.string()).optional(),
+  "groupId": signedIntegerSchema.optional(),
+  "sharedTickets": z.boolean().optional(),
+  "sharedComments": z.boolean().optional(),
+}) satisfies z.ZodType<UpdateOrganizationInput>;
+
+/** Runtime validator for UpdateOrganizationOutput. */
+export const UpdateOrganizationOutputSchema = z.strictObject({
+  "organization": OrganizationSchema,
+}) satisfies z.ZodType<UpdateOrganizationOutput>;
+
+/** Runtime validator for DeleteOrganizationInput. */
+export const DeleteOrganizationInputSchema = z.strictObject({
+  "organizationId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteOrganizationInput>;
+
+/** Runtime validator for DeleteOrganizationOutput. */
+export const DeleteOrganizationOutputSchema = z.strictObject({
+  "organizationId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteOrganizationOutput>;
+
 /** Runtime validator for SearchTicketsInput. */
 export const SearchTicketsInputSchema = z.strictObject({
   "statuses": z.array(z.string()).optional(),
@@ -316,31 +987,6 @@ export const SearchTicketsInputSchema = z.strictObject({
   "cursor": z.string().optional(),
 }) satisfies z.ZodType<SearchTicketsInput>;
 
-/** Runtime validator for Ticket. */
-export const TicketSchema = z.strictObject({
-  "id": z.number().int(),
-  "agentUrl": z.string(),
-  "subject": z.string().optional(),
-  "description": z.string().optional(),
-  "isDescriptionTruncated": z.boolean().optional(),
-  "status": z.string(),
-  "customStatusId": z.number().int().optional(),
-  "priority": z.string().optional(),
-  "type": z.string().optional(),
-  "requesterId": z.number().int().optional(),
-  "submitterId": z.number().int().optional(),
-  "assigneeId": z.number().int().optional(),
-  "groupId": z.number().int().optional(),
-  "organizationId": z.number().int().optional(),
-  "brandId": z.number().int().optional(),
-  "tags": z.array(z.string()).optional(),
-  "externalId": z.string().optional(),
-  "channel": z.string().optional(),
-  "createdAt": GoTimeJSONSchema,
-  "updatedAt": GoTimeJSONSchema,
-  "dueAt": GoTimeJSONSchema.nullable().optional(),
-}) satisfies z.ZodType<Ticket>;
-
 /** Runtime validator for SearchTicketsOutput. */
 export const SearchTicketsOutputSchema = z.strictObject({
   "tickets": z.array(TicketSchema).nullable(),
@@ -349,13 +995,13 @@ export const SearchTicketsOutputSchema = z.strictObject({
 
 /** Runtime validator for GetTicketInput. */
 export const GetTicketInputSchema = z.strictObject({
-  "ticketId": z.number().int(),
-  "latestCommentLimit": z.number().int().optional(),
+  "ticketId": signedIntegerSchema,
+  "latestCommentLimit": signedIntegerSchema.optional(),
 }) satisfies z.ZodType<GetTicketInput>;
 
 /** Runtime validator for TicketUser. */
 export const TicketUserSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "name": z.string().optional(),
   "email": z.string().optional(),
   "role": z.string().optional(),
@@ -363,8 +1009,8 @@ export const TicketUserSchema = z.strictObject({
 
 /** Runtime validator for TicketComment. */
 export const TicketCommentSchema = z.strictObject({
-  "id": z.number().int(),
-  "authorId": z.number().int().optional(),
+  "id": signedIntegerSchema,
+  "authorId": signedIntegerSchema.optional(),
   "isPublic": z.boolean(),
   "body": z.string(),
   "isBodyTruncated": z.boolean().optional(),

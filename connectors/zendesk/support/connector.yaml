@@ -11,14 +11,15 @@ spec:
   provider: zendesk
   languages:
     python:
-      version: v0.3.0
+      version: v0.4.0
       package: dex-connector-zendesk-support
-      operations: [searchTickets, getTicket, createTicket, updateTicket]
+      operations: [listTickets, deleteTicket, recoverSuspendedTicket, listTicketFields, getTicketField, listUsers, getUser, searchUsers, createUser, updateUser, deleteUser, listOrganizations, countOrganizations, getOrganization, getOrganizationRelated, listUserOrganizations, getUserRelated, createOrganization, updateOrganization, deleteOrganization, searchTickets, getTicket, createTicket, updateTicket]
       triggers: [ticketChanged]
     typescript:
-      version: v0.3.0
+      version: v0.4.0
       package: "@superdurable/connector-zendesk-support"
-      operations: [searchTickets, getTicket, createTicket, updateTicket]
+      exactIntegerModels: [User, Organization, TicketField, Ticket, TicketUser, TicketComment, GetTicketInput, DeleteTicketInput, DeleteTicketOutput, RecoverSuspendedTicketInput, GetTicketFieldInput, GetUserInput, UpdateUserInput, DeleteUserInput, DeleteUserOutput, CountOrganizationsOutput, GetOrganizationInput, GetOrganizationRelatedInput, GetOrganizationRelatedOutput, ListUserOrganizationsInput, GetUserRelatedInput, GetUserRelatedOutput, UpdateOrganizationInput, DeleteOrganizationInput, DeleteOrganizationOutput]
+      operations: [listTickets, deleteTicket, recoverSuspendedTicket, listTicketFields, getTicketField, listUsers, getUser, searchUsers, createUser, updateUser, deleteUser, listOrganizations, countOrganizations, getOrganization, getOrganizationRelated, listUserOrganizations, getUserRelated, createOrganization, updateOrganization, deleteOrganization, searchTickets, getTicket, createTicket, updateTicket]
       triggers: [ticketChanged]
   codegen:
     go:

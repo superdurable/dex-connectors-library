@@ -1,12 +1,10 @@
 # Zendesk Support Python connector
 
-This package implements `searchTickets`, `getTicket`, `createTicket`, and `updateTicket`, and the `ticketChanged` poll Trigger, for Dex Python applications. The manifest's Python version is `v0.3.0` and requires `dex-connectors-sdk` 0.12.0 or later; the Go connector remains on its independent release version.
+Version 0.4.0 supports all 24 Zendesk Support operations and the `ticketChanged` poll Trigger with `dex-connectors-sdk` 0.12.0 or later. The [read-ticket Worker](examples/read_ticket/README.md) registers the generated ticket, ticket-field, user, and organization Steps on the static `zendesk-support-desk` connection.
 
-Use the [read-ticket example](examples/read_ticket/flow.py) to bind the generated `new_get_ticket_step` factory to the static `zendesk-support-desk` connection. Its [Worker](examples/read_ticket/worker.py) loads that connection from Dex project configuration, and the [integration test](examples/read_ticket/integration_test.py) verifies the same Flow on a real Dex Worker and Client against a local provider stand-in. For provider behavior, configure a user-controlled Zendesk connection in Dex Web; no live Zendesk authorization was verified here.
+When you construct a connection with custom operations, implement the full generated operation set. To clear tags or organization domains, supply an empty tuple. Omit the field to leave its current value alone. A blank external ID on a creation request derives one from the stable Dex call ID, which lets a retry identify the created resource.
 
-Install this package in the Python application, run `uv sync --group dev`, then `uv run pytest` from this directory. The conformance suite replays Go-recorded requests and outcomes for all four operations.
-
-Provider response parsing follows the Go connector for nullable optional fields, replay headers, and error tokens. Email inputs use the Go connector's bare-address grammar; timestamps require an explicit RFC 3339 offset and a UTC instant representable by Python `datetime` (years 1 through 9999).
+Run `uv sync --group dev` and `uv run pytest` to replay Go-recorded requests and outcomes. The [example README](examples/read_ticket/README.md) gives the command to run the management Flows through a local Dex Worker and Client. The integration tests use recorded provider responses. Live Zendesk authorization and API behavior remain unverified.
 
 ## ticketChanged Trigger
 

@@ -6,9 +6,10 @@ import { isIP } from 'node:net';
 import { z } from 'zod';
 import { defaultTriggerLogger, ReauthorizationRequiredError, type Call, type CredentialProvider, type Failure, type Receipt, type TriggerLogger } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
-import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
+import { decodeSignedInteger, isCredentialMaterialError, parseJSONNumberTokens, type Config, type Credentials, type SignedInteger } from './generated/models.js';
 import { RequestSpacingLimiter } from './request_spacing_limiter.js';
 import { CreateTicketOperation, GetTicketOperation, SearchTicketsOperation, UpdateTicketOperation } from './operations.js';
+import * as management from './management.js';
 
 /** Injectable transport and receipt clock for deterministic provider tests. */
 export interface ZendeskClientOptions {
@@ -55,6 +56,8 @@ export interface ZendeskResponse {
   /** A non-2xx body exceeded maxResponseBytes, so it cannot prove a refusal. */ hasOversizedBody?: boolean;
   /** A non-2xx body carries a ticket ID, which contradicts a refusal. */ hasTicketIdentity?: boolean;
   /** A non-2xx body contains the API token, so it cannot prove a refusal. */ hasCredentialEcho?: boolean;
+  /** A non-2xx body contains a safe provider error token. */ hasReadableError?: boolean;
+  /** A non-2xx body may contain an accepted resource identity. */ hasOtherProviderIdentity?: boolean;
 }
 
 /** Resolved credentials, or a failure that only reconnecting fixes (terminal) or that may pass (transient). */
@@ -101,6 +104,26 @@ export class ZendeskClient {
   /** Bind getTicket. */ getTicket(): GetTicketOperation { return new GetTicketOperation(this); }
   /** Bind createTicket. */ createTicket(): CreateTicketOperation { return new CreateTicketOperation(this); }
   /** Bind updateTicket. */ updateTicket(): UpdateTicketOperation { return new UpdateTicketOperation(this); }
+  /** Bind listTickets. */ listTickets(): management.ListTicketsOperation { return new management.ListTicketsOperation(this); }
+  /** Bind deleteTicket. */ deleteTicket(): management.DeleteTicketOperation { return new management.DeleteTicketOperation(this); }
+  /** Bind recoverSuspendedTicket. */ recoverSuspendedTicket(): management.RecoverSuspendedTicketOperation { return new management.RecoverSuspendedTicketOperation(this); }
+  /** Bind listTicketFields. */ listTicketFields(): management.ListTicketFieldsOperation { return new management.ListTicketFieldsOperation(this); }
+  /** Bind getTicketField. */ getTicketField(): management.GetTicketFieldOperation { return new management.GetTicketFieldOperation(this); }
+  /** Bind listUsers. */ listUsers(): management.ListUsersOperation { return new management.ListUsersOperation(this); }
+  /** Bind getUser. */ getUser(): management.GetUserOperation { return new management.GetUserOperation(this); }
+  /** Bind searchUsers. */ searchUsers(): management.SearchUsersOperation { return new management.SearchUsersOperation(this); }
+  /** Bind createUser. */ createUser(): management.CreateUserOperation { return new management.CreateUserOperation(this); }
+  /** Bind updateUser. */ updateUser(): management.UpdateUserOperation { return new management.UpdateUserOperation(this); }
+  /** Bind deleteUser. */ deleteUser(): management.DeleteUserOperation { return new management.DeleteUserOperation(this); }
+  /** Bind listOrganizations. */ listOrganizations(): management.ListOrganizationsOperation { return new management.ListOrganizationsOperation(this); }
+  /** Bind countOrganizations. */ countOrganizations(): management.CountOrganizationsOperation { return new management.CountOrganizationsOperation(this); }
+  /** Bind getOrganization. */ getOrganization(): management.GetOrganizationOperation { return new management.GetOrganizationOperation(this); }
+  /** Bind getOrganizationRelated. */ getOrganizationRelated(): management.GetOrganizationRelatedOperation { return new management.GetOrganizationRelatedOperation(this); }
+  /** Bind listUserOrganizations. */ listUserOrganizations(): management.ListUserOrganizationsOperation { return new management.ListUserOrganizationsOperation(this); }
+  /** Bind getUserRelated. */ getUserRelated(): management.GetUserRelatedOperation { return new management.GetUserRelatedOperation(this); }
+  /** Bind createOrganization. */ createOrganization(): management.CreateOrganizationOperation { return new management.CreateOrganizationOperation(this); }
+  /** Bind updateOrganization. */ updateOrganization(): management.UpdateOrganizationOperation { return new management.UpdateOrganizationOperation(this); }
+  /** Bind deleteOrganization. */ deleteOrganization(): management.DeleteOrganizationOperation { return new management.DeleteOrganizationOperation(this); }
   /** Return the current time of the injected clock. */ currentTime(): Date { return this.now(); }
 
   /** Resolve current credentials without exposing provider secrets through failures. */
@@ -130,7 +153,7 @@ export class ZendeskClient {
   }
 
   /** Send and classify one request, keeping status classification independent of error-body size. */
-  async exchange(call: Call, credentials: { email: string; apiToken: string }, operation: string, method: 'GET' | 'POST' | 'PUT', path: string, query?: Record<string, string>, payload?: unknown, idempotencyKey?: string, options: ZendeskExchangeOptions = {}): Promise<ZendeskExchange> {
+  async exchange(call: Call, credentials: { email: string; apiToken: string }, operation: string, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, query?: Record<string, string>, payload?: unknown, idempotencyKey?: string, options: ZendeskExchangeOptions = {}): Promise<ZendeskExchange> {
     const headers: Record<string, string> = {
       Authorization: `Basic ${Buffer.from(`${credentials.email}/token:${credentials.apiToken}`).toString('base64')}`,
       Accept: 'application/json',
@@ -171,8 +194,11 @@ export class ZendeskClient {
       return { outcome: 'success', response };
     }
     const summary = describeError(response.body, credentials.apiToken);
+    const token = readErrorTokens(response.body, ['/error'])[0];
     const hasCredentialEcho = credentials.apiToken !== '' && Buffer.from(response.body).includes(Buffer.from(credentials.apiToken));
-    response = { ...response, hasOversizedBody: oversized, hasTicketIdentity: hasTicketIdentity(response.body), ...(hasCredentialEcho ? { hasCredentialEcho } : {}) };
+    response = { ...response, hasOversizedBody: oversized, hasTicketIdentity: hasTicketIdentity(response.body), ...(hasCredentialEcho ? { hasCredentialEcho } : {}),
+      hasReadableError: !!token && !token.includes(credentials.apiToken),
+      hasOtherProviderIdentity: hasOtherProviderIdentity(response.body), body: new Uint8Array() };
     const status = response.status;
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'), this.now());
     if (status === 429) return { outcome: 'retry', response, failure: zendeskFailure(operation, 'RATE_LIMIT', `Zendesk rate limited the request (HTTP 429)${summary}`), retryAfterMs };
@@ -184,11 +210,11 @@ export class ZendeskClient {
   }
 
   /** Produce a provider receipt with the same ticket object ID as Go. */
-  receipt(call: Call, response: ZendeskResponse, ticketId = 0): Receipt {
+  receipt(call: Call, response: ZendeskResponse, ticketId: SignedInteger = 0): Receipt {
     return { callId: call.id, provider: 'zendesk', observedAt: this.now().toISOString().replace(/\.000Z$/, 'Z'),
       ...(call.idempotencyKey ? { idempotencyKey: call.idempotencyKey } : {}),
       ...(response.requestId ? { providerRequestId: response.requestId } : {}),
-      ...(ticketId > 0 ? { providerObjectId: String(ticketId) } : {}) };
+      ...(isPositiveInteger(ticketId) ? { providerObjectId: integerText(ticketId) } : {}) };
   }
 }
 
@@ -200,14 +226,40 @@ function emptyResponse(): ZendeskResponse { return { status: 0, headers: {}, bod
 /** Report a body whose ticket object carries a positive integer ID, as Go decodes it. */
 function hasTicketIdentity(body: Uint8Array): boolean {
   try {
-    const parsed: unknown = JSON.parse(Buffer.from(body).toString('utf8'));
+    const parsed = parseJSONNumberTokens(Buffer.from(body).toString('utf8'));
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
     const ticket = (parsed as Record<string, unknown>).ticket;
     if (!ticket || typeof ticket !== 'object' || Array.isArray(ticket)) return false;
     const id = (ticket as Record<string, unknown>).id;
-    return typeof id === 'number' && Number.isSafeInteger(id) && id > 0;
+    return isPositiveInteger(decodeSignedInteger(id));
   } catch { return false; }
 }
+/** Return the exact decimal digits of a decoded provider ID. */
+export function integerText(value: SignedInteger): string {
+  return typeof value === 'number' ? String(value) : value.rawJSON;
+}
+
+/** Report whether the value is a positive signed 64-bit integer. */
+export function isPositiveInteger(value: unknown): value is SignedInteger {
+  try { return BigInt(integerText(decodeSignedInteger(value))) > 0n; }
+  catch { return false; }
+}
+
+function hasOtherProviderIdentity(body: Uint8Array): boolean {
+  try {
+    const parsed = parseJSONNumberTokens(Buffer.from(body).toString('utf8'));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return true;
+    const row = parsed as Record<string, unknown>;
+    if (row.data != null || isPositiveInteger(decodeSignedInteger(row.id ?? 0))) return true;
+    return ['user', 'organization'].some(field => {
+      const value = row[field];
+      if (value == null) return false;
+      if (typeof value !== 'object' || Array.isArray(value)) return true;
+      return isPositiveInteger(decodeSignedInteger((value as Record<string, unknown>).id ?? 0));
+    });
+  } catch { return true; }
+}
+
 function goQueryEscape(value: string): string { return encodeURIComponent(Buffer.from(value, 'utf8').toString('utf8')).replace(/%20/g, '+').replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`); }
 function describeError(body: Uint8Array, secret: string): string {
   try {

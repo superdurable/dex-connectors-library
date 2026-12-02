@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, forceFail, goTo, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, StepRef, forceFail, goTo, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult, TriggerBindingDefinition, TriggerEvent } from '@superdurable/connectors-sdk';
 import {
-  TicketChangeCreated, TicketChangeDeleted, TicketChangeUpdated, defineTicketChangedTriggerBinding, newGetTicketStep,
-  type Connection, type GetTicketInput, type TicketChangeKind, type TicketChangedEvent, type TicketDetails,
+  TicketChangeCreated, TicketChangeDeleted, TicketChangeUpdated, exactIntegerJSONCodec, decodeSignedInteger, defineTicketChangedTriggerBinding, newGetTicketStep,
+  type Connection, type GetTicketInput, type SignedInteger, type TicketChangeKind, type TicketChangedEvent, type TicketDetails,
 } from '@superdurable/connector-zendesk-support';
 
 /** Static Dex Web connection for Zendesk Support; its user must be an administrator. */
@@ -19,13 +19,13 @@ export interface TicketChange { /** The Trigger event ID that also names the Flo
 
 /** The Flow result: the changed ticket read back from Zendesk, or no current state for a deleted ticket. */
 export interface TicketChangeOutcome {
-  /** The changed ticket. */ ticketId: number;
+  /** The changed ticket. */ ticketId: SignedInteger;
   /** The delivered change kind. */ changeKind: TicketChangeKind;
   /** The ticket with its latest comment; omitted for a deleted ticket, which is not read. */ current?: TicketDetails;
 }
 
-/** The delivered change. */ export const ticketChangeAttribute = new Attribute<TicketChange>('zendesk-ticket-change', jsonCodec<TicketChange>());
-/** The recorded outcome. */ export const ticketChangeOutcomeAttribute = new Attribute<TicketChangeOutcome>('zendesk-ticket-change-outcome', jsonCodec<TicketChangeOutcome>());
+/** The delivered change. */ export const ticketChangeAttribute = new Attribute<TicketChange>('zendesk-ticket-change', exactIntegerJSONCodec<TicketChange>());
+/** The recorded outcome. */ export const ticketChangeOutcomeAttribute = new Attribute<TicketChangeOutcome>('zendesk-ticket-change-outcome', exactIntegerJSONCodec<TicketChangeOutcome>());
 
 /** Records one Zendesk ticket change. */
 export class TicketChangedFlow implements Flow<TicketChange> {
@@ -39,7 +39,7 @@ export class TicketChangedFlow implements Flow<TicketChange> {
   getSteps(): StepList<TicketChange> {
     return StepList.startStep(this.record).otherSteps(
       newGetTicketStep<TicketChange>({
-        stepType: readChangedTicketStepType, connection: this.connection, connectionName: ConnectionName,
+        stepType: readChangedTicketStepType, inputCodec: exactIntegerJSONCodec<TicketChange>(), connection: this.connection, connectionName: ConnectionName,
         annotations: { groupId: 'change', groupLabel: 'Change', explanation: 'Read the changed ticket back with its latest comment, so the record holds its current state rather than the export snapshot.' },
         mapToOperationInput: mapToGetTicketInput,
         found: this.complete,
@@ -70,11 +70,15 @@ export function mapToGetTicketInput(change: TicketChange): GetTicketInput { retu
 // dex:group group-id:change group-label:"Change"
 // dex:explanation text:"Record the delivered change, completing at once for a deleted ticket and otherwise reading the ticket back."
 export class RecordTicketChange implements Step<TicketChange> {
+  readonly inputCodec = exactIntegerJSONCodec<TicketChange>();
   /** Stable Step identity. */ getStepType(): string { return 'RecordTicketChange'; }
   /** Store the change, then complete a deletion or read the ticket. */
   execute(context: Context, input: TicketChange): StepDecision {
     if (!input.triggerEventId?.trim()) return forceFail('triggerEventId is required');
-    if (!(input.change?.ticket?.id > 0)) return forceFail('change.ticket.id is required');
+    try {
+      const id = decodeSignedInteger(input.change?.ticket?.id);
+      if (BigInt(typeof id === 'number' ? id : id.rawJSON) <= 0n) return forceFail('change.ticket.id is required');
+    } catch { return forceFail('change.ticket.id is required'); }
     const kind = input.change.changeKind;
     if (kind !== TicketChangeCreated && kind !== TicketChangeUpdated && kind !== TicketChangeDeleted) return forceFail('change.changeKind must be created, updated, or deleted');
     ticketChangeAttribute.set(context, input);
@@ -91,6 +95,7 @@ export class RecordTicketChange implements Step<TicketChange> {
 // dex:group group-id:change group-label:"Change"
 // dex:explanation text:"Record the ticket read back from Zendesk as the outcome and complete the Flow."
 export class CompleteTicketChange implements Step<QueryResult<TicketDetails>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<TicketDetails>>();
   /** Stable Step identity. */ getStepType(): string { return 'CompleteTicketChange'; }
   /** Save and return the outcome. */
   execute(context: Context, result: QueryResult<TicketDetails>): StepDecision {

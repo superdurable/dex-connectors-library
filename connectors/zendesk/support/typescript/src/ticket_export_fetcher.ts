@@ -4,8 +4,9 @@
 import { createHash } from 'node:crypto';
 import type { ConnectionRef, TriggerContext, TriggerEvent } from '@superdurable/connectors-sdk';
 import { MaxChangesPerPage, markCursorInvalid, markRateLimited, newTriggerCredentialCall, waitForPollRequest, type ChangeFetcher, type ChangePage, type Cursor } from '@superdurable/connectors-sdk/pollingtrigger';
+import { integerText } from './client.js';
 import type { ZendeskClient, ZendeskExchange } from './client.js';
-import type { Ticket } from './generated/models.js';
+import { decodeSignedInteger, parseJSONNumberTokens, type Ticket } from './generated/models.js';
 import { decodeTicketWire } from './operations.js';
 import { TicketExportCursorInvalidError, decodeTicketExportCursor, encodeTicketExportCursor, type TicketExportCursor } from './ticket_export_cursor.js';
 import {
@@ -50,7 +51,7 @@ export function ticketChangeKind(ticket: Ticket): TicketChangeKind {
  * the Go connector's.
  */
 export function ticketChangeEventId(ticket: Ticket, generatedTimestamp: number): string {
-  const identity = [String(ticket.id), String(generatedTimestamp), `${ticket.updatedAt.slice(0, 19)}Z`, ticket.status].join('\u0000');
+  const identity = [integerText(ticket.id), String(generatedTimestamp), `${ticket.updatedAt.slice(0, 19)}Z`, ticket.status].join('\u0000');
   return `zendesk-ticket-${createHash('sha256').update(identity, 'utf8').digest('hex').slice(0, 32)}`;
 }
 
@@ -93,7 +94,7 @@ function advanceTicketExportCursor(position: TicketExportCursor, listed: TicketE
 /** Decode one export page as the Go connector's strict struct decoding accepts it. */
 function decodeTicketExportPage(body: Uint8Array, agentTicketURL: string): TicketExportPage {
   let document: unknown;
-  try { document = JSON.parse(Buffer.from(body).toString('utf8')); } catch { throw new Error('Zendesk incremental export page is not valid JSON'); }
+  try { document = parseJSONNumberTokens(Buffer.from(body).toString('utf8')); } catch { throw new Error('Zendesk incremental export page is not valid JSON'); }
   if (document === null) document = {};
   if (typeof document !== 'object' || Array.isArray(document)) throw new Error('Zendesk incremental export page is not valid JSON');
   const { tickets: rows = null, after_cursor: afterCursor = null, end_of_stream: isEndOfStream = null } = document as Record<string, unknown>;
@@ -106,8 +107,9 @@ function decodeTicketExportPage(body: Uint8Array, agentTicketURL: string): Ticke
     try {
       const ticket = decodeTicketWire(row, agentTicketURL);
       const generated = (row as Record<string, unknown>).generated_timestamp;
-      if (generated !== undefined && generated !== null && (typeof generated !== 'number' || !Number.isSafeInteger(generated))) throw new Error('generated_timestamp is not an integer');
-      return { ticket, generatedTimestamp: (generated as number | null | undefined) ?? 0 };
+      const timestamp = decodeSignedInteger(generated ?? 0);
+      if (typeof timestamp !== 'number') throw new Error('generated_timestamp is outside supported range');
+      return { ticket, generatedTimestamp: timestamp };
     } catch (error) {
       throw new Error(`Zendesk incremental export page has an invalid ticket: ${error instanceof Error ? error.message : String(error)}`);
     }

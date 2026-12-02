@@ -20,3 +20,4 @@ export {
   decodeTicketChangedEventPayload, newProjectTicketTriggerRunner, newTicketChangedTrigger, newTicketTriggerRunner, parseTicketChangedTriggerConfiguration,
   type ProjectTicketChangedTriggerRoute, type ProjectTicketTriggerRunnerConfig, type TicketChangedTriggerConfig, type TicketChangedTriggerRoute, type TicketTriggerRunnerConfig,
 } from './trigger.js';
+export * from './management.js';

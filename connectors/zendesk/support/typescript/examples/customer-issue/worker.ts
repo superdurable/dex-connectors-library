@@ -1,12 +1,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Registry, Worker, openBlobCache, type Flow } from '@superdurable/dex';
-import type { SearchTicketsInput } from '../../src/index.js';
+import { Worker, openBlobCache, type Registry } from '@superdurable/dex';
 
-/** Run the registered customer-issue Flow until shutdown. */
-export async function runCustomerIssueWorker(flow: Flow<SearchTicketsInput>, signal: AbortSignal, serverAddress: string, blobCacheDirectory: string): Promise<void> {
-  const registry = new Registry([flow]);
+/** Run the registered Zendesk Flows until shutdown. */
+export async function runCustomerIssueWorker(registry: Registry, signal: AbortSignal, serverAddress: string, blobCacheDirectory: string): Promise<void> {
   const blobCache = openBlobCache({ directory: blobCacheDirectory, maxBytes: 1 << 30 });
   try {
     const worker = new Worker(registry, blobCache, { serverAddress });

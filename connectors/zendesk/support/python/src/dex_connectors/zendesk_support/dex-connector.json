@@ -4,9 +4,1107 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-zendesk-support",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "factories": [
+    {
+      "name": "new_list_tickets_step",
+      "kind": "query",
+      "operationId": "listTickets",
+      "inputType": "ListTicketsInput",
+      "description": "List one bounded cursor page of tickets available to the agent.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTicketsInput selects one cursor page of tickets visible to the connection's agent.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the NextCursor from a previous page; blank starts at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 100; zero uses 25.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_ticket_step",
+      "kind": "mutation",
+      "operationId": "deleteTicket",
+      "inputType": "DeleteTicketInput",
+      "description": "Soft-delete one ticket by ID when the connection has delete permission.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTicketInput selects one ticket for soft deletion.",
+        "properties": {
+          "ticketId": {
+            "description": "TicketID is the positive Zendesk ticket ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ticketId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_recover_suspended_ticket_step",
+      "kind": "mutation",
+      "operationId": "recoverSuspendedTicket",
+      "inputType": "RecoverSuspendedTicketInput",
+      "description": "Recover one suspended ticket, assigning the authenticated agent as requester.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "recovered",
+          "field": "recovered",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RecoverSuspendedTicketInput identifies one suspended ticket to recover.",
+        "properties": {
+          "suspendedTicketId": {
+            "description": "SuspendedTicketID is the positive ID of the suspended ticket, not its eventual ticket ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "suspendedTicketId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_ticket_fields_step",
+      "kind": "query",
+      "operationId": "listTicketFields",
+      "inputType": "ListTicketFieldsInput",
+      "description": "List one cursor page of system and custom ticket fields visible to the agent.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTicketFieldsInput selects a cursor page of ticket fields.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the NextCursor from a prior page; blank begins at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 100; zero uses 25.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_ticket_field_step",
+      "kind": "query",
+      "operationId": "getTicketField",
+      "inputType": "GetTicketFieldInput",
+      "description": "Read one ticket field by its numeric Zendesk ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTicketFieldInput identifies one ticket field.",
+        "properties": {
+          "fieldId": {
+            "description": "FieldID is the positive Zendesk ticket-field ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fieldId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_users_step",
+      "kind": "query",
+      "operationId": "listUsers",
+      "inputType": "ListUsersInput",
+      "description": "List one cursor page of users visible to the authenticated agent.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListUsersInput selects one cursor page of users.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the previous page's NextCursor; blank begins at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 100; zero uses 25.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_user_step",
+      "kind": "query",
+      "operationId": "getUser",
+      "inputType": "GetUserInput",
+      "description": "Read one user by numeric Zendesk ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserInput identifies one user by ID.",
+        "properties": {
+          "userId": {
+            "description": "UserID is the positive Zendesk user ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_users_step",
+      "kind": "query",
+      "operationId": "searchUsers",
+      "inputType": "SearchUsersInput",
+      "description": "Search users by a nonempty Zendesk query using offset pagination.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchUsersInput selects one offset page of users matching a Zendesk query.",
+        "properties": {
+          "page": {
+            "description": "Page is 1 through 400; zero begins at page 1.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 100; zero uses 25.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is a nonempty Zendesk user search term or expression.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_user_step",
+      "kind": "mutation",
+      "operationId": "createUser",
+      "inputType": "CreateUserInput",
+      "description": "Create an end user with an optional external ID; blank derives one from the Dex call ID for retry reconciliation.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateUserInput creates an end user with an optional account-unique application identifier.",
+        "properties": {
+          "email": {
+            "description": "Email is one bare email address.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID is a stable account-unique identifier; blank derives one from the Dex call ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the end user's nonempty display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "externalId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_user_step",
+      "kind": "mutation",
+      "operationId": "updateUser",
+      "inputType": "UpdateUserInput",
+      "description": "Replace selected end-user profile fields by user ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateUserInput replaces selected fields of one end user.",
+        "properties": {
+          "name": {
+            "description": "Name replaces the display name when supplied.",
+            "type": "string"
+          },
+          "phone": {
+            "description": "Phone replaces the phone number when supplied.",
+            "type": "string"
+          },
+          "suspended": {
+            "description": "Suspended replaces the suspension state when supplied.",
+            "type": "boolean"
+          },
+          "tags": {
+            "description": "Tags replaces all user tags when supplied.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "userId": {
+            "description": "UserID is the positive Zendesk user ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_user_step",
+      "kind": "mutation",
+      "operationId": "deleteUser",
+      "inputType": "DeleteUserInput",
+      "description": "Delete one user by ID; Zendesk does not allow recovery.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteUserInput identifies a user for deletion.",
+        "properties": {
+          "userId": {
+            "description": "UserID is the positive Zendesk user ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_organizations_step",
+      "kind": "query",
+      "operationId": "listOrganizations",
+      "inputType": "ListOrganizationsInput",
+      "description": "List one cursor page of organizations visible to the connection's agent.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListOrganizationsInput selects one cursor page of organizations.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is a previous NextCursor; blank begins at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 100; zero uses 25.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_count_organizations_step",
+      "kind": "query",
+      "operationId": "countOrganizations",
+      "inputType": "CountOrganizationsInput",
+      "description": "Read Zendesk's approximate organization count.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "counted",
+          "field": "counted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CountOrganizationsInput requires no parameters.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_organization_step",
+      "kind": "query",
+      "operationId": "getOrganization",
+      "inputType": "GetOrganizationInput",
+      "description": "Read one organization by its numeric Zendesk ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetOrganizationInput selects one organization.",
+        "properties": {
+          "organizationId": {
+            "description": "OrganizationID is the positive Zendesk organization ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "organizationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_organization_related_step",
+      "kind": "query",
+      "operationId": "getOrganizationRelated",
+      "inputType": "GetOrganizationRelatedInput",
+      "description": "Read ticket and user counts related to one organization.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetOrganizationRelatedInput selects an organization for related counts.",
+        "properties": {
+          "organizationId": {
+            "description": "OrganizationID is the positive Zendesk organization ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "organizationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_user_organizations_step",
+      "kind": "query",
+      "operationId": "listUserOrganizations",
+      "inputType": "ListUserOrganizationsInput",
+      "description": "List one cursor page of organizations associated with a user.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListUserOrganizationsInput selects an organization's cursor page for a user.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is a prior NextCursor; blank begins at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 100; zero uses 25.",
+            "type": "integer"
+          },
+          "userId": {
+            "description": "UserID is the positive Zendesk user ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_user_related_step",
+      "kind": "query",
+      "operationId": "getUserRelated",
+      "inputType": "GetUserRelatedInput",
+      "description": "Read ticket and subscription counts related to one user.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserRelatedInput selects a user for related counts.",
+        "properties": {
+          "userId": {
+            "description": "UserID is the positive Zendesk user ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_organization_step",
+      "kind": "mutation",
+      "operationId": "createOrganization",
+      "inputType": "CreateOrganizationInput",
+      "description": "Create an organization with an optional external ID; blank derives one from the Dex call ID for exact retry read-back.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateOrganizationInput creates an organization with an optional application identifier.",
+        "properties": {
+          "domainNames": {
+            "description": "DomainNames are domains Zendesk uses for automatic organization matching.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "externalId": {
+            "description": "ExternalID is account-unique; blank derives one from the Dex call ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the nonempty Zendesk organization name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_organization_step",
+      "kind": "mutation",
+      "operationId": "updateOrganization",
+      "inputType": "UpdateOrganizationInput",
+      "description": "Replace selected organization fields by numeric ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOrganizationInput replaces selected organization fields.",
+        "properties": {
+          "domainNames": {
+            "description": "DomainNames replaces domain matching rules when supplied.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "groupId": {
+            "description": "GroupID replaces the default ticket group when supplied.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name replaces the organization name when supplied.",
+            "type": "string"
+          },
+          "organizationId": {
+            "description": "OrganizationID is the positive Zendesk organization ID.",
+            "type": "integer"
+          },
+          "sharedComments": {
+            "description": "SharedComments replaces the member comment-sharing setting when supplied.",
+            "type": "boolean"
+          },
+          "sharedTickets": {
+            "description": "SharedTickets replaces the member ticket-sharing setting when supplied.",
+            "type": "boolean"
+          },
+          "tags": {
+            "description": "Tags replaces organization tags when supplied.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "organizationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_organization_step",
+      "kind": "mutation",
+      "operationId": "deleteOrganization",
+      "inputType": "DeleteOrganizationInput",
+      "description": "Delete one organization by numeric ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteOrganizationInput identifies an organization for deletion.",
+        "properties": {
+          "organizationId": {
+            "description": "OrganizationID is the positive Zendesk organization ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "organizationId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_search_tickets_step",
       "kind": "query",
