@@ -5,7 +5,7 @@
 import hashlib
 import hmac
 from datetime import UTC, datetime
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import quote, unquote_plus, urlsplit
 
 import httpx
 
@@ -46,7 +46,7 @@ def sign_headers(
     canonical_request = "\n".join(
         (
             method,
-            quote(unquote(parsed.path or "/"), safe="/-_.~"),
+            quote(parsed.path or "/", safe="/-_.~"),
             _canonical_query(parsed.query),
             canonical_headers,
             signed_header_names,
@@ -78,5 +78,5 @@ def _canonical_query(query: str) -> str:
     pairs = []
     for item in query.split("&"):
         name, _, value = item.partition("=")
-        pairs.append((quote(name, safe="-_.~"), quote(value, safe="-_.~")))
+        pairs.append((quote(unquote_plus(name), safe="-_.~"), quote(unquote_plus(value), safe="-_.~")))
     return "&".join(f"{name}={value}" for name, value in sorted(pairs))

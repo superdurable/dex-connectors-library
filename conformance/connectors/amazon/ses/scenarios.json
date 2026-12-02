@@ -5987,6 +5987,363 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "attempts": 2,
+      "callId": "bf685e2a-bde6-5bc2-bd95-67492f0a89c7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/email/outbound-emails",
+          "requestBody": {
+            "Content": {
+              "Simple": {
+                "Body": {
+                  "Text": {
+                    "Charset": "UTF-8",
+                    "Data": "The report is ready."
+                  }
+                },
+                "Subject": {
+                  "Charset": "UTF-8",
+                  "Data": "Report ready"
+                }
+              }
+            },
+            "Destination": {
+              "ToAddresses": [
+                "reader@example.net"
+              ]
+            },
+            "FromEmailAddress": "sender@example.com"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASESCONNECTOR/20261030/eu-west-1/ses/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=48fcb16b90af09532345afaa267d191f1bcfd6ea89f41da8e5dca4bb0d62289b"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"MessageId\":\"message-123\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/email/outbound-emails",
+          "requestBody": {
+            "Content": {
+              "Simple": {
+                "Body": {
+                  "Text": {
+                    "Charset": "UTF-8",
+                    "Data": "The report is ready."
+                  }
+                },
+                "Subject": {
+                  "Charset": "UTF-8",
+                  "Data": "Report ready"
+                }
+              }
+            },
+            "Destination": {
+              "ToAddresses": [
+                "reader@example.net"
+              ]
+            },
+            "FromEmailAddress": "sender@example.com"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASESCONNECTOR/20261030/eu-west-1/ses/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=48fcb16b90af09532345afaa267d191f1bcfd6ea89f41da8e5dca4bb0d62289b"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "bf685e2a-bde6-5bc2-bd95-67492f0a89c7",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "messageId": "message-123"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bf685e2a-bde6-5bc2-bd95-67492f0a89c7",
+      "input": {
+        "fromEmailAddress": "sender@example.com",
+        "subject": "Report ready",
+        "textBody": "The report is ready.",
+        "toEmailAddress": "reader@example.net"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "bf685e2a-bde6-5bc2-bd95-67492f0a89c7",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "send-503-then-acknowledged",
+      "operation": "sendEmail"
+    },
+    {
+      "attempts": 3,
+      "callId": "bf685e2a-bde6-5bc2-bd95-67492f0a89c7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/email/outbound-emails",
+          "requestBody": {
+            "Content": {
+              "Simple": {
+                "Body": {
+                  "Text": {
+                    "Charset": "UTF-8",
+                    "Data": "The report is ready."
+                  }
+                },
+                "Subject": {
+                  "Charset": "UTF-8",
+                  "Data": "Report ready"
+                }
+              }
+            },
+            "Destination": {
+              "ToAddresses": [
+                "reader@example.net"
+              ]
+            },
+            "FromEmailAddress": "sender@example.com"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASESCONNECTOR/20261030/eu-west-1/ses/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=48fcb16b90af09532345afaa267d191f1bcfd6ea89f41da8e5dca4bb0d62289b"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/email/outbound-emails",
+          "requestBody": {
+            "Content": {
+              "Simple": {
+                "Body": {
+                  "Text": {
+                    "Charset": "UTF-8",
+                    "Data": "The report is ready."
+                  }
+                },
+                "Subject": {
+                  "Charset": "UTF-8",
+                  "Data": "Report ready"
+                }
+              }
+            },
+            "Destination": {
+              "ToAddresses": [
+                "reader@example.net"
+              ]
+            },
+            "FromEmailAddress": "sender@example.com"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASESCONNECTOR/20261030/eu-west-1/ses/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=48fcb16b90af09532345afaa267d191f1bcfd6ea89f41da8e5dca4bb0d62289b"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/email/outbound-emails",
+          "requestBody": {
+            "Content": {
+              "Simple": {
+                "Body": {
+                  "Text": {
+                    "Charset": "UTF-8",
+                    "Data": "The report is ready."
+                  }
+                },
+                "Subject": {
+                  "Charset": "UTF-8",
+                  "Data": "Report ready"
+                }
+              }
+            },
+            "Destination": {
+              "ToAddresses": [
+                "reader@example.net"
+              ]
+            },
+            "FromEmailAddress": "sender@example.com"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASESCONNECTOR/20261030/eu-west-1/ses/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=48fcb16b90af09532345afaa267d191f1bcfd6ea89f41da8e5dca4bb0d62289b"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "bf685e2a-bde6-5bc2-bd95-67492f0a89c7",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "messageId": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "bf685e2a-bde6-5bc2-bd95-67492f0a89c7",
+      "input": {
+        "fromEmailAddress": "sender@example.com",
+        "subject": "Report ready",
+        "textBody": "The report is ready.",
+        "toEmailAddress": "reader@example.net"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "bf685e2a-bde6-5bc2-bd95-67492f0a89c7",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "bf685e2a-bde6-5bc2-bd95-67492f0a89c7",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "send-ambiguous-three-dispatches",
+      "operation": "sendEmail"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [
+        {
+          "body": "{\"TemplatesMetadata\":[{\"TemplateName\":\"weekly-report\",\"CreatedTimestamp\":1792918800}],\"NextToken\":\"next\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/email/templates",
+          "query": {
+            "NextToken": [
+              "page +/==\u0026漢字"
+            ],
+            "PageSize": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASESCONNECTOR/20261030/eu-west-1/ses/aws4_request, SignedHeaders=host;x-amz-date, Signature=79a6811b32eb931f801cdaecddf6d337e7044bc99c52fdd828a215cd4ee44b78"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "page",
+        "failureKind": "",
+        "output": {
+          "nextToken": "next",
+          "templates": [
+            {
+              "createdAt": "2026-10-25T09:00:00Z",
+              "name": "weekly-report"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "nextToken": "page +/==\u0026漢字",
+        "pageSize": 2
+      },
+      "name": "template-list-opaque-query",
+      "operation": "listEmailTemplates"
     }
   ],
   "schemaVersion": 1

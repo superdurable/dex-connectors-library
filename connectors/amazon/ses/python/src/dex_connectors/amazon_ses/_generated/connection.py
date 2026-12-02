@@ -5,33 +5,145 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_EMAIL_IDENTITY_DEFINITION
-from ..models import EmailIdentityDetails, GetEmailIdentityInput
+from .definitions import CONNECTOR_ID, CREATE_CUSTOM_VERIFICATION_EMAIL_TEMPLATE_DEFINITION, CREATE_EMAIL_IDENTITY_DEFINITION, CREATE_EMAIL_TEMPLATE_DEFINITION, DELETE_CUSTOM_VERIFICATION_EMAIL_TEMPLATE_DEFINITION, DELETE_EMAIL_IDENTITY_DEFINITION, DELETE_EMAIL_TEMPLATE_DEFINITION, GET_CUSTOM_VERIFICATION_EMAIL_TEMPLATE_DEFINITION, GET_EMAIL_IDENTITY_DEFINITION, GET_EMAIL_TEMPLATE_DEFINITION, LIST_CUSTOM_VERIFICATION_EMAIL_TEMPLATES_DEFINITION, LIST_EMAIL_IDENTITIES_DEFINITION, LIST_EMAIL_TEMPLATES_DEFINITION, SEND_CUSTOM_VERIFICATION_EMAIL_DEFINITION, SEND_EMAIL_DEFINITION, SEND_TEMPLATED_EMAIL_DEFINITION, UPDATE_CUSTOM_VERIFICATION_EMAIL_TEMPLATE_DEFINITION, UPDATE_EMAIL_TEMPLATE_DEFINITION
+from ..models import CreateCustomVerificationEmailTemplateInput, CreateEmailIdentityInput, CreateEmailTemplateInput, CreatedEmailIdentity, CustomVerificationEmailTemplate, CustomVerificationEmailTemplatePage, DeleteCustomVerificationEmailTemplateInput, DeleteEmailIdentityInput, DeleteEmailTemplateInput, DeletedEmailIdentity, DeletedEmailTemplate, EmailIdentityDetails, EmailIdentityPage, EmailTemplate, EmailTemplatePage, GetCustomVerificationEmailTemplateInput, GetEmailIdentityInput, GetEmailTemplateInput, ListCustomVerificationEmailTemplatesInput, ListEmailIdentitiesInput, ListEmailTemplatesInput, SendCustomVerificationEmailInput, SendEmailInput, SendTemplatedEmailInput, SentEmail, UpdateCustomVerificationEmailTemplateInput, UpdateEmailTemplateInput
 
 class Connection:
 
-    __slots__ = ('_get_email_identity', '_client', 'reference')
+    __slots__ = ('_create_email_identity', '_get_email_identity', '_list_email_identities', '_delete_email_identity', '_send_email', '_create_email_template', '_get_email_template', '_list_email_templates', '_update_email_template', '_delete_email_template', '_send_templated_email', '_create_custom_verification_email_template', '_get_custom_verification_email_template', '_list_custom_verification_email_templates', '_update_custom_verification_email_template', '_delete_custom_verification_email_template', '_send_custom_verification_email', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        create_email_identity: Mutation[CreateEmailIdentityInput, CreatedEmailIdentity],
         get_email_identity: Query[GetEmailIdentityInput, EmailIdentityDetails],
+        list_email_identities: Query[ListEmailIdentitiesInput, EmailIdentityPage],
+        delete_email_identity: Mutation[DeleteEmailIdentityInput, DeletedEmailIdentity],
+        send_email: Mutation[SendEmailInput, SentEmail],
+        create_email_template: Mutation[CreateEmailTemplateInput, EmailTemplate],
+        get_email_template: Query[GetEmailTemplateInput, EmailTemplate],
+        list_email_templates: Query[ListEmailTemplatesInput, EmailTemplatePage],
+        update_email_template: Mutation[UpdateEmailTemplateInput, EmailTemplate],
+        delete_email_template: Mutation[DeleteEmailTemplateInput, DeletedEmailTemplate],
+        send_templated_email: Mutation[SendTemplatedEmailInput, SentEmail],
+        create_custom_verification_email_template: Mutation[CreateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate],
+        get_custom_verification_email_template: Query[GetCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate],
+        list_custom_verification_email_templates: Query[ListCustomVerificationEmailTemplatesInput, CustomVerificationEmailTemplatePage],
+        update_custom_verification_email_template: Mutation[UpdateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate],
+        delete_custom_verification_email_template: Mutation[DeleteCustomVerificationEmailTemplateInput, DeletedEmailTemplate],
+        send_custom_verification_email: Mutation[SendCustomVerificationEmailInput, SentEmail],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_email_identity is None:
+        if reference.provider != CONNECTOR_ID or create_email_identity is None or get_email_identity is None or list_email_identities is None or delete_email_identity is None or send_email is None or create_email_template is None or get_email_template is None or list_email_templates is None or update_email_template is None or delete_email_template is None or send_templated_email is None or create_custom_verification_email_template is None or get_custom_verification_email_template is None or list_custom_verification_email_templates is None or update_custom_verification_email_template is None or delete_custom_verification_email_template is None or send_custom_verification_email is None:
             raise ValueError("Amazon SES connection provider and operations are required")
+        if create_email_identity.definition().operation != CREATE_EMAIL_IDENTITY_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
         if get_email_identity.definition().operation != GET_EMAIL_IDENTITY_DEFINITION.operation:
             raise ValueError("Amazon SES connection operation identity differs")
+        if list_email_identities.definition().operation != LIST_EMAIL_IDENTITIES_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if delete_email_identity.definition().operation != DELETE_EMAIL_IDENTITY_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if send_email.definition().operation != SEND_EMAIL_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if create_email_template.definition().operation != CREATE_EMAIL_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if get_email_template.definition().operation != GET_EMAIL_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if list_email_templates.definition().operation != LIST_EMAIL_TEMPLATES_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if update_email_template.definition().operation != UPDATE_EMAIL_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if delete_email_template.definition().operation != DELETE_EMAIL_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if send_templated_email.definition().operation != SEND_TEMPLATED_EMAIL_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if create_custom_verification_email_template.definition().operation != CREATE_CUSTOM_VERIFICATION_EMAIL_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if get_custom_verification_email_template.definition().operation != GET_CUSTOM_VERIFICATION_EMAIL_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if list_custom_verification_email_templates.definition().operation != LIST_CUSTOM_VERIFICATION_EMAIL_TEMPLATES_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if update_custom_verification_email_template.definition().operation != UPDATE_CUSTOM_VERIFICATION_EMAIL_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if delete_custom_verification_email_template.definition().operation != DELETE_CUSTOM_VERIFICATION_EMAIL_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
+        if send_custom_verification_email.definition().operation != SEND_CUSTOM_VERIFICATION_EMAIL_DEFINITION.operation:
+            raise ValueError("Amazon SES connection operation identity differs")
         self.reference = reference
+        self._create_email_identity = create_email_identity
         self._get_email_identity = get_email_identity
+        self._list_email_identities = list_email_identities
+        self._delete_email_identity = delete_email_identity
+        self._send_email = send_email
+        self._create_email_template = create_email_template
+        self._get_email_template = get_email_template
+        self._list_email_templates = list_email_templates
+        self._update_email_template = update_email_template
+        self._delete_email_template = delete_email_template
+        self._send_templated_email = send_templated_email
+        self._create_custom_verification_email_template = create_custom_verification_email_template
+        self._get_custom_verification_email_template = get_custom_verification_email_template
+        self._list_custom_verification_email_templates = list_custom_verification_email_templates
+        self._update_custom_verification_email_template = update_custom_verification_email_template
+        self._delete_custom_verification_email_template = delete_custom_verification_email_template
+        self._send_custom_verification_email = send_custom_verification_email
         self._client = client
+
+    def create_email_identity(self) -> Mutation[CreateEmailIdentityInput, CreatedEmailIdentity]:
+        return self._create_email_identity
 
     def get_email_identity(self) -> Query[GetEmailIdentityInput, EmailIdentityDetails]:
         return self._get_email_identity
+
+    def list_email_identities(self) -> Query[ListEmailIdentitiesInput, EmailIdentityPage]:
+        return self._list_email_identities
+
+    def delete_email_identity(self) -> Mutation[DeleteEmailIdentityInput, DeletedEmailIdentity]:
+        return self._delete_email_identity
+
+    def send_email(self) -> Mutation[SendEmailInput, SentEmail]:
+        return self._send_email
+
+    def create_email_template(self) -> Mutation[CreateEmailTemplateInput, EmailTemplate]:
+        return self._create_email_template
+
+    def get_email_template(self) -> Query[GetEmailTemplateInput, EmailTemplate]:
+        return self._get_email_template
+
+    def list_email_templates(self) -> Query[ListEmailTemplatesInput, EmailTemplatePage]:
+        return self._list_email_templates
+
+    def update_email_template(self) -> Mutation[UpdateEmailTemplateInput, EmailTemplate]:
+        return self._update_email_template
+
+    def delete_email_template(self) -> Mutation[DeleteEmailTemplateInput, DeletedEmailTemplate]:
+        return self._delete_email_template
+
+    def send_templated_email(self) -> Mutation[SendTemplatedEmailInput, SentEmail]:
+        return self._send_templated_email
+
+    def create_custom_verification_email_template(self) -> Mutation[CreateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate]:
+        return self._create_custom_verification_email_template
+
+    def get_custom_verification_email_template(self) -> Query[GetCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate]:
+        return self._get_custom_verification_email_template
+
+    def list_custom_verification_email_templates(self) -> Query[ListCustomVerificationEmailTemplatesInput, CustomVerificationEmailTemplatePage]:
+        return self._list_custom_verification_email_templates
+
+    def update_custom_verification_email_template(self) -> Mutation[UpdateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate]:
+        return self._update_custom_verification_email_template
+
+    def delete_custom_verification_email_template(self) -> Mutation[DeleteCustomVerificationEmailTemplateInput, DeletedEmailTemplate]:
+        return self._delete_custom_verification_email_template
+
+    def send_custom_verification_email(self) -> Mutation[SendCustomVerificationEmailInput, SentEmail]:
+        return self._send_custom_verification_email
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +161,32 @@ setattr(Connection, '__module__', 'dex_connectors.amazon_ses.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Amazon SES client is required")
-    return Connection(reference, client.get_email_identity(), client)
+    return Connection(reference, client.create_email_identity(), client.get_email_identity(), client.list_email_identities(), client.delete_email_identity(), client.send_email(), client.create_email_template(), client.get_email_template(), client.list_email_templates(), client.update_email_template(), client.delete_email_template(), client.send_templated_email(), client.create_custom_verification_email_template(), client.get_custom_verification_email_template(), client.list_custom_verification_email_templates(), client.update_custom_verification_email_template(), client.delete_custom_verification_email_template(), client.send_custom_verification_email(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.amazon_ses.connection')
 
 
 def new_connection_with_operations(
+    create_email_identity: Mutation[CreateEmailIdentityInput, CreatedEmailIdentity],
     get_email_identity: Query[GetEmailIdentityInput, EmailIdentityDetails],
+    list_email_identities: Query[ListEmailIdentitiesInput, EmailIdentityPage],
+    delete_email_identity: Mutation[DeleteEmailIdentityInput, DeletedEmailIdentity],
+    send_email: Mutation[SendEmailInput, SentEmail],
+    create_email_template: Mutation[CreateEmailTemplateInput, EmailTemplate],
+    get_email_template: Query[GetEmailTemplateInput, EmailTemplate],
+    list_email_templates: Query[ListEmailTemplatesInput, EmailTemplatePage],
+    update_email_template: Mutation[UpdateEmailTemplateInput, EmailTemplate],
+    delete_email_template: Mutation[DeleteEmailTemplateInput, DeletedEmailTemplate],
+    send_templated_email: Mutation[SendTemplatedEmailInput, SentEmail],
+    create_custom_verification_email_template: Mutation[CreateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate],
+    get_custom_verification_email_template: Query[GetCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate],
+    list_custom_verification_email_templates: Query[ListCustomVerificationEmailTemplatesInput, CustomVerificationEmailTemplatePage],
+    update_custom_verification_email_template: Mutation[UpdateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate],
+    delete_custom_verification_email_template: Mutation[DeleteCustomVerificationEmailTemplateInput, DeletedEmailTemplate],
+    send_custom_verification_email: Mutation[SendCustomVerificationEmailInput, SentEmail],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_email_identity)
+    return Connection(reference, create_email_identity, get_email_identity, list_email_identities, delete_email_identity, send_email, create_email_template, get_email_template, list_email_templates, update_email_template, delete_email_template, send_templated_email, create_custom_verification_email_template, get_custom_verification_email_template, list_custom_verification_email_templates, update_custom_verification_email_template, delete_custom_verification_email_template, send_custom_verification_email)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.amazon_ses.connection')
 

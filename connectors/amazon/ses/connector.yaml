@@ -11,14 +11,14 @@ spec:
   provider: amazon-ses
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-amazon-ses
-      operations: [getEmailIdentity]
+      operations: [createEmailIdentity, getEmailIdentity, listEmailIdentities, deleteEmailIdentity, sendEmail, createEmailTemplate, getEmailTemplate, listEmailTemplates, updateEmailTemplate, deleteEmailTemplate, sendTemplatedEmail, createCustomVerificationEmailTemplate, getCustomVerificationEmailTemplate, listCustomVerificationEmailTemplates, updateCustomVerificationEmailTemplate, deleteCustomVerificationEmailTemplate, sendCustomVerificationEmail]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-amazon-ses'
-      operations: [getEmailIdentity]
+      operations: [createEmailIdentity, getEmailIdentity, listEmailIdentities, deleteEmailIdentity, sendEmail, createEmailTemplate, getEmailTemplate, listEmailTemplates, updateEmailTemplate, deleteEmailTemplate, sendTemplatedEmail, createCustomVerificationEmailTemplate, getCustomVerificationEmailTemplate, listCustomVerificationEmailTemplates, updateCustomVerificationEmailTemplate, deleteCustomVerificationEmailTemplate, sendCustomVerificationEmail]
       triggers: []
   codegen:
     go:

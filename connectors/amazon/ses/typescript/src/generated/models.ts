@@ -6,6 +6,40 @@ import { z } from 'zod';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
 
+const goTimeJSONPattern = /^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d+))?(Z|([+-])(\d{2}):(\d{2}))$/;
+
+/** Match the timestamp strings accepted by Go time.Time.UnmarshalJSON. */
+function isGoTimeJSON(value: string): boolean {
+  const match = goTimeJSONPattern.exec(value);
+  if (!match) return false;
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, , zone, , zoneHourText, zoneMinuteText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const isLeap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthDays = [31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return month >= 1 && month <= 12 && day >= 1 && day <= monthDays[month - 1]!
+    && Number(hourText) <= 23 && Number(minuteText) <= 59 && Number(secondText) <= 59
+    && (zone === 'Z' || (Number(zoneHourText) <= 24 && Number(zoneMinuteText) <= 60));
+}
+
+/** Reproduce Go time.Time.MarshalJSON for timestamps it can marshal. */
+function canonicalGoTimeJSON(value: string): string {
+  const match = goTimeJSONPattern.exec(value)!;
+  const [, year, month, day, hour, minute, second, fraction, zone, sign, zoneHour, zoneMinute] = match;
+  const clock = year + '-' + month + '-' + day + 'T' + hour!.padStart(2, '0') + ':' + minute + ':' + second;
+  const digits = (fraction ?? '').slice(0, 9).replace(/0+$/, '');
+  const offsetMinutes = zone === 'Z' ? 0 : (Number(zoneHour) * 60 + Number(zoneMinute)) * (sign === '+' ? 1 : -1);
+  if (Math.abs(offsetMinutes) >= 1440) return value;
+  const offset = offsetMinutes === 0 ? 'Z' : (offsetMinutes > 0 ? '+' : '-')
+    + String(Math.floor(Math.abs(offsetMinutes) / 60)).padStart(2, '0') + ':'
+    + String(Math.abs(offsetMinutes) % 60).padStart(2, '0');
+  return clock + (digits ? '.' + digits : '') + offset;
+}
+
+/** Go time.Time JSON input schema, including Go's accepted legacy spellings. */
+const GoTimeJSONSchema = z.string().refine(isGoTimeJSON, 'invalid Go time.Time JSON timestamp').transform(canonicalGoTimeJSON);
+
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
   /** AWS Region code for the email identity, such as eu-west-1. In https://console.aws.amazon.com/ses > Verified identities, use the Region selector; blank uses the displayed default. */
@@ -76,6 +110,22 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateEmailIdentityInput starts verification of one email address or domain. */
+export interface CreateEmailIdentityInput {
+  /** EmailIdentity is the address or domain to add under SES Console > Verified identities. */
+  "emailIdentity": string;
+}
+/** CreatedEmailIdentity describes the identity accepted for verification. */
+export interface CreatedEmailIdentity {
+  /** Name is the email address or domain. */
+  "name": string;
+  /** IdentityType is EMAIL_ADDRESS or DOMAIN. */
+  "identityType": string;
+  /** VerifiedForSending is false until the verification link or DNS records are confirmed. */
+  "verifiedForSending": boolean;
+  /** DKIMTokens are public CNAME token values for domain verification, when SES supplies them. */
+  "dkimTokens"?: Array<string> | undefined;
+}
 /** GetEmailIdentityInput identifies one SES email identity in the configured Region. */
 export interface GetEmailIdentityInput {
   "emailIdentity": string;
@@ -85,6 +135,218 @@ export interface EmailIdentityDetails {
   "name": string;
   "verificationStatus": string;
 }
+/** ListEmailIdentitiesInput requests one page of regional identities. */
+export interface ListEmailIdentitiesInput {
+  /** NextToken continues a previous page; blank starts at the beginning. */
+  "nextToken"?: string | undefined;
+  /** PageSize is 1 to 1000; zero uses 100. */
+  "pageSize"?: number | undefined;
+}
+/** EmailIdentitySummary describes one identity returned by SES. */
+export interface EmailIdentitySummary {
+  /** Name is the email address or domain. */
+  "name": string;
+  /** IdentityType is EMAIL_ADDRESS or DOMAIN. */
+  "identityType": string;
+  /** VerificationStatus is the current SES verification state. */
+  "verificationStatus": string;
+  /** SendingEnabled reports whether SES permits this identity to send. */
+  "sendingEnabled": boolean;
+}
+/** EmailIdentityPage is one bounded page and its continuation token. */
+export interface EmailIdentityPage {
+  /** Identities holds at most PageSize entries. */
+  "identities": Array<EmailIdentitySummary> | null;
+  /** NextToken continues the listing; blank means the final page. */
+  "nextToken"?: string | undefined;
+}
+/** DeleteEmailIdentityInput names one email or domain identity to remove. */
+export interface DeleteEmailIdentityInput {
+  /** EmailIdentity is the exact identity shown under SES Verified identities. */
+  "emailIdentity": string;
+}
+/** DeletedEmailIdentity identifies the identity SES removed. */
+export interface DeletedEmailIdentity {
+  /** Name is the email address or domain. */
+  "name": string;
+}
+/** SendEmailInput sends one bounded plain text message from a verified identity. */
+export interface SendEmailInput {
+  /** FromEmailAddress is a verified SES sender shown under Verified identities. */
+  "fromEmailAddress": string;
+  /** ToEmailAddress is the recipient address; sandbox accounts require a verified recipient. */
+  "toEmailAddress": string;
+  /** Subject is the UTF-8 email subject, at most 998 bytes. */
+  "subject": string;
+  /** TextBody is the UTF-8 plain text body, at most 100 KiB. */
+  "textBody": string;
+}
+/** SentEmail is the provider message identity returned after SES accepts the send. */
+export interface SentEmail {
+  /** MessageID is the SES message ID; it does not prove delivery. */
+  "messageId": string;
+}
+/** EmailTemplateContent is the subject and text and/or HTML body stored by SES. */
+export interface EmailTemplateContent {
+  /** Subject is a UTF-8 subject, at most 998 bytes, without a line break. */
+  "subject": string;
+  /** Text is the UTF-8 plain text body; blank means no text part. */
+  "text"?: string | undefined;
+  /** HTML is the UTF-8 HTML body; blank means no HTML part. */
+  "html"?: string | undefined;
+}
+/** CreateEmailTemplateInput names a new regional template and its complete content. */
+export interface CreateEmailTemplateInput {
+  /** TemplateName is the new template name. */
+  "templateName": string;
+  /** Content contains the subject and text and/or HTML body. */
+  "content": EmailTemplateContent;
+}
+/** EmailTemplate names one stored template and its complete content. */
+export interface EmailTemplate {
+  /** Name is the regional SES template name. */
+  "name": string;
+  /** Content contains its subject and body parts. */
+  "content": EmailTemplateContent;
+}
+/** GetEmailTemplateInput names one regional SES template. */
+export interface GetEmailTemplateInput {
+  /** TemplateName is the exact template name in the SES Console. */
+  "templateName": string;
+}
+/** ListEmailTemplatesInput requests one bounded page of regional template names. */
+export interface ListEmailTemplatesInput {
+  /** NextToken resumes a previous page; blank starts at the beginning. */
+  "nextToken"?: string | undefined;
+  /** PageSize is 1 to 100; zero uses 10. */
+  "pageSize"?: number | undefined;
+}
+/** EmailTemplateSummary identifies one template and its creation time. */
+export interface EmailTemplateSummary {
+  /** Name is the template name. */
+  "name": string;
+  /** CreatedAt is the SES creation timestamp. */
+  "createdAt": string;
+}
+/** EmailTemplatePage is one bounded page and its continuation token. */
+export interface EmailTemplatePage {
+  /** Templates holds at most PageSize entries. */
+  "templates": Array<EmailTemplateSummary> | null;
+  /** NextToken continues the listing; blank means the final page. */
+  "nextToken"?: string | undefined;
+}
+/** UpdateEmailTemplateInput replaces one stored template's complete content. */
+export interface UpdateEmailTemplateInput {
+  /** TemplateName is the exact regional template name. */
+  "templateName": string;
+  /** Content replaces the subject and both optional body parts. */
+  "content": EmailTemplateContent;
+}
+/** DeleteEmailTemplateInput names one stored template to remove. */
+export interface DeleteEmailTemplateInput {
+  /** TemplateName is the exact regional template name. */
+  "templateName": string;
+}
+/** DeletedEmailTemplate identifies a removed or already absent template. */
+export interface DeletedEmailTemplate {
+  /** Name is the template name. */
+  "name": string;
+}
+/** SendTemplatedEmailInput sends a stored SES template with JSON variables. */
+export interface SendTemplatedEmailInput {
+  /** FromEmailAddress is a verified SES sender. */
+  "fromEmailAddress": string;
+  /** ToEmailAddress is the recipient; sandbox accounts require a verified recipient. */
+  "toEmailAddress": string;
+  /** TemplateName is the stored template name in the connection Region. */
+  "templateName": string;
+  /** TemplateData maps placeholder names to text values; blank sends an empty JSON object. */
+  "templateData"?: { [key: string]: string } | undefined;
+}
+/** CustomVerificationEmailTemplate is the complete regional verification message. */
+export interface CustomVerificationEmailTemplate {
+  /** Name identifies the custom verification template. */
+  "name": string;
+  /** FromEmailAddress is the verified sender address. */
+  "fromEmailAddress": string;
+  /** Subject is the verification email subject. */
+  "subject": string;
+  /** Content is the UTF-8 verification email body. */
+  "content": string;
+  /** SuccessRedirectionURL receives a successfully verified recipient. */
+  "successRedirectionURL": string;
+  /** FailureRedirectionURL receives an unsuccessfully verified recipient. */
+  "failureRedirectionURL": string;
+}
+/** CreateCustomVerificationEmailTemplateInput supplies a complete new template. */
+export interface CreateCustomVerificationEmailTemplateInput {
+  /** Template includes the new name, sender, subject, content, and redirect URLs. */
+  "template": CustomVerificationEmailTemplate;
+}
+/** GetCustomVerificationEmailTemplateInput names one regional template. */
+export interface GetCustomVerificationEmailTemplateInput {
+  /** TemplateName is the exact name in SES. */
+  "templateName": string;
+}
+/** ListCustomVerificationEmailTemplatesInput requests one regional list page. */
+export interface ListCustomVerificationEmailTemplatesInput {
+  /** NextToken resumes a previous page; blank starts at the beginning. */
+  "nextToken"?: string | undefined;
+  /** PageSize is 1 to 50; zero uses 10. */
+  "pageSize"?: number | undefined;
+}
+/** CustomVerificationEmailTemplateSummary is metadata from a list page. */
+export interface CustomVerificationEmailTemplateSummary {
+  /** Name identifies the custom verification template. */
+  "name": string;
+  /** FromEmailAddress is the verified sender address. */
+  "fromEmailAddress": string;
+  /** Subject is the verification email subject. */
+  "subject": string;
+  /** SuccessRedirectionURL receives a successfully verified recipient. */
+  "successRedirectionURL": string;
+  /** FailureRedirectionURL receives an unsuccessfully verified recipient. */
+  "failureRedirectionURL": string;
+}
+/** CustomVerificationEmailTemplatePage holds one bounded page of summaries. */
+export interface CustomVerificationEmailTemplatePage {
+  /** Templates contains at most PageSize summaries. */
+  "templates": Array<CustomVerificationEmailTemplateSummary> | null;
+  /** NextToken continues the listing; blank means the final page. */
+  "nextToken"?: string | undefined;
+}
+/** UpdateCustomVerificationEmailTemplateInput replaces one template completely. */
+export interface UpdateCustomVerificationEmailTemplateInput {
+  /** Template is the full replacement, including its existing name. */
+  "template": CustomVerificationEmailTemplate;
+}
+/** DeleteCustomVerificationEmailTemplateInput names one regional template. */
+export interface DeleteCustomVerificationEmailTemplateInput {
+  /** TemplateName is the exact template name in SES. */
+  "templateName": string;
+}
+/** SendCustomVerificationEmailInput requests one verification email. */
+export interface SendCustomVerificationEmailInput {
+  /** EmailAddress is the recipient to verify. */
+  "emailAddress": string;
+  /** TemplateName is the existing custom verification template. */
+  "templateName": string;
+  /** ConfigurationSetName is optional; blank uses the account default. */
+  "configurationSetName"?: string | undefined;
+}
+
+/** Runtime validator for CreateEmailIdentityInput. */
+export const CreateEmailIdentityInputSchema = z.strictObject({
+  "emailIdentity": z.string(),
+}) satisfies z.ZodType<CreateEmailIdentityInput>;
+
+/** Runtime validator for CreatedEmailIdentity. */
+export const CreatedEmailIdentitySchema = z.strictObject({
+  "name": z.string(),
+  "identityType": z.string(),
+  "verifiedForSending": z.boolean(),
+  "dkimTokens": z.array(z.string()).optional(),
+}) satisfies z.ZodType<CreatedEmailIdentity>;
 
 /** Runtime validator for GetEmailIdentityInput. */
 export const GetEmailIdentityInputSchema = z.strictObject({
@@ -96,3 +358,170 @@ export const EmailIdentityDetailsSchema = z.strictObject({
   "name": z.string(),
   "verificationStatus": z.string(),
 }) satisfies z.ZodType<EmailIdentityDetails>;
+
+/** Runtime validator for ListEmailIdentitiesInput. */
+export const ListEmailIdentitiesInputSchema = z.strictObject({
+  "nextToken": z.string().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListEmailIdentitiesInput>;
+
+/** Runtime validator for EmailIdentitySummary. */
+export const EmailIdentitySummarySchema = z.strictObject({
+  "name": z.string(),
+  "identityType": z.string(),
+  "verificationStatus": z.string(),
+  "sendingEnabled": z.boolean(),
+}) satisfies z.ZodType<EmailIdentitySummary>;
+
+/** Runtime validator for EmailIdentityPage. */
+export const EmailIdentityPageSchema = z.strictObject({
+  "identities": z.array(EmailIdentitySummarySchema).nullable(),
+  "nextToken": z.string().optional(),
+}) satisfies z.ZodType<EmailIdentityPage>;
+
+/** Runtime validator for DeleteEmailIdentityInput. */
+export const DeleteEmailIdentityInputSchema = z.strictObject({
+  "emailIdentity": z.string(),
+}) satisfies z.ZodType<DeleteEmailIdentityInput>;
+
+/** Runtime validator for DeletedEmailIdentity. */
+export const DeletedEmailIdentitySchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<DeletedEmailIdentity>;
+
+/** Runtime validator for SendEmailInput. */
+export const SendEmailInputSchema = z.strictObject({
+  "fromEmailAddress": z.string(),
+  "toEmailAddress": z.string(),
+  "subject": z.string(),
+  "textBody": z.string(),
+}) satisfies z.ZodType<SendEmailInput>;
+
+/** Runtime validator for SentEmail. */
+export const SentEmailSchema = z.strictObject({
+  "messageId": z.string(),
+}) satisfies z.ZodType<SentEmail>;
+
+/** Runtime validator for EmailTemplateContent. */
+export const EmailTemplateContentSchema = z.strictObject({
+  "subject": z.string(),
+  "text": z.string().optional(),
+  "html": z.string().optional(),
+}) satisfies z.ZodType<EmailTemplateContent>;
+
+/** Runtime validator for CreateEmailTemplateInput. */
+export const CreateEmailTemplateInputSchema = z.strictObject({
+  "templateName": z.string(),
+  "content": EmailTemplateContentSchema,
+}) satisfies z.ZodType<CreateEmailTemplateInput>;
+
+/** Runtime validator for EmailTemplate. */
+export const EmailTemplateSchema = z.strictObject({
+  "name": z.string(),
+  "content": EmailTemplateContentSchema,
+}) satisfies z.ZodType<EmailTemplate>;
+
+/** Runtime validator for GetEmailTemplateInput. */
+export const GetEmailTemplateInputSchema = z.strictObject({
+  "templateName": z.string(),
+}) satisfies z.ZodType<GetEmailTemplateInput>;
+
+/** Runtime validator for ListEmailTemplatesInput. */
+export const ListEmailTemplatesInputSchema = z.strictObject({
+  "nextToken": z.string().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListEmailTemplatesInput>;
+
+/** Runtime validator for EmailTemplateSummary. */
+export const EmailTemplateSummarySchema = z.strictObject({
+  "name": z.string(),
+  "createdAt": GoTimeJSONSchema,
+}) satisfies z.ZodType<EmailTemplateSummary>;
+
+/** Runtime validator for EmailTemplatePage. */
+export const EmailTemplatePageSchema = z.strictObject({
+  "templates": z.array(EmailTemplateSummarySchema).nullable(),
+  "nextToken": z.string().optional(),
+}) satisfies z.ZodType<EmailTemplatePage>;
+
+/** Runtime validator for UpdateEmailTemplateInput. */
+export const UpdateEmailTemplateInputSchema = z.strictObject({
+  "templateName": z.string(),
+  "content": EmailTemplateContentSchema,
+}) satisfies z.ZodType<UpdateEmailTemplateInput>;
+
+/** Runtime validator for DeleteEmailTemplateInput. */
+export const DeleteEmailTemplateInputSchema = z.strictObject({
+  "templateName": z.string(),
+}) satisfies z.ZodType<DeleteEmailTemplateInput>;
+
+/** Runtime validator for DeletedEmailTemplate. */
+export const DeletedEmailTemplateSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<DeletedEmailTemplate>;
+
+/** Runtime validator for SendTemplatedEmailInput. */
+export const SendTemplatedEmailInputSchema = z.strictObject({
+  "fromEmailAddress": z.string(),
+  "toEmailAddress": z.string(),
+  "templateName": z.string(),
+  "templateData": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<SendTemplatedEmailInput>;
+
+/** Runtime validator for CustomVerificationEmailTemplate. */
+export const CustomVerificationEmailTemplateSchema = z.strictObject({
+  "name": z.string(),
+  "fromEmailAddress": z.string(),
+  "subject": z.string(),
+  "content": z.string(),
+  "successRedirectionURL": z.string(),
+  "failureRedirectionURL": z.string(),
+}) satisfies z.ZodType<CustomVerificationEmailTemplate>;
+
+/** Runtime validator for CreateCustomVerificationEmailTemplateInput. */
+export const CreateCustomVerificationEmailTemplateInputSchema = z.strictObject({
+  "template": CustomVerificationEmailTemplateSchema,
+}) satisfies z.ZodType<CreateCustomVerificationEmailTemplateInput>;
+
+/** Runtime validator for GetCustomVerificationEmailTemplateInput. */
+export const GetCustomVerificationEmailTemplateInputSchema = z.strictObject({
+  "templateName": z.string(),
+}) satisfies z.ZodType<GetCustomVerificationEmailTemplateInput>;
+
+/** Runtime validator for ListCustomVerificationEmailTemplatesInput. */
+export const ListCustomVerificationEmailTemplatesInputSchema = z.strictObject({
+  "nextToken": z.string().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListCustomVerificationEmailTemplatesInput>;
+
+/** Runtime validator for CustomVerificationEmailTemplateSummary. */
+export const CustomVerificationEmailTemplateSummarySchema = z.strictObject({
+  "name": z.string(),
+  "fromEmailAddress": z.string(),
+  "subject": z.string(),
+  "successRedirectionURL": z.string(),
+  "failureRedirectionURL": z.string(),
+}) satisfies z.ZodType<CustomVerificationEmailTemplateSummary>;
+
+/** Runtime validator for CustomVerificationEmailTemplatePage. */
+export const CustomVerificationEmailTemplatePageSchema = z.strictObject({
+  "templates": z.array(CustomVerificationEmailTemplateSummarySchema).nullable(),
+  "nextToken": z.string().optional(),
+}) satisfies z.ZodType<CustomVerificationEmailTemplatePage>;
+
+/** Runtime validator for UpdateCustomVerificationEmailTemplateInput. */
+export const UpdateCustomVerificationEmailTemplateInputSchema = z.strictObject({
+  "template": CustomVerificationEmailTemplateSchema,
+}) satisfies z.ZodType<UpdateCustomVerificationEmailTemplateInput>;
+
+/** Runtime validator for DeleteCustomVerificationEmailTemplateInput. */
+export const DeleteCustomVerificationEmailTemplateInputSchema = z.strictObject({
+  "templateName": z.string(),
+}) satisfies z.ZodType<DeleteCustomVerificationEmailTemplateInput>;
+
+/** Runtime validator for SendCustomVerificationEmailInput. */
+export const SendCustomVerificationEmailInputSchema = z.strictObject({
+  "emailAddress": z.string(),
+  "templateName": z.string(),
+  "configurationSetName": z.string().optional(),
+}) satisfies z.ZodType<SendCustomVerificationEmailInput>;

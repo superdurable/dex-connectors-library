@@ -2,12 +2,43 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "amazon-ses";
 /** Provider identity for named connections. */
 export const ProviderID = "amazon-ses";
+
+/** Branch IDs for createEmailIdentity. */
+export const CreateEmailIdentityBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** SES accepted the identity for verification. */
+export const CreateEmailIdentityBranchCreated = CreateEmailIdentityBranch.Created;
+/** SES conclusively rejected the identity creation. */
+export const CreateEmailIdentityBranchProviderRejected = CreateEmailIdentityBranch.ProviderRejected;
+/** SES may have created the identity but the capped sends could not confirm it. */
+export const CreateEmailIdentityBranchUncertain = CreateEmailIdentityBranch.Uncertain;
+/** The identity or connection is invalid. */
+export const CreateEmailIdentityBranchDefect = CreateEmailIdentityBranch.Defect;
+/** Manifest definition for createEmailIdentity. */
+export const CreateEmailIdentityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createEmailIdentity" },
+  branches: [
+    { id: "created", description: "SES accepted the identity for verification." },
+    { id: "providerRejected", description: "SES conclusively rejected the identity creation.", optional: true },
+    { id: "uncertain", description: "SES may have created the identity but the capped sends could not confirm it.", optional: true },
+    { id: "defect", description: "The identity or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createEmailIdentity. */
+export const CreateEmailIdentityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getEmailIdentity. */
 export const GetEmailIdentityBranch = {
@@ -41,3 +72,441 @@ export const GetEmailIdentityDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getEmailIdentity. */
 export const GetEmailIdentityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listEmailIdentities. */
+export const ListEmailIdentitiesBranch = {
+  Page: "page",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** AWS returned a page of identities. */
+export const ListEmailIdentitiesBranchPage = ListEmailIdentitiesBranch.Page;
+/** AWS conclusively rejected the listing. */
+export const ListEmailIdentitiesBranchProviderRejected = ListEmailIdentitiesBranch.ProviderRejected;
+/** AWS returned malformed or oversized identity data. */
+export const ListEmailIdentitiesBranchInvalidResponse = ListEmailIdentitiesBranch.InvalidResponse;
+/** The page size or token is invalid. */
+export const ListEmailIdentitiesBranchDefect = ListEmailIdentitiesBranch.Defect;
+/** Manifest definition for listEmailIdentities. */
+export const ListEmailIdentitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listEmailIdentities" },
+  branches: [
+    { id: "page", description: "AWS returned a page of identities." },
+    { id: "providerRejected", description: "AWS conclusively rejected the listing.", optional: true },
+    { id: "invalidResponse", description: "AWS returned malformed or oversized identity data.", optional: true },
+    { id: "defect", description: "The page size or token is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listEmailIdentities. */
+export const ListEmailIdentitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteEmailIdentity. */
+export const DeleteEmailIdentityBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The identity is absent after the deletion. */
+export const DeleteEmailIdentityBranchDeleted = DeleteEmailIdentityBranch.Deleted;
+/** AWS conclusively rejected the deletion. */
+export const DeleteEmailIdentityBranchProviderRejected = DeleteEmailIdentityBranch.ProviderRejected;
+/** The identity or connection is invalid. */
+export const DeleteEmailIdentityBranchDefect = DeleteEmailIdentityBranch.Defect;
+/** Manifest definition for deleteEmailIdentity. */
+export const DeleteEmailIdentityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteEmailIdentity" },
+  branches: [
+    { id: "deleted", description: "The identity is absent after the deletion." },
+    { id: "providerRejected", description: "AWS conclusively rejected the deletion.", optional: true },
+    { id: "defect", description: "The identity or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteEmailIdentity. */
+export const DeleteEmailIdentityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendEmail. */
+export const SendEmailBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** SES accepted the message and returned its message ID. */
+export const SendEmailBranchSent = SendEmailBranch.Sent;
+/** SES definitively rejected the sender, recipient, or content. */
+export const SendEmailBranchProviderRejected = SendEmailBranch.ProviderRejected;
+/** The send cap was reached without confirmation; a duplicate email may have been sent. */
+export const SendEmailBranchUncertain = SendEmailBranch.Uncertain;
+/** The input or connection is invalid. */
+export const SendEmailBranchDefect = SendEmailBranch.Defect;
+/** Manifest definition for sendEmail. */
+export const SendEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendEmail" },
+  branches: [
+    { id: "sent", description: "SES accepted the message and returned its message ID." },
+    { id: "providerRejected", description: "SES definitively rejected the sender, recipient, or content.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirmation; a duplicate email may have been sent.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendEmail. */
+export const SendEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createEmailTemplate. */
+export const CreateEmailTemplateBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** SES accepted the template creation. */
+export const CreateEmailTemplateBranchCreated = CreateEmailTemplateBranch.Created;
+/** SES conclusively refused creation or the name has different content. */
+export const CreateEmailTemplateBranchProviderRejected = CreateEmailTemplateBranch.ProviderRejected;
+/** The template might exist but the capped sends could not confirm it. */
+export const CreateEmailTemplateBranchUncertain = CreateEmailTemplateBranch.Uncertain;
+/** The template content or connection is invalid. */
+export const CreateEmailTemplateBranchDefect = CreateEmailTemplateBranch.Defect;
+/** Manifest definition for createEmailTemplate. */
+export const CreateEmailTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createEmailTemplate" },
+  branches: [
+    { id: "created", description: "SES accepted the template creation." },
+    { id: "providerRejected", description: "SES conclusively refused creation or the name has different content.", optional: true },
+    { id: "uncertain", description: "The template might exist but the capped sends could not confirm it.", optional: true },
+    { id: "defect", description: "The template content or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createEmailTemplate. */
+export const CreateEmailTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getEmailTemplate. */
+export const GetEmailTemplateBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SES returned the complete template. */
+export const GetEmailTemplateBranchFound = GetEmailTemplateBranch.Found;
+/** The template does not exist. */
+export const GetEmailTemplateBranchMissing = GetEmailTemplateBranch.Missing;
+/** SES conclusively refused the read. */
+export const GetEmailTemplateBranchProviderRejected = GetEmailTemplateBranch.ProviderRejected;
+/** SES returned invalid or oversized template content. */
+export const GetEmailTemplateBranchInvalidResponse = GetEmailTemplateBranch.InvalidResponse;
+/** The name or connection is invalid. */
+export const GetEmailTemplateBranchDefect = GetEmailTemplateBranch.Defect;
+/** Manifest definition for getEmailTemplate. */
+export const GetEmailTemplateDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getEmailTemplate" },
+  branches: [
+    { id: "found", description: "SES returned the complete template." },
+    { id: "missing", description: "The template does not exist.", optional: true },
+    { id: "providerRejected", description: "SES conclusively refused the read.", optional: true },
+    { id: "invalidResponse", description: "SES returned invalid or oversized template content.", optional: true },
+    { id: "defect", description: "The name or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getEmailTemplate. */
+export const GetEmailTemplateMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listEmailTemplates. */
+export const ListEmailTemplatesBranch = {
+  Page: "page",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SES returned one page of template names. */
+export const ListEmailTemplatesBranchPage = ListEmailTemplatesBranch.Page;
+/** SES conclusively refused the listing. */
+export const ListEmailTemplatesBranchProviderRejected = ListEmailTemplatesBranch.ProviderRejected;
+/** SES returned invalid or oversized metadata. */
+export const ListEmailTemplatesBranchInvalidResponse = ListEmailTemplatesBranch.InvalidResponse;
+/** The page size or token is invalid. */
+export const ListEmailTemplatesBranchDefect = ListEmailTemplatesBranch.Defect;
+/** Manifest definition for listEmailTemplates. */
+export const ListEmailTemplatesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listEmailTemplates" },
+  branches: [
+    { id: "page", description: "SES returned one page of template names." },
+    { id: "providerRejected", description: "SES conclusively refused the listing.", optional: true },
+    { id: "invalidResponse", description: "SES returned invalid or oversized metadata.", optional: true },
+    { id: "defect", description: "The page size or token is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listEmailTemplates. */
+export const ListEmailTemplatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateEmailTemplate. */
+export const UpdateEmailTemplateBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** SES accepted the replacement. */
+export const UpdateEmailTemplateBranchUpdated = UpdateEmailTemplateBranch.Updated;
+/** SES conclusively refused the replacement. */
+export const UpdateEmailTemplateBranchProviderRejected = UpdateEmailTemplateBranch.ProviderRejected;
+/** The name, content, or connection is invalid. */
+export const UpdateEmailTemplateBranchDefect = UpdateEmailTemplateBranch.Defect;
+/** Manifest definition for updateEmailTemplate. */
+export const UpdateEmailTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateEmailTemplate" },
+  branches: [
+    { id: "updated", description: "SES accepted the replacement." },
+    { id: "providerRejected", description: "SES conclusively refused the replacement.", optional: true },
+    { id: "defect", description: "The name, content, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateEmailTemplate. */
+export const UpdateEmailTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteEmailTemplate. */
+export const DeleteEmailTemplateBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The template is absent. */
+export const DeleteEmailTemplateBranchDeleted = DeleteEmailTemplateBranch.Deleted;
+/** SES conclusively refused deletion. */
+export const DeleteEmailTemplateBranchProviderRejected = DeleteEmailTemplateBranch.ProviderRejected;
+/** The name or connection is invalid. */
+export const DeleteEmailTemplateBranchDefect = DeleteEmailTemplateBranch.Defect;
+/** Manifest definition for deleteEmailTemplate. */
+export const DeleteEmailTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteEmailTemplate" },
+  branches: [
+    { id: "deleted", description: "The template is absent." },
+    { id: "providerRejected", description: "SES conclusively refused deletion.", optional: true },
+    { id: "defect", description: "The name or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteEmailTemplate. */
+export const DeleteEmailTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendTemplatedEmail. */
+export const SendTemplatedEmailBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** SES accepted the templated message. */
+export const SendTemplatedEmailBranchSent = SendTemplatedEmailBranch.Sent;
+/** SES conclusively refused the sender, template, or recipient. */
+export const SendTemplatedEmailBranchProviderRejected = SendTemplatedEmailBranch.ProviderRejected;
+/** The send cap was reached without confirmation. */
+export const SendTemplatedEmailBranchUncertain = SendTemplatedEmailBranch.Uncertain;
+/** The sender, recipient, data, or connection is invalid. */
+export const SendTemplatedEmailBranchDefect = SendTemplatedEmailBranch.Defect;
+/** Manifest definition for sendTemplatedEmail. */
+export const SendTemplatedEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendTemplatedEmail" },
+  branches: [
+    { id: "sent", description: "SES accepted the templated message." },
+    { id: "providerRejected", description: "SES conclusively refused the sender, template, or recipient.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirmation.", optional: true },
+    { id: "defect", description: "The sender, recipient, data, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendTemplatedEmail. */
+export const SendTemplatedEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createCustomVerificationEmailTemplate. */
+export const CreateCustomVerificationEmailTemplateBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** SES accepted the template creation. */
+export const CreateCustomVerificationEmailTemplateBranchCreated = CreateCustomVerificationEmailTemplateBranch.Created;
+/** SES conclusively rejected creation or the name has different content. */
+export const CreateCustomVerificationEmailTemplateBranchProviderRejected = CreateCustomVerificationEmailTemplateBranch.ProviderRejected;
+/** Creation may have happened but could not be confirmed. */
+export const CreateCustomVerificationEmailTemplateBranchUncertain = CreateCustomVerificationEmailTemplateBranch.Uncertain;
+/** The template content or connection is invalid. */
+export const CreateCustomVerificationEmailTemplateBranchDefect = CreateCustomVerificationEmailTemplateBranch.Defect;
+/** Manifest definition for createCustomVerificationEmailTemplate. */
+export const CreateCustomVerificationEmailTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCustomVerificationEmailTemplate" },
+  branches: [
+    { id: "created", description: "SES accepted the template creation." },
+    { id: "providerRejected", description: "SES conclusively rejected creation or the name has different content.", optional: true },
+    { id: "uncertain", description: "Creation may have happened but could not be confirmed.", optional: true },
+    { id: "defect", description: "The template content or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCustomVerificationEmailTemplate. */
+export const CreateCustomVerificationEmailTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getCustomVerificationEmailTemplate. */
+export const GetCustomVerificationEmailTemplateBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SES returned the verification template. */
+export const GetCustomVerificationEmailTemplateBranchFound = GetCustomVerificationEmailTemplateBranch.Found;
+/** The verification template is absent. */
+export const GetCustomVerificationEmailTemplateBranchMissing = GetCustomVerificationEmailTemplateBranch.Missing;
+/** SES refused the read. */
+export const GetCustomVerificationEmailTemplateBranchProviderRejected = GetCustomVerificationEmailTemplateBranch.ProviderRejected;
+/** SES returned invalid template content. */
+export const GetCustomVerificationEmailTemplateBranchInvalidResponse = GetCustomVerificationEmailTemplateBranch.InvalidResponse;
+/** The name or connection is invalid. */
+export const GetCustomVerificationEmailTemplateBranchDefect = GetCustomVerificationEmailTemplateBranch.Defect;
+/** Manifest definition for getCustomVerificationEmailTemplate. */
+export const GetCustomVerificationEmailTemplateDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCustomVerificationEmailTemplate" },
+  branches: [
+    { id: "found", description: "SES returned the verification template." },
+    { id: "missing", description: "The verification template is absent.", optional: true },
+    { id: "providerRejected", description: "SES refused the read.", optional: true },
+    { id: "invalidResponse", description: "SES returned invalid template content.", optional: true },
+    { id: "defect", description: "The name or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCustomVerificationEmailTemplate. */
+export const GetCustomVerificationEmailTemplateMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCustomVerificationEmailTemplates. */
+export const ListCustomVerificationEmailTemplatesBranch = {
+  Page: "page",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SES returned a page of verification templates. */
+export const ListCustomVerificationEmailTemplatesBranchPage = ListCustomVerificationEmailTemplatesBranch.Page;
+/** SES refused the listing. */
+export const ListCustomVerificationEmailTemplatesBranchProviderRejected = ListCustomVerificationEmailTemplatesBranch.ProviderRejected;
+/** SES returned invalid template metadata. */
+export const ListCustomVerificationEmailTemplatesBranchInvalidResponse = ListCustomVerificationEmailTemplatesBranch.InvalidResponse;
+/** The page size or token is invalid. */
+export const ListCustomVerificationEmailTemplatesBranchDefect = ListCustomVerificationEmailTemplatesBranch.Defect;
+/** Manifest definition for listCustomVerificationEmailTemplates. */
+export const ListCustomVerificationEmailTemplatesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCustomVerificationEmailTemplates" },
+  branches: [
+    { id: "page", description: "SES returned a page of verification templates." },
+    { id: "providerRejected", description: "SES refused the listing.", optional: true },
+    { id: "invalidResponse", description: "SES returned invalid template metadata.", optional: true },
+    { id: "defect", description: "The page size or token is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCustomVerificationEmailTemplates. */
+export const ListCustomVerificationEmailTemplatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateCustomVerificationEmailTemplate. */
+export const UpdateCustomVerificationEmailTemplateBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** SES accepted the absolute replacement. */
+export const UpdateCustomVerificationEmailTemplateBranchUpdated = UpdateCustomVerificationEmailTemplateBranch.Updated;
+/** SES refused the replacement. */
+export const UpdateCustomVerificationEmailTemplateBranchProviderRejected = UpdateCustomVerificationEmailTemplateBranch.ProviderRejected;
+/** The template content or connection is invalid. */
+export const UpdateCustomVerificationEmailTemplateBranchDefect = UpdateCustomVerificationEmailTemplateBranch.Defect;
+/** Manifest definition for updateCustomVerificationEmailTemplate. */
+export const UpdateCustomVerificationEmailTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCustomVerificationEmailTemplate" },
+  branches: [
+    { id: "updated", description: "SES accepted the absolute replacement." },
+    { id: "providerRejected", description: "SES refused the replacement.", optional: true },
+    { id: "defect", description: "The template content or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCustomVerificationEmailTemplate. */
+export const UpdateCustomVerificationEmailTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCustomVerificationEmailTemplate. */
+export const DeleteCustomVerificationEmailTemplateBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The template is absent. */
+export const DeleteCustomVerificationEmailTemplateBranchDeleted = DeleteCustomVerificationEmailTemplateBranch.Deleted;
+/** SES refused the deletion. */
+export const DeleteCustomVerificationEmailTemplateBranchProviderRejected = DeleteCustomVerificationEmailTemplateBranch.ProviderRejected;
+/** The template name or connection is invalid. */
+export const DeleteCustomVerificationEmailTemplateBranchDefect = DeleteCustomVerificationEmailTemplateBranch.Defect;
+/** Manifest definition for deleteCustomVerificationEmailTemplate. */
+export const DeleteCustomVerificationEmailTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCustomVerificationEmailTemplate" },
+  branches: [
+    { id: "deleted", description: "The template is absent." },
+    { id: "providerRejected", description: "SES refused the deletion.", optional: true },
+    { id: "defect", description: "The template name or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCustomVerificationEmailTemplate. */
+export const DeleteCustomVerificationEmailTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendCustomVerificationEmail. */
+export const SendCustomVerificationEmailBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** SES accepted the verification email. */
+export const SendCustomVerificationEmailBranchSent = SendCustomVerificationEmailBranch.Sent;
+/** SES refused the template or recipient. */
+export const SendCustomVerificationEmailBranchProviderRejected = SendCustomVerificationEmailBranch.ProviderRejected;
+/** The send cap was reached without confirmation. */
+export const SendCustomVerificationEmailBranchUncertain = SendCustomVerificationEmailBranch.Uncertain;
+/** The template, recipient, or connection is invalid. */
+export const SendCustomVerificationEmailBranchDefect = SendCustomVerificationEmailBranch.Defect;
+/** Manifest definition for sendCustomVerificationEmail. */
+export const SendCustomVerificationEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendCustomVerificationEmail" },
+  branches: [
+    { id: "sent", description: "SES accepted the verification email." },
+    { id: "providerRejected", description: "SES refused the template or recipient.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirmation.", optional: true },
+    { id: "defect", description: "The template, recipient, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendCustomVerificationEmail. */
+export const SendCustomVerificationEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

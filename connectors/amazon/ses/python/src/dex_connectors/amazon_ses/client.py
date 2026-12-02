@@ -9,6 +9,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 import httpx
@@ -39,6 +40,9 @@ from .models import EmailIdentityDetails, GetEmailIdentityInput
 from .sigv4 import sign_headers
 
 _EMAIL_IDENTITY = re.compile(r"^[A-Za-z0-9._+@-]{1,254}$")
+if TYPE_CHECKING:
+    from . import management
+
 _REGION = re.compile(r"^[a-z]{2}(?:-gov)?-[a-z]+-[0-9]+$")
 
 
@@ -65,7 +69,7 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Em
 
 
 class Client:
-    """Resolve AWS credentials and sign each GetEmailIdentity request."""
+    """Resolve AWS credentials and sign regional SES requests."""
 
     def __init__(
         self,
@@ -95,29 +99,153 @@ class Client:
         """Bind the getEmailIdentity Query to this client."""
         return GetEmailIdentityOperation(self)
 
+    def create_email_identity(self) -> management.CreateEmailIdentityOperation:
+        """Bind the create email identity operation."""
+        from .management import CreateEmailIdentityOperation
+
+        return CreateEmailIdentityOperation(self)
+
+    def list_email_identities(self) -> management.ListEmailIdentitiesOperation:
+        """Bind the list email identities operation."""
+        from .management import ListEmailIdentitiesOperation
+
+        return ListEmailIdentitiesOperation(self)
+
+    def delete_email_identity(self) -> management.DeleteEmailIdentityOperation:
+        """Bind the delete email identity operation."""
+        from .management import DeleteEmailIdentityOperation
+
+        return DeleteEmailIdentityOperation(self)
+
+    def send_email(self) -> management.SendEmailOperation:
+        """Bind the send email operation."""
+        from .management import SendEmailOperation
+
+        return SendEmailOperation(self)
+
+    def create_email_template(self) -> management.CreateEmailTemplateOperation:
+        """Bind the create email template operation."""
+        from .management import CreateEmailTemplateOperation
+
+        return CreateEmailTemplateOperation(self)
+
+    def get_email_template(self) -> management.GetEmailTemplateOperation:
+        """Bind the get email template operation."""
+        from .management import GetEmailTemplateOperation
+
+        return GetEmailTemplateOperation(self)
+
+    def list_email_templates(self) -> management.ListEmailTemplatesOperation:
+        """Bind the list email templates operation."""
+        from .management import ListEmailTemplatesOperation
+
+        return ListEmailTemplatesOperation(self)
+
+    def update_email_template(self) -> management.UpdateEmailTemplateOperation:
+        """Bind the update email template operation."""
+        from .management import UpdateEmailTemplateOperation
+
+        return UpdateEmailTemplateOperation(self)
+
+    def delete_email_template(self) -> management.DeleteEmailTemplateOperation:
+        """Bind the delete email template operation."""
+        from .management import DeleteEmailTemplateOperation
+
+        return DeleteEmailTemplateOperation(self)
+
+    def send_templated_email(self) -> management.SendTemplatedEmailOperation:
+        """Bind the send templated email operation."""
+        from .management import SendTemplatedEmailOperation
+
+        return SendTemplatedEmailOperation(self)
+
+    def create_custom_verification_email_template(
+        self,
+    ) -> management.CreateCustomVerificationEmailTemplateOperation:
+        """Bind the create custom verification email template operation."""
+        from .management import CreateCustomVerificationEmailTemplateOperation
+
+        return CreateCustomVerificationEmailTemplateOperation(self)
+
+    def get_custom_verification_email_template(
+        self,
+    ) -> management.GetCustomVerificationEmailTemplateOperation:
+        """Bind the get custom verification email template operation."""
+        from .management import GetCustomVerificationEmailTemplateOperation
+
+        return GetCustomVerificationEmailTemplateOperation(self)
+
+    def list_custom_verification_email_templates(
+        self,
+    ) -> management.ListCustomVerificationEmailTemplatesOperation:
+        """Bind the list custom verification email templates operation."""
+        from .management import ListCustomVerificationEmailTemplatesOperation
+
+        return ListCustomVerificationEmailTemplatesOperation(self)
+
+    def update_custom_verification_email_template(
+        self,
+    ) -> management.UpdateCustomVerificationEmailTemplateOperation:
+        """Bind the update custom verification email template operation."""
+        from .management import UpdateCustomVerificationEmailTemplateOperation
+
+        return UpdateCustomVerificationEmailTemplateOperation(self)
+
+    def delete_custom_verification_email_template(
+        self,
+    ) -> management.DeleteCustomVerificationEmailTemplateOperation:
+        """Bind the delete custom verification email template operation."""
+        from .management import DeleteCustomVerificationEmailTemplateOperation
+
+        return DeleteCustomVerificationEmailTemplateOperation(self)
+
+    def send_custom_verification_email(self) -> management.SendCustomVerificationEmailOperation:
+        """Bind the send custom verification email operation."""
+        from .management import SendCustomVerificationEmailOperation
+
+        return SendCustomVerificationEmailOperation(self)
+
     async def aclose(self) -> None:
         """Close an owned transport after Worker shutdown."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get_email_identity(self, call: Call, name: str) -> _Exchange:
+        return await self._request(call, "GET", "/v2/email/identities/" + _identity_path_segment(name))
+
+    async def _signing_credentials(self, call: Call) -> tuple[str, str, str] | None:
         try:
             credentials = await self.credentials.resolve(call)
             access_key = credentials.access_key_id.reveal()
             secret_key = credentials.secret_access_key.reveal()
             session_token = credentials.session_token.reveal()
         except (ValueError, LookupError, OSError, AttributeError):
-            return _Exchange(error="credential")
+            return None
         if not all((is_header_safe_credential(access_key), is_header_safe_credential(secret_key))) or (
             session_token and not is_header_safe_credential(session_token)
         ):
+            return None
+        return access_key, secret_key, session_token
+
+    async def _request(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        payload: bytes | None = None,
+        *,
+        credentials: tuple[str, str, str] | None = None,
+    ) -> _Exchange:
+        credentials = credentials if credentials is not None else await self._signing_credentials(call)
+        if credentials is None:
             return _Exchange(error="credential")
-        url = self.endpoint + "/v2/email/identities/" + quote(name, safe="")
+        access_key, secret_key, session_token = credentials
+        url = self.endpoint + path
         headers = sign_headers(
-            method="GET",
+            method=method,
             url=url,
-            headers={},
-            body=b"",
+            headers={"Content-Type": "application/json"} if payload is not None else {},
+            body=payload or b"",
             access_key_id=access_key,
             secret_access_key=secret_key,
             session_token=session_token,
@@ -126,7 +254,7 @@ class Client:
             signing_time=self.now(),
         )
         try:
-            request = self.http_client.build_request("GET", url, headers=headers)
+            request = self.http_client.build_request(method, url, headers=headers, content=payload)
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
             return _Exchange(error="request")
@@ -143,6 +271,10 @@ class Client:
             return _Exchange(status=response.status_code, body=body, retry_after=retry_after)
         finally:
             await response.aclose()
+
+
+def _identity_path_segment(name: str) -> str:
+    return quote(name, safe="@+")
 
 
 class GetEmailIdentityOperation:

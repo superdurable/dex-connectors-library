@@ -1,3 +1,5 @@
 # Python identity lookup example
 
 The Worker runs `AmazonSESIdentityLookupPython` through the static `amazon-ses` connection and stores the identity details. Configure `region`, `access_key_id`, and `secret_access_key` as described in the [connector README](../../../README.md). From `connectors/amazon/ses/python`, run `uv run python -m examples.identity_lookup.worker` with the project `DEX_PROJECT_*` environment and a running `dexcli dev` service. Start the Flow with a unique ID and input `{"emailIdentity":"example.com"}`. Optional branches are unwired. `integration_test.py` runs the same Flow against real Dex and a local provider fixture.
+
+The Worker also registers [the other identity, template, and email Flows](operations.py). For example, start `AmazonSESListEmailIdentitiesPython` with `{"pageSize":10}` to read the first identity page. The email Flows return the SES message ID on acknowledgment and use the Step send cap when an outcome is unclear. The integration tests exercise retries and the uncertain outcome against local SES responses.

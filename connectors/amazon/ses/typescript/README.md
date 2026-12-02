@@ -1,3 +1,3 @@
 # Amazon SES TypeScript connector
 
-The `getEmailIdentity` Query reads an email address or domain verification status. Configure AWS Region and signing credentials as described in the [connector README](../README.md). The [runnable Flow](examples/identity-lookup/README.md) exercises a real Dex Worker and local provider fixture. Live AWS access has not been verified.
+The connector provides Step factories for all 17 SES operations, including regional identities, email templates, custom verification templates, and sending. Configure the AWS Region, IAM permissions, and signing credentials as described in the [connector README](../README.md). The [runnable Flows](examples/identity-lookup/README.md) exercise a real Dex Worker and local SES responses. Live AWS access has not been verified.

@@ -13,6 +13,24 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.amazon_ses import new_project_connection
 
 from .flow import CONNECTION_NAME, IdentityLookupFlow
+from .operations import (
+    CreateCustomVerificationEmailTemplateFlow,
+    CreateEmailIdentityFlow,
+    CreateEmailTemplateFlow,
+    DeleteCustomVerificationEmailTemplateFlow,
+    DeleteEmailIdentityFlow,
+    DeleteEmailTemplateFlow,
+    GetCustomVerificationEmailTemplateFlow,
+    GetEmailTemplateFlow,
+    ListCustomVerificationEmailTemplatesFlow,
+    ListEmailIdentitiesFlow,
+    ListEmailTemplatesFlow,
+    SendCustomVerificationEmailFlow,
+    SendEmailFlow,
+    SendTemplatedEmailFlow,
+    UpdateCustomVerificationEmailTemplateFlow,
+    UpdateEmailTemplateFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +40,28 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([IdentityLookupFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                IdentityLookupFlow(connection),
+                CreateEmailIdentityFlow(connection),
+                ListEmailIdentitiesFlow(connection),
+                DeleteEmailIdentityFlow(connection),
+                SendEmailFlow(connection),
+                CreateEmailTemplateFlow(connection),
+                GetEmailTemplateFlow(connection),
+                ListEmailTemplatesFlow(connection),
+                UpdateEmailTemplateFlow(connection),
+                DeleteEmailTemplateFlow(connection),
+                SendTemplatedEmailFlow(connection),
+                CreateCustomVerificationEmailTemplateFlow(connection),
+                GetCustomVerificationEmailTemplateFlow(connection),
+                ListCustomVerificationEmailTemplatesFlow(connection),
+                UpdateCustomVerificationEmailTemplateFlow(connection),
+                DeleteCustomVerificationEmailTemplateFlow(connection),
+                SendCustomVerificationEmailFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-ses-identity-lookup-blobs"),
