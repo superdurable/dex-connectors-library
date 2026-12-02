@@ -3,12 +3,15 @@
 
 import { ReauthorizationRequiredError, SecretString, newQueryBranch, newQueryRetry, resolveCredential, type Call, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oauthtoken';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetContactDefinition } from './generated/definitions.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { ContactSummary, Config, CredentialSource, Credentials, GetContactInput } from './generated/models.js';
 
-const contactUUIDPattern = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+import * as managed from './management.js';
+
+/** Recognize UUIDs accepted by the OData operation paths. */
+export const contactUUIDPattern = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 const emptyContact = (): ContactSummary => ({ id: '', name: '', email: '' });
 
 /** Injectable provider sender for tests and local applications. */
@@ -16,14 +19,15 @@ export interface CreatioClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
-  status: number;
-  body: Uint8Array;
-  retryAfterMs: number;
-  error?: 'credential' | 'refresh' | 'request' | 'tooLarge';
+/** One bounded OData response or local failure. */
+export interface Exchange {
+  /** HTTP status, or zero when there was no response. */ status: number;
+  /** Complete bounded response body. */ body: Uint8Array;
+  /** Delay from the provider's Retry-After header. */ retryAfterMs: number;
+  /** Credential or transport failure without provider content. */ error?: 'credential' | 'refresh' | 'request' | 'tooLarge' | 'interrupted' | 'echo';
 }
 
-/** Authenticated Creatio OData 4 client for selected contact fields. */
+/** Authenticated client for bounded Creatio OData 4 requests. */
 export class CreatioClient {
   private readonly baseURL: string;
   private readonly timeoutMs: number;
@@ -50,21 +54,86 @@ export class CreatioClient {
 
   /** Bind the getContact Query. */ getContact(): GetContactOperation { return new GetContactOperation(this); }
 
+  /** Bind the get lead operation. */
+  getLead(): managed.GetLeadOperation { return new managed.GetLeadOperation(this); }
+  /** Bind the list leads operation. */
+  listLeads(): managed.ListLeadsOperation { return new managed.ListLeadsOperation(this); }
+  /** Bind the create lead operation. */
+  createLead(): managed.CreateLeadOperation { return new managed.CreateLeadOperation(this); }
+  /** Bind the update lead operation. */
+  updateLead(): managed.UpdateLeadOperation { return new managed.UpdateLeadOperation(this); }
+  /** Bind the delete lead operation. */
+  deleteLead(): managed.DeleteLeadOperation { return new managed.DeleteLeadOperation(this); }
+  /** Bind the get account operation. */
+  getAccount(): managed.GetAccountOperation { return new managed.GetAccountOperation(this); }
+  /** Bind the list accounts operation. */
+  listAccounts(): managed.ListAccountsOperation { return new managed.ListAccountsOperation(this); }
+  /** Bind the create account operation. */
+  createAccount(): managed.CreateAccountOperation { return new managed.CreateAccountOperation(this); }
+  /** Bind the update account operation. */
+  updateAccount(): managed.UpdateAccountOperation { return new managed.UpdateAccountOperation(this); }
+  /** Bind the delete account operation. */
+  deleteAccount(): managed.DeleteAccountOperation { return new managed.DeleteAccountOperation(this); }
+  /** Bind the get opportunity operation. */
+  getOpportunity(): managed.GetOpportunityOperation { return new managed.GetOpportunityOperation(this); }
+  /** Bind the list opportunities operation. */
+  listOpportunities(): managed.ListOpportunitiesOperation { return new managed.ListOpportunitiesOperation(this); }
+  /** Bind the create opportunity operation. */
+  createOpportunity(): managed.CreateOpportunityOperation { return new managed.CreateOpportunityOperation(this); }
+  /** Bind the update opportunity operation. */
+  updateOpportunity(): managed.UpdateOpportunityOperation { return new managed.UpdateOpportunityOperation(this); }
+  /** Bind the delete opportunity operation. */
+  deleteOpportunity(): managed.DeleteOpportunityOperation { return new managed.DeleteOpportunityOperation(this); }
+  /** Bind the get activity operation. */
+  getActivity(): managed.GetActivityOperation { return new managed.GetActivityOperation(this); }
+  /** Bind the list activities operation. */
+  listActivities(): managed.ListActivitiesOperation { return new managed.ListActivitiesOperation(this); }
+  /** Bind the create activity operation. */
+  createActivity(): managed.CreateActivityOperation { return new managed.CreateActivityOperation(this); }
+  /** Bind the update activity operation. */
+  updateActivity(): managed.UpdateActivityOperation { return new managed.UpdateActivityOperation(this); }
+  /** Bind the delete activity operation. */
+  deleteActivity(): managed.DeleteActivityOperation { return new managed.DeleteActivityOperation(this); }
+  /** Bind the list contacts operation. */
+  listContacts(): managed.ListContactsOperation { return new managed.ListContactsOperation(this); }
+  /** Bind the create contact operation. */
+  createContact(): managed.CreateContactOperation { return new managed.CreateContactOperation(this); }
+  /** Bind the update contact operation. */
+  updateContact(): managed.UpdateContactOperation { return new managed.UpdateContactOperation(this); }
+  /** Bind the delete contact operation. */
+  deleteContact(): managed.DeleteContactOperation { return new managed.DeleteContactOperation(this); }
+
   /** Resolve a renewable token and perform one bounded OData Contact query. */
   async get(call: Call, contactID: string): Promise<Exchange> {
+    const token = await this.resolveAccessToken(call);
+    if (typeof token !== 'string') return token;
+    const response = await this.sendOData(call, token, 'GET', '/0/odata/Contact', undefined,
+      { '$filter': `Id eq ${contactID}`, '$select': 'Id,Name,Email', '$top': '1' });
+    return response.error === 'echo' ? { ...response, error: 'credential' } : response;
+  }
+
+  /** Resolve the current header-safe OData token using the manifest refresh contract. */
+  async resolveAccessToken(call: Call): Promise<string | Exchange> {
     let token: string;
     try {
       const credentials = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
       token = credentials.accessToken instanceof SecretString ? credentials.accessToken.reveal() : '';
     } catch (error) { return emptyExchange(error instanceof ReauthorizationRequiredError ? 'credential' : 'refresh'); }
-    if (!isHeaderSafeCredential(token)) return emptyExchange('credential');
-    const query = new URLSearchParams({ '$filter': `Id eq ${contactID}`, '$select': 'Id,Name,Email', '$top': '1' });
+    return isHeaderSafeCredential(token) ? token : emptyExchange('credential');
+  }
+
+  /** Send a bounded OData request using the token resolved for this attempt. */
+  async sendOData(call: Call, token: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string,
+    fields?: Record<string, string>, query?: Record<string, string>, signal?: AbortSignal): Promise<Exchange> {
+    const queryString = query ? '?' + String(new URLSearchParams(Object.entries(query).sort())) : '';
+    const body = fields === undefined ? undefined : Buffer.from(JSON.stringify(fields));
     const request: ProviderRequest = {
-      url: `${this.baseURL}/0/odata/Contact?${query}`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      url: this.baseURL + path + queryString, method,
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}) },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal: signal ?? call.context.cancellationSignal, ...(body ? { body } : {}),
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -73,12 +142,14 @@ export class CreatioClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if ((error instanceof ProviderTransportError || error instanceof ProviderStalledError) && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'interrupted' };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
     if (isTooLarge || response.body.length > this.maxResponseBytes)
       return { status: response.status, body: new Uint8Array(), retryAfterMs, error: 'tooLarge' };
-    if (Buffer.from(response.body).includes(token)) return { ...emptyExchange('credential'), status: response.status, retryAfterMs };
+    if (Buffer.from(response.body).includes(token)) return { ...emptyExchange('echo'), status: response.status };
     return { status: response.status, body: response.body, retryAfterMs };
   }
 }
@@ -100,6 +171,7 @@ export class GetContactOperation implements Query<GetContactInput, ContactSummar
     if (exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'Creatio contact was not found');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Creatio rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Creatio response exceeded the configured limit');
+    if (exchange.error) return retry('TRANSPORT', 'Creatio response was interrupted');
     const decoded = decodeContact(exchange.body, input.contactId);
     if (decoded === undefined) return terminal('invalidResponse', 'PROTOCOL', 'Creatio returned invalid contact JSON');
     if (decoded === null) return terminal('notFound', 'NOT_FOUND', 'Creatio contact was not found');

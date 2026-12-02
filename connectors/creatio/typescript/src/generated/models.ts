@@ -94,6 +94,210 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** GetLeadInput identifies one Creatio lead by UUID. */
+export interface GetLeadInput {
+  /** LeadID is the Lead.Id UUID. */
+  "leadId": string;
+}
+/** LeadSummary contains the stable identity and name of one Creatio lead. */
+export interface LeadSummary {
+  /** ID is the Lead.Id UUID. */
+  "id": string;
+  /** Name is the lead display name. */
+  "name": string;
+}
+/** ListLeadsInput selects one bounded page of Creatio leads. */
+export interface ListLeadsInput {
+  /** PageNumber starts at one; zero selects the first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero selects 20 records. */
+  "pageSize"?: number | undefined;
+}
+/** LeadsPage contains one Creatio OData result page. */
+export interface LeadsPage {
+  /** Leads are the selected public lead fields. */
+  "leads": Array<LeadSummary> | null;
+}
+/** CreateLeadInput supplies a name for a new lead. */
+export interface CreateLeadInput {
+  /** Name is the required full name. */
+  "name": string;
+}
+/** UpdateLeadInput replaces selected lead fields. */
+export interface UpdateLeadInput {
+  /** LeadID identifies an existing lead. */
+  "leadId": string;
+  /** Name replaces the full name when set. */
+  "name"?: string | undefined;
+}
+/** LeadWriteOutput confirms the target UUID of an update or deletion. */
+export interface LeadWriteOutput {
+  /** ID is the target Lead.Id UUID. */
+  "id": string;
+}
+/** DeleteLeadInput identifies a lead to delete. */
+export interface DeleteLeadInput {
+  /** LeadID is the Lead.Id UUID. */
+  "leadId": string;
+}
+/** GetAccountInput identifies one Creatio account by UUID. */
+export interface GetAccountInput {
+  /** AccountID is the Account.Id UUID. */
+  "accountId": string;
+}
+/** AccountSummary contains the stable identity and name of one Creatio account. */
+export interface AccountSummary {
+  /** ID is the Account.Id UUID. */
+  "id": string;
+  /** Name is the account display name. */
+  "name": string;
+}
+/** ListAccountsInput selects one bounded page of Creatio accounts. */
+export interface ListAccountsInput {
+  /** PageNumber starts at one; zero selects the first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero selects 20 records. */
+  "pageSize"?: number | undefined;
+}
+/** AccountsPage contains one Creatio OData result page. */
+export interface AccountsPage {
+  /** Accounts are the selected public account fields. */
+  "accounts": Array<AccountSummary> | null;
+}
+/** CreateAccountInput supplies a name for a new account. */
+export interface CreateAccountInput {
+  /** Name is the required full name. */
+  "name": string;
+}
+/** UpdateAccountInput replaces selected account fields. */
+export interface UpdateAccountInput {
+  /** AccountID identifies an existing account. */
+  "accountId": string;
+  /** Name replaces the full name when set. */
+  "name"?: string | undefined;
+}
+/** AccountWriteOutput confirms the target UUID of an update or deletion. */
+export interface AccountWriteOutput {
+  /** ID is the target Account.Id UUID. */
+  "id": string;
+}
+/** DeleteAccountInput identifies a account to delete. */
+export interface DeleteAccountInput {
+  /** AccountID is the Account.Id UUID. */
+  "accountId": string;
+}
+/** GetOpportunityInput identifies one Creatio opportunity by UUID. */
+export interface GetOpportunityInput {
+  /** OpportunityID is the Opportunity.Id UUID. */
+  "opportunityId": string;
+}
+/** OpportunitySummary contains the stable identity and name of one Creatio opportunity. */
+export interface OpportunitySummary {
+  /** ID is the Opportunity.Id UUID. */
+  "id": string;
+  /** Name is the opportunity display name. */
+  "name": string;
+}
+/** ListOpportunitiesInput selects one bounded page of Creatio opportunities. */
+export interface ListOpportunitiesInput {
+  /** PageNumber starts at one; zero selects the first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero selects 20 records. */
+  "pageSize"?: number | undefined;
+}
+/** OpportunitiesPage contains one Creatio OData result page. */
+export interface OpportunitiesPage {
+  /** Opportunities are the selected public opportunity fields. */
+  "opportunities": Array<OpportunitySummary> | null;
+}
+/** CreateOpportunityInput supplies the required deal and relationship fields. */
+export interface CreateOpportunityInput {
+  /** Name is the required full name. */
+  "name": string;
+  /** ContactID is the buyer Contact.Id UUID. */
+  "contactId": string;
+  /** AccountID is the buyer Account.Id UUID. */
+  "accountId": string;
+  /** OwnerID is the responsible Contact.Id UUID. */
+  "ownerId": string;
+}
+/** UpdateOpportunityInput replaces selected opportunity fields. */
+export interface UpdateOpportunityInput {
+  /** OpportunityID identifies an existing opportunity. */
+  "opportunityId": string;
+  /** Name replaces the full name when set. */
+  "name"?: string | undefined;
+  /** ContactID replaces the buyer contact UUID when set. */
+  "contactId"?: string | undefined;
+  /** AccountID replaces the buyer account UUID when set. */
+  "accountId"?: string | undefined;
+  /** OwnerID replaces the responsible contact UUID when set. */
+  "ownerId"?: string | undefined;
+}
+/** OpportunityWriteOutput confirms the target UUID of an update or deletion. */
+export interface OpportunityWriteOutput {
+  /** ID is the target Opportunity.Id UUID. */
+  "id": string;
+}
+/** DeleteOpportunityInput identifies a opportunity to delete. */
+export interface DeleteOpportunityInput {
+  /** OpportunityID is the Opportunity.Id UUID. */
+  "opportunityId": string;
+}
+/** GetActivityInput identifies one Creatio activity by UUID. */
+export interface GetActivityInput {
+  /** ActivityID is the Activity.Id UUID. */
+  "activityId": string;
+}
+/** ActivitySummary contains the stable identity and title of one Creatio activity. */
+export interface ActivitySummary {
+  /** ID is the Activity.Id UUID. */
+  "id": string;
+  /** Title is the activity display title. */
+  "title": string;
+}
+/** ListActivitiesInput selects one bounded page of Creatio activities. */
+export interface ListActivitiesInput {
+  /** PageNumber starts at one; zero selects the first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero selects 20 records. */
+  "pageSize"?: number | undefined;
+}
+/** ActivitiesPage contains one Creatio OData result page. */
+export interface ActivitiesPage {
+  /** Activities are the selected public activity fields. */
+  "activities": Array<ActivitySummary> | null;
+}
+/** CreateActivityInput supplies a title and schedule for a new activity. */
+export interface CreateActivityInput {
+  /** Title is the required full title. */
+  "title": string;
+  /** Start is the RFC3339 start time. */
+  "start": string;
+  /** Due is the RFC3339 end time, later than Start. */
+  "due": string;
+}
+/** UpdateActivityInput replaces selected activity fields. */
+export interface UpdateActivityInput {
+  /** ActivityID identifies an existing activity. */
+  "activityId": string;
+  /** Title replaces the full title when set. */
+  "title"?: string | undefined;
+  /** Start replaces the RFC3339 start time when set. */
+  "start"?: string | undefined;
+  /** Due replaces the RFC3339 end time when set. */
+  "due"?: string | undefined;
+}
+/** ActivityWriteOutput confirms the target UUID of an update or deletion. */
+export interface ActivityWriteOutput {
+  /** ID is the target Activity.Id UUID. */
+  "id": string;
+}
+/** DeleteActivityInput identifies an activity to delete. */
+export interface DeleteActivityInput {
+  /** ActivityID is the Activity.Id UUID. */
+  "activityId": string;
+}
 /** GetContactInput identifies one Creatio contact by UUID. */
 export interface GetContactInput {
   /** ContactID is the Contact.Id value from the Creatio Contacts page or OData. */
@@ -108,6 +312,226 @@ export interface ContactSummary {
   /** Email is the contact email, or blank when absent. */
   "email": string;
 }
+/** ListContactsInput selects one bounded page of Creatio contacts. */
+export interface ListContactsInput {
+  /** PageNumber starts at one; zero selects the first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero selects 20 records. */
+  "pageSize"?: number | undefined;
+}
+/** ContactsPage contains one Creatio OData result page. */
+export interface ContactsPage {
+  /** Contacts are the selected public contact fields. */
+  "contacts": Array<ContactSummary> | null;
+}
+/** CreateContactInput supplies a name and email for a new contact. */
+export interface CreateContactInput {
+  /** Name is the required full name. */
+  "name": string;
+  /** Email is an optional address used for read-back after an unknown outcome. */
+  "email"?: string | undefined;
+}
+/** UpdateContactInput replaces selected contact fields. */
+export interface UpdateContactInput {
+  /** ContactID identifies an existing contact. */
+  "contactId": string;
+  /** Name replaces the full name when set. */
+  "name"?: string | undefined;
+  /** Email replaces the email when set; an empty string clears it. */
+  "email"?: string | undefined;
+}
+/** ContactWriteOutput confirms the target UUID of an update or deletion. */
+export interface ContactWriteOutput {
+  /** ID is the target Contact.Id UUID. */
+  "id": string;
+}
+/** DeleteContactInput identifies a contact to delete. */
+export interface DeleteContactInput {
+  /** ContactID is the Contact.Id UUID. */
+  "contactId": string;
+}
+
+/** Runtime validator for GetLeadInput. */
+export const GetLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+}) satisfies z.ZodType<GetLeadInput>;
+
+/** Runtime validator for LeadSummary. */
+export const LeadSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<LeadSummary>;
+
+/** Runtime validator for ListLeadsInput. */
+export const ListLeadsInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListLeadsInput>;
+
+/** Runtime validator for LeadsPage. */
+export const LeadsPageSchema = z.strictObject({
+  "leads": z.array(LeadSummarySchema).nullable(),
+}) satisfies z.ZodType<LeadsPage>;
+
+/** Runtime validator for CreateLeadInput. */
+export const CreateLeadInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateLeadInput>;
+
+/** Runtime validator for UpdateLeadInput. */
+export const UpdateLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<UpdateLeadInput>;
+
+/** Runtime validator for LeadWriteOutput. */
+export const LeadWriteOutputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<LeadWriteOutput>;
+
+/** Runtime validator for DeleteLeadInput. */
+export const DeleteLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+}) satisfies z.ZodType<DeleteLeadInput>;
+
+/** Runtime validator for GetAccountInput. */
+export const GetAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for AccountSummary. */
+export const AccountSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<AccountSummary>;
+
+/** Runtime validator for ListAccountsInput. */
+export const ListAccountsInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListAccountsInput>;
+
+/** Runtime validator for AccountsPage. */
+export const AccountsPageSchema = z.strictObject({
+  "accounts": z.array(AccountSummarySchema).nullable(),
+}) satisfies z.ZodType<AccountsPage>;
+
+/** Runtime validator for CreateAccountInput. */
+export const CreateAccountInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateAccountInput>;
+
+/** Runtime validator for UpdateAccountInput. */
+export const UpdateAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<UpdateAccountInput>;
+
+/** Runtime validator for AccountWriteOutput. */
+export const AccountWriteOutputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<AccountWriteOutput>;
+
+/** Runtime validator for DeleteAccountInput. */
+export const DeleteAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<DeleteAccountInput>;
+
+/** Runtime validator for GetOpportunityInput. */
+export const GetOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<GetOpportunityInput>;
+
+/** Runtime validator for OpportunitySummary. */
+export const OpportunitySummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<OpportunitySummary>;
+
+/** Runtime validator for ListOpportunitiesInput. */
+export const ListOpportunitiesInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListOpportunitiesInput>;
+
+/** Runtime validator for OpportunitiesPage. */
+export const OpportunitiesPageSchema = z.strictObject({
+  "opportunities": z.array(OpportunitySummarySchema).nullable(),
+}) satisfies z.ZodType<OpportunitiesPage>;
+
+/** Runtime validator for CreateOpportunityInput. */
+export const CreateOpportunityInputSchema = z.strictObject({
+  "name": z.string(),
+  "contactId": z.string(),
+  "accountId": z.string(),
+  "ownerId": z.string(),
+}) satisfies z.ZodType<CreateOpportunityInput>;
+
+/** Runtime validator for UpdateOpportunityInput. */
+export const UpdateOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "name": z.string().optional(),
+  "contactId": z.string().optional(),
+  "accountId": z.string().optional(),
+  "ownerId": z.string().optional(),
+}) satisfies z.ZodType<UpdateOpportunityInput>;
+
+/** Runtime validator for OpportunityWriteOutput. */
+export const OpportunityWriteOutputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<OpportunityWriteOutput>;
+
+/** Runtime validator for DeleteOpportunityInput. */
+export const DeleteOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<DeleteOpportunityInput>;
+
+/** Runtime validator for GetActivityInput. */
+export const GetActivityInputSchema = z.strictObject({
+  "activityId": z.string(),
+}) satisfies z.ZodType<GetActivityInput>;
+
+/** Runtime validator for ActivitySummary. */
+export const ActivitySummarySchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<ActivitySummary>;
+
+/** Runtime validator for ListActivitiesInput. */
+export const ListActivitiesInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListActivitiesInput>;
+
+/** Runtime validator for ActivitiesPage. */
+export const ActivitiesPageSchema = z.strictObject({
+  "activities": z.array(ActivitySummarySchema).nullable(),
+}) satisfies z.ZodType<ActivitiesPage>;
+
+/** Runtime validator for CreateActivityInput. */
+export const CreateActivityInputSchema = z.strictObject({
+  "title": z.string(),
+  "start": z.string(),
+  "due": z.string(),
+}) satisfies z.ZodType<CreateActivityInput>;
+
+/** Runtime validator for UpdateActivityInput. */
+export const UpdateActivityInputSchema = z.strictObject({
+  "activityId": z.string(),
+  "title": z.string().optional(),
+  "start": z.string().optional(),
+  "due": z.string().optional(),
+}) satisfies z.ZodType<UpdateActivityInput>;
+
+/** Runtime validator for ActivityWriteOutput. */
+export const ActivityWriteOutputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<ActivityWriteOutput>;
+
+/** Runtime validator for DeleteActivityInput. */
+export const DeleteActivityInputSchema = z.strictObject({
+  "activityId": z.string(),
+}) satisfies z.ZodType<DeleteActivityInput>;
 
 /** Runtime validator for GetContactInput. */
 export const GetContactInputSchema = z.strictObject({
@@ -120,3 +544,37 @@ export const ContactSummarySchema = z.strictObject({
   "name": z.string(),
   "email": z.string(),
 }) satisfies z.ZodType<ContactSummary>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for ContactsPage. */
+export const ContactsPageSchema = z.strictObject({
+  "contacts": z.array(ContactSummarySchema).nullable(),
+}) satisfies z.ZodType<ContactsPage>;
+
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "name": z.string(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<CreateContactInput>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "name": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<UpdateContactInput>;
+
+/** Runtime validator for ContactWriteOutput. */
+export const ContactWriteOutputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<ContactWriteOutput>;
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<DeleteContactInput>;

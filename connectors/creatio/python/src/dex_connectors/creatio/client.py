@@ -8,7 +8,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
 import httpx
@@ -92,8 +92,12 @@ def _decode_contact(body: bytes, requested_id: str) -> tuple[ContactSummary | No
     return ContactSummary(contact_id, name, email or ""), True
 
 
+if TYPE_CHECKING:
+    from . import management
+
+
 class Client:
-    """Resolve Creatio tokens and read selected OData contact fields."""
+    """Resolve Creatio tokens and send bounded OData requests."""
 
     def __init__(
         self,
@@ -123,6 +127,150 @@ class Client:
         """Bind the getContact Query to this client."""
         return GetContactOperation(self)
 
+    def get_lead(self) -> management.GetLeadOperation:
+        """Bind the get lead operation."""
+        from .management import GetLeadOperation
+
+        return GetLeadOperation(self)
+
+    def list_leads(self) -> management.ListLeadsOperation:
+        """Bind the list leads operation."""
+        from .management import ListLeadsOperation
+
+        return ListLeadsOperation(self)
+
+    def create_lead(self) -> management.CreateLeadOperation:
+        """Bind the create lead operation."""
+        from .management import CreateLeadOperation
+
+        return CreateLeadOperation(self)
+
+    def update_lead(self) -> management.UpdateLeadOperation:
+        """Bind the update lead operation."""
+        from .management import UpdateLeadOperation
+
+        return UpdateLeadOperation(self)
+
+    def delete_lead(self) -> management.DeleteLeadOperation:
+        """Bind the delete lead operation."""
+        from .management import DeleteLeadOperation
+
+        return DeleteLeadOperation(self)
+
+    def get_account(self) -> management.GetAccountOperation:
+        """Bind the get account operation."""
+        from .management import GetAccountOperation
+
+        return GetAccountOperation(self)
+
+    def list_accounts(self) -> management.ListAccountsOperation:
+        """Bind the list accounts operation."""
+        from .management import ListAccountsOperation
+
+        return ListAccountsOperation(self)
+
+    def create_account(self) -> management.CreateAccountOperation:
+        """Bind the create account operation."""
+        from .management import CreateAccountOperation
+
+        return CreateAccountOperation(self)
+
+    def update_account(self) -> management.UpdateAccountOperation:
+        """Bind the update account operation."""
+        from .management import UpdateAccountOperation
+
+        return UpdateAccountOperation(self)
+
+    def delete_account(self) -> management.DeleteAccountOperation:
+        """Bind the delete account operation."""
+        from .management import DeleteAccountOperation
+
+        return DeleteAccountOperation(self)
+
+    def get_opportunity(self) -> management.GetOpportunityOperation:
+        """Bind the get opportunity operation."""
+        from .management import GetOpportunityOperation
+
+        return GetOpportunityOperation(self)
+
+    def list_opportunities(self) -> management.ListOpportunitiesOperation:
+        """Bind the list opportunities operation."""
+        from .management import ListOpportunitiesOperation
+
+        return ListOpportunitiesOperation(self)
+
+    def create_opportunity(self) -> management.CreateOpportunityOperation:
+        """Bind the create opportunity operation."""
+        from .management import CreateOpportunityOperation
+
+        return CreateOpportunityOperation(self)
+
+    def update_opportunity(self) -> management.UpdateOpportunityOperation:
+        """Bind the update opportunity operation."""
+        from .management import UpdateOpportunityOperation
+
+        return UpdateOpportunityOperation(self)
+
+    def delete_opportunity(self) -> management.DeleteOpportunityOperation:
+        """Bind the delete opportunity operation."""
+        from .management import DeleteOpportunityOperation
+
+        return DeleteOpportunityOperation(self)
+
+    def get_activity(self) -> management.GetActivityOperation:
+        """Bind the get activity operation."""
+        from .management import GetActivityOperation
+
+        return GetActivityOperation(self)
+
+    def list_activities(self) -> management.ListActivitiesOperation:
+        """Bind the list activities operation."""
+        from .management import ListActivitiesOperation
+
+        return ListActivitiesOperation(self)
+
+    def create_activity(self) -> management.CreateActivityOperation:
+        """Bind the create activity operation."""
+        from .management import CreateActivityOperation
+
+        return CreateActivityOperation(self)
+
+    def update_activity(self) -> management.UpdateActivityOperation:
+        """Bind the update activity operation."""
+        from .management import UpdateActivityOperation
+
+        return UpdateActivityOperation(self)
+
+    def delete_activity(self) -> management.DeleteActivityOperation:
+        """Bind the delete activity operation."""
+        from .management import DeleteActivityOperation
+
+        return DeleteActivityOperation(self)
+
+    def list_contacts(self) -> management.ListContactsOperation:
+        """Bind the list contacts operation."""
+        from .management import ListContactsOperation
+
+        return ListContactsOperation(self)
+
+    def create_contact(self) -> management.CreateContactOperation:
+        """Bind the create contact operation."""
+        from .management import CreateContactOperation
+
+        return CreateContactOperation(self)
+
+    def update_contact(self) -> management.UpdateContactOperation:
+        """Bind the update contact operation."""
+        from .management import UpdateContactOperation
+
+        return UpdateContactOperation(self)
+
+    def delete_contact(self) -> management.DeleteContactOperation:
+        """Bind the delete contact operation."""
+        from .management import DeleteContactOperation
+
+        return DeleteContactOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client only when this client created it."""
         if self._owns_client:
@@ -130,20 +278,43 @@ class Client:
 
     async def get(self, call: Call, contact_id: str) -> _Exchange:
         """Resolve a renewable token and send one bounded Contact query."""
+        token = await self.resolve_access_token(call)
+        if isinstance(token, _Exchange):
+            return token
+        response = await self.send_odata(
+            token, "GET", "/0/odata/Contact",
+            query={"$filter": "Id eq " + contact_id, "$select": "Id,Name,Email", "$top": "1"},
+        )
+        if response.error == "echo":
+            return _Exchange(response.status, error="credential")
+        return response
+
+    async def resolve_access_token(self, call: Call) -> str | _Exchange:
+        """Resolve the current header-safe OData token using the manifest refresh contract."""
         try:
             credentials = await resolve_credential(self.credentials, call, self.refresh_driver)
         except ReauthorizationRequiredError:
             return _Exchange(error="credential")
         except Exception:
             return _Exchange(error="refresh")
-        token = credentials.access_token.reveal()
-        if not is_header_safe_credential(token):
+        try:
+            token = credentials.access_token.reveal()
+        except (AttributeError, ValueError):
             return _Exchange(error="credential")
+        return token if is_header_safe_credential(token) else _Exchange(error="credential")
+
+    async def send_odata(
+        self, token: str, method: str, path: str, fields: dict[str, str] | None = None,
+        *, query: dict[str, str] | None = None,
+    ) -> _Exchange:
+        """Send a bounded request and discard a response that echoes the active token."""
+        headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
+        content = None if fields is None else json.dumps(fields, separators=(",", ":")).encode()
+        if content is not None:
+            headers["Content-Type"] = "application/json"
         try:
             request = self.http_client.build_request(
-                "GET", self.base_url + "/0/odata/Contact",
-                params={"$filter": "Id eq " + contact_id, "$select": "Id,Name,Email", "$top": "1"},
-                headers={"Accept": "application/json", "Authorization": "Bearer " + token},
+                method, self.base_url + path, params=query, headers=headers, content=content,
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
@@ -157,7 +328,7 @@ class Client:
             except ProviderTransportError:
                 return _Exchange(response.status_code, b"", retry_after, "interrupted")
             if token.encode() in body:
-                return _Exchange(response.status_code, b"", retry_after, "credential")
+                return _Exchange(response.status_code, error="echo")
             return _Exchange(response.status_code, body, retry_after)
         finally:
             await response.aclose()

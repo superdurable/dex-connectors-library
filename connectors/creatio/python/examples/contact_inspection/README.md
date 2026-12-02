@@ -9,3 +9,14 @@ Generate and lint the Flow Definition Graph 2.0 from the same directory:
 ```bash
 dexcli visualize examples/contact_inspection/flow.py --language python --schema-version 2.0 --lint app --json --out /tmp/creatio-python-fdg --open=false --python .venv/bin/python
 ```
+
+## Management Flows
+
+The same Worker registers [operations.py](operations.py) on the static
+`creatio` connection. Run these commands from the Python package directory
+with `dexcli dev -open=false` running.
+
+```sh
+DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:8801 uv run pytest -q examples/contact_inspection
+dexcli visualize examples/contact_inspection/operations.py --flow CreatioListAccountsPython --schema-version 2.0 --lint app --python .venv/bin/python --open=false
+```

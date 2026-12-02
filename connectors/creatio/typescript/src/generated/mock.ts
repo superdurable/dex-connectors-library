@@ -2,13 +2,146 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetContactInput, ContactSummary } from './models.js';
-import { GetContactInputSchema, ContactSummarySchema } from './models.js';
-import { ProviderID, GetContactDefinition } from './definitions.js';
+import type { GetLeadInput, LeadSummary, ListLeadsInput, LeadsPage, CreateLeadInput, UpdateLeadInput, LeadWriteOutput, DeleteLeadInput, GetAccountInput, AccountSummary, ListAccountsInput, AccountsPage, CreateAccountInput, UpdateAccountInput, AccountWriteOutput, DeleteAccountInput, GetOpportunityInput, OpportunitySummary, ListOpportunitiesInput, OpportunitiesPage, CreateOpportunityInput, UpdateOpportunityInput, OpportunityWriteOutput, DeleteOpportunityInput, GetActivityInput, ActivitySummary, ListActivitiesInput, ActivitiesPage, CreateActivityInput, UpdateActivityInput, ActivityWriteOutput, DeleteActivityInput, GetContactInput, ContactSummary, ListContactsInput, ContactsPage, CreateContactInput, UpdateContactInput, ContactWriteOutput, DeleteContactInput } from './models.js';
+import { GetLeadInputSchema, LeadSummarySchema, ListLeadsInputSchema, LeadsPageSchema, CreateLeadInputSchema, UpdateLeadInputSchema, LeadWriteOutputSchema, DeleteLeadInputSchema, GetAccountInputSchema, AccountSummarySchema, ListAccountsInputSchema, AccountsPageSchema, CreateAccountInputSchema, UpdateAccountInputSchema, AccountWriteOutputSchema, DeleteAccountInputSchema, GetOpportunityInputSchema, OpportunitySummarySchema, ListOpportunitiesInputSchema, OpportunitiesPageSchema, CreateOpportunityInputSchema, UpdateOpportunityInputSchema, OpportunityWriteOutputSchema, DeleteOpportunityInputSchema, GetActivityInputSchema, ActivitySummarySchema, ListActivitiesInputSchema, ActivitiesPageSchema, CreateActivityInputSchema, UpdateActivityInputSchema, ActivityWriteOutputSchema, DeleteActivityInputSchema, GetContactInputSchema, ContactSummarySchema, ListContactsInputSchema, ContactsPageSchema, CreateContactInputSchema, UpdateContactInputSchema, ContactWriteOutputSchema, DeleteContactInputSchema } from './models.js';
+import { ProviderID, GetLeadDefinition, ListLeadsDefinition, CreateLeadDefinition, UpdateLeadDefinition, DeleteLeadDefinition, GetAccountDefinition, ListAccountsDefinition, CreateAccountDefinition, UpdateAccountDefinition, DeleteAccountDefinition, GetOpportunityDefinition, ListOpportunitiesDefinition, CreateOpportunityDefinition, UpdateOpportunityDefinition, DeleteOpportunityDefinition, GetActivityDefinition, ListActivitiesDefinition, CreateActivityDefinition, UpdateActivityDefinition, DeleteActivityDefinition, GetContactDefinition, ListContactsDefinition, CreateContactDefinition, UpdateContactDefinition, DeleteContactDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for GetLeadInput in scripted cases. */
+export const emptyGetLeadInput: GetLeadInput = GetLeadInputSchema.parse({
+  "leadId": '',
+});
+/** Go zero value for LeadSummary in scripted cases. */
+export const emptyLeadSummary: LeadSummary = LeadSummarySchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for ListLeadsInput in scripted cases. */
+export const emptyListLeadsInput: ListLeadsInput = ListLeadsInputSchema.parse({
+});
+/** Go zero value for LeadsPage in scripted cases. */
+export const emptyLeadsPage: LeadsPage = LeadsPageSchema.parse({
+  "leads": [],
+});
+/** Go zero value for CreateLeadInput in scripted cases. */
+export const emptyCreateLeadInput: CreateLeadInput = CreateLeadInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for UpdateLeadInput in scripted cases. */
+export const emptyUpdateLeadInput: UpdateLeadInput = UpdateLeadInputSchema.parse({
+  "leadId": '',
+});
+/** Go zero value for LeadWriteOutput in scripted cases. */
+export const emptyLeadWriteOutput: LeadWriteOutput = LeadWriteOutputSchema.parse({
+  "id": '',
+});
+/** Go zero value for DeleteLeadInput in scripted cases. */
+export const emptyDeleteLeadInput: DeleteLeadInput = DeleteLeadInputSchema.parse({
+  "leadId": '',
+});
+/** Go zero value for GetAccountInput in scripted cases. */
+export const emptyGetAccountInput: GetAccountInput = GetAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for AccountSummary in scripted cases. */
+export const emptyAccountSummary: AccountSummary = AccountSummarySchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for ListAccountsInput in scripted cases. */
+export const emptyListAccountsInput: ListAccountsInput = ListAccountsInputSchema.parse({
+});
+/** Go zero value for AccountsPage in scripted cases. */
+export const emptyAccountsPage: AccountsPage = AccountsPageSchema.parse({
+  "accounts": [],
+});
+/** Go zero value for CreateAccountInput in scripted cases. */
+export const emptyCreateAccountInput: CreateAccountInput = CreateAccountInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for UpdateAccountInput in scripted cases. */
+export const emptyUpdateAccountInput: UpdateAccountInput = UpdateAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for AccountWriteOutput in scripted cases. */
+export const emptyAccountWriteOutput: AccountWriteOutput = AccountWriteOutputSchema.parse({
+  "id": '',
+});
+/** Go zero value for DeleteAccountInput in scripted cases. */
+export const emptyDeleteAccountInput: DeleteAccountInput = DeleteAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for GetOpportunityInput in scripted cases. */
+export const emptyGetOpportunityInput: GetOpportunityInput = GetOpportunityInputSchema.parse({
+  "opportunityId": '',
+});
+/** Go zero value for OpportunitySummary in scripted cases. */
+export const emptyOpportunitySummary: OpportunitySummary = OpportunitySummarySchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for ListOpportunitiesInput in scripted cases. */
+export const emptyListOpportunitiesInput: ListOpportunitiesInput = ListOpportunitiesInputSchema.parse({
+});
+/** Go zero value for OpportunitiesPage in scripted cases. */
+export const emptyOpportunitiesPage: OpportunitiesPage = OpportunitiesPageSchema.parse({
+  "opportunities": [],
+});
+/** Go zero value for CreateOpportunityInput in scripted cases. */
+export const emptyCreateOpportunityInput: CreateOpportunityInput = CreateOpportunityInputSchema.parse({
+  "name": '',
+  "contactId": '',
+  "accountId": '',
+  "ownerId": '',
+});
+/** Go zero value for UpdateOpportunityInput in scripted cases. */
+export const emptyUpdateOpportunityInput: UpdateOpportunityInput = UpdateOpportunityInputSchema.parse({
+  "opportunityId": '',
+});
+/** Go zero value for OpportunityWriteOutput in scripted cases. */
+export const emptyOpportunityWriteOutput: OpportunityWriteOutput = OpportunityWriteOutputSchema.parse({
+  "id": '',
+});
+/** Go zero value for DeleteOpportunityInput in scripted cases. */
+export const emptyDeleteOpportunityInput: DeleteOpportunityInput = DeleteOpportunityInputSchema.parse({
+  "opportunityId": '',
+});
+/** Go zero value for GetActivityInput in scripted cases. */
+export const emptyGetActivityInput: GetActivityInput = GetActivityInputSchema.parse({
+  "activityId": '',
+});
+/** Go zero value for ActivitySummary in scripted cases. */
+export const emptyActivitySummary: ActivitySummary = ActivitySummarySchema.parse({
+  "id": '',
+  "title": '',
+});
+/** Go zero value for ListActivitiesInput in scripted cases. */
+export const emptyListActivitiesInput: ListActivitiesInput = ListActivitiesInputSchema.parse({
+});
+/** Go zero value for ActivitiesPage in scripted cases. */
+export const emptyActivitiesPage: ActivitiesPage = ActivitiesPageSchema.parse({
+  "activities": [],
+});
+/** Go zero value for CreateActivityInput in scripted cases. */
+export const emptyCreateActivityInput: CreateActivityInput = CreateActivityInputSchema.parse({
+  "title": '',
+  "start": '',
+  "due": '',
+});
+/** Go zero value for UpdateActivityInput in scripted cases. */
+export const emptyUpdateActivityInput: UpdateActivityInput = UpdateActivityInputSchema.parse({
+  "activityId": '',
+});
+/** Go zero value for ActivityWriteOutput in scripted cases. */
+export const emptyActivityWriteOutput: ActivityWriteOutput = ActivityWriteOutputSchema.parse({
+  "id": '',
+});
+/** Go zero value for DeleteActivityInput in scripted cases. */
+export const emptyDeleteActivityInput: DeleteActivityInput = DeleteActivityInputSchema.parse({
+  "activityId": '',
+});
 /** Go zero value for GetContactInput in scripted cases. */
 export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
   "contactId": '',
@@ -19,6 +152,397 @@ export const emptyContactSummary: ContactSummary = ContactSummarySchema.parse({
   "name": '',
   "email": '',
 });
+/** Go zero value for ListContactsInput in scripted cases. */
+export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
+});
+/** Go zero value for ContactsPage in scripted cases. */
+export const emptyContactsPage: ContactsPage = ContactsPageSchema.parse({
+  "contacts": [],
+});
+/** Go zero value for CreateContactInput in scripted cases. */
+export const emptyCreateContactInput: CreateContactInput = CreateContactInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for UpdateContactInput in scripted cases. */
+export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for ContactWriteOutput in scripted cases. */
+export const emptyContactWriteOutput: ContactWriteOutput = ContactWriteOutputSchema.parse({
+  "id": '',
+});
+/** Go zero value for DeleteContactInput in scripted cases. */
+export const emptyDeleteContactInput: DeleteContactInput = DeleteContactInputSchema.parse({
+  "contactId": '',
+});
+
+/** Script the found branch. */
+export function getLeadFound(value: LeadSummary, failure?: Failure): Case<LeadSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getLeadNotFound(value: LeadSummary, failure?: Failure): Case<LeadSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getLeadProviderRejected(value: LeadSummary, failure?: Failure): Case<LeadSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getLeadInvalidResponse(value: LeadSummary, failure?: Failure): Case<LeadSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getLeadDefect(value: LeadSummary, failure?: Failure): Case<LeadSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getLead. */
+export function getLeadRetry(failure: Failure, retryAfterMs = 0): Case<LeadSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getLead. */
+export function getLeadFoundDefault(): Case<LeadSummary> {
+  const value = LeadSummarySchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","name":"Example Lead"});
+  return branchCase("found", value);
+}
+/** Default getLead scenario. */
+export function getLeadDefault(): Case<LeadSummary> { return getLeadFoundDefault(); }
+
+/** Script the listed branch. */
+export function listLeadsListed(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listLeadsProviderRejected(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listLeadsInvalidResponse(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listLeadsDefect(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLeads. */
+export function listLeadsRetry(failure: Failure, retryAfterMs = 0): Case<LeadsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listLeads. */
+export function listLeadsListedDefault(): Case<LeadsPage> {
+  const value = LeadsPageSchema.parse({"leads":[{"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","name":"Example Lead"}]});
+  return branchCase("listed", value);
+}
+/** Default listLeads scenario. */
+export function listLeadsDefault(): Case<LeadsPage> { return listLeadsListedDefault(); }
+
+/** Script the created branch. */
+export function createLeadCreated(value: LeadSummary, failure?: Failure): Case<LeadSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createLeadProviderRejected(value: LeadSummary, failure?: Failure): Case<LeadSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createLeadDefect(value: LeadSummary, failure?: Failure): Case<LeadSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createLead. */
+export function createLeadRetry(failure: Failure, retryAfterMs = 0): Case<LeadSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createLead attempt. */
+export function createLeadUncertain(value: LeadSummary, failure: Failure): Case<LeadSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createLead. */
+export function createLeadCreatedDefault(): Case<LeadSummary> {
+  const value = LeadSummarySchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","name":"Example Lead"});
+  return branchCase("created", value);
+}
+/** Default createLead scenario. */
+export function createLeadDefault(): Case<LeadSummary> { return createLeadCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateLeadUpdated(value: LeadWriteOutput, failure?: Failure): Case<LeadWriteOutput> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateLeadNotFound(value: LeadWriteOutput, failure?: Failure): Case<LeadWriteOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateLeadProviderRejected(value: LeadWriteOutput, failure?: Failure): Case<LeadWriteOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateLeadDefect(value: LeadWriteOutput, failure?: Failure): Case<LeadWriteOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateLead. */
+export function updateLeadRetry(failure: Failure, retryAfterMs = 0): Case<LeadWriteOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateLead. */
+export function updateLeadUpdatedDefault(): Case<LeadWriteOutput> {
+  const value = LeadWriteOutputSchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b"});
+  return branchCase("updated", value);
+}
+/** Default updateLead scenario. */
+export function updateLeadDefault(): Case<LeadWriteOutput> { return updateLeadUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteLeadDeleted(value: LeadWriteOutput, failure?: Failure): Case<LeadWriteOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteLeadNotFound(value: LeadWriteOutput, failure?: Failure): Case<LeadWriteOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteLeadProviderRejected(value: LeadWriteOutput, failure?: Failure): Case<LeadWriteOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteLeadDefect(value: LeadWriteOutput, failure?: Failure): Case<LeadWriteOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteLead. */
+export function deleteLeadRetry(failure: Failure, retryAfterMs = 0): Case<LeadWriteOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteLead. */
+export function deleteLeadDeletedDefault(): Case<LeadWriteOutput> {
+  const value = LeadWriteOutputSchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b"});
+  return branchCase("deleted", value);
+}
+/** Default deleteLead scenario. */
+export function deleteLeadDefault(): Case<LeadWriteOutput> { return deleteLeadDeletedDefault(); }
+
+/** Script the found branch. */
+export function getAccountFound(value: AccountSummary, failure?: Failure): Case<AccountSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAccountNotFound(value: AccountSummary, failure?: Failure): Case<AccountSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAccountProviderRejected(value: AccountSummary, failure?: Failure): Case<AccountSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAccountInvalidResponse(value: AccountSummary, failure?: Failure): Case<AccountSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAccountDefect(value: AccountSummary, failure?: Failure): Case<AccountSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAccount. */
+export function getAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAccount. */
+export function getAccountFoundDefault(): Case<AccountSummary> {
+  const value = AccountSummarySchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","name":"Example Company"});
+  return branchCase("found", value);
+}
+/** Default getAccount scenario. */
+export function getAccountDefault(): Case<AccountSummary> { return getAccountFoundDefault(); }
+
+/** Script the listed branch. */
+export function listAccountsListed(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAccountsProviderRejected(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAccountsInvalidResponse(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAccountsDefect(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAccounts. */
+export function listAccountsRetry(failure: Failure, retryAfterMs = 0): Case<AccountsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAccounts. */
+export function listAccountsListedDefault(): Case<AccountsPage> {
+  const value = AccountsPageSchema.parse({"accounts":[{"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","name":"Example Company"}]});
+  return branchCase("listed", value);
+}
+/** Default listAccounts scenario. */
+export function listAccountsDefault(): Case<AccountsPage> { return listAccountsListedDefault(); }
+
+/** Script the created branch. */
+export function createAccountCreated(value: AccountSummary, failure?: Failure): Case<AccountSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createAccountProviderRejected(value: AccountSummary, failure?: Failure): Case<AccountSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createAccountDefect(value: AccountSummary, failure?: Failure): Case<AccountSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAccount. */
+export function createAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createAccount attempt. */
+export function createAccountUncertain(value: AccountSummary, failure: Failure): Case<AccountSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createAccount. */
+export function createAccountCreatedDefault(): Case<AccountSummary> {
+  const value = AccountSummarySchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","name":"Example Company"});
+  return branchCase("created", value);
+}
+/** Default createAccount scenario. */
+export function createAccountDefault(): Case<AccountSummary> { return createAccountCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAccountUpdated(value: AccountWriteOutput, failure?: Failure): Case<AccountWriteOutput> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateAccountNotFound(value: AccountWriteOutput, failure?: Failure): Case<AccountWriteOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAccountProviderRejected(value: AccountWriteOutput, failure?: Failure): Case<AccountWriteOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateAccountDefect(value: AccountWriteOutput, failure?: Failure): Case<AccountWriteOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAccount. */
+export function updateAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountWriteOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAccount. */
+export function updateAccountUpdatedDefault(): Case<AccountWriteOutput> {
+  const value = AccountWriteOutputSchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b"});
+  return branchCase("updated", value);
+}
+/** Default updateAccount scenario. */
+export function updateAccountDefault(): Case<AccountWriteOutput> { return updateAccountUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteAccountDeleted(value: AccountWriteOutput, failure?: Failure): Case<AccountWriteOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteAccountNotFound(value: AccountWriteOutput, failure?: Failure): Case<AccountWriteOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAccountProviderRejected(value: AccountWriteOutput, failure?: Failure): Case<AccountWriteOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteAccountDefect(value: AccountWriteOutput, failure?: Failure): Case<AccountWriteOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAccount. */
+export function deleteAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountWriteOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAccount. */
+export function deleteAccountDeletedDefault(): Case<AccountWriteOutput> {
+  const value = AccountWriteOutputSchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b"});
+  return branchCase("deleted", value);
+}
+/** Default deleteAccount scenario. */
+export function deleteAccountDefault(): Case<AccountWriteOutput> { return deleteAccountDeletedDefault(); }
+
+/** Script the found branch. */
+export function getOpportunityFound(value: OpportunitySummary, failure?: Failure): Case<OpportunitySummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getOpportunityNotFound(value: OpportunitySummary, failure?: Failure): Case<OpportunitySummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getOpportunityProviderRejected(value: OpportunitySummary, failure?: Failure): Case<OpportunitySummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getOpportunityInvalidResponse(value: OpportunitySummary, failure?: Failure): Case<OpportunitySummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getOpportunityDefect(value: OpportunitySummary, failure?: Failure): Case<OpportunitySummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getOpportunity. */
+export function getOpportunityRetry(failure: Failure, retryAfterMs = 0): Case<OpportunitySummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getOpportunity. */
+export function getOpportunityFoundDefault(): Case<OpportunitySummary> {
+  const value = OpportunitySummarySchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","name":"Example Opportunity"});
+  return branchCase("found", value);
+}
+/** Default getOpportunity scenario. */
+export function getOpportunityDefault(): Case<OpportunitySummary> { return getOpportunityFoundDefault(); }
+
+/** Script the listed branch. */
+export function listOpportunitiesListed(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listOpportunitiesProviderRejected(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listOpportunitiesInvalidResponse(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listOpportunitiesDefect(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listOpportunities. */
+export function listOpportunitiesRetry(failure: Failure, retryAfterMs = 0): Case<OpportunitiesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listOpportunities. */
+export function listOpportunitiesListedDefault(): Case<OpportunitiesPage> {
+  const value = OpportunitiesPageSchema.parse({"opportunities":[{"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","name":"Example Opportunity"}]});
+  return branchCase("listed", value);
+}
+/** Default listOpportunities scenario. */
+export function listOpportunitiesDefault(): Case<OpportunitiesPage> { return listOpportunitiesListedDefault(); }
+
+/** Script the created branch. */
+export function createOpportunityCreated(value: OpportunitySummary, failure?: Failure): Case<OpportunitySummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createOpportunityProviderRejected(value: OpportunitySummary, failure?: Failure): Case<OpportunitySummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createOpportunityDefect(value: OpportunitySummary, failure?: Failure): Case<OpportunitySummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createOpportunity. */
+export function createOpportunityRetry(failure: Failure, retryAfterMs = 0): Case<OpportunitySummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createOpportunity attempt. */
+export function createOpportunityUncertain(value: OpportunitySummary, failure: Failure): Case<OpportunitySummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createOpportunity. */
+export function createOpportunityCreatedDefault(): Case<OpportunitySummary> {
+  const value = OpportunitySummarySchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","name":"Example Opportunity"});
+  return branchCase("created", value);
+}
+/** Default createOpportunity scenario. */
+export function createOpportunityDefault(): Case<OpportunitySummary> { return createOpportunityCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateOpportunityUpdated(value: OpportunityWriteOutput, failure?: Failure): Case<OpportunityWriteOutput> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateOpportunityNotFound(value: OpportunityWriteOutput, failure?: Failure): Case<OpportunityWriteOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateOpportunityProviderRejected(value: OpportunityWriteOutput, failure?: Failure): Case<OpportunityWriteOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateOpportunityDefect(value: OpportunityWriteOutput, failure?: Failure): Case<OpportunityWriteOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateOpportunity. */
+export function updateOpportunityRetry(failure: Failure, retryAfterMs = 0): Case<OpportunityWriteOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateOpportunity. */
+export function updateOpportunityUpdatedDefault(): Case<OpportunityWriteOutput> {
+  const value = OpportunityWriteOutputSchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b"});
+  return branchCase("updated", value);
+}
+/** Default updateOpportunity scenario. */
+export function updateOpportunityDefault(): Case<OpportunityWriteOutput> { return updateOpportunityUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteOpportunityDeleted(value: OpportunityWriteOutput, failure?: Failure): Case<OpportunityWriteOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteOpportunityNotFound(value: OpportunityWriteOutput, failure?: Failure): Case<OpportunityWriteOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteOpportunityProviderRejected(value: OpportunityWriteOutput, failure?: Failure): Case<OpportunityWriteOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteOpportunityDefect(value: OpportunityWriteOutput, failure?: Failure): Case<OpportunityWriteOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteOpportunity. */
+export function deleteOpportunityRetry(failure: Failure, retryAfterMs = 0): Case<OpportunityWriteOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteOpportunity. */
+export function deleteOpportunityDeletedDefault(): Case<OpportunityWriteOutput> {
+  const value = OpportunityWriteOutputSchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b"});
+  return branchCase("deleted", value);
+}
+/** Default deleteOpportunity scenario. */
+export function deleteOpportunityDefault(): Case<OpportunityWriteOutput> { return deleteOpportunityDeletedDefault(); }
+
+/** Script the found branch. */
+export function getActivityFound(value: ActivitySummary, failure?: Failure): Case<ActivitySummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getActivityNotFound(value: ActivitySummary, failure?: Failure): Case<ActivitySummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getActivityProviderRejected(value: ActivitySummary, failure?: Failure): Case<ActivitySummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getActivityInvalidResponse(value: ActivitySummary, failure?: Failure): Case<ActivitySummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getActivityDefect(value: ActivitySummary, failure?: Failure): Case<ActivitySummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getActivity. */
+export function getActivityRetry(failure: Failure, retryAfterMs = 0): Case<ActivitySummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getActivity. */
+export function getActivityFoundDefault(): Case<ActivitySummary> {
+  const value = ActivitySummarySchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","title":"Example activity"});
+  return branchCase("found", value);
+}
+/** Default getActivity scenario. */
+export function getActivityDefault(): Case<ActivitySummary> { return getActivityFoundDefault(); }
+
+/** Script the listed branch. */
+export function listActivitiesListed(value: ActivitiesPage, failure?: Failure): Case<ActivitiesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listActivitiesProviderRejected(value: ActivitiesPage, failure?: Failure): Case<ActivitiesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listActivitiesInvalidResponse(value: ActivitiesPage, failure?: Failure): Case<ActivitiesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listActivitiesDefect(value: ActivitiesPage, failure?: Failure): Case<ActivitiesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listActivities. */
+export function listActivitiesRetry(failure: Failure, retryAfterMs = 0): Case<ActivitiesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listActivities. */
+export function listActivitiesListedDefault(): Case<ActivitiesPage> {
+  const value = ActivitiesPageSchema.parse({"activities":[{"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","title":"Example activity"}]});
+  return branchCase("listed", value);
+}
+/** Default listActivities scenario. */
+export function listActivitiesDefault(): Case<ActivitiesPage> { return listActivitiesListedDefault(); }
+
+/** Script the created branch. */
+export function createActivityCreated(value: ActivitySummary, failure?: Failure): Case<ActivitySummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createActivityProviderRejected(value: ActivitySummary, failure?: Failure): Case<ActivitySummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createActivityDefect(value: ActivitySummary, failure?: Failure): Case<ActivitySummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createActivity. */
+export function createActivityRetry(failure: Failure, retryAfterMs = 0): Case<ActivitySummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createActivity attempt. */
+export function createActivityUncertain(value: ActivitySummary, failure: Failure): Case<ActivitySummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createActivity. */
+export function createActivityCreatedDefault(): Case<ActivitySummary> {
+  const value = ActivitySummarySchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b","title":"Example activity"});
+  return branchCase("created", value);
+}
+/** Default createActivity scenario. */
+export function createActivityDefault(): Case<ActivitySummary> { return createActivityCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateActivityUpdated(value: ActivityWriteOutput, failure?: Failure): Case<ActivityWriteOutput> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateActivityNotFound(value: ActivityWriteOutput, failure?: Failure): Case<ActivityWriteOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateActivityProviderRejected(value: ActivityWriteOutput, failure?: Failure): Case<ActivityWriteOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateActivityDefect(value: ActivityWriteOutput, failure?: Failure): Case<ActivityWriteOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateActivity. */
+export function updateActivityRetry(failure: Failure, retryAfterMs = 0): Case<ActivityWriteOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateActivity. */
+export function updateActivityUpdatedDefault(): Case<ActivityWriteOutput> {
+  const value = ActivityWriteOutputSchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b"});
+  return branchCase("updated", value);
+}
+/** Default updateActivity scenario. */
+export function updateActivityDefault(): Case<ActivityWriteOutput> { return updateActivityUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteActivityDeleted(value: ActivityWriteOutput, failure?: Failure): Case<ActivityWriteOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteActivityNotFound(value: ActivityWriteOutput, failure?: Failure): Case<ActivityWriteOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteActivityProviderRejected(value: ActivityWriteOutput, failure?: Failure): Case<ActivityWriteOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteActivityDefect(value: ActivityWriteOutput, failure?: Failure): Case<ActivityWriteOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteActivity. */
+export function deleteActivityRetry(failure: Failure, retryAfterMs = 0): Case<ActivityWriteOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteActivity. */
+export function deleteActivityDeletedDefault(): Case<ActivityWriteOutput> {
+  const value = ActivityWriteOutputSchema.parse({"id":"59f2ffca-b4ae-4545-82e6-58830db5077b"});
+  return branchCase("deleted", value);
+}
+/** Default deleteActivity scenario. */
+export function deleteActivityDefault(): Case<ActivityWriteOutput> { return deleteActivityDeletedDefault(); }
 
 /** Script the found branch. */
 export function getContactFound(value: ContactSummary, failure?: Failure): Case<ContactSummary> { return branchCase("found", value, failure); }
@@ -40,19 +564,187 @@ export function getContactFoundDefault(): Case<ContactSummary> {
 /** Default getContact scenario. */
 export function getContactDefault(): Case<ContactSummary> { return getContactFoundDefault(); }
 
+/** Script the listed branch. */
+export function listContactsListed(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactsProviderRejected(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactsInvalidResponse(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactsDefect(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContacts. */
+export function listContactsRetry(failure: Failure, retryAfterMs = 0): Case<ContactsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContacts. */
+export function listContactsListedDefault(): Case<ContactsPage> {
+  const value = ContactsPageSchema.parse({"contacts":[{"email":"ada@example.com","id":"90a68db5-cb3a-4f64-bb60-c0a934ee7600","name":"Ada Lovelace"}]});
+  return branchCase("listed", value);
+}
+/** Default listContacts scenario. */
+export function listContactsDefault(): Case<ContactsPage> { return listContactsListedDefault(); }
+
+/** Script the created branch. */
+export function createContactCreated(value: ContactSummary, failure?: Failure): Case<ContactSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createContactProviderRejected(value: ContactSummary, failure?: Failure): Case<ContactSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createContactDefect(value: ContactSummary, failure?: Failure): Case<ContactSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createContact. */
+export function createContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createContact attempt. */
+export function createContactUncertain(value: ContactSummary, failure: Failure): Case<ContactSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createContact. */
+export function createContactCreatedDefault(): Case<ContactSummary> {
+  const value = ContactSummarySchema.parse({"email":"ada@example.com","id":"90a68db5-cb3a-4f64-bb60-c0a934ee7600","name":"Ada Lovelace"});
+  return branchCase("created", value);
+}
+/** Default createContact scenario. */
+export function createContactDefault(): Case<ContactSummary> { return createContactCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateContactUpdated(value: ContactWriteOutput, failure?: Failure): Case<ContactWriteOutput> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNotFound(value: ContactWriteOutput, failure?: Failure): Case<ContactWriteOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactProviderRejected(value: ContactWriteOutput, failure?: Failure): Case<ContactWriteOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateContactDefect(value: ContactWriteOutput, failure?: Failure): Case<ContactWriteOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContact. */
+export function updateContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactWriteOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateContact. */
+export function updateContactUpdatedDefault(): Case<ContactWriteOutput> {
+  const value = ContactWriteOutputSchema.parse({"id":"90a68db5-cb3a-4f64-bb60-c0a934ee7600"});
+  return branchCase("updated", value);
+}
+/** Default updateContact scenario. */
+export function updateContactDefault(): Case<ContactWriteOutput> { return updateContactUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteContactDeleted(value: ContactWriteOutput, failure?: Failure): Case<ContactWriteOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteContactNotFound(value: ContactWriteOutput, failure?: Failure): Case<ContactWriteOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteContactProviderRejected(value: ContactWriteOutput, failure?: Failure): Case<ContactWriteOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteContactDefect(value: ContactWriteOutput, failure?: Failure): Case<ContactWriteOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteContact. */
+export function deleteContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactWriteOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteContact. */
+export function deleteContactDeletedDefault(): Case<ContactWriteOutput> {
+  const value = ContactWriteOutputSchema.parse({"id":"90a68db5-cb3a-4f64-bb60-c0a934ee7600"});
+  return branchCase("deleted", value);
+}
+/** Default deleteContact scenario. */
+export function deleteContactDefault(): Case<ContactWriteOutput> { return deleteContactDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getLead: MockQuery<GetLeadInput, LeadSummary>;
+  readonly #listLeads: MockQuery<ListLeadsInput, LeadsPage>;
+  readonly #createLead: MockMutation<CreateLeadInput, LeadSummary>;
+  readonly #updateLead: MockMutation<UpdateLeadInput, LeadWriteOutput>;
+  readonly #deleteLead: MockMutation<DeleteLeadInput, LeadWriteOutput>;
+  readonly #getAccount: MockQuery<GetAccountInput, AccountSummary>;
+  readonly #listAccounts: MockQuery<ListAccountsInput, AccountsPage>;
+  readonly #createAccount: MockMutation<CreateAccountInput, AccountSummary>;
+  readonly #updateAccount: MockMutation<UpdateAccountInput, AccountWriteOutput>;
+  readonly #deleteAccount: MockMutation<DeleteAccountInput, AccountWriteOutput>;
+  readonly #getOpportunity: MockQuery<GetOpportunityInput, OpportunitySummary>;
+  readonly #listOpportunities: MockQuery<ListOpportunitiesInput, OpportunitiesPage>;
+  readonly #createOpportunity: MockMutation<CreateOpportunityInput, OpportunitySummary>;
+  readonly #updateOpportunity: MockMutation<UpdateOpportunityInput, OpportunityWriteOutput>;
+  readonly #deleteOpportunity: MockMutation<DeleteOpportunityInput, OpportunityWriteOutput>;
+  readonly #getActivity: MockQuery<GetActivityInput, ActivitySummary>;
+  readonly #listActivities: MockQuery<ListActivitiesInput, ActivitiesPage>;
+  readonly #createActivity: MockMutation<CreateActivityInput, ActivitySummary>;
+  readonly #updateActivity: MockMutation<UpdateActivityInput, ActivityWriteOutput>;
+  readonly #deleteActivity: MockMutation<DeleteActivityInput, ActivityWriteOutput>;
   readonly #getContact: MockQuery<GetContactInput, ContactSummary>;
+  readonly #listContacts: MockQuery<ListContactsInput, ContactsPage>;
+  readonly #createContact: MockMutation<CreateContactInput, ContactSummary>;
+  readonly #updateContact: MockMutation<UpdateContactInput, ContactWriteOutput>;
+  readonly #deleteContact: MockMutation<DeleteContactInput, ContactWriteOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getLead = newQuery<GetLeadInput, LeadSummary>(GetLeadDefinition).default(getLeadDefault());
+    this.#listLeads = newQuery<ListLeadsInput, LeadsPage>(ListLeadsDefinition).default(listLeadsDefault());
+    this.#createLead = newMutation<CreateLeadInput, LeadSummary>(CreateLeadDefinition).default(createLeadDefault());
+    this.#updateLead = newMutation<UpdateLeadInput, LeadWriteOutput>(UpdateLeadDefinition).default(updateLeadDefault());
+    this.#deleteLead = newMutation<DeleteLeadInput, LeadWriteOutput>(DeleteLeadDefinition).default(deleteLeadDefault());
+    this.#getAccount = newQuery<GetAccountInput, AccountSummary>(GetAccountDefinition).default(getAccountDefault());
+    this.#listAccounts = newQuery<ListAccountsInput, AccountsPage>(ListAccountsDefinition).default(listAccountsDefault());
+    this.#createAccount = newMutation<CreateAccountInput, AccountSummary>(CreateAccountDefinition).default(createAccountDefault());
+    this.#updateAccount = newMutation<UpdateAccountInput, AccountWriteOutput>(UpdateAccountDefinition).default(updateAccountDefault());
+    this.#deleteAccount = newMutation<DeleteAccountInput, AccountWriteOutput>(DeleteAccountDefinition).default(deleteAccountDefault());
+    this.#getOpportunity = newQuery<GetOpportunityInput, OpportunitySummary>(GetOpportunityDefinition).default(getOpportunityDefault());
+    this.#listOpportunities = newQuery<ListOpportunitiesInput, OpportunitiesPage>(ListOpportunitiesDefinition).default(listOpportunitiesDefault());
+    this.#createOpportunity = newMutation<CreateOpportunityInput, OpportunitySummary>(CreateOpportunityDefinition).default(createOpportunityDefault());
+    this.#updateOpportunity = newMutation<UpdateOpportunityInput, OpportunityWriteOutput>(UpdateOpportunityDefinition).default(updateOpportunityDefault());
+    this.#deleteOpportunity = newMutation<DeleteOpportunityInput, OpportunityWriteOutput>(DeleteOpportunityDefinition).default(deleteOpportunityDefault());
+    this.#getActivity = newQuery<GetActivityInput, ActivitySummary>(GetActivityDefinition).default(getActivityDefault());
+    this.#listActivities = newQuery<ListActivitiesInput, ActivitiesPage>(ListActivitiesDefinition).default(listActivitiesDefault());
+    this.#createActivity = newMutation<CreateActivityInput, ActivitySummary>(CreateActivityDefinition).default(createActivityDefault());
+    this.#updateActivity = newMutation<UpdateActivityInput, ActivityWriteOutput>(UpdateActivityDefinition).default(updateActivityDefault());
+    this.#deleteActivity = newMutation<DeleteActivityInput, ActivityWriteOutput>(DeleteActivityDefinition).default(deleteActivityDefault());
     this.#getContact = newQuery<GetContactInput, ContactSummary>(GetContactDefinition).default(getContactDefault());
+    this.#listContacts = newQuery<ListContactsInput, ContactsPage>(ListContactsDefinition).default(listContactsDefault());
+    this.#createContact = newMutation<CreateContactInput, ContactSummary>(CreateContactDefinition).default(createContactDefault());
+    this.#updateContact = newMutation<UpdateContactInput, ContactWriteOutput>(UpdateContactDefinition).default(updateContactDefault());
+    this.#deleteContact = newMutation<DeleteContactInput, ContactWriteOutput>(DeleteContactDefinition).default(deleteContactDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getLead(): MockQuery<GetLeadInput, LeadSummary> { return this.#getLead; }
+  listLeads(): MockQuery<ListLeadsInput, LeadsPage> { return this.#listLeads; }
+  createLead(): MockMutation<CreateLeadInput, LeadSummary> { return this.#createLead; }
+  updateLead(): MockMutation<UpdateLeadInput, LeadWriteOutput> { return this.#updateLead; }
+  deleteLead(): MockMutation<DeleteLeadInput, LeadWriteOutput> { return this.#deleteLead; }
+  getAccount(): MockQuery<GetAccountInput, AccountSummary> { return this.#getAccount; }
+  listAccounts(): MockQuery<ListAccountsInput, AccountsPage> { return this.#listAccounts; }
+  createAccount(): MockMutation<CreateAccountInput, AccountSummary> { return this.#createAccount; }
+  updateAccount(): MockMutation<UpdateAccountInput, AccountWriteOutput> { return this.#updateAccount; }
+  deleteAccount(): MockMutation<DeleteAccountInput, AccountWriteOutput> { return this.#deleteAccount; }
+  getOpportunity(): MockQuery<GetOpportunityInput, OpportunitySummary> { return this.#getOpportunity; }
+  listOpportunities(): MockQuery<ListOpportunitiesInput, OpportunitiesPage> { return this.#listOpportunities; }
+  createOpportunity(): MockMutation<CreateOpportunityInput, OpportunitySummary> { return this.#createOpportunity; }
+  updateOpportunity(): MockMutation<UpdateOpportunityInput, OpportunityWriteOutput> { return this.#updateOpportunity; }
+  deleteOpportunity(): MockMutation<DeleteOpportunityInput, OpportunityWriteOutput> { return this.#deleteOpportunity; }
+  getActivity(): MockQuery<GetActivityInput, ActivitySummary> { return this.#getActivity; }
+  listActivities(): MockQuery<ListActivitiesInput, ActivitiesPage> { return this.#listActivities; }
+  createActivity(): MockMutation<CreateActivityInput, ActivitySummary> { return this.#createActivity; }
+  updateActivity(): MockMutation<UpdateActivityInput, ActivityWriteOutput> { return this.#updateActivity; }
+  deleteActivity(): MockMutation<DeleteActivityInput, ActivityWriteOutput> { return this.#deleteActivity; }
   getContact(): MockQuery<GetContactInput, ContactSummary> { return this.#getContact; }
+  listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
+  createContact(): MockMutation<CreateContactInput, ContactSummary> { return this.#createContact; }
+  updateContact(): MockMutation<UpdateContactInput, ContactWriteOutput> { return this.#updateContact; }
+  deleteContact(): MockMutation<DeleteContactInput, ContactWriteOutput> { return this.#deleteContact; }
   assertNoFailures(): void {
+    this.#getLead.assertNoFailures();
+    this.#listLeads.assertNoFailures();
+    this.#createLead.assertNoFailures();
+    this.#updateLead.assertNoFailures();
+    this.#deleteLead.assertNoFailures();
+    this.#getAccount.assertNoFailures();
+    this.#listAccounts.assertNoFailures();
+    this.#createAccount.assertNoFailures();
+    this.#updateAccount.assertNoFailures();
+    this.#deleteAccount.assertNoFailures();
+    this.#getOpportunity.assertNoFailures();
+    this.#listOpportunities.assertNoFailures();
+    this.#createOpportunity.assertNoFailures();
+    this.#updateOpportunity.assertNoFailures();
+    this.#deleteOpportunity.assertNoFailures();
+    this.#getActivity.assertNoFailures();
+    this.#listActivities.assertNoFailures();
+    this.#createActivity.assertNoFailures();
+    this.#updateActivity.assertNoFailures();
+    this.#deleteActivity.assertNoFailures();
     this.#getContact.assertNoFailures();
+    this.#listContacts.assertNoFailures();
+    this.#createContact.assertNoFailures();
+    this.#updateContact.assertNoFailures();
+    this.#deleteContact.assertNoFailures();
   }
 }

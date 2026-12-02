@@ -11,14 +11,14 @@ spec:
   provider: creatio
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-creatio
-      operations: [getContact]
+      operations: [getLead, listLeads, createLead, updateLead, deleteLead, getAccount, listAccounts, createAccount, updateAccount, deleteAccount, getOpportunity, listOpportunities, createOpportunity, updateOpportunity, deleteOpportunity, getActivity, listActivities, createActivity, updateActivity, deleteActivity, getContact, listContacts, createContact, updateContact, deleteContact]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-creatio'
-      operations: [getContact]
+      operations: [getLead, listLeads, createLead, updateLead, deleteLead, getAccount, listAccounts, createAccount, updateAccount, deleteAccount, getOpportunity, listOpportunities, createOpportunity, updateOpportunity, deleteOpportunity, getActivity, listActivities, createActivity, updateActivity, deleteActivity, getContact, listContacts, createContact, updateContact, deleteContact]
       triggers: []
   codegen:
     go:

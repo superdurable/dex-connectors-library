@@ -2,16 +2,64 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetContactInput, ContactSummary } from './models.js';
+import type { GetLeadInput, LeadSummary, ListLeadsInput, LeadsPage, CreateLeadInput, UpdateLeadInput, LeadWriteOutput, DeleteLeadInput, GetAccountInput, AccountSummary, ListAccountsInput, AccountsPage, CreateAccountInput, UpdateAccountInput, AccountWriteOutput, DeleteAccountInput, GetOpportunityInput, OpportunitySummary, ListOpportunitiesInput, OpportunitiesPage, CreateOpportunityInput, UpdateOpportunityInput, OpportunityWriteOutput, DeleteOpportunityInput, GetActivityInput, ActivitySummary, ListActivitiesInput, ActivitiesPage, CreateActivityInput, UpdateActivityInput, ActivityWriteOutput, DeleteActivityInput, GetContactInput, ContactSummary, ListContactsInput, ContactsPage, CreateContactInput, UpdateContactInput, ContactWriteOutput, DeleteContactInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getLead through this connection. */
+  getLead(): Query<GetLeadInput, LeadSummary>;
+  /** Invoke listLeads through this connection. */
+  listLeads(): Query<ListLeadsInput, LeadsPage>;
+  /** Invoke createLead through this connection. */
+  createLead(): Mutation<CreateLeadInput, LeadSummary>;
+  /** Invoke updateLead through this connection. */
+  updateLead(): Mutation<UpdateLeadInput, LeadWriteOutput>;
+  /** Invoke deleteLead through this connection. */
+  deleteLead(): Mutation<DeleteLeadInput, LeadWriteOutput>;
+  /** Invoke getAccount through this connection. */
+  getAccount(): Query<GetAccountInput, AccountSummary>;
+  /** Invoke listAccounts through this connection. */
+  listAccounts(): Query<ListAccountsInput, AccountsPage>;
+  /** Invoke createAccount through this connection. */
+  createAccount(): Mutation<CreateAccountInput, AccountSummary>;
+  /** Invoke updateAccount through this connection. */
+  updateAccount(): Mutation<UpdateAccountInput, AccountWriteOutput>;
+  /** Invoke deleteAccount through this connection. */
+  deleteAccount(): Mutation<DeleteAccountInput, AccountWriteOutput>;
+  /** Invoke getOpportunity through this connection. */
+  getOpportunity(): Query<GetOpportunityInput, OpportunitySummary>;
+  /** Invoke listOpportunities through this connection. */
+  listOpportunities(): Query<ListOpportunitiesInput, OpportunitiesPage>;
+  /** Invoke createOpportunity through this connection. */
+  createOpportunity(): Mutation<CreateOpportunityInput, OpportunitySummary>;
+  /** Invoke updateOpportunity through this connection. */
+  updateOpportunity(): Mutation<UpdateOpportunityInput, OpportunityWriteOutput>;
+  /** Invoke deleteOpportunity through this connection. */
+  deleteOpportunity(): Mutation<DeleteOpportunityInput, OpportunityWriteOutput>;
+  /** Invoke getActivity through this connection. */
+  getActivity(): Query<GetActivityInput, ActivitySummary>;
+  /** Invoke listActivities through this connection. */
+  listActivities(): Query<ListActivitiesInput, ActivitiesPage>;
+  /** Invoke createActivity through this connection. */
+  createActivity(): Mutation<CreateActivityInput, ActivitySummary>;
+  /** Invoke updateActivity through this connection. */
+  updateActivity(): Mutation<UpdateActivityInput, ActivityWriteOutput>;
+  /** Invoke deleteActivity through this connection. */
+  deleteActivity(): Mutation<DeleteActivityInput, ActivityWriteOutput>;
   /** Invoke getContact through this connection. */
   getContact(): Query<GetContactInput, ContactSummary>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactsPage>;
+  /** Invoke createContact through this connection. */
+  createContact(): Mutation<CreateContactInput, ContactSummary>;
+  /** Invoke updateContact through this connection. */
+  updateContact(): Mutation<UpdateContactInput, ContactWriteOutput>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, ContactWriteOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

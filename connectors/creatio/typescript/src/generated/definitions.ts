@@ -2,12 +2,624 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "creatio";
 /** Provider identity for named connections. */
 export const ProviderID = "creatio";
+
+/** Branch IDs for getLead. */
+export const GetLeadBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Creatio returned the selected lead. */
+export const GetLeadBranchFound = GetLeadBranch.Found;
+/** Creatio returned no accessible lead for this UUID. */
+export const GetLeadBranchNotFound = GetLeadBranch.NotFound;
+/** Creatio conclusively rejected the lookup. */
+export const GetLeadBranchProviderRejected = GetLeadBranch.ProviderRejected;
+/** Creatio returned malformed or oversized OData JSON. */
+export const GetLeadBranchInvalidResponse = GetLeadBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetLeadBranchDefect = GetLeadBranch.Defect;
+/** Manifest definition for getLead. */
+export const GetLeadDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getLead" },
+  branches: [
+    { id: "found", description: "Creatio returned the selected lead." },
+    { id: "notFound", description: "Creatio returned no accessible lead for this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Creatio returned malformed or oversized OData JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getLead. */
+export const GetLeadMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listLeads. */
+export const ListLeadsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Creatio returned an lead page. */
+export const ListLeadsBranchListed = ListLeadsBranch.Listed;
+/** Creatio rejected the lead list. */
+export const ListLeadsBranchProviderRejected = ListLeadsBranch.ProviderRejected;
+/** Creatio returned invalid or oversized OData JSON. */
+export const ListLeadsBranchInvalidResponse = ListLeadsBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const ListLeadsBranchDefect = ListLeadsBranch.Defect;
+/** Manifest definition for listLeads. */
+export const ListLeadsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLeads" },
+  branches: [
+    { id: "listed", description: "Creatio returned an lead page." },
+    { id: "providerRejected", description: "Creatio rejected the lead list.", optional: true },
+    { id: "invalidResponse", description: "Creatio returned invalid or oversized OData JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLeads. */
+export const ListLeadsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createLead. */
+export const CreateLeadBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Creatio created the lead. */
+export const CreateLeadBranchCreated = CreateLeadBranch.Created;
+/** Creatio rejected creation. */
+export const CreateLeadBranchProviderRejected = CreateLeadBranch.ProviderRejected;
+/** Creation may have succeeded but cannot be confirmed. */
+export const CreateLeadBranchUncertain = CreateLeadBranch.Uncertain;
+/** Input or connection credentials are invalid. */
+export const CreateLeadBranchDefect = CreateLeadBranch.Defect;
+/** Manifest definition for createLead. */
+export const CreateLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createLead" },
+  branches: [
+    { id: "created", description: "Creatio created the lead." },
+    { id: "providerRejected", description: "Creatio rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createLead. */
+export const CreateLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateLead. */
+export const UpdateLeadBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Creatio updated the lead. */
+export const UpdateLeadBranchUpdated = UpdateLeadBranch.Updated;
+/** No accessible lead has this UUID. */
+export const UpdateLeadBranchNotFound = UpdateLeadBranch.NotFound;
+/** Creatio rejected the update. */
+export const UpdateLeadBranchProviderRejected = UpdateLeadBranch.ProviderRejected;
+/** Input or connection credentials are invalid. */
+export const UpdateLeadBranchDefect = UpdateLeadBranch.Defect;
+/** Manifest definition for updateLead. */
+export const UpdateLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateLead" },
+  branches: [
+    { id: "updated", description: "Creatio updated the lead." },
+    { id: "notFound", description: "No accessible lead has this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio rejected the update.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateLead. */
+export const UpdateLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteLead. */
+export const DeleteLeadBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Creatio deleted the lead. */
+export const DeleteLeadBranchDeleted = DeleteLeadBranch.Deleted;
+/** No accessible lead has this UUID. */
+export const DeleteLeadBranchNotFound = DeleteLeadBranch.NotFound;
+/** Creatio rejected the deletion. */
+export const DeleteLeadBranchProviderRejected = DeleteLeadBranch.ProviderRejected;
+/** Input or connection credentials are invalid. */
+export const DeleteLeadBranchDefect = DeleteLeadBranch.Defect;
+/** Manifest definition for deleteLead. */
+export const DeleteLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteLead" },
+  branches: [
+    { id: "deleted", description: "Creatio deleted the lead." },
+    { id: "notFound", description: "No accessible lead has this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteLead. */
+export const DeleteLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getAccount. */
+export const GetAccountBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Creatio returned the selected account. */
+export const GetAccountBranchFound = GetAccountBranch.Found;
+/** Creatio returned no accessible account for this UUID. */
+export const GetAccountBranchNotFound = GetAccountBranch.NotFound;
+/** Creatio conclusively rejected the lookup. */
+export const GetAccountBranchProviderRejected = GetAccountBranch.ProviderRejected;
+/** Creatio returned malformed or oversized OData JSON. */
+export const GetAccountBranchInvalidResponse = GetAccountBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetAccountBranchDefect = GetAccountBranch.Defect;
+/** Manifest definition for getAccount. */
+export const GetAccountDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAccount" },
+  branches: [
+    { id: "found", description: "Creatio returned the selected account." },
+    { id: "notFound", description: "Creatio returned no accessible account for this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Creatio returned malformed or oversized OData JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAccount. */
+export const GetAccountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAccounts. */
+export const ListAccountsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Creatio returned an account page. */
+export const ListAccountsBranchListed = ListAccountsBranch.Listed;
+/** Creatio rejected the account list. */
+export const ListAccountsBranchProviderRejected = ListAccountsBranch.ProviderRejected;
+/** Creatio returned invalid or oversized OData JSON. */
+export const ListAccountsBranchInvalidResponse = ListAccountsBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const ListAccountsBranchDefect = ListAccountsBranch.Defect;
+/** Manifest definition for listAccounts. */
+export const ListAccountsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAccounts" },
+  branches: [
+    { id: "listed", description: "Creatio returned an account page." },
+    { id: "providerRejected", description: "Creatio rejected the account list.", optional: true },
+    { id: "invalidResponse", description: "Creatio returned invalid or oversized OData JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAccounts. */
+export const ListAccountsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createAccount. */
+export const CreateAccountBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Creatio created the account. */
+export const CreateAccountBranchCreated = CreateAccountBranch.Created;
+/** Creatio rejected creation. */
+export const CreateAccountBranchProviderRejected = CreateAccountBranch.ProviderRejected;
+/** Creation may have succeeded but cannot be confirmed. */
+export const CreateAccountBranchUncertain = CreateAccountBranch.Uncertain;
+/** Input or connection credentials are invalid. */
+export const CreateAccountBranchDefect = CreateAccountBranch.Defect;
+/** Manifest definition for createAccount. */
+export const CreateAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAccount" },
+  branches: [
+    { id: "created", description: "Creatio created the account." },
+    { id: "providerRejected", description: "Creatio rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createAccount. */
+export const CreateAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateAccount. */
+export const UpdateAccountBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Creatio updated the account. */
+export const UpdateAccountBranchUpdated = UpdateAccountBranch.Updated;
+/** No accessible account has this UUID. */
+export const UpdateAccountBranchNotFound = UpdateAccountBranch.NotFound;
+/** Creatio rejected the update. */
+export const UpdateAccountBranchProviderRejected = UpdateAccountBranch.ProviderRejected;
+/** Input or connection credentials are invalid. */
+export const UpdateAccountBranchDefect = UpdateAccountBranch.Defect;
+/** Manifest definition for updateAccount. */
+export const UpdateAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAccount" },
+  branches: [
+    { id: "updated", description: "Creatio updated the account." },
+    { id: "notFound", description: "No accessible account has this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio rejected the update.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAccount. */
+export const UpdateAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteAccount. */
+export const DeleteAccountBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Creatio deleted the account. */
+export const DeleteAccountBranchDeleted = DeleteAccountBranch.Deleted;
+/** No accessible account has this UUID. */
+export const DeleteAccountBranchNotFound = DeleteAccountBranch.NotFound;
+/** Creatio rejected the deletion. */
+export const DeleteAccountBranchProviderRejected = DeleteAccountBranch.ProviderRejected;
+/** Input or connection credentials are invalid. */
+export const DeleteAccountBranchDefect = DeleteAccountBranch.Defect;
+/** Manifest definition for deleteAccount. */
+export const DeleteAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteAccount" },
+  branches: [
+    { id: "deleted", description: "Creatio deleted the account." },
+    { id: "notFound", description: "No accessible account has this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteAccount. */
+export const DeleteAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getOpportunity. */
+export const GetOpportunityBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Creatio returned the selected opportunity. */
+export const GetOpportunityBranchFound = GetOpportunityBranch.Found;
+/** Creatio returned no accessible opportunity for this UUID. */
+export const GetOpportunityBranchNotFound = GetOpportunityBranch.NotFound;
+/** Creatio conclusively rejected the lookup. */
+export const GetOpportunityBranchProviderRejected = GetOpportunityBranch.ProviderRejected;
+/** Creatio returned malformed or oversized OData JSON. */
+export const GetOpportunityBranchInvalidResponse = GetOpportunityBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetOpportunityBranchDefect = GetOpportunityBranch.Defect;
+/** Manifest definition for getOpportunity. */
+export const GetOpportunityDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOpportunity" },
+  branches: [
+    { id: "found", description: "Creatio returned the selected opportunity." },
+    { id: "notFound", description: "Creatio returned no accessible opportunity for this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Creatio returned malformed or oversized OData JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOpportunity. */
+export const GetOpportunityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listOpportunities. */
+export const ListOpportunitiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Creatio returned an opportunity page. */
+export const ListOpportunitiesBranchListed = ListOpportunitiesBranch.Listed;
+/** Creatio rejected the opportunity list. */
+export const ListOpportunitiesBranchProviderRejected = ListOpportunitiesBranch.ProviderRejected;
+/** Creatio returned invalid or oversized OData JSON. */
+export const ListOpportunitiesBranchInvalidResponse = ListOpportunitiesBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const ListOpportunitiesBranchDefect = ListOpportunitiesBranch.Defect;
+/** Manifest definition for listOpportunities. */
+export const ListOpportunitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOpportunities" },
+  branches: [
+    { id: "listed", description: "Creatio returned an opportunity page." },
+    { id: "providerRejected", description: "Creatio rejected the opportunity list.", optional: true },
+    { id: "invalidResponse", description: "Creatio returned invalid or oversized OData JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOpportunities. */
+export const ListOpportunitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOpportunity. */
+export const CreateOpportunityBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Creatio created the opportunity. */
+export const CreateOpportunityBranchCreated = CreateOpportunityBranch.Created;
+/** Creatio rejected creation. */
+export const CreateOpportunityBranchProviderRejected = CreateOpportunityBranch.ProviderRejected;
+/** Creation may have succeeded but cannot be confirmed. */
+export const CreateOpportunityBranchUncertain = CreateOpportunityBranch.Uncertain;
+/** Input or connection credentials are invalid. */
+export const CreateOpportunityBranchDefect = CreateOpportunityBranch.Defect;
+/** Manifest definition for createOpportunity. */
+export const CreateOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOpportunity" },
+  branches: [
+    { id: "created", description: "Creatio created the opportunity." },
+    { id: "providerRejected", description: "Creatio rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOpportunity. */
+export const CreateOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateOpportunity. */
+export const UpdateOpportunityBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Creatio updated the opportunity. */
+export const UpdateOpportunityBranchUpdated = UpdateOpportunityBranch.Updated;
+/** No accessible opportunity has this UUID. */
+export const UpdateOpportunityBranchNotFound = UpdateOpportunityBranch.NotFound;
+/** Creatio rejected the update. */
+export const UpdateOpportunityBranchProviderRejected = UpdateOpportunityBranch.ProviderRejected;
+/** Input or connection credentials are invalid. */
+export const UpdateOpportunityBranchDefect = UpdateOpportunityBranch.Defect;
+/** Manifest definition for updateOpportunity. */
+export const UpdateOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOpportunity" },
+  branches: [
+    { id: "updated", description: "Creatio updated the opportunity." },
+    { id: "notFound", description: "No accessible opportunity has this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio rejected the update.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOpportunity. */
+export const UpdateOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteOpportunity. */
+export const DeleteOpportunityBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Creatio deleted the opportunity. */
+export const DeleteOpportunityBranchDeleted = DeleteOpportunityBranch.Deleted;
+/** No accessible opportunity has this UUID. */
+export const DeleteOpportunityBranchNotFound = DeleteOpportunityBranch.NotFound;
+/** Creatio rejected the deletion. */
+export const DeleteOpportunityBranchProviderRejected = DeleteOpportunityBranch.ProviderRejected;
+/** Input or connection credentials are invalid. */
+export const DeleteOpportunityBranchDefect = DeleteOpportunityBranch.Defect;
+/** Manifest definition for deleteOpportunity. */
+export const DeleteOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteOpportunity" },
+  branches: [
+    { id: "deleted", description: "Creatio deleted the opportunity." },
+    { id: "notFound", description: "No accessible opportunity has this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteOpportunity. */
+export const DeleteOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getActivity. */
+export const GetActivityBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Creatio returned the selected activity. */
+export const GetActivityBranchFound = GetActivityBranch.Found;
+/** Creatio returned no accessible activity for this UUID. */
+export const GetActivityBranchNotFound = GetActivityBranch.NotFound;
+/** Creatio conclusively rejected the lookup. */
+export const GetActivityBranchProviderRejected = GetActivityBranch.ProviderRejected;
+/** Creatio returned malformed or oversized OData JSON. */
+export const GetActivityBranchInvalidResponse = GetActivityBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetActivityBranchDefect = GetActivityBranch.Defect;
+/** Manifest definition for getActivity. */
+export const GetActivityDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getActivity" },
+  branches: [
+    { id: "found", description: "Creatio returned the selected activity." },
+    { id: "notFound", description: "Creatio returned no accessible activity for this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Creatio returned malformed or oversized OData JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getActivity. */
+export const GetActivityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listActivities. */
+export const ListActivitiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Creatio returned an activity page. */
+export const ListActivitiesBranchListed = ListActivitiesBranch.Listed;
+/** Creatio rejected the activity list. */
+export const ListActivitiesBranchProviderRejected = ListActivitiesBranch.ProviderRejected;
+/** Creatio returned invalid or oversized OData JSON. */
+export const ListActivitiesBranchInvalidResponse = ListActivitiesBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const ListActivitiesBranchDefect = ListActivitiesBranch.Defect;
+/** Manifest definition for listActivities. */
+export const ListActivitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listActivities" },
+  branches: [
+    { id: "listed", description: "Creatio returned an activity page." },
+    { id: "providerRejected", description: "Creatio rejected the activity list.", optional: true },
+    { id: "invalidResponse", description: "Creatio returned invalid or oversized OData JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listActivities. */
+export const ListActivitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createActivity. */
+export const CreateActivityBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Creatio created the activity. */
+export const CreateActivityBranchCreated = CreateActivityBranch.Created;
+/** Creatio rejected creation. */
+export const CreateActivityBranchProviderRejected = CreateActivityBranch.ProviderRejected;
+/** Creation may have succeeded but cannot be confirmed. */
+export const CreateActivityBranchUncertain = CreateActivityBranch.Uncertain;
+/** Input or connection credentials are invalid. */
+export const CreateActivityBranchDefect = CreateActivityBranch.Defect;
+/** Manifest definition for createActivity. */
+export const CreateActivityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createActivity" },
+  branches: [
+    { id: "created", description: "Creatio created the activity." },
+    { id: "providerRejected", description: "Creatio rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createActivity. */
+export const CreateActivityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateActivity. */
+export const UpdateActivityBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Creatio updated the activity. */
+export const UpdateActivityBranchUpdated = UpdateActivityBranch.Updated;
+/** No accessible activity has this UUID. */
+export const UpdateActivityBranchNotFound = UpdateActivityBranch.NotFound;
+/** Creatio rejected the update. */
+export const UpdateActivityBranchProviderRejected = UpdateActivityBranch.ProviderRejected;
+/** Input or connection credentials are invalid. */
+export const UpdateActivityBranchDefect = UpdateActivityBranch.Defect;
+/** Manifest definition for updateActivity. */
+export const UpdateActivityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateActivity" },
+  branches: [
+    { id: "updated", description: "Creatio updated the activity." },
+    { id: "notFound", description: "No accessible activity has this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio rejected the update.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateActivity. */
+export const UpdateActivityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteActivity. */
+export const DeleteActivityBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Creatio deleted the activity. */
+export const DeleteActivityBranchDeleted = DeleteActivityBranch.Deleted;
+/** No accessible activity has this UUID. */
+export const DeleteActivityBranchNotFound = DeleteActivityBranch.NotFound;
+/** Creatio rejected the deletion. */
+export const DeleteActivityBranchProviderRejected = DeleteActivityBranch.ProviderRejected;
+/** Input or connection credentials are invalid. */
+export const DeleteActivityBranchDefect = DeleteActivityBranch.Defect;
+/** Manifest definition for deleteActivity. */
+export const DeleteActivityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteActivity" },
+  branches: [
+    { id: "deleted", description: "Creatio deleted the activity." },
+    { id: "notFound", description: "No accessible activity has this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteActivity. */
+export const DeleteActivityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getContact. */
 export const GetContactBranch = {
@@ -41,3 +653,123 @@ export const GetContactDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContacts. */
+export const ListContactsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Creatio returned a contact page. */
+export const ListContactsBranchListed = ListContactsBranch.Listed;
+/** Creatio rejected the contact list. */
+export const ListContactsBranchProviderRejected = ListContactsBranch.ProviderRejected;
+/** Creatio returned invalid or oversized OData JSON. */
+export const ListContactsBranchInvalidResponse = ListContactsBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const ListContactsBranchDefect = ListContactsBranch.Defect;
+/** Manifest definition for listContacts. */
+export const ListContactsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContacts" },
+  branches: [
+    { id: "listed", description: "Creatio returned a contact page." },
+    { id: "providerRejected", description: "Creatio rejected the contact list.", optional: true },
+    { id: "invalidResponse", description: "Creatio returned invalid or oversized OData JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContacts. */
+export const ListContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createContact. */
+export const CreateContactBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Creatio created the contact. */
+export const CreateContactBranchCreated = CreateContactBranch.Created;
+/** Creatio rejected creation. */
+export const CreateContactBranchProviderRejected = CreateContactBranch.ProviderRejected;
+/** Creation may have succeeded but cannot be confirmed. */
+export const CreateContactBranchUncertain = CreateContactBranch.Uncertain;
+/** Input or connection credentials are invalid. */
+export const CreateContactBranchDefect = CreateContactBranch.Defect;
+/** Manifest definition for createContact. */
+export const CreateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContact" },
+  branches: [
+    { id: "created", description: "Creatio created the contact." },
+    { id: "providerRejected", description: "Creatio rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContact. */
+export const CreateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateContact. */
+export const UpdateContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Creatio updated the contact. */
+export const UpdateContactBranchUpdated = UpdateContactBranch.Updated;
+/** No accessible contact has this UUID. */
+export const UpdateContactBranchNotFound = UpdateContactBranch.NotFound;
+/** Creatio rejected the update. */
+export const UpdateContactBranchProviderRejected = UpdateContactBranch.ProviderRejected;
+/** Input or connection credentials are invalid. */
+export const UpdateContactBranchDefect = UpdateContactBranch.Defect;
+/** Manifest definition for updateContact. */
+export const UpdateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContact" },
+  branches: [
+    { id: "updated", description: "Creatio updated the contact." },
+    { id: "notFound", description: "No accessible contact has this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio rejected the update.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContact. */
+export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Creatio deleted the contact. */
+export const DeleteContactBranchDeleted = DeleteContactBranch.Deleted;
+/** No accessible contact has this UUID. */
+export const DeleteContactBranchNotFound = DeleteContactBranch.NotFound;
+/** Creatio rejected the deletion. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** Input or connection credentials are invalid. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "deleted", description: "Creatio deleted the contact." },
+    { id: "notFound", description: "No accessible contact has this UUID.", optional: true },
+    { id: "providerRejected", description: "Creatio rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

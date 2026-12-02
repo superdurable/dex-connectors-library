@@ -12,17 +12,47 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.creatio import new_project_connection
 
+from . import operations
 from .flow import CONNECTION_NAME, ContactInspectionFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Creatio reads."""
+    """Load the named Dex Web connection and serve Creatio Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ContactInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ContactInspectionFlow(connection),
+                operations.GetLeadFlow(connection),
+                operations.ListLeadsFlow(connection),
+                operations.CreateLeadFlow(connection),
+                operations.UpdateLeadFlow(connection),
+                operations.DeleteLeadFlow(connection),
+                operations.GetAccountFlow(connection),
+                operations.ListAccountsFlow(connection),
+                operations.CreateAccountFlow(connection),
+                operations.UpdateAccountFlow(connection),
+                operations.DeleteAccountFlow(connection),
+                operations.GetOpportunityFlow(connection),
+                operations.ListOpportunitiesFlow(connection),
+                operations.CreateOpportunityFlow(connection),
+                operations.UpdateOpportunityFlow(connection),
+                operations.DeleteOpportunityFlow(connection),
+                operations.GetActivityFlow(connection),
+                operations.ListActivitiesFlow(connection),
+                operations.CreateActivityFlow(connection),
+                operations.UpdateActivityFlow(connection),
+                operations.DeleteActivityFlow(connection),
+                operations.ListContactsFlow(connection),
+                operations.CreateContactFlow(connection),
+                operations.UpdateContactFlow(connection),
+                operations.DeleteContactFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-creatio-contact-inspection-blobs"),

@@ -1,8 +1,46 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Public Creatio models generated from the Go contact."""
+"""Public Creatio models generated from the Go connector."""
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
+from ._generated.models import AccountsPage as AccountsPage
+from ._generated.models import AccountSummary as AccountSummary
+from ._generated.models import AccountWriteOutput as AccountWriteOutput
+from ._generated.models import ActivitiesPage as ActivitiesPage
+from ._generated.models import ActivitySummary as ActivitySummary
+from ._generated.models import ActivityWriteOutput as ActivityWriteOutput
+from ._generated.models import ContactsPage as ContactsPage
 from ._generated.models import ContactSummary as ContactSummary
+from ._generated.models import ContactWriteOutput as ContactWriteOutput
+from ._generated.models import CreateAccountInput as CreateAccountInput
+from ._generated.models import CreateActivityInput as CreateActivityInput
+from ._generated.models import CreateContactInput as CreateContactInput
+from ._generated.models import CreateLeadInput as CreateLeadInput
+from ._generated.models import CreateOpportunityInput as CreateOpportunityInput
+from ._generated.models import DeleteAccountInput as DeleteAccountInput
+from ._generated.models import DeleteActivityInput as DeleteActivityInput
+from ._generated.models import DeleteContactInput as DeleteContactInput
+from ._generated.models import DeleteLeadInput as DeleteLeadInput
+from ._generated.models import DeleteOpportunityInput as DeleteOpportunityInput
+from ._generated.models import GetAccountInput as GetAccountInput
+from ._generated.models import GetActivityInput as GetActivityInput
 from ._generated.models import GetContactInput as GetContactInput
+from ._generated.models import GetLeadInput as GetLeadInput
+from ._generated.models import GetOpportunityInput as GetOpportunityInput
+from ._generated.models import LeadsPage as LeadsPage
+from ._generated.models import LeadSummary as LeadSummary
+from ._generated.models import LeadWriteOutput as LeadWriteOutput
+from ._generated.models import ListAccountsInput as ListAccountsInput
+from ._generated.models import ListActivitiesInput as ListActivitiesInput
+from ._generated.models import ListContactsInput as ListContactsInput
+from ._generated.models import ListLeadsInput as ListLeadsInput
+from ._generated.models import ListOpportunitiesInput as ListOpportunitiesInput
+from ._generated.models import OpportunitiesPage as OpportunitiesPage
+from ._generated.models import OpportunitySummary as OpportunitySummary
+from ._generated.models import OpportunityWriteOutput as OpportunityWriteOutput
+from ._generated.models import UpdateAccountInput as UpdateAccountInput
+from ._generated.models import UpdateActivityInput as UpdateActivityInput
+from ._generated.models import UpdateContactInput as UpdateContactInput
+from ._generated.models import UpdateLeadInput as UpdateLeadInput
+from ._generated.models import UpdateOpportunityInput as UpdateOpportunityInput
