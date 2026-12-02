@@ -9,7 +9,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -37,6 +37,19 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_OPPORTUNITY_DEFINITION
 from .models import GetOpportunityInput, OpportunityStage
+
+if TYPE_CHECKING:
+    from .queries import (
+        GetInterviewOperation,
+        GetNoteOperation,
+        GetPostingOperation,
+        GetUserOperation,
+        ListInterviewsOperation,
+        ListNotesOperation,
+        ListOpportunitiesOperation,
+        ListPostingsOperation,
+        ListUsersOperation,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,7 +95,7 @@ def _decode_opportunity(body: bytes, requested_opportunity_id: str) -> Opportuni
 
 
 class Client:
-    """Resolve an API key per call and read selected opportunity metadata."""
+    """Resolve an API key per call and use the bounded Lever Data API transport."""
 
     def __init__(
         self,
@@ -108,12 +121,71 @@ class Client:
         """Bind the getOpportunity Query to this client."""
         return GetOpportunityOperation(self)
 
+    def list_opportunities(self) -> ListOpportunitiesOperation:
+        """Bind the listOpportunities Query to this client."""
+        from .queries import ListOpportunitiesOperation
+
+        return ListOpportunitiesOperation(self)
+
+    def get_posting(self) -> GetPostingOperation:
+        """Bind the getPosting Query to this client."""
+        from .queries import GetPostingOperation
+
+        return GetPostingOperation(self)
+
+    def list_postings(self) -> ListPostingsOperation:
+        """Bind the listPostings Query to this client."""
+        from .queries import ListPostingsOperation
+
+        return ListPostingsOperation(self)
+
+    def get_note(self) -> GetNoteOperation:
+        """Bind the getNote Query to this client."""
+        from .queries import GetNoteOperation
+
+        return GetNoteOperation(self)
+
+    def list_notes(self) -> ListNotesOperation:
+        """Bind the listNotes Query to this client."""
+        from .queries import ListNotesOperation
+
+        return ListNotesOperation(self)
+
+    def get_interview(self) -> GetInterviewOperation:
+        """Bind the getInterview Query to this client."""
+        from .queries import GetInterviewOperation
+
+        return GetInterviewOperation(self)
+
+    def list_interviews(self) -> ListInterviewsOperation:
+        """Bind the listInterviews Query to this client."""
+        from .queries import ListInterviewsOperation
+
+        return ListInterviewsOperation(self)
+
+    def get_user(self) -> GetUserOperation:
+        """Bind the getUser Query to this client."""
+        from .queries import GetUserOperation
+
+        return GetUserOperation(self)
+
+    def list_users(self) -> ListUsersOperation:
+        """Bind the listUsers Query to this client."""
+        from .queries import ListUsersOperation
+
+        return ListUsersOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, opportunity_id: str) -> _Exchange:
+        return await self._request(call, "GET", "/opportunities/" + quote(opportunity_id, safe=""))
+
+    async def _request(
+        self, call: Call, method: str, path: str, payload: dict[str, Any] | None = None,
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -123,8 +195,9 @@ class Client:
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/opportunities/" + quote(opportunity_id, safe=""),
+                method,
+                self.base_url + path,
+                json=payload,
                 headers={
                     "Accept": "application/json",
                     "Authorization": "Basic " + base64.b64encode((api_key + ":").encode()).decode(),

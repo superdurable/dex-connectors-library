@@ -4,14 +4,13 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetOpportunityInput, OpportunityStage } from './models.js';
-import { GetOpportunityInputSchema, OpportunityStageSchema } from './models.js';
-import { ProviderID, GetOpportunityDefinition } from './definitions.js';
+import type { ListOpportunitiesInput, OpportunityStage, OpportunitiesPage, GetOpportunityInput, GetPostingInput, Posting, ListPostingsInput, PostingsPage, GetNoteInput, NoteSummary, ListNotesInput, NotesPage, GetInterviewInput, InterviewSummary, ListInterviewsInput, InterviewsPage, GetUserInput, UserSummary, ListUsersInput, UsersPage } from './models.js';
+import { parseExactIntegerJSON, ListOpportunitiesInputSchema, OpportunityStageSchema, OpportunitiesPageSchema, GetOpportunityInputSchema, GetPostingInputSchema, PostingSchema, ListPostingsInputSchema, PostingsPageSchema, GetNoteInputSchema, NoteSummarySchema, ListNotesInputSchema, NotesPageSchema, GetInterviewInputSchema, InterviewSummarySchema, ListInterviewsInputSchema, InterviewsPageSchema, GetUserInputSchema, UserSummarySchema, ListUsersInputSchema, UsersPageSchema } from './models.js';
+import { ProviderID, ListOpportunitiesDefinition, GetOpportunityDefinition, GetPostingDefinition, ListPostingsDefinition, GetNoteDefinition, ListNotesDefinition, GetInterviewDefinition, ListInterviewsDefinition, GetUserDefinition, ListUsersDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetOpportunityInput in scripted cases. */
-export const emptyGetOpportunityInput: GetOpportunityInput = GetOpportunityInputSchema.parse({
-  "opportunityId": '',
+/** Go zero value for ListOpportunitiesInput in scripted cases. */
+export const emptyListOpportunitiesInput: ListOpportunitiesInput = ListOpportunitiesInputSchema.parse({
 });
 /** Go zero value for OpportunityStage in scripted cases. */
 export const emptyOpportunityStage: OpportunityStage = OpportunityStageSchema.parse({
@@ -19,6 +18,107 @@ export const emptyOpportunityStage: OpportunityStage = OpportunityStageSchema.pa
   "name": '',
   "stage": '',
 });
+/** Go zero value for OpportunitiesPage in scripted cases. */
+export const emptyOpportunitiesPage: OpportunitiesPage = OpportunitiesPageSchema.parse({
+  "opportunities": [],
+  "nextOffset": '',
+});
+/** Go zero value for GetOpportunityInput in scripted cases. */
+export const emptyGetOpportunityInput: GetOpportunityInput = GetOpportunityInputSchema.parse({
+  "opportunityId": '',
+});
+/** Go zero value for GetPostingInput in scripted cases. */
+export const emptyGetPostingInput: GetPostingInput = GetPostingInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for Posting in scripted cases. */
+export const emptyPosting: Posting = PostingSchema.parse({
+  "id": '',
+  "title": '',
+  "state": '',
+});
+/** Go zero value for ListPostingsInput in scripted cases. */
+export const emptyListPostingsInput: ListPostingsInput = ListPostingsInputSchema.parse({
+});
+/** Go zero value for PostingsPage in scripted cases. */
+export const emptyPostingsPage: PostingsPage = PostingsPageSchema.parse({
+  "postings": [],
+});
+/** Go zero value for GetNoteInput in scripted cases. */
+export const emptyGetNoteInput: GetNoteInput = GetNoteInputSchema.parse({
+  "opportunityId": '',
+  "noteId": '',
+});
+/** Go zero value for NoteSummary in scripted cases. */
+export const emptyNoteSummary: NoteSummary = NoteSummarySchema.parse({
+  "id": '',
+  "createdAt": 0,
+  "commentCount": 0,
+});
+/** Go zero value for ListNotesInput in scripted cases. */
+export const emptyListNotesInput: ListNotesInput = ListNotesInputSchema.parse({
+  "opportunityId": '',
+});
+/** Go zero value for NotesPage in scripted cases. */
+export const emptyNotesPage: NotesPage = NotesPageSchema.parse({
+  "notes": [],
+});
+/** Go zero value for GetInterviewInput in scripted cases. */
+export const emptyGetInterviewInput: GetInterviewInput = GetInterviewInputSchema.parse({
+  "opportunityId": '',
+  "interviewId": '',
+});
+/** Go zero value for InterviewSummary in scripted cases. */
+export const emptyInterviewSummary: InterviewSummary = InterviewSummarySchema.parse({
+  "id": '',
+  "panelId": '',
+  "date": 0,
+  "durationMinutes": 0,
+});
+/** Go zero value for ListInterviewsInput in scripted cases. */
+export const emptyListInterviewsInput: ListInterviewsInput = ListInterviewsInputSchema.parse({
+  "opportunityId": '',
+});
+/** Go zero value for InterviewsPage in scripted cases. */
+export const emptyInterviewsPage: InterviewsPage = InterviewsPageSchema.parse({
+  "interviews": [],
+});
+/** Go zero value for GetUserInput in scripted cases. */
+export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for UserSummary in scripted cases. */
+export const emptyUserSummary: UserSummary = UserSummarySchema.parse({
+  "id": '',
+  "accessRole": '',
+  "active": false,
+});
+/** Go zero value for ListUsersInput in scripted cases. */
+export const emptyListUsersInput: ListUsersInput = ListUsersInputSchema.parse({
+  "includeDeactivated": false,
+});
+/** Go zero value for UsersPage in scripted cases. */
+export const emptyUsersPage: UsersPage = UsersPageSchema.parse({
+  "users": [],
+});
+
+/** Script the listed branch. */
+export function listOpportunitiesListed(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listOpportunitiesProviderRejected(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listOpportunitiesInvalidResponse(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listOpportunitiesDefect(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listOpportunities. */
+export function listOpportunitiesRetry(failure: Failure, retryAfterMs = 0): Case<OpportunitiesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listOpportunities. */
+export function listOpportunitiesListedDefault(): Case<OpportunitiesPage> {
+  const value = OpportunitiesPageSchema.parse(parseExactIntegerJSON("{\"nextOffset\":\"\",\"opportunities\":[{\"id\":\"250d8f03-738a-4bba-a671-8a3d73477145\",\"name\":\"Sample Candidate\",\"stage\":\"00922a60-7c15-422b-b086-f62000824fd7\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listOpportunities scenario. */
+export function listOpportunitiesDefault(): Case<OpportunitiesPage> { return listOpportunitiesListedDefault(); }
 
 /** Script the found branch. */
 export function getOpportunityFound(value: OpportunityStage, failure?: Failure): Case<OpportunityStage> { return branchCase("found", value, failure); }
@@ -34,25 +134,213 @@ export function getOpportunityDefect(value: OpportunityStage, failure?: Failure)
 export function getOpportunityRetry(failure: Failure, retryAfterMs = 0): Case<OpportunityStage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getOpportunity. */
 export function getOpportunityFoundDefault(): Case<OpportunityStage> {
-  const value = OpportunityStageSchema.parse({"id":"250d8f03-738a-4bba-a671-8a3d73477145","name":"Sample Candidate","stage":"00922a60-7c15-422b-b086-f62000824fd7"});
+  const value = OpportunityStageSchema.parse(parseExactIntegerJSON("{\"id\":\"250d8f03-738a-4bba-a671-8a3d73477145\",\"name\":\"Sample Candidate\",\"stage\":\"00922a60-7c15-422b-b086-f62000824fd7\"}"));
   return branchCase("found", value);
 }
 /** Default getOpportunity scenario. */
 export function getOpportunityDefault(): Case<OpportunityStage> { return getOpportunityFoundDefault(); }
 
+/** Script the found branch. */
+export function getPostingFound(value: Posting, failure?: Failure): Case<Posting> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPostingNotFound(value: Posting, failure?: Failure): Case<Posting> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPostingProviderRejected(value: Posting, failure?: Failure): Case<Posting> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPostingInvalidResponse(value: Posting, failure?: Failure): Case<Posting> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPostingDefect(value: Posting, failure?: Failure): Case<Posting> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPosting. */
+export function getPostingRetry(failure: Failure, retryAfterMs = 0): Case<Posting> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPosting. */
+export function getPostingFoundDefault(): Case<Posting> {
+  const value = PostingSchema.parse(parseExactIntegerJSON("{\"id\":\"f2f01e16-27f8-4711-a728-7d49499795a0\",\"state\":\"draft\",\"title\":\"Infrastructure Engineer\"}"));
+  return branchCase("found", value);
+}
+/** Default getPosting scenario. */
+export function getPostingDefault(): Case<Posting> { return getPostingFoundDefault(); }
+
+/** Script the listed branch. */
+export function listPostingsListed(value: PostingsPage, failure?: Failure): Case<PostingsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listPostingsProviderRejected(value: PostingsPage, failure?: Failure): Case<PostingsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPostingsInvalidResponse(value: PostingsPage, failure?: Failure): Case<PostingsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPostingsDefect(value: PostingsPage, failure?: Failure): Case<PostingsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPostings. */
+export function listPostingsRetry(failure: Failure, retryAfterMs = 0): Case<PostingsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listPostings. */
+export function listPostingsListedDefault(): Case<PostingsPage> {
+  const value = PostingsPageSchema.parse(parseExactIntegerJSON("{\"postings\":[{\"id\":\"f2f01e16-27f8-4711-a728-7d49499795a0\",\"state\":\"draft\",\"title\":\"Infrastructure Engineer\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listPostings scenario. */
+export function listPostingsDefault(): Case<PostingsPage> { return listPostingsListedDefault(); }
+
+/** Script the found branch. */
+export function getNoteFound(value: NoteSummary, failure?: Failure): Case<NoteSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getNoteNotFound(value: NoteSummary, failure?: Failure): Case<NoteSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getNoteProviderRejected(value: NoteSummary, failure?: Failure): Case<NoteSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getNoteInvalidResponse(value: NoteSummary, failure?: Failure): Case<NoteSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getNoteDefect(value: NoteSummary, failure?: Failure): Case<NoteSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getNote. */
+export function getNoteRetry(failure: Failure, retryAfterMs = 0): Case<NoteSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getNote. */
+export function getNoteFoundDefault(): Case<NoteSummary> {
+  const value = NoteSummarySchema.parse(parseExactIntegerJSON("{\"commentCount\":1,\"createdAt\":1420312438111,\"id\":\"b1dbbcfe-281c-46a0-8f51-57049158d3f3\"}"));
+  return branchCase("found", value);
+}
+/** Default getNote scenario. */
+export function getNoteDefault(): Case<NoteSummary> { return getNoteFoundDefault(); }
+
+/** Script the listed branch. */
+export function listNotesListed(value: NotesPage, failure?: Failure): Case<NotesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listNotesProviderRejected(value: NotesPage, failure?: Failure): Case<NotesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listNotesInvalidResponse(value: NotesPage, failure?: Failure): Case<NotesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listNotesDefect(value: NotesPage, failure?: Failure): Case<NotesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listNotes. */
+export function listNotesRetry(failure: Failure, retryAfterMs = 0): Case<NotesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listNotes. */
+export function listNotesListedDefault(): Case<NotesPage> {
+  const value = NotesPageSchema.parse(parseExactIntegerJSON("{\"notes\":[{\"commentCount\":1,\"createdAt\":1420312438111,\"id\":\"b1dbbcfe-281c-46a0-8f51-57049158d3f3\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listNotes scenario. */
+export function listNotesDefault(): Case<NotesPage> { return listNotesListedDefault(); }
+
+/** Script the found branch. */
+export function getInterviewFound(value: InterviewSummary, failure?: Failure): Case<InterviewSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInterviewNotFound(value: InterviewSummary, failure?: Failure): Case<InterviewSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInterviewProviderRejected(value: InterviewSummary, failure?: Failure): Case<InterviewSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInterviewInvalidResponse(value: InterviewSummary, failure?: Failure): Case<InterviewSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInterviewDefect(value: InterviewSummary, failure?: Failure): Case<InterviewSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInterview. */
+export function getInterviewRetry(failure: Failure, retryAfterMs = 0): Case<InterviewSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getInterview. */
+export function getInterviewFoundDefault(): Case<InterviewSummary> {
+  const value = InterviewSummarySchema.parse(parseExactIntegerJSON("{\"date\":1794906000000,\"durationMinutes\":30,\"id\":\"6ff55c8e-fe04-4eb4-835a-630b1c0da421\",\"panelId\":\"fdb313e8-13c5-47de-9e51-6a21a4d76ff6\"}"));
+  return branchCase("found", value);
+}
+/** Default getInterview scenario. */
+export function getInterviewDefault(): Case<InterviewSummary> { return getInterviewFoundDefault(); }
+
+/** Script the listed branch. */
+export function listInterviewsListed(value: InterviewsPage, failure?: Failure): Case<InterviewsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listInterviewsProviderRejected(value: InterviewsPage, failure?: Failure): Case<InterviewsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInterviewsInvalidResponse(value: InterviewsPage, failure?: Failure): Case<InterviewsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInterviewsDefect(value: InterviewsPage, failure?: Failure): Case<InterviewsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInterviews. */
+export function listInterviewsRetry(failure: Failure, retryAfterMs = 0): Case<InterviewsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listInterviews. */
+export function listInterviewsListedDefault(): Case<InterviewsPage> {
+  const value = InterviewsPageSchema.parse(parseExactIntegerJSON("{\"interviews\":[{\"date\":1794906000000,\"durationMinutes\":30,\"id\":\"6ff55c8e-fe04-4eb4-835a-630b1c0da421\",\"panelId\":\"fdb313e8-13c5-47de-9e51-6a21a4d76ff6\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listInterviews scenario. */
+export function listInterviewsDefault(): Case<InterviewsPage> { return listInterviewsListedDefault(); }
+
+/** Script the found branch. */
+export function getUserFound(value: UserSummary, failure?: Failure): Case<UserSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserNotFound(value: UserSummary, failure?: Failure): Case<UserSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserProviderRejected(value: UserSummary, failure?: Failure): Case<UserSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserInvalidResponse(value: UserSummary, failure?: Failure): Case<UserSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserDefect(value: UserSummary, failure?: Failure): Case<UserSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUser. */
+export function getUserRetry(failure: Failure, retryAfterMs = 0): Case<UserSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getUser. */
+export function getUserFoundDefault(): Case<UserSummary> {
+  const value = UserSummarySchema.parse(parseExactIntegerJSON("{\"accessRole\":\"interviewer\",\"active\":true,\"id\":\"8d49b010-cc6a-4f40-ace5-e86061c677ed\"}"));
+  return branchCase("found", value);
+}
+/** Default getUser scenario. */
+export function getUserDefault(): Case<UserSummary> { return getUserFoundDefault(); }
+
+/** Script the listed branch. */
+export function listUsersListed(value: UsersPage, failure?: Failure): Case<UsersPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listUsersProviderRejected(value: UsersPage, failure?: Failure): Case<UsersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listUsersInvalidResponse(value: UsersPage, failure?: Failure): Case<UsersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listUsersDefect(value: UsersPage, failure?: Failure): Case<UsersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listUsers. */
+export function listUsersRetry(failure: Failure, retryAfterMs = 0): Case<UsersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listUsers. */
+export function listUsersListedDefault(): Case<UsersPage> {
+  const value = UsersPageSchema.parse(parseExactIntegerJSON("{\"users\":[{\"accessRole\":\"interviewer\",\"active\":true,\"id\":\"8d49b010-cc6a-4f40-ace5-e86061c677ed\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listUsers scenario. */
+export function listUsersDefault(): Case<UsersPage> { return listUsersListedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listOpportunities: MockQuery<ListOpportunitiesInput, OpportunitiesPage>;
   readonly #getOpportunity: MockQuery<GetOpportunityInput, OpportunityStage>;
+  readonly #getPosting: MockQuery<GetPostingInput, Posting>;
+  readonly #listPostings: MockQuery<ListPostingsInput, PostingsPage>;
+  readonly #getNote: MockQuery<GetNoteInput, NoteSummary>;
+  readonly #listNotes: MockQuery<ListNotesInput, NotesPage>;
+  readonly #getInterview: MockQuery<GetInterviewInput, InterviewSummary>;
+  readonly #listInterviews: MockQuery<ListInterviewsInput, InterviewsPage>;
+  readonly #getUser: MockQuery<GetUserInput, UserSummary>;
+  readonly #listUsers: MockQuery<ListUsersInput, UsersPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listOpportunities = newQuery<ListOpportunitiesInput, OpportunitiesPage>(ListOpportunitiesDefinition).default(listOpportunitiesDefault());
     this.#getOpportunity = newQuery<GetOpportunityInput, OpportunityStage>(GetOpportunityDefinition).default(getOpportunityDefault());
+    this.#getPosting = newQuery<GetPostingInput, Posting>(GetPostingDefinition).default(getPostingDefault());
+    this.#listPostings = newQuery<ListPostingsInput, PostingsPage>(ListPostingsDefinition).default(listPostingsDefault());
+    this.#getNote = newQuery<GetNoteInput, NoteSummary>(GetNoteDefinition).default(getNoteDefault());
+    this.#listNotes = newQuery<ListNotesInput, NotesPage>(ListNotesDefinition).default(listNotesDefault());
+    this.#getInterview = newQuery<GetInterviewInput, InterviewSummary>(GetInterviewDefinition).default(getInterviewDefault());
+    this.#listInterviews = newQuery<ListInterviewsInput, InterviewsPage>(ListInterviewsDefinition).default(listInterviewsDefault());
+    this.#getUser = newQuery<GetUserInput, UserSummary>(GetUserDefinition).default(getUserDefault());
+    this.#listUsers = newQuery<ListUsersInput, UsersPage>(ListUsersDefinition).default(listUsersDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listOpportunities(): MockQuery<ListOpportunitiesInput, OpportunitiesPage> { return this.#listOpportunities; }
   getOpportunity(): MockQuery<GetOpportunityInput, OpportunityStage> { return this.#getOpportunity; }
+  getPosting(): MockQuery<GetPostingInput, Posting> { return this.#getPosting; }
+  listPostings(): MockQuery<ListPostingsInput, PostingsPage> { return this.#listPostings; }
+  getNote(): MockQuery<GetNoteInput, NoteSummary> { return this.#getNote; }
+  listNotes(): MockQuery<ListNotesInput, NotesPage> { return this.#listNotes; }
+  getInterview(): MockQuery<GetInterviewInput, InterviewSummary> { return this.#getInterview; }
+  listInterviews(): MockQuery<ListInterviewsInput, InterviewsPage> { return this.#listInterviews; }
+  getUser(): MockQuery<GetUserInput, UserSummary> { return this.#getUser; }
+  listUsers(): MockQuery<ListUsersInput, UsersPage> { return this.#listUsers; }
   assertNoFailures(): void {
+    this.#listOpportunities.assertNoFailures();
     this.#getOpportunity.assertNoFailures();
+    this.#getPosting.assertNoFailures();
+    this.#listPostings.assertNoFailures();
+    this.#getNote.assertNoFailures();
+    this.#listNotes.assertNoFailures();
+    this.#getInterview.assertNoFailures();
+    this.#listInterviews.assertNoFailures();
+    this.#getUser.assertNoFailures();
+    this.#listUsers.assertNoFailures();
   }
 }

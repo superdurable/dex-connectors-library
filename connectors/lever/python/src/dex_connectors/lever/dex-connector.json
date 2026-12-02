@@ -4,9 +4,67 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-lever",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_opportunities_step",
+      "kind": "query",
+      "operationId": "listOpportunities",
+      "inputType": "ListOpportunitiesInput",
+      "description": "List one page of opportunities with optional email and stage filters.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListOpportunitiesInput selects one page from the Lever opportunities list.",
+        "properties": {
+          "email": {
+            "description": "Email filters by a contact email; blank includes all contacts.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps a page at 100; zero uses Lever's default page size.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is blank for the first page or the previous NextOffset value.",
+            "type": "string"
+          },
+          "stageId": {
+            "description": "StageID filters by the current stage UID; blank includes all stages.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_opportunity_step",
       "kind": "query",
@@ -57,6 +115,427 @@
         },
         "required": [
           "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_posting_step",
+      "kind": "query",
+      "operationId": "getPosting",
+      "inputType": "GetPostingInput",
+      "description": "Read selected fields of one Lever job posting.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPostingInput identifies one job posting.",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_postings_step",
+      "kind": "query",
+      "operationId": "listPostings",
+      "inputType": "ListPostingsInput",
+      "description": "List selected fields of Lever job postings, optionally filtered by state.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPostingsInput filters postings by state; blank includes all accessible states.",
+        "properties": {
+          "state": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_note_step",
+      "kind": "query",
+      "operationId": "getNote",
+      "inputType": "GetNoteInput",
+      "description": "Read the metadata of one opportunity note without exposing its text.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetNoteInput identifies a note on one opportunity.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the note UID.",
+            "type": "string"
+          },
+          "opportunityId": {
+            "description": "OpportunityID is the candidate opportunity UID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId",
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_notes_step",
+      "kind": "query",
+      "operationId": "listNotes",
+      "inputType": "ListNotesInput",
+      "description": "List metadata for one opportunity's notes without exposing note text.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListNotesInput identifies an opportunity whose notes should be listed.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is the candidate opportunity UID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_interview_step",
+      "kind": "query",
+      "operationId": "getInterview",
+      "inputType": "GetInterviewInput",
+      "description": "Read schedule metadata for one interview.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInterviewInput identifies one interview.",
+        "properties": {
+          "interviewId": {
+            "description": "InterviewID is the interview UID.",
+            "type": "string"
+          },
+          "opportunityId": {
+            "description": "OpportunityID is the candidate opportunity UID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "interviewId",
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_interviews_step",
+      "kind": "query",
+      "operationId": "listInterviews",
+      "inputType": "ListInterviewsInput",
+      "description": "List interview schedule metadata for one opportunity.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInterviewsInput identifies an opportunity.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is the candidate opportunity UID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_user_step",
+      "kind": "query",
+      "operationId": "getUser",
+      "inputType": "GetUserInput",
+      "description": "Read role and activation state for one Lever user.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserInput identifies one Lever user.",
+        "properties": {
+          "id": {
+            "description": "ID is the Lever user UID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_users_step",
+      "kind": "query",
+      "operationId": "listUsers",
+      "inputType": "ListUsersInput",
+      "description": "List Lever user role and activation metadata, optionally by email.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListUsersInput filters Lever users.",
+        "properties": {
+          "email": {
+            "description": "Email exactly matches a Lever user's canonical email; blank includes all users.",
+            "type": "string"
+          },
+          "includeDeactivated": {
+            "description": "IncludeDeactivated includes inactive users when true.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "includeDeactivated"
         ],
         "type": "object"
       }

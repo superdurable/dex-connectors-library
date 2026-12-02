@@ -11,14 +11,15 @@ spec:
   provider: lever
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-lever
-      operations: [getOpportunity]
+      operations: [listOpportunities, getOpportunity, getPosting, listPostings, getNote, listNotes, getInterview, listInterviews, getUser, listUsers]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-lever"
-      operations: [getOpportunity]
+      operations: [listOpportunities, getOpportunity, getPosting, listPostings, getNote, listNotes, getInterview, listInterviews, getUser, listUsers]
+      exactIntegerModels: [NoteSummary, InterviewSummary]
       triggers: []
   codegen:
     go:

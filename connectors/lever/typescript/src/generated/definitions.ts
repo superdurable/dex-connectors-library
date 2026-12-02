@@ -9,6 +9,35 @@ export const ConnectorID = "lever";
 /** Provider identity for named connections. */
 export const ProviderID = "lever";
 
+/** Branch IDs for listOpportunities. */
+export const ListOpportunitiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the opportunity page. */
+export const ListOpportunitiesBranchListed = ListOpportunitiesBranch.Listed;
+/** Lever conclusively rejected the lookup. */
+export const ListOpportunitiesBranchProviderRejected = ListOpportunitiesBranch.ProviderRejected;
+/** Lever returned malformed or oversized JSON. */
+export const ListOpportunitiesBranchInvalidResponse = ListOpportunitiesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListOpportunitiesBranchDefect = ListOpportunitiesBranch.Defect;
+/** Manifest definition for listOpportunities. */
+export const ListOpportunitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOpportunities" },
+  branches: [
+    { id: "listed", description: "Lever returned the opportunity page." },
+    { id: "providerRejected", description: "Lever conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Lever returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOpportunities. */
+export const ListOpportunitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getOpportunity. */
 export const GetOpportunityBranch = {
   Found: "found",
@@ -41,3 +70,251 @@ export const GetOpportunityDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getOpportunity. */
 export const GetOpportunityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPosting. */
+export const GetPostingBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the posting. */
+export const GetPostingBranchFound = GetPostingBranch.Found;
+/** Lever did not expose the posting. */
+export const GetPostingBranchNotFound = GetPostingBranch.NotFound;
+/** Lever conclusively rejected the read. */
+export const GetPostingBranchProviderRejected = GetPostingBranch.ProviderRejected;
+/** Lever returned malformed or oversized posting JSON. */
+export const GetPostingBranchInvalidResponse = GetPostingBranch.InvalidResponse;
+/** Posting ID or credentials are invalid. */
+export const GetPostingBranchDefect = GetPostingBranch.Defect;
+/** Manifest definition for getPosting. */
+export const GetPostingDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPosting" },
+  branches: [
+    { id: "found", description: "Lever returned the posting." },
+    { id: "notFound", description: "Lever did not expose the posting.", optional: true },
+    { id: "providerRejected", description: "Lever conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned malformed or oversized posting JSON.", optional: true },
+    { id: "defect", description: "Posting ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPosting. */
+export const GetPostingMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPostings. */
+export const ListPostingsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the postings. */
+export const ListPostingsBranchListed = ListPostingsBranch.Listed;
+/** Lever conclusively rejected the read. */
+export const ListPostingsBranchProviderRejected = ListPostingsBranch.ProviderRejected;
+/** Lever returned malformed or oversized posting JSON. */
+export const ListPostingsBranchInvalidResponse = ListPostingsBranch.InvalidResponse;
+/** Posting filter or credentials are invalid. */
+export const ListPostingsBranchDefect = ListPostingsBranch.Defect;
+/** Manifest definition for listPostings. */
+export const ListPostingsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPostings" },
+  branches: [
+    { id: "listed", description: "Lever returned the postings." },
+    { id: "providerRejected", description: "Lever conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned malformed or oversized posting JSON.", optional: true },
+    { id: "defect", description: "Posting filter or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPostings. */
+export const ListPostingsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getNote. */
+export const GetNoteBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the note. */
+export const GetNoteBranchFound = GetNoteBranch.Found;
+/** Lever did not expose the note. */
+export const GetNoteBranchNotFound = GetNoteBranch.NotFound;
+/** Lever rejected the read. */
+export const GetNoteBranchProviderRejected = GetNoteBranch.ProviderRejected;
+/** Lever returned invalid note metadata. */
+export const GetNoteBranchInvalidResponse = GetNoteBranch.InvalidResponse;
+/** Note or opportunity ID is invalid. */
+export const GetNoteBranchDefect = GetNoteBranch.Defect;
+/** Manifest definition for getNote. */
+export const GetNoteDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getNote" },
+  branches: [
+    { id: "found", description: "Lever returned the note." },
+    { id: "notFound", description: "Lever did not expose the note.", optional: true },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid note metadata.", optional: true },
+    { id: "defect", description: "Note or opportunity ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getNote. */
+export const GetNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listNotes. */
+export const ListNotesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the notes. */
+export const ListNotesBranchListed = ListNotesBranch.Listed;
+/** Lever rejected the read. */
+export const ListNotesBranchProviderRejected = ListNotesBranch.ProviderRejected;
+/** Lever returned invalid notes JSON. */
+export const ListNotesBranchInvalidResponse = ListNotesBranch.InvalidResponse;
+/** Opportunity ID is invalid. */
+export const ListNotesBranchDefect = ListNotesBranch.Defect;
+/** Manifest definition for listNotes. */
+export const ListNotesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listNotes" },
+  branches: [
+    { id: "listed", description: "Lever returned the notes." },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid notes JSON.", optional: true },
+    { id: "defect", description: "Opportunity ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listNotes. */
+export const ListNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInterview. */
+export const GetInterviewBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the interview. */
+export const GetInterviewBranchFound = GetInterviewBranch.Found;
+/** Lever did not expose the interview. */
+export const GetInterviewBranchNotFound = GetInterviewBranch.NotFound;
+/** Lever rejected the read. */
+export const GetInterviewBranchProviderRejected = GetInterviewBranch.ProviderRejected;
+/** Lever returned invalid interview JSON. */
+export const GetInterviewBranchInvalidResponse = GetInterviewBranch.InvalidResponse;
+/** Interview or opportunity ID is invalid. */
+export const GetInterviewBranchDefect = GetInterviewBranch.Defect;
+/** Manifest definition for getInterview. */
+export const GetInterviewDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInterview" },
+  branches: [
+    { id: "found", description: "Lever returned the interview." },
+    { id: "notFound", description: "Lever did not expose the interview.", optional: true },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid interview JSON.", optional: true },
+    { id: "defect", description: "Interview or opportunity ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInterview. */
+export const GetInterviewMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listInterviews. */
+export const ListInterviewsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the interviews. */
+export const ListInterviewsBranchListed = ListInterviewsBranch.Listed;
+/** Lever rejected the read. */
+export const ListInterviewsBranchProviderRejected = ListInterviewsBranch.ProviderRejected;
+/** Lever returned invalid interviews JSON. */
+export const ListInterviewsBranchInvalidResponse = ListInterviewsBranch.InvalidResponse;
+/** Opportunity ID is invalid. */
+export const ListInterviewsBranchDefect = ListInterviewsBranch.Defect;
+/** Manifest definition for listInterviews. */
+export const ListInterviewsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInterviews" },
+  branches: [
+    { id: "listed", description: "Lever returned the interviews." },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid interviews JSON.", optional: true },
+    { id: "defect", description: "Opportunity ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInterviews. */
+export const ListInterviewsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getUser. */
+export const GetUserBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the user. */
+export const GetUserBranchFound = GetUserBranch.Found;
+/** Lever did not expose the user. */
+export const GetUserBranchNotFound = GetUserBranch.NotFound;
+/** Lever rejected the read. */
+export const GetUserBranchProviderRejected = GetUserBranch.ProviderRejected;
+/** Lever returned invalid user JSON. */
+export const GetUserBranchInvalidResponse = GetUserBranch.InvalidResponse;
+/** User ID or credentials are invalid. */
+export const GetUserBranchDefect = GetUserBranch.Defect;
+/** Manifest definition for getUser. */
+export const GetUserDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUser" },
+  branches: [
+    { id: "found", description: "Lever returned the user." },
+    { id: "notFound", description: "Lever did not expose the user.", optional: true },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid user JSON.", optional: true },
+    { id: "defect", description: "User ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUser. */
+export const GetUserMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listUsers. */
+export const ListUsersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the users. */
+export const ListUsersBranchListed = ListUsersBranch.Listed;
+/** Lever rejected the read. */
+export const ListUsersBranchProviderRejected = ListUsersBranch.ProviderRejected;
+/** Lever returned invalid users JSON. */
+export const ListUsersBranchInvalidResponse = ListUsersBranch.InvalidResponse;
+/** Email filter or credentials are invalid. */
+export const ListUsersBranchDefect = ListUsersBranch.Defect;
+/** Manifest definition for listUsers. */
+export const ListUsersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listUsers" },
+  branches: [
+    { id: "listed", description: "Lever returned the users." },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid users JSON.", optional: true },
+    { id: "defect", description: "Email filter or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listUsers. */
+export const ListUsersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

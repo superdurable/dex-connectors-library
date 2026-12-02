@@ -17,7 +17,19 @@ import connector_scenarios as conformance  # type: ignore[import-not-found]  # n
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/lever/scenarios.json")
-    if scenario["operation"] == "getOpportunity"
+    if scenario["operation"]
+    in {
+        "listOpportunities",
+        "getPosting",
+        "listPostings",
+        "getNote",
+        "listNotes",
+        "getInterview",
+        "listInterviews",
+        "getUser",
+        "listUsers",
+        "getOpportunity",
+    }
 ]
 CONNECTION = sdk.ConnectionRef("lever", "lever")
 TEST_CREDENTIALS = lever.Credentials(sdk.SecretString("sample-lever-api-key"))

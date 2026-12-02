@@ -4,13 +4,31 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetOpportunityInput, OpportunityStage } from './models.js';
+import type { ListOpportunitiesInput, OpportunitiesPage, GetOpportunityInput, OpportunityStage, GetPostingInput, Posting, ListPostingsInput, PostingsPage, GetNoteInput, NoteSummary, ListNotesInput, NotesPage, GetInterviewInput, InterviewSummary, ListInterviewsInput, InterviewsPage, GetUserInput, UserSummary, ListUsersInput, UsersPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listOpportunities through this connection. */
+  listOpportunities(): Query<ListOpportunitiesInput, OpportunitiesPage>;
   /** Invoke getOpportunity through this connection. */
   getOpportunity(): Query<GetOpportunityInput, OpportunityStage>;
+  /** Invoke getPosting through this connection. */
+  getPosting(): Query<GetPostingInput, Posting>;
+  /** Invoke listPostings through this connection. */
+  listPostings(): Query<ListPostingsInput, PostingsPage>;
+  /** Invoke getNote through this connection. */
+  getNote(): Query<GetNoteInput, NoteSummary>;
+  /** Invoke listNotes through this connection. */
+  listNotes(): Query<ListNotesInput, NotesPage>;
+  /** Invoke getInterview through this connection. */
+  getInterview(): Query<GetInterviewInput, InterviewSummary>;
+  /** Invoke listInterviews through this connection. */
+  listInterviews(): Query<ListInterviewsInput, InterviewsPage>;
+  /** Invoke getUser through this connection. */
+  getUser(): Query<GetUserInput, UserSummary>;
+  /** Invoke listUsers through this connection. */
+  listUsers(): Query<ListUsersInput, UsersPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,10 +130,16 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetOpportunityInput selects an opportunity by its non-secret Lever ID. */
-export interface GetOpportunityInput {
-  /** OpportunityID is the ID shown in Lever Opportunities or returned by the API. */
-  "opportunityId": string;
+/** ListOpportunitiesInput selects one page from the Lever opportunities list. */
+export interface ListOpportunitiesInput {
+  /** Offset is blank for the first page or the previous NextOffset value. */
+  "offset"?: string | undefined;
+  /** Email filters by a contact email; blank includes all contacts. */
+  "email"?: string | undefined;
+  /** StageID filters by the current stage UID; blank includes all stages. */
+  "stageId"?: string | undefined;
+  /** Limit caps a page at 100; zero uses Lever's default page size. */
+  "limit"?: number | undefined;
 }
 /** OpportunityStage excludes contact details, resumes, and notes. */
 export interface OpportunityStage {
@@ -78,11 +150,127 @@ export interface OpportunityStage {
   /** Stage is the current pipeline stage UID. */
   "stage": string;
 }
+/** OpportunitiesPage contains selected non-secret opportunity fields and a cursor. */
+export interface OpportunitiesPage {
+  /** Opportunities excludes contact details, resumes, and notes. */
+  "opportunities": Array<OpportunityStage> | null;
+  /** NextOffset is blank at the final page. */
+  "nextOffset": string;
+}
+/** GetOpportunityInput selects an opportunity by its non-secret Lever ID. */
+export interface GetOpportunityInput {
+  /** OpportunityID is the ID shown in Lever Opportunities or returned by the API. */
+  "opportunityId": string;
+}
+/** GetPostingInput identifies one job posting. */
+export interface GetPostingInput {
+  "id": string;
+}
+/** Posting contains selected non-content fields of a Lever job posting. */
+export interface Posting {
+  /** ID is the posting UID. */
+  "id": string;
+  /** Title is the job posting's text title. */
+  "title": string;
+  /** State is Lever's current posting state. */
+  "state": string;
+}
+/** ListPostingsInput filters postings by state; blank includes all accessible states. */
+export interface ListPostingsInput {
+  "state"?: string | undefined;
+}
+/** PostingsPage contains selected posting fields from one list response. */
+export interface PostingsPage {
+  "postings": Array<Posting> | null;
+}
+/** GetNoteInput identifies a note on one opportunity. */
+export interface GetNoteInput {
+  /** OpportunityID is the candidate opportunity UID. */
+  "opportunityId": string;
+  /** NoteID is the note UID. */
+  "noteId": string;
+}
+/** NoteSummary contains note metadata without candidate note content. */
+export interface NoteSummary {
+  /** ID is the Lever note UID. */
+  "id": string;
+  /** CreatedAt is Lever's creation time in Unix milliseconds. */
+  "createdAt": SignedInteger;
+  /** CommentCount counts comments without exposing their text. */
+  "commentCount": SignedInteger;
+}
+/** ListNotesInput identifies an opportunity whose notes should be listed. */
+export interface ListNotesInput {
+  /** OpportunityID is the candidate opportunity UID. */
+  "opportunityId": string;
+}
+/** NotesPage contains note metadata from one opportunity. */
+export interface NotesPage {
+  /** Notes contains metadata for each visible note. */
+  "notes": Array<NoteSummary> | null;
+}
+/** GetInterviewInput identifies one interview. */
+export interface GetInterviewInput {
+  /** OpportunityID is the candidate opportunity UID. */
+  "opportunityId": string;
+  /** InterviewID is the interview UID. */
+  "interviewId": string;
+}
+/** InterviewSummary contains non-content scheduling metadata. */
+export interface InterviewSummary {
+  /** ID is the Lever interview UID. */
+  "id": string;
+  /** PanelID is the associated panel UID. */
+  "panelId": string;
+  /** Date is the scheduled time in Unix milliseconds. */
+  "date": SignedInteger;
+  /** DurationMinutes is the scheduled length in minutes. */
+  "durationMinutes": SignedInteger;
+}
+/** ListInterviewsInput identifies an opportunity. */
+export interface ListInterviewsInput {
+  /** OpportunityID is the candidate opportunity UID. */
+  "opportunityId": string;
+}
+/** InterviewsPage contains one opportunity's visible interviews. */
+export interface InterviewsPage {
+  /** Interviews contains schedule metadata without candidate details. */
+  "interviews": Array<InterviewSummary> | null;
+}
+/** GetUserInput identifies one Lever user. */
+export interface GetUserInput {
+  /** ID is the Lever user UID. */
+  "id": string;
+}
+/** UserSummary contains a Lever user's role and activation state without contact details. */
+export interface UserSummary {
+  /** ID is the Lever user UID. */
+  "id": string;
+  /** AccessRole is Lever's role name or custom role ID. */
+  "accessRole": string;
+  /** Active reports whether the user may log in. */
+  "active": boolean;
+}
+/** ListUsersInput filters Lever users. */
+export interface ListUsersInput {
+  /** Email exactly matches a Lever user's canonical email; blank includes all users. */
+  "email"?: string | undefined;
+  /** IncludeDeactivated includes inactive users when true. */
+  "includeDeactivated": boolean;
+}
+/** UsersPage contains selected metadata for visible Lever users. */
+export interface UsersPage {
+  /** Users contains roles and activation states. */
+  "users": Array<UserSummary> | null;
+}
 
-/** Runtime validator for GetOpportunityInput. */
-export const GetOpportunityInputSchema = z.strictObject({
-  "opportunityId": z.string(),
-}) satisfies z.ZodType<GetOpportunityInput>;
+/** Runtime validator for ListOpportunitiesInput. */
+export const ListOpportunitiesInputSchema = z.strictObject({
+  "offset": z.string().optional(),
+  "email": z.string().optional(),
+  "stageId": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListOpportunitiesInput>;
 
 /** Runtime validator for OpportunityStage. */
 export const OpportunityStageSchema = z.strictObject({
@@ -90,3 +278,106 @@ export const OpportunityStageSchema = z.strictObject({
   "name": z.string(),
   "stage": z.string(),
 }) satisfies z.ZodType<OpportunityStage>;
+
+/** Runtime validator for OpportunitiesPage. */
+export const OpportunitiesPageSchema = z.strictObject({
+  "opportunities": z.array(OpportunityStageSchema).nullable(),
+  "nextOffset": z.string(),
+}) satisfies z.ZodType<OpportunitiesPage>;
+
+/** Runtime validator for GetOpportunityInput. */
+export const GetOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<GetOpportunityInput>;
+
+/** Runtime validator for GetPostingInput. */
+export const GetPostingInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetPostingInput>;
+
+/** Runtime validator for Posting. */
+export const PostingSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "state": z.string(),
+}) satisfies z.ZodType<Posting>;
+
+/** Runtime validator for ListPostingsInput. */
+export const ListPostingsInputSchema = z.strictObject({
+  "state": z.string().optional(),
+}) satisfies z.ZodType<ListPostingsInput>;
+
+/** Runtime validator for PostingsPage. */
+export const PostingsPageSchema = z.strictObject({
+  "postings": z.array(PostingSchema).nullable(),
+}) satisfies z.ZodType<PostingsPage>;
+
+/** Runtime validator for GetNoteInput. */
+export const GetNoteInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "noteId": z.string(),
+}) satisfies z.ZodType<GetNoteInput>;
+
+/** Runtime validator for NoteSummary. */
+export const NoteSummarySchema = z.strictObject({
+  "id": z.string(),
+  "createdAt": signedIntegerSchema,
+  "commentCount": signedIntegerSchema,
+}) satisfies z.ZodType<NoteSummary>;
+
+/** Runtime validator for ListNotesInput. */
+export const ListNotesInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<ListNotesInput>;
+
+/** Runtime validator for NotesPage. */
+export const NotesPageSchema = z.strictObject({
+  "notes": z.array(NoteSummarySchema).nullable(),
+}) satisfies z.ZodType<NotesPage>;
+
+/** Runtime validator for GetInterviewInput. */
+export const GetInterviewInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "interviewId": z.string(),
+}) satisfies z.ZodType<GetInterviewInput>;
+
+/** Runtime validator for InterviewSummary. */
+export const InterviewSummarySchema = z.strictObject({
+  "id": z.string(),
+  "panelId": z.string(),
+  "date": signedIntegerSchema,
+  "durationMinutes": signedIntegerSchema,
+}) satisfies z.ZodType<InterviewSummary>;
+
+/** Runtime validator for ListInterviewsInput. */
+export const ListInterviewsInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<ListInterviewsInput>;
+
+/** Runtime validator for InterviewsPage. */
+export const InterviewsPageSchema = z.strictObject({
+  "interviews": z.array(InterviewSummarySchema).nullable(),
+}) satisfies z.ZodType<InterviewsPage>;
+
+/** Runtime validator for GetUserInput. */
+export const GetUserInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetUserInput>;
+
+/** Runtime validator for UserSummary. */
+export const UserSummarySchema = z.strictObject({
+  "id": z.string(),
+  "accessRole": z.string(),
+  "active": z.boolean(),
+}) satisfies z.ZodType<UserSummary>;
+
+/** Runtime validator for ListUsersInput. */
+export const ListUsersInputSchema = z.strictObject({
+  "email": z.string().optional(),
+  "includeDeactivated": z.boolean(),
+}) satisfies z.ZodType<ListUsersInput>;
+
+/** Runtime validator for UsersPage. */
+export const UsersPageSchema = z.strictObject({
+  "users": z.array(UserSummarySchema).nullable(),
+}) satisfies z.ZodType<UsersPage>;

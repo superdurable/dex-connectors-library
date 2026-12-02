@@ -341,6 +341,61 @@
       "operation": "listOpportunities"
     },
     {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"hasNext\":true,\"next\":\"next/+*\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/opportunities",
+          "query": {
+            "email": [
+              "sample@[2001:db8::1]"
+            ],
+            "limit": [
+              "25"
+            ],
+            "offset": [
+              "token+*/hé~"
+            ],
+            "stage_id": [
+              "00922a60-7c15-422b-b086-f62000824fd7"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWxldmVyLWFwaS1rZXk6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextOffset": "next/+*",
+          "opportunities": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "sample@[2001:db8::1]",
+        "limit": 25,
+        "offset": "token+*/hé~",
+        "stageId": "00922a60-7c15-422b-b086-f62000824fd7"
+      },
+      "name": "listOpportunities-escaped-cursor-and-address-literal",
+      "operation": "listOpportunities"
+    },
+    {
       "callId": "00000000-0000-4000-8000-000000000002",
       "exchanges": [
         {
@@ -3224,6 +3279,46 @@
         "opportunityId": "250d8f03-738a-4bba-a671-8a3d73477145"
       },
       "name": "getNote-found",
+      "operation": "getNote"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"b1dbbcfe-281c-46a0-8f51-57049158d3f3\",\"createdAt\":9223372036854775807,\"fields\":[{\"type\":\"note\",\"value\":\"Candidate information\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/opportunities/250d8f03-738a-4bba-a671-8a3d73477145/notes/b1dbbcfe-281c-46a0-8f51-57049158d3f3",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWxldmVyLWFwaS1rZXk6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "commentCount": 1,
+          "createdAt": 9223372036854775807,
+          "id": "b1dbbcfe-281c-46a0-8f51-57049158d3f3"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "noteId": "b1dbbcfe-281c-46a0-8f51-57049158d3f3",
+        "opportunityId": "250d8f03-738a-4bba-a671-8a3d73477145"
+      },
+      "name": "getNote-exact-created-at",
       "operation": "getNote"
     },
     {
